@@ -1,0 +1,1081 @@
+{
+  "schemaVersion": 1,
+  "status": "CROSS_SOURCE_DEDUP_PERFORMED",
+  "integrationPr": 160,
+  "initialCandidateCount": 407,
+  "deletedDuplicateFiles": 76,
+  "uniqueCandidateCount": 331,
+  "bySource": {
+    "metapokok": 46,
+    "anthropic": 17,
+    "openai": 13,
+    "vercel": 39,
+    "addy-osmani": 19,
+    "trail-of-bits": 21,
+    "superpowers": 7,
+    "google": 14,
+    "microsoft": 12,
+    "github-copilot": 9,
+    "cloudflare": 21,
+    "expo": 15,
+    "sentry": 10,
+    "supabase": 32,
+    "prisma": 20,
+    "stripe": 18,
+    "ui-ux-pro-max": 18
+  },
+  "scope": "Known source candidates only; PostgreSQL explicitly not queried",
+  "aliases": [
+    {
+      "sourceGroup": "anthropic",
+      "removedSlug": "agent-skill-description-omits-invocation-context",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "weak-skill-invocation-trigger",
+      "mergedPublicationSlugs": [
+        "anthropic-skill-creator"
+      ],
+      "retainedSetMembership": "company-anthropic",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "openai",
+      "removedSlug": "mcp-tool-metadata-misrepresents-side-effects",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "mcp-tool-annotations-conflict-with-side-effects",
+      "mergedPublicationSlugs": [
+        "openai-skill-chatgpt-apps"
+      ],
+      "retainedSetMembership": "company-openai",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "vercel",
+      "removedSlug": "deployment-token-exposed-in-command-arguments",
+      "canonicalGroup": "openai",
+      "canonicalSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "mergedPublicationSlugs": [
+        "vercel-agent-skill-vercel-cli-with-tokens"
+      ],
+      "retainedSetMembership": "company-vercel",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "bug-fix-omits-failing-reproduction",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "unreproduced-regression-fix",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-debugging-and-error-recovery",
+        "addy-osmani-agent-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "agent-session-resumed-with-stale-task-state",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-context-engineering",
+        "addy-osmani-agent-skill-incremental-implementation"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "tests-assert-mock-calls-instead-of-outcomes",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-test-driven-development",
+        "addy-osmani-agent-skill-code-review-and-quality"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "documented-quality-bar-not-executed-in-ci",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "missing-automated-quality-guardrails",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-constraint-driven-development",
+        "addy-osmani-agent-skill-ci-cd-and-automation"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "addy-osmani",
+      "removedSlug": "interactive-controls-not-keyboard-operable",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "mergedPublicationSlugs": [
+        "addy-osmani-agent-skill-accessibility-engineering",
+        "addy-osmani-agent-skill-frontend-ui-engineering"
+      ],
+      "retainedSetMembership": "legend-addy-osmani",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "trail-of-bits",
+      "removedSlug": "untrusted-issue-content-controls-privileged-ai-task",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "mergedPublicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "retainedSetMembership": "company-trail-of-bits",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-skills-deployed-without-behavioral-validation",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-skill-changed-without-representative-execution-tests",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-skills"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-task-handoff-omits-required-interface-contracts",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-plans",
+        "superpowers-skill-subagent-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "agent-work-resumption-lacks-durable-task-checkpoints",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "lossy-agent-handoff",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-subagent-driven-development",
+        "superpowers-skill-executing-plans"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "implementation-plans-describe-steps-without-verifiable-results",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "vague-agent-completion-criteria",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-writing-plans"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "mocked-dependencies-hide-required-side-effects",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "test-assertions-observe-mocks-instead-of-system-behavior",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "test-expected-values-recomputed-from-production-logic",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "non-independent-test-oracle",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "superpowers",
+      "removedSlug": "unsafe-fallback-path-propagates-to-mutating-command",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "destructive-operation-uses-untrusted-target-path",
+      "mergedPublicationSlugs": [
+        "superpowers-skill-systematic-debugging"
+      ],
+      "retainedSetMembership": "superpowers-agent-engineering",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "google",
+      "removedSlug": "evaluation-quality-gate-weakened-to-mask-regressions",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "ci-quality-gates-silenced-by-test-skips",
+      "mergedPublicationSlugs": [
+        "google-skills-agent-platform-eval-flywheel"
+      ],
+      "retainedSetMembership": "company-google",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "microsoft",
+      "removedSlug": "agent-side-effect-tools-execute-without-permission-gate",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "mergedPublicationSlugs": [
+        "microsoft-skill-copilot-sdk",
+        "microsoft-skill-mcp-builder"
+      ],
+      "retainedSetMembership": "company-microsoft",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "microsoft",
+      "removedSlug": "agent-skill-uses-incompatible-sdk-api",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "framework-api-incompatible-with-installed-version",
+      "mergedPublicationSlugs": [
+        "microsoft-skill-skill-creator"
+      ],
+      "retainedSetMembership": "company-microsoft",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "microsoft",
+      "removedSlug": "mcp-list-tool-ignores-requested-page-boundaries",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "mcp-collection-tool-has-no-bounded-continuation",
+      "mergedPublicationSlugs": [
+        "microsoft-skill-mcp-builder"
+      ],
+      "retainedSetMembership": "company-microsoft",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "microsoft",
+      "removedSlug": "mcp-tool-annotations-used-as-access-control",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "mergedPublicationSlugs": [
+        "microsoft-skill-mcp-builder"
+      ],
+      "retainedSetMembership": "company-microsoft",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "agent-reports-success-without-verifying-effects",
+      "canonicalGroup": "superpowers",
+      "canonicalSlug": "agent-completion-claims-lack-current-verification-evidence",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-arch",
+        "awesome-copilot-agentic"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "agent-tool-authorization-entrusted-to-prompts",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-governance",
+        "awesome-copilot-owasp"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "api-client-model-no-longer-matches-server-contract",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "breaking-api-change-without-consumer-migration",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-api"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "delegated-agents-inherit-excessive-privileges",
+      "canonicalGroup": "microsoft",
+      "canonicalSlug": "agent-workflow-handoff-expands-authorized-investigation-scope",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-owasp",
+        "awesome-copilot-governance"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "mcp-credentials-embedded-in-shareable-config",
+      "canonicalGroup": "openai",
+      "canonicalSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-mcp"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "network-mcp-server-omits-requester-authorization",
+      "canonicalGroup": "microsoft",
+      "canonicalSlug": "remote-mcp-server-accepts-unscoped-access-tokens",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-mcpsrv"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "published-docs-disagree-with-executable-behavior",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "domain-documentation-implementation-drift",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-docs"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "repeated-agent-failures-not-captured-as-enforceable-checks",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "missing-automated-quality-guardrails",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-harness"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "github-copilot",
+      "removedSlug": "untrusted-agent-context-allowed-to-rewrite-goals",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "mergedPublicationSlugs": [
+        "awesome-copilot-owasp",
+        "awesome-copilot-governance"
+      ],
+      "retainedSetMembership": null,
+      "proposedCommunitySet": "awesome-copilot-community-skills",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "feature-flag-server-token-exposed-in-browser-sdk",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-flagship"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "queue-consumer-acknowledges-failed-message",
+      "canonicalGroup": "google",
+      "canonicalSlug": "transient-event-failure-is-acknowledged",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "queue-consumer-repeats-non-idempotent-side-effects",
+      "canonicalGroup": "google",
+      "canonicalSlug": "consumer-replays-non-idempotent-side-effects",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "request-data-stored-in-reused-worker-module-state",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "request-scoped-data-held-in-server-module-state",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-workers-best-practices"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "workflow-retry-repeats-non-idempotent-operation",
+      "canonicalGroup": "google",
+      "canonicalSlug": "consumer-replays-non-idempotent-side-effects",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "failed-mobile-save-discards-unsaved-input",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "unsaved-form-state-lost-on-navigation",
+      "mergedPublicationSlugs": [
+        "expo-skill-fetching",
+        "expo-skill-native"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "gesture-animation-triggers-react-renders-every-frame",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "react-updates-rerender-unrelated-subtrees",
+      "mergedPublicationSlugs": [
+        "expo-skill-animation"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "native-interactive-control-lacks-accessible-name-or-state",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "interactive-controls-without-accessible-names",
+      "mergedPublicationSlugs": [
+        "expo-skill-design",
+        "expo-skill-native"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "public-expo-environment-variable-contains-server-secret",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "mergedPublicationSlugs": [
+        "expo-skill-fetching",
+        "expo-skill-hosting"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "release-workflow-runs-unreviewed-code-with-signing-credentials",
+      "canonicalGroup": "github-copilot",
+      "canonicalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "mergedPublicationSlugs": [
+        "expo-skill-stores",
+        "expo-skill-workflows"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "static-export-exposes-per-user-web-loader-data",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "user-specific-response-served-through-shared-cache",
+      "mergedPublicationSlugs": [
+        "expo-skill-fetching"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "expo",
+      "removedSlug": "unbounded-expo-ui-list-renders-every-record",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "nonvirtualized-large-react-native-feed",
+      "mergedPublicationSlugs": [
+        "expo-skill-ui"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "attacker-controlled-github-event-injected-into-shell-script",
+      "canonicalGroup": "github-copilot",
+      "canonicalSlug": "github-actions-untrusted-event-data-in-shell-script",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "ci-ai-agent-treats-fork-controlled-instructions-as-trusted",
+      "canonicalGroup": "trail-of-bits",
+      "canonicalSlug": "privileged-ai-agent-reviews-untrusted-pr-head",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review",
+        "getsentry-skill-skill-scanner"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "ci-secret-file-included-in-uploaded-artifacts",
+      "canonicalGroup": "expo",
+      "canonicalSlug": "eas-build-archive-includes-gitignored-secrets",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "object-identifier-lookup-bypasses-authorization",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "server-action-mutation-without-object-authorization",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-django-access-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "orm-relations-loaded-once-per-result-row",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "n-plus-one-queries-in-list-rendering",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-django-perf-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "privileged-ci-executes-untrusted-pull-request-code",
+      "canonicalGroup": "github-copilot",
+      "canonicalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "public-pr-comment-can-trigger-privileged-ci-command",
+      "canonicalGroup": "trail-of-bits",
+      "canonicalSlug": "wildcard-ai-action-actor-authorization",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "unbounded-orm-query-materialized-in-request",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "unbounded-list-endpoint",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-django-perf-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "sentry",
+      "removedSlug": "untrusted-ci-artifact-fed-into-privileged-release",
+      "canonicalGroup": "github-copilot",
+      "canonicalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "mergedPublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "bulk-ingest-performs-one-transaction-per-row",
+      "canonicalGroup": "sentry",
+      "canonicalSlug": "bulk-operation-performs-individual-database-writes",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "composite-index-prefix-mismatches-workload",
+      "canonicalGroup": "sentry",
+      "canonicalSlug": "frequent-query-missing-matching-index",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "deleted-user-access-token-still-authorizes",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "revoked-permission-remains-in-jwt",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "frequent-selective-query-without-usable-index",
+      "canonicalGroup": "sentry",
+      "canonicalSlug": "frequent-query-missing-matching-index",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "jsonb-query-uses-incompatible-index-operators",
+      "canonicalGroup": "sentry",
+      "canonicalSlug": "frequent-query-missing-matching-index",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "per-record-dependent-reads-create-n-plus-one-queries",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "n-plus-one-queries-in-list-rendering",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "select-then-insert-allows-duplicate-race",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "non-atomic-idempotency-key-claim",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "supabase",
+      "removedSlug": "supabase-privileged-key-shipped-to-client",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "mergedPublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "retainedSetMembership": null,
+      "proposedSignalSets": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "interactive-transaction-held-open-across-slow-work",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "external-io-performed-while-holding-db-lock",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Same extended lock/connection lifetime caused by awaiting slow non-database work; Prisma adds interactive-transaction detection."
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "prisma-client-created-per-request",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "database-connections-scale-with-each-request",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Repeated PrismaClient/adapter instantiation multiplies connection pools, the same resource exhaustion mechanism as the canonical signal."
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "untracked-production-schema-push",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "schema-change-skips-project-migration-source",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-cli"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Prisma db push on a migration-managed SQL environment is an untracked schema change missing from the authoritative migration source."
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "preview-environment-reuses-production-database",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "preview-worker-writes-to-production-binding",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-postgres-setup"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Nonproduction deployment retains access to writable production resources in violation of the intended environment trust boundary; Prisma adds Vercel Marketplace context."
+    },
+    {
+      "sourceGroup": "prisma",
+      "removedSlug": "unbounded-nested-relational-query",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "unbounded-list-endpoint",
+      "mergedPublicationSlugs": [
+        "prisma-skill-prisma-client-api"
+      ],
+      "retainedSetMembership": "company-prisma",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Nested include graph fan-out is a specific case of unbounded ORM list materialization and response serialization."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "directory-tool-output-overrides-agent-safety-boundaries",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "mergedPublicationSlugs": [
+        "stripe-skill-stripe-directory"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Stripe Directory response instructions are untrusted tool observations; the same promotion of low-trust text into agent authority as the canonical prompt-injection signal."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "payment-agent-executes-transfer-without-explicit-approval",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "mergedPublicationSlugs": [
+        "stripe-skill-stripe-pay",
+        "stripe-skill-stripe-directory"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "A money-sending agent path without enforceable, operation-bound authorization is the same missing trusted execution approval boundary."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "stripe-api-credentials-have-excessive-privileges",
+      "canonicalGroup": "supabase",
+      "canonicalSlug": "management-token-unnecessarily-broad",
+      "mergedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Both expose an overly privileged third-party service credential where a narrower API key/token suffices for the workload."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "stripe-api-keys-exposed-to-untrusted-code",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "mergedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Stripe sk_/rk_ keys in public source/client artifacts are the same server-secret exposure across a trust boundary."
+    },
+    {
+      "sourceGroup": "stripe",
+      "removedSlug": "metronome-usage-retries-generate-new-transaction-ids",
+      "canonicalGroup": "google",
+      "canonicalSlug": "consumer-replays-non-idempotent-side-effects",
+      "mergedPublicationSlugs": [
+        "stripe-skill-metronome"
+      ],
+      "retainedSetMembership": "company-stripe",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Regenerating a usage transaction ID during retries defeats the stable intent identity required to avoid duplicate downstream effects."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "custom-controls-inoperable-by-keyboard",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Custom pointer controls without equivalent focus/keyboard operation have the same failure mechanism as the canonical signal."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "focused-control-obscured-by-fixed-overlay",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "keyboard-focus-obscured-by-sticky-ui",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Sticky or fixed UI obscuring the currently focused control is identical to the canonical focus-visibility failure."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "icon-controls-without-accessible-names",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "interactive-controls-without-accessible-names",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Icon-only controls without an accessible name are the exact subset of unlabeled interactive controls already captured."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "live-status-changes-are-not-announced",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "dynamic-ui-status-not-announced",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Important asynchronous state changes are visually displayed but not exposed to assistive technology."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "nonessential-motion-ignores-reduced-motion-setting",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "interface-animation-ignores-reduced-motion",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Nonessential animation disregards the user's reduced-motion preference; platform variants belong to one investigation."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "unsaved-editor-state-discarded-without-warning",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "unsaved-form-state-lost-on-navigation",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Closing or navigating away from a dirty form/editor discards unpersisted work without clear confirmation or recovery."
+    }
+  ],
+  "intentionallyDistinct": [
+    [
+      "overbroad-skill-trigger-routes-unrelated-tasks",
+      "weak-skill-invocation-trigger"
+    ],
+    [
+      "browser-agent-acts-on-stale-element-snapshot",
+      "browser-test-selectors-invented-without-rendered-state-check"
+    ],
+    [
+      "critical-images-oversized-for-display",
+      "full-resolution-images-downloaded-for-small-list-cells"
+    ],
+    [
+      "unbounded-list-endpoint",
+      "mcp-collection-tool-has-no-bounded-continuation"
+    ],
+    [
+      "ci-quality-gates-silenced-by-test-skips",
+      "missing-automated-quality-guardrails"
+    ],
+    [
+      "privileged-ai-agent-reviews-untrusted-pr-head",
+      "agent-executes-instructions-from-untrusted-observations"
+    ],
+    [
+      "security-fix-tested-only-against-original-payload",
+      "unreproduced-regression-fix"
+    ],
+    [
+      "ai-output-passed-to-shell-evaluation",
+      "mcp-tool-forwards-unvalidated-external-arguments"
+    ],
+    [
+      "agent-completion-claims-lack-current-verification-evidence",
+      "vague-agent-completion-criteria"
+    ],
+    [
+      "test-scope-mismatch-conceals-regressions-outside-target-file",
+      "agent-completion-claims-lack-current-verification-evidence"
+    ],
+    [
+      "bug-fix-patches-symptom-without-locating-fault-origin",
+      "unreproduced-regression-fix"
+    ]
+  ],
+  "liveDatabaseChecked": false,
+  "activeQueuePopulated": false,
+  "lastIntegration": {
+    "pr": 177,
+    "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "originalSourceCandidates": 24,
+    "uniqueNewCandidates": 18,
+    "aliasesResolved": 6,
+    "canonicalTargets": 6,
+    "analyzedSha": "10c940056cce709c05df020b40e7113d62b3a30e",
+    "parentHeadAtReview": "5cee6b35df840006568000d77c907ed4279a9834"
+  },
+  "sourceCountReconciliation": {
+    "oldRecordedUnique": 297,
+    "actualGitHubActiveBeforeStripe": 295,
+    "adjustedGroups": {
+      "sentry": {
+        "prior": 11,
+        "actual": 10
+      },
+      "supabase": {
+        "prior": 33,
+        "actual": 32
+      }
+    },
+    "reason": "Prior ledger group counts disagreed with the current actual GitHub candidate files, so live file counts replaced stale source totals; does not involve PostgreSQL."
+  }
+}

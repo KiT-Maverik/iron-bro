@@ -174,6 +174,20 @@ jobs:
               working-directory: frontend/web
               run: npm exec -- tsx --test ../../scripts/ci/mcp-transport.postgres.integration.ts
 
+            - name: Provision restricted DB Curator roles on disposable PostgreSQL
+              run: |
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/grants.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/access-admin-grants.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE iron_bro_curator WITH PASSWORD 'ephemeral-curator-ci'"
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE iron_bro_access_admin WITH PASSWORD 'ephemeral-admin-ci'"
+
+            - name: Test actual DB Curator mutations, atomicity and permissions
+              env:
+                  DB_CURATOR_E2E: '1'
+                  DB_CURATOR_DATABASE_URL: postgres://iron_bro_curator:ephemeral-curator-ci@127.0.0.1:5432/iron_bro_test
+                  DB_CURATOR_ACCESS_ADMIN_URL: postgres://iron_bro_access_admin:ephemeral-admin-ci@127.0.0.1:5432/iron_bro_test
+              run: npm run -w @iron-bro/db-curator test:postgres
+
             - name: Smoke-test model provenance upgrade on populated database
               if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-d-model-context-taxonomy'
               run: bash scripts/ci/test-model-provenance-upgrade.sh

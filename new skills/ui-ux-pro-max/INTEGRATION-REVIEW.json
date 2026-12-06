@@ -1,0 +1,666 @@
+{
+  "schemaVersion": 1,
+  "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "analyzedSha": "10c940056cce709c05df020b40e7113d62b3a30e",
+  "integrationParentHead": "5cee6b35df840006568000d77c907ed4279a9834",
+  "originalCandidateCount": 24,
+  "totals": {
+    "NEW": 18,
+    "DUPLICATE": 0,
+    "ENRICH": 6,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "decisions": [
+    {
+      "candidateSlug": "async-form-actions-allow-duplicate-submissions",
+      "decision": "NEW",
+      "canonicalSignalSlug": "async-form-actions-allow-duplicate-submissions",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-ux-pro-max/references/pro-rules.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/async-form-actions-allow-duplicate-submissions.json",
+        "signal_publications/insert/async-form-actions-allow-duplicate-submissions--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "asynchronous-content-inserts-cause-layout-jumps",
+      "decision": "NEW",
+      "canonicalSignalSlug": "asynchronous-content-inserts-cause-layout-jumps",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/asynchronous-content-inserts-cause-layout-jumps.json",
+        "signal_publications/insert/asynchronous-content-inserts-cause-layout-jumps--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "authentication-input-blocks-paste-or-autofill",
+      "decision": "NEW",
+      "canonicalSignalSlug": "authentication-input-blocks-paste-or-autofill",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/authentication-input-blocks-paste-or-autofill.json",
+        "signal_publications/insert/authentication-input-blocks-paste-or-autofill--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "charts-without-accessible-data-equivalent",
+      "decision": "NEW",
+      "canonicalSignalSlug": "charts-without-accessible-data-equivalent",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/charts-without-accessible-data-equivalent.json",
+        "signal_publications/insert/charts-without-accessible-data-equivalent--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "custom-controls-inoperable-by-keyboard",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "canonicalGroup": "vercel",
+      "reason": "Custom pointer controls without equivalent focus/keyboard operation have the same failure mechanism as the canonical signal.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-styling/SKILL.md",
+          ".claude/skills/ui-styling/references/shadcn-accessibility.md"
+        ]
+      },
+      "operations": [
+        "signal_publications/insert/clickable-nonsemantic-element-without-keyboard-operation--ui-ux-pro-max-skill-ui-ux-pro-max.json",
+        "signal_publications/insert/clickable-nonsemantic-element-without-keyboard-operation--ui-ux-pro-max-skill-ui-styling.json"
+      ]
+    },
+    {
+      "candidateSlug": "drag-only-essential-interaction",
+      "decision": "NEW",
+      "canonicalSignalSlug": "drag-only-essential-interaction",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-ux-pro-max/references/pro-rules.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/drag-only-essential-interaction.json",
+        "signal_publications/insert/drag-only-essential-interaction--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "essential-chip-labels-silently-truncated",
+      "decision": "NEW",
+      "canonicalSignalSlug": "essential-chip-labels-silently-truncated",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/essential-chip-labels-silently-truncated.json",
+        "signal_publications/insert/essential-chip-labels-silently-truncated--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "focused-control-obscured-by-fixed-overlay",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "keyboard-focus-obscured-by-sticky-ui",
+      "canonicalGroup": "vercel",
+      "reason": "Sticky or fixed UI obscuring the currently focused control is identical to the canonical focus-visibility failure.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md"
+        ]
+      },
+      "operations": [
+        "signal_publications/insert/keyboard-focus-obscured-by-sticky-ui--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "form-errors-disconnected-from-invalid-fields",
+      "decision": "NEW",
+      "canonicalSignalSlug": "form-errors-disconnected-from-invalid-fields",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-styling/SKILL.md",
+          ".claude/skills/ui-styling/references/shadcn-accessibility.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/form-errors-disconnected-from-invalid-fields.json",
+        "signal_publications/insert/form-errors-disconnected-from-invalid-fields--ui-ux-pro-max-skill-ui-ux-pro-max.json",
+        "signal_publications/insert/form-errors-disconnected-from-invalid-fields--ui-ux-pro-max-skill-ui-styling.json"
+      ]
+    },
+    {
+      "candidateSlug": "form-purpose-visible-only-as-placeholder",
+      "decision": "NEW",
+      "canonicalSignalSlug": "form-purpose-visible-only-as-placeholder",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-styling/SKILL.md",
+          ".claude/skills/ui-styling/references/shadcn-accessibility.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/form-purpose-visible-only-as-placeholder.json",
+        "signal_publications/insert/form-purpose-visible-only-as-placeholder--ui-ux-pro-max-skill-ui-ux-pro-max.json",
+        "signal_publications/insert/form-purpose-visible-only-as-placeholder--ui-ux-pro-max-skill-ui-styling.json"
+      ]
+    },
+    {
+      "candidateSlug": "icon-controls-without-accessible-names",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "interactive-controls-without-accessible-names",
+      "canonicalGroup": "vercel",
+      "reason": "Icon-only controls without an accessible name are the exact subset of unlabeled interactive controls already captured.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-ux-pro-max/references/pro-rules.md",
+          ".claude/skills/ui-styling/SKILL.md"
+        ]
+      },
+      "operations": [
+        "signal_publications/insert/interactive-controls-without-accessible-names--ui-ux-pro-max-skill-ui-ux-pro-max.json",
+        "signal_publications/insert/interactive-controls-without-accessible-names--ui-ux-pro-max-skill-ui-styling.json"
+      ]
+    },
+    {
+      "candidateSlug": "ime-confirmation-accidentally-submits-form",
+      "decision": "NEW",
+      "canonicalSignalSlug": "ime-confirmation-accidentally-submits-form",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          "docs/ime-composition.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/ime-confirmation-accidentally-submits-form.json",
+        "signal_publications/insert/ime-confirmation-accidentally-submits-form--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "interrupted-transitions-revert-newer-ui-state",
+      "decision": "NEW",
+      "canonicalSignalSlug": "interrupted-transitions-revert-newer-ui-state",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/interrupted-transitions-revert-newer-ui-state.json",
+        "signal_publications/insert/interrupted-transitions-revert-newer-ui-state--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "live-status-changes-are-not-announced",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "dynamic-ui-status-not-announced",
+      "canonicalGroup": "addy-osmani",
+      "reason": "Important asynchronous state changes are visually displayed but not exposed to assistive technology.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-styling/SKILL.md"
+        ]
+      },
+      "operations": [
+        "signal_publications/insert/dynamic-ui-status-not-announced--ui-ux-pro-max-skill-ui-ux-pro-max.json",
+        "signal_publications/insert/dynamic-ui-status-not-announced--ui-ux-pro-max-skill-ui-styling.json"
+      ]
+    },
+    {
+      "candidateSlug": "long-content-breaks-responsive-layout",
+      "decision": "NEW",
+      "canonicalSignalSlug": "long-content-breaks-responsive-layout",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-styling/SKILL.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/long-content-breaks-responsive-layout.json",
+        "signal_publications/insert/long-content-breaks-responsive-layout--ui-ux-pro-max-skill-ui-ux-pro-max.json",
+        "signal_publications/insert/long-content-breaks-responsive-layout--ui-ux-pro-max-skill-ui-styling.json"
+      ]
+    },
+    {
+      "candidateSlug": "map-popup-renders-untrusted-feature-html",
+      "decision": "NEW",
+      "canonicalSignalSlug": "map-popup-renders-untrusted-feature-html",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/map-popup-renders-untrusted-feature-html.json",
+        "signal_publications/insert/map-popup-renders-untrusted-feature-html--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "modal-dialog-loses-keyboard-focus",
+      "decision": "NEW",
+      "canonicalSignalSlug": "modal-dialog-loses-keyboard-focus",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-styling/SKILL.md",
+          ".claude/skills/ui-styling/references/shadcn-accessibility.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/modal-dialog-loses-keyboard-focus.json",
+        "signal_publications/insert/modal-dialog-loses-keyboard-focus--ui-ux-pro-max-skill-ui-ux-pro-max.json",
+        "signal_publications/insert/modal-dialog-loses-keyboard-focus--ui-ux-pro-max-skill-ui-styling.json"
+      ]
+    },
+    {
+      "candidateSlug": "nonessential-motion-ignores-reduced-motion-setting",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "interface-animation-ignores-reduced-motion",
+      "canonicalGroup": "vercel",
+      "reason": "Nonessential animation disregards the user's reduced-motion preference; platform variants belong to one investigation.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-ux-pro-max/references/pro-rules.md"
+        ]
+      },
+      "operations": [
+        "signal_publications/insert/interface-animation-ignores-reduced-motion--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "persistent-bars-cover-scrollable-actions",
+      "decision": "NEW",
+      "canonicalSignalSlug": "persistent-bars-cover-scrollable-actions",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-ux-pro-max/references/pro-rules.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/persistent-bars-cover-scrollable-actions.json",
+        "signal_publications/insert/persistent-bars-cover-scrollable-actions--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "rtl-interface-controls-preserve-ltr-assumptions",
+      "decision": "NEW",
+      "canonicalSignalSlug": "rtl-interface-controls-preserve-ltr-assumptions",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/rtl-interface-controls-preserve-ltr-assumptions.json",
+        "signal_publications/insert/rtl-interface-controls-preserve-ltr-assumptions--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "status-meaning-conveyed-by-color-alone",
+      "decision": "NEW",
+      "canonicalSignalSlug": "status-meaning-conveyed-by-color-alone",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-ux-pro-max/references/pro-rules.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/status-meaning-conveyed-by-color-alone.json",
+        "signal_publications/insert/status-meaning-conveyed-by-color-alone--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "theme-foreground-background-contrast-failure",
+      "decision": "NEW",
+      "canonicalSignalSlug": "theme-foreground-background-contrast-failure",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-ux-pro-max/references/pro-rules.md",
+          ".claude/skills/ui-styling/SKILL.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/theme-foreground-background-contrast-failure.json",
+        "signal_publications/insert/theme-foreground-background-contrast-failure--ui-ux-pro-max-skill-ui-ux-pro-max.json",
+        "signal_publications/insert/theme-foreground-background-contrast-failure--ui-ux-pro-max-skill-ui-styling.json"
+      ]
+    },
+    {
+      "candidateSlug": "touch-hit-areas-too-small-for-task",
+      "decision": "NEW",
+      "canonicalSignalSlug": "touch-hit-areas-too-small-for-task",
+      "canonicalGroup": "ui-ux-pro-max",
+      "reason": "Distinct investigable failure mechanism within current integration GitHub candidate corpus; PostgreSQL was not inspected.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+          ".claude/skills/ui-ux-pro-max/references/pro-rules.md"
+        ]
+      },
+      "operations": [
+        "signals/insert/touch-hit-areas-too-small-for-task.json",
+        "signal_publications/insert/touch-hit-areas-too-small-for-task--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    },
+    {
+      "candidateSlug": "unsaved-editor-state-discarded-without-warning",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "unsaved-form-state-lost-on-navigation",
+      "canonicalGroup": "vercel",
+      "reason": "Closing or navigating away from a dirty form/editor discards unpersisted work without clear confirmation or recovery.",
+      "selectedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "proposedSetSlugs": [
+        "ui-ux-pro-max-interface-quality"
+      ],
+      "provenance": {
+        "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "10c940056cce709c05df020b40e7113d62b3a30e",
+        "sourcePaths": [
+          ".claude/skills/ui-ux-pro-max/SKILL.md",
+          ".claude/skills/ui-ux-pro-max/references/quick-reference.md"
+        ]
+      },
+      "operations": [
+        "signal_publications/insert/unsaved-form-state-lost-on-navigation--ui-ux-pro-max-skill-ui-ux-pro-max.json"
+      ]
+    }
+  ],
+  "liveDatabaseChecked": false,
+  "activeQueuePopulated": false,
+  "dbCuratorChecks": [
+    {
+      "candidateSlug": "form-purpose-visible-only-as-placeholder",
+      "possibleCanonicalSlug": "interactive-controls-without-accessible-names",
+      "reason": "Visible persistent label failure differs from a programmatic accessible name; check actual DB candidates separately."
+    },
+    {
+      "candidateSlug": "asynchronous-content-inserts-cause-layout-jumps",
+      "possibleCanonicalSlug": "large-above-fold-images-without-layout-reservation",
+      "reason": "General late content insertion differs from intrinsic image sizing, although both can trigger layout shifts."
+    },
+    {
+      "candidateSlug": "async-form-actions-allow-duplicate-submissions",
+      "possibleCanonicalSlug": "non-atomic-idempotency-key-claim",
+      "reason": "UI reentrancy and feedback differ from server-side atomic check-and-claim races."
+    }
+  ]
+}

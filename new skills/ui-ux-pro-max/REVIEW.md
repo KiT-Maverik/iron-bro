@@ -2,7 +2,7 @@
 
 ## Status
 
-**24 drafted, 0 accepted, 0 catalog-deduplicated, 0 imported.** Source: `nextlevelbuilder/ui-ux-pro-max-skill` at `10c940056cce709c05df020b40e7113d62b3a30e`. These are independently written engineering investigations motivated by the pinned community skill; no source author's endorsement or demonstrated bug in Iron Bro is implied. `supportingPublications` references the two pinned SKILL.md articles in `publications.ts`; granular source paths, including rule references, are preserved in each candidate's `provenance`.
+**24 drafted; 18 NEW and 6 ENRICH against the integration GitHub corpus, 0 imported to PostgreSQL.** Source: `nextlevelbuilder/ui-ux-pro-max-skill` at `10c940056cce709c05df020b40e7113d62b3a30e`. These are independently written engineering investigations motivated by the pinned community skill; no source author's endorsement or demonstrated bug in Iron Bro is implied. `supportingPublications` references the two pinned SKILL.md articles in `publications.ts`; granular source paths, including rule references, are preserved in each candidate's `provenance`.
 
 ## Candidate-by-source rationale
 
@@ -45,7 +45,7 @@
 
 ## Excluded / not independently promoted
 
-Visual taste (trendy palette, 'one hero CTA', icon-family purity, fixed 8px rhythm, every icon as SVG, forced motion durations, universal 16px text, arbitrary maximum navigation items), conversion advice, brand/style matching and 'must use Tailwind' were **not** treated as objective defects. A per-platform rule is only a signal when there is an observable task failure, accepted standard, or explicit product requirement. Generic image formats, performance budgets, chart preferences, carousel aesthetics and design-system tokens were not multiplied into shallow candidates. No cross-source or full-catalog comparison was attempted: semantic dedup belongs to the integration reviewer.
+Visual taste (trendy palette, 'one hero CTA', icon-family purity, fixed 8px rhythm, every icon as SVG, forced motion durations, universal 16px text, arbitrary maximum navigation items), conversion advice, brand/style matching and 'must use Tailwind' were **not** treated as objective defects. A per-platform rule is only a signal when there is an observable task failure, accepted standard, or explicit product requirement. Generic image formats, performance budgets, chart preferences, carousel aesthetics and design-system tokens were not multiplied into shallow candidates. A separate integration reviewer subsequently reconciled the six cross-source matches documented below. PostgreSQL catalog matching remains out of scope.
 
 ## Per-candidate self-review and validation
 
@@ -71,3 +71,20 @@ Reviewed all 24 complete candidate records against the actual `studio/skills/wri
 None of these changes assigns integration decisions or claims catalog deduplication. Actual `tsc` and Zod runtime execution remain pending in a dependency-installed checkout; structural revalidation after edits is recorded separately.
 
 Additional naming precision: clarified asynchronous content/CLS, touch-target and authentication titles; renamed the supporting UI Styling publication to match its own skill identity rather than implying it is the primary UI/UX Pro Max skill.
+
+## Integration editorial review of PR #177
+
+Reviewed 24 original candidates against current integration HEAD `5cee6b35df840006568000d77c907ed4279a9834`: **18 NEW, 6 ENRICH, 0 REJECT, 0 HOLD**. Six redundant candidate files/imports were removed, preserving source evidence, canonical identity and publication associations.
+
+| Removed candidate | Canonical signal | Mechanism |
+|---|---|---|
+| `custom-controls-inoperable-by-keyboard` | `vercel/clickable-nonsemantic-element-without-keyboard-operation` | Custom pointer controls without equivalent focus/keyboard operation have the same failure mechanism as the canonical signal. |
+| `focused-control-obscured-by-fixed-overlay` | `vercel/keyboard-focus-obscured-by-sticky-ui` | Sticky or fixed UI obscuring the currently focused control is identical to the canonical focus-visibility failure. |
+| `icon-controls-without-accessible-names` | `vercel/interactive-controls-without-accessible-names` | Icon-only controls without an accessible name are the exact subset of unlabeled interactive controls already captured. |
+| `live-status-changes-are-not-announced` | `addy-osmani/dynamic-ui-status-not-announced` | Important asynchronous state changes are visually displayed but not exposed to assistive technology. |
+| `nonessential-motion-ignores-reduced-motion-setting` | `vercel/interface-animation-ignores-reduced-motion` | Nonessential animation disregards the user's reduced-motion preference; platform variants belong to one investigation. |
+| `unsaved-editor-state-discarded-without-warning` | `vercel/unsaved-form-state-lost-on-navigation` | Closing or navigating away from a dirty form/editor discards unpersisted work without clear confirmation or recovery. |
+
+The surviving separate problems are not merged by surface symptom: focus obstruction differs from persistent bars hiding last rows; accessible names differ from placeholder-only visible labels; image intrinsic dimensions differ from unreserved async UI content; client submission reentrancy differs from a DB atomic claim. Community set `ui-ux-pro-max-interface-quality` remains unregistered and records all 24 canonical members.
+
+Source-local handoff: **18 signal inserts, 2 original publications and 32 signal-publication links** (52 JSON). Existing canonical sources receive **5 Vercel and 1 Addy canonical insert**, original publication and relation staging and five company-vercel memberships; prior Expo publication and association files are reused instead of duplicated. `INTEGRATION-REVIEW.json` records every candidate's decision, source and proposed paths. No local DB Curator queue, PostgreSQL check/write, TypeScript, Prettier, runtime Zod or actual Node validator run occurred; source record shapes and JSON payloads were statically checked.

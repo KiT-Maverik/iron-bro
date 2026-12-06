@@ -20,7 +20,7 @@ const files = readdirSync(join(root, 'candidates'))
 const required = [
   'name', 'summary', 'source', 'category', 'areas', 'architectureStyles',
   'languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments',
-  'problem', 'consequences', 'detection', 'remediation', 'exceptions',
+  'problem', 'consequences', 'detection', 'recommendations', 'exceptions',
   'supportingPublications', 'reporter',
 ];
 const seen = new Set();

@@ -68,8 +68,8 @@ export const AddSignal_Input_Schema = authoring
         detection: authoring.shape.detection.describe(
             'How another agent or engineer can verify the pattern in their own code.',
         ),
-        remediation: authoring.shape.remediation.describe(
-            'Actionable ways to fix the underlying problem when applicable.',
+        recommendations: authoring.shape.recommendations.describe(
+            'Contextual options, tradeoffs and references to consider after verifying the signal; not an instruction to fix code.',
         ),
         exceptions: authoring.shape.exceptions.describe(
             'Legitimate situations where the practice is acceptable; avoid rigid prohibitions.',

@@ -1,0 +1,652 @@
+{
+  "schemaVersion": 1,
+  "source": "stripe/ai",
+  "analyzedSha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+  "integrationParentHead": "d4c874c362ede3652374e8abc2c3f375910cd7ff",
+  "originalCandidateCount": 23,
+  "counts": {
+    "NEW": 18,
+    "DUPLICATE": 0,
+    "ENRICH": 5,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "decisions": [
+    {
+      "candidateSlug": "asynchronous-checkout-fulfilled-before-payment-settles",
+      "decision": "NEW",
+      "canonicalSignalSlug": "asynchronous-checkout-fulfilled-before-payment-settles",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/payments.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/asynchronous-checkout-fulfilled-before-payment-settles.json",
+        "signal_publications/insert/asynchronous-checkout-fulfilled-before-payment-settles--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/asynchronous-checkout-fulfilled-before-payment-settles--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "checkout-fulfillment-depends-on-browser-return",
+      "decision": "NEW",
+      "canonicalSignalSlug": "checkout-fulfillment-depends-on-browser-return",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/payments.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/checkout-fulfillment-depends-on-browser-return.json",
+        "signal_publications/insert/checkout-fulfillment-depends-on-browser-return--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/checkout-fulfillment-depends-on-browser-return--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "connect-charge-pattern-conflicts-with-merchant-of-record",
+      "decision": "NEW",
+      "canonicalSignalSlug": "connect-charge-pattern-conflicts-with-merchant-of-record",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/connect-recommend/SKILL.md",
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/connect.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-connect-recommend",
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/connect-charge-pattern-conflicts-with-merchant-of-record.json",
+        "signal_publications/insert/connect-charge-pattern-conflicts-with-merchant-of-record--stripe-skill-connect-recommend.json",
+        "signal_publications/insert/connect-charge-pattern-conflicts-with-merchant-of-record--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/connect-charge-pattern-conflicts-with-merchant-of-record--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "connect-disputes-fail-to-recover-connected-transfers",
+      "decision": "NEW",
+      "canonicalSignalSlug": "connect-disputes-fail-to-recover-connected-transfers",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/connect-recommend/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-connect-recommend"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/connect-disputes-fail-to-recover-connected-transfers.json",
+        "signal_publications/insert/connect-disputes-fail-to-recover-connected-transfers--stripe-skill-connect-recommend.json",
+        "signal_set_members/insert/connect-disputes-fail-to-recover-connected-transfers--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "connect-pricing-tool-overridden-by-explicit-application-fee",
+      "decision": "NEW",
+      "canonicalSignalSlug": "connect-pricing-tool-overridden-by-explicit-application-fee",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/connect-recommend/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-connect-recommend"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/connect-pricing-tool-overridden-by-explicit-application-fee.json",
+        "signal_publications/insert/connect-pricing-tool-overridden-by-explicit-application-fee--stripe-skill-connect-recommend.json",
+        "signal_set_members/insert/connect-pricing-tool-overridden-by-explicit-application-fee--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "connect-separate-charges-use-unsupported-application-fees",
+      "decision": "NEW",
+      "canonicalSignalSlug": "connect-separate-charges-use-unsupported-application-fees",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/connect-recommend/SKILL.md",
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/connect.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-connect-recommend",
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/connect-separate-charges-use-unsupported-application-fees.json",
+        "signal_publications/insert/connect-separate-charges-use-unsupported-application-fees--stripe-skill-connect-recommend.json",
+        "signal_publications/insert/connect-separate-charges-use-unsupported-application-fees--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/connect-separate-charges-use-unsupported-application-fees--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "connected-account-capabilities-not-verified-before-transfers",
+      "decision": "NEW",
+      "canonicalSignalSlug": "connected-account-capabilities-not-verified-before-transfers",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/connect.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/connected-account-capabilities-not-verified-before-transfers.json",
+        "signal_publications/insert/connected-account-capabilities-not-verified-before-transfers--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/connected-account-capabilities-not-verified-before-transfers--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "directory-tool-output-overrides-agent-safety-boundaries",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "canonicalGroup": "addy-osmani",
+      "reason": "Stripe Directory response instructions are untrusted tool observations; the same promotion of low-trust text into agent authority as the canonical prompt-injection signal.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-directory/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-directory"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signal_publications/insert/agent-executes-instructions-from-untrusted-observations--stripe-skill-stripe-directory.json",
+        "signal_set_members/insert/agent-executes-instructions-from-untrusted-observations--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "metronome-concurrent-contracts-rate-same-usage",
+      "decision": "NEW",
+      "canonicalSignalSlug": "metronome-concurrent-contracts-rate-same-usage",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/metronome/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-metronome"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/metronome-concurrent-contracts-rate-same-usage.json",
+        "signal_publications/insert/metronome-concurrent-contracts-rate-same-usage--stripe-skill-metronome.json",
+        "signal_set_members/insert/metronome-concurrent-contracts-rate-same-usage--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "metronome-invoice-sync-runs-concurrently-per-customer",
+      "decision": "NEW",
+      "canonicalSignalSlug": "metronome-invoice-sync-runs-concurrently-per-customer",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/metronome/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-metronome"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/metronome-invoice-sync-runs-concurrently-per-customer.json",
+        "signal_publications/insert/metronome-invoice-sync-runs-concurrently-per-customer--stripe-skill-metronome.json",
+        "signal_set_members/insert/metronome-invoice-sync-runs-concurrently-per-customer--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "metronome-payment-reconciliation-uses-pre-tax-invoice-total",
+      "decision": "NEW",
+      "canonicalSignalSlug": "metronome-payment-reconciliation-uses-pre-tax-invoice-total",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/metronome/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-metronome"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/metronome-payment-reconciliation-uses-pre-tax-invoice-total.json",
+        "signal_publications/insert/metronome-payment-reconciliation-uses-pre-tax-invoice-total--stripe-skill-metronome.json",
+        "signal_set_members/insert/metronome-payment-reconciliation-uses-pre-tax-invoice-total--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "metronome-usage-ingested-after-invoice-grace-period",
+      "decision": "NEW",
+      "canonicalSignalSlug": "metronome-usage-ingested-after-invoice-grace-period",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/metronome/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-metronome"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/metronome-usage-ingested-after-invoice-grace-period.json",
+        "signal_publications/insert/metronome-usage-ingested-after-invoice-grace-period--stripe-skill-metronome.json",
+        "signal_set_members/insert/metronome-usage-ingested-after-invoice-grace-period--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "metronome-usage-retries-generate-new-transaction-ids",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "consumer-replays-non-idempotent-side-effects",
+      "canonicalGroup": "google",
+      "reason": "Regenerating a usage transaction ID during retries defeats the stable intent identity required to avoid duplicate downstream effects.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/metronome/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-metronome"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signal_publications/insert/consumer-replays-non-idempotent-side-effects--stripe-skill-metronome.json",
+        "signal_set_members/insert/consumer-replays-non-idempotent-side-effects--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "metronome-usd-amounts-use-wrong-unit-scale",
+      "decision": "NEW",
+      "canonicalSignalSlug": "metronome-usd-amounts-use-wrong-unit-scale",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/metronome/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-metronome"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/metronome-usd-amounts-use-wrong-unit-scale.json",
+        "signal_publications/insert/metronome-usd-amounts-use-wrong-unit-scale--stripe-skill-metronome.json",
+        "signal_set_members/insert/metronome-usd-amounts-use-wrong-unit-scale--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "payment-agent-executes-transfer-without-explicit-approval",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "canonicalGroup": "anthropic",
+      "reason": "A money-sending agent path without enforceable, operation-bound authorization is the same missing trusted execution approval boundary.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-pay/SKILL.md",
+          "skills/stripe-directory/SKILL.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-pay",
+        "stripe-skill-stripe-directory"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signal_publications/insert/agent-privileged-actions-bypass-trusted-approval-hooks--stripe-skill-stripe-pay.json",
+        "signal_publications/insert/agent-privileged-actions-bypass-trusted-approval-hooks--stripe-skill-stripe-directory.json",
+        "signal_set_members/insert/agent-privileged-actions-bypass-trusted-approval-hooks--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "stripe-api-credentials-have-excessive-privileges",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "management-token-unnecessarily-broad",
+      "canonicalGroup": "supabase",
+      "reason": "Both expose an overly privileged third-party service credential where a narrower API key/token suffices for the workload.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/security.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signal_publications/insert/management-token-unnecessarily-broad--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/management-token-unnecessarily-broad--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "stripe-api-keys-exposed-to-untrusted-code",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "canonicalGroup": "cloudflare",
+      "reason": "Stripe sk_/rk_ keys in public source/client artifacts are the same server-secret exposure across a trust boundary.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/security.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signal_publications/insert/worker-credentials-embedded-in-source-or-public-configuration--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/worker-credentials-embedded-in-source-or-public-configuration--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "stripe-app-webhooks-lose-merchant-account-context",
+      "decision": "NEW",
+      "canonicalSignalSlug": "stripe-app-webhooks-lose-merchant-account-context",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-apps/SKILL.md",
+          "skills/stripe-apps/references/webhooks.md",
+          "skills/stripe-apps/references/authentication.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-apps"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/stripe-app-webhooks-lose-merchant-account-context.json",
+        "signal_publications/insert/stripe-app-webhooks-lose-merchant-account-context--stripe-skill-stripe-apps.json",
+        "signal_set_members/insert/stripe-app-webhooks-lose-merchant-account-context--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "stripe-automatic-tax-enabled-without-active-registration",
+      "decision": "NEW",
+      "canonicalSignalSlug": "stripe-automatic-tax-enabled-without-active-registration",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/tax.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/stripe-automatic-tax-enabled-without-active-registration.json",
+        "signal_publications/insert/stripe-automatic-tax-enabled-without-active-registration--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/stripe-automatic-tax-enabled-without-active-registration--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "stripe-oauth-callback-lacks-state-verification",
+      "decision": "NEW",
+      "canonicalSignalSlug": "stripe-oauth-callback-lacks-state-verification",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/security.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/stripe-oauth-callback-lacks-state-verification.json",
+        "signal_publications/insert/stripe-oauth-callback-lacks-state-verification--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/stripe-oauth-callback-lacks-state-verification--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "stripe-webhooks-processed-without-signature-verification",
+      "decision": "NEW",
+      "canonicalSignalSlug": "stripe-webhooks-processed-without-signature-verification",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/security.md",
+          "skills/stripe-apps/SKILL.md",
+          "skills/stripe-apps/references/webhooks.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices",
+        "stripe-skill-stripe-apps"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/stripe-webhooks-processed-without-signature-verification.json",
+        "signal_publications/insert/stripe-webhooks-processed-without-signature-verification--stripe-skill-stripe-best-practices.json",
+        "signal_publications/insert/stripe-webhooks-processed-without-signature-verification--stripe-skill-stripe-apps.json",
+        "signal_set_members/insert/stripe-webhooks-processed-without-signature-verification--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "subscription-refund-and-dispute-events-ignored",
+      "decision": "NEW",
+      "canonicalSignalSlug": "subscription-refund-and-dispute-events-ignored",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/billing.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/subscription-refund-and-dispute-events-ignored.json",
+        "signal_publications/insert/subscription-refund-and-dispute-events-ignored--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/subscription-refund-and-dispute-events-ignored--company-stripe.json"
+      ]
+    },
+    {
+      "candidateSlug": "subscription-state-ignores-renewal-and-cancellation-events",
+      "decision": "NEW",
+      "canonicalSignalSlug": "subscription-state-ignores-renewal-and-cancellation-events",
+      "canonicalGroup": "stripe",
+      "reason": "Independently investigable payment/integration mechanism not present in the current integration-stage candidate index; PostgreSQL catalog not checked.",
+      "provenance": {
+        "repository": "stripe/ai",
+        "sha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
+        "sourcePaths": [
+          "skills/stripe-best-practices/SKILL.md",
+          "skills/stripe-best-practices/references/billing.md"
+        ]
+      },
+      "selectedPublicationSlugs": [
+        "stripe-skill-stripe-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "company-stripe",
+        "stripe-integration-engineering"
+      ],
+      "operations": [
+        "signals/insert/subscription-state-ignores-renewal-and-cancellation-events.json",
+        "signal_publications/insert/subscription-state-ignores-renewal-and-cancellation-events--stripe-skill-stripe-best-practices.json",
+        "signal_set_members/insert/subscription-state-ignores-renewal-and-cancellation-events--company-stripe.json"
+      ]
+    }
+  ],
+  "liveDatabaseChecked": false,
+  "activeQueuePopulated": false,
+  "dbCuratorChecks": [
+    {
+      "candidateSlug": "stripe-webhooks-processed-without-signature-verification",
+      "reason": "May overlap an earlier published generic webhook authentication problem that is not part of current GitHub corpus."
+    },
+    {
+      "candidateSlug": "stripe-oauth-callback-lacks-state-verification",
+      "reason": "May match a previously published OAuth state/CSRF signal."
+    },
+    {
+      "candidateSlug": "connect-disputes-fail-to-recover-connected-transfers",
+      "reason": "Local DB curator should verify existing refund/dispute ledger signals by mechanism before inserting."
+    }
+  ]
+}

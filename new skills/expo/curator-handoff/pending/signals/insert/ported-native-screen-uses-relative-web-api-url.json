@@ -1,0 +1,29 @@
+{
+  "slug": "ported-native-screen-uses-relative-web-api-url",
+  "name": "Native Screen Uses an Unresolvable Relative Web API URL",
+  "summary": "A React web screen ported to native still fetches a relative /api path that has no browser origin on the device.",
+  "source": "ai",
+  "category": "CRS",
+  "areas": [
+    "mobile",
+    "api"
+  ],
+  "architectureStyles": [],
+  "languages": [
+    "typescript",
+    "javascript"
+  ],
+  "frameworks": [
+    "react-native"
+  ],
+  "runtimes": [],
+  "ecosystems": [],
+  "tools": [],
+  "agentEnvironments": [],
+  "problem": "Web apps resolve relative requests against the current page origin. A React Native app does not automatically host the old Next.js or web server under its screen URL; when migrated data code calls a relative endpoint without a configured reachable base, the request cannot reach the backend.",
+  "consequences": "Data-dependent screens or authentication flows fail on iOS/Android while continuing to work in the browser, often with misleading generic network errors.",
+  "detection": "Trace fetch/HTTP client base URLs in ported screens and check how the native runtime determines host and scheme. Run native requests against a real reachable backend rather than only Metro or a browser preview. A resolved absolute base configured by an HTTP client can make a relative call valid; test its final URL before reporting.",
+  "exceptions": "Web-only code or URL-resolution helpers that reliably convert relative paths to reachable absolute URLs are not affected.",
+  "reporter": null,
+  "recommendations": "Keep backend endpoints deployed and configure a reachable HTTPS API origin per environment; construct requests through a shared client with authenticated headers and clear error states. Test on a physical device and simulator on networks that cannot resolve localhost to the developer machine."
+}

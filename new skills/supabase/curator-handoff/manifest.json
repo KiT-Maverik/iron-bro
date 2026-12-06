@@ -1,0 +1,955 @@
+{
+  "schemaVersion": 1,
+  "sourceKey": "supabase",
+  "repository": "supabase/agent-skills",
+  "analysisSnapshotSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "sourceHeadAtCompletionSha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "reviewedAt": "2026-12-06",
+  "originalCandidateCount": 41,
+  "activeCandidateCount": 33,
+  "decisionCounts": {
+    "NEW": 33,
+    "DUPLICATE": 2,
+    "ENRICH": 6,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "comparisonScope": "Only source child PR and parent integration HEAD GitHub candidate corpus; no PostgreSQL or open sibling PRs scanned",
+  "dbCatalogChecked": false,
+  "localQueuePopulated": false,
+  "previewExecuted": false,
+  "dbApplied": false,
+  "canonicalSeedEdits": [
+    "sentry/bulk-operation-performs-individual-database-writes",
+    "sentry/frequent-query-missing-matching-index",
+    "addy-osmani/n-plus-one-queries-in-list-rendering",
+    "addy-osmani/non-atomic-idempotency-key-claim",
+    "cloudflare/worker-credentials-embedded-in-source-or-public-configuration"
+  ],
+  "localCanonicalEnrichment": "revoked-permission-remains-in-jwt",
+  "renamedCandidateSlugs": {
+    "sequential-id-policy-hurts-write-heavy-index-locality": "random-primary-keys-degrade-write-heavy-index-locality"
+  },
+  "setProposals": [
+    {
+      "slug": "supabase-agent-skills",
+      "approved": false,
+      "proposedMemberSlugs": [
+        "absolute-instants-stored-as-local-timestamps",
+        "anonymous-account-mistaken-for-verified-user",
+        "app-database-role-granted-unnecessary-privileges",
+        "bulk-operation-performs-individual-database-writes",
+        "frequent-query-missing-matching-index",
+        "data-api-table-missing-role-grant",
+        "database-connections-scale-with-each-request",
+        "definer-view-bypasses-table-rls",
+        "revoked-permission-remains-in-jwt",
+        "exposed-table-without-row-level-security",
+        "external-io-performed-while-holding-db-lock",
+        "foreign-key-lookup-unindexed-during-parent-deletion",
+        "full-index-bloated-by-irrelevant-rows",
+        "heap-fetch-heavy-query-with-uncovered-index",
+        "idle-in-transaction-sessions-retain-locks",
+        "large-retention-table-deletion-causes-operational-spikes",
+        "management-token-unnecessarily-broad",
+        "monetary-values-stored-without-exact-decimal-semantics",
+        "multirow-transaction-lock-order-inconsistency",
+        "named-prepared-statements-assume-sticky-session",
+        "parallel-job-workers-block-on-first-queued-row",
+        "n-plus-one-queries-in-list-rendering",
+        "planner-statistics-stale-after-data-distribution-change",
+        "quoted-schema-identifiers-mismatch-application-sql",
+        "rls-policy-repeats-stable-identity-work-per-row",
+        "rls-update-row-invisible-to-user",
+        "role-only-row-access-policy",
+        "schema-change-skips-project-migration-source",
+        "security-definer-function-exposes-privileged-operation",
+        "non-atomic-idempotency-key-claim",
+        "random-primary-keys-degrade-write-heavy-index-locality",
+        "storage-overwrite-policy-missing-required-permissions",
+        "substring-scans-used-for-token-search",
+        "worker-credentials-embedded-in-source-or-public-configuration",
+        "unattributed-production-database-query-cost",
+        "unbounded-offset-pagination-degrades-on-deep-pages",
+        "update-policy-permits-row-owner-reassignment",
+        "user-editable-jwt-claim-controls-access"
+      ],
+      "queuedInsert": false,
+      "queuedMembershipCount": 0,
+      "reason": "Editorial signal group not registered"
+    },
+    {
+      "slug": "company-supabase",
+      "approved": false,
+      "proposedMemberSlugs": [
+        "absolute-instants-stored-as-local-timestamps",
+        "anonymous-account-mistaken-for-verified-user",
+        "app-database-role-granted-unnecessary-privileges",
+        "bulk-operation-performs-individual-database-writes",
+        "frequent-query-missing-matching-index",
+        "data-api-table-missing-role-grant",
+        "database-connections-scale-with-each-request",
+        "definer-view-bypasses-table-rls",
+        "revoked-permission-remains-in-jwt",
+        "exposed-table-without-row-level-security",
+        "external-io-performed-while-holding-db-lock",
+        "foreign-key-lookup-unindexed-during-parent-deletion",
+        "full-index-bloated-by-irrelevant-rows",
+        "heap-fetch-heavy-query-with-uncovered-index",
+        "idle-in-transaction-sessions-retain-locks",
+        "large-retention-table-deletion-causes-operational-spikes",
+        "management-token-unnecessarily-broad",
+        "monetary-values-stored-without-exact-decimal-semantics",
+        "multirow-transaction-lock-order-inconsistency",
+        "named-prepared-statements-assume-sticky-session",
+        "parallel-job-workers-block-on-first-queued-row",
+        "n-plus-one-queries-in-list-rendering",
+        "planner-statistics-stale-after-data-distribution-change",
+        "quoted-schema-identifiers-mismatch-application-sql",
+        "rls-policy-repeats-stable-identity-work-per-row",
+        "rls-update-row-invisible-to-user",
+        "role-only-row-access-policy",
+        "schema-change-skips-project-migration-source",
+        "security-definer-function-exposes-privileged-operation",
+        "non-atomic-idempotency-key-claim",
+        "random-primary-keys-degrade-write-heavy-index-locality",
+        "storage-overwrite-policy-missing-required-permissions",
+        "substring-scans-used-for-token-search",
+        "worker-credentials-embedded-in-source-or-public-configuration",
+        "unattributed-production-database-query-cost",
+        "unbounded-offset-pagination-degrades-on-deep-pages",
+        "update-policy-permits-row-owner-reassignment",
+        "user-editable-jwt-claim-controls-access"
+      ],
+      "queuedInsert": false,
+      "queuedMembershipCount": 0,
+      "reason": "Verified Supabase publisher but canonical company-supabase set not registered"
+    }
+  ],
+  "candidates": [
+    {
+      "candidateSlug": "absolute-instants-stored-as-local-timestamps",
+      "decision": "NEW",
+      "canonicalSignalSlug": "absolute-instants-stored-as-local-timestamps",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/absolute-instants-stored-as-local-timestamps.json",
+        "signal_publications/insert/absolute-instants-stored-as-local-timestamps--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "anonymous-account-mistaken-for-verified-user",
+      "decision": "NEW",
+      "canonicalSignalSlug": "anonymous-account-mistaken-for-verified-user",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/anonymous-account-mistaken-for-verified-user.json",
+        "signal_publications/insert/anonymous-account-mistaken-for-verified-user--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "app-database-role-granted-unnecessary-privileges",
+      "decision": "NEW",
+      "canonicalSignalSlug": "app-database-role-granted-unnecessary-privileges",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/app-database-role-granted-unnecessary-privileges.json",
+        "signal_publications/insert/app-database-role-granted-unnecessary-privileges--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "bulk-ingest-performs-one-transaction-per-row",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "bulk-operation-performs-individual-database-writes",
+      "canonicalGroup": "sentry",
+      "rationale": "Same independent per-row write/transaction overhead during a safe batch workload; canonical now covers Postgres COPY and batched inserts.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/bulk-operation-performs-individual-database-writes--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "composite-index-prefix-mismatches-workload",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "frequent-query-missing-matching-index",
+      "canonicalGroup": "sentry",
+      "rationale": "Same missing compatible query access path; expanded canonical to match PostgreSQL composite index leading-column/predicate patterns.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/frequent-query-missing-matching-index--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "data-api-table-missing-role-grant",
+      "decision": "NEW",
+      "canonicalSignalSlug": "data-api-table-missing-role-grant",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/data-api-table-missing-role-grant.json",
+        "signal_publications/insert/data-api-table-missing-role-grant--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "database-connections-scale-with-each-request",
+      "decision": "NEW",
+      "canonicalSignalSlug": "database-connections-scale-with-each-request",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/database-connections-scale-with-each-request.json",
+        "signal_publications/insert/database-connections-scale-with-each-request--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "definer-view-bypasses-table-rls",
+      "decision": "NEW",
+      "canonicalSignalSlug": "definer-view-bypasses-table-rls",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/definer-view-bypasses-table-rls.json",
+        "signal_publications/insert/definer-view-bypasses-table-rls--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "deleted-user-access-token-still-authorizes",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "revoked-permission-remains-in-jwt",
+      "canonicalGroup": "supabase",
+      "rationale": "Same stale signed JWT authorization after intended revocation; expanded source canonical to account bans/deletion as well as revoked roles.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/revoked-permission-remains-in-jwt--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "exposed-table-without-row-level-security",
+      "decision": "NEW",
+      "canonicalSignalSlug": "exposed-table-without-row-level-security",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core",
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/exposed-table-without-row-level-security.json",
+        "signal_publications/insert/exposed-table-without-row-level-security--supabase-agent-skill-core.json",
+        "signal_publications/insert/exposed-table-without-row-level-security--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "external-io-performed-while-holding-db-lock",
+      "decision": "NEW",
+      "canonicalSignalSlug": "external-io-performed-while-holding-db-lock",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/external-io-performed-while-holding-db-lock.json",
+        "signal_publications/insert/external-io-performed-while-holding-db-lock--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "foreign-key-lookup-unindexed-during-parent-deletion",
+      "decision": "NEW",
+      "canonicalSignalSlug": "foreign-key-lookup-unindexed-during-parent-deletion",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/foreign-key-lookup-unindexed-during-parent-deletion.json",
+        "signal_publications/insert/foreign-key-lookup-unindexed-during-parent-deletion--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "frequent-selective-query-without-usable-index",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "frequent-query-missing-matching-index",
+      "canonicalGroup": "sentry",
+      "rationale": "Same frequent selective query scanning a large relation without a matching index, already addressed in canonical.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/frequent-query-missing-matching-index--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "full-index-bloated-by-irrelevant-rows",
+      "decision": "NEW",
+      "canonicalSignalSlug": "full-index-bloated-by-irrelevant-rows",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/full-index-bloated-by-irrelevant-rows.json",
+        "signal_publications/insert/full-index-bloated-by-irrelevant-rows--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "heap-fetch-heavy-query-with-uncovered-index",
+      "decision": "NEW",
+      "canonicalSignalSlug": "heap-fetch-heavy-query-with-uncovered-index",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/heap-fetch-heavy-query-with-uncovered-index.json",
+        "signal_publications/insert/heap-fetch-heavy-query-with-uncovered-index--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "idle-in-transaction-sessions-retain-locks",
+      "decision": "NEW",
+      "canonicalSignalSlug": "idle-in-transaction-sessions-retain-locks",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/idle-in-transaction-sessions-retain-locks.json",
+        "signal_publications/insert/idle-in-transaction-sessions-retain-locks--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "jsonb-query-uses-incompatible-index-operators",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "frequent-query-missing-matching-index",
+      "canonicalGroup": "sentry",
+      "rationale": "Same incompatible index access path for real filter operators; canonical now covers JSONB GIN/operator-class and expression-index constraints.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/frequent-query-missing-matching-index--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "large-retention-table-deletion-causes-operational-spikes",
+      "decision": "NEW",
+      "canonicalSignalSlug": "large-retention-table-deletion-causes-operational-spikes",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/large-retention-table-deletion-causes-operational-spikes.json",
+        "signal_publications/insert/large-retention-table-deletion-causes-operational-spikes--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "management-token-unnecessarily-broad",
+      "decision": "NEW",
+      "canonicalSignalSlug": "management-token-unnecessarily-broad",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/management-token-unnecessarily-broad.json",
+        "signal_publications/insert/management-token-unnecessarily-broad--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "monetary-values-stored-without-exact-decimal-semantics",
+      "decision": "NEW",
+      "canonicalSignalSlug": "monetary-values-stored-without-exact-decimal-semantics",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/monetary-values-stored-without-exact-decimal-semantics.json",
+        "signal_publications/insert/monetary-values-stored-without-exact-decimal-semantics--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "multirow-transaction-lock-order-inconsistency",
+      "decision": "NEW",
+      "canonicalSignalSlug": "multirow-transaction-lock-order-inconsistency",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/multirow-transaction-lock-order-inconsistency.json",
+        "signal_publications/insert/multirow-transaction-lock-order-inconsistency--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "named-prepared-statements-assume-sticky-session",
+      "decision": "NEW",
+      "canonicalSignalSlug": "named-prepared-statements-assume-sticky-session",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/named-prepared-statements-assume-sticky-session.json",
+        "signal_publications/insert/named-prepared-statements-assume-sticky-session--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "parallel-job-workers-block-on-first-queued-row",
+      "decision": "NEW",
+      "canonicalSignalSlug": "parallel-job-workers-block-on-first-queued-row",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/parallel-job-workers-block-on-first-queued-row.json",
+        "signal_publications/insert/parallel-job-workers-block-on-first-queued-row--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "per-record-dependent-reads-create-n-plus-one-queries",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "n-plus-one-queries-in-list-rendering",
+      "canonicalGroup": "addy-osmani",
+      "rationale": "Same per-parent dependent SQL read as item count grows; canonical already includes ORM and PostgREST traces.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/n-plus-one-queries-in-list-rendering--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "planner-statistics-stale-after-data-distribution-change",
+      "decision": "NEW",
+      "canonicalSignalSlug": "planner-statistics-stale-after-data-distribution-change",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/planner-statistics-stale-after-data-distribution-change.json",
+        "signal_publications/insert/planner-statistics-stale-after-data-distribution-change--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "quoted-schema-identifiers-mismatch-application-sql",
+      "decision": "NEW",
+      "canonicalSignalSlug": "quoted-schema-identifiers-mismatch-application-sql",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/quoted-schema-identifiers-mismatch-application-sql.json",
+        "signal_publications/insert/quoted-schema-identifiers-mismatch-application-sql--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "revoked-permission-remains-in-jwt",
+      "decision": "NEW",
+      "canonicalSignalSlug": "revoked-permission-remains-in-jwt",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/revoked-permission-remains-in-jwt.json",
+        "signal_publications/insert/revoked-permission-remains-in-jwt--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "rls-policy-repeats-stable-identity-work-per-row",
+      "decision": "NEW",
+      "canonicalSignalSlug": "rls-policy-repeats-stable-identity-work-per-row",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core",
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/rls-policy-repeats-stable-identity-work-per-row.json",
+        "signal_publications/insert/rls-policy-repeats-stable-identity-work-per-row--supabase-agent-skill-core.json",
+        "signal_publications/insert/rls-policy-repeats-stable-identity-work-per-row--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "rls-update-row-invisible-to-user",
+      "decision": "NEW",
+      "canonicalSignalSlug": "rls-update-row-invisible-to-user",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/rls-update-row-invisible-to-user.json",
+        "signal_publications/insert/rls-update-row-invisible-to-user--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "role-only-row-access-policy",
+      "decision": "NEW",
+      "canonicalSignalSlug": "role-only-row-access-policy",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/role-only-row-access-policy.json",
+        "signal_publications/insert/role-only-row-access-policy--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "schema-change-skips-project-migration-source",
+      "decision": "NEW",
+      "canonicalSignalSlug": "schema-change-skips-project-migration-source",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/schema-change-skips-project-migration-source.json",
+        "signal_publications/insert/schema-change-skips-project-migration-source--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "security-definer-function-exposes-privileged-operation",
+      "decision": "NEW",
+      "canonicalSignalSlug": "security-definer-function-exposes-privileged-operation",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/security-definer-function-exposes-privileged-operation.json",
+        "signal_publications/insert/security-definer-function-exposes-privileged-operation--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "select-then-insert-allows-duplicate-race",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "non-atomic-idempotency-key-claim",
+      "canonicalGroup": "addy-osmani",
+      "rationale": "Same non-atomic read-then-claim TOCTOU for a unique business/idempotency key; canonical broadened for creation and explicit conflict outcomes.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/non-atomic-idempotency-key-claim--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "sequential-id-policy-hurts-write-heavy-index-locality",
+      "decision": "NEW",
+      "canonicalSignalSlug": "random-primary-keys-degrade-write-heavy-index-locality",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/random-primary-keys-degrade-write-heavy-index-locality.json",
+        "signal_publications/insert/random-primary-keys-degrade-write-heavy-index-locality--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "storage-overwrite-policy-missing-required-permissions",
+      "decision": "NEW",
+      "canonicalSignalSlug": "storage-overwrite-policy-missing-required-permissions",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/storage-overwrite-policy-missing-required-permissions.json",
+        "signal_publications/insert/storage-overwrite-policy-missing-required-permissions--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "substring-scans-used-for-token-search",
+      "decision": "NEW",
+      "canonicalSignalSlug": "substring-scans-used-for-token-search",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/substring-scans-used-for-token-search.json",
+        "signal_publications/insert/substring-scans-used-for-token-search--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "supabase-privileged-key-shipped-to-client",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "canonicalGroup": "cloudflare",
+      "rationale": "Same sensitive privileged server token in a public client bundle; canonical now covers Supabase service-role and secret keys.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/worker-credentials-embedded-in-source-or-public-configuration--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "unattributed-production-database-query-cost",
+      "decision": "NEW",
+      "canonicalSignalSlug": "unattributed-production-database-query-cost",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/unattributed-production-database-query-cost.json",
+        "signal_publications/insert/unattributed-production-database-query-cost--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "unbounded-offset-pagination-degrades-on-deep-pages",
+      "decision": "NEW",
+      "canonicalSignalSlug": "unbounded-offset-pagination-degrades-on-deep-pages",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-postgres-best-practices"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/unbounded-offset-pagination-degrades-on-deep-pages.json",
+        "signal_publications/insert/unbounded-offset-pagination-degrades-on-deep-pages--supabase-agent-skill-postgres-best-practices.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "update-policy-permits-row-owner-reassignment",
+      "decision": "NEW",
+      "canonicalSignalSlug": "update-policy-permits-row-owner-reassignment",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/update-policy-permits-row-owner-reassignment.json",
+        "signal_publications/insert/update-policy-permits-row-owner-reassignment--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    },
+    {
+      "candidateSlug": "user-editable-jwt-claim-controls-access",
+      "decision": "NEW",
+      "canonicalSignalSlug": "user-editable-jwt-claim-controls-access",
+      "canonicalGroup": "supabase",
+      "rationale": "Standalone inspectable failure mechanism distinct from existing merged GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "supabase-agent-skill-core"
+      ],
+      "proposedSetSlugs": [
+        "supabase-agent-skills",
+        "company-supabase"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/user-editable-jwt-claim-controls-access.json",
+        "signal_publications/insert/user-editable-jwt-claim-controls-access--supabase-agent-skill-core.json"
+      ],
+      "sourceCommit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
+    }
+  ],
+  "operationCounts": {
+    "signalsInsert": 33,
+    "publicationsInsert": 2,
+    "signalPublicationsInsert": 40,
+    "signalSetMembersInsert": 0,
+    "signalSetsInsert": 0,
+    "total": 75
+  }
+}

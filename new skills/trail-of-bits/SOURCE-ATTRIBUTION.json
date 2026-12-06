@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "trailofbits/skills",
+  "sourceSha": "149d7b21f4067765b82e67029730b42d228ef4b4",
+  "relationshipKind": "official-company-source",
+  "company": "Trail of Bits",
+  "evidenceUrls": [
+    "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/README.md",
+    "https://github.com/trailofbits/skills/blob/149d7b21f4067765b82e67029730b42d228ef4b4/LICENSE"
+  ],
+  "license": "CC BY-SA 4.0",
+  "proposedNewSet": {
+    "slug": "company-trail-of-bits",
+    "type": "other",
+    "status": "unregistered-editorial-proposal"
+  },
+  "candidateMembershipProposals": [
+    {
+      "candidateSlug": "ai-output-passed-to-shell-evaluation",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "algorand-logic-signature-allows-unexpected-rekey",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-algo"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "algorand-payment-unchecked-close-remainder",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-algo"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "compiler-removes-sensitive-memory-wipe",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-zeroize"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "cosmos-consensus-logic-has-nondeterministic-iteration",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-cosmos"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "cryptographic-timing-depends-on-secret",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-timing"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "dependency-install-hooks-run-with-excess-build-privilege",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-supply"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "fee-charging-token-credited-at-nominal-amount",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-token"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "fuzz-harness-does-not-reach-deeper-parser",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-fuzz"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "privileged-ai-agent-reviews-untrusted-pr-head",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "secret-copies-bypass-zeroization-lifecycle",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-zeroize"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "security-config-invalid-value-disables-protection",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-sharp"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "security-fix-tested-only-against-original-payload",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-patch"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "solana-cpi-target-is-not-authenticated",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-solana"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "solana-role-pda-accepts-unverified-bump",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-solana"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "starknet-l1-handler-does-not-validate-origin",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-cairo"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "substrate-variable-work-is-undercharged",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-substrate"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "token-verifier-trusts-attacker-selected-algorithm",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-sharp"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "ton-forwarded-value-not-covered-by-message",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-ton"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "ton-jetton-notification-accepts-fake-wallet",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-ton"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "wildcard-ai-action-actor-authorization",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    },
+    {
+      "candidateSlug": "agent-executes-instructions-from-untrusted-observations",
+      "wasSourceDuplicate": "untrusted-issue-content-controls-privileged-ai-task",
+      "sourcePublicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "setSlugs": [
+        "company-trail-of-bits"
+      ]
+    }
+  ],
+  "reporter": null,
+  "noCompanyEndorsementClaim": true,
+  "liveDbNotQueried": true
+}
