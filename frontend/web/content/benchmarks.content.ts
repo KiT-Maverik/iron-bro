@@ -13,7 +13,7 @@ export const benchmarkAreas = {
     FS: 'Full-stack',
 } as const;
 
-type BenchmarkArea = keyof typeof benchmarkAreas;
+export type BenchmarkArea = keyof typeof benchmarkAreas;
 
 type Benchmark = {
     slug: string;
@@ -105,6 +105,9 @@ export type BenchmarkReport = {
     description: string;
     publishedAt: string;
     models: readonly string[];
+    /** URLs of the two source Markdown documents when they are published. */
+    reportMarkdownUrl?: string;
+    protocolMarkdownUrl?: string;
 };
 
 export const benchmarkReports: readonly BenchmarkReport[] = [];
@@ -113,4 +116,42 @@ export function reportsForBenchmark(benchmark: Benchmark) {
     return benchmarkReports
         .filter((report) => report.benchmarkSlug === benchmark.slug)
         .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
+}
+
+export function benchmarkReportHref(benchmark: Benchmark, id: string): string {
+    return `/benchmarks/${benchmark.slug}/${encodeURIComponent(id)}`;
+}
+
+/**
+ * Published reports resolve by their stable ID. An unpublished area resolves by
+ * its canonical report code, so every upcoming report has a useful detail URL.
+ * Do not treat a placeholder as a published result.
+ */
+export function resolveBenchmarkReport(benchmark: Benchmark, id: string) {
+    const published = reportsForBenchmark(benchmark).find((report) => report.id === id);
+    if (published) {
+        return {
+            ...published,
+            code: benchmarkReportCode(benchmark, published.area),
+            published: true as const,
+        };
+    }
+
+    const area = (Object.keys(benchmarkAreas) as BenchmarkArea[]).find(
+        (candidate) => benchmarkReportCode(benchmark, candidate) === id,
+    );
+    if (!area) return undefined;
+
+    return {
+        id,
+        benchmarkSlug: benchmark.slug,
+        area,
+        title: `Upcoming Report | ${benchmarkAreas[area]}`,
+        description: `${benchmark.description} This report will cover ${benchmarkAreas[area]}.`,
+        models: [] as readonly string[],
+        code: id,
+        published: false as const,
+        reportMarkdownUrl: undefined,
+        protocolMarkdownUrl: undefined,
+    };
 }
