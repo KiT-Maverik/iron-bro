@@ -1,0 +1,24 @@
+{
+  "slug": "scattered-agent-instructions",
+  "name": "Scattered Agent Instructions",
+  "summary": "Interdependent definitions, rules and caveats are fragmented across documents.",
+  "source": "ai",
+  "category": "AIE",
+  "areas": [
+    "documentation",
+    "agent-context"
+  ],
+  "architectureStyles": [],
+  "languages": [],
+  "frameworks": [],
+  "runtimes": [],
+  "ecosystems": [],
+  "tools": [],
+  "agentEnvironments": [],
+  "problem": "An agent must assemble a single concept from separated instruction locations, making it easy to see its rule without its exceptions.",
+  "consequences": "Agents apply partial rules and maintainers update only one fragment.",
+  "detection": "Trace one recurring instruction concept and locate all definitions, decisions and caveats required to execute it correctly.",
+  "recommendations": "Co-locate a concept's definition, rules and caveats under one accessible heading; use pointers for genuinely separate branches.",
+  "exceptions": "Separate procedures and references are legitimate when each remains self-contained and links are unambiguous.",
+  "reporter": null
+}

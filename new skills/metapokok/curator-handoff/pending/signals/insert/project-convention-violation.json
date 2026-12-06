@@ -1,0 +1,23 @@
+{
+  "slug": "project-convention-violation",
+  "name": "Project Convention Violation",
+  "summary": "A change contradicts a documented project-specific engineering convention.",
+  "source": "ai",
+  "category": "CDQ",
+  "areas": [
+    "repository"
+  ],
+  "architectureStyles": [],
+  "languages": [],
+  "frameworks": [],
+  "runtimes": [],
+  "ecosystems": [],
+  "tools": [],
+  "agentEnvironments": [],
+  "problem": "The implementation ignores an authoritative local standard or architectural decision despite alternatives compliant with the project contract.",
+  "consequences": "Inconsistent code weakens maintenance expectations and undermines automated agent workflows.",
+  "detection": "Cite a specific current rule from project docs or tooling and locate the code that contradicts it; account for intentional exemptions.",
+  "recommendations": "Conform the change to the recorded convention or revise the convention through an explicit decision.",
+  "exceptions": "A generic personal preference or Fowler smell is not a hard violation without an applicable project rule.",
+  "reporter": null
+}
