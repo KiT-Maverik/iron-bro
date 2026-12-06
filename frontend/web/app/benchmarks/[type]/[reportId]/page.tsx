@@ -1,10 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import {
-    benchmarkReportHref,
-    findBenchmark,
-    resolveBenchmarkReport,
-} from '../../../../content/benchmarks.content';
+import { benchmarkReportHref, findBenchmark, resolveBenchmarkReport } from '../../../../content/benchmarks.content';
 import { PageHeader } from '../../../_components/PageHeader';
 import { BenchmarkReportTabs } from '../../_components/BenchmarkReportTabs';
 import styles from '../../benchmarks.module.css';
