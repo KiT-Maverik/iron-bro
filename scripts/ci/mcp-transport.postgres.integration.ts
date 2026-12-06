@@ -11,12 +11,7 @@ import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { after, test } from 'node:test';
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
-import {
-    Users_Table,
-    Signals_Table,
-    SignalSets_Table,
-    SignalSetMembers_Table,
-} from '@iron-bro/db/restricted';
+import { Users_Table, Signals_Table, SignalSets_Table, SignalSetMembers_Table } from '@iron-bro/db/restricted';
 
 if (!process.env.DATABASE_URL || process.env.CI !== 'true') {
     throw new Error('Real MCP E2E must run only against a disposable CI PostgreSQL database');
@@ -70,31 +65,36 @@ after(async () => {
 function bearer(subject: string, scope = 'ironbro:mcp') {
     const now = Math.floor(Date.now() / 1000);
     const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'e2e', typ: 'at+jwt' })).toString('base64url');
-    const claims = Buffer.from(JSON.stringify({
-        iss: issuer,
-        sub: subject,
-        aud: audience,
-        scope,
-        iat: now - 5,
-        nbf: now - 5,
-        exp: now + 300,
-    })).toString('base64url');
+    const claims = Buffer.from(
+        JSON.stringify({
+            iss: issuer,
+            sub: subject,
+            aud: audience,
+            scope,
+            iat: now - 5,
+            nbf: now - 5,
+            exp: now + 300,
+        }),
+    ).toString('base64url');
     return `${header}.${claims}.${sign('RSA-SHA256', Buffer.from(`${header}.${claims}`), privateKey).toString('base64url')}`;
 }
 
 async function rpc(method: string, params: unknown, jwt?: string) {
-    const response = await POST(new Request(audience, {
-        method: 'POST',
-        headers: {
-            'content-type': 'application/json',
-            accept: 'application/json, text/event-stream',
-            'mcp-protocol-version': '2025-06-18',
-            ...(jwt === undefined ? {} : { authorization: `Bearer ${jwt}` }),
-        },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    }));
+    const response = await POST(
+        new Request(audience, {
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                accept: 'application/json, text/event-stream',
+                'mcp-protocol-version': '2025-06-18',
+                ...(jwt === undefined ? {} : { authorization: `Bearer ${jwt}` }),
+            },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        }),
+    );
     const body = await response.text();
-    const frames = body.split(/\r?\n/)
+    const frames = body
+        .split(/\r?\n/)
         .filter((line) => line.trimStart().startsWith('data:'))
         .map((line) => JSON.parse(line.trimStart().slice(5).trim()));
     const messages = frames.length ? frames : [JSON.parse(body)];
@@ -108,11 +108,20 @@ function outcome(event: Awaited<ReturnType<typeof rpc>>) {
 }
 
 const context = {
-    languages: [], frameworks: [], runtimes: [], ecosystems: [], tools: [], agentEnvironments: [],
+    languages: [],
+    frameworks: [],
+    runtimes: [],
+    ecosystems: [],
+    tools: [],
+    agentEnvironments: [],
 };
 const skipped = (signalId: string) => ({
-    signalId, checkStatus: 'skipped', finding: 'skipped', userVerdict: 'skipped',
-    fixStatus: 'skipped', signalFeedback: 'not-evaluated',
+    signalId,
+    checkStatus: 'skipped',
+    finding: 'skipped',
+    userVerdict: 'skipped',
+    fixStatus: 'skipped',
+    signalFeedback: 'not-evaluated',
 });
 
 test('signed OAuth -> real MCP -> Express -> PostgreSQL: owner isolation, report and recovery', async () => {
@@ -127,74 +136,131 @@ test('signed OAuth -> real MCP -> Express -> PostgreSQL: owner isolation, report
     const secondList = await rpc('tools/list', {}, beta);
     assert.equal(secondList.status, 200);
 
-    const [first, second] = await db.select({ id: Users_Table.id }).from(Users_Table)
+    const [first, second] = await db
+        .select({ id: Users_Table.id })
+        .from(Users_Table)
         .where(eq(Users_Table.authIssuer, issuer));
     assert.ok(first && second);
     assert.notEqual(first.id, second.id, 'distinct provider subjects must not share an internal UUID');
 
-    const signals = await db.insert(Signals_Table).values(
-        Array.from({ length: 2 }, (_, i) => ({
-            slug: `mcp-transport-pg-${i}-${randomUUID()}`,
-            name: `Full transport fixture signal ${i}`,
-            summary: 'Full transport/report integration fixture',
-            source: 'human' as const,
-            category: 'CDQ' as const,
-            areas: ['backend'] as const,
-            languages: ['typescript'],
-            problem: 'Ensure every production boundary preserves ownership',
-            consequences: 'Test only',
-            detection: 'PostgreSQL integration test',
-            remediation: 'No action',
-            exceptions: 'Fixture only',
-            reporter: null,
-        })),
-    ).returning({ id: Signals_Table.id });
-    const [set] = await db.insert(SignalSets_Table).values({
-        slug: `mcp-transport-pg-${randomUUID()}`,
-        name: 'Authenticated transport Postgres fixture',
-        type: 'dynamic',
-    }).returning({ id: SignalSets_Table.id });
+    const signals = await db
+        .insert(Signals_Table)
+        .values(
+            Array.from({ length: 2 }, (_, i) => ({
+                slug: `mcp-transport-pg-${i}-${randomUUID()}`,
+                name: `Full transport fixture signal ${i}`,
+                summary: 'Full transport/report integration fixture',
+                source: 'human' as const,
+                category: 'CDQ' as const,
+                areas: ['backend'] as const,
+                languages: ['typescript'],
+                problem: 'Ensure every production boundary preserves ownership',
+                consequences: 'Test only',
+                detection: 'PostgreSQL integration test',
+                remediation: 'No action',
+                exceptions: 'Fixture only',
+                reporter: null,
+            })),
+        )
+        .returning({ id: Signals_Table.id });
+    const [set] = await db
+        .insert(SignalSets_Table)
+        .values({
+            slug: `mcp-transport-pg-${randomUUID()}`,
+            name: 'Authenticated transport Postgres fixture',
+            type: 'dynamic',
+        })
+        .returning({ id: SignalSets_Table.id });
     assert.ok(set);
     await db.insert(SignalSetMembers_Table).values(signals.map((signal) => ({ setId: set.id, signalId: signal.id })));
 
-    const startedCall = await rpc('tools/call', { name: 'start_review', arguments: {
-        setId: set.id, selectionLimit: 2, batchSize: 10, idempotencyKey: randomUUID(),
-    } }, alpha);
+    const startedCall = await rpc(
+        'tools/call',
+        {
+            name: 'start_review',
+            arguments: {
+                setId: set.id,
+                selectionLimit: 2,
+                batchSize: 10,
+                idempotencyKey: randomUUID(),
+            },
+        },
+        alpha,
+    );
     assert.equal(startedCall.status, 200);
     const started = outcome(startedCall);
     assert.ok(started.requestId, 'sequential start must issue a real original requestId');
     assert.equal(started.signals.length, 2);
 
-    const forbidden = await rpc('tools/call', { name: 'get_pending_signals', arguments: {
-        reviewSessionId: started.reviewSessionId,
-    } }, beta);
+    const forbidden = await rpc(
+        'tools/call',
+        {
+            name: 'get_pending_signals',
+            arguments: {
+                reviewSessionId: started.reviewSessionId,
+            },
+        },
+        beta,
+    );
     assert.equal(forbidden.status, 200);
     assert.equal(forbidden.message?.result?.isError, true);
     assert.equal(outcome(forbidden).code, 'REVIEW_NOT_FOUND');
 
-    const pending = outcome(await rpc('tools/call', { name: 'get_pending_signals', arguments: {
-        reviewSessionId: started.reviewSessionId,
-    } }, alpha));
+    const pending = outcome(
+        await rpc(
+            'tools/call',
+            {
+                name: 'get_pending_signals',
+                arguments: {
+                    reviewSessionId: started.reviewSessionId,
+                },
+            },
+            alpha,
+        ),
+    );
     assert.equal(pending.deliveries[0]?.requestId, started.requestId);
 
-    const invalid = await rpc('tools/call', { name: 'report', arguments: {
-        requestId: started.requestId,
-        projectContext: { ...context, company: 'must-not-be-stored' },
-        checks: started.signals.map(({ id }: { id: string }) => skipped(id)),
-    } }, alpha);
+    const invalid = await rpc(
+        'tools/call',
+        {
+            name: 'report',
+            arguments: {
+                requestId: started.requestId,
+                projectContext: { ...context, company: 'must-not-be-stored' },
+                checks: started.signals.map(({ id }: { id: string }) => skipped(id)),
+            },
+        },
+        alpha,
+    );
     assert.equal(invalid.message?.result?.isError, true, 'reject prohibited company fields');
 
-    const reportedCall = await rpc('tools/call', { name: 'report', arguments: {
-        requestId: started.requestId,
-        projectContext: context,
-        checks: started.signals.map(({ id }: { id: string }) => skipped(id)),
-    } }, alpha);
+    const reportedCall = await rpc(
+        'tools/call',
+        {
+            name: 'report',
+            arguments: {
+                requestId: started.requestId,
+                projectContext: context,
+                checks: started.signals.map(({ id }: { id: string }) => skipped(id)),
+            },
+        },
+        alpha,
+    );
     assert.equal(reportedCall.status, 200);
     assert.equal(outcome(reportedCall).isReported, true);
 
-    const historic = outcome(await rpc('tools/call', { name: 'get_review_session', arguments: {
-        reviewSessionId: started.reviewSessionId,
-    } }, alpha));
+    const historic = outcome(
+        await rpc(
+            'tools/call',
+            {
+                name: 'get_review_session',
+                arguments: {
+                    reviewSessionId: started.reviewSessionId,
+                },
+            },
+            alpha,
+        ),
+    );
     assert.equal(historic.review.status, 'completed');
     assert.equal(historic.review.issuedChecks, 2);
     assert.equal(historic.review.pending, 0);
