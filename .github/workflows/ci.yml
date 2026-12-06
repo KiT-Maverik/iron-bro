@@ -110,11 +110,13 @@ jobs:
 
     postgres-integration:
         name: Review DB integration
-        # Full-quality PRs plus post-merge develop/master: never production DB.
-        # The populated pre-v2 upgrade gate must survive #154 -> #132 -> develop/master.
+        # Full-quality PRs, ALL master-bound release PRs and post-merge
+        # develop/master pushes: disposable PostgreSQL only, never production.
+        # The populated pre-v2 gate must survive #154 -> #132 -> develop/master.
         if: >-
             (github.event_name == 'pull_request' &&
-             contains(github.event.pull_request.body, '<!-- ci:production-quality -->')) ||
+             (github.base_ref == 'master' ||
+              contains(github.event.pull_request.body, '<!-- ci:production-quality -->'))) ||
             (github.event_name == 'push' &&
              (github.ref_name == 'develop' || github.ref_name == 'master'))
         runs-on: ubuntu-latest
