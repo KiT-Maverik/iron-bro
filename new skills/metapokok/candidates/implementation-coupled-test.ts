@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "implementation-coupled-test",
     name: "Implementation-Coupled Test",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Review assertions and mocks for coupling to specific collaborators or steps; consider an internal refactor that preserves the public result.",
     remediation: "Test observable outcomes through an agreed public seam and keep implementation-specific probes only where essential.",
     exceptions: "Interaction assertions can be the contract for a logging, auditing, billing or outbound-call interface.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

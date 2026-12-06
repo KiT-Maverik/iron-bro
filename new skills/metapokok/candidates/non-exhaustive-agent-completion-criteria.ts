@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "non-exhaustive-agent-completion-criteria",
     name: "Non-Exhaustive Agent Completion Criteria",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Compare the required task scope with quantifiers in completion rules and inspect whether ignored items can pass unnoticed.",
     remediation: "State the required coverage explicitly, such as every changed module accounted for, and provide a bounded inventory against which to verify.",
     exceptions: "Sampling is valid when explicitly authorized; exhaustive requirements should be limited to a well-defined scope.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

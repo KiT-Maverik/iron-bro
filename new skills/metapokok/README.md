@@ -6,7 +6,7 @@ This directory is intentionally kept at `new skills/metapokok/` as requested. It
 
 ## Inventory
 
-- **46 individual signal candidates** in [candidates/](candidates/), in typed TypeScript files with a [candidate-only registry](candidates/index.ts). Each has `summary`, `problem`, `detection`, `consequences`, `remediation` and `exceptions`, plus `provenance.sourcePaths` and `supportingPublications` containing pinned URLs of the originating `SKILL.md` files. Multiple source skills become multiple publication entries.
+- **46 individual signal candidates** in [candidates/](candidates/), in typed TypeScript files with a [candidate-only registry](candidates/index.ts), which also exports an explicitly gated `candidateImportEntries` collection in `ReviewedSignalSeed[]` format. Each has `summary`, `problem`, `detection`, `consequences`, `remediation` and `exceptions`, plus `provenance.sourcePaths` and `supportingPublications` containing pinned URLs of the originating `SKILL.md` files. Multiple source skills become multiple publication entries.
 - [Legends test-set draft](signal-set.ts) with slug `matt-pocock-skills`, canonical set type `legend`, UI group `legends` and candidate-slug membership. It **does not** create a live database set or import unreviewed signals.
 - [Source snapshot](source-skills/) of the complete upstream `skills/` subtree at commit [`f72828b1963140a33111a18bb3c4c64ebac305bc`](https://github.com/mattpocock/skills/commit/f72828b1963140a33111a18bb3c4c64ebac305bc), with its MIT [LICENSE](source-skills/LICENSE).
 - [Source skill coverage](SOURCE-COVERAGE.md), [editorial review](REVIEW.md) and the [TypeScript candidate contract](candidate.types.ts).

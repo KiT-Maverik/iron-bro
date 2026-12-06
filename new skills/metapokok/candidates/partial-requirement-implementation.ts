@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "partial-requirement-implementation",
     name: "Partial Requirement Implementation",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Compare each specific requirement and acceptance criterion to the diff, behavior and tests; record only demonstrable gaps.",
     remediation: "Complete the missing requirements or explicitly negotiate a revised, narrowed scope.",
     exceptions: "Cannot assess this without a valid specification; aspirational notes are not hard acceptance requirements.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Code Review", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/code-review/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-code-review"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

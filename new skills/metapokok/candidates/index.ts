@@ -1,3 +1,5 @@
+import type { ReviewedSignalSeed } from '../../../db-migrations/importCatalog.js';
+
 import candidate0 from './agent-documentation-sprawl.js';
 import candidate1 from './caller-owned-module-complexity.js';
 import candidate2 from './domain-documentation-implementation-drift.js';
@@ -96,3 +98,12 @@ export const candidates = [
 ] as const;
 
 export const candidateSlugs = candidates.map((candidate) => candidate.slug);
+
+/** Ready for the trusted importReviewedCatalog input shape AFTER acceptance, publications registration,
+ * and explicitly assigned set memberships. Intentionally no live setSlugs at the candidate stage.
+ */
+export const candidateImportEntries = candidates.map((signal) => ({
+    signal,
+    setSlugs: [] as string[],
+    sourcePath: `new skills/metapokok/candidates/${signal.slug}.ts`,
+})) satisfies readonly ReviewedSignalSeed[];

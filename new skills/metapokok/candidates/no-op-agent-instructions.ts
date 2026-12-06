@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "no-op-agent-instructions",
     name: "No-Op Agent Instructions",
@@ -20,12 +20,9 @@ const candidate = {
     detection: "Identify vague directives and compare representative executions with and without them; look for observable behavior differences.",
     remediation: "Remove ineffective directives or replace them with sharper, observable procedures and completion gates.",
     exceptions: "A directive that looks obvious to a human may still affect a particular model; judge by behavior rather than style alone.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
-        { type: 'article', title: "Matt Pocock Skills — Retrospective", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/retro/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-writing-for-agents","matt-pocock-skill-retro"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

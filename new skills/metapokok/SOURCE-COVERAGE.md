@@ -49,4 +49,4 @@ Source: [mattpocock/skills at f72828b19631](https://github.com/mattpocock/skills
 
 **Historical note:** `writing-great-skills` is not a standalone skill in this snapshot. Relevant material is in [writing-for-agents](source-skills/skills/productivity/writing-for-agents/SKILL.md) and [SKILL-MECHANICS.md](source-skills/skills/productivity/writing-for-agents/SKILL-MECHANICS.md).
 
-The candidate files cite the appropriate pinned upstream `SKILL.md` URLs through `supportingPublications` rather than leaving publication sources unspecified. Individual supplementary references remain recorded in each candidate's `provenance.sourcePaths`.
+Candidate files have `supportingPublications` **slug references**; the typed [publication registry](publications.ts) resolves each slug to a pinned upstream `SKILL.md` URL. Individual supplementary references remain in each candidate's `provenance.sourcePaths`.

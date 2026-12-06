@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "domain-documentation-implementation-drift",
     name: "Domain Documentation Implementation Drift",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Trace significant glossary claims into actual code paths and test edge cases where the two disagree.",
     remediation: "Resolve the discrepancy deliberately: update code to match valid rules or revise the model and record the decision.",
     exceptions: "A proposal or future-state domain document is not intended as an as-built model when clearly labeled.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Domain Modeling", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/domain-modeling/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-domain-modeling"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

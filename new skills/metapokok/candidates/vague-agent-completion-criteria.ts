@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "vague-agent-completion-criteria",
     name: "Vague Agent Completion Criteria",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Inspect every consequential workflow step for a testable stop condition and whether a run could claim completion without evidence.",
     remediation: "Define explicit verifiable criteria tied to artifacts, checks or decisions and test them on example runs.",
     exceptions: "Exploratory work can have judgment-based milestones; not every creative step needs a numeric threshold.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "test-verification-side-channel",
     name: "Test Verification Through Side Channel",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Compare the test's verification mechanism to the actual consumer contract; identify direct database queries or state pokes used where public reads exist.",
     remediation: "Assert via the public read or outcome path; reserve internal inspection for storage contracts or migration tests.",
     exceptions: "Database-level assertions are appropriate when persistence semantics are themselves the intended contract.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

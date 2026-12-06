@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "non-independent-test-oracle",
     name: "Non-Independent Test Oracle",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Trace the oracle back to its sources, particularly when a helper used by the test is also used by the implementation.",
     remediation: "Obtain expectations from independent fixtures, specifications, worked examples, property invariants or a separately validated reference implementation.",
     exceptions: "Shared fixture setup and harmless data builders are acceptable if they do not determine the behavior being asserted.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

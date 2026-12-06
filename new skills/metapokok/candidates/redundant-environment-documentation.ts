@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "redundant-environment-documentation",
     name: "Redundant Environment Documentation",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Compare agent docs to nearby config or command output and flag copied facts likely to drift when the environment changes.",
     remediation: "Point to executable sources of truth; retain only non-obvious decisions, caveats and discovery pointers.",
     exceptions: "A cache of hard-to-retrieve facts is justified if the lookup cost or availability is a real constraint.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

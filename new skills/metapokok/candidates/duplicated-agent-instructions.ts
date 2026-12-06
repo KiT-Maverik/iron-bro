@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "duplicated-agent-instructions",
     name: "Duplicated Agent Instructions",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Search relevant instruction paths for semantic repeats and identify which copy agents actually follow; do not assume intentional keyword repetition is duplication.",
     remediation: "Retain one authoritative statement and replace other copies with concise pointers where appropriate.",
     exceptions: "Repeating a short leading term is deliberate priming and not the same as duplicating the rule's meaning.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

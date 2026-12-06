@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "internal-collaborator-mocking",
     name: "Internal Collaborator Mocking",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Inspect what each mock replaces; ask whether a real in-process module could run and whether the remaining assertions check a useful result.",
     remediation: "Use real internal collaborators; substitute true external systems, clocks, filesystem boundaries, or other justified seams.",
     exceptions: "Heavy integrations or expensive side effects can justify test doubles when the replaced boundary is explicit and the trade-off is documented.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

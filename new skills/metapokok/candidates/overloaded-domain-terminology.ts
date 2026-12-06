@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "overloaded-domain-terminology",
     name: "Overloaded Domain Terminology",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "List concrete scenarios and compare identifiers, invariants and life cycles behind the shared word.",
     remediation: "Separate distinct concepts with clear names and glossary definitions, and propagate names to relevant contracts.",
     exceptions: "Well-established contextual shorthand is fine when the boundary makes meaning unambiguous.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Domain Modeling", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/domain-modeling/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-domain-modeling"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

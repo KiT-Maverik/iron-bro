@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "lossy-agent-handoff",
     name: "Lossy Agent Handoff",
@@ -20,12 +20,9 @@ const candidate = {
     detection: "Inspect the handoff and subsequent work; identify decisions or dependencies the next agent cannot reconstruct without guessing.",
     remediation: "Record concise goal and remaining decisions with links to durable artifacts; timestamp transient facts and revalidate live state.",
     exceptions: "A short stateless task needs little handoff; do not duplicate a specification already linked and accessible.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Handoff", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/handoff/SKILL.md" },
-        { type: 'article', title: "Matt Pocock Skills — Chief of Staff", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/in-progress/chief-of-staff/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-handoff","matt-pocock-skill-chief-of-staff"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

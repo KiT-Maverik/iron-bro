@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "unreproduced-regression-fix",
     name: "Unreproduced Regression Fix",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Inspect the bug report, changed code, and test evidence; look for a red-capable test or script asserting the user's exact symptom before the fix.",
     remediation: "Capture a minimal failing reproduction at the correct seam and verify it turns green after the change; document an inaccessible reproduction environment explicitly.",
     exceptions: "Some production-only or nondeterministic failures cannot be fully reproduced locally; alternate instrumentation and evidence may suffice.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Diagnosing Bugs", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/diagnosing-bugs/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-diagnosing-bugs"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

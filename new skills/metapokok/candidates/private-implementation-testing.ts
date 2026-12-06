@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "private-implementation-testing",
     name: "Private Implementation Testing",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Find tests importing internal entry points or using reflective/private access; check if equivalent behavior can be tested through the public contract.",
     remediation: "Move important checks to a stable seam; keep only narrowly justified private tests for algorithmic units.",
     exceptions: "A deliberately exported stable utility is public for its own consumers and is not an internal testing violation.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "shallow-module",
     name: "Shallow Module",
@@ -20,12 +20,9 @@ const candidate = {
     detection: "Inspect the interface a real caller must learn, including configuration, error modes, and implicit constraints; compare that cost to the behavior hidden behind it. Apply the deletion test: if deleting it removes complexity instead of moving it to callers, suspect shallowness.",
     remediation: "Consolidate cohesive behavior into a smaller, outcome-oriented interface; retain necessary internal composition without exposing it.",
     exceptions: "A small adapter with little code can still be valuable when it isolates a real external system, enforces a contract, or supplies a proven seam.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Codebase Design", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md" },
-        { type: 'article', title: "Matt Pocock Skills — Improve Codebase Architecture", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/improve-codebase-architecture/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-codebase-design","matt-pocock-skill-improve-codebase-architecture"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

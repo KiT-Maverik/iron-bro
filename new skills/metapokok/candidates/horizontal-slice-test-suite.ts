@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "horizontal-slice-test-suite",
     name: "Horizontal-Slice Test Suite",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Inspect feature history or proposed changes for tests written for unimplemented internal structures without a working behavior slice.",
     remediation: "Implement test-first in small vertical tracer bullets through agreed seams, then add cases based on observed behavior.",
     exceptions: "Up-front contract suites may be appropriate for stable protocols; the concern is unsupported assumptions and sensitivity to real changes.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Test-Driven Development", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

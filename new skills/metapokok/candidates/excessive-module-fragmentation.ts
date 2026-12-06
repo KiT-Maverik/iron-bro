@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "excessive-module-fragmentation",
     name: "Excessive Module Fragmentation",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Follow a real operation from the caller to its result. Record hops needed to establish invariants, control flow, and error behavior; evaluate whether independent modules earn their boundaries.",
     remediation: "Group cohesive behavior behind a deeper module with one usable interface; keep internal helpers private as needed.",
     exceptions: "A genuinely independent domain boundary or substitutable dependency justifies a separate module even if the implementation is small.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Improve Codebase Architecture", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/improve-codebase-architecture/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-improve-codebase-architecture"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

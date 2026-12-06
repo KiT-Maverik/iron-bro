@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "mismatched-skill-invocation-mode",
     name: "Mismatched Skill Invocation Mode",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Inspect invocation flags, descriptions and actual callers; identify paths that depend on autonomous skill discovery.",
     remediation: "Choose an explicit manual or model-invoked policy for each skill and supply the trigger description only when model discovery is intended.",
     exceptions: "Manual invocation and autonomous reach are deliberate product choices, not universally good or bad.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

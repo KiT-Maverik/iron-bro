@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "missing-automated-quality-guardrails",
     name: "Missing Automated Quality Guardrails",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Inspect the repository's own scripts and workflows; prove a representative violation passes unchecked before claiming a missing guardrail.",
     remediation: "Wire existing checks into a reliable gate and add a narrowly targeted rule for recurring mechanical mistakes.",
     exceptions: "Experimental repos or intentionally untested prototypes may accept the cost; do not require every possible check by default.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Retrospective", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/retro/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-retro"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

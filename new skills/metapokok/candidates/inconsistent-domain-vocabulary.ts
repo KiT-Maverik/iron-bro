@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "inconsistent-domain-vocabulary",
     name: "Inconsistent Domain Vocabulary",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Compare glossary definitions to exported types, method names and API terms around the same domain concept.",
     remediation: "Choose precise canonical domain terms and align public contracts and documentation incrementally.",
     exceptions: "Synonyms at external integration edges or deliberate bounded-context translations can be correct when explicit.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Domain Modeling", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/domain-modeling/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-domain-modeling"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',

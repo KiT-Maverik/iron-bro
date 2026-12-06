@@ -1,6 +1,6 @@
-import type { CandidateSignal } from '../candidate.types.js';
+import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 
-/** Pre-review, pre-dedup proposal. Not registered for database import. */
+/** Import-ready seed shape, but NOT registered or approved for database import. */
 const candidate = {
     slug: "negative-only-agent-steering",
     name: "Negative-Only Agent Steering",
@@ -20,11 +20,9 @@ const candidate = {
     detection: "Inspect prohibitions for an absent positive target; test whether the model understands an actionable substitute.",
     remediation: "Describe the preferred action directly and pair unavoidable safety prohibitions with a concrete safe alternative.",
     exceptions: "Some hard prohibitions are necessary and effective; the issue is missing actionable steering, not the mere presence of 'do not'.",
-    supportingPublications: [
-        { type: 'article', title: "Matt Pocock Skills — Writing for Agents", url: "https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/writing-for-agents/SKILL.md" },
-    ],
+    supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,
-} satisfies CandidateSignal;
+} satisfies PublishedSignalSeed;
 
 export const provenance = {
     repository: 'mattpocock/skills',
