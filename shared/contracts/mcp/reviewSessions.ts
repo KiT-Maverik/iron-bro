@@ -144,18 +144,17 @@ export type CompleteReviewSession_Output = z.output<typeof CompleteReviewSession
  * Iron Bro 2.0 review-first wire protocol. Selection parameters exist only on
  * start_review; next_batch is intentionally scoped to a frozen review.
  */
+export const EXPLICIT_REVIEW_SIGNAL_IDS_LIMIT = 100;
+export const ExplicitReviewSignalIds_Schema = z.array(z.uuid()).min(1).max(EXPLICIT_REVIEW_SIGNAL_IDS_LIMIT);
+
 export const StartReview_Input_Schema = McpSignalQuery_Schema.omit({ cursor: true, size: true })
     .safeExtend({
         idempotencyKey: McpIdempotencyKey_Schema.describe(
             'Unique UUID for an intentional review start; reuse identical key on transport retry.',
         ),
-        signalIds: z
-            .array(z.uuid())
-            .min(1)
-            .max(20000)
-            .optional()
+        signalIds: ExplicitReviewSignalIds_Schema.optional()
             .describe(
-                'Exact ordered list of 1–20,000 published catalog signal UUIDs; duplicates are removed by first occurrence. Alternative to legacy signalId; never combine the two. All IDs must satisfy supplied filters, profile and threshold policies or the whole start fails. Incompatible with sampling.',
+                'Exact ordered list of 1–100 published catalog signal UUIDs; duplicates are removed by first occurrence. Alternative to legacy signalId; never combine the two. All IDs must satisfy supplied filters, profile and threshold policies or the whole start fails. Incompatible with sampling.',
             ),
         batchSize: ReviewBatchSize_Schema.optional().describe(
             'One of 10, 20, 30, 40, 50; default 10. Number of checks in one issued batch.',

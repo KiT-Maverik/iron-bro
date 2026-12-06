@@ -264,6 +264,7 @@ test('explicit list disallows sampling, scalar coexistence and silent selectionL
         [{ signalIds: [ids.signals[0]], sampling: { mode: 'random' } }, 'INVALID_FILTERS'],
         [{ signalIds: [ids.signals[0], ids.signals[1]], selectionLimit: 1 }, 'INVALID_SELECTION_LIMIT'],
         [{ signalIds: [] }, 'INVALID_FILTERS'],
+        [{ signalIds: Array.from({ length: 101 }, () => ids.signals[0]) }, 'INVALID_FILTERS'],
         [{ signalIds: [randomUUID(), 'invalid'] }, 'INVALID_FILTERS'],
     ] as const;
     for (const [options, code] of pairs)

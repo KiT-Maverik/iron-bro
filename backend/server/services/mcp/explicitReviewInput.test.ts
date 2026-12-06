@@ -21,8 +21,17 @@ test('start_review accepts one or multiple explicit UUIDs; legacy scalar stays v
     );
 });
 
+test('explicit signalIds accepts 100 inputs and rejects 101 even before deduplication', () => {
+    const signalIds = Array.from({ length: 100 }, () => randomUUID());
+    assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds }).success, true);
+    assert.equal(
+        StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [...signalIds, signalIds[0]] }).success,
+        false,
+    );
+});
+
 test('start_review rejects invalid or conflicting list selections at the MCP boundary', () => {
-    for (const signalIds of [[], null, a, ['not-a-uuid'], [a, null], Array.from({ length: 20001 }, () => a)]) {
+    for (const signalIds of [[], null, a, ['not-a-uuid'], [a, null], Array.from({ length: 101 }, () => a)]) {
         assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds }).success, false);
     }
     assert.equal(

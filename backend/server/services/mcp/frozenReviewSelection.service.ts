@@ -16,7 +16,11 @@ import {
     Users_Table,
 } from '@iron-bro/db/restricted';
 import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
-import { ReviewBatchSize_Schema, ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
+import {
+    ExplicitReviewSignalIds_Schema,
+    ReviewBatchSize_Schema,
+    ReviewProfileConfig_Schema,
+} from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { buildSignalPredicates } from './signalPredicates.js';
@@ -85,9 +89,9 @@ function parseSelectionLimit(value: unknown): number | null {
 /** Normalize explicit IDs once, before hashing or SQL; preserve first-occurrence order. */
 function normalizeExplicitSignalIds(value: unknown): string[] | undefined {
     if (value === undefined) return undefined;
-    const result = z.array(z.uuid()).min(1).max(20000).safeParse(value);
+    const result = ExplicitReviewSignalIds_Schema.safeParse(value);
     if (!result.success)
-        throw new McpHttpError(400, 'INVALID_FILTERS', 'signalIds must contain 1–20000 valid catalog UUIDs');
+        throw new McpHttpError(400, 'INVALID_FILTERS', 'signalIds must contain 1–100 valid catalog UUIDs');
     return [...new Set(result.data.map((id) => id.toLowerCase()))];
 }
 
@@ -283,18 +287,13 @@ export async function createFrozenReviewSelection(
                 let provenance: ReturnType<typeof sampleSignals> | undefined;
                 if (explicitSignalIds) {
                     // Validate ALL IDs under the same owner/policy/MVCC snapshot.
-                    // Fixed-size parameterized chunks bound SQL size and avoid the
-                    // PostgreSQL parameter limit, including for 20k-ID requests.
-                    const eligibleIds = new Set<string>();
-                    for (let offset = 0; offset < explicitSignalIds.length; offset += 500) {
-                        const chunk = explicitSignalIds.slice(offset, offset + 500);
-                        const matches = await tx
-                            .select({ id: Signals_Table.id })
-                            .from(Signals_Table)
-                            .where(and(...predicates, inArray(Signals_Table.id, chunk)));
-                        for (const match of matches) eligibleIds.add(match.id);
-                    }
-                    if (eligibleIds.size !== explicitSignalIds.length)
+                    // The shared schema caps the raw list at 100 UUIDs, so a
+                    // single parameterized query is sufficient.
+                    const matches = await tx
+                        .select({ id: Signals_Table.id })
+                        .from(Signals_Table)
+                        .where(and(...predicates, inArray(Signals_Table.id, explicitSignalIds)));
+                    if (matches.length !== explicitSignalIds.length)
                         throw new McpHttpError(
                             400,
                             'SIGNALS_NOT_ELIGIBLE',

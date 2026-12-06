@@ -137,6 +137,8 @@ export type {
 } from './contributionEntitlement';
 
 export {
+    EXPLICIT_REVIEW_SIGNAL_IDS_LIMIT,
+    ExplicitReviewSignalIds_Schema,
     StartReview_Input_Schema,
     StartReview_Output_Schema,
     NextBatch_Input_Schema,
