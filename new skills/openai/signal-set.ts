@@ -2,8 +2,8 @@
 export const draftSignalSet = {
   "status": "proposal-only",
   "suggestedExistingSetSlug": "company-openai",
-  "proposedDisplayName": "OpenAI Codex Skills: Engineering Failure Modes",
-  "proposedType": "company",
+  "proposedDisplayName": "OpenAI (existing company set)",
+  "proposedType": "ai-providers",
   "sourceRepository": "openai/skills",
   "sourceCommit": "49f948faa9258a0c61caceaf225e179651397431",
   "candidateSlugs": [
