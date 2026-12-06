@@ -98,6 +98,16 @@
         background 160ms ease,
         box-shadow 160ms ease;
 }
+.sortDirectionLabel {
+    display: grid;
+    place-items: center;
+}
+.sortDirectionLabel > span {
+    grid-area: 1 / 1;
+}
+.sortDirectionHidden {
+    visibility: hidden;
+}
 .sortDirectionButton:hover {
     border-color: #a3d67f;
     background: #24382e;

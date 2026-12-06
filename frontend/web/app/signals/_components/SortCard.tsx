@@ -44,7 +44,10 @@ export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange,
                     aria-label={`Sort direction: ${directionLabel}. Switch to ${nextDirectionLabel}`}
                     onClick={() => onSortOrderChange(nextDirection)}
                 >
-                    {sortOrder.toUpperCase()}
+                    <span className={styles.sortDirectionLabel} aria-hidden="true">
+                        <span className={sortOrder === 'asc' ? styles.sortDirectionHidden : undefined}>DESC</span>
+                        {sortOrder === 'asc' && <span>ASC</span>}
+                    </span>
                 </button>
             </div>
             {hint}
