@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 407,
+  "initialCandidateCount": 409,
   "deletedDuplicateFiles": 76,
-  "uniqueCandidateCount": 331,
+  "uniqueCandidateCount": 333,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -18,8 +18,8 @@
     "github-copilot": 9,
     "cloudflare": 21,
     "expo": 15,
-    "sentry": 10,
-    "supabase": 32,
+    "sentry": 11,
+    "supabase": 33,
     "prisma": 20,
     "stripe": 18,
     "ui-ux-pro-max": 18
@@ -1076,6 +1076,14 @@
         "actual": 32
       }
     },
-    "reason": "Prior ledger group counts disagreed with the current actual GitHub candidate files, so live file counts replaced stale source totals; does not involve PostgreSQL."
+    "reason": "Prior ledger group counts disagreed with the current actual GitHub candidate files, so live file counts replaced stale source totals; does not involve PostgreSQL.",
+    "currentAuditObservedActive": 333,
+    "currentAuditObservedRemovedAliases": 76,
+    "currentAuditReconciledOriginal": 409,
+    "latestCurrentCounts": {
+      "sentry": 11,
+      "supabase": 33
+    },
+    "latestReason": "PR #194 verified the existing audit branch's candidate paths and candidate/index.ts for Sentry and Supabase. Two additional active candidates (frequent-query-missing-matching-index, heap-fetch-heavy-query-with-uncovered-index) are now present and referenced. Prior 331/407 are historical snapshots, not current Git file counts. 409 = 333 active + 76 removed alias records; a full editorial audit is separate and remains pending."
   }
 }
