@@ -1,0 +1,15 @@
+{
+  "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "defaultBranch": "main",
+  "observedHeadSha": "10c940056cce709c05df020b40e7113d62b3a30e",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
