@@ -22,7 +22,7 @@ const candidate = {
   "problem": "A later GitHub Actions step may put steps.ai.outputs.response into an env variable, parse JSON, then compose eval, exec, shell=true or other command strings. The text can contain syntax selected by the model, potentially influenced by attacker-supplied issue or repository content. Parsing JSON does not make interpolated shell commands safe.",
   "consequences": "With a model-influence path and an executable sink, crafted output can run arbitrary commands in the consumer's runner context; repository secrets or write-capable tokens may be exposed.",
   "detection": "Locate AI-producing steps and trace output references through downstream run blocks, env, parsing, and command-construction calls. Confirm actual execution via eval or shell and whether external content influences output. Mere logging or safe argv passing is not this defect.",
-  "remediation": "Validate output to a restrictive schema and allowlisted values; invoke tools using discrete arguments without shell evaluation. Replace dynamic eval with purpose-built APIs; test values containing shell metacharacters and confirm they remain inert.",
+  "recommendations": "Validate output to a restrictive schema and allowlisted values; invoke tools using discrete arguments without shell evaluation. Replace dynamic eval with purpose-built APIs; test values containing shell metacharacters and confirm they remain inert.",
   "exceptions": "Structured content passed as one safe argument to a non-shell API is legitimate, as is non-executable output with no path to a command interpreter.",
   "supportingPublications": [
     "trail-of-bits-skill-agentic"

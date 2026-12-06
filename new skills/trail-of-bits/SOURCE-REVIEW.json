@@ -6,9 +6,9 @@
   "observedAt": "2026-12-06",
   "analysisSnapshotSha": "149d7b21f4067765b82e67029730b42d228ef4b4",
   "analysisDate": "2026-12-06",
-  "stage": "candidates-prepared-not-integrated",
-  "editorialReview": "pending",
-  "crossSourceDeduplication": "not-started",
+  "stage": "integration-reviewed-provisional-handoff",
+  "editorialReview": "21 source-unique candidate hypotheses reviewed against current Studio rules; no live PostgreSQL comparison",
+  "crossSourceDeduplication": "Compared against all 134 integrated source candidates; duplicate untrusted-issue-content-controls-privileged-ai-task maps to agent-executes-instructions-from-untrusted-observations and is removed.",
   "sourceInventory": {
     "treeTruncated": false,
     "totalEntries": 2419,
@@ -21,7 +21,7 @@
     "separateNamedLicenseFiles": 0,
     "skillsScreenedContextOnly": 85
   },
-  "candidateCount": 22,
+  "candidateCount": 21,
   "publicationCount": 14,
   "licenseCaveats": [
     "Root LICENSE contains CC BY-SA 4.0. Independent interpretation and pinned citations only; no upstream skill text or proprietary examples copied.",
@@ -33,5 +33,28 @@
     "typescript": "not-run: no checked-out iron-bro workspace and dependencies in execution environment",
     "runtimeSchema": "not-run: same environment blocker"
   },
-  "notes": "Every one of the 99 SKILL.md files at the pinned snapshot was screened, with 14 candidate-producing sources examined more deeply alongside 10 directly related references. No source skills or snippets copied. Cross-source and published-catalog semantic deduplication intentionally not performed."
+  "notes": "Every one of the 99 SKILL.md files at the pinned snapshot was screened, with 14 candidate-producing sources examined more deeply alongside 10 directly related references. No source skills or snippets copied. Cross-source and published-catalog semantic deduplication intentionally not performed.",
+  "originalExtractedCandidateCount": 22,
+  "observedHeadAtCompletion": "149d7b21f4067765b82e67029730b42d228ef4b4",
+  "headCheckedAtCompletion": "2026-12-06",
+  "integrationReview": {
+    "baselineCompared": 134,
+    "sourceCandidateCountBefore": 22,
+    "sourceCandidateCountAfter": 21,
+    "confirmedDuplicate": {
+      "discardedSlug": "untrusted-issue-content-controls-privileged-ai-task",
+      "canonicalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "publicationSlug": "trail-of-bits-skill-agentic"
+    },
+    "sourceCompanySetProposal": {
+      "slug": "company-trail-of-bits",
+      "type": "other",
+      "registered": false
+    },
+    "publisherVerified": "Trail of Bits",
+    "canonicalSignalField": "recommendations",
+    "liveDatabaseQueried": false,
+    "executedTypeScript": false,
+    "executedZod": false
+  }
 }

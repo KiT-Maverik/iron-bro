@@ -23,7 +23,7 @@ const candidate = {
   "problem": "Multiple derivations can exist for a set of role conventions; using a caller-supplied bump or mutable seed without account role checks may allow a different PDA to stand in for a vault or authority. PDA derivation is not by itself an authorization policy.",
   "consequences": "A reachable alternative PDA can redirect state or defeat intended account identity checks. Exploitability depends on initialization constraints and the contract's semantics.",
   "detection": "Follow find_program_address/create_program_address, stored bumps and Anchor seeds constraints. Re-derive the expected role address from trusted values; verify owner, discriminator and canonical bump when the role must be unique. Try invalid bumps in a local test.",
-  "remediation": "Enforce role-specific trusted seeds and canonical bump through Anchor constraints or explicit derivation checks; add tests that reject alternate addresses.",
+  "recommendations": "Enforce role-specific trusted seeds and canonical bump through Anchor constraints or explicit derivation checks; add tests that reject alternate addresses.",
   "exceptions": "Protocols intentionally supporting multiple authorized PDAs, including authenticated legacy bumps, need not require a single canonical address.",
   "supportingPublications": [
     "trail-of-bits-skill-solana"

@@ -19,7 +19,7 @@ const candidate = {
   "problem": "Algorand transaction authorization can change future spending authority through RekeyTo independently of the ordinary payment receiver and amount. Rules that check only amount or type may authorize a different account-authorization effect than intended.",
   "consequences": "If the signer controls an account and an adversary supplies a permitted transaction, rekeying to an attacker address may transfer future authorization. Actual risk depends on the account and group authorization path.",
   "detection": "Inspect TEAL/PyTeal rules, eligible transaction groups and inner transactions for RekeyTo constraints. Test an otherwise accepted payment with a nonzero unexpected rekey target and confirm rejection or acceptance.",
-  "remediation": "Reject nonzero RekeyTo for ordinary operations; for intentional rekeying bind destination and signer policy explicitly. Add tests for unexpected targets in each eligible group position.",
+  "recommendations": "Reject nonzero RekeyTo for ordinary operations; for intentional rekeying bind destination and signer policy explicitly. Add tests for unexpected targets in each eligible group position.",
   "exceptions": "Deliberately authorized and constrained rekey operations are valid. Do not report an account or transaction the program cannot authorize.",
   "supportingPublications": [
     "trail-of-bits-skill-algo"

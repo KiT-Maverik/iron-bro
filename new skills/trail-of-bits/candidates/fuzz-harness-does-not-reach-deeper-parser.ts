@@ -26,7 +26,7 @@ const candidate = {
   "problem": "APIs requiring structured data, initialization, magic bytes or checksums can reject almost every unconstrained input. High iteration counts and no crashes then reveal little about deeper code. The problem is insufficient target reachability, not the existence of strict validation.",
   "consequences": "Security-relevant branches can stay untested while a green fuzz campaign suggests misleading coverage.",
   "detection": "Inspect harness setup and instrumentation coverage, trace known-good corpus seeds through the intended entry point, and find where random inputs stop. Distinguish unreachable production paths from missed valid branches.",
-  "remediation": "Seed valid structured samples, add grammar-aware input or dictionaries and reset state deterministically. Keep any fuzz-only validation bypass strictly out of production and verify increased meaningful coverage.",
+  "recommendations": "Seed valid structured samples, add grammar-aware input or dictionaries and reset state deterministically. Keep any fuzz-only validation bypass strictly out of production and verify increased meaningful coverage.",
   "exceptions": "A dedicated harness intentionally testing early input validation alone is legitimate when deeper paths are covered elsewhere.",
   "supportingPublications": [
     "trail-of-bits-skill-fuzz"

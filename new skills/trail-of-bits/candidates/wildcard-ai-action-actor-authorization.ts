@@ -25,7 +25,7 @@ const candidate = {
   "problem": "Configurations such as allowed_non_write_users or allow-users set to '*' can bypass an intended contributor access gate. On events external accounts can fire, anyone can invoke the AI. This is an authorization exposure, not proof of prompt injection on its own.",
   "consequences": "Unauthorised invocations may consume resources and supply malicious task text. If the agent also has privileged tools or secrets, the open trigger amplifies further vulnerabilities.",
   "detection": "Resolve action-specific allowlist configuration and the workflow on: events. Confirm non-collaborators can cause execution and record job permissions, secrets and permitted tools. Distinguish a push-only job, trusted named actors and bot-only allowances.",
-  "remediation": "Replace wildcard allowlists with explicit actors or permission checks; keep public issue intake in a separate low-privilege workflow. Test invocation as a user with no write access and verify the privileged agent does not run.",
+  "recommendations": "Replace wildcard allowlists with explicit actors or permission checks; keep public issue intake in a separate low-privilege workflow. Test invocation as a user with no write access and verify the privileged agent does not run.",
   "exceptions": "A public, resource-bounded read-only bot may deliberately permit everyone; do not infer severe security impact without real capabilities.",
   "supportingPublications": [
     "trail-of-bits-skill-agentic"

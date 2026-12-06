@@ -24,7 +24,7 @@ const candidate = {
   "problem": "Install scripts are executable supplier code, often from direct or transitive packages; unlike a normal package API they run during provisioning with the install process's privileges. A compromised or newly changed dependency can therefore execute before the project test suite. Script presence alone is not proof of compromise.",
   "consequences": "An altered hook can read environment credentials or change release outputs if these are reachable at install time. Risk must be tied to exact lockfile versions, actual hook execution and privileges.",
   "detection": "Inspect lockfile-selected versions, lifecycle scripts, installer flags and CI job environment. Identify newly added or changed scripts, source provenance and build secret access, corroborating advisory/publisher claims with version-specific evidence.",
-  "remediation": "Run dependency installation without release credentials, restrict network/artifact permissions, pin and review package updates and allowlist required scripts. Test the build with nonessential hooks disabled where feasible.",
+  "recommendations": "Run dependency installation without release credentials, restrict network/artifact permissions, pin and review package updates and allowlist required scripts. Test the build with nonessential hooks disabled where feasible.",
   "exceptions": "Reviewed native-build hooks in a credential-free isolated environment can be acceptable. Do not classify a package as malicious because it is old or has an install script.",
   "supportingPublications": [
     "trail-of-bits-skill-supply"

@@ -1,5 +1,4 @@
 import candidate0 from './privileged-ai-agent-reviews-untrusted-pr-head.js';
-import candidate1 from './untrusted-issue-content-controls-privileged-ai-task.js';
 import candidate2 from './ai-output-passed-to-shell-evaluation.js';
 import candidate3 from './wildcard-ai-action-actor-authorization.js';
 import candidate4 from './token-verifier-trusts-attacker-selected-algorithm.js';
@@ -24,7 +23,6 @@ import candidate21 from './fuzz-harness-does-not-reach-deeper-parser.js';
 /** Staging registry only; not part of the published import catalog. */
 export const candidates = [
   candidate0,
-  candidate1,
   candidate2,
   candidate3,
   candidate4,

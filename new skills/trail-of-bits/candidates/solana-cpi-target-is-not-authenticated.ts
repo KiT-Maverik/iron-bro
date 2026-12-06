@@ -23,7 +23,7 @@ const candidate = {
   "problem": "An invoke or invoke_signed call may consume a program ID supplied in instruction accounts. If the target is not constrained, a malicious executable can receive privileged account metas or PDA signer powers in a call intended for a trusted program. Typed Anchor Program constraints may already enforce identity.",
   "consequences": "Substitution can cause unintended state changes or misuse signing authority, depending on writable accounts, seeds and actual CPI semantics.",
   "detection": "Trace CPI instruction program IDs and executable accounts from inputs through Anchor constraints and runtime validation. Confirm expected program identity and ownership before each sensitive call; test a substituted program in local integration tests.",
-  "remediation": "Require a trusted constant program ID or verified typed Program account, minimize signer/writable metas and add a negative substituted-target test.",
+  "recommendations": "Require a trusted constant program ID or verified typed Program account, minimize signer/writable metas and add a negative substituted-target test.",
   "exceptions": "An intentionally extensible plugin system with a documented isolated trust model may allow dynamic targets; a correctly verified typed program account removes this issue.",
   "supportingPublications": [
     "trail-of-bits-skill-solana"

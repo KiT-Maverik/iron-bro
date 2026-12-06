@@ -23,7 +23,7 @@ const candidate = {
   "problem": "A block's resource budget relies on charged weight approximating execution cost. Unbounded loops or variable storage operations with a low constant weight may allow one actor to use disproportionate validator CPU or I/O.",
   "consequences": "Untrusted callers may submit cheap expensive operations and degrade block production or liveness; severity depends on admission, maximum input and the verified weight model.",
   "detection": "Inspect #[pallet::weight], WeightInfo benchmarks, dispatchable loops and storage operations. Compare user-controlled input bounds and the measured worst-case cost to charged weight, including error paths.",
-  "remediation": "Use bounded input types and benchmark-derived weights parameterized by the relevant size measures. Re-run worst-case benchmarks and assert block weight accounting in tests.",
+  "recommendations": "Use bounded input types and benchmark-derived weights parameterized by the relevant size measures. Re-run worst-case benchmarks and assert block weight accounting in tests.",
   "exceptions": "A proven bounded constant-cost call with conservative weight is not a defect. Privileged maintenance calls may carry different exposure.",
   "supportingPublications": [
     "trail-of-bits-skill-substrate"

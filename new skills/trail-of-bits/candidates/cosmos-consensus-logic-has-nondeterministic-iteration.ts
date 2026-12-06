@@ -24,7 +24,7 @@ const candidate = {
   "problem": "Go map iteration order can differ across validators. When a keeper or block handler uses that order to choose winners, round values, update storage or serialize a commitment, identical blocks may produce different state roots. If all effects commute and canonical serialization is assured, unordered traversal can be safe.",
   "consequences": "Divergent state transitions may halt consensus or cause inconsistent accounting; mere nondeterministic logging is not evidence of chain divergence.",
   "detection": "Trace map iteration and other platform-dependent operations through committed writes and outputs in BeginBlocker, EndBlocker, handlers and keepers. Replay identical input under varied order or process conditions and compare state roots, checking any commutativity claim.",
-  "remediation": "Sort state-changing inputs by stable canonical keys and use deterministic arithmetic and encoding. Add cross-run replay tests and verify upgrade compatibility for changed state transitions.",
+  "recommendations": "Sort state-changing inputs by stable canonical keys and use deterministic arithmetic and encoding. Add cross-run replay tests and verify upgrade compatibility for changed state transitions.",
   "exceptions": "Order-independent operations with canonical results, and telemetry-only iteration, do not meet this failure.",
   "supportingPublications": [
     "trail-of-bits-skill-cosmos"

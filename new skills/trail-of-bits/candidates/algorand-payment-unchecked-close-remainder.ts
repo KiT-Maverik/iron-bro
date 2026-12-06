@@ -19,7 +19,7 @@ const candidate = {
   "problem": "CloseRemainderTo can move the account's remaining microAlgos and close it even when the regular transfer amount and receiver are legitimate. An approval rule that does not constrain the close field may authorize a materially different effect.",
   "consequences": "An actor able to submit such a signed transaction may redirect the residual balance and disrupt use of the account, if protocol rules allow that closure.",
   "detection": "Inspect every authorized payment and group member, including inner transaction construction, and check close_remainder_to constraints. Run a negative test with the expected recipient/amount but an unapproved close address.",
-  "remediation": "Require the zero close address on normal payments and restrict account-closing operations to explicit authorized paths and recipients. Regression-test the nonzero-field case.",
+  "recommendations": "Require the zero close address on normal payments and restrict account-closing operations to explicit authorized paths and recipients. Regression-test the nonzero-field case.",
   "exceptions": "An explicitly required and authorized account close with a verified destination is legitimate.",
   "supportingPublications": [
     "trail-of-bits-skill-algo"

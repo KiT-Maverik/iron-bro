@@ -24,7 +24,7 @@ const candidate = {
   "problem": "Plain memory wiping immediately before object death may be removed during optimization. A wipe visible in source therefore does not establish that the bytes are overwritten in production output. This signal specifically requires compiled evidence, not suspicion based on use of memset alone.",
   "consequences": "Residual credentials or keys may remain in addressable memory and become exposed by a later memory disclosure or crash dump, although memory retention by itself does not prove an attacker has read access.",
   "detection": "Trace sensitive buffers and intended wipe sites; compare optimized IR or assembly against source and confirm whether equivalent clearing remains. Use the actual target compiler and flags, not just a development configuration.",
-  "remediation": "Use compiler-resistant APIs such as explicit_bzero, memset_s when available, or a vetted zeroization library. Confirm correct length and verify emitted operations under supported builds.",
+  "recommendations": "Use compiler-resistant APIs such as explicit_bzero, memset_s when available, or a vetted zeroization library. Confirm correct length and verify emitted operations under supported builds.",
   "exceptions": "Non-secret buffers or securely erased values with verified emitted wipes do not qualify; avoid promising erasure of every register and memory copy.",
   "supportingPublications": [
     "trail-of-bits-skill-zeroize"

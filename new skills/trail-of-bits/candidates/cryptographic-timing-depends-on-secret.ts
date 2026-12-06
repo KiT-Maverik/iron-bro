@@ -28,7 +28,7 @@ const candidate = {
   "problem": "Secret-dependent comparisons, divisions, branches and table accesses can compile to operations whose execution time leaks information. Static tool output is only a worklist: the source operand must be traced back to secret input, and compiler, architecture and optimization choices influence resulting machine code.",
   "consequences": "Given adequate measurements, some attackers can infer partial information about keys or authentication data. Exploitability is conditional on noise, access, query volume and architecture.",
   "detection": "Trace secret origins to comparisons, branch predicates, division operands and lookup indexes. Inspect generated code under production and alternative optimization/architecture combinations, and use statistical constant-time tests where appropriate. Exclude operations on public lengths or indices.",
-  "remediation": "Use audited constant-time primitives and comparisons rather than custom loops, then recheck compiled output and regression tests. Document statistical and microarchitectural limits of the evidence.",
+  "recommendations": "Use audited constant-time primitives and comparisons rather than custom loops, then recheck compiled output and regression tests. Document statistical and microarchitectural limits of the evidence.",
   "exceptions": "Public data, unrelated retry timing and vetted library calls already providing relevant constant-time guarantees do not satisfy the condition.",
   "supportingPublications": [
     "trail-of-bits-skill-timing"

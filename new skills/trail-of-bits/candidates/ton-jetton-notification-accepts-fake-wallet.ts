@@ -21,7 +21,7 @@ const candidate = {
   "problem": "Any contract can send a structurally matching opcode and payload; the declared transfer amount alone does not prove a jetton was delivered. Where the recipient trusts the message sender or payload without validating the expected wallet from the supported master, accounting crosses an unauthenticated token boundary.",
   "consequences": "A forged message may credit balances or release products without receiving token value if no other settlement check prevents it.",
   "detection": "Inspect recv_internal notification branches, envelope sender and known jetton masters. Derive/verify the expected wallet and test a forged notification from another contract, observing whether any state or asset balance is credited.",
-  "remediation": "Validate the real message sender against the trusted jetton wallet for the supported master and reconcile deposit state. Add wrong-wallet and wrong-master negative tests.",
+  "recommendations": "Validate the real message sender against the trusted jetton wallet for the supported master and reconcile deposit state. Add wrong-wallet and wrong-master negative tests.",
   "exceptions": "Logging a message without granting credit is harmless; separate independently proven balance reconciliation may eliminate this path.",
   "supportingPublications": [
     "trail-of-bits-skill-ton"
