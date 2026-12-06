@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "sourceKey": "anthropic",
+  "repository": "anthropics/skills",
+  "analysisSnapshotSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "reviewedAt": "2026-12-06",
+  "reviewedCandidateCount": 18,
+  "decisionCounts": {
+    "NEW": 0,
+    "DUPLICATE": 0,
+    "ENRICH": 0,
+    "REJECT": 0,
+    "HOLD": 18
+  },
+  "catalogVerification": {
+    "localDbCuratorAvailable": false,
+    "liveSignalsIndexChecked": false,
+    "livePublicationsVerified": false,
+    "liveSetMembershipsVerified": false,
+    "sourceComparison": "46 latest parent Matt Pocock candidates; historical seed API-001",
+    "reason": "No read-only connection to canonical PostgreSQL. No unverified NEW/ENRICH/DUPLICATE classifications."
+  },
+  "pendingOperations": [],
+  "stagingStatus": "no-approved-operations",
+  "companySetProposalSlug": "company-anthropic",
+  "candidates": [
+    {
+      "candidateSlug": "agent-skill-description-omits-invocation-context",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [
+        "weak-skill-invocation-trigger"
+      ],
+      "reason": "Potential underlying mechanism overlap in parent or historical seed; inspect current canonical record before resolving duplicate/enrichment/novelty.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "agent-skill-references-required-but-not-discoverable",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [
+        "hidden-mandatory-agent-instructions",
+        "orphaned-agent-context-pointer"
+      ],
+      "reason": "Potential underlying mechanism overlap in parent or historical seed; inspect current canonical record before resolving duplicate/enrichment/novelty.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "agent-skill-changed-without-representative-execution-tests",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "agent-skill-benchmark-lacks-comparable-baseline",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "agent-evaluation-assertions-do-not-discriminate-failure",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [
+        "tautological-test",
+        "non-independent-test-oracle"
+      ],
+      "reason": "Potential underlying mechanism overlap in parent or historical seed; inspect current canonical record before resolving duplicate/enrichment/novelty.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "mcp-tool-description-misrepresents-contract",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "mcp-collection-tool-has-no-bounded-continuation",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [
+        "unbounded-collection-api-response"
+      ],
+      "reason": "Potential underlying mechanism overlap in parent or historical seed; inspect current canonical record before resolving duplicate/enrichment/novelty.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "mcp-response-truncation-breaks-page-boundaries",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "mcp-tool-annotations-conflict-with-side-effects",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "mcp-tool-forwards-unvalidated-external-arguments",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "mcp-http-handler-reuses-stateful-server-across-requests",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "mcp-structured-output-disagrees-with-declared-schema",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "streamed-agent-tool-input-executes-before-complete-validation",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "agent-loop-treats-interrupted-generation-as-success",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "agent-prompt-prefix-changes-on-every-turn",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "browser-test-selectors-invented-without-rendered-state-check",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    },
+    {
+      "candidateSlug": "technical-document-assumes-undocumented-reader-context",
+      "decision": "HOLD",
+      "canonicalSignalSlug": null,
+      "potentialMatches": [],
+      "reason": "Standalone editorial candidate; cannot exclude live canonical duplicate without DB index and full targeted records.",
+      "selectedPublicationSlugs": [],
+      "proposedSetSlugs": [
+        "company-anthropic"
+      ],
+      "operationPaths": []
+    }
+  ]
+}

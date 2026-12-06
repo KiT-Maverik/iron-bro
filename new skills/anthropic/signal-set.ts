@@ -1,10 +1,10 @@
 import { anthropicCandidates } from './candidates/index.js';
 
-/** Draft suggestion only. No live signal-set registration or DB migration. */
-export const anthropicSignalSetDraft = {
-    slug: 'anthropic-agent-skills-engineering',
-    name: 'Anthropic Agent Skills Engineering',
+/** Proposed memberships in an existing canonical company set; not registration. */
+export const anthropicCompanySetMembershipDraft = {
+    setSlug: 'company-anthropic',
     type: 'ai-providers',
-    stage: 'draft-awaiting-integration-review',
+    relationship: 'official-company-source',
+    stage: 'candidate-memberships-pending-canonical-deduplication',
     candidateSlugs: anthropicCandidates.map((candidate) => candidate.slug),
 } as const;

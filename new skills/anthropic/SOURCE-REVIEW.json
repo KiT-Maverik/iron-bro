@@ -8,8 +8,8 @@
   "analysisSnapshotSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
   "analysisDate": "2026-12-06",
   "stage": "candidate-extraction-completed",
-  "editorialReview": "pending-integration-review",
-  "crossSourceDeduplication": "not-started",
+  "editorialReview": "content-reviewed-pending-canonical-deduplication",
+  "crossSourceDeduplication": "parent-candidates-and-select-historical-seeds-compared; live PostgreSQL catalog unavailable",
   "sourceInventory": {
     "treeEntries": 566,
     "skillFiles": 20,
@@ -29,7 +29,10 @@
     "uniqueCandidateSlugs": true,
     "uniquePublicationUrls": true,
     "publicationReferencesResolved": true,
-    "fullTypeScriptBuild": "not-run-remote-github-workspace-no-dependency-installation"
+    "fullTypeScriptBuild": "not-run-remote-github-workspace-no-dependency-installation",
+    "recommendationsKeyMigratedOnAllCandidates": true,
+    "canonicalDatabaseDeduplication": "blocked-local-db-curator-not-connected",
+    "schemaRuntimeValidation": "not-run-no-working-checkout-or-dependencies"
   },
   "notes": "Candidate staging only; none editorially accepted. No cross-source/catalog dedup, database imports, license assumption for unlicensed skill files, or live registries touched.",
   "analysisCompletedAtUtc": "2026-12-06T13:53:18Z",
@@ -42,5 +45,20 @@
     "sourceSpecificTechnologyFacetsReviewed": true,
     "fullIndependentAgentExecution": "not-run",
     "catalogDeduplication": "pending-integration"
+  },
+  "integrationReview": {
+    "date": "2026-12-06",
+    "parentPr": 160,
+    "childPr": 162,
+    "decisionCounts": {
+      "NEW": 0,
+      "DUPLICATE": 0,
+      "ENRICH": 0,
+      "REJECT": 0,
+      "HOLD": 18
+    },
+    "stagedJsonOperations": 0,
+    "canonicalCompanySet": "company-anthropic",
+    "status": "blocked-before-merge"
   }
 }

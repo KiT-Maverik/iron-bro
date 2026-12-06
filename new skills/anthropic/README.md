@@ -7,7 +7,9 @@ Pinned source: [anthropics/skills @ c82f95bc9d46711013adb11f692bcd915f559ce0](ht
 - `candidates/*.ts` — 18 isolated PublishedSignalSeed candidates with source provenance.
 - `candidates/index.ts` — source-only collection; not imported by the published registry.
 - `publications.ts` — 11 canonical pinned skill/reference publication entries.
-- `signal-set.ts` — unregistered draft set suggestion.
+- `signal-set.ts` — proposed memberships in the existing canonical `company-anthropic` set (not a new set).
 - `REVIEW.md` — evidence map, internal overlap and remaining verification gates.
 
 Nothing here imports into the database or assigns a DB ID.
+- `SOURCE-ATTRIBUTION.json` — verified official-source attribution and candidate company memberships.
+- `curator-handoff/manifest.json` — 18 HOLD decisions and dedup blockers; no speculative pending inserts.
