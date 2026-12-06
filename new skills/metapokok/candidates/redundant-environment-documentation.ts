@@ -18,7 +18,7 @@ const candidate = {
     problem: "An agent guide duplicates package scripts, CLI help, directory layout or tool configuration as normative text without adding durable rationale.",
     consequences: "Documentation becomes stale, creates conflicting guidance and spends unnecessary context.",
     detection: "Compare agent docs to nearby config or command output and flag copied facts likely to drift when the environment changes.",
-    remediation: "Point to executable sources of truth; retain only non-obvious decisions, caveats and discovery pointers.",
+    recommendations: "Point to executable sources of truth; retain only non-obvious decisions, caveats and discovery pointers.",
     exceptions: "A cache of hard-to-retrieve facts is justified if the lookup cost or availability is a real constraint.",
     supportingPublications: ["matt-pocock-skill-writing-for-agents"],
     reporter: null,

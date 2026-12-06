@@ -18,7 +18,7 @@ const candidate = {
     problem: "A repository repeatedly suffers syntax, import, formatting or type violations that an available linter, typechecker or test suite could catch, but the checks are absent, disabled, or not wired into CI.",
     consequences: "Automated contributions repeatedly regress on preventable errors and reviews waste time rechecking mechanics.",
     detection: "Inspect the repository's own scripts and workflows; prove a representative violation passes unchecked before claiming a missing guardrail.",
-    remediation: "Wire existing checks into a reliable gate and add a narrowly targeted rule for recurring mechanical mistakes.",
+    recommendations: "Wire existing checks into a reliable gate and add a narrowly targeted rule for recurring mechanical mistakes.",
     exceptions: "Experimental repos or intentionally untested prototypes may accept the cost; do not require every possible check by default.",
     supportingPublications: ["matt-pocock-skill-retro"],
     reporter: null,
