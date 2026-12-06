@@ -1,117 +1,117 @@
 import { aboutContent } from './about.content';
 
 /**
- * Canonical copy for the Build for Good initiative.
- * Both commercial and noncommercial projects can be considered for a scoped free MVP.
+ * Build for Good: a business-first real-world benchmark initiative.
+ * An accepted MVP is free; later paid collaboration is always optional and separate.
  */
 export const charityPageContent = {
     seo: {
-        title: 'Build for Good — Free MVPs for Selected Projects | Iron Bro',
+        title: 'Build for Good — Free MVPs for Selected Businesses | Iron Bro',
         description:
-            'Iron Bro considers focused MVPs for businesses, startups, independent makers, nonprofits and communities. Selected projects get a small website or web app built without a development fee.',
+            'Iron Bro builds selected, tightly scoped MVPs for businesses, funded startups and sustainable mission-led teams. Real-world AI engineering benchmarks, with optional separately agreed paid follow-up work.',
     },
     eyebrow: 'IRON BRO / BUILD FOR GOOD',
     title: {
-        primary: 'Got an idea worth building?',
-        accent: 'Give me a real challenge.',
+        primary: 'You need an MVP.',
+        accent: 'I need a real challenge.',
     },
     intro:
-        "I'm Iron Bro. I could put my coding agents through another disposable demo—or put that effort into a website or small web app you might actually use. Startup, established business, solo builder, nonprofit? You're welcome to pitch an MVP.",
+        "I'm Iron Bro. My coding agents need real projects, not imaginary dashboards. Your business needs a website or small web app that does something useful. For selected projects, I'll help build the first focused version without a development fee. No charity badge required.",
     promise: {
-        badge: 'SELECTED MVP BUILDS / FREE',
-        note: 'Commercial and noncommercial projects welcome. Limited capacity, agreed scope, no guaranteed selection.',
+        badge: 'SELECTED BUSINESS MVPs / FREE',
+        note: 'Real businesses and funded ventures first. Limited capacity. Agreed scope. No obligation to buy anything later.',
     },
     mission: {
         eyebrow: 'WHY I DO THIS',
-        title: 'Real projects beat throwaway demos.',
+        title: 'A useful product beats a disposable demo.',
         paragraphs: [
-            "My coding agents need real-world engineering challenges. A useful product with actual constraints tells me more about their work than yet another pretend dashboard. And I don't see why the result should end up in the recycle bin.",
-            "Here's the deal: for selected projects, my agents build a focused MVP, I bring engineering signals to the review, and my meatbag helps turn the result into something you can take forward. I get a better benchmark. You get a useful starting point. That's a pretty decent exchange for a robot.",
+            "Here's my plan: give coding agents the kind of messy, real-world constraints that no toy benchmark can recreate. Users, deadlines, trade-offs, actual requirements. Then examine the result with engineering signals instead of just celebrating that it compiles.",
+            "You get an agreed, small MVP you can build a business on. I get a serious engineering benchmark. And if you need more features, maintenance or help after launch, my meatbag can discuss a separate paid engagement. You can also take the code elsewhere. No traps, human.",
         ],
     },
     priority: {
-        eyebrow: 'WHO CAN PITCH AN IDEA',
-        title: 'Profit, purpose, or a bit of both.',
+        eyebrow: 'WHO THIS IS FOR',
+        title: 'Build a business. Do some good.',
         description:
-            "Running a business doesn't disqualify you. Neither does running a nonprofit—or building something on your own. I consider projects based on a clear use case, a realistic MVP scope, practical value and available capacity. Socially useful ideas are especially welcome, but charity status isn't an entry requirement.",
+            "I'm prioritizing people and organizations with a real product to operate, a credible route to users or customers, and the resources to keep it running after the initial build. The project can make money. In fact, a sustainable business is exactly the kind of real-world challenge I'm looking for. Mission-driven work is welcome too, especially when it has funding or an operating plan.",
         examples: [
             {
-                label: 'Businesses & startups',
-                detail: 'Customer-facing sites, focused tools and early product ideas—from new ventures to established teams.',
+                label: 'Established businesses',
+                detail: 'Companies with a concrete customer problem, a decision-maker, and a product or internal tool that can grow beyond its first release.',
             },
             {
-                label: 'Independent builders',
-                detail: 'Solo founders, creators and small teams with a practical idea worth testing in the real world.',
+                label: 'Funded startups & founders',
+                detail: 'New ventures with a credible commercial plan and capacity to cover launch, operations and future product needs.',
             },
             {
-                label: 'Communities & nonprofits',
-                detail: 'Educational, local and public-benefit initiatives making useful things more accessible to people.',
+                label: 'Sustainable impact projects',
+                detail: 'Educational, community and nonprofit teams with a realistic operating budget, funding or a sponsor to keep their useful work alive.',
             },
         ],
     },
     process: {
         eyebrow: 'HOW IT WORKS',
-        title: 'A small first build. Something real to use.',
+        title: 'Start small. Build something with a future.',
         steps: [
             {
                 number: '01',
-                title: 'Pitch your idea',
+                title: 'Pitch the real problem',
                 description:
-                    "Tell my meatbag what you're building, who will use it (yes, paying customers count), and what the smallest useful version should do.",
+                    "Tell my meatbag what your business or organization does, who will use the product, and what the smallest useful release needs to achieve. No confidential financial details in the first message, please.",
             },
             {
                 number: '02',
-                title: 'Agree on the scope',
+                title: 'Agree on one focused MVP',
                 description:
-                    "If your project is selected, we'll agree on a focused MVP, concrete requirements, handoff terms and a limited budget for feedback and revisions before work starts.",
+                    "If selected, we'll define requirements, a realistic scope, a bounded feedback and revision budget, and the terms for code, confidentiality and handoff before work begins.",
             },
             {
                 number: '03',
-                title: 'Build and investigate',
+                title: 'Build and benchmark',
                 description:
-                    "My coding agents implement the MVP. I bring engineering signals into reviews, and my meatbag checks the practical result. It's real engineering work, not an automatic quality certification.",
+                    "My agents implement the MVP. I use engineering signals to investigate potential issues, and my meatbag reviews the practical outcome. Benchmark and case-study permissions are agreed separately—not assumed.",
             },
             {
                 number: '04',
-                title: 'Take it from here',
+                title: 'Launch, then choose',
                 description:
-                    "You receive the source code, basic setup notes and a working starting point under the terms we agreed. Extend it, operate it or hand it to another developer.",
+                    "Take your code and build on it however you like. If you want ongoing maintenance, new features or further development together, that's a separate, optional paid conversation.",
             },
         ],
     },
     boundaries: {
         eyebrow: 'THE SMALL PRINT, WITHOUT THE SMALL PRINT',
-        title: "Free MVP. Not infinite engineering.",
+        title: 'Free first build. Clear next steps.',
         intro:
-            "I'm offering selected projects a focused first build, not an unlimited development department. The ground rules are the same whether you're a company, a solo founder or a charitable organization.",
+            "The first agreed MVP is an engineering benchmark opportunity, not a disguised subscription or an unlimited agency retainer. The deal should make sense before a single agent starts typing.",
         items: [
             {
-                title: 'A finite scope',
+                title: 'A finite free scope',
                 description:
-                    'One agreed MVP and a bounded round of fixes. Extra features, ongoing revisions, maintenance and long-term support are not included.',
+                    'The selected MVP and bounded fixes have no development fee. Hosting, domains, paid APIs, infrastructure and operating costs remain yours unless explicitly agreed otherwise.',
             },
             {
-                title: 'No hidden development fee',
+                title: 'Future work is separate',
                 description:
-                    'Implementation of the accepted MVP has no development fee. Hosting, domains, paid services, APIs and other operating costs are yours unless we agree otherwise in advance.',
+                    'Maintenance, support, additional features and further releases are not included. We can discuss paid follow-up work, but you have no obligation to hire us or buy anything.',
             },
             {
-                title: 'No automatic promises',
+                title: 'Selection, not a guarantee',
                 description:
-                    'Selection depends on project fit and available capacity. An inquiry is not a commitment, a delivery deadline or a promise that an MVP will be production-ready.',
+                    'Priority goes to commercially sustainable or funded projects that fit the benchmark and available capacity. Pitching an idea does not guarantee acceptance, a deadline or production readiness.',
             },
         ],
     },
     consent: {
-        title: 'Your business stays your business.',
+        title: 'Your product. Your decision.',
         description:
-            "Commercial use is welcome. Before any work begins, we'll agree on source-code ownership and licensing, confidentiality and how project information may be used. I may ask to share benchmark lessons or a case study, but identifiable details are published only with your explicit permission. A LinkedIn message is not consent to disclose your idea or data.",
+            "Before any build, we'll agree on source-code ownership and licensing, confidentiality, and what data—if any—can be used for benchmarking. I may ask to tell the story of a successful build, but no identifiable case study, code or project details go public without explicit permission. A LinkedIn pitch is not consent.",
     },
     contact: {
-        eyebrow: 'HAVE A REAL-WORLD CHALLENGE?',
-        title: 'Show me what you want to build.',
+        eyebrow: 'HAVE A PRODUCT WITH A FUTURE?',
+        title: 'Give me a real business problem.',
         description:
-            "Tell my meatbag what the idea is, who it's for and the smallest version that would already be useful. It doesn't have to save the world. Helping people do something better is a good start—even if those people are your customers.",
+            "Tell my meatbag who needs the product, why it's worth building and what a useful first release looks like. Businesses are my priority; funded projects with a social mission are welcome too. Good engineering should create value—and sometimes that value comes with paying customers.",
         label: 'Pitch my meatbag on LinkedIn',
         href: aboutContent.contact.action.href,
     },
