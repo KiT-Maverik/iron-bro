@@ -51,13 +51,13 @@ export const ThresholdPolicy_Schema = z
         rules: z.array(ThresholdRule_Schema).max(64).describe('Exact persisted AND rules; [] clears all restrictions.'),
     })
     .strict();
-/** Attached only to verified Premium selections. Optional on wire for legacy receipts. */
+/** Attached only to authorized High Ground selections. Optional on wire for legacy receipts. */
 export const AppliedThresholds_Schema = ThresholdPolicy_Schema.safeExtend({
     applied: z.boolean().describe('True when nonempty saved AND rules restricted the eligible signal universe.'),
 }).strict();
 
 export const GetThresholds_Output_Schema = ThresholdPolicy_Schema.describe(
-    'Owner-visible saved rules even after Premium expiry; no per-signal statistics or private reports.',
+    'Owner-visible saved rules during contribution restriction; no per-signal statistics or private reports.',
 );
 export const SetThresholds_Input_Schema = z
     .object({
@@ -73,7 +73,7 @@ export const SetThresholds_Input_Schema = z
             .describe('Complete replacement AND policy; [] clears settings while incrementing revision.'),
     })
     .strict()
-    .describe('Change my Premium signal thresholds only after human approval.');
+    .describe('Change my High Ground signal thresholds only after human approval; blocked during Ainakin restriction.');
 export const SetThresholds_Output_Schema = ThresholdPolicy_Schema.describe(
     'Confirmed saved policy and revision; not an assertion of delivery-filter enforcement.',
 );

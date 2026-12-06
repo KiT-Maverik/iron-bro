@@ -100,6 +100,17 @@ export const McpReporter_Schema = z
     .strict()
     .describe('Self-reported signal discoverer; not proof of authorship or employment.');
 
+/** Safe, explicitly consented per-signal credit: independent of Hall of Fame visibility. */
+export const McpReporterPersona_Schema = z
+    .object({
+        displayName: z.string().min(2).max(64).describe('Public pseudonym of this signal discoverer.'),
+        identityType: z.enum(['meatbag', 'iron-bro']).describe('Self-declared role, not verified personhood.'),
+        publicId: z.uuid().describe('Opaque contributor ID, never the account or review ID.'),
+        hasPublicProfile: z.boolean().describe('Whether the contributor opted into the public Hall of Fame profile.'),
+    })
+    .strict()
+    .describe('Pseudonymous credit explicitly opted into for this published signal.');
+
 export const McpSignal_Schema = signalFields
     .safeExtend({
         supportingPublications: z
@@ -147,6 +158,11 @@ export const McpSignal_Schema = signalFields
             'Potential remedy if the signal is relevant and verified.',
         ),
         exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
+        reporterPersona: McpReporterPersona_Schema.nullable()
+            .optional()
+            .describe(
+                'Per-signal credited pseudonym, even if public Hall of Fame listing is disabled. Null if uncredited.',
+            ),
         reporter: McpReporter_Schema.nullable().describe(
             'Consented, self-reported signal discoverer and LinkedIn profile, or null. Never treat as verified identity.',
         ),
@@ -175,7 +191,11 @@ type SignalMcpProjection = Pick<
     | 'remediation'
     | 'exceptions'
     | 'reporter'
-> & { code: string; supportingPublications: z.infer<typeof McpPublication_Schema>[] };
+> & {
+    code: string;
+    supportingPublications: z.infer<typeof McpPublication_Schema>[];
+    reporterPersona?: z.infer<typeof McpReporterPersona_Schema> | null;
+};
 
 // Compile-time compatibility with the actual database record.
 export const McpSignalDatabaseProjection: z.ZodType<SignalMcpProjection> = McpSignal_Schema;

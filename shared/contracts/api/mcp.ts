@@ -2,10 +2,6 @@ import type { z } from 'zod';
 import {
     GetSets_Input_Schema,
     GetSets_Output_Schema,
-    GetSignals_Input_Schema,
-    GetSignals_Output_Schema,
-    GetSignalsPremium_Input_Schema,
-    GetSignalsPremium_Output_Schema,
     Report_Input_Schema,
     Report_Output_Schema,
     AddSignal_Input_Schema,
@@ -26,14 +22,18 @@ import {
     GetReviewProfiles_Output_Schema,
     SaveReviewProfile_Input_Schema,
     SaveReviewProfile_Output_Schema,
-    GetReviewSignals_Input_Schema,
-    GetReviewSignals_Output_Schema,
+    StartReview_Input_Schema,
+    StartReview_Output_Schema,
+    NextBatch_Input_Schema,
+    NextBatch_Output_Schema,
+    GetCurrentReviewSession_Input_Schema,
+    GetCurrentReviewSession_Output_Schema,
+    GetPendingSignals_Input_Schema,
+    GetPendingSignals_Output_Schema,
+    CloseReview_Input_Schema,
+    CloseReview_Output_Schema,
     GetReviewSession_Input_Schema,
     GetReviewSession_Output_Schema,
-    CompleteReviewSession_Input_Schema,
-    CompleteReviewSession_Output_Schema,
-    GetSampledSignals_Input_Schema,
-    GetSampledSignals_Output_Schema,
     GetPrivateSets_Input_Schema,
     GetPrivateSets_Output_Schema,
     SavePrivateSet_Input_Schema,
@@ -47,6 +47,18 @@ import {
     CreateWebLoginCode_Input_Schema,
     CreateWebLoginCode_Output_Schema,
 } from '../mcp';
+// Historical issuance HTTP contracts are only consumed by the test-only
+// compatibility adapter, never by the public API/MCP package barrels.
+import { GetSignals_Input_Schema, GetSignals_Output_Schema } from '../mcp/getSignals';
+import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from '../mcp/getSignalsPremium';
+import {
+    GetReviewSignals_Input_Schema,
+    GetReviewSignals_Output_Schema,
+    CompleteReviewSession_Input_Schema,
+    CompleteReviewSession_Output_Schema,
+} from '../mcp/reviewSessions';
+import { GetSampledSignals_Input_Schema, GetSampledSignals_Output_Schema } from '../mcp/getSampledSignals';
+
 /** HTTP wire contracts reuse exactly the existing MCP tool schemas. */
 export const GetSetsApi_Request_Schema = GetSets_Input_Schema;
 export const GetSetsApi_Response_Schema = GetSets_Output_Schema;
@@ -132,3 +144,19 @@ export type RevokeReviewCiTokenApi_Request = z.input<typeof RevokeReviewCiTokenA
 export const CreateWebLoginCodeApi_Request_Schema = CreateWebLoginCode_Input_Schema;
 export const CreateWebLoginCodeApi_Response_Schema = CreateWebLoginCode_Output_Schema;
 export type CreateWebLoginCodeApi_Request = z.input<typeof CreateWebLoginCodeApi_Request_Schema>;
+
+export const StartReviewApi_Request_Schema = StartReview_Input_Schema;
+export const StartReviewApi_Response_Schema = StartReview_Output_Schema;
+export const NextBatchApi_Request_Schema = NextBatch_Input_Schema;
+export const NextBatchApi_Response_Schema = NextBatch_Output_Schema;
+export const GetCurrentReviewSessionApi_Request_Schema = GetCurrentReviewSession_Input_Schema;
+export const GetCurrentReviewSessionApi_Response_Schema = GetCurrentReviewSession_Output_Schema;
+export const GetPendingSignalsApi_Request_Schema = GetPendingSignals_Input_Schema;
+export const GetPendingSignalsApi_Response_Schema = GetPendingSignals_Output_Schema;
+export const CloseReviewApi_Request_Schema = CloseReview_Input_Schema;
+export const CloseReviewApi_Response_Schema = CloseReview_Output_Schema;
+export type StartReviewApi_Request = z.input<typeof StartReviewApi_Request_Schema>;
+export type NextBatchApi_Request = z.input<typeof NextBatchApi_Request_Schema>;
+export type GetCurrentReviewSessionApi_Request = z.input<typeof GetCurrentReviewSessionApi_Request_Schema>;
+export type GetPendingSignalsApi_Request = z.input<typeof GetPendingSignalsApi_Request_Schema>;
+export type CloseReviewApi_Request = z.input<typeof CloseReviewApi_Request_Schema>;

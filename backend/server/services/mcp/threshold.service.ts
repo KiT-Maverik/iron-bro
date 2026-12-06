@@ -15,7 +15,7 @@ import type {
 } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { requireActivePremium } from './reviewProfile.service.js';
+import { requireContributionCapability } from '../contribution/contribution.service.js';
 
 export const toThresholdRule = (row: ThresholdRule_Select): ThresholdRule =>
     row.kind === 'score'
@@ -58,8 +58,8 @@ export async function getThresholds(_input: GetThresholds_Input, userId: string)
 export async function setThresholds(raw: SetThresholds_Input, userId: string): Promise<SetThresholds_Output> {
     const input = SetThresholds_Validation_Schema.parse(raw);
     return db.transaction(async (tx) => {
-        await requireActivePremium(userId, tx as unknown as typeof db);
-        // Serialize with Premium selectors, including the initial no-policy revision 0.
+        await requireContributionCapability(tx, userId, 'thresholds:write');
+        // Serialize policy replacement (including initial revision 0), after owner-scoped contribution admission.
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`threshold:${userId}`}, 0))`);
         // Insert-on-conflict and CAS UPDATE serialize first writes and later replacements.
         await tx.insert(ThresholdPolicies_Table).values({ userId }).onConflictDoNothing();

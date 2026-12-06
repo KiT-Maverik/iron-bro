@@ -6,7 +6,7 @@ import {
     GetSignals_Output_Schema,
     GetSignalsPremium_Input_Schema,
     GetSignalsPremium_Output_Schema,
-} from '@iron-bro/contracts/mcp';
+} from '@iron-bro/contracts/testing/legacy';
 import { McpHttpError } from './mcp.errors.js';
 import { createSignalPage, makeSignalCursor, readSignalCursor, signalFilterHash } from './signalCursor.js';
 
