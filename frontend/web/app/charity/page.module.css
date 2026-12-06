@@ -8,8 +8,7 @@
     border-bottom: 1px solid rgba(211, 230, 216, 0.12);
     background:
         radial-gradient(ellipse at 84% 16%, rgba(89, 152, 89, 0.18), transparent 48%),
-        radial-gradient(ellipse at 18% 100%, rgba(41, 85, 69, 0.12), transparent 48%),
-        #0b1216;
+        radial-gradient(ellipse at 18% 100%, rgba(41, 85, 69, 0.12), transparent 48%), #0b1216;
 }
 
 .heroHeader {
@@ -58,14 +57,22 @@
     border: 1px solid rgba(194, 250, 137, 0.46);
     border-radius: 5px;
     color: #c2fa89;
-    font: 700 11px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 11px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     letter-spacing: 0.07em;
 }
 
 .eyebrow {
     margin: 0 0 17px;
     color: #c2fa89;
-    font: 700 11px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 11px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     letter-spacing: 0.15em;
     text-transform: uppercase;
 }
@@ -151,7 +158,11 @@
 .cardIndex,
 .stepNumber {
     color: #9bce79;
-    font: 700 11px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 11px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     letter-spacing: 0.08em;
 }
 
@@ -228,9 +239,7 @@
 
 .contactSection {
     padding: clamp(88px, 11vw, 142px) 0;
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(91, 146, 83, 0.19), transparent 65%),
-        #0b1216;
+    background: radial-gradient(ellipse at 50% 0%, rgba(91, 146, 83, 0.19), transparent 65%), #0b1216;
     border-top: 1px solid rgba(211, 230, 216, 0.12);
 }
 
@@ -268,7 +277,10 @@
     text-decoration: none;
     font-size: 14px;
     font-weight: 800;
-    transition: transform 230ms ease, background-color 230ms ease, box-shadow 230ms ease;
+    transition:
+        transform 230ms ease,
+        background-color 230ms ease,
+        box-shadow 230ms ease;
 }
 
 .contactButton:hover {
