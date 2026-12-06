@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
-    benchmarkAreas,
     benchmarkReportHref,
     findBenchmark,
     resolveBenchmarkReport,
