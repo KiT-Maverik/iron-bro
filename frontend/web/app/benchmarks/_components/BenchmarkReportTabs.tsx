@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Tab, TabPanel } from '../../_components/TabPanel';
 import styles from '../benchmarks.module.css';
 
-type DocumentTab = 'report' | 'protocol' | 'trend';
+type DocumentTab = 'report' | 'protocol' | 'trends';
 
 type BenchmarkReportTabsProps = {
     reportMarkdownUrl?: string;
@@ -28,7 +28,7 @@ export function BenchmarkReportTabs({ reportMarkdownUrl, protocolMarkdownUrl }: 
             >
                 <Tab value="report">Report</Tab>
                 <Tab value="protocol">Protocol</Tab>
-                <Tab value="trend">Trend</Tab>
+                <Tab value="trends">Trends</Tab>
             </TabPanel>
             <section
                 id="benchmark-report-tab-content"
@@ -37,8 +37,8 @@ export function BenchmarkReportTabs({ reportMarkdownUrl, protocolMarkdownUrl }: 
                 tabIndex={0}
                 className={styles.reportTabContent}
             >
-                {tab === 'trend' ? (
-                    <p>This section will show how a model's status changes across multiple benchmark reports.</p>
+                {tab === 'trends' ? (
+                    <p>This section will show historical trends in model status across multiple benchmark reports.</p>
                 ) : documentUrl ? (
                     <a href={documentUrl} target="_blank" rel="noopener noreferrer" className={styles.documentLink}>
                         Open Markdown document <span aria-hidden="true">↗</span>
