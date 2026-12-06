@@ -1,6 +1,6 @@
 import { createInterface } from 'node:readline';
 import { applyChanges, listPending, previewChanges } from './curator.js';
-import { generateIndexes } from './indexes.js';
+import { queryEntities } from './query.js';
 import { applyRelationshipChanges, listRelationshipChanges, previewRelationshipChanges } from './relationships.js';
 import { TABLES } from './schema.js';
 
@@ -37,30 +37,50 @@ const tools = [
         inputSchema: inputSchema(true),
     },
     {
-        name: 'generate_indexes',
+        name: 'query_entities',
         description:
-            'Generate one or more named read-only catalog JSONL indexes from table__profile configs. Use indexes=all for every profile; returns file paths and metadata, not rows.',
+            'Generate named catalog snapshots or page through an existing snapshot using a portable cursor. mode=generate writes files; mode=page returns bounded entity data with nextCursor.',
         inputSchema: {
-            type: 'object',
-            properties: {
-                indexes: {
-                    oneOf: [
-                        { type: 'string', const: 'all' },
-                        {
+            oneOf: [
+                {
+                    type: 'object',
+                    properties: {
+                        mode: { type: 'string', const: 'generate' },
+                        indexes: {
+                            oneOf: [
+                                { type: 'string', const: 'all' },
+                                {
+                                    type: 'array',
+                                    minItems: 1,
+                                    maxItems: 200,
+                                    uniqueItems: true,
+                                    items: { type: 'string', pattern: '^[a-z][a-z0-9_]*__[a-z][a-z0-9-]*$' },
+                                },
+                            ],
+                        },
+                    },
+                    required: ['mode', 'indexes'],
+                    additionalProperties: false,
+                },
+                {
+                    type: 'object',
+                    properties: {
+                        mode: { type: 'string', const: 'page' },
+                        index: { type: 'string', pattern: '^[a-z][a-z0-9_]*__[a-z][a-z0-9-]*$' },
+                        limit: { type: 'integer', minimum: 1, maximum: 50, default: 10 },
+                        cursor: { type: 'string', minLength: 1, maxLength: 4096 },
+                        fields: {
                             type: 'array',
                             minItems: 1,
-                            maxItems: 200,
+                            maxItems: 24,
                             uniqueItems: true,
-                            items: {
-                                type: 'string',
-                                pattern: '^[a-z][a-z0-9_]*__[a-z][a-z0-9-]*$',
-                            },
+                            items: { type: 'string' },
                         },
-                    ],
+                    },
+                    required: ['mode', 'index'],
+                    additionalProperties: false,
                 },
-            },
-            required: ['indexes'],
-            additionalProperties: false,
+            ],
         },
     },
     {
@@ -129,7 +149,7 @@ async function handle(line: string): Promise<void> {
             if (name === 'list_pending_changes') result = await listPending(args);
             else if (name === 'preview_changes') result = await previewChanges(args);
             else if (name === 'apply_changes') result = await applyChanges(args);
-            else if (name === 'generate_indexes') result = await generateIndexes(args);
+            else if (name === 'query_entities') result = await queryEntities(args);
             else if (name === 'list_relationship_changes') result = await listRelationshipChanges(args);
             else if (name === 'preview_relationship_changes') result = await previewRelationshipChanges(args);
             else if (name === 'apply_relationship_changes') result = await applyRelationshipChanges(args);

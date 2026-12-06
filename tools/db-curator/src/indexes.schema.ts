@@ -11,6 +11,8 @@ export const INDEX_COLUMNS = {
         slug: 'slug',
         name: 'name',
         summary: 'summary',
+        source: 'source',
+        description: 'description',
         category: 'category',
         index: 'index',
         areas: 'areas',
@@ -72,20 +74,20 @@ export type IndexConfig<T extends IndexTable = IndexTable> = {
     orderBy: IndexField<T>;
     order: 'asc' | 'desc';
     maxRows: number | null;
-    maxTextChars: number;
-    maxArrayItems: number;
+    maxTextChars: number | null;
+    maxArrayItems: number | null;
 };
 
 const configSchema = z
     .object({
         table: z.enum(INDEX_TABLES),
         name: profileNameSchema,
-        fields: z.array(z.string().min(1)).min(1).max(20),
+        fields: z.array(z.string().min(1)).min(1).max(24),
         orderBy: z.string().min(1),
         order: z.enum(['asc', 'desc']),
         maxRows: z.number().int().min(1).max(1_000_000).nullable(),
-        maxTextChars: z.number().int().min(16).max(4000),
-        maxArrayItems: z.number().int().min(1).max(100),
+        maxTextChars: z.number().int().min(16).max(4000).nullable(),
+        maxArrayItems: z.number().int().min(1).max(100).nullable(),
     })
     .strict();
 
@@ -153,13 +155,13 @@ export function fieldsToExport<T extends IndexTable>(config: IndexConfig<T>): re
     return ['id', ...config.fields];
 }
 
-export function compactValue(value: unknown, maxTextChars: number, maxArrayItems: number): unknown {
+export function compactValue(value: unknown, maxTextChars: number | null, maxArrayItems: number | null): unknown {
     if (typeof value === 'string') {
-        if (value.length <= maxTextChars) return value;
+        if (maxTextChars === null || value.length <= maxTextChars) return value;
         return value.slice(0, maxTextChars);
     }
     if (Array.isArray(value)) {
-        return value.slice(0, maxArrayItems).map((item) => compactValue(item, maxTextChars, maxArrayItems));
+        return (maxArrayItems === null ? value : value.slice(0, maxArrayItems)).map((item) => compactValue(item, maxTextChars, maxArrayItems));
     }
     return value;
 }

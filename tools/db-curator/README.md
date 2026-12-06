@@ -162,9 +162,57 @@ without blindly replaying the operation.
 The PostgreSQL curator role is granted `DELETE` **only** on those two junction
 tables. Primary entity rows are not deletable by this tool.
 
-## Local catalog indexes (agent discovery and deduplication)
+## Query Entities (catalog discovery and exhaustive audits)
 
-One read-only MCP tool, `generate_indexes`, generates **any number of named
+One read-only MCP tool `query_entities` supports two operations: snapshot
+generation and **cursor-based pagination** of entity records. Unlike the previous export-only tool, it can return bounded row data directly to the agent.
+
+Use `mode: "generate"` to create a deterministic snapshot of the selected
+named profiles, for example:
+
+```json
+{ "mode": "generate", "indexes": ["signals__full"] }
+```
+
+Use `mode: "page"` to read a small number of entities without loading the
+entire catalog into the model context:
+
+```json
+{ "mode": "page", "index": "signals__full", "limit": 10 }
+```
+
+Each page returns `entities`, `count`, `offset`, `totalRows` and
+`nextCursor` (null on the final page). Resume from another chat with:
+
+```json
+{
+    "mode": "page",
+    "index": "signals__full",
+    "limit": 10,
+    "cursor": "<nextCursor returned by the previous page>"
+}
+```
+
+The optional `fields` array restricts the columns returned from an existing
+snapshot; `id` is always returned and cannot be suppressed. For example,
+`"fields": ["name", "problem", "remediation"]`. Use the SAME `fields`
+selection on subsequent pages. Each call is limited to 1–50 records and 512 KiB
+of JSON payload; reduce `limit` or `fields` if the response is too large.
+
+The cursor stores the snapshot checksum, profile, field selection and position.
+It is portable across chats and is validated before returning a page. If the
+underlying JSONL is changed or regenerated with different data, the old cursor
+is **rejected instead of silently skipping or duplicating records**. Keep the
+generated snapshot unchanged while an exhaustive audit is in progress.
+
+The checked-in `signals__full` profile contains **all allowlisted editorial
+signal fields without text or array truncation**, including problem,
+consequences, detection, remediation and exceptions. Private reporter and
+account data remain excluded. This enables full catalog reviews in manageable
+batches. `signals__compact` and `signals__deduplication` remain available for
+lighter tasks.
+
+Snapshot generation supports **any number of named
 indexes per table**. An index is a compact local JSONL export for agent
 discovery, not a PostgreSQL `CREATE INDEX` statement. No catalog rows are
 returned in the MCP response.
@@ -177,6 +225,7 @@ index-configs/
   signals__compact.json
   signals__deduplication.json
   signals__detailed.json
+  signals__full.json
   signal_sets__compact.json
   publications__compact.json
   books__compact.json
@@ -185,13 +234,13 @@ index-configs/
 Generate all configured profiles in a single call:
 
 ```json
-{ "indexes": "all" }
+{ "mode": "generate", "indexes": "all" }
 ```
 
 Or generate only selected profiles; other generated files remain untouched:
 
 ```json
-{ "indexes": ["signals__compact", "signals__deduplication", "books__compact"] }
+{ "mode": "generate", "indexes": ["signals__compact", "signals__deduplication", "books__compact"] }
 ```
 
 Example `index-configs/signals__compact.json`:
@@ -224,7 +273,8 @@ Rules:
 - `maxRows: null` exports **all records**. A positive number limits the export;
   the manifest records the total DB row count and whether it was truncated.
 - `maxTextChars` truncates each string field, while `maxArrayItems` limits array
-  values. These limits do not modify the database.
+  values. Both may be `null` for no truncation, as in `signals__full`.
+  These limits do not modify the database.
 - For corpus deduplication, prefer `maxRows: null` so the agent does not miss
   possible duplicates; use compact fields or split the resulting file
   into smaller reading batches instead.
@@ -243,6 +293,8 @@ generated/
   signals__deduplication.manifest.json
   signals__detailed.jsonl
   signals__detailed.manifest.json
+  signals__full.jsonl
+  signals__full.manifest.json
   books__compact.jsonl
   books__compact.manifest.json
   ...
@@ -259,6 +311,7 @@ The exporter uses a read-only `REPEATABLE READ` transaction and pages through
 the catalog without loading all records into MCP context. It reuses the
 existing local-only PostgreSQL connection. Regenerate after DB mutations;
 the files are snapshots, not live indexes.
+
 ## Security boundaries
 
 A loopback URL check is **not sufficient** to establish that a tunneled database
