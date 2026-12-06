@@ -1,5 +1,6 @@
 -- Run with psql against a disposable/local Iron Bro PostgreSQL database, as an
--- administrator. NEVER against production. No curator DB schema migration is needed.
+-- administrator. Nonlocal/production grant installation needs explicit operator opt-in.
+-- No curator DB schema migration is needed.
 \set ON_ERROR_STOP on
 \if :{?DB_CURATOR_ALLOW_NONLOCAL_DATABASE}
 \else

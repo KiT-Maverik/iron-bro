@@ -1,5 +1,6 @@
 -- Separate, opt-in administrative role for a local disposable database.
--- DO NOT combine this role with iron_bro_curator or use it in production.
+-- Do not combine this role with iron_bro_curator. Production use requires
+-- the explicit operator override and independently reviewed SQL credentials.
 \set ON_ERROR_STOP on
 \if :{?DB_CURATOR_ALLOW_NONLOCAL_DATABASE}
 \else
