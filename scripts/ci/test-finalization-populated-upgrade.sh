@@ -2,12 +2,22 @@
 # CI-only pre-v2 -> v2 populated forward-upgrade acceptance, NEVER production.
 set -euo pipefail
 
-if [[ "$CI" != "true" || "$GITHUB_ACTIONS" != "true" ||
-      "$GITHUB_BASE_REF" != "integration/iron-bro-2-professional-network" ||
-      "$GITHUB_HEAD_REF" != "feature/iron-bro-2-m-finalization-production-readiness" ]]; then
-    echo "Refusing finalization upgrade outside the dedicated disposable CI PR" >&2
+# Only GitHub's own disposable CI PostgreSQL service is permitted. This
+# permanent release gate must also work on #132 and on develop/master pushes:
+# the child PR's head branch name is NOT an authorization boundary.
+if [[ "${CI:-}" != "true" || "${GITHUB_ACTIONS:-}" != "true" ||
+      -z "${GITHUB_WORKSPACE:-}" ]]; then
+    echo "Refusing populated upgrade outside disposable GitHub Actions" >&2
     exit 1
 fi
+case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
+    pull_request:integration/iron-bro-2-professional-network:* | \
+    pull_request:develop:* | \
+    pull_request:master:* | \
+    push::develop | \
+    push::master) ;;
+    *) echo "Refusing unexpected branch/event for populated upgrade" >&2; exit 1 ;;
+esac
 
 # Immutable known develop commit immediately before the Iron Bro 2.0 PR.
 legacy_ref=78f88b8c9768c681fe5b3a4f22a909bccb91dfca
