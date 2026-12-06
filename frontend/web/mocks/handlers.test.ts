@@ -79,6 +79,20 @@ test('catalog filters by category and paginates with the backend cursor contract
     assert.equal(second.totalCount, first.totalCount);
 });
 
+test('development mocks paginate weight DESC without fabricating scores', async () => {
+    const expected = mockSignals
+        .filter((item) => item.category === 'ARC')
+        .sort((a, b) => a.index - b.index)
+        .map((item) => item.id);
+    const filters = { category: 'ARC' as const, limit: 8 as const, sortBy: 'weight' as const, sortOrder: 'desc' as const };
+
+    const first = await listSignals(filters, options);
+    assert.ok(first.nextCursor);
+    const second = await listSignals({ ...filters, cursor: first.nextCursor! }, options);
+    assert.deepEqual([...first.signals, ...second.signals].map((item) => item.id), expected);
+    assert.equal(second.nextCursor, null);
+});
+
 test('full signal details work without starting Express or PostgreSQL', async () => {
     const sample = mockSignals.find((item) => item.category === 'SEC')!;
     const signal = await getSignal({ id: sample.id }, options);
