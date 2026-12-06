@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": "../../shared/db",
+    "paths": {
+      "@tables/restricted": [
+        "./src/tables/index.restricted.ts"
+      ],
+      "@tables/safe": [
+        "./src/tables/index.safe.ts"
+      ],
+      "@db-types/safe": [
+        "./src/types/index.safe.ts"
+      ]
+    }
+  },
+  "include": [
+    "./candidates/**/*.ts",
+    "./publications.ts",
+    "./signal-set.ts",
+    "../../db-migrations/types.ts",
+    "../../shared/db/src/**/*.ts"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/dist"
+  ]
+}

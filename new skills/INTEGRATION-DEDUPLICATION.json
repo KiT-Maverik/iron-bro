@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 383,
-  "deletedDuplicateFiles": 70,
-  "uniqueCandidateCount": 313,
+  "initialCandidateCount": 407,
+  "deletedDuplicateFiles": 76,
+  "uniqueCandidateCount": 331,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -21,7 +21,8 @@
     "sentry": 10,
     "supabase": 32,
     "prisma": 20,
-    "stripe": 18
+    "stripe": 18,
+    "ui-ux-pro-max": 18
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -927,6 +928,81 @@
       "retainedSetMembership": "company-stripe",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
       "reason": "Regenerating a usage transaction ID during retries defeats the stable intent identity required to avoid duplicate downstream effects."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "custom-controls-inoperable-by-keyboard",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Custom pointer controls without equivalent focus/keyboard operation have the same failure mechanism as the canonical signal."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "focused-control-obscured-by-fixed-overlay",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "keyboard-focus-obscured-by-sticky-ui",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Sticky or fixed UI obscuring the currently focused control is identical to the canonical focus-visibility failure."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "icon-controls-without-accessible-names",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "interactive-controls-without-accessible-names",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Icon-only controls without an accessible name are the exact subset of unlabeled interactive controls already captured."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "live-status-changes-are-not-announced",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "dynamic-ui-status-not-announced",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max",
+        "ui-ux-pro-max-skill-ui-styling"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Important asynchronous state changes are visually displayed but not exposed to assistive technology."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "nonessential-motion-ignores-reduced-motion-setting",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "interface-animation-ignores-reduced-motion",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Nonessential animation disregards the user's reduced-motion preference; platform variants belong to one investigation."
+    },
+    {
+      "sourceGroup": "ui-ux-pro-max",
+      "removedSlug": "unsaved-editor-state-discarded-without-warning",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "unsaved-form-state-lost-on-navigation",
+      "mergedPublicationSlugs": [
+        "ui-ux-pro-max-skill-ui-ux-pro-max"
+      ],
+      "retainedSetMembership": "ui-ux-pro-max-interface-quality (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Closing or navigating away from a dirty form/editor discards unpersisted work without clear confirmation or recovery."
     }
   ],
   "intentionallyDistinct": [
@@ -978,14 +1054,14 @@
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 176,
-    "source": "stripe/ai",
-    "originalSourceCandidates": 23,
+    "pr": 177,
+    "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "originalSourceCandidates": 24,
     "uniqueNewCandidates": 18,
-    "aliasesResolved": 5,
-    "canonicalTargets": 5,
-    "analyzedSha": "6a71a48307fbae89b1b8dc414c2e040a9e633606",
-    "parentHeadAtReview": "d4c874c362ede3652374e8abc2c3f375910cd7ff"
+    "aliasesResolved": 6,
+    "canonicalTargets": 6,
+    "analyzedSha": "10c940056cce709c05df020b40e7113d62b3a30e",
+    "parentHeadAtReview": "5cee6b35df840006568000d77c907ed4279a9834"
   },
   "sourceCountReconciliation": {
     "oldRecordedUnique": 297,
