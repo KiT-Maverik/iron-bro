@@ -22,8 +22,8 @@ void legacyOperation;
 const missingId: RelationshipChange = { from: { table: 'signals' }, to, operation: 'add' };
 void missingId;
 
-// @ts-expect-error invalid entity table pair
 const wrongTable: RelationshipChange = {
+    // @ts-expect-error invalid entity table pair
     from: { table: 'publications', entityId: from.entityId },
     to,
     operation: 'add',
