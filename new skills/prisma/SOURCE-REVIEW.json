@@ -1,0 +1,15 @@
+{
+  "repository": "prisma/skills",
+  "url": "https://github.com/prisma/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "8bc720f16102b3acce16e789c027f19b26492e87",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
