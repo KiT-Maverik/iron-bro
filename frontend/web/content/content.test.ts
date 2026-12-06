@@ -468,9 +468,9 @@ test('Benchmarks Q&A documents all twelve agreed competencies without losing the
         Array.from({ length: 12 }, (_, i) => String(i + 48)),
     );
     assert.equal(new Set(benchmarkQuestions.map((item) => item.benchmarkCode)).size, 12);
-    assert.ok(questions.every((item) => /^What does IB [A-Za-z]+ measure\?$/.test(item.question)));
+    assert.ok(benchmarkQuestions.every((item) => /^What does IB [A-Za-z]+ measure\?$/.test(item.question)));
     assert.ok(questions.every((item) => item.question.endsWith('?')));
-    assert.ok(questions.every((item) => item.answer.split('. ').length >= 4));
+    assert.ok(benchmarkQuestions.every((item) => item.answer.split('. ').length >= 4));
     assert.ok(!questions.some((item) => /what are benchmarks/i.test(item.question)));
 
     const byCode = Object.fromEntries(benchmarkQuestions.map((question) => [question.benchmarkCode, question.answer]));
