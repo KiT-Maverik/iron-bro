@@ -381,8 +381,6 @@ export const homePageContent = {
             { label: 'Reddit', href: null },
             { label: 'X / Twitter', href: null },
             { label: 'LinkedIn', href: aboutContent.contact.action.href },
-            { label: 'GitHub', href: 'https://github.com/KiT-Maverik/iron-bro' },
-            { label: 'Discord', href: null },
         ],
     },
 } as const;
