@@ -41,8 +41,10 @@ Explain the conditions under which the problem could apply (relevant architectur
 ### SR-006 — A reproducible approach to investigation
 `detection` identifies realistic investigation targets, evidence to seek, and enough steps or discriminators for the agent to distinguish actual manifestations from lookalikes. Where appropriate, say how to verify the hypothesis with tests, traces, data flow or configuration. Detection **does not claim the problem is already present**, nor prescribe the final report status; the reviewing agent reaches a conclusion separately.
 
-### SR-007 — Causally explained potential consequences
-`consequences` identifies what might happen **if the relevant problem is present and left unaddressed**, with the mechanism connecting it to effects on correctness, reliability, security, performance, cost, UX, accessibility, maintainability or other relevant outcomes. Consequences are contextual and conditional; never invent measured impacts, incidents, universal severity, inevitability or unsupported probabilities. Provide enough information for a reviewing agent to explain the possible impact to a human.
+### SR-007 — Causally explained consequences of leaving the problem unresolved
+The purpose of `consequences` is to answer **"What could happen if this engineering problem is present in the project and we leave it as it is?"** Describe the *specific negative outcomes and their causal mechanisms* (for example, more integration defects, longer agent execution, unnecessary token expenditure, poorer reliability or maintainability). State the relevant conditions and who or what is affected; distinguish plausible risks from observed project-specific evidence and avoid invented numbers, inevitable outcomes or universal severity. Give the investigating agent enough concrete information to explain to a human **why the confirmed issue may deserve attention**, in the context of that project's actual findings.
+
+`consequences` should **not** be a list of promised benefits from fixing the problem, a guaranteed ROI estimate, a preselected severity/priority, or a request to implement a solution. A reviewing agent can explain the *potential benefit of addressing the issue* by reasoning from the avoided consequences and the actual project context. **No separate `expectedBenefits` field is required.**
 
 ### SR-008 — Recommendations, not an implementation assignment
 The persisted schema currently names the field **`remediation`**, but its content means **recommendations**: reasonable engineering approaches, principles, mitigating options and important tradeoffs. It is **not** a detailed code-editing plan, step-by-step implementation prompt for a subsequent agent, mandatory refactor specification or predetermined solution. Exact changes, sequencing, acceptance tests and scope are chosen **later**, after investigating the real project's context. Describe solutions at the right level to explain the issue and its possible resolution, without overprescribing any specific system rewrite.
@@ -85,7 +87,7 @@ Write concise, grammatically sound technical prose without accidental raw Markdo
 | `problem` | Understand the failure mechanism and relevant boundary |
 | `detection` | Decide where/how to investigate and corroborate evidence |
 | `exceptions` | Check non-applicability, safe alternatives and false positives |
-| `consequences` | Understand conditional impact and explain risk |
+| `consequences` | Explain what may happen if a confirmed problem remains unresolved, and why avoiding those consequences matters |
 | `remediation` | Understand possible **recommendations**, not an execution plan |
 | `category`, `areas`, technology facets | Classify and route the investigation in the right environment |
 | `supportingPublications` | Trace the source; never replace standalone content |
@@ -95,6 +97,6 @@ A source may support a candidate worth cataloging even if its eventual statistic
 
 ## Practical acceptance test
 
-Give the signal alone (without original sources or surrounding conversation) to a reviewing agent. Ask: "What issue is hypothesized? What project conditions make it relevant or acceptable? What exact evidence would you look for? What causal consequences could follow? What could you explain to the user and what kinds of recommendations might be appropriate?" If the signal lacks information for these answers, **revise the content, not simply increase length**.
+Give the signal alone (without original sources or surrounding conversation) to a reviewing agent. Ask: "What issue is hypothesized? What project conditions make it relevant or acceptable? What exact evidence would you look for? If confirmed and left unresolved, what specific consequences might follow, and why would the user care? What could you explain to the user and what kinds of recommendations might be appropriate?" If the signal lacks information for these answers, **revise the content, not simply increase length**.
 
 Structural typing/validation is a separate necessary check: `PublishedSignalSeed`, `SignalAuthoring_Schema`, `PublicationSeed_Schema` and the latest taxonomy constraints are authoritative for actual field shapes. AI/editorial review assesses substantive completeness; it is not an infallible claim of usefulness, severity or future performance.
