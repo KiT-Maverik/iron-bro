@@ -1,7 +1,7 @@
 {
   "slug": "interactive-controls-without-accessible-names",
-  "name": "Interactive Controls Missing Accessible Names or State",
-  "summary": "An interactive web or native control fails to expose its purpose or essential disabled, busy or selected semantics through the accessibility interface.",
+  "name": "Interactive Controls Without Accessible Names",
+  "summary": "An interactive control does not expose a stable, meaningful programmatic name identifying its intended action or purpose to assistive technology.",
   "source": "ai",
   "category": "ALY",
   "areas": [
@@ -15,10 +15,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Icon-only buttons, placeholder-only inputs and custom React Native Pressables can rely on visual appearance without an accessible name or role. Replacing a label with a spinner may also erase the announced name or misrepresent disabled/loading state. Platform APIs differ; missing an explicit prop is not a defect if inherited semantics already convey the correct information.",
-  "consequences": "Screen-reader users may be unable to identify a control, distinguish a selected option or understand why an apparently actionable button no longer responds.",
-  "detection": "Inspect the accessibility tree and actual interaction states. Check labels and ARIA on web; inspect React Native accessibilityRole, accessibilityLabel and accessibilityState or equivalent semantics on mobile. Test icon, loading, selected and disabled states with screen readers on supported platforms. For icon-only buttons and toggles, test the computed accessible name and state rather than the SVG or glyph alone.",
-  "recommendations": "Prefer semantically correct native controls and clear visible labels. For custom controls, an accurate stable accessible name, appropriate role and state synchronized with behavior may be necessary. Verify actual assistive-technology announcements and operation across states.",
-  "exceptions": "Decorative icons are not interactive controls, and elements already exposing accurate inherited names and states do not need redundant accessibility properties.",
+  "problem": "An icon-only button, custom Pressable, unlabeled input or control whose only text disappears during loading can render and respond to touch or pointer input without a usable computed accessible name. Users of a screen reader then have no reliable way to identify its purpose. Missing a particular aria-label or accessibilityLabel attribute is not sufficient evidence if the native element or associated visible label already provides the name.",
+  "consequences": "Without a meaningful accessible name, people using screen readers or voice control may be unable to distinguish similar controls, invoke the intended action or understand what an input requests. A spinner replacing the only label can make an otherwise discoverable control anonymous during an important state transition.",
+  "detection": "Inspect the computed accessibility tree rather than just JSX attributes. Identify interactive buttons, links, fields, toggles and custom mobile controls and compare their announced names with the actual task, both initially and during loading. Use assistive-technology checks for the supported platforms, especially icon-only controls, dynamically replaced text and translated UI. Test focus and state separately; a missing selected/busy/disabled state is not by itself evidence that a name is absent.",
+  "recommendations": "Native semantic elements and explicitly associated visible labels are usually preferable. Custom controls may need a programmatic name that remains accurate and stable across supported states; confirm actual screen-reader and voice-control discoverability without duplicating already inherited names.",
+  "exceptions": "An accurately labeled native control needs no redundant aria-label or accessibilityLabel. Decorative noninteractive icons do not need a name of their own; transient changes to state announcements should be assessed separately from missing control purpose.",
   "reporter": null
 }
