@@ -226,3 +226,21 @@
         margin-left: 0;
     }
 }
+
+/* Distributed review is a flagship High Ground capability in both filtered and all views. */
+.flagshipCase {
+    grid-column: 1 / -1;
+    border-color: #8bb86c;
+    background: linear-gradient(145deg, #172f24, #12201d);
+}
+.flagshipCase .details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 800px) {
+    .flagshipCase {
+        grid-column: auto;
+    }
+    .flagshipCase .details {
+        grid-template-columns: 1fr;
+    }
+}

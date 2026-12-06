@@ -119,7 +119,11 @@ export function IdentityConsent({ hasPersonalIdentity }: { hasPersonalIdentity: 
                     even when no company or repository is submitted. This disclosure can have professional and
                     contractual consequences. It adds public recognition, not functionality.
                 </p>
-                <p>You may remove personal fields later. Choosing anonymity is always the safer default.</p>
+                <p>
+                    You may remove personal fields later. Your profile is pseudonymous by default, not anonymous:
+                    account linkage and correlated outcomes could still identify you. Withholding your real-world
+                    identity reduces that risk.
+                </p>
                 <div className={styles.actions}>
                     <button type="button" className={styles.button} onClick={close}>
                         Thanks, Iron Bro. Keep my identity private.

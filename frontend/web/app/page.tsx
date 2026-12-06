@@ -144,30 +144,66 @@ export default function HomePage() {
                 </section>
 
                 <section
-                    className={[styles.section, styles.alternate].join(' ')}
-                    id={content.workflow.id}
-                    aria-labelledby={content.workflow.titleId}
+                    className={styles.storySection}
+                    id={content.journey.id}
+                    aria-labelledby={content.journey.titleId}
                 >
                     <div className={styles.container}>
-                        <div className={styles.headingRow}>
-                            <div>
-                                <div className={styles.kicker}>{content.workflow.eyebrow}</div>
-                                <h2 id={content.workflow.titleId}>
-                                    {content.workflow.title.primary}{' '}
-                                    <span className={styles.workflowBinary}>{content.workflow.title.accent}</span>
-                                </h2>
+                        <div className={styles.legendIntroduction}>
+                            <div className={styles.kicker}>{content.journey.eyebrow}</div>
+                            <h2 id={content.journey.titleId}>
+                                {content.journey.title.primary} <span>{content.journey.title.accent}</span>
+                            </h2>
+                            <div className={styles.storyLines}>
+                                {content.journey.lines.map((line) => (
+                                    <p key={line}>{line}</p>
+                                ))}
                             </div>
-                            <p>{content.workflow.intro}</p>
+                            <p className={styles.storyPunchline}>{content.journey.punchline}</p>
                         </div>
-                        <div className={styles.steps}>
-                            {content.workflow.steps.map((step) => (
-                                <article className={styles.step} key={step.index}>
-                                    <span>{step.index}</span>
-                                    <div className={styles.stepRule} />
-                                    <h3>{step.title}</h3>
-                                    {step.description && <p>{step.description}</p>}
-                                </article>
-                            ))}
+                    </div>
+                </section>
+
+                <section
+                    className={styles.highGroundSection}
+                    id={content.highGround.id}
+                    aria-labelledby={content.highGround.titleId}
+                >
+                    <div className={styles.container}>
+                        <div className={styles.legendIntroduction}>
+                            <div className={styles.kicker}>{content.highGround.eyebrow}</div>
+                            <h2 id={content.highGround.titleId}>
+                                {content.highGround.title.primary} <span>{content.highGround.title.accent}</span>
+                            </h2>
+                            <p>{content.highGround.intro}</p>
+                        </div>
+                        <div className={styles.legendCards}>
+                            {content.highGround.featuredIds.map((id) => {
+                                const item = landingUseCasesContent.highGroundHighlights.find(
+                                    (candidate) => candidate.useCaseId === id,
+                                );
+                                if (!item) return null;
+                                return (
+                                    <article
+                                        className={`${styles.legendCard} ${id === 'distributed-multi-agent-review' ? styles.flagshipCard : ''}`}
+                                        key={item.id}
+                                    >
+                                        <div className={styles.legendCardHeading}>
+                                            <h3>{item.title}</h3>
+                                            <span className={styles.legendBadge}>THE HIGH GROUND</span>
+                                        </div>
+                                        <p>{item.hook}</p>
+                                        <p>{item.description}</p>
+                                        <p>{item.value}</p>
+                                        <a href={`/use-cases#${item.useCaseId}`}>Explore this use case</a>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                        <div className={styles.legendEnding}>
+                            <a className={styles.legendButton} href={content.highGround.action.href}>
+                                {content.highGround.action.label} <span aria-hidden="true">↗</span>
+                            </a>
                         </div>
                     </div>
                 </section>
@@ -187,7 +223,7 @@ export default function HomePage() {
                         <p className={styles.useCasesPreviewIntro}>{content.useCases.intro}</p>
                         <div className={styles.useCasesPreviewCards}>
                             {content.useCases.featuredIds.map((id) => {
-                                const item = landingUseCasesContent.freePreviews.find(
+                                const item = landingUseCasesContent.slopwalkerPreviews.find(
                                     (candidate) => candidate.useCaseId === id,
                                 );
                                 if (!item) return null;
@@ -201,104 +237,6 @@ export default function HomePage() {
                                     </article>
                                 );
                             })}
-                        </div>
-                    </div>
-                </section>
-
-                <section
-                    className={[styles.section, styles.alternate, styles.pricingSection].join(' ')}
-                    id={content.pricing.id}
-                    aria-labelledby={content.pricing.titleId}
-                >
-                    <div className={styles.container}>
-                        <div className={styles.kicker}>{content.pricing.eyebrow}</div>
-                        <h2 id={content.pricing.titleId}>
-                            {content.pricing.title.primary}
-                            <br />
-                            <span>{content.pricing.title.accent}</span>
-                        </h2>
-                        <div className={styles.plans}>
-                            <article className={styles.freePlan} id={content.pricing.plans.free.id}>
-                                <div className={styles.planLabel}>
-                                    {content.pricing.plans.free.eyebrow}
-                                    <span>{content.pricing.plans.free.badge}</span>
-                                </div>
-                                <h3>{content.pricing.plans.free.title}</h3>
-                                <div className={styles.price}>
-                                    {content.pricing.plans.free.price}{' '}
-                                    <small>{content.pricing.plans.free.priceNote}</small>
-                                </div>
-                                <ul>
-                                    {content.pricing.plans.free.benefits.map((benefit) => (
-                                        <li key={benefit}>{benefit}</li>
-                                    ))}
-                                </ul>
-                                <p className={styles.planRequirement}>{content.pricing.plans.free.requirement}</p>
-                                <a href={content.pricing.plans.free.action.href}>
-                                    {content.pricing.plans.free.action.label} <span aria-hidden="true">↗</span>
-                                </a>
-                            </article>
-                            <article className={styles.paidPlan} id={content.pricing.plans.premium.id}>
-                                <div className={styles.planLabel}>{content.pricing.plans.premium.eyebrow}</div>
-                                <h3>{content.pricing.plans.premium.title}</h3>
-                                <div className={styles.price}>
-                                    {content.pricing.plans.premium.price}{' '}
-                                    <small>{content.pricing.plans.premium.priceNote}</small>
-                                </div>
-                                <ul>
-                                    {content.pricing.plans.premium.benefits.map((benefit) => (
-                                        <li key={benefit}>{benefit}</li>
-                                    ))}
-                                </ul>
-                                <a href={content.pricing.plans.premium.action.href}>
-                                    {content.pricing.plans.premium.action.label} <span aria-hidden="true">↗</span>
-                                </a>
-                            </article>
-                        </div>
-                    </div>
-                </section>
-
-                <section
-                    className={styles.premiumLegend}
-                    id={content.premiumLegend.id}
-                    aria-labelledby={content.premiumLegend.titleId}
-                >
-                    <div className={styles.container}>
-                        <div className={styles.legendIntroduction}>
-                            <div className={styles.kicker}>{content.premiumLegend.eyebrow}</div>
-                            <h2 id={content.premiumLegend.titleId}>“{content.premiumLegend.question}”</h2>
-                            <p className={styles.legendStage}>{content.premiumLegend.stage}</p>
-                            <p className={styles.legendReply}>{content.premiumLegend.reply}</p>
-                            <p>{content.premiumLegend.expositionIntro}</p>
-                            <p className={styles.legendStoryLine}>{content.premiumLegend.exposition}</p>
-                            <h3>{content.premiumLegend.introduction}</h3>
-                        </div>
-
-                        <div className={styles.legendCards}>
-                            {content.premiumLegend.featuredIds.map((id) => {
-                                const item = landingUseCasesContent.premiumLegends.find(
-                                    (candidate) => candidate.useCaseId === id,
-                                );
-                                if (!item) return null;
-                                return (
-                                    <article className={styles.legendCard} key={item.id}>
-                                        <div className={styles.legendCardHeading}>
-                                            <h3>{item.title}</h3>
-                                            <span className={styles.legendBadge}>PREMIUM USE CASE</span>
-                                        </div>
-                                        <p>{item.description}</p>
-                                    </article>
-                                );
-                            })}
-                        </div>
-
-                        <div className={styles.legendEnding}>
-                            <p className={styles.legendQuestion}>“{content.premiumLegend.questionAtEnd}”</p>
-                            <p className={styles.legendAnswer}>{content.premiumLegend.answer}</p>
-                            <p className={styles.legendPunchline}>{content.premiumLegend.punchline}</p>
-                            <a className={styles.legendButton} href={content.premiumLegend.action.href}>
-                                {content.premiumLegend.action.label} <span aria-hidden="true">↗</span>
-                            </a>
                         </div>
                     </div>
                 </section>

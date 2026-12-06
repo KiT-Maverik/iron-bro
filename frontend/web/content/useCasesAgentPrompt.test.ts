@@ -15,7 +15,7 @@ test('Use Cases prompt includes every canonical human case and all substantive f
 
     let previous = -1;
     for (const [index, item] of useCasesContent.items.entries()) {
-        const header = `### ${index + 1}. ${item.title} (${item.requiresPremium ? 'Premium' : 'Free'})`;
+        const header = `### ${index + 1}. ${item.title} (${item.accessCategory === 'the-high-ground' ? 'The High Ground' : 'Ainakin Slopwalker'})`;
         const position = prompt.indexOf(header);
         assert.ok(position > previous, `Missing or out-of-order case: ${item.id}`);
         previous = position;
@@ -28,4 +28,12 @@ test('Use Cases prompt includes every canonical human case and all substantive f
     }
     assert.equal((prompt.match(/^### \d+\./gm) ?? []).length, useCasesContent.items.length);
     assert.doesNotMatch(prompt, /Planned: discover|PLANNED/);
+});
+
+test('distributed use case is included once under High Ground with one session and no speculative execution', () => {
+    const prompt = buildUseCasesAgentPrompt();
+    assert.match(prompt, /One review\. Multiple AI agents\./);
+    assert.match(prompt, /100 signals and 10 agent assignments/);
+    assert.match(prompt, /one Review Session/i);
+    assert.doesNotMatch(prompt, /\$10|subscription|Premium/);
 });
