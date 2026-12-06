@@ -1,0 +1,37 @@
+{
+  "repository": "trailofbits/skills",
+  "url": "https://github.com/trailofbits/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "149d7b21f4067765b82e67029730b42d228ef4b4",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "149d7b21f4067765b82e67029730b42d228ef4b4",
+  "analysisDate": "2026-12-06",
+  "stage": "candidates-prepared-not-integrated",
+  "editorialReview": "pending",
+  "crossSourceDeduplication": "not-started",
+  "sourceInventory": {
+    "treeTruncated": false,
+    "totalEntries": 2419,
+    "skillFiles": 99,
+    "skillsInspected": 99,
+    "skillsNotIndividuallyReviewed": 0,
+    "candidateSourceSkills": 14,
+    "additionalReferenceFilesOpened": 10,
+    "rootLicense": "CC BY-SA 4.0",
+    "separateNamedLicenseFiles": 0,
+    "skillsScreenedContextOnly": 85
+  },
+  "candidateCount": 22,
+  "publicationCount": 14,
+  "licenseCaveats": [
+    "Root LICENSE contains CC BY-SA 4.0. Independent interpretation and pinned citations only; no upstream skill text or proprietary examples copied.",
+    "A root license may not cover third-party snippets and hyperlinks; consult legal review before distributing actual adaptations.",
+    "Publication citations do not imply Trail of Bits endorsement."
+  ],
+  "validation": {
+    "structural": "passed: unique slugs and URLs, source SHA paths, required strings, category/area, publication resolution",
+    "typescript": "not-run: no checked-out iron-bro workspace and dependencies in execution environment",
+    "runtimeSchema": "not-run: same environment blocker"
+  },
+  "notes": "Every one of the 99 SKILL.md files at the pinned snapshot was screened, with 14 candidate-producing sources examined more deeply alongside 10 directly related references. No source skills or snippets copied. Cross-source and published-catalog semantic deduplication intentionally not performed."
+}
