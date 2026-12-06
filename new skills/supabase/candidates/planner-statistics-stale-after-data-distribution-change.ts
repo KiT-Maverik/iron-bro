@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "planner-statistics-stale-after-data-distribution-change",
   name: "Outdated PostgreSQL Planner Statistics Distort Queries After Data Changes",
-  summary: "A table has undergone substantial bulk loading or distribution changes, but planner statistics have not been refreshed and estimates no longer resemble actual row counts.",
+  summary: "After large data changes, outdated PostgreSQL statistics misrepresent row distributions and cause costly query plans.",
   source: "ai",
   category: "PRF",
   areas: ["database","data-pipelines","infrastructure"],

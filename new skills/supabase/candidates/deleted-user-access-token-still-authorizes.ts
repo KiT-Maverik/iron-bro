@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "deleted-user-access-token-still-authorizes",
   name: "Deleted Account Still Authorizes Requests with an Existing Token",
-  summary: "Account deletion or administrative disabling is treated as sufficient to invalidate previously minted bearer access tokens.",
+  summary: "Deleting or disabling an account leaves previously issued JWT access tokens usable at sensitive endpoints that check only signature and expiration.",
   source: "ai",
   category: "SEC",
   areas: ["backend","api"],

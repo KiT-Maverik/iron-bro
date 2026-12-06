@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "parallel-job-workers-block-on-first-queued-row",
   name: "Queue Workers Compete for the Same Locked Pending Job",
-  summary: "Multiple PostgreSQL-backed job workers all select the oldest pending row FOR UPDATE without a nonblocking claim strategy, so idle workers wait on a row already reserved by another worker even when other jobs are available..",
+  summary: "Database queue workers block on the same locked job despite other eligible jobs being available for parallel processing.",
   source: "ai",
   category: "RLB",
   areas: ["database","backend","data-pipelines"],

@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "management-token-unnecessarily-broad",
   name: "Supabase Automation Uses an Overprivileged Management Token",
-  summary: "A CI job, script or agent integration holds a classic account-wide Supabase personal access token for operations that need only a narrow project or organization scope.",
+  summary: "Supabase automation holds an account-wide management token even though its tasks need access only to specific projects and operations.",
   source: "ai",
   category: "SEC",
   areas: ["ci-cd","tooling","mcp","infrastructure"],

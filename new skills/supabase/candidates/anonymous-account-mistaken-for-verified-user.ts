@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "anonymous-account-mistaken-for-verified-user",
   name: "Anonymous Supabase Session Treated as a Verified Account",
-  summary: "A policy or handler checks only the PostgreSQL authenticated role or a deprecated auth.role() expression and treats that as evidence the caller completed a durable sign-in.",
+  summary: "An RLS policy or handler treats Supabase's authenticated database role as proof of a full user account, allowing anonymous sign-ins into features reserved for verified users.",
   source: "ai",
   category: "SEC",
   areas: ["database","backend","api"],

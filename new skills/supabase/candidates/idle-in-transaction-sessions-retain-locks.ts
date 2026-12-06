@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "idle-in-transaction-sessions-retain-locks",
   name: "Idle-in-Transaction Sessions Hold Locks Beyond Useful Work",
-  summary: "Database sessions remain idle inside open transactions after application work pauses, errors or forgets to commit/rollback.",
+  summary: "Transactions left idle after useful work retain locks or old snapshots, obstructing concurrent queries and routine PostgreSQL maintenance.",
   source: "ai",
   category: "RLB",
   areas: ["backend","database","infrastructure"],

@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "supabase-privileged-key-shipped-to-client",
   name: "Privileged Supabase API Key Embedded in a Public Client",
-  summary: "A Supabase service-role or secret key is loaded by browser or client-mobile code, including through build-time public environment variables.",
+  summary: "A Supabase service-role or secret key is distributed in a public client bundle, exposing privileged API capabilities to anyone who obtains it.",
   source: "ai",
   category: "SEC",
   areas: ["frontend","mobile","dependencies"],

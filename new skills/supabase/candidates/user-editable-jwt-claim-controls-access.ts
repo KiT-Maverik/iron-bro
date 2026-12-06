@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "user-editable-jwt-claim-controls-access",
   name: "User-Editable JWT Metadata Used as an Authorization Claim",
-  summary: "RLS SQL or server authorization checks trust Supabase user metadata, including raw_user_meta_data or auth.jwt() user_metadata, for role, tenant or paid-feature entitlements.",
+  summary: "An authorization decision accepts user-editable Supabase profile metadata as an entitlement claim, allowing users to influence their own privileges.",
   source: "ai",
   category: "SEC",
   areas: ["database","backend","api"],

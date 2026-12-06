@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "full-index-bloated-by-irrelevant-rows",
   name: "Large Full Index Dominated by Rows Excluded by Every Hot Query",
-  summary: "A large index contains mostly soft-deleted, inactive or otherwise irrelevant rows while the important workload consistently constrains queries to a small stable subset.",
+  summary: "A large index maintains mostly inactive records even though the important queries always exclude them, imposing avoidable disk and write costs.",
   source: "ai",
   category: "PRF",
   areas: ["database"],

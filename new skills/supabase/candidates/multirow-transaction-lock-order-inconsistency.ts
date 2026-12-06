@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "multirow-transaction-lock-order-inconsistency",
   name: "Concurrent Multi-Row Transactions Acquire Locks in Conflicting Orders",
-  summary: "Two or more transaction paths update overlapping resources in different acquisition orders, creating a cyclic wait under concurrency (for example transferring balances by locking source then destination).",
+  summary: "Concurrent workflows acquire overlapping database locks in conflicting orders, producing avoidable deadlocks.",
   source: "ai",
   category: "RLB",
   areas: ["database","backend"],

@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "per-record-dependent-reads-create-n-plus-one-queries",
   name: "Per-Record Dependent Database Reads Produce N+1 Round Trips",
-  summary: "A request first selects a list of entities, then issues a separate query inside a loop for each entity's related data, making database round trips scale with result size.",
+  summary: "Fetching related data once per parent row creates N+1 database round trips and increasing API latency as result sizes grow.",
   source: "ai",
   category: "PRF",
   areas: ["backend","database","api"],

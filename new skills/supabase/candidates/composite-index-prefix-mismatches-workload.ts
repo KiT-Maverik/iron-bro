@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "composite-index-prefix-mismatches-workload",
   name: "Composite Index Column Order Does Not Match Query Predicates",
-  summary: "A high-cost multi-column query needs an equality/range access pattern but existing composite indexes lead with columns not constrained effectively by the query.",
+  summary: "A frequent multi-column filter cannot efficiently narrow its search using an existing composite index because the leading columns do not match the workload.",
   source: "ai",
   category: "PRF",
   areas: ["database"],

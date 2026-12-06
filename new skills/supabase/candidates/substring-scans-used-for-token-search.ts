@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "substring-scans-used-for-token-search",
   name: "Full-Text Search Workload Implemented as Repeated Substring Scans",
-  summary: "An application repeatedly searches a large corpus for words or ranked documents by scanning text with leading-wildcard LIKE/ILIKE expressions.",
+  summary: "Word-oriented searches repeatedly scan a large text corpus with leading-wildcard matches rather than an appropriately indexed search representation.",
   source: "ai",
   category: "PRF",
   areas: ["database","api"],

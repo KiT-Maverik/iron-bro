@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "storage-overwrite-policy-missing-required-permissions",
   name: "Supabase Storage Upsert Has Incomplete Object Policies",
-  summary: "An application uses Storage upsert or replacement on an existing object, but storage.objects policies authorize only INSERT, not the SELECT and UPDATE operations needed for that workflow.",
+  summary: "Supabase Storage overwrite requests fail because object policies permit new uploads but not the read and update access required for upsert.",
   source: "ai",
   category: "CRS",
   areas: ["backend","api","database"],

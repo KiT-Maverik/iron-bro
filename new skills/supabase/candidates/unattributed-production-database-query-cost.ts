@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "unattributed-production-database-query-cost",
   name: "Database Performance Incident Has No Per-Query Cost Visibility",
-  summary: "A production PostgreSQL service suffers recurring latency or resource incidents but has no usable statement-level timing/call-count data or equivalent tracing to identify which query shapes consume time.",
+  summary: "Recurring database latency cannot be attributed to costly statement patterns because neither query statistics nor equivalent tracing covers the workload.",
   source: "ai",
   category: "OBS",
   areas: ["database","infrastructure"],

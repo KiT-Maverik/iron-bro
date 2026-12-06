@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "heap-fetch-heavy-query-with-uncovered-index",
   name: "High-Volume Indexed Query Still Performs Expensive Heap Fetches",
-  summary: "A frequently executed selective lookup finds matching index entries but repeatedly visits heap pages for a few stable projected columns, and heap access dominates latency.",
+  summary: "A high-frequency indexed lookup still requires costly heap visits for stable projected columns, leaving read I/O as its bottleneck.",
   source: "ai",
   category: "PRF",
   areas: ["database"],

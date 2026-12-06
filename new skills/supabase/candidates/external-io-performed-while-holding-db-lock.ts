@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "external-io-performed-while-holding-db-lock",
   name: "Remote API Call Runs While a Database Row Lock Is Held",
-  summary: "An application begins a database transaction and locks a hot record, then performs network I/O or long non-database work before commit.",
+  summary: "An external request runs while a database transaction holds hot row locks, tying concurrent write latency to an unpredictable network dependency.",
   source: "ai",
   category: "RLB",
   areas: ["backend","database"],

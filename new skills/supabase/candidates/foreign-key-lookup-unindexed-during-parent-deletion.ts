@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "foreign-key-lookup-unindexed-during-parent-deletion",
   name: "Unindexed Foreign-Key Lookup Slows Parent Deletes and Joins",
-  summary: "A large referencing table has no index with a useful leading key on a foreign-key column regularly used for parent deletes, cascades, joins or updates.",
+  summary: "Deleting or updating a parent row incurs costly child-table scans when a large, frequently accessed foreign-key relationship lacks a useful referencing-side index.",
   source: "ai",
   category: "PRF",
   areas: ["database"],

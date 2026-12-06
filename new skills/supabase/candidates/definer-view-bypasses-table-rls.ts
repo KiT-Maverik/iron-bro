@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "definer-view-bypasses-table-rls",
   name: "Exposed Database View Bypasses Underlying Row-Level Security",
-  summary: "A view over tenant-scoped tables is accessible from the API and executes with an owner/definer security context that can bypass the underlying tables' RLS.",
+  summary: "An API-accessible view may expose tenant data hidden by the base tables' RLS when the view executes under a privileged owner rather than the caller.",
   source: "ai",
   category: "SEC",
   areas: ["database","api"],

@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "revoked-permission-remains-in-jwt",
   name: "Revoked Entitlement Remains Usable Through a Stale JWT",
-  summary: "A sensitive authorization decision uses application roles or memberships copied into JWT claims, but the system assumes those claims update immediately when server-side permissions change.",
+  summary: "A revoked user entitlement remains effective in an unrefreshed authorization JWT, extending access beyond the intended revocation.",
   source: "ai",
   category: "SEC",
   areas: ["backend","api","database"],

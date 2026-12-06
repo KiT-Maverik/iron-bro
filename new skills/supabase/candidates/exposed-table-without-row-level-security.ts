@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "exposed-table-without-row-level-security",
   name: "Data API Table Exposed Without Row-Level Security",
-  summary: "A table holding user- or tenant-specific records is accessible to Data API roles in an exposed schema while row-level security is disabled.",
+  summary: "Tenant-specific records may become directly reachable through the Supabase Data API when a granted table in an exposed schema has no effective RLS.",
   source: "ai",
   category: "SEC",
   areas: ["database","api"],

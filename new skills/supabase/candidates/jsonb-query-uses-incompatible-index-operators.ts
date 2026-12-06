@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "jsonb-query-uses-incompatible-index-operators",
   name: "JSONB Query Operators Cannot Use the Existing Index",
-  summary: "A frequent JSONB containment or path-expression filter on a substantial table is backed by an index whose access method or expression does not support the SQL operator being used.",
+  summary: "Frequent JSONB filters scan excessive data because their operators cannot use the existing index method or indexed expression.",
   source: "ai",
   category: "PRF",
   areas: ["database"],

@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "quoted-schema-identifiers-mismatch-application-sql",
   name: "Quoted Mixed-Case PostgreSQL Identifiers Break Unquoted Application SQL",
-  summary: "A schema uses case-sensitive quoted identifiers but application SQL, migrations or reporting tools generate unquoted or differently cased identifiers.",
+  summary: "Application queries use unquoted names for case-sensitive PostgreSQL identifiers, producing missing-table or missing-column failures.",
   source: "ai",
   category: "CRS",
   areas: ["database","backend"],

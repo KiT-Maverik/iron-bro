@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "large-retention-table-deletion-causes-operational-spikes",
   name: "Large Event Table Retention Uses Expensive Row-by-Row Deletion",
-  summary: "An extremely large time-oriented table uses recurring massive DELETE operations to expire old data, creating significant WAL, vacuum and lock overhead while most reads constrain by time.",
+  summary: "Mass deletion of expired records on a huge time-oriented table causes WAL, vacuum and lock costs that disrupt production traffic.",
   source: "ai",
   category: "PRF",
   areas: ["database","data-pipelines","infrastructure"],

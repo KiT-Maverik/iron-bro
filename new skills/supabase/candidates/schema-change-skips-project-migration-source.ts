@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "schema-change-skips-project-migration-source",
   name: "Database Schema Change Is Not Reproducible from Project Migrations",
-  summary: "Schema changes are applied interactively to a local or remote Supabase database without a corresponding reviewed migration or updated declarative schema source.",
+  summary: "Database changes made outside the project's authoritative schema or migration source cannot be reproduced reliably in another environment.",
   source: "ai",
   category: "RLB",
   areas: ["database","repository","ci-cd"],

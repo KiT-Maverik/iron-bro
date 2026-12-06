@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "update-policy-permits-row-owner-reassignment",
   name: "RLS Update Rules Allow Unauthorized Row Ownership Changes",
-  summary: "The effective UPDATE policies let a caller select a row they own but also write a new owner or tenant identifier that they are not entitled to assign.",
+  summary: "An RLS UPDATE policy lets a caller change a row's owner or tenant identifier to an unauthorized value despite restrictions on the original row.",
   source: "ai",
   category: "SEC",
   areas: ["database","api"],

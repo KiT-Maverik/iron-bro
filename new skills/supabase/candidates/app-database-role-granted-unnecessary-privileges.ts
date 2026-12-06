@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "app-database-role-granted-unnecessary-privileges",
   name: "Application Database Role Has Unnecessary Destructive Privileges",
-  summary: "A normal application or reporting connection uses a privileged role or receives broad grants over unrelated schemas, tables or sequences despite requiring only selected reads/writes.",
+  summary: "A routine application database credential can modify unrelated resources or perform destructive operations beyond its legitimate workload.",
   source: "ai",
   category: "SEC",
   areas: ["database","infrastructure","backend"],

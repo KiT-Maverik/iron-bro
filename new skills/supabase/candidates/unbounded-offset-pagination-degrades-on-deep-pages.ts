@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "unbounded-offset-pagination-degrades-on-deep-pages",
   name: "Deep OFFSET Pagination Repeatedly Scans Discarded Rows",
-  summary: "An API repeatedly fetches deep pages using LIMIT/OFFSET against a large ordered result set, forcing the engine to process increasingly many skipped entries for each later page..",
+  summary: "Deep OFFSET requests force PostgreSQL to walk and discard ever more earlier rows, degrading pagination performance as users advance.",
   source: "ai",
   category: "PRF",
   areas: ["database","api","backend"],

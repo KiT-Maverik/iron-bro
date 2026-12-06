@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "frequent-selective-query-without-usable-index",
   name: "Frequent Selective Query Has No Usable Index",
-  summary: "A recurrent PostgreSQL filter or join on a sizeable relation cannot use an index suited to its predicate, and actual plans repeatedly scan many rows to return few results.",
+  summary: "A hot query must scan many irrelevant rows because no available index supports its actual selective filter or join predicates.",
   source: "ai",
   category: "PRF",
   areas: ["database","backend"],

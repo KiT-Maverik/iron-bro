@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "security-definer-function-exposes-privileged-operation",
   name: "Caller-Accessible SECURITY DEFINER Function Lacks Authorization Boundaries",
-  summary: "A PostgreSQL SECURITY DEFINER function executes with elevated owner rights but is callable by roles lacking corresponding table privileges, without sufficiently validating the caller and requested target.",
+  summary: "A broadly callable SECURITY DEFINER function executes privileged actions without checking the caller's entitlement to the target resources.",
   source: "ai",
   category: "SEC",
   areas: ["database","api"],

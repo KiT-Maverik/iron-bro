@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "bulk-ingest-performs-one-transaction-per-row",
   name: "Bulk Data Ingestion Issues One Database Round Trip Per Row",
-  summary: "A large import or routine bulk-write path writes each row with an independent INSERT transaction and network round trip even though rows could be sent in bounded batches.",
+  summary: "A bulk import uses a separate database round trip and transaction for every independent row, wasting time when batched writes are safe.",
   source: "ai",
   category: "PRF",
   areas: ["database","data-pipelines","backend"],

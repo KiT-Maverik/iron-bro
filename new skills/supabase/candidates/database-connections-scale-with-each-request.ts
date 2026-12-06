@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "database-connections-scale-with-each-request",
   name: "Application Creates Too Many Concurrent PostgreSQL Connections",
-  summary: "Application instances, jobs or serverless requests open independent database sessions without a bounded/shared pool, or configure per-instance pools whose aggregate maximum exceeds sustainable Postgres connection capacity.",
+  summary: "Concurrent application requests or replicas create more database sessions than the configured server can sustain because connections are not effectively budgeted or pooled.",
   source: "ai",
   category: "RLB",
   areas: ["backend","infrastructure","database"],

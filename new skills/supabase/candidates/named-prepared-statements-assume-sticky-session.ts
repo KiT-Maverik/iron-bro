@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "named-prepared-statements-assume-sticky-session",
   name: "Named Prepared Statements Assume a Sticky Connection Under Transaction Pooling",
-  summary: "A driver or application creates named server-side prepared statements and expects them to survive across transactions, while a transaction-mode pooler may route subsequent transactions to different backend sessions.",
+  summary: "A driver assumes named prepared statements persist across transactions even though the configured pooler may switch backend sessions without preserving them.",
   source: "ai",
   category: "CRS",
   areas: ["backend","database","infrastructure"],

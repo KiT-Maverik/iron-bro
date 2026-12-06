@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "sequential-id-policy-hurts-write-heavy-index-locality",
   name: "Random Primary Keys Cause Measurable Write-Path Index Fragmentation",
-  summary: "A very large, insert-heavy table uses uniformly random primary keys whose B-tree insertion pattern leads to measured page splits, poor cache locality or write amplification.",
+  summary: "Random primary keys fragment the B-tree of a heavily inserted table enough to produce measurable write-path overhead.",
   source: "ai",
   category: "PRF",
   areas: ["database"],

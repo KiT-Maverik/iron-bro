@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "rls-policy-repeats-stable-identity-work-per-row",
   name: "RLS Policy Recomputes Stable Identity Checks for Every Candidate Row",
-  summary: "A high-volume RLS-protected query repeatedly evaluates a statement-stable identity helper such as auth.uid() or an expensive membership lookup per row instead of once per statement where safe.",
+  summary: "An RLS-protected query incurs repeated statement-invariant identity evaluations across many rows when safe one-time evaluation is possible.",
   source: "ai",
   category: "PRF",
   areas: ["database"],

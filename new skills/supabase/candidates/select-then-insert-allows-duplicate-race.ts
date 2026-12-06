@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "select-then-insert-allows-duplicate-race",
   name: "Select-Then-Insert Flow Races on a Unique Business Key",
-  summary: "Two concurrent requests check for absence of a record before inserting with separate statements, assuming the first SELECT guarantees uniqueness.",
+  summary: "Concurrent requests race between separate existence checks and inserts, producing duplicates or unexpected constraint failures.",
   source: "ai",
   category: "RLB",
   areas: ["database","backend","api"],

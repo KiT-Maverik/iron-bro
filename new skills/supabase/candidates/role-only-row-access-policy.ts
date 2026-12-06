@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "role-only-row-access-policy",
   name: "RLS Policy Authorizes an Entire Role Instead of the Intended Owner",
-  summary: "An RLS policy restricts a sensitive table to the authenticated database role but has no effective row ownership or tenant-membership predicate.",
+  summary: "An RLS policy targets an authenticated role without enforcing which tenant or owner may access sensitive rows.",
   source: "ai",
   category: "SEC",
   areas: ["database","api"],

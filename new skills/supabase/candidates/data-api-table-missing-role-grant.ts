@@ -3,7 +3,7 @@ import type { PublishedSignalSeed } from '../../../db-migrations/types.js';
 const candidate = {
   slug: "data-api-table-missing-role-grant",
   name: "Intended Supabase Data API Table Has No Role Grant",
-  summary: "A table was added through SQL or a migration and is expected to serve anon/authenticated Data API clients, but its schema/table grants or exposure settings do not permit access.",
+  summary: "A table intended for Data API clients remains inaccessible because its exposed-schema settings or role grants do not allow the required operations.",
   source: "ai",
   category: "CRS",
   areas: ["database","api"],
