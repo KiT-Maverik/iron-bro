@@ -425,7 +425,10 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
     assert.equal(new Set(qaContent.items.map((item) => item.index)).size, qaContent.items.length);
     assert.equal(qaContent.items.find((item) => item.id === 'custom-signal-thresholds')?.index, '44');
     assert.deepEqual(
-        qaContent.items.filter((item) => item.category !== 'benchmarks').slice(-3).map(({ id, index }) => [id, index]),
+        qaContent.items
+            .filter((item) => item.category !== 'benchmarks')
+            .slice(-3)
+            .map(({ id, index }) => [id, index]),
         [
             ['distributed-multi-agent-review', '45'],
             ['security-identity-consent', '46'],
@@ -489,7 +492,10 @@ test('Benchmarks Q&A documents all twelve agreed competencies without losing the
     assert.match(byCode.IBG, /one character at a time/);
 
     const json = await getQaJson().json();
-    assert.deepEqual(json.items.filter((item: { category: string }) => item.category === 'benchmarks'), benchmarkQuestions);
+    assert.deepEqual(
+        json.items.filter((item: { category: string }) => item.category === 'benchmarks'),
+        benchmarkQuestions,
+    );
 });
 
 test('Hall of Fame copy and public API discovery keep contributor privacy explicit', () => {
