@@ -3,7 +3,7 @@ import { createReadStream } from 'node:fs';
 import { lstat, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { z } from 'zod';
+import type { z } from 'zod';
 import { GENERATED_DIR, generateIndexes } from './indexes.js';
 import { INDEX_COLUMNS, parseIndexName } from './indexes.schema.js';
 import {
