@@ -16,7 +16,7 @@ For each candidate, check:
 ## Candidate overlap to inspect during editorial review
 
 - Resolved: `tautological-test` merged into `non-independent-test-oracle` (circular test oracle, including output-as-expected-value).
-- `shallow-module`, `pass-through-abstraction`, `hypothetical-extension-point`: distinguish low leverage, redundant indirection and speculative variation.
+- Resolved: `pass-through-abstraction` merged into `shallow-module` (low-leverage intermediary with no useful encapsulation); `hypothetical-extension-point` remains distinct because its failure is speculative, unused extension capability.
 - Resolved: `private-implementation-testing` merged into `implementation-coupled-test` (private structure is one manifestation of implementation coupling). `internal-collaborator-mocking` and `test-verification-side-channel` remain separately investigable.
 - `scattered-agent-instructions`, `duplicated-agent-instructions`, `agent-documentation-sprawl`: separate fragmentation, duplication and document volume.
 - `weak-skill-invocation-trigger`, `mismatched-skill-invocation-mode`, `orphaned-agent-context-pointer`: distinguish bad trigger wording, routing policy and broken reachability.
@@ -42,3 +42,5 @@ Each candidate now satisfies the exact existing `PublishedSignalSeed` type, with
 ## PR #194 corrections
 
 Two redundant active Matt Pocock candidates were removed following full-record mechanism comparison: `tautological-test` → `non-independent-test-oracle` and `private-implementation-testing` → `implementation-coupled-test`. Both canonical records were expanded to preserve relevant detection, acceptable cases, consequences and recommendations. The original single source publication and proposed Legends membership remain attached to the surviving source set, with no database writes. Full pinned-source and remaining corpus review is still required.
+
+A further PR #194 alias was reconciled: `pass-through-abstraction` → `shallow-module`. The earlier canonical retains both existing source citations and now covers pass-through wrappers as one symptom of the same low-leverage abstraction mechanism. No public database access was used.

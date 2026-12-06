@@ -2101,18 +2101,20 @@
       "sourceGroup": "metapokok",
       "originalPath": "new skills/metapokok/candidates/pass-through-abstraction.ts",
       "originalSlug": "pass-through-abstraction",
-      "canonicalSlug": "pass-through-abstraction",
-      "canonicalPath": "new skills/metapokok/candidates/pass-through-abstraction.ts",
-      "outcome": "HOLD",
-      "reason": "Independent end-to-end SR-001..SR-014 + pinned-source + semantic dedup review not yet completed; source-level prior acceptance is not final verification.",
+      "canonicalSlug": "shallow-module",
+      "canonicalPath": "new skills/metapokok/candidates/shallow-module.ts",
+      "outcome": "DUPLICATE",
+      "reason": "Both describe an abstraction that fails to hide complexity or provide a useful boundary; pure delegation is a common manifestation of a shallow module, not a separate independently supported failure mechanism. The canonical was enriched with call-tracing and legitimate boundary exceptions.",
       "mechanicalChecks": {
-        "candidateFilePresent": true,
-        "proposedSignalInsertPresent": true
+        "candidateFilePresentAtBaseline": true,
+        "proposedSignalInsertPresentAtBaseline": true,
+        "removedFromActiveCorpus": true
       },
-      "manualFieldChecks": "NOT_RUN",
+      "manualFieldChecks": "COMPARED_FULL_TEXT_WITH_CANONICAL",
       "upstreamProvenanceVerification": "NOT_RUN",
-      "crossSourceSemanticReview": "NOT_RUN",
-      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
+      "crossSourceSemanticReview": "CONFIRMED_EQUIVALENT_WITHIN_SOURCE",
+      "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR",
+      "sourcePreservation": "Original source publication retained by canonical; proposed Matt Pocock Legends set uses dynamic candidateSlugs"
     },
     {
       "sourceGroup": "metapokok",
@@ -5672,6 +5674,6 @@
       "dbComparison": "DEFERRED_TO_LOCAL_OPERATOR"
     }
   ],
-  "corpusActiveCount": 331,
-  "newDedupAliases": 2
+  "corpusActiveCount": 330,
+  "newDedupAliases": 3
 }

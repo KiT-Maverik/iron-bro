@@ -28,7 +28,6 @@ import candidate24 from './non-independent-test-oracle.js';
 import candidate25 from './orphaned-agent-context-pointer.js';
 import candidate26 from './overloaded-domain-terminology.js';
 import candidate27 from './partial-requirement-implementation.js';
-import candidate28 from './pass-through-abstraction.js';
 import candidate30 from './project-convention-violation.js';
 import candidate31 from './redundant-environment-documentation.js';
 import candidate32 from './scattered-agent-instructions.js';
@@ -75,7 +74,6 @@ export const candidates = [
     candidate25,
     candidate26,
     candidate27,
-    candidate28,
 
     candidate30,
     candidate31,

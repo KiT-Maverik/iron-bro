@@ -3,10 +3,10 @@
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
   "initialCandidateCount": 409,
-  "deletedDuplicateFiles": 78,
-  "uniqueCandidateCount": 331,
+  "deletedDuplicateFiles": 79,
+  "uniqueCandidateCount": 330,
   "bySource": {
-    "metapokok": 44,
+    "metapokok": 43,
     "anthropic": 17,
     "openai": 13,
     "vercel": 39,
@@ -1027,6 +1027,18 @@
       "retainedSetMembership": "matt-pocock-skills (unregistered proposal)",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
       "reason": "Directly calling private implementation helpers is a concrete manifestation of assertions coupled to noncontractual internals; both fail for the same structural change without a public behavioral change. The canonical now covers private-access and bypassed-invariant evidence."
+    },
+    {
+      "sourceGroup": "metapokok",
+      "removedSlug": "pass-through-abstraction",
+      "canonicalGroup": "metapokok",
+      "canonicalSlug": "shallow-module",
+      "mergedPublicationSlugs": [
+        "matt-pocock-skill-codebase-design"
+      ],
+      "retainedSetMembership": "matt-pocock-skills (unregistered proposal)",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE",
+      "reason": "Both describe an abstraction that fails to hide complexity or provide a useful boundary; pure delegation is a common manifestation of a shallow module, not a separate independently supported failure mechanism. The canonical was enriched with call-tracing and legitimate boundary exceptions."
     }
   ],
   "intentionallyDistinct": [
@@ -1101,13 +1113,13 @@
       }
     },
     "reason": "Prior ledger group counts disagreed with the current actual GitHub candidate files, so live file counts replaced stale source totals; does not involve PostgreSQL.",
-    "currentAuditObservedActive": 331,
-    "currentAuditObservedRemovedAliases": 78,
+    "currentAuditObservedActive": 330,
+    "currentAuditObservedRemovedAliases": 79,
     "currentAuditReconciledOriginal": 409,
     "latestCurrentCounts": {
       "sentry": 11,
       "supabase": 33
     },
-    "latestReason": "PR #194 full-candidate review merged two Matt Pocock overlaps into earlier canonicals; updated source index, staged insert/link drafts, original-candidate decision map and source review without PostgreSQL writes."
+    "latestReason": "PR #194 removed three semantically redundant Matt Pocock candidates after comparing full source-corpus records and enriching established canonicals."
   }
 }

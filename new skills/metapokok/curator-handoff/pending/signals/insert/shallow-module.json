@@ -1,7 +1,7 @@
 {
   "slug": "shallow-module",
   "name": "Shallow Module",
-  "summary": "A module exposes nearly as much complexity as it hides.",
+  "summary": "An abstraction exposes or forwards nearly the same complexity as its implementation, adding a surface to learn without meaningfully containing decisions or invariants.",
   "source": "ai",
   "category": "ARC",
   "areas": [
@@ -14,10 +14,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "A wrapper or service exposes so many methods, parameters, invariants, or decisions that callers must understand its internal behavior to use it. The interface provides little leverage over directly handling the operation.",
-  "consequences": "Callers gain little simplification, maintenance remains distributed, and tests cover the wrapper rather than meaningful behavior.",
-  "detection": "Inspect the interface a real caller must learn, including configuration, error modes, and implicit constraints; compare that cost to the behavior hidden behind it. Apply the deletion test: if deleting it removes complexity instead of moving it to callers, suspect shallowness.",
-  "recommendations": "Consolidate cohesive behavior into a smaller, outcome-oriented interface; retain necessary internal composition without exposing it.",
-  "exceptions": "A small adapter with little code can still be valuable when it isolates a real external system, enforces a contract, or supplies a proven seam.",
+  "problem": "A module presents many of the same methods, parameters or dependencies that its consumers could already use, or simply delegates them unchanged through an extra layer. The client still understands the underlying behavior, error modes and coupling; the abstraction provides little useful policy, state control or isolation despite adding an independently maintained interface.",
+  "consequences": "If the layer hides no meaningful decisions, callers must understand multiple interfaces and changes may require edits across additional files without reducing coupling. Such indirection can increase navigation and debugging cost, though a small wrapper alone is not evidence that it harms maintenance.",
+  "detection": "Compare the caller-facing contract with the delegate's public surface. Trace representative calls through the intermediary and list what decisions, invariants or external variability it genuinely owns. Test whether removing the layer simplifies the call path without redistributing meaningful obligations to consumers. A thin adapter that isolates a real boundary is not equivalent to a purposeless pass-through.",
+  "recommendations": "A more cohesive, outcome-oriented interface may encapsulate the relevant invariants and orchestration; where no useful contract exists, a direct dependency or a smaller boundary could be clearer. Retain simple adapters when they isolate transport, vendor change, security checks or another demonstrated variation.",
+  "exceptions": "An intentionally narrow adapter, anti-corruption layer, authorization wrapper or stable extension seam may have very little code while providing valuable isolation. A module that forwards operations but owns an independently tested boundary should not be rejected for size alone.",
   "reporter": null
 }
