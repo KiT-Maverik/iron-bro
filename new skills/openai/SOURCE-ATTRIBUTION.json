@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "openai/skills",
+  "analyzedCommit": "49f948faa9258a0c61caceaf225e179651397431",
+  "evidence": "The pinned repository openai/skills is the source of all cited OpenAI-owned SKILL.md documents. 'OpenAI' indicates organizational source provenance, not an individual's endorsement, employment inference, or reporter attribution.",
+  "companySet": {
+    "slug": "company-openai",
+    "existing": true,
+    "type": "ai-providers"
+  },
+  "sourcePublicationSlugs": [
+    "openai-skill-migrate-to-codex",
+    "openai-skill-playwright",
+    "openai-skill-playwright-interactive",
+    "openai-skill-gh-fix-ci",
+    "openai-skill-cli-creator",
+    "openai-skill-chatgpt-apps",
+    "openai-skill-render-deploy",
+    "openai-skill-skill-creator",
+    "openai-skill-security-threat-model",
+    "openai-skill-security-ownership-map"
+  ],
+  "proposedMembers": [
+    "agent-platform-migration-silently-drops-behavior",
+    "browser-agent-acts-on-stale-element-snapshot",
+    "browser-qa-signoff-skips-visible-state-coverage",
+    "ci-fix-proposed-without-failing-job-evidence",
+    "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+    "cli-json-contract-breaks-on-error-paths",
+    "critical-widget-state-exists-only-in-client-memory",
+    "deployment-binds-loopback-instead-of-platform-interface",
+    "installed-cli-depends-on-source-repository-directory",
+    "mcp-tool-annotations-conflict-with-side-effects",
+    "overbroad-skill-trigger-routes-unrelated-tasks",
+    "security-threat-model-omits-runtime-trust-boundary",
+    "sensitive-code-has-no-current-knowledgeable-owner",
+    "side-effecting-agent-tools-are-not-retry-safe"
+  ],
+  "status": "proposed-only-uncommitted-to-db",
+  "integrationDeduplication": {
+    "status": "source-candidates-reconciled",
+    "remainingUniqueSourceFiles": 13,
+    "aliases": [
+      {
+        "from": "mcp-tool-metadata-misrepresents-side-effects",
+        "to": "mcp-tool-annotations-conflict-with-side-effects"
+      }
+    ],
+    "liveDbNotQueried": true
+  }
+}

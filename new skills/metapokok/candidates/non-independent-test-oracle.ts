@@ -18,7 +18,7 @@ const candidate = {
     problem: "A test generates its expected result by invoking production utilities, shared algorithm steps, or a duplicate algorithm with the same possible defect.",
     consequences: "A shared defect can make both actual and expected results wrong in the same way.",
     detection: "Trace the oracle back to its sources, particularly when a helper used by the test is also used by the implementation.",
-    remediation: "Obtain expectations from independent fixtures, specifications, worked examples, property invariants or a separately validated reference implementation.",
+    recommendations: "Obtain expectations from independent fixtures, specifications, worked examples, property invariants or a separately validated reference implementation.",
     exceptions: "Shared fixture setup and harmless data builders are acceptable if they do not determine the behavior being asserted.",
     supportingPublications: ["matt-pocock-skill-tdd"],
     reporter: null,

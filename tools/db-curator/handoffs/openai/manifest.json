@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "status": "PROVISIONAL_NOT_APPROVED",
+  "source": "openai/skills",
+  "pinnedSourceSha": "49f948faa9258a0c61caceaf225e179651397431",
+  "sourcePr": 163,
+  "integrationPr": 160,
+  "comparedSiblingPr": 162,
+  "dbDedupDelegated": true,
+  "dbQueried": false,
+  "actualMcpQueuePopulated": false,
+  "companySet": {
+    "slug": "company-openai",
+    "type": "ai-providers",
+    "existing": true
+  },
+  "counts": {
+    "signals_insert": 13,
+    "publications_insert": 10,
+    "signal_publications_insert": 14,
+    "signal_set_members_insert": 14,
+    "total": 51
+  },
+  "candidates": [
+    {
+      "candidateSlug": "agent-platform-migration-silently-drops-behavior",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/agent-platform-migration-silently-drops-behavior.json",
+      "publicationSlugs": [
+        "openai-skill-migrate-to-codex"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": [
+        {
+          "source": "Matt parent PR #160",
+          "slug": "lossy-agent-handoff",
+          "confidence": "low",
+          "reason": "Transfer loses important agent behavior, but host configuration conversion differs from handoff state."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "browser-agent-acts-on-stale-element-snapshot",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/browser-agent-acts-on-stale-element-snapshot.json",
+      "publicationSlugs": [
+        "openai-skill-playwright"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": [
+        {
+          "source": "Anthropic PR #162",
+          "slug": "browser-test-selectors-invented-without-rendered-state-check",
+          "confidence": "medium",
+          "reason": "Both miss current rendered target identity; stale snapshot IDs differ from invented selector."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "browser-qa-signoff-skips-visible-state-coverage",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/browser-qa-signoff-skips-visible-state-coverage.json",
+      "publicationSlugs": [
+        "openai-skill-playwright-interactive"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": [
+        {
+          "source": "Matt parent PR #160",
+          "slug": "test-verification-side-channel",
+          "confidence": "low",
+          "reason": "Both can miss user-visible effects; state/viewport QA and private-store tests differ."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "ci-fix-proposed-without-failing-job-evidence",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/ci-fix-proposed-without-failing-job-evidence.json",
+      "publicationSlugs": [
+        "openai-skill-gh-fix-ci"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": [
+        {
+          "source": "Matt parent PR #160",
+          "slug": "unreproduced-regression-fix",
+          "confidence": "medium",
+          "reason": "Missing grounded verification overlaps; CI failure log attribution is more specific."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/cli-exposes-credentials-in-arguments-logs-or-fixtures.json",
+      "publicationSlugs": [
+        "openai-skill-cli-creator"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": []
+    },
+    {
+      "candidateSlug": "cli-json-contract-breaks-on-error-paths",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/cli-json-contract-breaks-on-error-paths.json",
+      "publicationSlugs": [
+        "openai-skill-cli-creator"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": [
+        {
+          "source": "Anthropic PR #162",
+          "slug": "mcp-structured-output-disagrees-with-declared-schema",
+          "confidence": "low",
+          "reason": "Similar structured output contract failure on different protocols."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "critical-widget-state-exists-only-in-client-memory",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/critical-widget-state-exists-only-in-client-memory.json",
+      "publicationSlugs": [
+        "openai-skill-chatgpt-apps"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": []
+    },
+    {
+      "candidateSlug": "deployment-binds-loopback-instead-of-platform-interface",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/deployment-binds-loopback-instead-of-platform-interface.json",
+      "publicationSlugs": [
+        "openai-skill-render-deploy"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": []
+    },
+    {
+      "candidateSlug": "installed-cli-depends-on-source-repository-directory",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/installed-cli-depends-on-source-repository-directory.json",
+      "publicationSlugs": [
+        "openai-skill-cli-creator"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": [
+        {
+          "source": "Matt parent PR #160",
+          "slug": "hidden-interface-preconditions",
+          "confidence": "medium",
+          "reason": "Checkout-only runtime dependency may be a subtype of undocumented interface prerequisites."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "overbroad-skill-trigger-routes-unrelated-tasks",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/overbroad-skill-trigger-routes-unrelated-tasks.json",
+      "publicationSlugs": [
+        "openai-skill-skill-creator"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": [
+        {
+          "source": "Matt parent PR #160",
+          "slug": "weak-skill-invocation-trigger",
+          "confidence": "medium",
+          "reason": "Both skill discovery failures; false-positive over-invocation differs from missed invocation."
+        },
+        {
+          "source": "Anthropic PR #162",
+          "slug": "weak-skill-invocation-trigger",
+          "confidence": "medium",
+          "reason": "Compare advertised scope and trigger behavior, not phrasing only."
+        },
+        {
+          "source": "Matt parent PR #160",
+          "slug": "mismatched-skill-invocation-mode",
+          "confidence": "low",
+          "reason": "Invocation mode settings are a distinct cause from overly broad discovery text."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "security-threat-model-omits-runtime-trust-boundary",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/security-threat-model-omits-runtime-trust-boundary.json",
+      "publicationSlugs": [
+        "openai-skill-security-threat-model"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": []
+    },
+    {
+      "candidateSlug": "sensitive-code-has-no-current-knowledgeable-owner",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/sensitive-code-has-no-current-knowledgeable-owner.json",
+      "publicationSlugs": [
+        "openai-skill-security-ownership-map"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": []
+    },
+    {
+      "candidateSlug": "side-effecting-agent-tools-are-not-retry-safe",
+      "decision": "HOLD_DB_REVIEW",
+      "canonicalSignalSlug": null,
+      "proposedInsertPath": "tools/db-curator/handoffs/openai/pending/signals/insert/side-effecting-agent-tools-are-not-retry-safe.json",
+      "publicationSlugs": [
+        "openai-skill-chatgpt-apps"
+      ],
+      "proposedSetSlugs": [
+        "company-openai"
+      ],
+      "potentialMatches": [
+        {
+          "source": "Anthropic PR #162",
+          "slug": "mcp-tool-annotations-conflict-with-side-effects",
+          "confidence": "low",
+          "reason": "Actual non-idempotence distinct from inaccurate retry-safe annotations."
+        }
+      ]
+    }
+  ],
+  "resolvedIntegrationDuplicates": [
+    {
+      "sourceGroup": "openai",
+      "removedSlug": "mcp-tool-metadata-misrepresents-side-effects",
+      "canonicalGroup": "anthropic",
+      "canonicalSlug": "mcp-tool-annotations-conflict-with-side-effects",
+      "mergedPublicationSlugs": [
+        "openai-skill-chatgpt-apps"
+      ],
+      "retainedSetMembership": "company-openai",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "currentUniqueSourceCandidateCount": 13,
+  "liveCatalogVerification": "DELEGATED_TO_SEPARATE_LOCAL_AGENT; no PostgreSQL reads or writes by integration reviewer",
+  "integratedAliasRegistry": "new skills/INTEGRATION-DEDUPLICATION.json"
+}
