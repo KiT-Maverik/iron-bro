@@ -1,7 +1,7 @@
 {
   "slug": "consumer-replays-non-idempotent-side-effects",
-  "name": "Consumer Replays Non-Idempotent Side Effects",
-  "summary": "An at-least-once message consumer executes irreversible or externally visible effects more than once when the same event is delivered again.",
+  "name": "Retried Consumer or Workflow Repeats Non-Idempotent Side Effects",
+  "summary": "Message redelivery or durable workflow step retry executes a previously committed external effect again after an ambiguous attempt.",
   "source": "ai",
   "category": "CRS",
   "areas": [
@@ -17,10 +17,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "Broker redelivery, acknowledgment races and worker restarts can re-run the same handler. Without an idempotency key or durable deduplication at the side-effect boundary, identical logical events create additional mutations or outgoing calls.",
-  "consequences": "Retries can cause duplicate payments, inventory adjustments, notifications or downstream events; ordered message handling does not eliminate duplicate delivery.",
-  "detection": "Inspect subscription delivery guarantees, handler transaction boundaries, event IDs, deduplication state and side-effect calls. Re-deliver a previously completed message and restart the consumer after the effect but before acknowledgment. Check that the second delivery is recognized and acknowledged without reapplying the effect.",
-  "exceptions": "Operations that are mathematically idempotent or fully protected by a downstream transactional idempotency contract do not require an additional local dedupe table. Exactly-once delivery guarantees must be verified end to end, not inferred from broker marketing.",
+  "problem": "At-least-once consumers and retried durable workflow steps can both repeat execution when a timeout, crash or acknowledgement failure occurs after an external API has committed a side effect. An internal persisted step result or ordered delivery is not enough to make the destination action exactly once; the effect needs a stable intent identity and a verifiable deduplication or reconciliation boundary.",
+  "consequences": "A retry can charge twice, send duplicate notifications, change inventory twice or emit repeated events, even when the application sees only one logical operation and the first attempt appears failed.",
+  "detection": "Inspect message IDs, workflow step.do retries, configured retry budgets, destination operations, deduplication storage and acknowledgement boundaries. Replay a Queue message or fail a Workflow step just after downstream commit, before local success is persisted, and verify externally observable effects occur only once; include concurrent retries.",
+  "exceptions": "Pure reads, naturally idempotent updates or downstream operations with verified stable-key idempotency need not duplicate protection locally. Intentional repeat actions require distinct operation identities.",
   "reporter": null,
-  "recommendations": "Use a stable logical event identifier and record completion/deduplication atomically with local mutations. Pass an idempotency key to external APIs that support one, or apply reconciliation when atomicity across systems is impossible. Test duplicate delivery, concurrent consumers and crash recovery before acknowledging success."
+  "recommendations": "Consider stable logical operation identifiers passed to downstream idempotent APIs, atomic deduplication with local side effects, and durable reconciliation for uncertain external commits. Use explicit retry boundaries and targeted duplicate-delivery and crash-after-effect tests; do not assume workflow history eliminates repeated effects."
 }

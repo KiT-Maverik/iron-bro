@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "CROSS_SOURCE_DEDUP_PERFORMED",
   "integrationPr": 160,
-  "initialCandidateCount": 228,
-  "deletedDuplicateFiles": 31,
-  "uniqueCandidateCount": 197,
+  "initialCandidateCount": 254,
+  "deletedDuplicateFiles": 36,
+  "uniqueCandidateCount": 218,
   "bySource": {
     "metapokok": 46,
     "anthropic": 17,
@@ -15,7 +15,8 @@
     "superpowers": 7,
     "google": 14,
     "microsoft": 12,
-    "github-copilot": 9
+    "github-copilot": 9,
+    "cloudflare": 21
   },
   "scope": "Known source candidates only; PostgreSQL explicitly not queried",
   "aliases": [
@@ -380,6 +381,61 @@
       "retainedSetMembership": null,
       "proposedCommunitySet": "awesome-copilot-community-skills",
       "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "feature-flag-server-token-exposed-in-browser-sdk",
+      "canonicalGroup": "cloudflare",
+      "canonicalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-flagship"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "queue-consumer-acknowledges-failed-message",
+      "canonicalGroup": "google",
+      "canonicalSlug": "transient-event-failure-is-acknowledged",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "queue-consumer-repeats-non-idempotent-side-effects",
+      "canonicalGroup": "google",
+      "canonicalSlug": "consumer-replays-non-idempotent-side-effects",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "DUPLICATE_REMOVED_SOURCES_RELINKED"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "request-data-stored-in-reused-worker-module-state",
+      "canonicalGroup": "vercel",
+      "canonicalSlug": "request-scoped-data-held-in-server-module-state",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-workers-best-practices"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
+    },
+    {
+      "sourceGroup": "cloudflare",
+      "removedSlug": "workflow-retry-repeats-non-idempotent-operation",
+      "canonicalGroup": "google",
+      "canonicalSlug": "consumer-replays-non-idempotent-side-effects",
+      "mergedPublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "retainedSetMembership": "company-cloudflare",
+      "status": "ENRICH_CANONICAL_AND_REMOVE_DUPLICATE"
     }
   ],
   "intentionallyDistinct": [
@@ -431,12 +487,12 @@
   "liveDatabaseChecked": false,
   "activeQueuePopulated": false,
   "lastIntegration": {
-    "pr": 170,
-    "source": "github/awesome-copilot",
-    "originalSourceCandidates": 18,
-    "uniqueNewCandidates": 9,
-    "aliasesResolved": 9,
-    "canonicalTargets": 9,
-    "analyzedSha": "43a11657b19afaa96568f4736a14f80583b8f583"
+    "pr": 171,
+    "source": "cloudflare/skills",
+    "originalSourceCandidates": 26,
+    "uniqueNewCandidates": 21,
+    "aliasesResolved": 5,
+    "canonicalTargets": 3,
+    "analyzedSha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
   }
 }

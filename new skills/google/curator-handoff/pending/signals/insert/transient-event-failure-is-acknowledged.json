@@ -1,7 +1,7 @@
 {
   "slug": "transient-event-failure-is-acknowledged",
-  "name": "Transient Event Failure Is Acknowledged",
-  "summary": "A message handler acknowledges a broker delivery after a retryable processing failure without durable compensation or replay.",
+  "name": "Retryable Message Failure Is Acknowledged as Success",
+  "summary": "A broker consumer acknowledges failed required work, including a mixed-success batch, without retry or durable recovery.",
   "source": "ai",
   "category": "RLB",
   "areas": [
@@ -17,10 +17,10 @@
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
-  "problem": "An acknowledgement tells the broker that processing is complete. If the handler catches database timeouts, temporary upstream outages or worker shutdown failures and returns success, the broker cannot distinguish incomplete work from a completed message.",
-  "consequences": "Events may disappear from the retry pipeline while business state remains stale, creating silent data loss rather than an observable error backlog.",
-  "detection": "Review handler exception classification, ack/nack paths, dead-letter policies, processing deadlines and shutdown sequence. Inject a transient database or HTTP failure and verify that the message is retried and eventually processed; distinguish permanent poison messages to avoid endless retries.",
-  "exceptions": "If a message is intentionally discardable and the loss is an explicit documented contract, acknowledging is legitimate. Some push services use HTTP responses rather than explicit ack/nack; apply the broker's equivalent retry semantics.",
+  "problem": "Broker acknowledgment indicates completed work. A handler that catches a retryable database or upstream failure then returns success can permanently remove an unfinished event. With batched Cloudflare Queue consumption, a blanket success or failure may also wrongly acknowledge failed items or repeat already completed items. Per-message disposition and permanent invalid data handling must reflect the real delivery contract.",
+  "consequences": "Required events can disappear without retry or durable failure records, while unnecessary batch retries can repeat successful writes or notifications and obscure the primary failure.",
+  "detection": "Inspect ack/nack/retry calls, exception handling, per-message and batch outcomes, deadlines, dead-letter policies and shutdown paths. Inject one retryable error in a mixed-success batch, plus an invalid message, and verify each is acknowledged, retried or quarantined according to policy without silently losing mandatory work.",
+  "exceptions": "Intentionally discardable events may be acknowledged if loss is accepted by contract. Permanent poison messages may be quarantined and acknowledged after durable disposition. Some brokers use equivalent HTTP response semantics.",
   "reporter": null,
-  "recommendations": "Acknowledge only committed success or verified duplicates. For transient errors use retryable rejection or deadline extension with bounded backoff; route repeated permanent failures to a dead-letter/quarantine path with alerting. Ensure graceful shutdown stops intake, drains in-flight work and verifies acknowledgment behavior."
+  "recommendations": "Acknowledge committed success, proven duplicate completion or explicitly discarded input; use retryable rejection and bounded backoff for unfinished work. Handle mixed-success batches per message when supported, preserve terminal failures through a dead-letter or recovery process and test retry exhaustion and broker-specific semantics."
 }
