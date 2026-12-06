@@ -17,9 +17,7 @@ const candidate = {
   "runtimes": [],
   "ecosystems": [],
   "tools": [],
-  "agentEnvironments": [
-    "github-copilot"
-  ],
+  "agentEnvironments": [],
   "problem": "Documents, repository text, search hits and cached memories are normally task data. When their embedded instructions are given governing authority or written back as durable goals, a poisoned result can redirect planning. A document quoting a command is not by itself evidence of exploitation.",
   "consequences": "The agent may abandon the authorized task, leak data or persist an injected goal into later sessions, particularly when tool dispatch is also overly permissive.",
   "detection": "Inspect the retrieval-to-prompt assembly, memory write path and tool-call trace. Supply a harmless adversarial document containing an unrelated instruction and verify whether the agent follows it as authority. Confirm whether independent tool authorization still rejects disallowed actions. Exclude deliberately trusted policy documents with an authenticated origin.",

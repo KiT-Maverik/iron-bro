@@ -35,8 +35,6 @@ export const provenance = {
   "commit": "43a11657b19afaa96568f4736a14f80583b8f583",
   "sourcePaths": [
     "skills/github-actions-hardening/SKILL.md",
-    "skills/github-actions-hardening/references/injection.md",
-    "skills/github-actions-hardening/references/permissions-and-tokens.md",
     "skills/github-actions-hardening/references/supply-chain.md"
   ],
   "status": "awaiting-editorial-review"

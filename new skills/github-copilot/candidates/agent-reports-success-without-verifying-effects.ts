@@ -35,7 +35,6 @@ export const provenance = {
   "sourcePaths": [
     "skills/agent-architecture/SKILL.md",
     "skills/agent-architecture/references/validation-loop.md",
-    "skills/agent-architecture/references/execution-continuity.md",
     "skills/agentic-eval/SKILL.md"
   ],
   "status": "awaiting-editorial-review"

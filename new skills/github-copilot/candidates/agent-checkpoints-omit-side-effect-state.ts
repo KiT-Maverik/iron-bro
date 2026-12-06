@@ -33,7 +33,6 @@ export const provenance = {
   "commit": "43a11657b19afaa96568f4736a14f80583b8f583",
   "sourcePaths": [
     "skills/agent-architecture/SKILL.md",
-    "skills/agent-architecture/references/validation-loop.md",
     "skills/agent-architecture/references/execution-continuity.md"
   ],
   "status": "awaiting-editorial-review"

@@ -1,6 +1,6 @@
 # GitHub Awesome Copilot — candidate staging review
 
-Pinned SHA: `43a11657b19afaa96568f4736a14f80583b8f583`. **18 candidates, 14 version-pinned skill publications, 35/488 SKILL.md documents read.** All candidates provisional; not yet editorially accepted, deduplicated, published or imported. Hosting in this community collection is not GitHub endorsement.
+Pinned SHA: `43a11657b19afaa96568f4736a14f80583b8f583`. **18 candidates, 14 version-pinned skill publications, 14 candidate-source SKILL.md files examined, 21 additional previews, 453 filename-only entries.** All candidates provisional; not yet editorially accepted, deduplicated, published or imported. Hosting in this community collection is not GitHub endorsement.
 
 ## Individual candidates and source evidence
 
@@ -29,7 +29,31 @@ Pinned SHA: `43a11657b19afaa96568f4736a14f80583b8f583`. **18 candidates, 14 vers
 
 All fields are independent instructions with applicability, causal risk, evidence collection, a scoped fix, verification and false-positive exceptions. No signal refers to another signal ID. Closely related security topics have different failure boundaries: tool dispatcher authorization, delegated identity, network endpoint authentication, external-action approval, generated code sandboxing, and CI authority. The CI injection, artifact promotion and unused write-scope signals likewise require distinct evidence.
 
-The remaining 453 skills have **not** been content-reviewed. Do not interpret this PR as an exhaustive source extraction. Generic how-tos and product-specific tutorials were not promoted to signals merely because their filenames sounded relevant. Further individual licenses and reference documents must be checked before more candidate harvesting.
+The remaining 474 skills have **not** been fully content-reviewed: 21 preliminary previews and 453 filename-only entries. Do not interpret this PR as an exhaustive source extraction. Generic how-tos and product-specific tutorials were not promoted to signals merely because their filenames sounded relevant. Further individual licenses and reference documents must be checked before more candidate harvesting.
+
+## Studio authoring contract audit — 2026-12-06
+
+Audited the 18 staged candidates against `studio/skills/writing-signal/SKILL.md` in integration PR #160. These are conditional problems, not preconfirmed defects or approved catalog records.
+
+| Check | Result | Notes |
+|---|---|---|
+| One observable problem per candidate | Pass in source-scoped review | 18 distinct proposed failure mechanisms; semantic cross-catalog dedup is pending |
+| Standalone applicability, evidence and false positives | Pass on document inspection | Each has project-specific inspection steps, conditional risks, exclusions and verification; not proven against arbitrary agent execution |
+| Correct category, area, facets | Corrected | Removed four unjustified Copilot-only facets, one Python runtime/language restriction and C#/ASP.NET-only restrictions from general signals |
+| Publication mapping, attribution | Pass structurally | 14 unique pinned original SKILL.md URLs, all used publication slugs resolve, source=ai and reporter=null |
+| Source path precision | Corrected | Removed unrelated agent-architecture and GitHub Actions reference paths from candidate provenance |
+| Copyright and provenance | Partial | Root MIT and 14 cited frontmatter notices examined. Contributor-specific permission/attribution review remains |
+| Source inventory coverage | Incomplete | 14 source-skill evidence examinations, 21 previews, 453 inventory-only files |
+| TypeScript compiler and runtime Zod parse | Not run | GitHub file API does not provide an executable workspace; stock `db-migrations/tsconfig.json` does not include this staging folder |
+| Cross-catalog dedup, importer and DB | Not done by design | No cross-source modifications, publication import or DB writes |
+
+All signal text remains independent of source documents and other signal IDs. Distinguish tool authorization, delegation permissions, network MCP auth, untrusted prompt context, human approval binding, agent checkpoint effects, and post-action verification as separate inspectable boundaries. Related GitHub Actions signals separately concern script interpolation, privileged artifacts, and excess token scopes.
+
+**Blockers:** (1) 474 not-fully-reviewed SKILL.md files plus associated references must be evaluated or explicitly scoped out with defensible reasons; (2) execute TypeScript checking and runtime authoring/publication schema parsing against the staging folder; (3) cross-source/catalog classification NEW/DUPLICATE/ENRICH/REJECT/HOLD and licensing reconciliation belong to the integration reviewer. Do not mark the draft ready or merge until these are resolved.
+
+### Targeted validation commands once a checkout is available
+
+Run `npm run -w @iron-bro/db generate:safe-schemas`; then configure a temporary tsconfig that includes `new skills/github-copilot/**/*.ts` and the required DB type dependencies, and run `tsc --noEmit -p <temporary-tsconfig>`. Parse every candidate with `SignalAuthoring_Schema`, and each publication with `PublicationSeed_Schema`; verify unique slugs/URLs and publication reference resolution. **No such compiler/schema check has yet passed.**
 
 ## Validation and handoff
 

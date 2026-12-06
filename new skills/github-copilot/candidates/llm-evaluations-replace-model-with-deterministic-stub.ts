@@ -11,13 +11,9 @@ const candidate = {
     "model-integration"
   ],
   "architectureStyles": [],
-  "languages": [
-    "python"
-  ],
+  "languages": [],
   "frameworks": [],
-  "runtimes": [
-    "python"
-  ],
+  "runtimes": [],
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],

@@ -16,9 +16,7 @@ const candidate = {
   "runtimes": [],
   "ecosystems": [],
   "tools": [],
-  "agentEnvironments": [
-    "github-copilot"
-  ],
+  "agentEnvironments": [],
   "problem": "Configurations using package runners with bare names, latest tags or ranges can fetch different MCP code without a repository change. A noninteractive install flag alone is not the vulnerability.",
   "consequences": "Compromised or unexpectedly changed tool code may run with the agent's credentials and access rights.",
   "detection": "Read MCP launcher commands and resolve package selectors and effective deployment lockfiles without executing them. Determine whether the configured command actually fetches mutable code. Verify the exact version/digest that a production launch will use; do not report fixed binaries as vulnerable.",

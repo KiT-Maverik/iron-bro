@@ -1,6 +1,6 @@
 # GitHub Awesome Copilot — pinned source coverage
 
-Pinned `github/awesome-copilot` commit `43a11657b19afaa96568f4736a14f80583b8f583`, observed and analyzed 2026-12-06. Complete recursive Git tree: 4311 blobs and 488 SKILL.md files (4 internal, 484 under skills/). **35 content-read; 453 inventoried by path only.** Inventory is NOT full content analysis. Uninspected files are neither accepted nor rejected.
+Pinned `github/awesome-copilot` commit `43a11657b19afaa96568f4736a14f80583b8f583`, observed and analyzed 2026-12-06. Complete recursive Git tree: 4311 blobs and 488 SKILL.md files (4 internal, 484 under skills/). **14 candidate-supporting SKILL.md files examined for relevant evidence; 21 additional SKILL.md files previewed only; 453 paths inventoried without reading their contents.** A total of 474 files were not fully reviewed. Inventory is NOT content analysis; no unreviewed entry is a rejected source.
 
 Root LICENSE: MIT. Community contributions have distinct authors and may carry per-skill frontmatter or LICENSE files. `skills/agent-architecture/LICENSE.txt` was independently inspected and contains MIT terms and individual copyright. No original source prose or source trees are copied into this PR. GitHub hosting is not individual-source approval.
 
@@ -20,7 +20,7 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `.github/skills/awesome-copilot-plugin-review/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `.github/skills/code-review/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `.github/skills/create-canvas-extension/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/acquire-codebase-knowledge/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/acquire-codebase-knowledge/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/acreadiness-assess/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/acreadiness-generate-instructions/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/acreadiness-policy/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -34,9 +34,9 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/agent-skill-stack/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/agent-supply-chain/SKILL.md` | candidate-source | Read and supported at least one provisional candidate |
 | `skills/agentic-eval/SKILL.md` | candidate-source | Read and supported at least one provisional candidate |
-| `skills/ai-prompt-engineering-safety-review/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
-| `skills/ai-ready/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
-| `skills/anti-ui-slop/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/ai-prompt-engineering-safety-review/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
+| `skills/ai-ready/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
+| `skills/anti-ui-slop/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/api-breaking-change-detector/SKILL.md` | candidate-source | Read and supported at least one provisional candidate |
 | `skills/appinsights-instrumentation/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/apple-appstore-reviewer/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -54,7 +54,7 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/arize-trace/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/aspire/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/aspnet-minimal-api-openapi/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/audit-integrity/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/audit-integrity/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/automate-this/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/autoresearch/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/aws-cdk-python-setup/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -89,9 +89,9 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/breakdown-feature-prd/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/breakdown-plan/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/breakdown-test/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/bug-receipt/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
-| `skills/bug-reproduction-brief/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
-| `skills/build-evidence-map/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/bug-receipt/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
+| `skills/bug-reproduction-brief/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
+| `skills/build-evidence-map/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/caption-qa/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/centos-linux-triage/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/chrome-devtools/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -99,15 +99,15 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/cloud-design-patterns/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/code-exemplars-blueprint-generator/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/code-tour/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/codebase-memory-mcp/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
-| `skills/codeql/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/codebase-memory-mcp/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
+| `skills/codeql/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/comment-code-generate-a-tutorial/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/commit-message-storyteller/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/competitor-ad-intelligence/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/containerize-aspnet-framework/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/containerize-aspnetcore/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/content-management-systems/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/context-map/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/context-map/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/conventional-branch/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/conventional-commit/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/convert-excel-to-md/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -116,7 +116,7 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/convert-word-to-md/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/copilot-cli-quickstart/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/copilot-instructions-blueprint-generator/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/copilot-pr-autopilot/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/copilot-pr-autopilot/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/copilot-sdk/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/copilot-spaces/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/copilot-usage-metrics/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -161,8 +161,8 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/desk-journal/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/desk-open/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/devops-rollout-plan/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/diagnose-ci-gate/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
-| `skills/diagnose/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/diagnose-ci-gate/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
+| `skills/diagnose/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/doc-and-modernize/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/docs-sync-audit/SKILL.md` | candidate-source | Read and supported at least one provisional candidate |
 | `skills/documentation-writer/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -171,7 +171,7 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/dotnet-mcp-builder/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/dotnet-timezone/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/dotnet-upgrade/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/doublecheck/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/doublecheck/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/draw-io-diagram-generator/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/drawio/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/editorconfig/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -179,7 +179,7 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/efcore-d2-db-diagram/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/em-dash/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/email-drafter/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/embedding-anisotropy-check/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/embedding-anisotropy-check/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/entra-agent-user/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/eval-driven-dev/SKILL.md` | candidate-source | Read and supported at least one provisional candidate |
 | `skills/exam-ready/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -219,10 +219,10 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/gh-attach/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/git-commit/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/git-flow-branch-creator/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/github-actions-efficiency/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/github-actions-efficiency/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/github-actions-hardening/SKILL.md` | candidate-source | Read and supported at least one provisional candidate |
 | `skills/github-actions-runtime-upgrade-conventions/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/github-codespaces-efficiency/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/github-codespaces-efficiency/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/github-copilot-starter/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/github-issues/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/github-release/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -246,10 +246,10 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/image-manipulation-image-magick/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/impediment-prioritization/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/import-infrastructure-as-code/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/incident-postmortem/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/incident-postmortem/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/ingress-nginx-security-backport/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/integrate-context-matic/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/intent-drift/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/intent-drift/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/issue-fields-migration/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/java-add-graalvm-native-image-support/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/java-debugging/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
@@ -434,7 +434,7 @@ Root LICENSE: MIT. Community contributions have distinct authors and may carry p
 | `skills/scout-issue/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/scoutqa-test/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/screen-recording/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
-| `skills/secret-scanning/SKILL.md` | read-no-independent-candidate | Read; no additional standalone evidence-backed problem selected in this pass |
+| `skills/secret-scanning/SKILL.md` | preliminary-preview | Only frontmatter or selected sections previewed; no final acceptance/exclusion decision |
 | `skills/security-review/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/semantic-kernel/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |
 | `skills/server-side-conversion-tracking/SKILL.md` | not-content-reviewed | Path inventoried only; substantive review and license assessment still required |

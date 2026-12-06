@@ -12,13 +12,8 @@ const candidate = {
     "backend"
   ],
   "architectureStyles": [],
-  "languages": [
-    "csharp",
-    "typescript"
-  ],
-  "frameworks": [
-    "aspnet"
-  ],
+  "languages": [],
+  "frameworks": [],
   "runtimes": [],
   "ecosystems": [],
   "tools": [],

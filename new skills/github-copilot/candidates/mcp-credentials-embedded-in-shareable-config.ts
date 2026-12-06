@@ -16,9 +16,7 @@ const candidate = {
   "runtimes": [],
   "ecosystems": [],
   "tools": [],
-  "agentEnvironments": [
-    "github-copilot"
-  ],
+  "agentEnvironments": [],
   "problem": "Project-level MCP config is often committed, shared or logged. Embedding credentials directly in server definitions exposes them through repository history, diagnostic output or process arguments.",
   "consequences": "Anyone with access to the leaked value may invoke its downstream permissions until it expires or is revoked.",
   "detection": "Inspect shareable configuration and launcher arguments for literal credential values without executing commands. Verify whether a suspected value is a real secret without printing or transmitting it. Exclude examples, public identifiers and placeholders.",
