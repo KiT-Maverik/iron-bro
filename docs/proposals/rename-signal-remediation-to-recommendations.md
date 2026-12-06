@@ -1,6 +1,40 @@
 # Migration task: rename signal remediation to recommendation
 
-Status: **Draft task, no implementation or database migration executed yet**.
+Status: **Implemented on Draft PR #179; not deployed or database-migrated. Full validation still required.**
+
+## Implementation record (2026-12-06)
+
+- The canonical field is exactly `recommendation` (singular), as requested by the owner, across Drizzle `signals` and `signal_proposals`, safe-schema constraints, HTTP/MCP signal projections, proposal input, UI detail and current tests/fixtures. Generated Zod schemas are **build artifacts**, created from the updated tables by `npm run -w @iron-bro/db generate:safe-schemas`, not manually checked-in artifacts.
+- The forward migration is `shared/db/scripts/migrateSignalRecommendation.sql`: a PostgreSQL transaction containing only `ALTER TABLE ... RENAME COLUMN` for both tables. Text contents, `NOT NULL` and row identities are preserved by the operation. No DB connection was opened to migrate deployed data.
+- New typed seeds under `db-migrations/new-signals/` now use `recommendation` without changing any string values. The **historical** `db-migrations/signals/` corpus remains unchanged, intentionally: `normalizeTrustedSignalSeed` converts only its `remediation` key in the server-side importer and provenance checker *before* strict parsing. New HTTP/MCP tools do **not** accept or return the old key. Delete this temporary legacy compatibility when the old corpus is retired; never expose it through the public contract.
+- Actual fixing/report outcomes, such as `fixStatus`, `fixingModel` and ordinary language about real remediation **after review**, are independent concepts and were left intact. Original signal prose and supporting publications were not rewritten.
+- GitHub Actions for Draft PRs run only limited whitespace/manifest checks; full TS typecheck, frontend build, test suite and PostgreSQL integration suite have **not** been executed in this environment. The database integration test is opt-in with `IRON_BRO_TEST_DATABASE_URL` and tests the SQL against populated isolated tables. Its successful execution still needs confirmation.
+
+## Release procedure (owner approval required)
+
+1. Before cutover, take a verified backup; pause API/MCP write traffic, catalog imports, and all old server instances. Changing the persisted column **breaks old running server binaries**. Inspect the actual PostgreSQL schema and dependencies before using this script.
+2. Run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRecommendation.sql` **once**, in the planned deployment window. The script fails on drift/re-execution rather than adding a second column or discarding data. Deploy new app/server code at the same cutover.
+3. Verify `information_schema.columns` for both tables has exactly `recommendation` (not `remediation`) and `is_nullable = 'NO'`; compare row counts and selected stored values with the backup or pre-cutover snapshot. Exercise read/write/update, the add-signal MCP tool and public signal endpoints.
+4. If rollback is necessary, stop **all** new/old writers, reverse the two renames within a single transaction, then redeploy the **old** server/client version. Do not run `db:init:fresh`, `db:push`, or an automatically generated drop/add migration on an existing database.
+
+### Validation commands on an actual checkout
+
+```sh
+npm ci
+npm run -w @iron-bro/db generate:safe-schemas
+npm run code:check-types
+npm run test
+npm run ci:format:check
+IRON_BRO_TEST_DATABASE_URL=postgresql://... npm run -w @iron-bro/db test
+```
+
+The repository's `drizzle/migrations/` contains only `.gitkeep`; using `db:generate` for a **fresh** schema is not a replacement for the explicit existing-database rename. The database migration must be tested on a disposable populated database before production approval.
+
+### Public-client compatibility and integration
+
+`recommendation` is intentionally a **breaking public contract change**. Old MCP clients must refresh the tool schema and adapt their payloads before reconnecting; cached/old clients emitting `remediation` are rejected by strict input contracts. Do not silently publish both fields. If uninterrupted support for old clients is required, introduce an explicitly versioned API/MCP adapter in a separate reviewed change **before** deploying this migration. Also reconcile source-skill/candidate branches #160 and #162–#177 after they are integrated; they are not silently rewritten by this PR.
+
+---
 
 ## Why
 
