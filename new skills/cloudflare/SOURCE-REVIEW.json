@@ -1,0 +1,15 @@
+{
+  "repository": "cloudflare/skills",
+  "url": "https://github.com/cloudflare/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": null,
+  "analysisDate": null,
+  "stage": "assigned-not-reviewed",
+  "skillsInspected": null,
+  "candidateCount": null,
+  "editorialReview": "not-started",
+  "crossSourceDeduplication": "not-started",
+  "notes": "Replace queued fields after reviewing pinned source commit. This branch is editorial staging only."
+}
