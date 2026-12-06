@@ -1,16 +1,17 @@
 {
   "slug": "react-updates-rerender-unrelated-subtrees",
-  "name": "React State Changes Re-render Unrelated UI",
-  "summary": "High-frequency state updates repeatedly render expensive components unrelated to the changed state, causing measured interaction lag.",
+  "name": "High-Frequency React Updates Re-render Unrelated UI",
+  "summary": "Frequent state updates, including per-frame native gesture callbacks, trigger expensive React renders outside the state consumer and measurably delay interactions.",
   "source": "ai",
   "category": "PRF",
-  "problem": "Broad context providers, unnecessary lifted state, unstable object props or expensive render-time calculations can cause React commits across unrelated subtrees. Not every rerender is a defect; meaningful wasted work must be established with profiling.",
-  "consequences": "Main-thread work can delay typing and click response, drain battery and degrade responsiveness on constrained devices. Untargeted memoization can add complexity without lowering cost.",
-  "detection": "Reproduce a slow interaction in a production-like build. Use the React Profiler and browser trace to identify commit duration, the triggering state and unaffected subtrees being recomputed. Separate StrictMode dev-only behavior from real performance cost.",
-  "recommendations": "Co-locate state with consumers, split overly broad contexts and stabilize expensive calculations or props only where the trace supports it. Protect behavior with tests and remeasure rendering time and user-visible interaction latency.",
-  "exceptions": "Cheap rerenders are often simpler than complex memoization. Suspense, batching or concurrent scheduling may make apparent rerenders harmless; require a measured performance problem.",
+  "problem": "Broad context, unnecessary lifted state or unstable props can cause expensive unrelated React commits. In React Native, sending every Reanimated gesture/scroll frame into React setState or repeated JS-runtime callbacks likewise competes with input and animations. The problem is measured excessive work, not ordinary cheap rerendering.",
+  "consequences": "On slower browsers or native devices, rerenders can delay typing and taps, drain battery or cause gesture and scroll stutter as JS work competes with frame processing.",
+  "detection": "Profile commit duration, triggering state and unrelated components in a production-like build. For native paths inspect onUpdate/onScroll, worklet-to-JS callbacks and per-frame setState while measuring frames on a supported release device. Distinguish legitimate discrete updates and negligible work.",
+  "recommendations": "Where profiling supports it, co-locate state, narrow provider subscriptions and stabilize expensive props. Keep continuous native motion in animation-thread shared values or animated styles where appropriate, and send only semantic or final updates into React. Recheck interaction latency and correctness.",
+  "exceptions": "Infrequent, inexpensive or intentionally coordinated renders are valid; a discrete onPress/onEnd update or already smooth animation does not justify optimization.",
   "areas": [
-    "frontend"
+    "frontend",
+    "mobile"
   ],
   "architectureStyles": [],
   "languages": [
@@ -18,11 +19,10 @@
     "typescript"
   ],
   "frameworks": [
-    "react"
+    "react",
+    "react-native"
   ],
-  "runtimes": [
-    "browser"
-  ],
+  "runtimes": [],
   "ecosystems": [],
   "tools": [],
   "agentEnvironments": [],
