@@ -133,7 +133,7 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
         { title: copy.detail.fields.problem, body: signal.problem },
         { title: copy.detail.fields.consequences, body: signal.consequences },
         { title: copy.detail.fields.detection, body: signal.detection },
-        { title: copy.detail.fields.remediation, body: signal.remediation },
+        { title: copy.detail.fields.recommendations, body: signal.recommendations },
         { title: copy.detail.fields.exceptions, body: signal.exceptions },
     ].filter((item) => item.body);
 
@@ -151,11 +151,16 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
         <article className={styles.detailPage}>
             <PageHeader
                 className={styles.detailHeader}
-                title={
-                    <>
-                        <span className={styles.detailCode}>{signal.code}:</span> {signal.name}
-                    </>
-                }
+                breadcrumbs={[
+                    { text: 'Iron Bro', href: '/' },
+                    { text: 'Signals', href: '/signals' },
+                    {
+                        text: categoryLabel(signal.category),
+                        href: '/signals?category=' + encodeURIComponent(signal.category),
+                    },
+                    { text: signal.code },
+                ]}
+                title={signal.name}
                 description={signal.summary}
                 descriptionClassName={styles.detailSummary}
                 showPrompt

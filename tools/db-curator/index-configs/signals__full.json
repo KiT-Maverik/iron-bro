@@ -1,0 +1,31 @@
+{
+    "table": "signals",
+    "name": "full",
+    "fields": [
+        "slug",
+        "name",
+        "summary",
+        "source",
+        "description",
+        "category",
+        "index",
+        "areas",
+        "languages",
+        "frameworks",
+        "architectureStyles",
+        "runtimes",
+        "ecosystems",
+        "tools",
+        "agentEnvironments",
+        "problem",
+        "consequences",
+        "detection",
+        "recommendations",
+        "exceptions"
+    ],
+    "orderBy": "id",
+    "order": "asc",
+    "maxRows": null,
+    "maxTextChars": null,
+    "maxArrayItems": null
+}

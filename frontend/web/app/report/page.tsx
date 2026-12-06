@@ -37,7 +37,7 @@ export default async function ReportPage({ searchParams }: PageProps) {
                 <section className={styles.container} aria-labelledby="report-title">
                     <PageHeader
                         className={styles.header}
-                        eyebrow={content.eyebrow}
+                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: content.eyebrow }]}
                         title={
                             <span id="report-title">
                                 {content.title.primary} <span>{content.title.accent}</span>

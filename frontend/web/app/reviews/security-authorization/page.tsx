@@ -33,7 +33,7 @@ export default async function SecurityAuthorizationPage({
     const requestId = uuid.safeParse(raw).data;
     if (!requestId) {
         return (
-            <ReviewShell title="Ah, little one. We meet again.">
+            <ReviewShell title="Ah, little one. We meet again">
                 <p role="alert" className={styles.error}>
                     This authorization link is invalid.
                 </p>
@@ -57,7 +57,7 @@ export default async function SecurityAuthorizationPage({
     }
     return (
         <ReviewShell
-            title="Ah, little one. We meet again."
+            title="Ah, little one. We meet again"
             subtitle="You chose to be identifiable. Iron Bro still needs your approval for every protected security report."
         >
             <section className={styles.panel}>

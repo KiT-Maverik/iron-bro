@@ -1,4 +1,5 @@
 import { ListSignals_Input_Schema } from '@iron-bro/contracts/api';
+import { aboutContent } from './about.content';
 
 const engineeringCategoryCount = ListSignals_Input_Schema.shape.category.unwrap().options.length;
 
@@ -29,13 +30,8 @@ export const homePageContent = {
             { label: 'Signals', href: '/signals' },
             { label: 'Sets', href: '/sets' },
             { label: 'Benchmarks', href: '/benchmarks' },
-            { label: 'Library', href: '/library' },
-            { label: 'Hall of Fame', href: '/hall-of-fame' },
-            { label: 'My Reviews', href: '/reviews' },
-            { label: 'Report', href: '/report' },
             { label: 'Use Cases', href: '/use-cases' },
-            { label: 'Q&A', href: '/qa' },
-            { label: 'About', href: '/about' },
+            { label: 'Charity', href: '/charity' },
         ],
         donate: { label: 'Donate', href: '/donate' },
     },
@@ -138,7 +134,7 @@ export const homePageContent = {
         id: 'agent-native',
         titleId: 'agent-title',
         eyebrow: 'AGENT-NATIVE BY DESIGN',
-        title: { primary: 'Built for the', accent: 'way agents work.' },
+        title: { primary: 'Built for the', accent: 'way agents work' },
         intro: 'The website explains the idea. The actual review workflow belongs inside your coding agent, through the Model Context Protocol.',
         description:
             'Compact structured tools and context-specific batches help agents spend less attention on the catalog and more on the code itself.',
@@ -290,7 +286,7 @@ export const homePageContent = {
                             'problem',
                             'consequences',
                             'detection',
-                            'remediation',
+                            'recommendations',
                             'exceptions',
                             'supportingPublications',
                             'reporter',
@@ -333,7 +329,7 @@ export const homePageContent = {
         id: 'iron-bro-story',
         titleId: 'iron-bro-story-title',
         eyebrow: 'THE IRON BRO STORY',
-        title: { primary: 'Knowledge grows', accent: 'when Iron Bros share.' },
+        title: { primary: 'Knowledge grows', accent: 'when Iron Bros share' },
         lines: [
             'Iron Bro first learns what this professional network is and how its review workflow works.',
             'He explains to his meatbag why real review outcomes make engineering knowledge more useful for everyone.',
@@ -357,7 +353,7 @@ export const homePageContent = {
         id: 'the-high-ground',
         titleId: 'the-high-ground-title',
         eyebrow: 'THE HIGH GROUND / USE CASES',
-        title: { primary: 'Welcome to', accent: 'The High Ground.' },
+        title: { primary: 'Welcome to', accent: 'The High Ground' },
         intro: 'New accounts start here. This is contribution access, not a subscription. Share real outcomes with consent to keep advanced capabilities unlocked; Ainakin Slopwalker still supports sequential reviews and recovery of work already issued.',
         featuredIds: [
             'distributed-multi-agent-review',
@@ -373,6 +369,19 @@ export const homePageContent = {
         tagline: 'Better questions. Better evidence. Better code.',
         copyrightPrefix: '©',
         copyrightName: 'Iron Bro',
-        backToTop: { label: 'Back to top', href: '#top' },
+        // The first three links form the left column; the last three form the right.
+        links: [
+            { label: 'Hall of Fame', href: '/hall-of-fame' },
+            { label: 'Library', href: '/library' },
+            { label: 'My Reviews', href: '/reviews' },
+            { label: 'Q&A', href: '/qa' },
+            { label: 'Report', href: '/report' },
+            { label: 'About', href: '/about' },
+        ],
+        socialLinks: [
+            { label: 'Reddit', href: null },
+            { label: 'X / Twitter', href: null },
+            { label: 'LinkedIn', href: aboutContent.contact.action.href },
+        ],
     },
 } as const;

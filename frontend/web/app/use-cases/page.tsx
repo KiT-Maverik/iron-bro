@@ -35,12 +35,17 @@ export default function UseCasesPage() {
                     <div className={shared.container}>
                         <PageHeader
                             className={styles.heroHeader}
+                            breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Use Cases' }]}
                             title={
                                 <>
                                     {content.title.primary} <span>{content.title.accent}</span>
                                 </>
                             }
-                            description={content.intro}
+                            description={content.intro.map((paragraph) => (
+                                <span key={paragraph} className={styles.heroDescriptionLine}>
+                                    {paragraph}
+                                </span>
+                            ))}
                             descriptionClassName={styles.heroDescription}
                             showPrompt
                             promptText={buildUseCasesAgentPrompt()}

@@ -21,20 +21,21 @@ export const signalsPageContent = {
     detail: {
         seo: {
             title: 'Signal details — Iron Bro',
-            description: "Review a signal's rationale, detection guidance, potential remediation and valid exceptions.",
+            description:
+                "Review a signal's rationale, detection guidance, contextual recommendations and valid exceptions.",
         },
         catalog: 'Signal Catalog',
         sourceLabels: { human: 'Human', ai: 'AI' },
         loading: 'Loading signal…',
-        error: "This signal couldn't be loaded.",
-        notFound: "We couldn't find this published signal.",
+        error: "This signal couldn't be loaded",
+        notFound: "We couldn't find this published signal",
         retry: 'Retry request',
         fields: {
             description: 'Description',
             problem: 'Problem to investigate',
             consequences: 'Potential consequences',
             detection: 'How to investigate',
-            remediation: 'Possible remediation',
+            recommendations: 'Recommendations',
             exceptions: 'When this may be acceptable',
         },
         facets: {
