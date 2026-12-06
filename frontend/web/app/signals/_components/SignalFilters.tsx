@@ -179,14 +179,6 @@ export function SignalFilters({
             className={styles.sidebar}
             aria-label={sourceBook ? 'Signal set source and catalog filters' : 'Catalog filters'}
         >
-            <SortCard
-                sortBy={draftFilters.sortBy ?? 'weight'}
-                sortOrder={draftFilters.sortOrder ?? 'desc'}
-                onSortByChange={(value) => selectFilter('sortBy', value)}
-                onSortOrderChange={(value) => selectFilter('sortOrder', value)}
-                onApply={applySort}
-                applyDisabled={!hasSortDraftChanges || isApplying}
-            />
             {sourceBook && (
                 <SidebarCard>
                     <SidebarCardHeading>Sourcebook</SidebarCardHeading>
@@ -198,6 +190,14 @@ export function SignalFilters({
                     </nav>
                 </SidebarCard>
             )}
+            <SortCard
+                sortBy={draftFilters.sortBy ?? 'weight'}
+                sortOrder={draftFilters.sortOrder ?? 'desc'}
+                onSortByChange={(value) => selectFilter('sortBy', value)}
+                onSortOrderChange={(value) => selectFilter('sortOrder', value)}
+                onApply={applySort}
+                applyDisabled={!hasSortDraftChanges || isApplying}
+            />
             <FiltersCard
                 fields={fields}
                 extraFields={extraFields}
