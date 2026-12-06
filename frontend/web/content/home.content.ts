@@ -138,7 +138,7 @@ export const homePageContent = {
         id: 'agent-native',
         titleId: 'agent-title',
         eyebrow: 'AGENT-NATIVE BY DESIGN',
-        title: { primary: 'Built for the', accent: 'way agents work.' },
+        title: { primary: 'Built for the', accent: 'way agents work' },
         intro: 'The website explains the idea. The actual review workflow belongs inside your coding agent, through the Model Context Protocol.',
         description:
             'Compact structured tools and context-specific batches help agents spend less attention on the catalog and more on the code itself.',
@@ -333,7 +333,7 @@ export const homePageContent = {
         id: 'iron-bro-story',
         titleId: 'iron-bro-story-title',
         eyebrow: 'THE IRON BRO STORY',
-        title: { primary: 'Knowledge grows', accent: 'when Iron Bros share.' },
+        title: { primary: 'Knowledge grows', accent: 'when Iron Bros share' },
         lines: [
             'Iron Bro first learns what this professional network is and how its review workflow works.',
             'He explains to his meatbag why real review outcomes make engineering knowledge more useful for everyone.',
@@ -357,7 +357,7 @@ export const homePageContent = {
         id: 'the-high-ground',
         titleId: 'the-high-ground-title',
         eyebrow: 'THE HIGH GROUND / USE CASES',
-        title: { primary: 'Welcome to', accent: 'The High Ground.' },
+        title: { primary: 'Welcome to', accent: 'The High Ground' },
         intro: 'New accounts start here. This is contribution access, not a subscription. Share real outcomes with consent to keep advanced capabilities unlocked; Ainakin Slopwalker still supports sequential reviews and recovery of work already issued.',
         featuredIds: [
             'distributed-multi-agent-review',
