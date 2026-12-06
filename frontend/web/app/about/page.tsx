@@ -34,7 +34,7 @@ export default function AboutPage() {
                             <Breadcrumbs
                                 items={[
                                     { text: 'Iron Bro', href: '/' },
-                                    { text: 'Personal' },
+                                    { text: 'Personnel' },
                                     { text: content.eyebrow },
                                 ]}
                             />
