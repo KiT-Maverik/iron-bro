@@ -38,5 +38,6 @@
     "typescriptCompiler": "not-run-no-local-checkout",
     "zodRuntimeSchema": "not-run-no-local-checkout"
   },
-  "notes": "Source-staging only; no catalog dedup, source registry updates, live database import or global migrations. Human/integration reviewer still required."
+  "notes": "Source-staging only; no catalog dedup, source registry updates, live database import or global migrations. Human/integration reviewer still required.",
+  "analysisTimestampUtc": "2026-12-06T13:56:43.739Z"
 }
