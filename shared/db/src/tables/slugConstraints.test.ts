@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { Books_Table } from './book.table.js';
+import { Sources_Table } from './source.table.js';
 import { Signals_Table } from './signal.table.js';
 import { SignalSets_Table } from './signalSet.table.js';
 import { SignalSetMembers_Table } from './signalSetMember.table.js';
@@ -17,7 +17,7 @@ test('published signals and signal sets each have a mandatory unique slug', () =
     }
     assert.equal(Signals_Table.id.hasDefault, true);
     assert.equal(SignalSets_Table.id.hasDefault, true);
-    assert.equal(Books_Table.id.hasDefault, true);
+    assert.equal(Sources_Table.id.hasDefault, true);
 });
 
 test('signal membership is a many-to-many FK relation with a composite primary key', () => {

@@ -1,6 +1,7 @@
 import { inArray, sql } from 'drizzle-orm';
 import { signalSetTypeValues } from '../constants/signalSet.constraints.js';
 import { check, doublePrecision, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { Sources_Table } from './source.table.js';
 
 /** Database-owned UUID identity, editorially stable unique slug. */
 export const SignalSets_Table = pgTable(
@@ -10,6 +11,7 @@ export const SignalSets_Table = pgTable(
         slug: text('slug').notNull().unique(),
         name: text('name').notNull(),
         description: text('description'),
+        sourceId: uuid('source_id').references(() => Sources_Table.id, { onDelete: 'set null' }),
         type: text('type', { enum: signalSetTypeValues }).notNull().default('other'),
         /** Arithmetic means of the member signals, including members with no reviews. */
         weight: doublePrecision('weight').notNull().default(0),

@@ -1,12 +1,9 @@
 export * from './generated/signal.schema';
 export * from './generated/signalSet.schema';
-export * from './generated/book.schema';
-export * from './generated/publication.schema';
+export * from './generated/source.schema';
 export * from './generated/reviewSessionStatistic.schema';
 export { PublicationInput_Schema, PublicationSeed_Schema, PublicationSlug_Schema } from './publication.schema';
 export type { PublicationInput, PublicationSeed } from './publication.schema';
-export { BookAuthoring_Schema } from './bookAuthoring.schema';
-export type { BookAuthoring } from './bookAuthoring.schema';
 export * from './generated/reviewSession.schema';
 export * from './generated/reviewSessionSignal.schema';
 export * from './generated/reviewAgentAssignment.schema';
