@@ -40,6 +40,7 @@ export const INDEX_COLUMNS = {
         name: 'name',
         description: 'description',
         type: 'type',
+        sourceId: 'source_id',
         weight: 'weight',
         rating: 'rating',
         performanceScore: 'performance_score',
