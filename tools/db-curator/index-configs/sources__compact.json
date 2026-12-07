@@ -1,0 +1,16 @@
+{
+    "table": "sources",
+    "name": "compact",
+    "fields": [
+        "type",
+        "title",
+        "url",
+        "affiliations",
+        "lastReviewedCommitSha"
+    ],
+    "orderBy": "title",
+    "order": "asc",
+    "maxRows": null,
+    "maxTextChars": 400,
+    "maxArrayItems": 25
+}

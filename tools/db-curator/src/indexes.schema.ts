@@ -44,25 +44,17 @@ export const INDEX_COLUMNS = {
         rating: 'rating',
         performanceScore: 'performance_score',
     },
-    publications: {
+    sources: {
         id: 'id',
-        slug: 'slug',
-        title: 'title',
         type: 'type',
-        year: 'year',
-        publisher: 'publisher',
-        authors: 'authors',
-        url: 'url',
-    },
-    books: {
-        id: 'id',
         title: 'title',
         url: 'url',
-        signalSetId: 'signal_set_id',
+        affiliations: 'affiliations',
+        lastReviewedCommitSha: 'last_reviewed_commit_sha',
     },
 } as const;
 
-export const INDEX_TABLES = ['signals', 'signal_sets', 'publications', 'books'] as const;
+export const INDEX_TABLES = ['signals', 'signal_sets', 'sources'] as const;
 export type IndexTable = (typeof INDEX_TABLES)[number];
 export type IndexField<T extends IndexTable> = T extends IndexTable ? keyof (typeof INDEX_COLUMNS)[T] & string : never;
 export type IndexName = `${IndexTable}__${string}`;

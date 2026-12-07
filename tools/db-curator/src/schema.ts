@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import {
-    Book_Insert_Schema,
-    PublicationSeed_Schema,
+    Source_Insert_Schema,
     Signal_Insert_Schema,
     SignalSet_Insert_Schema,
     SignalReporter_Schema,
@@ -13,10 +12,9 @@ import {
 export const TABLES = [
     'signals',
     'signal_sets',
-    'publications',
-    'books',
+    'sources',
     'signal_set_members',
-    'signal_publications',
+    'signal_sources',
 ] as const;
 export type TableName = (typeof TABLES)[number];
 export type Operation = 'insert' | 'update';
@@ -76,32 +74,27 @@ const setFields = SignalSet_Insert_Schema.omit({
     })
     .strict();
 
-const publicationFields = PublicationSeed_Schema;
-const bookFields = Book_Insert_Schema.omit({
-    id: true,
-    signalSetId: true,
-})
+const sourceUrl = z
+    .url()
+    .refine((value) => /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(value) && URL.canParse(value));
+const sourceFields = Source_Insert_Schema.omit({ id: true })
     .safeExtend({
+        type: z.enum(['book', 'article', 'repository']),
         title: requiredText,
-        url: z
-            .url()
-            .refine(
-                (value) =>
-                    /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(value) &&
-                    URL.canParse(value) &&
-                    ['http:', 'https:'].includes(new URL(value).protocol),
-            ),
-        signalSetSlug: slug,
+        url: sourceUrl,
+        affiliations: z.array(z.uuid())
+            .refine((ids) => new Set(ids).size === ids.length, 'Duplicate affiliation')
+            .optional(),
+        lastReviewedCommitSha: z.string().regex(/^[0-9a-f]{40}([0-9a-f]{24})?$/).nullable().optional(),
     })
     .strict();
 
 export const INSERT_SCHEMAS = {
     signals: signalFields,
     signal_sets: setFields,
-    publications: publicationFields,
-    books: bookFields,
+    sources: sourceFields,
     signal_set_members: z.object({ setSlug: slug, signalSlug: slug }).strict(),
-    signal_publications: z.object({ signalSlug: slug, publicationSlug: slug }).strict(),
+    signal_sources: z.object({ signalSlug: slug, sourceUrl }).strict(),
 } as const;
 
 /** Partial updates are allowed, but never change database-owned or natural identity. */
@@ -110,8 +103,7 @@ const update = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) =>
 export const UPDATE_SCHEMAS = {
     signals: update(signalFields.omit({ slug: true, category: true })),
     signal_sets: update(setFields.omit({ slug: true })),
-    publications: update(publicationFields.omit({ slug: true })),
-    books: update(bookFields.omit({ signalSetSlug: true })),
+    sources: update(sourceFields.omit({ url: true })),
 } as const;
 
 export const selectionSchema = z
@@ -148,30 +140,23 @@ export const COLUMNS: Record<TableName, Record<string, string>> = {
         exceptions: 'exceptions',
         reporter: 'reporter',
     },
-    signal_sets: { slug: 'slug', name: 'name', description: 'description', type: 'type' },
-    publications: {
-        slug: 'slug',
+    signal_sets: { slug: 'slug', name: 'name', description: 'description', type: 'type', sourceUrl: 'source_id' },
+    sources: {
         type: 'type',
         title: 'title',
         url: 'url',
-        year: 'year',
-        publisher: 'publisher',
-        authors: 'authors',
-    },
-    books: {
-        title: 'title',
-        url: 'url',
-        signalSetSlug: 'signal_set_id',
+        affiliations: 'affiliations',
+        lastReviewedCommitSha: 'last_reviewed_commit_sha',
     },
     signal_set_members: { setSlug: 'set_id', signalSlug: 'signal_id' },
-    signal_publications: { signalSlug: 'signal_id', publicationSlug: 'publication_id' },
+    signal_sources: { signalSlug: 'signal_id', sourceUrl: 'source_id' },
 };
 
 /** Referenced independent entities are committed before dependent rows. */
 export const PHASES: readonly (readonly TableName[])[] = [
-    ['signals', 'signal_sets', 'publications'],
-    ['books'],
-    ['signal_set_members', 'signal_publications'],
+    ['signals', 'signal_sets'],
+    ['sources'],
+    ['signal_set_members', 'signal_sources'],
 ];
 
 export function tablesFromSelection(tables: 'all' | TableName[]): TableName[] {
