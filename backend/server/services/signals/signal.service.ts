@@ -72,6 +72,17 @@ export async function listPublishedSignals(
           AND ${SignalStatistics_Table.value} = 'served'
           AND ${SignalStatistics_Table.count} >= ${MIN_PUBLIC_STATISTICS_DELIVERIES}
     )`;
+    // Apply the existing public delivery gate to cards, not just score sorting.
+    const publicServed = sql<number | null>`(
+        SELECT CASE WHEN ${SignalStatistics_Table.count} >= ${MIN_PUBLIC_STATISTICS_DELIVERIES}
+            THEN ${SignalStatistics_Table.count} ELSE NULL END
+        FROM ${SignalStatistics_Table}
+        WHERE ${SignalStatistics_Table.signalId} = ${Signals_Table.id}
+          AND ${SignalStatistics_Table.parameter} = 'delivery'
+          AND ${SignalStatistics_Table.value} = 'served'
+    )`.mapWith({
+        mapFromDriverValue: (value: unknown) => (value === null ? null : Number(value)),
+    });
     const rank = input.sortBy ? sql<number>`CASE WHEN ${published} THEN 0 ELSE 1 END` : sql<number>`0`;
     const score = input.sortBy
         ? sql<number | null>`CASE WHEN ${published} THEN ${scoreColumn} ELSE NULL END`
@@ -119,7 +130,15 @@ export async function listPublishedSignals(
                 .from(Signals_Table)
                 .where(and(...predicates));
             const rows = await tx
-                .select({ ...signalSummaryProjection, sortRank: rank, sortScore: score })
+                .select({
+                    ...signalSummaryProjection,
+                    sortRank: rank,
+                    sortScore: score,
+                    publicServed,
+                    scoreWeight: Signals_Table.weight,
+                    scoreRating: Signals_Table.rating,
+                    scorePerformance: Signals_Table.performanceScore,
+                })
                 .from(Signals_Table)
                 .where(and(...predicates, ...cursorPredicates))
                 .orderBy(...ordering)
@@ -127,11 +146,23 @@ export async function listPublishedSignals(
                 .offset(input.page ? (input.page - 1) * input.limit : 0);
             const hasMore = rows.length > input.limit;
             const pageRows = rows.slice(0, input.limit);
-            const signals = pageRows.map(({ sortRank: _rank, sortScore: _score, ...signal }) => {
-                void _rank;
-                void _score;
-                return signal;
-            });
+            const signals = pageRows.map(({
+                sortRank: _rank,
+                sortScore: _score,
+                publicServed: served,
+                scoreWeight,
+                scoreRating,
+                scorePerformance,
+                ...signal
+            }) => ({
+                ...signal,
+                performance: served === null
+                    ? null
+                    : {
+                          served,
+                          scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance },
+                      },
+            }));
             return {
                 signals,
                 totalCount: countRow?.totalCount ?? 0,
