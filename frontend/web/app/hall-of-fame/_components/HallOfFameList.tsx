@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { DEFAULT_PAGE_SIZE } from '@iron-bro/contracts/api';
 import { useListReporters } from '@iron-bro/api-hooks/endpoints/visitor/reporters';
+import { EmptyState } from '../../_components/EmptyState';
 import { hallOfFameContent as copy } from '../../../content/hallOfFame.content';
 import styles from '../hall-of-fame.module.css';
 
@@ -23,27 +24,7 @@ export function HallOfFameList() {
     });
 
     return (
-        <section className={styles.directory} aria-labelledby="hall-of-fame-title">
-            <div className={styles.listHeader}>
-                <div>
-                    <span className={styles.eyebrow}>LEADERBOARD / ALL TIME</span>
-                    <h2 id="hall-of-fame-title">{copy.list.title}</h2>
-                    <p>{copy.list.subtitle}</p>
-                </div>
-                {query.isSuccess && (
-                    <div className={styles.totalCount} aria-label={`${total} public contributors`}>
-                        <strong>{total}</strong>
-                        <span>CONTRIBUTORS</span>
-                    </div>
-                )}
-            </div>
-
-            <div className={styles.columnLabels} aria-hidden="true">
-                <span>{copy.list.columns[0]}</span>
-                <span>{copy.list.columns[1]}</span>
-                <span>{copy.list.columns[2]}</span>
-            </div>
-
+        <section className={styles.directory} aria-label="Iron Bro family contributors">
             {query.isPending && (
                 <div className={styles.state} role="status">
                     {copy.list.loading}
@@ -61,15 +42,12 @@ export function HallOfFameList() {
             )}
 
             {query.isSuccess && reporters.length === 0 && (
-                <div className={styles.state} role="status">
-                    {offset === 0 ? copy.list.empty : copy.list.end}
-                </div>
+                <EmptyState message={offset === 0 ? copy.list.empty : copy.list.end} />
             )}
 
             {query.isSuccess && reporters.length > 0 && (
-                <ol className={styles.reporterList} start={offset + 1}>
-                    {reporters.map((reporter, index) => {
-                        const position = offset + index + 1;
+                <ul className={styles.reporterList}>
+                    {reporters.map((reporter) => {
                         const name =
                             reporter.firstName && reporter.lastName
                                 ? `${reporter.firstName} ${reporter.lastName}`
@@ -84,10 +62,7 @@ export function HallOfFameList() {
                             : null;
                         return (
                             <li key={reporter.id} className={styles.reporterRow}>
-                                <span className={position <= 3 ? styles.topRank : styles.rank}>
-                                    #{String(position).padStart(2, '0')}
-                                </span>
-                                <div className={styles.person}>
+                                        <div className={styles.person}>
                                     <span className={styles.avatar} aria-hidden="true">
                                         {initials.toUpperCase()}
                                     </span>
@@ -128,7 +103,7 @@ export function HallOfFameList() {
                             </li>
                         );
                     })}
-                </ol>
+                </ul>
             )}
 
             {query.isSuccess && (offset > 0 || hasMore) && (
@@ -153,7 +128,6 @@ export function HallOfFameList() {
                 </nav>
             )}
 
-            <p className={styles.privacyNote}>{copy.list.privacy}</p>
         </section>
     );
 }
