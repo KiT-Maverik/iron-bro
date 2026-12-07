@@ -30,56 +30,92 @@ async function withLegacySchema(run) {
         await db.query('CREATE TABLE signals (id uuid PRIMARY KEY)');
         await db.query('CREATE TABLE signal_proposals (id uuid PRIMARY KEY)');
         await db.query('CREATE TABLE signal_sets (id uuid PRIMARY KEY)');
-        await db.query('CREATE TABLE publications (id uuid PRIMARY KEY, slug text NOT NULL UNIQUE, type publication_type NOT NULL, title text NOT NULL, url text, year integer, publisher text, authors text[], created_at timestamptz NOT NULL DEFAULT now())');
+        await db.query(
+            'CREATE TABLE publications (id uuid PRIMARY KEY, slug text NOT NULL UNIQUE, type publication_type NOT NULL, title text NOT NULL, url text, year integer, publisher text, authors text[], created_at timestamptz NOT NULL DEFAULT now())',
+        );
         await db.query('CREATE UNIQUE INDEX publications_type_url_uq ON publications(type,url)');
-        await db.query('CREATE TABLE books (id uuid PRIMARY KEY, title text NOT NULL, url text NOT NULL, signal_set_id uuid NOT NULL UNIQUE REFERENCES signal_sets(id) ON DELETE RESTRICT)');
-        await db.query('CREATE TABLE signal_publications (signal_id uuid NOT NULL REFERENCES signals(id), publication_id uuid NOT NULL REFERENCES publications(id), CONSTRAINT signal_publications_pk PRIMARY KEY(signal_id,publication_id))');
+        await db.query(
+            'CREATE TABLE books (id uuid PRIMARY KEY, title text NOT NULL, url text NOT NULL, signal_set_id uuid NOT NULL UNIQUE REFERENCES signal_sets(id) ON DELETE RESTRICT)',
+        );
+        await db.query(
+            'CREATE TABLE signal_publications (signal_id uuid NOT NULL REFERENCES signals(id), publication_id uuid NOT NULL REFERENCES publications(id), CONSTRAINT signal_publications_pk PRIMARY KEY(signal_id,publication_id))',
+        );
         await db.query('CREATE INDEX signal_publications_publication_idx ON signal_publications(publication_id)');
-        await db.query('CREATE TABLE signal_proposal_publications (proposal_id uuid NOT NULL REFERENCES signal_proposals(id), publication_id uuid NOT NULL REFERENCES publications(id), CONSTRAINT signal_proposal_publications_pk PRIMARY KEY(proposal_id,publication_id))');
-        await db.query('CREATE INDEX signal_proposal_publications_publication_idx ON signal_proposal_publications(publication_id)');
+        await db.query(
+            'CREATE TABLE signal_proposal_publications (proposal_id uuid NOT NULL REFERENCES signal_proposals(id), publication_id uuid NOT NULL REFERENCES publications(id), CONSTRAINT signal_proposal_publications_pk PRIMARY KEY(proposal_id,publication_id))',
+        );
+        await db.query(
+            'CREATE INDEX signal_proposal_publications_publication_idx ON signal_proposal_publications(publication_id)',
+        );
         await db.query('INSERT INTO signals VALUES($1)', [ids.signal]);
         await db.query('INSERT INTO signal_proposals VALUES($1)', [ids.proposal]);
         await db.query('INSERT INTO signal_sets VALUES($1),($2)', [ids.setA, ids.setB]);
-        await db.query("INSERT INTO publications(id,slug,type,title,url) VALUES ($1,'cited-book','book','Book','https://example.org/book'),($2,'article','article','Article','https://example.org/article')", [ids.published, ids.article]);
-        await db.query("INSERT INTO books(id,title,url,signal_set_id) VALUES($1,'Book','https://example.org/book',$3),($2,'Other Book','https://example.org/other',$4)", [ids.duplicateBook,ids.book,ids.setA,ids.setB]);
-        await db.query('INSERT INTO signal_publications VALUES($1,$2)', [ids.signal,ids.published]);
-        await db.query('INSERT INTO signal_proposal_publications VALUES($1,$2)', [ids.proposal,ids.article]);
+        await db.query(
+            "INSERT INTO publications(id,slug,type,title,url) VALUES ($1,'cited-book','book','Book','https://example.org/book'),($2,'article','article','Article','https://example.org/article')",
+            [ids.published, ids.article],
+        );
+        await db.query(
+            "INSERT INTO books(id,title,url,signal_set_id) VALUES($1,'Book','https://example.org/book',$3),($2,'Other Book','https://example.org/other',$4)",
+            [ids.duplicateBook, ids.book, ids.setA, ids.setB],
+        );
+        await db.query('INSERT INTO signal_publications VALUES($1,$2)', [ids.signal, ids.published]);
+        await db.query('INSERT INTO signal_proposal_publications VALUES($1,$2)', [ids.proposal, ids.article]);
         await run(db);
     } finally {
         try {
             await db.query('ROLLBACK');
             await db.query('SET search_path TO public');
             await db.query('DROP SCHEMA IF EXISTS "' + schema + '" CASCADE');
-        } finally { await db.end(); }
+        } finally {
+            await db.end();
+        }
     }
 }
 
 test('real populated migration preserves cited UUIDs and coalesces book links', async () => {
     await withLegacySchema(async (db) => {
         await db.query(upgrade);
-        const cols = await db.query("SELECT column_name FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='sources' ORDER BY column_name");
-        assert.deepEqual(cols.rows.map((x) => x.column_name), ['affiliations','id','last_reviewed_commit_sha','title','type','url']);
+        const cols = await db.query(
+            "SELECT column_name FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='sources' ORDER BY column_name",
+        );
+        assert.deepEqual(
+            cols.rows.map((x) => x.column_name),
+            ['affiliations', 'id', 'last_reviewed_commit_sha', 'title', 'type', 'url'],
+        );
         const results = await db.query('SELECT id FROM sources ORDER BY id');
-        assert.deepEqual(results.rows.map((x) => x.id), [ids.published, ids.article, ids.book]);
+        assert.deepEqual(
+            results.rows.map((x) => x.id),
+            [ids.published, ids.article, ids.book],
+        );
         const sets = await db.query('SELECT id, source_id FROM signal_sets ORDER BY id');
-        assert.deepEqual(sets.rows, [{id:ids.setA,source_id:ids.published},{id:ids.setB,source_id:ids.book}]);
-        assert.deepEqual((await db.query('SELECT signal_id, source_id FROM signal_sources')).rows,
-            [{signal_id:ids.signal,source_id:ids.published}]);
-        assert.deepEqual((await db.query('SELECT proposal_id, source_id FROM signal_proposal_sources')).rows,
-            [{proposal_id:ids.proposal,source_id:ids.article}]);
-        const old = await db.query("SELECT count(*)::integer AS n FROM information_schema.tables WHERE table_schema=current_schema() AND table_name IN ('books','publications','signal_publications','signal_proposal_publications')");
-        assert.equal(old.rows[0].n,0);
-        await assert.rejects(db.query("INSERT INTO sources(type,title,url) VALUES('repository','Bad','javascript:alert(1)')"),{code:'23514'});
+        assert.deepEqual(sets.rows, [
+            { id: ids.setA, source_id: ids.published },
+            { id: ids.setB, source_id: ids.book },
+        ]);
+        assert.deepEqual((await db.query('SELECT signal_id, source_id FROM signal_sources')).rows, [
+            { signal_id: ids.signal, source_id: ids.published },
+        ]);
+        assert.deepEqual((await db.query('SELECT proposal_id, source_id FROM signal_proposal_sources')).rows, [
+            { proposal_id: ids.proposal, source_id: ids.article },
+        ]);
+        const old = await db.query(
+            "SELECT count(*)::integer AS n FROM information_schema.tables WHERE table_schema=current_schema() AND table_name IN ('books','publications','signal_publications','signal_proposal_publications')",
+        );
+        assert.equal(old.rows[0].n, 0);
+        await assert.rejects(
+            db.query("INSERT INTO sources(type,title,url) VALUES('repository','Bad','javascript:alert(1)')"),
+            { code: '23514' },
+        );
     });
 });
 
 test('late destructive DDL failure rolls back renamed tables and UUIDs', async () => {
     await withLegacySchema(async (db) => {
         await db.query('CREATE VIEW depends_on_books AS SELECT id,title FROM books');
-        await assert.rejects(db.query(upgrade),{code:'2BP01'});
+        await assert.rejects(db.query(upgrade), { code: '2BP01' });
         await db.query('ROLLBACK');
-        assert.equal((await db.query('SELECT count(*) FROM publications')).rows[0].count,'2');
-        assert.equal((await db.query('SELECT count(*) FROM books')).rows[0].count,'2');
-        assert.equal((await db.query('SELECT count(*) FROM signal_publications')).rows[0].count,'1');
+        assert.equal((await db.query('SELECT count(*) FROM publications')).rows[0].count, '2');
+        assert.equal((await db.query('SELECT count(*) FROM books')).rows[0].count, '2');
+        assert.equal((await db.query('SELECT count(*) FROM signal_publications')).rows[0].count, '1');
     });
 });

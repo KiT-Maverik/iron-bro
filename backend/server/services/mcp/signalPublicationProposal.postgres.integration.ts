@@ -100,10 +100,7 @@ test('published source proposal is private and moderated before linking', async 
     assert.equal(row.signalProposalId, null);
     assert.equal(row.locator, 'Section 3');
     assert.equal(row.status, 'pending');
-    const beforeLinks = await db
-        .select()
-        .from(SignalSources_Table)
-        .where(eq(SignalSources_Table.signalId, signalId));
+    const beforeLinks = await db.select().from(SignalSources_Table).where(eq(SignalSources_Table.signalId, signalId));
     assert.equal(beforeLinks.length, 0);
 
     assert.deepEqual(await proposeSignalPublication(payload, userId), { ...created, deduplicated: true });
@@ -114,15 +111,9 @@ test('published source proposal is private and moderated before linking', async 
     );
 
     await reviewSignalPublicationProposal(created.publicationProposalId, 'approved');
-    const afterLinks = await db
-        .select()
-        .from(SignalSources_Table)
-        .where(eq(SignalSources_Table.signalId, signalId));
+    const afterLinks = await db.select().from(SignalSources_Table).where(eq(SignalSources_Table.signalId, signalId));
     assert.equal(afterLinks.length, 1);
-    const [publication] = await db
-        .select()
-        .from(Sources_Table)
-        .where(eq(Sources_Table.id, afterLinks[0].sourceId));
+    const [publication] = await db.select().from(Sources_Table).where(eq(Sources_Table.id, afterLinks[0].sourceId));
     assert.equal(publication.title, source.title);
     await assert.rejects(proposeSignalPublication(payload, userId), errorCode('PUBLICATION_PROPOSAL_REVIEWED'));
     await assert.rejects(
@@ -185,9 +176,6 @@ test('rejection never edits canonical publication relationships', async () => {
         .from(SignalPublicationProposals_Table)
         .where(eq(SignalPublicationProposals_Table.id, rejected.publicationProposalId));
     assert.equal(row.status, 'rejected');
-    const links = await db
-        .select()
-        .from(SignalSources_Table)
-        .where(eq(SignalSources_Table.signalId, signalId));
+    const links = await db.select().from(SignalSources_Table).where(eq(SignalSources_Table.signalId, signalId));
     assert.equal(links.length, 1);
 });

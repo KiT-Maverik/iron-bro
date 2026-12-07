@@ -43,14 +43,23 @@ const signalFields = Signal_Select_Schema.pick({
  * Keep custom Zod refinements OUT of tool-advertised JSON schemas.
  */
 /** Bibliographic source linked to a published signal, never an endorsement. */
-export const McpPublication_Schema = z.object({
-    id: z.uuid(),
-    type: z.enum(['book', 'article', 'repository']),
-    title: z.string().trim().min(1).max(300),
-    url: z.url().regex(/^https?:\/\//i).nullable(),
-}).strict();
+export const McpPublication_Schema = z
+    .object({
+        id: z.uuid(),
+        type: z.enum(['book', 'article', 'repository']),
+        title: z.string().trim().min(1).max(300),
+        url: z
+            .url()
+            .regex(/^https?:\/\//i)
+            .nullable(),
+    })
+    .strict();
 export const McpPublicationInput_Schema = McpPublication_Schema.omit({ id: true }).extend({
-    url: z.url().regex(/^https?:\/\//i).nullable().optional(),
+    url: z
+        .url()
+        .regex(/^https?:\/\//i)
+        .nullable()
+        .optional(),
 });
 
 export const McpReporter_Schema = z

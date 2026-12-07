@@ -623,10 +623,7 @@ test('canonical source proposals deduplicate concurrent and trusted matching URL
 
     const trustedUrl = 'https://example.org/integration-trusted-article';
     const trustedArticle = { ...article, url: trustedUrl };
-    const [trusted] = await db
-        .insert(Sources_Table)
-        .values(trustedArticle)
-        .returning({ id: Sources_Table.id });
+    const [trusted] = await db.insert(Sources_Table).values(trustedArticle).returning({ id: Sources_Table.id });
     assert.ok(trusted);
     const later = await proposeSignal(input(trustedArticle), freeUser);
     const trustedLinks = await db

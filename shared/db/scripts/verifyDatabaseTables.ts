@@ -59,7 +59,9 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         )
     `);
     if (affiliationTriggers.rows.length)
-        throw new Error('Missing source affiliation triggers: ' + affiliationTriggers.rows.map((row) => row.name).join(', '));
+        throw new Error(
+            'Missing source affiliation triggers: ' + affiliationTriggers.rows.map((row) => row.name).join(', '),
+        );
 
     const signalSetType = await client.query<{ valid_column: boolean; valid_check: boolean }>(`
         SELECT

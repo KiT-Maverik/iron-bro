@@ -4,25 +4,25 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 
 ## Data model
 
-| Table                          | Meaning                                                                                                            |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `signals`                      | Published and editorially approved signal definitions                                                              |
-| `signal_sets`                  | Curated groups with database-generated UUID `id` and unique editorial `slug`                                       |
-| `signal_set_members`           | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                      |
-| `books`                        | Superseded by canonical `sources` and `signal_sets.source_id`                                     |
-| `signal_set_statistics`        | Legacy per-set MCP issuance counter; pre-fix historical rows may also include catalog requests                     |
-| `signal_proposals`             | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
-| `users`                        | Identity from OAuth issuer + subject, without passwords or access tokens                                           |
-| `platform_feedback`            | Private bug/problem/feature requests from MCP agents; verified account attribution and retry deduplication         |
-| `review_sessions`              | Durable multi-delivery logical review with owner, profile snapshot, visibility and lifecycle                       |
-| `signal_deliveries`            | Individual issued batch, idempotency receipt, Free/Premium state and project context                               |
-| `review_session_statistics`    | Bounded, rebuildable count buckets for one logical review                                                          |
-| `sources`                      | Reusable book/article/repository catalog and Signal Set affiliations                                                   |
-| `signal_sources`               | Published signal ↔ canonical source UUID M:N associations                                                                    |
-| `signal_proposal_sources`      | Proposed signal ↔ canonical source UUID M:N associations                                                                 |
-| `review_checks`                | One atomic row **per signal served in a delivery**, with individual findings and report status                     |
-| `subscriptions`                | Provider-backed paid entitlement snapshot                                                                          |
-| `signal_statistics`            | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                       |
+| Table                       | Meaning                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `signals`                   | Published and editorially approved signal definitions                                                              |
+| `signal_sets`               | Curated groups with database-generated UUID `id` and unique editorial `slug`                                       |
+| `signal_set_members`        | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                      |
+| `books`                     | Superseded by canonical `sources` and `signal_sets.source_id`                                                      |
+| `signal_set_statistics`     | Legacy per-set MCP issuance counter; pre-fix historical rows may also include catalog requests                     |
+| `signal_proposals`          | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
+| `users`                     | Identity from OAuth issuer + subject, without passwords or access tokens                                           |
+| `platform_feedback`         | Private bug/problem/feature requests from MCP agents; verified account attribution and retry deduplication         |
+| `review_sessions`           | Durable multi-delivery logical review with owner, profile snapshot, visibility and lifecycle                       |
+| `signal_deliveries`         | Individual issued batch, idempotency receipt, Free/Premium state and project context                               |
+| `review_session_statistics` | Bounded, rebuildable count buckets for one logical review                                                          |
+| `sources`                   | Reusable book/article/repository catalog and Signal Set affiliations                                               |
+| `signal_sources`            | Published signal ↔ canonical source UUID M:N associations                                                          |
+| `signal_proposal_sources`   | Proposed signal ↔ canonical source UUID M:N associations                                                           |
+| `review_checks`             | One atomic row **per signal served in a delivery**, with individual findings and report status                     |
+| `subscriptions`             | Provider-backed paid entitlement snapshot                                                                          |
+| `signal_statistics`         | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                       |
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; standalone batches have `review_session_id=NULL`. Each issued delivery owns N review checks.
 
@@ -41,7 +41,7 @@ association between a curated book and its corresponding set; it **does not**
 imply every citation should join that book set. Regular curated membership remains
 in `signal_set_members`.
 
-`sources.affiliations` contains direct UUIDs of *existing public Signal Sets*.
+`sources.affiliations` contains direct UUIDs of _existing public Signal Sets_.
 PostgreSQL triggers validate affiliations and **add missing** signal-set memberships
 whenever a source's affiliations or a published citation link changes.
 No automatic deletion of manually or historically earned memberships occurs when

@@ -116,10 +116,7 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
             const linked = await tx
                 .select({ publication: Sources_Table })
                 .from(SignalProposalSources_Table)
-                .innerJoin(
-                    Sources_Table,
-                    eq(SignalProposalSources_Table.sourceId, Sources_Table.id),
-                )
+                .innerJoin(Sources_Table, eq(SignalProposalSources_Table.sourceId, Sources_Table.id))
                 .where(eq(SignalProposalSources_Table.proposalId, input.signalProposalId!));
             if (linked.some((row) => sourceMatches(row.publication, normalized))) {
                 throw new McpHttpError(
