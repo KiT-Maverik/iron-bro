@@ -28,8 +28,8 @@ import {
     ReviewCiTokens_Table,
     ReviewProfiles_Table,
     ReviewSessions_Table,
-    Publications_Table,
-    SignalProposalPublications_Table,
+    Sources_Table,
+    SignalProposalSources_Table,
 } from '@iron-bro/db/restricted';
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
@@ -576,10 +576,10 @@ test('concurrent Free reporting and review completion never deadlock or finalize
     assert.equal(finalReview.review.issuedChecks, 1);
 });
 
-test('canonical proposal publications deduplicate partial, concurrent and trusted matching sources', async () => {
+test('canonical source proposals deduplicate concurrent and trusted matching URLs', async () => {
     const url = 'https://example.org/integration-canonical-source';
     const article = { type: 'article' as const, title: 'Canonical integration publication', url };
-    const input = (source: typeof article & { year?: number }) =>
+    const input = (source: typeof article) =>
         AddSignal_Validation_Schema.parse({
             name: 'Reviewed bibliography proposal',
             summary: 'A submitted signal with an independent source',
@@ -596,54 +596,46 @@ test('canonical proposal publications deduplicate partial, concurrent and truste
             description: null,
             problem: 'Duplicated bibliography sources waste audit effort',
             consequences: 'Unreliable source counts and attribution',
-            detection: 'Inspect normalized publication links',
+            detection: 'Inspect normalized source links',
             recommendations: 'Reuse canonical source identity',
-            exceptions: 'Distinct publications need evidence of a different edition',
+            exceptions: 'Distinct sources need evidence of a different edition',
             supportingPublications: [source],
             attributeToMyAccount: false,
         });
     const [first, second] = await Promise.all([
         proposeSignal(input(article), freeUser),
-        proposeSignal(input({ ...article, year: 2025 }), freeUser),
+        proposeSignal(input(article), freeUser),
     ]);
     assert.notEqual(first.proposalId, second.proposalId);
     await proposeSignal(input(article), freeUser);
-    const stored = await db.select().from(Publications_Table).where(eq(Publications_Table.url, url));
-    assert.equal(stored.length, 1, 'partial metadata and repeated requests must not duplicate a canonical source');
-    assert.equal(stored[0]!.year, 2025, 'later verified metadata fills missing fields');
+    const stored = await db.select().from(Sources_Table).where(eq(Sources_Table.url, url));
+    assert.equal(stored.length, 1, 'concurrent requests must reuse canonical UUID');
     const links = await db
         .select()
-        .from(SignalProposalPublications_Table)
-        .where(eq(SignalProposalPublications_Table.publicationId, stored[0]!.id));
-    assert.equal(links.length, 3, 'multiple proposals must reuse the same publication UUID');
+        .from(SignalProposalSources_Table)
+        .where(eq(SignalProposalSources_Table.sourceId, stored[0]!.id));
+    assert.equal(links.length, 3);
     await assert.rejects(
         proposeSignal(input({ ...article, title: 'Unrelated article with same URL' }), freeUser),
         unavailable('PUBLICATION_CONFLICT'),
     );
-    const after = await db.select().from(Publications_Table).where(eq(Publications_Table.url, url));
-    assert.equal(after.length, 1);
+    assert.equal((await db.select().from(Sources_Table).where(eq(Sources_Table.url, url))).length, 1);
 
-    // Real MCP proposal persistence must also reuse a pre-existing trusted article,
-    // not just the same source created by earlier proposals.
     const trustedUrl = 'https://example.org/integration-trusted-article';
     const trustedArticle = { ...article, url: trustedUrl };
     const [trusted] = await db
-        .insert(Publications_Table)
-        .values({ slug: 'integration-trusted-canonical-source', ...trustedArticle })
-        .returning({ id: Publications_Table.id });
+        .insert(Sources_Table)
+        .values(trustedArticle)
+        .returning({ id: Sources_Table.id });
     assert.ok(trusted);
     const later = await proposeSignal(input(trustedArticle), freeUser);
     const trustedLinks = await db
         .select()
-        .from(SignalProposalPublications_Table)
-        .where(eq(SignalProposalPublications_Table.proposalId, later.proposalId));
+        .from(SignalProposalSources_Table)
+        .where(eq(SignalProposalSources_Table.proposalId, later.proposalId));
     assert.equal(trustedLinks.length, 1);
-    assert.equal(trustedLinks[0]!.publicationId, trusted.id, 'MCP proposal must reuse editorial source UUID');
-    assert.equal(
-        (await db.select().from(Publications_Table).where(eq(Publications_Table.url, trustedUrl))).length,
-        1,
-        'proposal must not duplicate trusted publication identity',
-    );
+    assert.equal(trustedLinks[0]!.sourceId, trusted.id);
+    assert.equal((await db.select().from(Sources_Table).where(eq(Sources_Table.url, trustedUrl))).length, 1);
 });
 
 test('multi-delivery review aggregates match canonical checks, rebuild and shared/finalized metrics', async () => {

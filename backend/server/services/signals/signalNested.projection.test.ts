@@ -14,9 +14,6 @@ const publication = {
     type: 'book' as const,
     title: 'Engineering Source',
     url: null,
-    year: null,
-    publisher: null,
-    authors: null,
 };
 
 test('persisted nested signal data accepts only public reporter and publication fields', () => {
