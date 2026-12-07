@@ -92,7 +92,10 @@ describe('Scripts', () => {
                         assert.ok(content.includes(field), `Missing ${field} from source schema`);
                     }
                     for (const removed of ['slug', 'year', 'authors', 'publisher']) {
-                        assert.ok(!content.includes(removed), `Old bibliographic metadata ${removed} should not persist`);
+                        assert.ok(
+                            !content.includes(removed),
+                            `Old bibliographic metadata ${removed} should not persist`,
+                        );
                     }
                 }
                 if (entityName === 'ReviewSessionStatistic') {

@@ -53,7 +53,9 @@ function SupportingPublications({
         <section className={styles.asideCard} aria-labelledby="supporting-publications-heading">
             <h2 id="supporting-publications-heading">{copy.detail.publications}</h2>
             <div className={styles.asideDivider} />
-            {books.length === 0 && articles.length === 0 && repositories.length === 0 && <p>No supporting sources have been linked yet.</p>}
+            {books.length === 0 && articles.length === 0 && repositories.length === 0 && (
+                <p>No supporting sources have been linked yet.</p>
+            )}
             {books.length > 0 && (
                 <section className={styles.publicationGroup}>
                     <h3>{copy.detail.publicationGroups.books}</h3>
