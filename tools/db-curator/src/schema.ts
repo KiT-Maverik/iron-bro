@@ -80,14 +80,17 @@ const publicationFields = PublicationSeed_Schema;
 const bookFields = Book_Insert_Schema.omit({
     id: true,
     signalSetId: true,
-    createdAt: true,
-    updatedAt: true,
 })
     .safeExtend({
-        slug,
         title: requiredText,
-        description: requiredText,
-        authors: z.array(requiredText).min(1),
+        url: z
+            .url()
+            .refine(
+                (value) =>
+                    /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(value) &&
+                    URL.canParse(value) &&
+                    ['http:', 'https:'].includes(new URL(value).protocol),
+            ),
         signalSetSlug: slug,
     })
     .strict();
@@ -108,7 +111,7 @@ export const UPDATE_SCHEMAS = {
     signals: update(signalFields.omit({ slug: true, category: true })),
     signal_sets: update(setFields.omit({ slug: true })),
     publications: update(publicationFields.omit({ slug: true })),
-    books: update(bookFields.omit({ slug: true })),
+    books: update(bookFields.omit({ signalSetSlug: true })),
 } as const;
 
 export const selectionSchema = z
@@ -156,16 +159,8 @@ export const COLUMNS: Record<TableName, Record<string, string>> = {
         authors: 'authors',
     },
     books: {
-        slug: 'slug',
         title: 'title',
-        subtitle: 'subtitle',
-        description: 'description',
-        authors: 'authors',
-        authorDescription: 'author_description',
-        coverUrl: 'cover_url',
         url: 'url',
-        isbn: 'isbn',
-        publicationYear: 'publication_year',
         signalSetSlug: 'signal_set_id',
     },
     signal_set_members: { setSlug: 'set_id', signalSlug: 'signal_id' },

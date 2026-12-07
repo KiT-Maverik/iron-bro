@@ -6,11 +6,10 @@ import { Signals_Table } from './signal.table.js';
 import { SignalSets_Table } from './signalSet.table.js';
 import { SignalSetMembers_Table } from './signalSetMember.table.js';
 
-test('published signals, signal sets and books each have a mandatory unique slug', () => {
+test('published signals and signal sets each have a mandatory unique slug', () => {
     for (const [table, slugCheck] of [
         [Signals_Table, 'signals_slug_format'],
         [SignalSets_Table, 'signal_sets_slug_format'],
-        [Books_Table, 'books_slug_format'],
     ] as const) {
         assert.equal(table.slug.notNull, true);
         assert.equal(table.slug.isUnique, true);

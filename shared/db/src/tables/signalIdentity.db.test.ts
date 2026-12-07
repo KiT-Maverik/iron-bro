@@ -198,11 +198,9 @@ test(
                 "INSERT INTO signal_sets(slug,name) VALUES('sample-set','Sample set') RETURNING id",
             );
             await db.query('INSERT INTO signal_set_members(set_id,signal_id) VALUES($1,$2)', [set.rows[0]!.id, id]);
-            await db.query('INSERT INTO books(slug,title,description,authors,signal_set_id) VALUES($1,$2,$3,$4,$5)', [
-                'sample-book',
+            await db.query('INSERT INTO books(title,url,signal_set_id) VALUES($1,$2,$3)', [
                 'Sample Book',
-                'Example bibliography',
-                ['Example Author'],
+                'https://example.org/sample-book',
                 set.rows[0]!.id,
             ]);
             await db.query(
@@ -228,7 +226,7 @@ test(
 );
 
 test(
-    'real Drizzle baseline: unique per-table slugs, books and multiple set memberships',
+    'real Drizzle baseline: entity slugs, unique book set references and multiple set memberships',
     {
         skip: !connectionString,
     },
@@ -280,21 +278,27 @@ test(
                 /foreign key/i,
             );
 
-            // A book can share a slug with a set, because uniqueness is within each table.
+            // Books have no slug. A curated set can own at most one book.
             const book = await db.query<{ id: string }>(
-                'INSERT INTO books(slug,title,description,authors,signal_set_id) VALUES($1,$2,$3,$4,$5) RETURNING id',
-                ['first-set', 'Book', 'Catalog test', ['Author'], firstSet],
+                'INSERT INTO books(title,url,signal_set_id) VALUES($1,$2,$3) RETURNING id',
+                ['Book', 'https://example.org/book', firstSet],
             );
             assert.match(book.rows[0]!.id, /^[a-f0-9-]{36}$/i);
             await assert.rejects(
-                db.query('INSERT INTO books(slug,title,description,authors,signal_set_id) VALUES($1,$2,$3,$4,$5)', [
-                    'first-set',
-                    'Different Book',
-                    'Duplicate slug',
-                    ['Author'],
-                    secondSet,
+                db.query('INSERT INTO books(title,url,signal_set_id) VALUES($1,$2,$3)', [
+                    'Duplicate set',
+                    'https://example.org/another-book',
+                    firstSet,
                 ]),
                 /duplicate key/i,
+            );
+            await assert.rejects(
+                db.query('INSERT INTO books(title,url,signal_set_id) VALUES($1,$2,$3)', [
+                    'Invalid URL',
+                    'javascript:alert(1)',
+                    secondSet,
+                ]),
+                /check constraint/i,
             );
             await db.query('DELETE FROM signals WHERE id=$1', [signal]);
             assert.equal((await db.query('SELECT * FROM signal_set_members')).rowCount, 0);

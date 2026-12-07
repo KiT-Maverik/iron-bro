@@ -4,12 +4,10 @@ import { after, before, test } from 'node:test';
 import supertest from 'supertest';
 import { apiModule, visitorRoute } from '@iron-bro/api';
 import {
-    GetBook_Output_Schema,
     GetReporter_Output_Schema,
     GetSignal_Output_Schema,
     GetSignalSet_Output_Schema,
     GetSignalStatistics_Output_Schema,
-    ListBooks_Output_Schema,
     ListReporters_Output_Schema,
     PublicCatalogListSignals_Output_Schema,
     ListSignalSets_Output_Schema,
@@ -28,7 +26,6 @@ import { deliverReviewSignals } from './legacyIssuance.test.js';
 import { issueReviewCiToken } from './ciReviewToken.service.js';
 import { issueWebLoginCode } from '../webReviewAuth.service.js';
 import {
-    Books_Table,
     ReporterProfiles_Table,
     SignalSetMembers_Table,
     SignalSets_Table,
@@ -44,7 +41,6 @@ if (!process.env.DATABASE_URL) throw new Error('HTTP contract integration requir
 const app = createApp();
 let signalId: string;
 let setId: string;
-let bookSlug: string;
 let publicReporterId: string;
 let ownerUserId: string;
 
@@ -133,14 +129,6 @@ before(async () => {
     await db
         .insert(SignalSetMembers_Table)
         .values([{ setId, signalId }, ...companions.map((companion) => ({ setId, signalId: companion.id }))]);
-    bookSlug = `http-contract-book-${unique}`;
-    await db.insert(Books_Table).values({
-        slug: bookSlug,
-        title: 'HTTP Contract Fixture Book',
-        description: 'Positive integration contract for books',
-        authors: ['Fixture Writer'],
-        signalSetId: setId,
-    });
 });
 
 after(async () => {
@@ -214,17 +202,6 @@ test('real HTTP signal index/detail/statistics and set responses match canonical
     const set = await supertest(app).get(`${apiModule.visitor}${visitorRoute.set.getById(setId)}`);
     assert.equal(set.status, 200);
     assert.equal(GetSignalSet_Output_Schema.parse(set.body).id, setId);
-});
-
-test('real HTTP book index/detail conform to shared schemas, without persistence columns', async () => {
-    const index = await supertest(app).get(`${apiModule.visitor}${visitorRoute.book.index}`);
-    assert.equal(index.status, 200);
-    assert.ok(ListBooks_Output_Schema.parse(index.body).books.some((book) => book.slug === bookSlug));
-
-    const detail = await supertest(app).get(`${apiModule.visitor}${visitorRoute.book.getBySlug(bookSlug)}`);
-    assert.equal(detail.status, 200);
-    assert.equal(GetBook_Output_Schema.parse(detail.body).slug, bookSlug);
-    assert.equal(Object.hasOwn(detail.body, 'createdAt'), false);
 });
 
 test('real HTTP reporter list/detail respect opt-in privacy and shared output schemas', async () => {

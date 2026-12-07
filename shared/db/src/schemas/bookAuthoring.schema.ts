@@ -1,35 +1,23 @@
 import { z } from 'zod';
 import { Book_Insert_Schema } from './generated/book.schema.js';
 
-const optionalWebUrl = z
+const bookUrl = z
     .string()
     .trim()
     .url()
-    .refine((url) => {
-        const protocol = new URL(url).protocol;
-        return protocol === 'https:' || protocol === 'http:';
-    }, 'Use an HTTP(S) URL')
-    .nullable()
-    .optional();
+    .refine(
+        (url) =>
+            /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(url) &&
+            URL.canParse(url) &&
+            ['http:', 'https:'].includes(new URL(url).protocol),
+        'Use an HTTP(S) URL',
+    );
 
-/** Editorial validation for a book, before inserting into the catalog. */
-export const BookAuthoring_Schema = Book_Insert_Schema.omit({ id: true, createdAt: true, updatedAt: true })
+/** Minimal citation authoring: UUIDs are database-owned; no book metadata is accepted. */
+export const BookAuthoring_Schema = Book_Insert_Schema.omit({ id: true })
     .safeExtend({
-        slug: z
-            .string()
-            .trim()
-            .min(1)
-            .max(160)
-            .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
         title: z.string().trim().min(1).max(300),
-        subtitle: z.string().trim().min(1).max(300).nullable().optional(),
-        description: z.string().trim().min(1).max(8000),
-        authors: z.array(z.string().trim().min(1).max(200)).min(1),
-        authorDescription: z.string().trim().min(1).max(6000).nullable().optional(),
-        coverUrl: optionalWebUrl,
-        url: optionalWebUrl,
-        isbn: z.string().trim().min(1).max(32).nullable().optional(),
-        publicationYear: z.number().int().min(1).max(9999).nullable().optional(),
+        url: bookUrl,
         signalSetId: z.uuid(),
     })
     .strict();

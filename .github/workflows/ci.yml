@@ -162,6 +162,8 @@ jobs:
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
+            - name: Regression-test actual minimal Books migration against UUID relationships
+              run: BOOK_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:books
             - name: Forward-upgrade populated pre-v2 Iron Bro data to v2 (disposable database)
               # Always when this production-quality PostgreSQL job runs, including
               # the parent integration PR and both protected-branch push builds.

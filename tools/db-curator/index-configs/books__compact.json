@@ -1,7 +1,7 @@
 {
     "table": "books",
     "name": "compact",
-    "fields": ["slug", "title", "authors", "publicationYear"],
+    "fields": ["title", "url", "signalSetId"],
     "orderBy": "title",
     "order": "asc",
     "maxRows": null,

@@ -37,7 +37,7 @@ export type Plan = {
 };
 
 const RELATIONSHIP_TABLES = new Set(['signal_set_members', 'signal_publications']);
-const SLUG_TABLES = new Set<TableName>(['signals', 'signal_sets', 'publications', 'books']);
+const SLUG_TABLES = new Set<TableName>(['signals', 'signal_sets', 'publications']);
 const ID_TABLES: Readonly<Record<string, TableName>> = {
     setSlug: 'signal_sets',
     signalSlug: 'signals',
@@ -169,7 +169,7 @@ function curatorReadColumns(table: IndexTable): string {
 }
 
 async function getRow(client: QueryClient, table: TableName, key: string): Promise<Row | undefined> {
-    if (!SLUG_TABLES.has(table)) throw new Error('Internal error: not an addressable table');
+    if (table !== 'books' && !SLUG_TABLES.has(table)) throw new Error('Internal error: not an addressable table');
     const columns = curatorReadColumns(table as IndexTable);
     if (table === 'signals' && /^[A-Z]{3}-[1-9][0-9]*$/.test(key)) {
         const [category, number] = key.split('-');
@@ -180,7 +180,16 @@ async function getRow(client: QueryClient, table: TableName, key: string): Promi
         );
         return result.rows[0] as Row | undefined;
     }
-    const result = await client.query('SELECT ' + columns + ' FROM ' + quoted(table) + ' WHERE slug = $1', [key]);
+    const result = await client.query(
+        'SELECT ' +
+            columns +
+            ' FROM ' +
+            quoted(table) +
+            (table === 'books'
+                ? ' WHERE signal_set_id = (SELECT id FROM signal_sets WHERE slug = $1)'
+                : ' WHERE slug = $1'),
+        [key],
+    );
     return result.rows[0] as Row | undefined;
 }
 
@@ -214,8 +223,9 @@ export async function buildPlan(
 ): Promise<Plan> {
     const staged = new Set<string>();
     for (const file of files) {
-        if (file.operation === 'insert' && typeof file.data.slug === 'string') {
-            const key = refKey(file.table, file.data.slug);
+        const identity = file.table === 'books' ? file.data.signalSetSlug : file.data.slug;
+        if (file.operation === 'insert' && typeof identity === 'string') {
+            const key = refKey(file.table, identity);
             if (staged.has(key)) throw new Error('Duplicate pending insertion: ' + key);
             staged.add(key);
         }
@@ -225,9 +235,10 @@ export async function buildPlan(
     const changes: PlanItem[] = [];
     for (const file of files) {
         const item: PlanItem = { file };
-        if (file.operation === 'insert' && SLUG_TABLES.has(file.table)) {
-            if (await getRow(client, file.table, String(file.data.slug)))
-                throw new Error(file.relativePath + ': slug already exists; do not overwrite');
+        if (file.operation === 'insert' && (SLUG_TABLES.has(file.table) || file.table === 'books')) {
+            const identity = file.table === 'books' ? file.data.signalSetSlug : file.data.slug;
+            if (await getRow(client, file.table, String(identity)))
+                throw new Error(file.relativePath + ': identity already exists; do not overwrite');
         }
         if (file.operation === 'update') {
             const current = await getRow(client, file.table, file.key);
@@ -377,7 +388,7 @@ async function executeChange(
             quoted(file.table) +
             ' SET ' +
             setClauses +
-            (file.table === 'signals' || file.table === 'books' ? ', updated_at = NOW()' : '') +
+            (file.table === 'signals' ? ', updated_at = NOW()' : '') +
             ' WHERE id = $' +
             (entries.length + 1) +
             ' RETURNING id',

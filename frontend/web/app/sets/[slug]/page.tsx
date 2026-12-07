@@ -6,12 +6,7 @@ import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../../_components/SiteChrome';
 import { resolveCatalogFilters, resolveCatalogPagination } from '../../signals/_utils/catalog';
 import { SignalSetDetail } from '../SignalSetDetail';
-import {
-    browserMocksEnabled,
-    loadSet,
-    serverCatalogOptions,
-    serverCatalogListOptions,
-} from '../../../seo/serverCatalog';
+import { browserMocksEnabled, loadSet, serverCatalogListOptions } from '../../../seo/serverCatalog';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import siteStyles from '../../page.module.css';
 import styles from '../../signals/signals.module.css';
@@ -75,10 +70,7 @@ export default async function SetDetailsPage({ params, searchParams }: Props) {
             retry: false,
         });
         const listInput = { ...filters, limit: pagination.pageSize, page: pagination.page };
-        await Promise.all([
-            queryClient.prefetchQuery(publicQueryOptions.books(serverCatalogOptions)),
-            queryClient.prefetchQuery(publicQueryOptions.signals(listInput, serverCatalogListOptions)),
-        ]);
+        await Promise.all([queryClient.prefetchQuery(publicQueryOptions.signals(listInput, serverCatalogListOptions))]);
         detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
     }
     return (

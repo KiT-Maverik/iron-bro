@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { useGetSignalSet, useListBooks } from '@iron-bro/api-hooks/endpoints/visitor';
+import { useGetSignalSet } from '@iron-bro/api-hooks/endpoints/visitor';
 
 import { PageHeader } from '../_components/PageHeader';
 import { Tab, TabPanel } from '../_components/TabPanel';
@@ -28,7 +28,6 @@ export function SignalSetDetail({
 }) {
     const [tab, setTab] = useState<SetTab>('signals');
     const { set, getSignalSet: query } = useGetSignalSet(setId);
-    const { books } = useListBooks();
 
     if (query.isPending) return <p role="status">Loading signal set…</p>;
     if (query.isError)
@@ -44,7 +43,6 @@ export function SignalSetDetail({
         );
     if (!set) return <p role="status">Signal set not found.</p>;
 
-    const sourceBook = books.find((item) => item.signalSetId === set.id);
     // In MSW mode the route is a slug, so the resolved set UUID must own catalog filters.
     const scopedFilters = { ...filters, setId: set.id };
     const backQuery = catalogSearchQuery(scopedFilters, true, pagination);
@@ -100,7 +98,6 @@ export function SignalSetDetail({
                         categories={signalCategories}
                         basePath={`/sets/${encodeURIComponent(set.slug)}`}
                         selectionName={set.name}
-                        sourceBook={sourceBook ? { slug: sourceBook.slug, title: sourceBook.title } : undefined}
                     />
                 )}
                 {tab === 'stats' && <SignalSetStats set={set} />}
