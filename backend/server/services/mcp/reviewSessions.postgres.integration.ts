@@ -23,6 +23,7 @@ import {
     SignalStatistics_Table,
     SignalSets_Table,
     SignalSetMembers_Table,
+    signalSetScoreAverages,
     ReviewSessionStatistics_Table,
     ReviewCiTokens_Table,
     ReviewProfiles_Table,
@@ -32,7 +33,6 @@ import {
 } from '@iron-bro/db/restricted';
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
-import { importReviewedCatalogWithIds } from '../../../../db-migrations/importCatalog.js';
 import { proposeSignal, saveReport as persistReport } from './mcp.service.js';
 import { deliverSignals } from './legacyIssuance.test.js';
 import {
@@ -1170,7 +1170,7 @@ test('persisted signal and set scores update on first report and survive histori
     assert.deepEqual(await getScores(), before, 'rebuild must reproduce first-report metrics');
 });
 
-test('concurrent catalog import, report and score rebuild preserve current set membership and averages', async () => {
+test('concurrent set membership changes, report and score rebuild preserve current membership and averages', async () => {
     const [account] = await db
         .insert(Users_Table)
         .values({ authIssuer: 'iron-bro-scoring-concurrency', authSubject: randomUUID() })
@@ -1183,27 +1183,66 @@ test('concurrent catalog import, report and score rebuild preserve current set m
         status: 'active',
         currentPeriodEnd: new Date(Date.now() + 86_400_000),
     });
-    const authored = {
-        slug: `concurrent-score-${randomUUID()}`,
-        name: 'Concurrency scoring signal',
-        summary: 'Regression test for concurrent changes',
-        source: 'human' as const,
-        category: 'SEC' as const,
-        areas: ['backend' as const],
-        problem: 'Test problem',
-        consequences: 'Test consequence',
-        detection: 'Test detection',
-        recommendations: 'Test remediation',
-        exceptions: 'Test exceptions',
-        supportingPublications: null,
-        reporter: null,
-    };
-    const assigned = (setSlug: string) => importReviewedCatalogWithIds(db, [{ signal: authored, setSlugs: [setSlug] }]);
-    const imported = await assigned('clean-code-1e');
-    const firstSetId = imported.setIds['clean-code-1e'];
-    const secondSetId = imported.setIds['clean-code-2e'];
-    const uncleBobSetId = imported.setIds['unclebob-signals'];
-    const signalId = imported.signalIds.get(authored.slug)!;
+    // The legacy catalog importer was removed. Create the three isolated sets
+    // directly and exercise current UUID-backed membership changes instead.
+    const [signal] = await db
+        .insert(Signals_Table)
+        .values({
+            slug: `concurrent-score-${randomUUID()}`,
+            name: 'Concurrency scoring signal',
+            summary: 'Regression test for concurrent changes',
+            source: 'human',
+            category: 'SEC',
+            areas: ['backend'],
+            problem: 'Test problem',
+            consequences: 'Test consequence',
+            detection: 'Test detection',
+            recommendations: 'Test recommendation',
+            exceptions: 'Test exceptions',
+            reporter: null,
+        })
+        .returning({ id: Signals_Table.id });
+    assert.ok(signal);
+    const signalId = signal.id;
+    const [firstSet, secondSet, aggregateSet] = await db
+        .insert(SignalSets_Table)
+        .values([
+            { slug: `scoring-source-a-${randomUUID()}`, name: 'Scoring source A', type: 'book' },
+            { slug: `scoring-source-b-${randomUUID()}`, name: 'Scoring source B', type: 'book' },
+            { slug: `scoring-aggregate-${randomUUID()}`, name: 'Scoring aggregate', type: 'other' },
+        ])
+        .returning({ id: SignalSets_Table.id });
+    assert.ok(firstSet && secondSet && aggregateSet);
+    const firstSetId = firstSet.id;
+    const secondSetId = secondSet.id;
+    const aggregateSetId = aggregateSet.id;
+    await db.insert(SignalSetMembers_Table).values([
+        { setId: firstSetId, signalId },
+        { setId: aggregateSetId, signalId },
+    ]);
+
+    // The test models an atomic membership editor: the shared scoring lock
+    // serializes membership changes, reports and rebuilds. The aggregate set
+    // is intentionally untouched while the source-set membership moves.
+    const moveMembership = (destinationSetId: string) =>
+        db.transaction(async (tx) => {
+            await tx.execute(
+                sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
+            );
+            await tx
+                .delete(SignalSetMembers_Table)
+                .where(
+                    and(
+                        eq(SignalSetMembers_Table.signalId, signalId),
+                        inArray(SignalSetMembers_Table.setId, [firstSetId, secondSetId]),
+                    ),
+                );
+            await tx.insert(SignalSetMembers_Table).values({ setId: destinationSetId, signalId });
+            await tx
+                .update(SignalSets_Table)
+                .set(signalSetScoreAverages())
+                .where(inArray(SignalSets_Table.id, [firstSetId, secondSetId]));
+        });
     const delivery = await deliverSignals(
         { setId: firstSetId, idempotencyKey: randomUUID(), size: 1 },
         account.id,
@@ -1244,8 +1283,8 @@ test('concurrent catalog import, report and score rebuild preserve current set m
             .where(eq(SignalSetMembers_Table.signalId, signalId));
         assert.deepEqual(
             new Set(membership.map((row) => row.setId)),
-            new Set([expectedSetId, uncleBobSetId]),
-            'sourcebook membership moves while Uncle Bob aggregate remains attached',
+            new Set([expectedSetId, aggregateSetId]),
+            'source-set membership moves while aggregate membership remains attached',
         );
         const scoring = await db
             .select({
@@ -1267,11 +1306,11 @@ test('concurrent catalog import, report and score rebuild preserve current set m
     };
 
     // Hold the shared advisory lock to force both operations to queue before a
-    // deterministic release. The importer and report must not complete early.
+    // deterministic release. Neither membership edits nor reports may complete early.
     let reportCompleted = false;
-    let importCompleted = false;
+    let membershipCompleted = false;
     let reporting!: ReturnType<typeof saveReport>;
-    let importing!: ReturnType<typeof assigned>;
+    let moving!: ReturnType<typeof moveMembership>;
     await db.transaction(async (tx) => {
         await tx.execute(
             sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
@@ -1280,20 +1319,19 @@ test('concurrent catalog import, report and score rebuild preserve current set m
             reportCompleted = true;
             return result;
         });
-        importing = assigned('clean-code-2e').then((result) => {
-            importCompleted = true;
+        moving = moveMembership(secondSetId).then((result) => {
+            membershipCompleted = true;
             return result;
         });
         await new Promise((resolve) => setTimeout(resolve, 100));
         assert.equal(reportCompleted, false, 'report must wait for the shared scoring lock');
-        assert.equal(importCompleted, false, 'import must wait for the shared scoring lock');
+        assert.equal(membershipCompleted, false, 'membership change must wait for the shared scoring lock');
     });
-    await Promise.all([reporting, importing]);
+    await Promise.all([reporting, moving]);
     await checkMembership(secondSetId);
 
-    // The rebuild used to lock member rows before set rows, the reverse of
-    // the importer. Concurrent operations must complete without a deadlock.
-    await Promise.all([assigned('clean-code-1e'), rebuildSignalScores(db)]);
+    // Concurrent membership editing and rebuild must complete without a deadlock.
+    await Promise.all([moveMembership(firstSetId), rebuildSignalScores(db)]);
     await checkMembership(firstSetId);
 });
 
