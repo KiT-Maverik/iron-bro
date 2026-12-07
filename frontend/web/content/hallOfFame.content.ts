@@ -8,28 +8,19 @@ export const hallOfFameContent = {
         description: 'Meet the opt-in contributors behind published Iron Bro engineering review signals.',
     },
     hero: {
-        eyebrow: 'IRON BRO / COMMUNITY',
         title: 'Hall of',
         highlight: 'Fame',
-        lead: 'The pseudonyms behind the signals.',
-        description:
-            'Discover contributors who chose to share their work. Rankings reflect published signals, not submissions or review reports.',
     },
     list: {
-        title: 'Community contributors',
-        subtitle: 'Ranked by published, attributed engineering signals.',
-        columns: ['Rank', 'Contributor', 'Published signals'],
         loading: 'Loading the Hall of Fame…',
         error: 'Could not load the Hall of Fame.',
-        empty: 'No contributors have opted into the public Hall of Fame with published signals yet.',
+        empty: 'No contributors have joined the public Iron Bro family yet.',
         end: 'There are no contributors on this page.',
         retry: 'Try again',
         next: 'Next page',
         previous: 'Previous page',
         linkedIn: 'LinkedIn profile',
         openProfile: 'View profile',
-        privacy:
-            'Only opted-in contributors and published, attributed signals appear. Pseudonyms and roles are self-declared, not verified. Real names or LinkedIn require separate human acknowledgement. Review findings remain private.',
     },
     profile: {
         back: 'All contributors',

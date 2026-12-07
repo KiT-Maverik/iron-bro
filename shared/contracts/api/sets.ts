@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { PublicSignalSummary_Schema } from './signals/common';
 import { PagePaginationQuery_Schema } from './pagination';
 import { SignalSetStatistics_Schema } from './setAnalytics';
+import { PublicCardPerformance_Schema } from './performanceScores';
 import { signalConstraints, signalCategoryCodeValues, signalSetTypeValues } from '@iron-bro/db/safe';
 export { signalSetTypeValues } from '@iron-bro/db/safe';
 export type { SignalSetType } from '@iron-bro/db/safe';
@@ -38,6 +39,7 @@ export const ListSignalSets_Input_Schema = z
     .strict();
 export const SignalSetDirectoryEntry_Schema = SignalSetSummary_Schema.safeExtend({
     signalCount: z.number().int().nonnegative(),
+    performance: PublicCardPerformance_Schema.nullable(),
     categories: z.array(z.string().min(1)),
     areas: z.array(z.string().min(1)),
     architectureStyles: z.array(z.string().min(1)),

@@ -10,3 +10,12 @@ export const PerformanceScores_Schema = z
     .strict();
 
 export type PerformanceScores = z.infer<typeof PerformanceScores_Schema>;
+
+/** Null at the public response boundary denotes insufficient deliveries. */
+export const PublicCardPerformance_Schema = z
+    .object({
+        served: z.number().int().nonnegative(),
+        scores: PerformanceScores_Schema,
+    })
+    .strict();
+export type PublicCardPerformance = z.infer<typeof PublicCardPerformance_Schema>;

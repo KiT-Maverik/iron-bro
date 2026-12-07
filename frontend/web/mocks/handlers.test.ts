@@ -21,7 +21,7 @@ import {
 import {
     GetSignal_Output_Schema,
     PublicSignal_Schema,
-    ListSignals_Output_Schema,
+    VisitorListSignals_Output_Schema,
     ListSignals_Input_Schema,
     makeListCursor,
 } from '@iron-bro/contracts/api';
@@ -55,7 +55,7 @@ test('catalog filters by category and paginates with the backend cursor contract
     assert.ok(ordered.length > 8);
 
     const first = await listSignals({ category: 'ARC', limit: 8 }, options);
-    ListSignals_Output_Schema.parse(first);
+    VisitorListSignals_Output_Schema.parse(first);
     assert.deepEqual(
         first.signals.map((item) => item.id),
         ordered.slice(0, 8),
@@ -68,6 +68,7 @@ test('catalog filters by category and paginates with the backend cursor contract
         ),
     );
     assert.equal(Object.hasOwn(first.signals[0], 'detection'), false);
+    assert.ok(first.signals.every((signal) => signal.performance === null));
 
     assert.equal(first.totalCount, ordered.length);
     const second = await listSignals({ category: 'ARC', limit: 8, cursor: first.nextCursor! }, options);

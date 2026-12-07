@@ -341,6 +341,13 @@
     outline: 2px solid #c2fa89;
     outline-offset: 3px;
 }
+.signalMetaRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 18px;
+    flex-wrap: wrap;
+}
 .signalMeta,
 .detailMeta {
     display: flex;

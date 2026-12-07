@@ -197,6 +197,10 @@ test('PostgreSQL sorts all metric/direction combinations before pagination witho
     assert.ok(alphabetical.totalCount >= 10);
     assert.equal(new Set(alphabetical.all.map((set) => set.id)).size, alphabetical.totalCount);
     for (const id of fixtureSetIds) assert.ok(alphabetical.all.some((set) => set.id === id));
+    for (const [i, id] of fixtureSetIds.entries()) {
+        const set = alphabetical.all.find((entry) => entry.id === id)!;
+        assert.equal(set.performance !== null, fixtureScores[i]!.deliveries >= MIN_PUBLIC_STATISTICS_DELIVERIES);
+    }
 
     const ids = alphabetical.all.map((set) => set.id);
     const values = await db

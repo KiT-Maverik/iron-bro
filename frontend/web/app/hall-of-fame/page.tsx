@@ -25,16 +25,12 @@ export default function HallOfFamePage() {
                 <div className={siteStyles.container}>
                     <PageHeader
                         className={styles.hero}
-                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Community' }]}
+                        breadcrumbs={[{ text: 'Iron Bro', href: '/' }, { text: 'Family' }]}
                         title={
                             <>
                                 {copy.hero.title} <span>{copy.hero.highlight}</span>
                             </>
                         }
-                        lead={copy.hero.lead}
-                        leadClassName={styles.lead}
-                        description={copy.hero.description}
-                        descriptionClassName={styles.description}
                     />
                     <HallOfFameList />
                 </div>
