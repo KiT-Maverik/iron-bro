@@ -217,6 +217,8 @@ export const VisitorListSignals_Output_Schema = ListSignals_Output_Schema.safeEx
         .max(Math.max(...PAGINATION_PAGE_SIZES)),
 });
 
+export type VisitorListSignals_Output = z.output<typeof VisitorListSignals_Output_Schema>;
+
 export const PublicCatalogListSignals_Output_Schema = VisitorListSignals_Output_Schema.safeExtend({
     totalCount: z.number().int().min(0),
 });
