@@ -31,7 +31,7 @@ async function withLegacySchema(run) {
         await db.query('CREATE TABLE signal_proposals (id uuid PRIMARY KEY)');
         await db.query('CREATE TABLE signal_sets (id uuid PRIMARY KEY)');
         await db.query(
-            'CREATE TABLE publications (id uuid PRIMARY KEY, slug text NOT NULL UNIQUE, type publication_type NOT NULL, title text NOT NULL, url text, year integer, publisher text, authors text[], created_at timestamptz NOT NULL DEFAULT now())',
+            'CREATE TABLE publications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text NOT NULL UNIQUE, type publication_type NOT NULL, title text NOT NULL, url text, year integer, publisher text, authors text[], created_at timestamptz NOT NULL DEFAULT now())',
         );
         await db.query('CREATE UNIQUE INDEX publications_type_url_uq ON publications(type,url)');
         await db.query(
