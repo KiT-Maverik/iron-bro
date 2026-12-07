@@ -8,7 +8,7 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `signals`               | Published and editorially approved signal definitions                                                                           |
 | `signal_sets`           | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids text[]`                      |
-| `books`                 | Minimal book citations: UUID, title, required HTTP(S) URL and one unique linked `signal_set_id`                                |
+| `books`                 | Minimal book citations: UUID, title, required HTTP(S) URL and one unique linked `signal_set_id`                                 |
 | `signal_books`          | Many-to-many attribution of published signals to books, with `derived_from` / `supports` relationships                          |
 | `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
 | `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
