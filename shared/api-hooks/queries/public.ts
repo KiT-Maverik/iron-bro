@@ -1,4 +1,4 @@
-import { getBook, getSignal, getSignalSet, listBooks, listSignalSets, listSignals } from '@iron-bro/api';
+import { getSignal, getSignalSet, listSignalSets, listSignals } from '@iron-bro/api';
 import type { PublicApiOptions } from '@iron-bro/api';
 import { ListSignals_Input_Schema, ListSignalSets_Input_Schema } from '@iron-bro/contracts/api';
 import type { GetSignal_Input, ListSignals_Input, ListSignalSets_Input } from '@iron-bro/contracts/api';
@@ -9,14 +9,6 @@ import { signalQueryKeys } from '../types/query.types.js';
  * Pass server-only fetch options from Server Components; never serialize them to the browser.
  */
 export const publicQueryOptions = {
-    books: (options?: PublicApiOptions) => ({
-        queryKey: ['books', 'list'] as const,
-        queryFn: () => listBooks(options),
-    }),
-    book: (slug: string, options?: PublicApiOptions) => ({
-        queryKey: ['books', 'detail', slug] as const,
-        queryFn: () => getBook({ slug }, options),
-    }),
     sets: (options?: PublicApiOptions, input: ListSignalSets_Input = {}) => {
         const pagination = ListSignalSets_Input_Schema.parse(input);
         return {
