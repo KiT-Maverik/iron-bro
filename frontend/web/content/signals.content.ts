@@ -51,7 +51,7 @@ export const signalsPageContent = {
         category: 'Category',
         areas: 'Review areas',
         publications: 'Supporting Publications',
-        publicationGroups: { books: 'Books', articles: 'Articles' },
+        publicationGroups: { books: 'Books', articles: 'Articles', repositories: 'Repositories' },
         reporter: 'Reported by',
         statistics: {
             delivered: 'Signal deliveries',
