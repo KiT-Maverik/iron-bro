@@ -1,32 +1,40 @@
 import { z } from 'zod';
 import { safeDisplayNamePattern } from '../constants/signal.constraints.js';
+
 export const PublicationSlug_Schema = z
     .string()
     .min(1)
     .max(160)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-const cleanText = (max: number) => z.string().trim().min(1).max(max).regex(safeDisplayNamePattern);
+
 const httpUrl = z
     .string()
     .trim()
     .url()
     .max(2048)
-    .refine((value) => {
-        if (!URL.canParse(value)) return false;
-        const parsed = new URL(value);
-        return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && !parsed.username && !parsed.password;
-    }, 'Publication URL must be HTTP(S) and must not contain credentials');
-/** Full metadata for proposal submission; published-signal seeds reference slugs. */
-export const PublicationInput_Schema = z
+    .refine((url) => {
+        if (!/^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(url) || !URL.canParse(url)) return false;
+        const parsed = new URL(url);
+        return !parsed.username && !parsed.password;
+    }, 'Source URL must be HTTP(S) without embedded credentials');
+
+export const SourceInput_Schema = z
     .object({
-        type: z.enum(['book', 'article']),
-        title: cleanText(300),
+        type: z.enum(['book', 'article', 'repository']),
+        title: z.string().trim().min(1).max(300).regex(safeDisplayNamePattern),
         url: httpUrl.nullable().optional(),
-        year: z.number().int().min(1).max(9999).nullable().optional(),
-        publisher: cleanText(300).nullable().optional(),
-        authors: z.array(cleanText(200)).max(30).nullable().optional(),
     })
-    .strict();
-export const PublicationSeed_Schema = PublicationInput_Schema.safeExtend({ slug: PublicationSlug_Schema });
-export type PublicationInput = z.infer<typeof PublicationInput_Schema>;
-export type PublicationSeed = z.infer<typeof PublicationSeed_Schema>;
+    .strict()
+    .refine((value) => value.type !== 'repository' || Boolean(value.url), {
+        path: ['url'],
+        message: 'A repository source must have a URL',
+    });
+
+/** Authoring slug is a file/seed key only; never a persisted source column. */
+export const SourceSeed_Schema = SourceInput_Schema.safeExtend({ slug: PublicationSlug_Schema });
+export const PublicationInput_Schema = SourceInput_Schema;
+export const PublicationSeed_Schema = SourceSeed_Schema;
+export type SourceInput = z.infer<typeof SourceInput_Schema>;
+export type SourceSeed = z.infer<typeof SourceSeed_Schema>;
+export type PublicationInput = SourceInput;
+export type PublicationSeed = SourceSeed;
