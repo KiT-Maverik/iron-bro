@@ -83,7 +83,9 @@ const bookFields = Book_Insert_Schema.omit({
 })
     .safeExtend({
         title: requiredText,
-        url: z.url().refine(
+        url: z
+            .url()
+            .refine(
                 (value) =>
                     /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(value) &&
                     URL.canParse(value) &&
