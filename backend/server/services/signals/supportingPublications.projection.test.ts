@@ -7,5 +7,5 @@ import { supportingPublicationsProjection } from './supportingPublications.proje
 test('source aggregation correlates to the outer signal ID', () => {
     const db = drizzle({ connection: 'postgresql://unused:unused@localhost/unused' });
     const query = db.select({ publications: supportingPublicationsProjection }).from(Signals_Table);
-    assert.match(query.toSQL().sql, /WHERE sp\.signal_id = "signals"\."id"/);
+    assert.match(query.toSQL().sql, /WHERE ss\.signal_id = "signals"\."id"/);
 });
