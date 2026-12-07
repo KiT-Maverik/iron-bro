@@ -379,7 +379,8 @@ async function executeChange(
         const row = result.rows[0] as Row | undefined;
         if (!row) throw new Error('INSERT returned no row: ' + file.relativePath);
         if (typeof row.id === 'string' && typeof row.slug === 'string') ids.set(refKey(file.table, row.slug), row.id);
-        if (file.table === 'sources' && typeof row.id === 'string' && typeof row.url === 'string') ids.set(refKey('sources', row.url), row.id);
+        if (file.table === 'sources' && typeof row.id === 'string' && typeof row.url === 'string')
+            ids.set(refKey('sources', row.url), row.id);
         return { file: file.relativePath, ...(typeof row.id === 'string' ? { id: row.id } : {}) };
     }
     if (!existingId) throw new Error('Missing update target');

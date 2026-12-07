@@ -107,9 +107,13 @@ test('insert files reject database identity, computed numbers and arbitrary prop
         parseChange('sources', 'insert', { type: 'article', title: 'Bad', url: 'javascript:alert(1)' }),
     );
     assert.throws(() =>
-        parseChange('sources', 'insert', { type: 'article', title: 'Bad', url: 'https://example.org', authors: ['Old'] }),
+        parseChange('sources', 'insert', {
+            type: 'article',
+            title: 'Bad',
+            url: 'https://example.org',
+            authors: ['Old'],
+        }),
     );
-
 });
 
 test('dependency phases put sets and signals before sources and associations', () => {

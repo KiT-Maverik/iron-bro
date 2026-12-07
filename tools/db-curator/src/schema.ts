@@ -9,13 +9,7 @@ import {
 } from '@iron-bro/db/safe';
 
 /** Only these explicitly reviewed catalog tables are ever writable. */
-export const TABLES = [
-    'signals',
-    'signal_sets',
-    'sources',
-    'signal_set_members',
-    'signal_sources',
-] as const;
+export const TABLES = ['signals', 'signal_sets', 'sources', 'signal_set_members', 'signal_sources'] as const;
 export type TableName = (typeof TABLES)[number];
 export type Operation = 'insert' | 'update';
 
@@ -84,10 +78,15 @@ const sourceFields = Source_Insert_Schema.omit({ id: true })
         type: z.enum(['book', 'article', 'repository']),
         title: requiredText,
         url: sourceUrl,
-        affiliations: z.array(z.uuid())
+        affiliations: z
+            .array(z.uuid())
             .refine((ids) => new Set(ids).size === ids.length, 'Duplicate affiliation')
             .optional(),
-        lastReviewedCommitSha: z.string().regex(/^[0-9a-f]{40}([0-9a-f]{24})?$/).nullable().optional(),
+        lastReviewedCommitSha: z
+            .string()
+            .regex(/^[0-9a-f]{40}([0-9a-f]{24})?$/)
+            .nullable()
+            .optional(),
     })
     .strict();
 

@@ -55,7 +55,9 @@ test('get_entity returns only minimal source references and fails closed on miss
     const exists = {
         query: async (sql: string) => {
             calls.push(sql);
-            return { rows: [{ id: UUID, title: 'Source', type: 'book', url: 'https://example.org/book', affiliations: [] }] };
+            return {
+                rows: [{ id: UUID, title: 'Source', type: 'book', url: 'https://example.org/book', affiliations: [] }],
+            };
         },
     } as unknown as PoolClient;
     const item = await readEntityById(exists, { table: 'sources', entityId: UUID });

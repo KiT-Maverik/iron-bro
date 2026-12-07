@@ -225,10 +225,7 @@ test(
             await pending('sources', 'update', sourceId, { affiliations: [affiliatedSetId] });
             const sourceSelection = { tables: ['sources'] };
             const sourcePreview = await previewChanges(sourceSelection);
-            assert.equal(
-                (await applyChanges({ ...sourceSelection, planId: sourcePreview.planId })).applied,
-                true,
-            );
+            assert.equal((await applyChanges({ ...sourceSelection, planId: sourcePreview.planId })).applied, true);
             const autoMember = await admin.query<{ count: string }>(
                 'SELECT count(*)::text AS count FROM signal_set_members WHERE set_id = $1 AND signal_id = $2',
                 [affiliatedSetId, signalId],
