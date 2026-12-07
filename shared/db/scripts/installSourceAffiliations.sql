@@ -64,7 +64,7 @@ REVOKE ALL ON FUNCTION sources_propagate_affiliations(uuid, uuid) FROM PUBLIC;
 -- Invoker roles trigger definer-owned wrappers; they do not get arbitrary function execution rights.
 
 CREATE OR REPLACE FUNCTION sources_affiliations_changed() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
-SET search_path = pg_catalog, public, pg_temp AS $
+SET search_path = pg_catalog, public, pg_temp AS $$
 BEGIN
     PERFORM public.sources_propagate_affiliations(NEW.id);
     RETURN NEW;
@@ -76,7 +76,7 @@ AFTER INSERT OR UPDATE OF affiliations ON sources
 FOR EACH ROW EXECUTE FUNCTION sources_affiliations_changed();
 
 CREATE OR REPLACE FUNCTION signal_sources_affiliations_changed() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
-SET search_path = pg_catalog, public, pg_temp AS $
+SET search_path = pg_catalog, public, pg_temp AS $$
 BEGIN
     PERFORM public.sources_propagate_affiliations(NEW.source_id, NEW.signal_id);
     RETURN NEW;
