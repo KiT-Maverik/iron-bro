@@ -10,19 +10,27 @@
 
 .cardHeader {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 12px;
     min-width: 0;
 }
 
 .cardHeader h3 {
+    flex: 1 1 0;
     min-width: 0;
     margin: 0;
     color: #edf3ec;
     text-decoration: none;
     overflow-wrap: anywhere;
+}
+
+.cardHeader > :not(h3) {
+    flex: 0 0 auto;
+    max-width: 65%;
+    justify-content: flex-end;
+    margin-left: auto;
 }
 
 .card:hover h3,
