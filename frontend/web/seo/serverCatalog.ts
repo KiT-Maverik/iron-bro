@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
-import { getBook, getSignal, getSignalSet, PublicApiError } from '@iron-bro/api';
+import { getSignal, getSignalSet, PublicApiError } from '@iron-bro/api';
 import type { PublicApiOptions } from '@iron-bro/api';
 
 /** The server reads only public visitor endpoints, without auth or database coupling. */
@@ -32,6 +32,5 @@ async function required<T>(operation: () => Promise<T>): Promise<T> {
 }
 
 /** React request memoization shares the loaded entity between metadata and page rendering. */
-export const loadBook = cache((slug: string) => required(() => getBook({ slug }, serverCatalogOptions)));
 export const loadSet = cache((id: string) => required(() => getSignalSet({ id }, serverCatalogOptions)));
 export const loadSignal = cache((id: string) => required(() => getSignal({ id }, serverCatalogOptions)));

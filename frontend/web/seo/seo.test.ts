@@ -68,7 +68,6 @@ test('sitemap includes stable human routes and only deduplicated published slugs
             'https://ironbro.example/build-for-good',
             'https://ironbro.example/signals',
             'https://ironbro.example/sets',
-            'https://ironbro.example/library',
             'https://ironbro.example/hall-of-fame',
             'https://ironbro.example/hall-of-fame/11111111-1111-4111-8111-111111111111',
             'https://ironbro.example/signals/first-signal',
@@ -76,10 +75,10 @@ test('sitemap includes stable human routes and only deduplicated published slugs
         ],
     );
     assert.ok(urls.every((entry) => !entry.url.includes('/api/')));
-    const withDonate = buildSitemap(new URL('https://ironbro.example'), [], [], [], [], true);
+    const withDonate = buildSitemap(new URL('https://ironbro.example'), [], [], [], true);
     assert.ok(withDonate.some((entry) => entry.url === 'https://ironbro.example/donate'));
     assert.ok(!urls.some((entry) => entry.url.endsWith('/donate')));
-    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 9);
+    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 8);
 });
 
 test('published slugs are fetched across category cursor pages', async () => {
@@ -186,19 +185,16 @@ test('sitemap traverses every public reporter without gaps with the enum-defined
     assert.deepEqual(requestedOffsets, [0, PAGE_LIMIT, PAGE_LIMIT * 2]);
 });
 
-test('sitemap publishes individual books and signal sets with deduplicated encoded URLs', () => {
+test('sitemap publishes signal sets with deduplicated encoded URLs', () => {
     const pages = buildSitemap(
         new URL('https://ironbro.example'),
         [],
         [],
-        ['book-one', 'book one', 'book-one'],
         ['set-2', 'set-1', 'set-1'],
     );
     assert.deepEqual(
-        pages.slice(9).map((page) => page.url),
+        pages.slice(8).map((page) => page.url),
         [
-            'https://ironbro.example/library/book%20one',
-            'https://ironbro.example/library/book-one',
             'https://ironbro.example/sets/set-1',
             'https://ironbro.example/sets/set-2',
         ],

@@ -20,7 +20,6 @@ import {
 import { FiltersCard, type FilterFieldConfig } from './FiltersCard';
 import type { FilterOption } from './FilterSelect';
 import { SortCard } from './SortCard';
-import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import styles from '../signals.module.css';
 
 type SignalFiltersProps = {
@@ -30,7 +29,6 @@ type SignalFiltersProps = {
     /** Keep the same filter sidebar within a signal-set detail route. */
     basePath?: string;
     fixedSetId?: string;
-    sourceBook?: { slug: string; title: string };
 };
 
 type SignalFilterKey = 'category' | 'area' | CatalogFacetKey;
@@ -71,7 +69,6 @@ export function SignalFilters({
     pageSize,
     basePath = '/signals',
     fixedSetId,
-    sourceBook,
 }: SignalFiltersProps) {
     const router = useRouter();
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
@@ -175,21 +172,7 @@ export function SignalFilters({
     const extraFields = additionalFacets.map(([key, label]) => facetField(key, label));
 
     return (
-        <aside
-            className={styles.sidebar}
-            aria-label={sourceBook ? 'Signal set source and catalog filters' : 'Catalog filters'}
-        >
-            {sourceBook && (
-                <SidebarCard>
-                    <SidebarCardHeading>Sourcebook</SidebarCardHeading>
-                    <SidebarCardDivider />
-                    <nav aria-label="Source book" className={styles.sourceBookLink}>
-                        <SidebarCardLink href={`/library/${encodeURIComponent(sourceBook.slug)}`}>
-                            {sourceBook.title}
-                        </SidebarCardLink>
-                    </nav>
-                </SidebarCard>
-            )}
+        <aside className={styles.sidebar} aria-label="Catalog filters">
             <SortCard
                 sortBy={draftFilters.sortBy ?? 'weight'}
                 sortOrder={draftFilters.sortOrder ?? 'desc'}

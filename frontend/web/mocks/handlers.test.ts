@@ -238,7 +238,7 @@ test('numeric pagination supports random page access without prior cursor reques
     assert.equal(beyond.totalCount, full.totalCount);
 });
 
-test('nullable API statistics remain null in Signal, Signal Set and Book shared data hooks', async () => {
+test('nullable API statistics remain null in Signal and Signal Set shared data hooks', async () => {
     const sample = mockSignals.find((item) => item.category === 'SEC')!;
     const signal = await getSignal({ id: sample.id }, options);
     const set = await getSignalSet({ id: '00000000-0000-4000-8000-000000000044' }, options);
@@ -269,7 +269,6 @@ test('nullable API statistics remain null in Signal, Signal Set and Book shared 
         const markup = renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(HookProbe)));
         assert.match(markup, /Statistics unavailable/);
         assert.deepEqual(result, { signal: null, set: null });
-        // BookDetail reads the same set hook; these values must stay null for that view too.
         assert.equal(client.getQueryData<typeof set>(setKey)?.statistics, null);
         assert.equal(client.getQueryData<typeof signal>(signalKey)?.statistics, null);
     } finally {
