@@ -9,6 +9,7 @@ import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import type { SignalSetDirectoryFilters } from './setTypes';
 import { EmptyState } from '../_components/EmptyState';
 import { SignalPagination } from '../signals/_components/SignalPagination';
+import { CardMetrics } from '../signals/_components/CardMetrics';
 import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import styles from '../signals/signals.module.css';
 import setStyles from './sets.module.css';
@@ -112,9 +113,7 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
                     >
                         <div className={setStyles.cardHeader}>
                             <h3>{set.name}</h3>
-                            <span className={setStyles.count}>
-                                {set.signalCount} {set.signalCount === 1 ? 'signal' : 'signals'}
-                            </span>
+                            <CardMetrics performance={set.performance} signalCount={set.signalCount} />
                         </div>
                         <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
                         <div className={setStyles.coverage}>
