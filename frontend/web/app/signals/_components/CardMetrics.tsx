@@ -58,6 +58,12 @@ function scoreText(value: number, digits: number): string {
     return Math.abs(value) >= 10000 ? formatCompactNumber(value) : formatGroupedNumber(value, digits);
 }
 
+// Temporary local UI preview. Never publish synthetic statistics in production.
+const developmentPreview: PublicCardPerformance = {
+    served: 45500,
+    scores: { weight: 128, rating: 0.875, performanceScore: 45.567 },
+};
+
 /** Compact, accessible public metrics; never fall back to hidden raw scores. */
 export function CardMetrics({
     performance,
@@ -75,8 +81,10 @@ export function CardMetrics({
             fullValue: formatGroupedNumber(signalCount, 0),
         });
     }
-    if (performance) {
-        const { served, scores } = performance;
+    const displayedPerformance =
+        performance ?? (process.env.NODE_ENV === 'development' ? developmentPreview : null);
+    if (displayedPerformance) {
+        const { served, scores } = displayedPerformance;
         entries.push(
             {
                 kind: 'served',
