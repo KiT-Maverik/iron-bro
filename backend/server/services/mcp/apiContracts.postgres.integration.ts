@@ -129,7 +129,6 @@ before(async () => {
     await db
         .insert(SignalSetMembers_Table)
         .values([{ setId, signalId }, ...companions.map((companion) => ({ setId, signalId: companion.id }))]);
-
 });
 
 after(async () => {
