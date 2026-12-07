@@ -10,8 +10,6 @@ import {
     GetSignalSet_Output_Schema,
     PublicSignalSummary_Schema,
     GetSignalSetAnalytics_Output_Schema,
-    ListBooks_Output_Schema,
-    GetBook_Output_Schema,
     GetReporter_Input_Schema,
     ListReporters_Input_Schema,
     ListReporters_Output_Schema,
@@ -23,21 +21,6 @@ import { mockSignalSets } from './sets';
 const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
 const listEndpoint = new URL(`${apiModule.visitor}${visitorRoute.signal.index}`, apiOrigin).toString();
 const setsEndpoint = new URL(`${apiModule.visitor}${visitorRoute.set.index}`, apiOrigin).toString();
-const booksEndpoint = new URL(`${apiModule.visitor}${visitorRoute.book.index}`, apiOrigin).toString();
-const mockBook = {
-    id: '11111111-1111-4111-8111-111111111111',
-    slug: 'development-book',
-    title: 'Development book example',
-    authors: ['Example author'],
-    coverUrl: null,
-    publicationYear: null,
-    signalSetId: 'development-cross-category',
-    subtitle: null,
-    description: 'Development-only catalog illustration.',
-    authorDescription: null,
-    url: null,
-    isbn: null,
-};
 const reportersEndpoint = new URL(`${apiModule.visitor}${visitorRoute.reporter.index}`, apiOrigin).toString();
 
 const summary = (signal: (typeof mockSignals)[number]) =>
@@ -53,28 +36,6 @@ const summary = (signal: (typeof mockSignals)[number]) =>
     });
 
 export const signalHandlers = [
-    http.get(booksEndpoint, () =>
-        HttpResponse.json(
-            ListBooks_Output_Schema.parse({
-                books: [
-                    {
-                        id: mockBook.id,
-                        slug: mockBook.slug,
-                        title: mockBook.title,
-                        authors: mockBook.authors,
-                        coverUrl: mockBook.coverUrl,
-                        publicationYear: mockBook.publicationYear,
-                        signalSetId: mockBook.signalSetId,
-                    },
-                ],
-            }),
-        ),
-    ),
-    http.get(`${booksEndpoint}/:slug`, ({ params }) =>
-        params.slug === mockBook.slug
-            ? HttpResponse.json(GetBook_Output_Schema.parse(mockBook))
-            : HttpResponse.json({ code: 'BOOK_NOT_FOUND', message: 'Book not found' }, { status: 404 }),
-    ),
     http.get(`${setsEndpoint}/:id/analytics`, ({ params }) => {
         const set = mockSignalSets.find((item) => item.id === params.id);
         if (!set) return HttpResponse.json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' }, { status: 404 });

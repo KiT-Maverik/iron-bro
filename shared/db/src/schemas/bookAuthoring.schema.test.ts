@@ -3,33 +3,28 @@ import { test } from 'node:test';
 import { BookAuthoring_Schema, SignalBookAuthoring_Schema } from './bookAuthoring.schema.js';
 
 const book = {
-    slug: 'a-philosophy-of-software-design',
     title: 'A Philosophy of Software Design',
-    description: 'Principles for managing software complexity.',
-    authors: ['John Ousterhout'],
+    url: 'https://example.org/book',
     signalSetId: 'software-design',
 };
 
-test('book authoring requires a set, title, slug, description and authors', () => {
+test('book authoring requires only title, web URL and a linked set', () => {
     assert.equal(BookAuthoring_Schema.safeParse(book).success, true);
     assert.equal(BookAuthoring_Schema.safeParse({ ...book, signalSetId: undefined }).success, false);
-    assert.equal(BookAuthoring_Schema.safeParse({ ...book, authors: [] }).success, false);
-    assert.equal(BookAuthoring_Schema.safeParse({ ...book, authors: [' '] }).success, false);
-    assert.equal(BookAuthoring_Schema.safeParse({ ...book, slug: '../unsafe' }).success, false);
-    assert.equal(BookAuthoring_Schema.safeParse({ ...book, description: ' ' }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, title: ' ' }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: undefined }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: null }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, description: 'No longer stored.' }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, authors: ['John Ousterhout'] }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, slug: 'software-design' }).success, false);
 });
 
-test('web URLs are validated rather than accepting arbitrary schemes', () => {
-    assert.equal(
-        BookAuthoring_Schema.safeParse({
-            ...book,
-            coverUrl: 'https://example.org/cover.png',
-            url: 'https://example.org/book',
-        }).success,
-        true,
-    );
-    assert.equal(BookAuthoring_Schema.safeParse({ ...book, coverUrl: 'javascript:alert(1)' }).success, false);
+test('book links accept only HTTP(S) URLs', () => {
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'http://example.org/book' }).success, true);
     assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'ftp://example.org/book' }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'javascript:alert(1)' }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'https://?x' }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'https://#fragment' }).success, false);
 });
 
 test('a book-signal relation must declare an accepted reason', () => {

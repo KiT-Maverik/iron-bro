@@ -8,7 +8,7 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `signals`               | Published and editorially approved signal definitions                                                                           |
 | `signal_sets`           | Curated cross-category groupings with stable `id`, `name`, optional `description`, and `signal_ids text[]`                      |
-| `books`                 | Bibliographic records with title, authors, cover, link and exactly one required `signal_set_id`                                 |
+| `books`                 | Minimal book citations: UUID, title, required HTTP(S) URL and one unique linked `signal_set_id`                                 |
 | `signal_books`          | Many-to-many attribution of published signals to books, with `derived_from` / `supports` relationships                          |
 | `signal_set_statistics` | One lifetime `delivery_count` counter per set; every successful signals-page request counts once                                |
 | `signal_proposals`      | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved              |
@@ -20,12 +20,15 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits and no batch orchestration**. A signal-delivery request is represented by a single `review_sessions` row and N `review_checks` rows.
 
-## Library / book attribution
+## Minimal book references and signal attribution
 
 `books.signal_set_id` is `NOT NULL UNIQUE` and references `signal_sets.id` with
 `ON DELETE RESTRICT`. Create the curated set before inserting its book; a set
 may exist without a book, but a book cannot exist without its set. The set ID
-is stored on `books` (not on `signal_sets`).
+is stored on `books` (not on `signal_sets`). Book records store only `id`,
+`title`, `url`, and `signal_set_id`; there is no book page, author metadata, or
+book-specific performance model. Book-associated reviews and statistics use
+the corresponding signal set.
 
 `signal_books` links published signals to any number of books without
 duplicating the signal. `derived_from` means the book inspired the catalog
@@ -40,9 +43,27 @@ books: each attribution needs an explicitly reviewed book ID and relationship.
 `BookAuthoring_Schema` and `SignalBookAuthoring_Schema` enforce constraints
 beyond the generated database schemas.
 
-For existing installations, inspect and apply `scripts/migrateBooksLibrary.sql`
-after a backup. Fresh installations can use the canonical Drizzle schema.
-No live migration or book import is performed by this repository change.
+For existing installations that already have the legacy `books` table, back up
+the database and inspect records missing valid HTTP(S) links:
+
+```sql
+SELECT id, title, url FROM books
+WHERE url IS NULL OR btrim(url) = '' OR url !~* '^https?://[^/?#[:space:]@]+([/?#][^[:space:]]*)?$';
+```
+
+Correct each URL to a verified book reference before applying
+`scripts/migrateBookMinimalReferences.sql`. The migration is transactional and
+refuses to drop legacy fields while any book has a missing/invalid URL. It
+preserves book UUIDs, set references and `signal_books` attribution rows; it
+does **not** infer URLs from free-form signal citations. After verification,
+apply the migration once before deploying code expecting `url NOT NULL`.
+`migrateBooksLibrary.sql` is the historical schema introduction, not the upgrade.
+Fresh installations should use the canonical Drizzle schema instead of applying
+both one-off scripts. No live database is changed by this repository PR.
+The database CHECK enforces HTTP(S) URL shape; the Zod authoring contract
+performs full URL parsing. Verify the one-off upgrade against PostgreSQL using
+`BOOK_MIGRATION_TEST_DATABASE_URL=postgres://... npm run -w @iron-bro/db test:migration:books`.
+The production CI runs the same migration script against an isolated test schema.
 
 ## Set-specific review analytics
 
