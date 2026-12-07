@@ -100,7 +100,11 @@ test('insert files reject database identity, computed numbers and arbitrary prop
     assert.deepEqual(parseChange('signals', 'update', { name: 'Better title' }), { name: 'Better title' });
     assert.throws(() => parseChange('signals', 'update', {}), /Update must contain/);
     assert.deepEqual(
-        parseChange('books', 'insert', { title: 'Clean Code', url: 'https://example.org/book', signalSetSlug: 'clean-code' }),
+        parseChange('books', 'insert', {
+            title: 'Clean Code',
+            url: 'https://example.org/book',
+            signalSetSlug: 'clean-code',
+        }),
         { title: 'Clean Code', url: 'https://example.org/book', signalSetSlug: 'clean-code' },
     );
     assert.throws(() =>
@@ -108,7 +112,10 @@ test('insert files reject database identity, computed numbers and arbitrary prop
     );
     assert.throws(() =>
         parseChange('books', 'insert', {
-            slug: 'old-book', title: 'Bad', url: 'https://example.org/book', signalSetSlug: 'clean-code',
+            slug: 'old-book',
+            title: 'Bad',
+            url: 'https://example.org/book',
+            signalSetSlug: 'clean-code',
         }),
     );
     assert.throws(() => parseChange('books', 'update', { signalSetSlug: 'different-set' }));

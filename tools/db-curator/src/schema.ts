@@ -83,9 +83,7 @@ const bookFields = Book_Insert_Schema.omit({
 })
     .safeExtend({
         title: requiredText,
-        url: z
-            .url()
-            .refine((value) => URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol)),
+        url: z.url().refine((value) => URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol)),
         signalSetSlug: slug,
     })
     .strict();

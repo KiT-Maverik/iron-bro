@@ -6,10 +6,7 @@ import { Books_Table } from './book.table.js';
 test('books contain only a title, required web URL, UUID and unique UUID set reference', () => {
     const config = getTableConfig(Books_Table);
     assert.equal(config.name, 'books');
-    assert.deepEqual(
-        config.columns.map((column) => column.name).sort(),
-        ['id', 'signal_set_id', 'title', 'url'],
-    );
+    assert.deepEqual(config.columns.map((column) => column.name).sort(), ['id', 'signal_set_id', 'title', 'url']);
     assert.equal(config.foreignKeys.length, 1);
     assert.equal(Books_Table.signalSetId.notNull, true);
     assert.equal(Books_Table.signalSetId.isUnique, true);

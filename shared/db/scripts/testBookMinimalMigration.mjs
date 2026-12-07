@@ -27,27 +27,27 @@ async function withLegacySchema(run) {
         await client.query('CREATE TABLE signal_sets (id uuid PRIMARY KEY)');
         await client.query(
             'CREATE TABLE signal_set_members (set_id uuid NOT NULL REFERENCES signal_sets(id), ' +
-            'signal_id uuid NOT NULL REFERENCES signals(id), PRIMARY KEY(set_id,signal_id))',
+                'signal_id uuid NOT NULL REFERENCES signals(id), PRIMARY KEY(set_id,signal_id))',
         );
         await client.query(
             'CREATE TABLE books (' +
-            'id uuid PRIMARY KEY, slug text NOT NULL UNIQUE, title text NOT NULL, ' +
-            'subtitle text, description text NOT NULL, authors text[] NOT NULL, author_description text, ' +
-            'cover_url text, url text, isbn text, publication_year integer, ' +
-            'signal_set_id uuid NOT NULL UNIQUE REFERENCES signal_sets(id) ON DELETE RESTRICT, ' +
-            'created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), ' +
-            "CONSTRAINT books_title_nonempty CHECK (length(btrim(title)) > 0), " +
-            "CONSTRAINT books_slug_format CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'), " +
-            "CONSTRAINT books_description_nonempty CHECK (length(btrim(description)) > 0), " +
-            'CONSTRAINT books_authors_nonempty CHECK (cardinality(authors) > 0), ' +
-            'CONSTRAINT books_publication_year_valid CHECK (publication_year IS NULL OR publication_year BETWEEN 1 AND 9999))',
+                'id uuid PRIMARY KEY, slug text NOT NULL UNIQUE, title text NOT NULL, ' +
+                'subtitle text, description text NOT NULL, authors text[] NOT NULL, author_description text, ' +
+                'cover_url text, url text, isbn text, publication_year integer, ' +
+                'signal_set_id uuid NOT NULL UNIQUE REFERENCES signal_sets(id) ON DELETE RESTRICT, ' +
+                'created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), ' +
+                'CONSTRAINT books_title_nonempty CHECK (length(btrim(title)) > 0), ' +
+                "CONSTRAINT books_slug_format CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'), " +
+                'CONSTRAINT books_description_nonempty CHECK (length(btrim(description)) > 0), ' +
+                'CONSTRAINT books_authors_nonempty CHECK (cardinality(authors) > 0), ' +
+                'CONSTRAINT books_publication_year_valid CHECK (publication_year IS NULL OR publication_year BETWEEN 1 AND 9999))',
         );
         await client.query('INSERT INTO signal_sets (id) VALUES ($1), ($2)', [SET_A, SET_B]);
         await client.query('INSERT INTO signals (id) VALUES ($1)', [SIGNAL]);
         await client.query('INSERT INTO signal_set_members (set_id, signal_id) VALUES ($1, $2)', [SET_A, SIGNAL]);
         await client.query(
             'INSERT INTO books (id, slug, title, description, authors, url, signal_set_id) ' +
-            'VALUES ($1, $2, $3, $4, $5, $6, $7)',
+                'VALUES ($1, $2, $3, $4, $5, $6, $7)',
             [BOOK, 'legacy-book', 'Book', 'Legacy description', ['Author'], 'https://example.org/book', SET_A],
         );
         await run(client);
@@ -64,8 +64,8 @@ async function withLegacySchema(run) {
 
 async function columns(client) {
     const result = await client.query(
-        "SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() " +
-        "AND table_name = 'books' ORDER BY column_name",
+        'SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() ' +
+            "AND table_name = 'books' ORDER BY column_name",
     );
     return result.rows.map((row) => row.column_name);
 }
@@ -87,25 +87,33 @@ test('migrating the actual SQL retains UUID identities and normalized set member
         assert.deepEqual(await snapshot(client), before);
         await assert.rejects(
             client.query('INSERT INTO books (id, title, url, signal_set_id) VALUES (gen_random_uuid(), $1, $2, $3)', [
-                'Unsafe', 'javascript:alert(1)', SET_B,
+                'Unsafe',
+                'javascript:alert(1)',
+                SET_B,
             ]),
             { code: '23514' },
         );
         await assert.rejects(
             client.query('INSERT INTO books (id, title, url, signal_set_id) VALUES (gen_random_uuid(), $1, $2, $3)', [
-                'Missing host', 'https://?x', SET_B,
+                'Missing host',
+                'https://?x',
+                SET_B,
             ]),
             { code: '23514' },
         );
         await assert.rejects(
             client.query('INSERT INTO books (id, title, url, signal_set_id) VALUES (gen_random_uuid(), $1, $2, $3)', [
-                'No set', 'https://example.org/book', '99999999-9999-4999-8999-999999999999',
+                'No set',
+                'https://example.org/book',
+                '99999999-9999-4999-8999-999999999999',
             ]),
             { code: '23503' },
         );
         await assert.rejects(
             client.query('INSERT INTO books (id, title, url, signal_set_id) VALUES (gen_random_uuid(), $1, $2, $3)', [
-                'Duplicate set', 'https://example.org/another', SET_A,
+                'Duplicate set',
+                'https://example.org/another',
+                SET_A,
             ]),
             { code: '23505' },
         );
@@ -135,9 +143,7 @@ test('late DDL failure rolls back preceding DROP CONSTRAINT steps', async () => 
         await client.query('ROLLBACK');
         assert.deepEqual(await snapshot(client), old);
         assert.deepEqual(await columns(client), oldColumns);
-        const checks = await client.query(
-            "SELECT conname FROM pg_constraint WHERE conrelid = 'books'::regclass",
-        );
+        const checks = await client.query("SELECT conname FROM pg_constraint WHERE conrelid = 'books'::regclass");
         assert.ok(checks.rows.some((row) => row.conname === 'books_authors_nonempty'));
     });
 });

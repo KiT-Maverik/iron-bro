@@ -186,18 +186,10 @@ test('sitemap traverses every public reporter without gaps with the enum-defined
 });
 
 test('sitemap publishes signal sets with deduplicated encoded URLs', () => {
-    const pages = buildSitemap(
-        new URL('https://ironbro.example'),
-        [],
-        [],
-        ['set-2', 'set-1', 'set-1'],
-    );
+    const pages = buildSitemap(new URL('https://ironbro.example'), [], [], ['set-2', 'set-1', 'set-1']);
     assert.deepEqual(
         pages.slice(8).map((page) => page.url),
-        [
-            'https://ironbro.example/sets/set-1',
-            'https://ironbro.example/sets/set-2',
-        ],
+        ['https://ironbro.example/sets/set-1', 'https://ironbro.example/sets/set-2'],
     );
 });
 
