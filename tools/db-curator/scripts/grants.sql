@@ -26,7 +26,7 @@ $$;
 
 SELECT format('GRANT CONNECT ON DATABASE %I TO iron_bro_curator', current_database()) \gexec
 GRANT USAGE ON SCHEMA public TO iron_bro_curator;
-GRANT USAGE ON TYPE signal_primary_category, signal_area,  TO iron_bro_curator;
+GRANT USAGE ON TYPE signal_primary_category, signal_area TO iron_bro_curator;
 
 -- Revoke any old table-wide read grants before applying column-scoped access.
 REVOKE SELECT ON signals, signal_sets, sources,
