@@ -60,7 +60,6 @@ GRANT UPDATE (type, title, url, affiliations, last_reviewed_commit_sha) ON sourc
 GRANT INSERT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;
 GRANT INSERT (signal_id, source_id) ON signal_sources TO iron_bro_curator;
 GRANT DELETE ON signal_set_members, signal_sources TO iron_bro_curator;
-GRANT EXECUTE ON FUNCTION public.sources_propagate_affiliations(uuid, uuid) TO iron_bro_curator;
 
 -- The trigger allocator is SECURITY INVOKER in the default schema. Harden it for
 -- local curator use so the curator role NEVER receives direct counter DML privileges.

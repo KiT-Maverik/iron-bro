@@ -17,6 +17,7 @@ export const Sources_Table = pgTable(
     (table) => [
         uniqueIndex('sources_type_url_uq').on(table.type, table.url),
         check('sources_type_valid', inArray(table.type, [...sourceTypes]).inlineParams()),
+        check('sources_repository_url_required', sql`${table.type} <> 'repository' OR ${table.url} IS NOT NULL`),
         check('sources_title_valid', sql`length(btrim(${table.title})) BETWEEN 1 AND 300`),
         check('sources_url_valid', sql`${table.url} IS NULL OR (length(${table.url}) <= 2048 AND ${table.url} ~* '^https?://[^/@[:space:]]+([/?#]|$)')`),
         check(

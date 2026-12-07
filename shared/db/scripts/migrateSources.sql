@@ -43,7 +43,7 @@ SET source_id = (
 )
 WHERE EXISTS (SELECT 1 FROM books b WHERE b.signal_set_id = ss.id);
 ALTER TABLE signal_sets
-    ADD CONSTRAINT signal_sets_source_id_fk FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE SET NULL;
+    ADD CONSTRAINT signal_sets_source_id_sources_id_fk FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE SET NULL;
 
 -- Removing the old metadata is intentional. Preserve a backup to recover if necessary.
 DROP TABLE books;
@@ -57,6 +57,7 @@ DROP TYPE publication_type;
 
 ALTER TABLE sources
     ADD CONSTRAINT sources_type_valid CHECK (type IN ('book', 'article', 'repository')),
+    ADD CONSTRAINT sources_repository_url_required CHECK (type <> 'repository' OR url IS NOT NULL),
     ADD CONSTRAINT sources_title_valid CHECK (length(btrim(title)) BETWEEN 1 AND 300),
     ADD CONSTRAINT sources_url_valid CHECK (url IS NULL OR (length(url) <= 2048 AND url ~* '^https?://[^/@[:space:]]+([/?#]|$)')),
     ADD CONSTRAINT sources_commit_repository_only CHECK (

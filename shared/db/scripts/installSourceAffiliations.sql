@@ -5,9 +5,12 @@ BEGIN;
 CREATE OR REPLACE FUNCTION sources_validate_affiliations() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
+    -- Serialize with concurrent set deletions; UUID[] does not support foreign keys.
+    PERFORM 1 FROM public.signal_sets WHERE id = ANY(NEW.affiliations) FOR KEY SHARE;
     IF EXISTS (
-        SELECT 1 FROM unnest(NEW.affiliations) AS set_id GROUP BY set_id HAVING count(*) > 1
-    ) OR (SELECT count(*) FROM signal_sets WHERE id = ANY(NEW.affiliations)) <> cardinality(NEW.affiliations) THEN
+        SELECT 1 FROM unnest(NEW.affiliations) AS affiliated(set_id)
+        GROUP BY affiliated.set_id HAVING count(*) > 1
+    ) OR (SELECT count(*) FROM public.signal_sets WHERE id = ANY(NEW.affiliations)) <> cardinality(NEW.affiliations) THEN
         RAISE EXCEPTION 'Source affiliations must be unique, existing Signal Set UUIDs';
     END IF;
     RETURN NEW;
@@ -58,10 +61,12 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION sources_propagate_affiliations(uuid, uuid) FROM PUBLIC;
+-- Invoker roles trigger definer-owned wrappers; they do not get arbitrary function execution rights.
 
-CREATE OR REPLACE FUNCTION sources_affiliations_changed() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION sources_affiliations_changed() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $
 BEGIN
-    PERFORM sources_propagate_affiliations(NEW.id);
+    PERFORM public.sources_propagate_affiliations(NEW.id);
     RETURN NEW;
 END
 $$;
@@ -70,9 +75,10 @@ CREATE TRIGGER sources_affiliations_changed_after_write
 AFTER INSERT OR UPDATE OF affiliations ON sources
 FOR EACH ROW EXECUTE FUNCTION sources_affiliations_changed();
 
-CREATE OR REPLACE FUNCTION signal_sources_affiliations_changed() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION signal_sources_affiliations_changed() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp AS $
 BEGIN
-    PERFORM sources_propagate_affiliations(NEW.source_id, NEW.signal_id);
+    PERFORM public.sources_propagate_affiliations(NEW.source_id, NEW.signal_id);
     RETURN NEW;
 END
 $$;
