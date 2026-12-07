@@ -7,7 +7,7 @@ const bookUrl = z
     .string()
     .trim()
     .url()
-    .refine((url) => ['http:', 'https:'].includes(new URL(url).protocol), 'Use an HTTP(S) URL');
+    .refine((url) => URL.canParse(url) && ['http:', 'https:'].includes(new URL(url).protocol), 'Use an HTTP(S) URL');
 
 /** Books are citation targets with a single linked curated set; no presentation metadata. */
 export const BookAuthoring_Schema = Book_Insert_Schema.safeExtend({
