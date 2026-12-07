@@ -19,14 +19,13 @@ describe('Scripts', () => {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 48 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 24 generated schema files to/);
+            assert.match(stdout, /Generated 46 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 23 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
                 ['signalSet.schema.ts', 'SignalSet'],
-                ['book.schema.ts', 'Book'],
-                ['publication.schema.ts', 'Publication'],
+                ['source.schema.ts', 'Source'],
                 ['reviewSessionStatistic.schema.ts', 'ReviewSessionStatistic'],
                 ['reporterProfile.schema.ts', 'ReporterProfile'],
                 ['reviewSession.schema.ts', 'ReviewSession'],
@@ -88,9 +87,12 @@ describe('Scripts', () => {
                     assert.ok(!content.includes('resultsSnapshot'), 'No results snapshot');
                 }
 
-                if (entityName === 'Publication') {
-                    for (const field of ['slug', 'title', 'type', 'year', 'authors']) {
-                        assert.ok(content.includes(field), `Missing ${field} from publication schema`);
+                if (entityName === 'Source') {
+                    for (const field of ['title', 'type', 'url', 'affiliations', 'lastReviewedCommitSha']) {
+                        assert.ok(content.includes(field), `Missing ${field} from source schema`);
+                    }
+                    for (const removed of ['slug', 'year', 'authors', 'publisher']) {
+                        assert.ok(!content.includes(removed), `Old bibliographic metadata ${removed} should not persist`);
                     }
                 }
                 if (entityName === 'ReviewSessionStatistic') {
