@@ -22,10 +22,7 @@ export type { ReviewSessionStatistic_Select, ReviewSessionStatistic_Insert } fro
 export type { Source_Select, Source_Insert } from './source.table';
 export type { SignalSource_Select, SignalSource_Insert } from './signalSource.table';
 export type { SignalPublicationProposal_Select } from './signalPublicationProposal.table';
-export type {
-    SignalProposalSource_Select,
-    SignalProposalSource_Insert,
-} from './signalProposalSource.table';
+export type { SignalProposalSource_Select, SignalProposalSource_Insert } from './signalProposalSource.table';
 
 export type { ReporterProfile_Select, ReporterProfile_Insert } from './reporterProfile.table';
 

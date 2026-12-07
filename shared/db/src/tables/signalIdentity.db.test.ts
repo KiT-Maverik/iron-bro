@@ -198,10 +198,13 @@ test(
                 "INSERT INTO signal_sets(slug,name) VALUES('sample-set','Sample set') RETURNING id",
             );
             await db.query('INSERT INTO signal_set_members(set_id,signal_id) VALUES($1,$2)', [set.rows[0]!.id, id]);
-            const [source] = (await db.query<{ id: string }>(
-                'INSERT INTO sources(type,title,url) VALUES($1,$2,$3) RETURNING id',
-                ['book', 'Sample Book', 'https://example.org/sample-book'],
-            )).rows;
+            const [source] = (
+                await db.query<{ id: string }>('INSERT INTO sources(type,title,url) VALUES($1,$2,$3) RETURNING id', [
+                    'book',
+                    'Sample Book',
+                    'https://example.org/sample-book',
+                ])
+            ).rows;
             await db.query('UPDATE signal_sets SET source_id=$1 WHERE id=$2', [source.id, set.rows[0]!.id]);
             await db.query(
                 "UPDATE signal_proposals SET status='approved',reviewed_at=now(),approved_signal_id=$1 WHERE id=$2",
@@ -287,13 +290,17 @@ test(
             await db.query('UPDATE signal_sets SET source_id=$1 WHERE id=$2', [source.rows[0]!.id, firstSet]);
             await assert.rejects(
                 db.query('INSERT INTO sources(type,title,url) VALUES($1,$2,$3)', [
-                    'book', 'Duplicate URL', 'https://example.org/book',
+                    'book',
+                    'Duplicate URL',
+                    'https://example.org/book',
                 ]),
                 /duplicate key/i,
             );
             await assert.rejects(
                 db.query('INSERT INTO sources(type,title,url) VALUES($1,$2,$3)', [
-                    'repository', 'Unsafe URL', 'javascript:alert(1)',
+                    'repository',
+                    'Unsafe URL',
+                    'javascript:alert(1)',
                 ]),
                 /check constraint/i,
             );
