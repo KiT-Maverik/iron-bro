@@ -93,17 +93,17 @@ export async function listSignalSets(
                 performanceScore: SignalSets_Table.performanceScore,
                 // Match the privacy gate used by getPublicSignalSetStatistics.
                 publicDeliveries: sql<number>`(
-                    SELECT count(*) FROM ${SignalDeliveries_Table}
-                    WHERE ${SignalDeliveries_Table.signalSetId} = ${SignalSets_Table.id}
+                    SELECT count(*) FROM ${SignalDeliveries_Table} AS deliveries
+                    WHERE deliveries.signal_set_id = signal_sets.id
                 )`.mapWith(Number),
                 memberServed: sql<number>`(
-                    SELECT COALESCE(sum(${SignalStatistics_Table.count}), 0)
-                    FROM ${SignalSetMembers_Table}
-                    JOIN ${SignalStatistics_Table}
-                      ON ${SignalStatistics_Table.signalId} = ${SignalSetMembers_Table.signalId}
-                    WHERE ${SignalSetMembers_Table.setId} = ${SignalSets_Table.id}
-                      AND ${SignalStatistics_Table.parameter} = 'delivery'
-                      AND ${SignalStatistics_Table.value} = 'served'
+                    SELECT COALESCE(sum(stats.count), 0)
+                    FROM ${SignalSetMembers_Table} AS members
+                    JOIN ${SignalStatistics_Table} AS stats
+                      ON stats.signal_id = members.signal_id
+                    WHERE members.set_id = signal_sets.id
+                      AND stats.parameter = 'delivery'
+                      AND stats.value = 'served'
                 )`.mapWith(Number),
             })
             .from(SignalSets_Table)

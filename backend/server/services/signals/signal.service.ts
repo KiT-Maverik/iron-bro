@@ -74,12 +74,12 @@ export async function listPublishedSignals(
     )`;
     // Apply the existing public delivery gate to cards, not just score sorting.
     const publicServed = sql<number | null>`(
-        SELECT CASE WHEN ${SignalStatistics_Table.count} >= ${MIN_PUBLIC_STATISTICS_DELIVERIES}
-            THEN ${SignalStatistics_Table.count} ELSE NULL END
-        FROM ${SignalStatistics_Table}
-        WHERE ${SignalStatistics_Table.signalId} = ${Signals_Table.id}
-          AND ${SignalStatistics_Table.parameter} = 'delivery'
-          AND ${SignalStatistics_Table.value} = 'served'
+        SELECT CASE WHEN stats.count >= ${MIN_PUBLIC_STATISTICS_DELIVERIES}
+            THEN stats.count ELSE NULL END
+        FROM ${SignalStatistics_Table} AS stats
+        WHERE stats.signal_id = signals.id
+          AND stats.parameter = 'delivery'
+          AND stats.value = 'served'
     )`.mapWith({
         mapFromDriverValue: (value: unknown) => (value === null ? null : Number(value)),
     });
