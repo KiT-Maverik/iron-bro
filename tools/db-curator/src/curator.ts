@@ -36,12 +36,12 @@ export type Plan = {
     };
 };
 
-const RELATIONSHIP_TABLES = new Set(['signal_set_members', 'signal_publications']);
-const SLUG_TABLES = new Set<TableName>(['signals', 'signal_sets', 'publications']);
+const RELATIONSHIP_TABLES = new Set(['signal_set_members', 'signal_sources']);
+const SLUG_TABLES = new Set<TableName>(['signals', 'signal_sets']);
 const ID_TABLES: Readonly<Record<string, TableName>> = {
     setSlug: 'signal_sets',
     signalSlug: 'signals',
-    publicationSlug: 'publications',
+    sourceUrl: 'sources',
     signalSetSlug: 'signal_sets',
 };
 
@@ -169,7 +169,7 @@ function curatorReadColumns(table: IndexTable): string {
 }
 
 async function getRow(client: QueryClient, table: TableName, key: string): Promise<Row | undefined> {
-    if (table !== 'books' && !SLUG_TABLES.has(table)) throw new Error('Internal error: not an addressable table');
+    if (table !== 'sources' && !SLUG_TABLES.has(table)) throw new Error('Internal error: not an addressable table');
     const columns = curatorReadColumns(table as IndexTable);
     if (table === 'signals' && /^[A-Z]{3}-[1-9][0-9]*$/.test(key)) {
         const [category, number] = key.split('-');
@@ -180,16 +180,16 @@ async function getRow(client: QueryClient, table: TableName, key: string): Promi
         );
         return result.rows[0] as Row | undefined;
     }
-    const result = await client.query(
-        'SELECT ' +
-            columns +
-            ' FROM ' +
-            quoted(table) +
-            (table === 'books'
-                ? ' WHERE signal_set_id = (SELECT id FROM signal_sets WHERE slug = $1)'
-                : ' WHERE slug = $1'),
-        [key],
-    );
+    if (table === 'sources') {
+        const lookupById = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/.test(key);
+        const result = await client.query(
+            'SELECT ' + columns + ' FROM "sources" WHERE ' + (lookupById ? 'id' : 'url') + ' = $1 LIMIT 2',
+            [key],
+        );
+        if (result.rows.length > 1) throw new Error('Ambiguous source URL; use source UUID');
+        return result.rows[0] as Row | undefined;
+    }
+    const result = await client.query('SELECT ' + columns + ' FROM ' + quoted(table) + ' WHERE slug = $1', [key]);
     return result.rows[0] as Row | undefined;
 }
 
@@ -223,7 +223,7 @@ export async function buildPlan(
 ): Promise<Plan> {
     const staged = new Set<string>();
     for (const file of files) {
-        const identity = file.table === 'books' ? file.data.signalSetSlug : file.data.slug;
+        const identity = file.table === 'sources' ? file.data.url : file.data.slug;
         if (file.operation === 'insert' && typeof identity === 'string') {
             const key = refKey(file.table, identity);
             if (staged.has(key)) throw new Error('Duplicate pending insertion: ' + key);
@@ -235,8 +235,8 @@ export async function buildPlan(
     const changes: PlanItem[] = [];
     for (const file of files) {
         const item: PlanItem = { file };
-        if (file.operation === 'insert' && (SLUG_TABLES.has(file.table) || file.table === 'books')) {
-            const identity = file.table === 'books' ? file.data.signalSetSlug : file.data.slug;
+        if (file.operation === 'insert' && (SLUG_TABLES.has(file.table) || file.table === 'sources')) {
+            const identity = file.table === 'sources' ? file.data.url : file.data.slug;
             if (await getRow(client, file.table, String(identity)))
                 throw new Error(file.relativePath + ': identity already exists; do not overwrite');
         }
@@ -268,12 +268,12 @@ export async function buildPlan(
             if (field in ID_TABLES) refs[field] = await reference(client, staged, field, String(value));
         }
         if (Object.keys(refs).length) item.references = refs;
-        if (file.table === 'signal_set_members' || file.table === 'signal_publications') {
+        if (file.table === 'signal_set_members' || file.table === 'signal_sources') {
             if (file.operation !== 'insert') throw new Error('Associations cannot be updated');
             const columns =
                 file.table === 'signal_set_members'
                     ? (['setSlug', 'signalSlug'] as const)
-                    : (['signalSlug', 'publicationSlug'] as const);
+                    : (['signalSlug', 'sourceUrl'] as const);
             const ids = columns.map((field) => refs[field]);
             const key = file.table + ':' + ids.join(':');
             if (pairs.has(key)) throw new Error(file.relativePath + ': duplicate association in pending batch');
@@ -373,12 +373,13 @@ async function executeChange(
                 ') VALUES (' +
                 placeholders +
                 ') RETURNING ' +
-                (SLUG_TABLES.has(file.table) ? 'id, slug' : '1 AS affected'),
+                (SLUG_TABLES.has(file.table) ? 'id, slug' : file.table === 'sources' ? 'id, url' : '1 AS affected'),
             entries.map(([, value]) => value),
         );
         const row = result.rows[0] as Row | undefined;
         if (!row) throw new Error('INSERT returned no row: ' + file.relativePath);
         if (typeof row.id === 'string' && typeof row.slug === 'string') ids.set(refKey(file.table, row.slug), row.id);
+        if (file.table === 'sources' && typeof row.id === 'string' && typeof row.url === 'string') ids.set(refKey('sources', row.url), row.id);
         return { file: file.relativePath, ...(typeof row.id === 'string' ? { id: row.id } : {}) };
     }
     if (!existingId) throw new Error('Missing update target');

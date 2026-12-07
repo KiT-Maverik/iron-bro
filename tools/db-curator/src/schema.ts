@@ -61,22 +61,24 @@ const signalFields = Signal_Insert_Schema.omit({
     })
     .strict();
 
+const sourceUrl = z
+    .url()
+    .refine((value) => /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(value) && URL.canParse(value));
 const setFields = SignalSet_Insert_Schema.omit({
     id: true,
     weight: true,
     rating: true,
     performanceScore: true,
+    sourceId: true,
 })
     .safeExtend({
         slug,
         name: requiredText,
         description: nullableText,
+        sourceUrl: sourceUrl.optional(),
     })
     .strict();
 
-const sourceUrl = z
-    .url()
-    .refine((value) => /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(value) && URL.canParse(value));
 const sourceFields = Source_Insert_Schema.omit({ id: true })
     .safeExtend({
         type: z.enum(['book', 'article', 'repository']),
