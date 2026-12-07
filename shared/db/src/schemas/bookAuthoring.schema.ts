@@ -5,7 +5,13 @@ const bookUrl = z
     .string()
     .trim()
     .url()
-    .refine((url) => URL.canParse(url) && ['http:', 'https:'].includes(new URL(url).protocol), 'Use an HTTP(S) URL');
+    .refine(
+        (url) =>
+            /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(url) &&
+            URL.canParse(url) &&
+            ['http:', 'https:'].includes(new URL(url).protocol),
+        'Use an HTTP(S) URL',
+    );
 
 /** Minimal citation authoring: UUIDs are database-owned; no book metadata is accepted. */
 export const BookAuthoring_Schema = Book_Insert_Schema.omit({ id: true })
