@@ -26,18 +26,44 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; standalone batches have `review_session_id=NULL`. Each issued delivery owns N review checks.
 
-## Library / book attribution
+## Minimal books and normalized provenance
 
-`books.signal_set_id` is `NOT NULL UNIQUE` and references `signal_sets.id` with
-`ON DELETE RESTRICT`. Create the curated set before inserting its book; a set
-may exist without a book, but a book cannot exist without its set. The set ID
-is stored on `books` (not on `signal_sets`).
+`books` is **only** a minimal reference to a curated book set:
+`id UUID`, `title TEXT NOT NULL`, `url TEXT NOT NULL`, and
+`signal_set_id UUID NOT NULL UNIQUE` referencing `signal_sets(id)` with
+`ON DELETE RESTRICT`. Books do not have a public detail page, independent
+performance, slug, bibliography metadata, or their own visitor Books API.
+Book-set performance is the existing Signal Set performance.
 
-Book signal membership is represented by `books.signal_set_id` →
-`signal_set_members(set_id, signal_id)`. A signal may belong to zero, one or many sets; duplicate memberships are blocked by the composite primary key. Bibliographic evidence is kept in relational `publications` with `signal_publications` links, not in signals JSONB. The curated `books` table remains independently modeled.
-`BookAuthoring_Schema` validates book metadata before insertion.
+The linked `signal_sets` row owns membership through
+`signal_set_members(set_id, signal_id)`. A curated book set may contain
+deliberately selected signals, independent from every citation mentioning
+the source book. Do not infer or rewrite membership during a Books migration.
+`publications` and `signal_publications` remain the canonical, normalized
+bibliography; do not add a redundant `signal_books` table.
 
-Fresh installs use the canonical Drizzle schema. For an existing populated database, back up first and explicitly apply `scripts/migrateSignalSetType.sql` before deploying code that reads `signal_sets.type`. The forward migration marks relationally linked books as `book` and leaves unclassified sets as `other`, rather than guessing from names. It never runs automatically. Do not apply older legacy migration scripts.
+### Populated database upgrade
+
+For an older **develop UUID** database with the 14-column `books` table,
+back up first, verify that every book has a valid HTTP(S) URL, then run
+`scripts/migrateBookMinimalReferences.sql` **once** with `ON_ERROR_STOP=1`.
+The SQL removes the obsolete book metadata columns while preserving book
+UUIDs, titles, verified URLs, and UUID set references. It does not modify
+`signals`, `signal_sets`, `signal_set_members`, or publications.
+
+If the table already has exactly the four required columns, **do not rerun**
+the migration. The local developer database migrated after PR #195 already
+has this shape. Neither the backend nor DB Curator runs migrations implicitly.
+
+The migration's PostgreSQL regression test is
+`BOOK_MIGRATION_TEST_DATABASE_URL=postgres://... npm run -w @iron-bro/db test:migration:books`;
+use **only a disposable test database**. The CI PostgreSQL job runs the
+same test in an isolated temporary schema. Fresh databases use the
+canonical `develop` Drizzle schema.
+
+For an existing populated database, also follow the separately documented
+`scripts/migrateSignalSetType.sql` upgrade when necessary. Do not apply
+older legacy bootstrap scripts or `db:push` to populated databases.
 
 **Safe database startup:** `db:init:fresh` checks the target database schema is empty **before**
 running Drizzle `db:push`; it refuses any pre-existing tables, views, sequences,
