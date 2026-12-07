@@ -70,6 +70,7 @@ test(
         }
 
         let userId: string | undefined;
+        let sourceId: string | undefined;
         try {
             // No code path in this test uses the PostgreSQL superuser for a
             // curator mutation: admin is only a fixture provider and inspector.
@@ -83,7 +84,7 @@ test(
                 'INSERT INTO sources (type, title, url) VALUES ($1, $2, $3) RETURNING id',
                 ['article', 'Curator fixture source', uniqueUrl],
             );
-            const sourceId = source.rows[0].id;
+            sourceId = source.rows[0].id;
             const affiliated = await admin.query<{ id: string }>(
                 'INSERT INTO signal_sets (slug, name, type) VALUES ($1,$2,$3) RETURNING id',
                 ['curator-affiliation-' + suffix, 'Auto-affiliated set', 'other'],
@@ -298,7 +299,7 @@ test(
                 ])
                 .catch(() => undefined);
             await admin.query('DELETE FROM signals WHERE slug = $1', [signalSlug]).catch(() => undefined);
-            await admin.query('DELETE FROM sources WHERE id = $1', [sourceId]).catch(() => undefined);
+            if (sourceId) await admin.query('DELETE FROM sources WHERE id = $1', [sourceId]).catch(() => undefined);
             await admin
                 .query('DELETE FROM signal_sets WHERE slug = ANY($1::text[])', [
                     [setSlug, conflictSetSlug, 'curator-affiliation-' + suffix],
