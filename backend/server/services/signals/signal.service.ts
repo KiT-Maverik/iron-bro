@@ -146,23 +146,30 @@ export async function listPublishedSignals(
                 .offset(input.page ? (input.page - 1) * input.limit : 0);
             const hasMore = rows.length > input.limit;
             const pageRows = rows.slice(0, input.limit);
-            const signals = pageRows.map(({
-                sortRank: _rank,
-                sortScore: _score,
-                publicServed: served,
-                scoreWeight,
-                scoreRating,
-                scorePerformance,
-                ...signal
-            }) => ({
-                ...signal,
-                performance: served === null
-                    ? null
-                    : {
-                          served,
-                          scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance },
-                      },
-            }));
+            const signals = pageRows.map(
+                ({
+                    sortRank: _rank,
+                    sortScore: _score,
+                    publicServed: served,
+                    scoreWeight,
+                    scoreRating,
+                    scorePerformance,
+                    ...signal
+                }) => ({
+                    ...signal,
+                    performance:
+                        served === null
+                            ? null
+                            : {
+                                  served,
+                                  scores: {
+                                      weight: scoreWeight,
+                                      rating: scoreRating,
+                                      performanceScore: scorePerformance,
+                                  },
+                              },
+                }),
+            );
             return {
                 signals,
                 totalCount: countRow?.totalCount ?? 0,

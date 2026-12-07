@@ -14,11 +14,18 @@
     align-items: center;
     gap: 4px;
     white-space: nowrap;
-    font: 700 11px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    font:
+        700 11px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
 }
-.metric svg { flex: 0 0 auto; color: #a3bf9b; }
+.metric svg {
+    flex: 0 0 auto;
+    color: #a3bf9b;
+}
 .screenReaderOnly {
     position: absolute;
     width: 1px;
@@ -29,5 +36,9 @@
     white-space: nowrap;
 }
 @media (max-width: 600px) {
-    .metrics { flex-basis: 100%; justify-content: flex-start; margin-left: 0; }
+    .metrics {
+        flex-basis: 100%;
+        justify-content: flex-start;
+        margin-left: 0;
+    }
 }

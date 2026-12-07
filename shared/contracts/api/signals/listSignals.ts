@@ -208,9 +208,13 @@ export const ListSignals_Output_Schema = z
 /** The public visitor catalog always supplies an exact count of the current filtered set. */
 /** Public HTTP client accepts older deployed pages while retaining new card metrics. */
 export const VisitorListSignals_Output_Schema = ListSignals_Output_Schema.safeExtend({
-    signals: z.array(PublicSignalSummary_Schema.safeExtend({
-        performance: PublicCardPerformance_Schema.nullable().default(null),
-    })).max(Math.max(...PAGINATION_PAGE_SIZES)),
+    signals: z
+        .array(
+            PublicSignalSummary_Schema.safeExtend({
+                performance: PublicCardPerformance_Schema.nullable().default(null),
+            }),
+        )
+        .max(Math.max(...PAGINATION_PAGE_SIZES)),
 });
 
 export const PublicCatalogListSignals_Output_Schema = VisitorListSignals_Output_Schema.safeExtend({

@@ -14,7 +14,7 @@ export const hallOfFameContent = {
     list: {
         loading: 'Loading the Hall of Fame…',
         error: 'Could not load the Hall of Fame.',
-        empty: 'No contributors have joined the public Iron Bro family yet.'
+        empty: 'No contributors have joined the public Iron Bro family yet.',
         end: 'There are no contributors on this page.',
         retry: 'Try again',
         next: 'Next page',

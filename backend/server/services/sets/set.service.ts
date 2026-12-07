@@ -151,9 +151,10 @@ export async function listSignalSets(
         sets: sets.map(({ weight, rating, performanceScore, publicDeliveries, memberServed, ...set }) => ({
             ...set,
             ...deriveSignalSetDirectoryMetadata(grouped.get(set.id) ?? []),
-            performance: publicDeliveries < MIN_PUBLIC_STATISTICS_DELIVERIES
-                ? null
-                : { served: memberServed, scores: { weight, rating, performanceScore } },
+            performance:
+                publicDeliveries < MIN_PUBLIC_STATISTICS_DELIVERIES
+                    ? null
+                    : { served: memberServed, scores: { weight, rating, performanceScore } },
         })),
         totalCount: total[0]?.value ?? 0,
     };
