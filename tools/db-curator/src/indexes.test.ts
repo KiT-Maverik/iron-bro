@@ -92,9 +92,9 @@ test('each named profile has its own independently validated JSON config', async
         );
         await writeFile(join(dir, '.gitkeep'), '');
         assert.deepEqual(await listIndexProfiles(dir), [
-            'sources__compact',
             'signals__compact',
             'signals__deduplication',
+            'sources__compact',
         ]);
         assert.equal((await readIndexConfig('signals__compact', dir)).name, 'compact');
         assert.equal((await readIndexConfig('signals__deduplication', dir)).maxTextChars, 650);
