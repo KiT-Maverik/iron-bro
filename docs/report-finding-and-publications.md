@@ -25,6 +25,6 @@ npx tsx scripts/reviewSignalPublicationProposal.cli.ts <citation-proposal-uuid> 
 npx tsx scripts/reviewSignalPublicationProposal.cli.ts <citation-proposal-uuid> rejected
 ```
 
-The operator-only CLI wraps publication resolution, relation insertion and status update in a transaction. On approval, it resolves the source in canonical publications and adds the relation to signal_publications (published target) or signal_proposal_publications (still-pending target). If the signal proposal was approved in the meantime, it attaches to approvedSignalId. Conflicting editions or rejected targets require editorial resolution. Rejection changes only queue status. No public moderation endpoint exists.
+The operator-only CLI wraps publication resolution, relation insertion and status update in a transaction. On approval, it resolves the source in canonical sources and adds the relation to signal_sources (published target) or signal_proposal_sources (still-pending target). If the signal proposal was approved in the meantime, it attaches to approvedSignalId. Conflicting editions or rejected targets require editorial resolution. Rejection changes only queue status. No public moderation endpoint exists.
 
 The queue retains the submitted relevance and locator privately; chapter/page citation locations are not yet exposed by catalog publication projections.

@@ -77,12 +77,12 @@ Only these tables are writable:
 
 - `signals`: insert and partial update (name is `name`, **not** title).
 - `signal_sets`: insert and partial update.
-- `publications`: insert and partial update.
-- `books`: insert `{title, url, signalSetSlug}`; partial title/URL updates are addressed by the linked set's slug. Books have no independent slug.
+- `sources`: insert `{type,title,url,affiliations?}` and partial update by source UUID (filename); optional checkpoint `lastReviewedCommitSha` for repositories.
+- `signal_sets`: optionally specify `sourceUrl` to reference an existing canonical source.
 - `signal_set_members`: insert only, fields `setSlug` and `signalSlug`.
-- `signal_publications`: insert only, fields `signalSlug` and `publicationSlug`.
+- `signal_sources`: insert only, fields `signalSlug` and `sourceUrl`.
 
-For entities with a slug, the insertion file name must equal the slug. For books, the file name must equal `signalSetSlug` (the associated signal set's slug). For updates,
+For entities with a slug, the insertion file name must equal the slug. Sources inserts have arbitrary safe filenames; Source updates use the UUID as the filename. For other updates,
 the file name is the current slug; signal updates can also use `CDQ-220.json` (category/index).
 The public signal code is computed, not a database column.
 
@@ -125,7 +125,7 @@ pending/
 in PostgreSQL or be newly inserted in the selected batch. An unselected pending
 insertion is **not** automatically added; an unresolved reference fails safely.
 
-Order: signals/sets/publications → books → association tables. PostgreSQL creates
+Order: signals/sets → sources → association tables. PostgreSQL creates
 UUIDs; the executor captures them through `RETURNING` and holds them in an in-memory
 map for dependent inserts. All operations share one PostgreSQL transaction. A
 failure rolls back the entire batch, and leaves files untouched.
@@ -145,7 +145,7 @@ network listeners, arbitrary SQL tools, or destructive operations.
 { "table": "signals", "entityId": "00000000-0000-4000-8000-000000000001" }
 ```
 
-Allowed tables: `signals`, `signal_sets`, `publications`, `books`.
+Allowed tables: `signals`, `signal_sets`, `sources`.
 The response contains the entity with all **allowlisted** content and public
 metadata fields (including category, detection, consequences, recommendations and
 timestamps where present), without text truncation. Private reporter account
@@ -163,7 +163,7 @@ The **exact** relationship contract is:
 ```typescript
 type RelationshipChange = {
     from: { table: 'signals'; entityId: string };
-    to: { table: 'signal_sets' | 'publications'; entityId: string };
+    to: { table: 'signal_sets' | 'sources'; entityId: string };
     operation: 'add' | 'delete' | 'remove';
 };
 ```
@@ -173,7 +173,7 @@ The server checks that both UUIDs exist in the specified entity tables.
 The junction table is **inferred from `from.table` and `to.table`**:
 
 - `signals` -> `signal_sets`: `signal_set_members`.
-- `signals` -> `publications`: `signal_publications`.
+- `signals` -> `sources`: `signal_sources`.
 
 Other table pairs and extra fields are rejected by Zod. Each file performs
 exactly one operation. `delete` and `remove` are aliases that **unlink a pair**
@@ -284,8 +284,8 @@ index-configs/
   signals__detailed.json
   signals__full.json
   signal_sets__compact.json
-  publications__compact.json
-  books__compact.json
+  sources__compact.json
+  sources__compact.json
 ```
 
 Generate all configured profiles in a single call:
@@ -297,7 +297,7 @@ Generate all configured profiles in a single call:
 Or generate only selected profiles; other generated files remain untouched:
 
 ```json
-{ "mode": "generate", "indexes": ["signals__compact", "signals__deduplication", "books__compact"] }
+{ "mode": "generate", "indexes": ["signals__compact", "signals__deduplication", "sources__compact"] }
 ```
 
 Example `index-configs/signals__compact.json`:
@@ -335,7 +335,7 @@ Rules:
 - For corpus deduplication, prefer `maxRows: null` so the agent does not miss
   possible duplicates; use compact fields or split the resulting file
   into smaller reading batches instead.
-- Supported catalog tables: `signals`, `signal_sets`, `publications`, `books`.
+- Supported catalog tables: `signals`, `signal_sets`, `sources`.
   Association tables have compound keys, not an entity UUID, and are excluded.
 - Private reporter, account, feedback and analytics data are never exported.
 
@@ -352,8 +352,8 @@ generated/
   signals__detailed.manifest.json
   signals__full.jsonl
   signals__full.manifest.json
-  books__compact.jsonl
-  books__compact.manifest.json
+  sources__compact.jsonl
+  sources__compact.manifest.json
   ...
 ```
 
