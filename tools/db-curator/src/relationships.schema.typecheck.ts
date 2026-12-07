@@ -24,7 +24,7 @@ void missingId;
 
 const wrongTable: RelationshipChange = {
     // @ts-expect-error invalid entity table pair
-    from: { table: 'publications', entityId: from.entityId },
+    from: { table: 'sources', entityId: from.entityId },
     to,
     operation: 'add',
 };

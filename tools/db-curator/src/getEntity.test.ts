@@ -50,15 +50,15 @@ test('get_entity returns full allowlisted editorial fields, not private reporter
     assert.deepEqual(calls[0].params, [UUID]);
 });
 
-test('get_entity returns only minimal book references and fails closed on missing rows', async () => {
+test('get_entity returns only minimal source references and fails closed on missing rows', async () => {
     const calls: string[] = [];
     const exists = {
         query: async (sql: string) => {
             calls.push(sql);
-            return { rows: [{ id: UUID, title: 'Book', url: 'https://example.org/book', signalSetId: UUID }] };
+            return { rows: [{ id: UUID, title: 'Source', type: 'book', url: 'https://example.org/book', affiliations: [] }] };
         },
     } as unknown as PoolClient;
-    const item = await readEntityById(exists, { table: 'books', entityId: UUID });
+    const item = await readEntityById(exists, { table: 'sources', entityId: UUID });
     assert.equal(item.entity.url, 'https://example.org/book');
     assert.match(calls[0], /"url" AS "url"/);
     assert.doesNotMatch(calls[0], /"cover_url"|"authors"|"slug"/);

@@ -34,8 +34,8 @@ const detailed = {
 test('profile selection is explicit and validates every table__profile identifier', () => {
     assert.equal(selectedIndexNames({ indexes: 'all' }), 'all');
     assert.deepEqual(
-        selectedIndexNames({ indexes: ['signals__compact', 'signals__deduplication', 'books__compact'] }),
-        ['signals__compact', 'signals__deduplication', 'books__compact'],
+        selectedIndexNames({ indexes: ['signals__compact', 'signals__deduplication', 'sources__compact'] }),
+        ['signals__compact', 'signals__deduplication', 'sources__compact'],
     );
     assert.deepEqual(parseIndexName('signal_sets__my-profile'), {
         index: 'signal_sets__my-profile',
@@ -61,7 +61,7 @@ test('profile selection is explicit and validates every table__profile identifie
 test('index config enforces table/name identity, allowlisted columns and mandatory UUID', () => {
     assert.deepEqual(fieldsToExport(parseIndexConfig('signals', 'compact', config)), ['id', 'slug', 'name', 'summary']);
     for (const bad of [
-        { ...config, table: 'books' },
+        { ...config, table: 'sources' },
         { ...config, name: 'different' },
         { ...config, fields: ['id', 'name'] },
         { ...config, fields: ['name', 'name'] },
@@ -82,17 +82,17 @@ test('each named profile has its own independently validated JSON config', async
         await writeFile(join(dir, 'signals__compact.json'), JSON.stringify(config));
         await writeFile(join(dir, 'signals__deduplication.json'), JSON.stringify(detailed));
         await writeFile(
-            join(dir, 'books__compact.json'),
+            join(dir, 'sources__compact.json'),
             JSON.stringify({
                 ...config,
-                table: 'books',
+                table: 'sources',
                 fields: ['title', 'url'],
                 orderBy: 'title',
             }),
         );
         await writeFile(join(dir, '.gitkeep'), '');
         assert.deepEqual(await listIndexProfiles(dir), [
-            'books__compact',
+            'sources__compact',
             'signals__compact',
             'signals__deduplication',
         ]);

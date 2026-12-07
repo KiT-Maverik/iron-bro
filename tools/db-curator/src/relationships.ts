@@ -45,7 +45,7 @@ export interface RelationshipPlan {
 
 async function assertEntityExists(
     client: QueryClient,
-    table: 'signals' | 'signal_sets' | 'publications',
+    table: 'signals' | 'signal_sets' | 'sources',
     entityId: string,
 ): Promise<void> {
     // The table name comes only from a Zod-validated enum, never arbitrary input.

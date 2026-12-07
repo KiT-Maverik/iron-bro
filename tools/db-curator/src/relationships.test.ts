@@ -14,7 +14,7 @@ const SET_ID = '00000000-0000-4000-8000-000000000002';
 const PUB_ID = '00000000-0000-4000-8000-000000000003';
 const from = { table: 'signals', entityId: SIGNAL_ID } as const;
 const set = { table: 'signal_sets', entityId: SET_ID } as const;
-const publication = { table: 'publications', entityId: PUB_ID } as const;
+const publication = { table: 'sources', entityId: PUB_ID } as const;
 
 function config(name: string, value: unknown): RelationshipFile {
     return {
@@ -35,7 +35,7 @@ function fakeDb(ids: ReadonlySet<string>, links: ReadonlySet<string> = new Set()
                 const value = String(params[0]);
                 return { rows: ids.has(table + '/' + value) ? [{ id: value }] : [] };
             }
-            const linkTable = /^SELECT 1 FROM "(signal_set_members|signal_publications)"/.exec(sql)?.[1];
+            const linkTable = /^SELECT 1 FROM "(signal_set_members|signal_sources)"/.exec(sql)?.[1];
             if (linkTable) {
                 const key = [linkTable, params[0], params[1]].join(':');
                 return { rows: links.has(key) ? [{ present: 1 }] : [] };
@@ -57,7 +57,7 @@ test('schema permits only two typed entity-table pairs and three operations', ()
     }
     assert.equal(
         relationTable(RelationshipChange_Schema.parse({ from, to: publication, operation: 'add' })),
-        'signal_publications',
+        'signal_sources',
     );
     for (const invalid of [
         { from, to: set },

@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * Only two real junction tables are supported:
  *   signals -> signal_sets    = signal_set_members
- *   signals -> publications   = signal_publications
+ *   signals -> publications   = signal_sources
  *
  * Entity identity is always the UUID. No arbitrary table names or slugs.
  */
@@ -24,9 +24,9 @@ export const ToSignalSet_Schema = z
     })
     .strict();
 
-export const ToPublication_Schema = z
+export const ToSource_Schema = z
     .object({
-        table: z.literal('publications'),
+        table: z.literal('sources'),
         entityId: z.uuid(),
     })
     .strict();
@@ -42,14 +42,14 @@ export const RelationshipChange_Schema = z.union([
     z
         .object({
             from: FromEntity_Schema,
-            to: ToPublication_Schema,
+            to: ToSource_Schema,
             operation: RelationshipOperation_Schema,
         })
         .strict(),
 ]);
 
 export type RelationshipChange = z.infer<typeof RelationshipChange_Schema>;
-export type RelationshipTable = 'signal_set_members' | 'signal_publications';
+export type RelationshipTable = 'signal_set_members' | 'signal_sources';
 
 export type EntityRef = RelationshipChange['from'] | RelationshipChange['to'];
 
@@ -61,16 +61,16 @@ export const RELATIONSHIP_TABLE_MAP = {
         fromColumn: 'signal_id',
         toColumn: 'set_id',
     },
-    signal_publications: {
+    signal_sources: {
         fromTable: 'signals',
-        toTable: 'publications',
+        toTable: 'sources',
         fromColumn: 'signal_id',
-        toColumn: 'publication_id',
+        toColumn: 'source_id',
     },
 } as const;
 
 export function relationTable(change: RelationshipChange): RelationshipTable {
-    return change.to.table === 'signal_sets' ? 'signal_set_members' : 'signal_publications';
+    return change.to.table === 'signal_sets' ? 'signal_set_members' : 'signal_sources';
 }
 
 /** delete and remove are intentional aliases: both unlink, neither deletes an entity. */

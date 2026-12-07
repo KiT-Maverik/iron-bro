@@ -26,19 +26,19 @@ $$;
 
 SELECT format('GRANT CONNECT ON DATABASE %I TO iron_bro_curator', current_database()) \gexec
 GRANT USAGE ON SCHEMA public TO iron_bro_curator;
-GRANT USAGE ON TYPE signal_primary_category, signal_area, publication_type TO iron_bro_curator;
+GRANT USAGE ON TYPE signal_primary_category, signal_area,  TO iron_bro_curator;
 
 -- Revoke any old table-wide read grants before applying column-scoped access.
-REVOKE SELECT ON signals, signal_sets, publications, books,
-    signal_set_members, signal_publications FROM iron_bro_curator;
+REVOKE SELECT ON signals, signal_sets, sources,
+    signal_set_members, signal_sources FROM iron_bro_curator;
 GRANT SELECT (id, slug, "index", name, summary, source, category, areas,
     architecture_styles, languages, frameworks, runtimes, ecosystems,
     tools, agent_environments, description, problem, consequences, detection,
     recommendations, exceptions, reporter, weight, rating, performance_score,
     created_at, updated_at) ON signals TO iron_bro_curator;
-GRANT SELECT ON signal_sets, publications, books TO iron_bro_curator;
+GRANT SELECT ON signal_sets, sources TO iron_bro_curator;
 GRANT SELECT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;
-GRANT SELECT (signal_id, publication_id) ON signal_publications TO iron_bro_curator;
+GRANT SELECT (signal_id, source_id) ON signal_sources TO iron_bro_curator;
 
 GRANT INSERT (
     slug, name, summary, source, category, areas, architecture_styles,
@@ -51,21 +51,16 @@ GRANT UPDATE (
     description, problem, consequences, detection, recommendations, exceptions, reporter, updated_at
 ) ON signals TO iron_bro_curator;
 
-GRANT INSERT (slug, name, description, type) ON signal_sets TO iron_bro_curator;
-GRANT UPDATE (name, description, type) ON signal_sets TO iron_bro_curator;
+GRANT INSERT (slug, name, description, type, source_id) ON signal_sets TO iron_bro_curator;
+GRANT UPDATE (name, description, type, source_id) ON signal_sets TO iron_bro_curator;
 
-GRANT INSERT (slug, type, title, url, year, publisher, authors)
-    ON publications TO iron_bro_curator;
-GRANT UPDATE (type, title, url, year, publisher, authors)
-    ON publications TO iron_bro_curator;
-
-GRANT INSERT (title, url, signal_set_id) ON books TO iron_bro_curator;
-GRANT UPDATE (title, url) ON books TO iron_bro_curator;
+GRANT INSERT (type, title, url, affiliations, last_reviewed_commit_sha) ON sources TO iron_bro_curator;
+GRANT UPDATE (type, title, url, affiliations, last_reviewed_commit_sha) ON sources TO iron_bro_curator;
 
 GRANT INSERT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;
-GRANT INSERT (signal_id, publication_id) ON signal_publications TO iron_bro_curator;
--- Only junction links can be removed; primary catalog entities stay non-deletable.
-GRANT DELETE ON signal_set_members, signal_publications TO iron_bro_curator;
+GRANT INSERT (signal_id, source_id) ON signal_sources TO iron_bro_curator;
+GRANT DELETE ON signal_set_members, signal_sources TO iron_bro_curator;
+GRANT EXECUTE ON FUNCTION public.sources_propagate_affiliations(uuid, uuid) TO iron_bro_curator;
 
 -- The trigger allocator is SECURITY INVOKER in the default schema. Harden it for
 -- local curator use so the curator role NEVER receives direct counter DML privileges.
