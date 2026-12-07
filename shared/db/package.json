@@ -22,7 +22,8 @@
         "db:studio": "drizzle-kit studio",
         "generate:safe-schemas": "tsx scripts/generateSafeSchemas/generateSafeSchemas.utils.ts",
         "test": "tsx --test",
-        "test:migration:books": "node --test scripts/testBookMinimalMigration.mjs"
+        "test:migration:books": "node --test scripts/testBookMinimalMigration.mjs",
+        "test:migration:sources": "node --test scripts/testSourcesMigration.mjs"
     },
     "dependencies": {
         "drizzle-orm": "^0.45.2",
