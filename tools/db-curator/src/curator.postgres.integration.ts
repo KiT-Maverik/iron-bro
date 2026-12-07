@@ -39,9 +39,8 @@ test(
         const suffix = randomUUID().slice(0, 12);
         const signalSlug = 'curator-e2e-signal-' + suffix;
         const setSlug = 'curator-e2e-set-' + suffix;
-        const publicationSlug = 'curator-e2e-publication-' + suffix;
         const conflictSetSlug = 'curator-e2e-conflict-' + suffix;
-        const conflictPublicationSlug = 'curator-e2e-duplicate-' + suffix;
+        const conflictSourceSlug = 'curator-e2e-invalid-' + suffix;
         const uniqueUrl = 'https://example.org/curator-e2e/' + suffix;
         const paths: string[] = [];
 
@@ -80,11 +79,16 @@ test(
             );
             userId = user.rows[0].id;
 
-            const publication = await admin.query<{ id: string }>(
-                'INSERT INTO publications (slug, type, title, url) VALUES ($1, $2, $3, $4) RETURNING id',
-                [publicationSlug, 'article', 'Curator fixture publication', uniqueUrl],
+            const source = await admin.query<{ id: string }>(
+                'INSERT INTO sources (type, title, url) VALUES ($1, $2, $3) RETURNING id',
+                ['article', 'Curator fixture source', uniqueUrl],
             );
-            const publicationId = publication.rows[0].id;
+            const sourceId = source.rows[0].id;
+            const affiliated = await admin.query<{ id: string }>(
+                'INSERT INTO signal_sets (slug, name, type) VALUES ($1,$2,$3) RETURNING id',
+                ['curator-affiliation-' + suffix, 'Auto-affiliated set', 'other'],
+            );
+            const affiliatedSetId = affiliated.rows[0].id;
 
             const { pool: curatorPool, client } = await connect();
             try {
@@ -186,17 +190,16 @@ test(
                 slug: conflictSetSlug,
                 name: 'Should be rolled back',
             });
-            const conflictFile = await pending('publications', 'insert', conflictPublicationSlug, {
-                slug: conflictPublicationSlug,
+            const conflictFile = await pending('sources', 'insert', conflictSourceSlug, {
                 type: 'article',
-                title: 'Duplicate URL to force a transaction failure',
-                url: uniqueUrl,
+                title: 'x'.repeat(301),
+                url: 'https://example.org/curator-invalid/' + suffix,
             });
-            const failingSelection = { tables: ['signal_sets', 'publications'] };
+            const failingSelection = { tables: ['signal_sets', 'sources'] };
             const failingPreview = await previewChanges(failingSelection);
             await assert.rejects(
                 applyChanges({ ...failingSelection, planId: failingPreview.planId }),
-                (error: unknown) => (error as { code?: string }).code === '23505',
+                (error: unknown) => (error as { code?: string }).code === '23514',
             );
             const absent = await admin.query<{ count: string }>(
                 'SELECT count(*)::text AS count FROM signal_sets WHERE slug = $1',
@@ -208,26 +211,44 @@ test(
             await rm(conflictFile, { force: true });
 
             // Relationship MCP uses UUIDs, with real SERIALIZABLE transactions.
-            await relationship('e2e-add-' + suffix, signalId, 'publications', publicationId, 'add');
+            await relationship('e2e-add-' + suffix, signalId, 'sources', sourceId, 'add');
             const link = await previewRelationshipChanges({});
             const linked = await applyRelationshipChanges({ planId: link.planId });
             assert.equal(linked.applied, true);
             assert.deepEqual(linked.cleanupErrors, []);
             const related = await admin.query<{ count: string }>(
-                'SELECT count(*)::text AS count FROM signal_publications WHERE signal_id = $1 AND publication_id = $2',
-                [signalId, publicationId],
+                'SELECT count(*)::text AS count FROM signal_sources WHERE signal_id = $1 AND source_id = $2',
+                [signalId, sourceId],
             );
             assert.equal(related.rows[0].count, '1');
+            // Trigger must propagate source affiliations to another Signal Set.
+            await pending('sources', 'update', sourceId, { affiliations: [affiliatedSetId] });
+            const sourceSelection = { tables: ['sources'] };
+            const sourcePreview = await previewChanges(sourceSelection);
+            assert.equal(
+                (await applyChanges({ ...sourceSelection, planId: sourcePreview.planId })).applied,
+                true,
+            );
+            const autoMember = await admin.query<{ count: string }>(
+                'SELECT count(*)::text AS count FROM signal_set_members WHERE set_id = $1 AND signal_id = $2',
+                [affiliatedSetId, signalId],
+            );
+            assert.equal(autoMember.rows[0].count, '1');
 
-            await relationship('e2e-remove-' + suffix, signalId, 'publications', publicationId, 'remove');
+            await relationship('e2e-remove-' + suffix, signalId, 'sources', sourceId, 'remove');
             const unlink = await previewRelationshipChanges({});
             const removed = await applyRelationshipChanges({ planId: unlink.planId });
             assert.equal(removed.applied, true);
             const unlinked = await admin.query<{ count: string }>(
-                'SELECT count(*)::text AS count FROM signal_publications WHERE signal_id = $1 AND publication_id = $2',
-                [signalId, publicationId],
+                'SELECT count(*)::text AS count FROM signal_sources WHERE signal_id = $1 AND source_id = $2',
+                [signalId, sourceId],
             );
             assert.equal(unlinked.rows[0].count, '0');
+            const retainedMember = await admin.query<{ count: string }>(
+                'SELECT count(*)::text AS count FROM signal_set_members WHERE set_id = $1 AND signal_id = $2',
+                [affiliatedSetId, signalId],
+            );
+            assert.equal(retainedMember.rows[0].count, '1', 'unlink never removes previously earned membership');
 
             // Separate role: cannot edit catalog but can change contribution access.
             const accessPool = new Pool({ connectionString: accessAdminUrl, max: 1 });
@@ -270,7 +291,7 @@ test(
         } finally {
             for (const path of paths) await rm(path, { force: true }).catch(() => undefined);
             await admin
-                .query('DELETE FROM signal_publications WHERE signal_id IN (SELECT id FROM signals WHERE slug = $1)', [
+                .query('DELETE FROM signal_sources WHERE signal_id IN (SELECT id FROM signals WHERE slug = $1)', [
                     signalSlug,
                 ])
                 .catch(() => undefined);
@@ -280,12 +301,10 @@ test(
                 ])
                 .catch(() => undefined);
             await admin.query('DELETE FROM signals WHERE slug = $1', [signalSlug]).catch(() => undefined);
+            await admin.query('DELETE FROM sources WHERE id = $1', [sourceId]).catch(() => undefined);
             await admin
-                .query('DELETE FROM signal_sets WHERE slug = ANY($1::text[])', [[setSlug, conflictSetSlug]])
-                .catch(() => undefined);
-            await admin
-                .query('DELETE FROM publications WHERE slug = ANY($1::text[])', [
-                    [publicationSlug, conflictPublicationSlug],
+                .query('DELETE FROM signal_sets WHERE slug = ANY($1::text[])', [
+                    [setSlug, conflictSetSlug, 'curator-affiliation-' + suffix],
                 ])
                 .catch(() => undefined);
             if (userId) await admin.query('DELETE FROM users WHERE id = $1', [userId]).catch(() => undefined);
