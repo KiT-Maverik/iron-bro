@@ -49,7 +49,7 @@ export const McpPublication_Schema = z.object({
     title: z.string().trim().min(1).max(300),
     url: z.url().regex(/^https?:\/\//i).nullable(),
 }).strict();
-export const McpPublicationInput_Schema = McpPublication_Schema.omit({ id: true }).safeExtend({
+export const McpPublicationInput_Schema = McpPublication_Schema.omit({ id: true }).extend({
     url: z.url().regex(/^https?:\/\//i).nullable().optional(),
 });
 
