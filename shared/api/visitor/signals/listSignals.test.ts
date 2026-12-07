@@ -131,3 +131,32 @@ test('public list serializes all score sort modes without altering baseline URLs
     await listSignals({}, { baseUrl: 'https://api.example.com', fetcher: fake });
     assert.equal(urls.at(-1), 'https://api.example.com/api/visitor/signals?limit=8');
 });
+
+test('catalog client retains public card metrics and safely defaults missing snapshots to null', async () => {
+    const sample = {
+        id: '00000000-0000-4000-8000-000000000017',
+        slug: 'test-card-signal',
+        index: 17,
+        code: 'AIE-017',
+        name: 'Sample Signal',
+        summary: 'A published test signal.',
+        source: 'ai',
+        category: 'AIE',
+        areas: [],
+        architectureStyles: [],
+        languages: [],
+        frameworks: [],
+    };
+    const scores = { weight: 20, rating: 1.234, performanceScore: -0.123 };
+    const fake: typeof fetch = async () => Response.json({
+        signals: [
+            { ...sample, performance: { served: 45500, scores } },
+            { ...sample, id: '00000000-0000-4000-8000-000000000018', slug: 'legacy-card-signal' },
+        ],
+        nextCursor: null,
+        totalCount: 2,
+    });
+    const result = await listSignals({}, { baseUrl: 'https://api.example.com', fetcher: fake });
+    assert.deepEqual(result.signals[0]?.performance, { served: 45500, scores });
+    assert.equal(result.signals[1]?.performance, null);
+});

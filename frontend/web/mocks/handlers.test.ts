@@ -68,6 +68,7 @@ test('catalog filters by category and paginates with the backend cursor contract
         ),
     );
     assert.equal(Object.hasOwn(first.signals[0], 'detection'), false);
+    assert.ok(first.signals.every((signal) => signal.performance === null));
 
     assert.equal(first.totalCount, ordered.length);
     const second = await listSignals({ category: 'ARC', limit: 8, cursor: first.nextCursor! }, options);

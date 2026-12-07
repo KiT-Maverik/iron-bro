@@ -107,7 +107,7 @@ export function HallOfFameList() {
             )}
 
             {query.isSuccess && (offset > 0 || hasMore) && (
-                <nav className={styles.pagination} aria-label="Contributor leaderboard pages">
+                <nav className={styles.pagination} aria-label="Family contributors pages">
                     <button
                         type="button"
                         disabled={offset === 0 || query.isFetching}
@@ -116,7 +116,7 @@ export function HallOfFameList() {
                         ← {copy.list.previous}
                     </button>
                     <span>
-                        #{offset + 1}–{Math.min(offset + PAGE_SIZE, total)} of {total}
+                        {offset + 1}–{Math.min(offset + PAGE_SIZE, total)} of {total}
                     </span>
                     <button
                         type="button"
@@ -127,7 +127,6 @@ export function HallOfFameList() {
                     </button>
                 </nav>
             )}
-
         </section>
     );
 }
