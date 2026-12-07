@@ -12,7 +12,12 @@ test('a source requires only type/title/URL, repository URL is mandatory', () =>
     assert.equal(PublicationSeed_Schema.safeParse({ ...article, slug: 'secure-programming' }).success, true);
 });
 test('source input rejects old bibliographic metadata, caller IDs, unsafe URLs', () => {
-    for (const extra of [{ id: '00000000-0000-4000-8000-000000000001' }, { year: 2024 }, { authors: ['Author'] }, { publisher: 'Publisher' }]) {
+    for (const extra of [
+        { id: '00000000-0000-4000-8000-000000000001' },
+        { year: 2024 },
+        { authors: ['Author'] },
+        { publisher: 'Publisher' },
+    ]) {
         assert.equal(PublicationInput_Schema.safeParse({ ...article, ...extra }).success, false);
     }
     for (const url of ['javascript:alert(1)', 'https://user:secret@example.org/research', 'https://?x']) {

@@ -11,7 +11,10 @@ export const Sources_Table = pgTable(
         type: text('type', { enum: sourceTypes }).notNull(),
         title: text('title').notNull(),
         url: text('url'),
-        affiliations: uuid('affiliations').array().notNull().default(sql`'{}'::uuid[]`),
+        affiliations: uuid('affiliations')
+            .array()
+            .notNull()
+            .default(sql`'{}'::uuid[]`),
         lastReviewedCommitSha: text('last_reviewed_commit_sha'),
     },
     (table) => [
@@ -19,7 +22,10 @@ export const Sources_Table = pgTable(
         check('sources_type_valid', inArray(table.type, [...sourceTypes]).inlineParams()),
         check('sources_repository_url_required', sql`${table.type} <> 'repository' OR ${table.url} IS NOT NULL`),
         check('sources_title_valid', sql`length(btrim(${table.title})) BETWEEN 1 AND 300`),
-        check('sources_url_valid', sql`${table.url} IS NULL OR (length(${table.url}) <= 2048 AND ${table.url} ~* '^https?://[^/@[:space:]]+([/?#]|$)')`),
+        check(
+            'sources_url_valid',
+            sql`${table.url} IS NULL OR (length(${table.url}) <= 2048 AND ${table.url} ~* '^https?://[^/@[:space:]]+([/?#]|$)')`,
+        ),
         check(
             'sources_commit_repository_only',
             sql`${table.lastReviewedCommitSha} IS NULL OR (${table.type} = 'repository' AND ${table.lastReviewedCommitSha} ~ '^[0-9a-f]{40}([0-9a-f]{24})?$')`,
