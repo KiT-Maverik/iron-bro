@@ -81,8 +81,7 @@ export function CardMetrics({
             fullValue: formatGroupedNumber(signalCount, 0),
         });
     }
-    const displayedPerformance =
-        performance ?? (process.env.NODE_ENV === 'development' ? developmentPreview : null);
+    const displayedPerformance = performance ?? (process.env.NODE_ENV === 'development' ? developmentPreview : null);
     if (displayedPerformance) {
         const { served, scores } = displayedPerformance;
         entries.push(
