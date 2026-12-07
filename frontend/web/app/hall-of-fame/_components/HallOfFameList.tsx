@@ -62,7 +62,7 @@ export function HallOfFameList() {
                             : null;
                         return (
                             <li key={reporter.id} className={styles.reporterRow}>
-                                        <div className={styles.person}>
+                                <div className={styles.person}>
                                     <span className={styles.avatar} aria-hidden="true">
                                         {initials.toUpperCase()}
                                     </span>
