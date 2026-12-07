@@ -11,6 +11,8 @@ ALTER TABLE sources ALTER COLUMN type TYPE text USING type::text;
 ALTER TABLE sources ADD COLUMN affiliations uuid[] NOT NULL DEFAULT '{}'::uuid[];
 ALTER TABLE sources ADD COLUMN last_reviewed_commit_sha text;
 ALTER INDEX publications_type_url_uq RENAME TO sources_type_url_uq;
+-- Remove the old mandatory slug before inserting new book-only sources.
+ALTER TABLE sources DROP COLUMN slug;
 
 ALTER TABLE signal_publications RENAME TO signal_sources;
 ALTER TABLE signal_sources RENAME COLUMN publication_id TO source_id;
@@ -48,7 +50,6 @@ ALTER TABLE signal_sets
 -- Removing the old metadata is intentional. Preserve a backup to recover if necessary.
 DROP TABLE books;
 ALTER TABLE sources
-    DROP COLUMN slug,
     DROP COLUMN year,
     DROP COLUMN publisher,
     DROP COLUMN authors,
