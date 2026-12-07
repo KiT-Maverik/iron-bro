@@ -44,6 +44,23 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error('Legacy company column is not allowed; apply migrateReportDataMinimization.sql');
     }
 
+    const affiliationTriggers = await client.query<{ name: string }>(`
+        SELECT required.name FROM (VALUES
+            ('sources', 'sources_validate_affiliations_before_write'),
+            ('sources', 'sources_affiliations_changed_after_write'),
+            ('signal_sources', 'signal_sources_affiliations_changed_after_write'),
+            ('signal_sets', 'signal_sets_guard_affiliations_delete')
+        ) AS required(table_name, name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_trigger tr JOIN pg_class tbl ON tbl.oid = tr.tgrelid
+            WHERE tbl.relnamespace = current_schema()::regnamespace
+              AND tbl.relname = required.table_name AND tr.tgname = required.name
+              AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal
+        )
+    `);
+    if (affiliationTriggers.rows.length)
+        throw new Error('Missing source affiliation triggers: ' + affiliationTriggers.rows.map((row) => row.name).join(', '));
+
     const signalSetType = await client.query<{ valid_column: boolean; valid_check: boolean }>(`
         SELECT
             EXISTS (

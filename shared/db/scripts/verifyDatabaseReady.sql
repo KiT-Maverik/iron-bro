@@ -4,8 +4,8 @@ DO $owner$
 DECLARE required text;
 BEGIN
     FOREACH required IN ARRAY ARRAY[
-        'signals','signal_category_counters','publications','signal_publications',
-        'signal_proposal_publications','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
+        'signals','signal_category_counters','sources','signal_sources',
+        'signal_proposal_sources','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
         'signal_deliveries','review_ci_tokens','review_checks','technology_aliases',
         'review_session_statistics','review_lifecycle_intents'
     ] LOOP
@@ -102,6 +102,10 @@ BEGIN
         'review_profiles:review_profiles_immutable_owner_before_update',
         'signals:signals_scrub_reporter_on_unlink',
         'signal_proposals:signal_proposals_scrub_reporter_on_unlink',
+        'sources:sources_validate_affiliations_before_write',
+        'sources:sources_affiliations_changed_after_write',
+        'signal_sources:signal_sources_affiliations_changed_after_write',
+        'signal_sets:signal_sets_guard_affiliations_delete',
         'signal_deliveries:signal_deliveries_owner_before_write',
         'review_ci_tokens:review_ci_tokens_owner_before_write'
     ] LOOP
