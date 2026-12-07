@@ -7,7 +7,9 @@ import pg from 'pg';
 const { Client } = pg;
 const connectionString = process.env.BOOK_MIGRATION_TEST_DATABASE_URL;
 if (!connectionString) {
-    throw new Error('BOOK_MIGRATION_TEST_DATABASE_URL is required; run this test against a disposable PostgreSQL database');
+    throw new Error(
+        'BOOK_MIGRATION_TEST_DATABASE_URL is required; run this test against a disposable PostgreSQL database',
+    );
 }
 
 // Execute the actual historical and upgrade SQL files, not SQL duplicated in test code.
@@ -33,12 +35,22 @@ async function withLegacySchema(check) {
             'INSERT INTO books (id, slug, title, description, authors, url, signal_set_id) ' +
             'VALUES ($1, $2, $3, $4, $5, $6, $7)';
         await client.query(insertBook, [
-            BOOK_A, 'book-a', 'Book A', 'Legacy book A', ['Author A'],
-            'https://example.org/books/a?chapter=1', 'set-a',
+            BOOK_A,
+            'book-a',
+            'Book A',
+            'Legacy book A',
+            ['Author A'],
+            'https://example.org/books/a?chapter=1',
+            'set-a',
         ]);
         await client.query(insertBook, [
-            BOOK_B, 'book-b', 'Book B', 'Legacy book B', ['Author B'],
-            'http://example.org/books/b', 'set-b',
+            BOOK_B,
+            'book-b',
+            'Book B',
+            'Legacy book B',
+            ['Author B'],
+            'http://example.org/books/b',
+            'set-b',
         ]);
         await client.query(
             "INSERT INTO signal_books (book_id, signal_id, relationship) VALUES ($1, 'CDQ-001', 'derived_from'), ($2, 'CDQ-002', 'supports')",
@@ -95,7 +107,9 @@ test('migration drops only obsolete book fields and preserves IDs, set links and
         for (const url of invalidUrls) {
             await assert.rejects(
                 client.query('INSERT INTO books (title, url, signal_set_id) VALUES ($1, $2, $3)', [
-                    'Invalid book', url, 'set-c',
+                    'Invalid book',
+                    url,
+                    'set-c',
                 ]),
                 { code: '23514' },
                 'Expected a CHECK violation for ' + JSON.stringify(url),
@@ -103,13 +117,17 @@ test('migration drops only obsolete book fields and preserves IDs, set links and
         }
         await assert.rejects(
             client.query('INSERT INTO books (title, url, signal_set_id) VALUES ($1, $2, $3)', [
-                'Null URL', null, 'set-c',
+                'Null URL',
+                null,
+                'set-c',
             ]),
             { code: '23502' },
         );
         await assert.rejects(
             client.query('INSERT INTO books (title, url, signal_set_id) VALUES ($1, $2, $3)', [
-                'Unknown set', 'https://example.org/book', 'set-missing',
+                'Unknown set',
+                'https://example.org/book',
+                'set-missing',
             ]),
             { code: '23503' },
         );
@@ -148,9 +166,7 @@ test('a late dependency error rolls back already-executed migration statements',
 
         assert.deepEqual(await tableColumns(client), columnsBefore);
         assert.deepEqual(await dataSnapshot(client), before);
-        const checks = await client.query(
-            "SELECT conname FROM pg_constraint WHERE conrelid = 'books'::regclass",
-        );
+        const checks = await client.query("SELECT conname FROM pg_constraint WHERE conrelid = 'books'::regclass");
         assert.ok(checks.rows.some((row) => row.conname === 'books_slug_format'));
         assert.ok(checks.rows.some((row) => row.conname === 'books_authors_nonempty'));
     });
