@@ -142,6 +142,7 @@ export const signalHandlers = [
                 const facet = (key: (typeof catalogFacetKeys)[number]) =>
                     unique(members.flatMap((signal) => [...signal[key]]));
                 return {
+                    performance: null, // Development fixtures have no real MCP deliveries.
                     id: set.id,
                     slug: set.slug,
                     name: set.name,
@@ -222,7 +223,7 @@ export const signalHandlers = [
         const page = remaining.slice(offset, offset + limit);
         return HttpResponse.json(
             PublicCatalogListSignals_Output_Schema.parse({
-                signals: page.map(summary),
+                signals: page.map((signal) => ({ ...summary(signal), performance: null })),
                 totalCount,
                 nextCursor:
                     remaining.length > offset + limit && page.length

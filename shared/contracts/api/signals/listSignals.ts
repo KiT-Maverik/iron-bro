@@ -3,6 +3,7 @@ import { signalConstraints, signalCategoryCodeValues } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 import { AppliedThresholds_Schema, McpSignalQuery_Schema } from '../../mcp';
 import { PagePaginationQuery_Schema, PAGINATION_PAGE_SIZES } from '../pagination';
+import { PublicCardPerformance_Schema } from '../performanceScores';
 
 /** Public catalog facets use one selection per dropdown, independently of category/area. */
 export const catalogFacetKeys = [
@@ -206,6 +207,7 @@ export const ListSignals_Output_Schema = z
 
 /** The public visitor catalog always supplies an exact count of the current filtered set. */
 export const PublicCatalogListSignals_Output_Schema = ListSignals_Output_Schema.safeExtend({
+    signals: z.array(PublicSignalSummary_Schema.safeExtend({ performance: PublicCardPerformance_Schema.nullable() })).max(Math.max(...PAGINATION_PAGE_SIZES)),
     totalCount: z.number().int().min(0),
 });
 
