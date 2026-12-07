@@ -1,14 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useGetSignalSet, useListBooks } from '@iron-bro/api-hooks/endpoints/visitor';
+import { useGetSignalSet } from '@iron-bro/api-hooks/endpoints/visitor';
 import { categoryLabel } from '../signals/_utils/categoryLabel';
 import { SignalSetAnalytics } from './SignalSetAnalytics';
 import styles from './setDetails.module.css';
 
 export function SignalSetDetail({ setId }: { setId: string }) {
     const { set, getSignalSet: query } = useGetSignalSet(setId);
-    const { books } = useListBooks();
     if (query.isPending) return <p role="status">Loading signal set…</p>;
     if (query.isError)
         return (
@@ -22,7 +21,6 @@ export function SignalSetDetail({ setId }: { setId: string }) {
             </section>
         );
     if (!set) return <p role="status">Signal set not found.</p>;
-    const book = books.find((item) => item.signalSetId === set.id);
     return (
         <article className={styles.page}>
             <Link href="/sets" className={styles.back}>
@@ -34,9 +32,6 @@ export function SignalSetDetail({ setId }: { setId: string }) {
                 <p>{set.description ?? 'A curated collection of engineering signals for contextual code review.'}</p>
                 <div className={styles.links}>
                     <Link href={`/signals?setId=${encodeURIComponent(set.id)}`}>Browse these signals ↗</Link>
-                    {book && (
-                        <Link href={`/library/${encodeURIComponent(book.slug)}`}>Source book: {book.title} ↗</Link>
-                    )}
                 </div>
             </header>
             <section aria-label="Categories covered">
