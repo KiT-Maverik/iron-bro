@@ -14,19 +14,34 @@ ALTER INDEX publications_type_url_uq RENAME TO sources_type_url_uq;
 
 ALTER TABLE signal_publications RENAME TO signal_sources;
 ALTER TABLE signal_sources RENAME COLUMN publication_id TO source_id;
+ALTER TABLE signal_sources RENAME CONSTRAINT signal_publications_pk TO signal_sources_pk;
+ALTER INDEX signal_publications_publication_idx RENAME TO signal_sources_source_idx;
 ALTER TABLE signal_proposal_publications RENAME TO signal_proposal_sources;
 ALTER TABLE signal_proposal_sources RENAME COLUMN publication_id TO source_id;
+ALTER TABLE signal_proposal_sources RENAME CONSTRAINT signal_proposal_publications_pk TO signal_proposal_sources_pk;
+ALTER INDEX signal_proposal_publications_publication_idx RENAME TO signal_proposal_sources_source_idx;
 
 ALTER TABLE signal_sets ADD COLUMN source_id uuid;
 INSERT INTO sources (id, type, title, url)
-SELECT DISTINCT ON (b.url) b.id, 'book', b.title, b.url
+SELECT DISTINCT ON (b.url, CASE WHEN b.url IS NULL THEN b.title ELSE NULL END)
+       b.id, 'book', b.title, b.url
 FROM books b
-WHERE NOT EXISTS (SELECT 1 FROM sources s WHERE s.type = 'book' AND s.url = b.url)
-ORDER BY b.url, b.id;
+WHERE NOT EXISTS (
+    SELECT 1 FROM sources s
+    WHERE s.type = 'book'
+      AND ((b.url IS NOT NULL AND s.url = b.url) OR (b.url IS NULL AND s.url IS NULL AND s.title = b.title))
+)
+ORDER BY b.url, CASE WHEN b.url IS NULL THEN b.title ELSE NULL END, b.id;
 UPDATE signal_sets ss
-SET source_id = s.id
-FROM books b JOIN sources s ON s.type = 'book' AND s.url = b.url
-WHERE ss.id = b.signal_set_id;
+SET source_id = (
+    SELECT s.id
+    FROM books b JOIN sources s
+        ON s.type = 'book'
+       AND ((b.url IS NOT NULL AND s.url = b.url) OR (b.url IS NULL AND s.url IS NULL AND s.title = b.title))
+    WHERE b.signal_set_id = ss.id
+    ORDER BY s.id LIMIT 1
+)
+WHERE EXISTS (SELECT 1 FROM books b WHERE b.signal_set_id = ss.id);
 ALTER TABLE signal_sets
     ADD CONSTRAINT signal_sets_source_id_fk FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE SET NULL;
 
