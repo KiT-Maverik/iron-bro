@@ -15,6 +15,7 @@ test('books keep only an ID, title, required URL and unique curated set referenc
     assert.equal(Books_Table.id.hasDefault, true);
     assert.ok(config.checks.some((check) => check.name === 'books_title_nonempty'));
     assert.ok(config.checks.some((check) => check.name === 'books_url_nonempty'));
+    assert.ok(config.checks.some((check) => check.name === 'books_url_http'));
 });
 
 test('book attribution uses two foreign keys and a composite key', () => {

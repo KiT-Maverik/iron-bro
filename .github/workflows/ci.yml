@@ -102,3 +102,42 @@ jobs:
               env:
                   CI_PREVIOUS_SHA: ${{ github.event.before }}
               run: npm run ci:format:check
+
+    book-migration:
+        name: Book migration regression (PostgreSQL)
+        if: >-
+            (github.event_name == 'pull_request' && github.base_ref == 'master' && github.event.pull_request.draft == false) ||
+            (github.event_name == 'push' && github.ref == 'refs/heads/master')
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        services:
+            postgres:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: book_migration_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d book_migration_test"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+        env:
+            BOOK_MIGRATION_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/book_migration_test
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Install locked dependencies
+              run: npm ci --no-audit --no-fund
+
+            - name: Test actual book upgrade on PostgreSQL
+              run: npm run -w @iron-bro/db test:migration:books

@@ -48,7 +48,7 @@ the database and inspect records missing valid HTTP(S) links:
 
 ```sql
 SELECT id, title, url FROM books
-WHERE url IS NULL OR btrim(url) = '' OR url !~* '^https?://[^[:space:]]+$';
+WHERE url IS NULL OR btrim(url) = '' OR url !~* '^https?://[^/?#[:space:]@]+([/?#][^[:space:]]*)?$';
 ```
 
 Correct each URL to a verified book reference before applying
@@ -60,6 +60,10 @@ apply the migration once before deploying code expecting `url NOT NULL`.
 `migrateBooksLibrary.sql` is the historical schema introduction, not the upgrade.
 Fresh installations should use the canonical Drizzle schema instead of applying
 both one-off scripts. No live database is changed by this repository PR.
+The database CHECK enforces HTTP(S) URL shape; the Zod authoring contract
+performs full URL parsing. Verify the one-off upgrade against PostgreSQL using
+`BOOK_MIGRATION_TEST_DATABASE_URL=postgres://... npm run -w @iron-bro/db test:migration:books`.
+The production CI runs the same migration script against an isolated test schema.
 
 ## Set-specific review analytics
 

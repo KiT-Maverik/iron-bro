@@ -17,6 +17,7 @@ export const Books_Table = pgTable(
     (table) => [
         check('books_title_nonempty', sql`length(btrim(${table.title})) > 0`),
         check('books_url_nonempty', sql`length(btrim(${table.url})) > 0`),
+        check('books_url_http', sql`${table.url} ~* '^https?://[^/?#[:space:]@]+([/?#][^[:space:]]*)?$'`),
     ],
 );
 

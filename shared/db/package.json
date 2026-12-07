@@ -19,7 +19,8 @@
         "db:push": "drizzle-kit push",
         "db:studio": "drizzle-kit studio",
         "generate:safe-schemas": "tsx scripts/generateSafeSchemas/generateSafeSchemas.utils.ts",
-        "test": "tsx --test"
+        "test": "tsx --test",
+        "test:migration:books": "node --test scripts/testBookMinimalMigration.test.mjs"
     },
     "dependencies": {
         "drizzle-orm": "^0.45.2",

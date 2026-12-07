@@ -23,6 +23,8 @@ test('book links accept only HTTP(S) URLs', () => {
     assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'http://example.org/book' }).success, true);
     assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'ftp://example.org/book' }).success, false);
     assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'javascript:alert(1)' }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'https://?x' }).success, false);
+    assert.equal(BookAuthoring_Schema.safeParse({ ...book, url: 'https://#fragment' }).success, false);
 });
 
 test('a book-signal relation must declare an accepted reason', () => {

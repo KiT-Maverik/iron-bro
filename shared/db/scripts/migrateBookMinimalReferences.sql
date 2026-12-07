@@ -2,7 +2,7 @@
 -- Apply after a backup, after scripts/migrateBooksLibrary.sql on old installations.
 -- Inspect/repair books with missing or invalid URLs FIRST; do not guess source links.
 -- Preflight: SELECT id, title, url FROM books
---            WHERE url IS NULL OR btrim(url) = '' OR url !~* '^https?://[^[:space:]]+$';
+--            WHERE url IS NULL OR btrim(url) = '' OR url !~* '^https?://[^/?#[:space:]@]+([/?#][^[:space:]]*)?$';
 -- All existing book IDs and signal_set_id values stay unchanged. signal_books is untouched.
 BEGIN;
 
@@ -10,7 +10,7 @@ DO $$
 BEGIN
     IF EXISTS (
         SELECT 1 FROM books
-        WHERE url IS NULL OR btrim(url) = '' OR url !~* '^https?://[^[:space:]]+$'
+        WHERE url IS NULL OR btrim(url) = '' OR url !~* '^https?://[^/?#[:space:]@]+([/?#][^[:space:]]*)?$'
     ) THEN
         RAISE EXCEPTION 'books contains missing or invalid HTTP(S) URLs; repair URLs before this migration';
     END IF;
@@ -38,6 +38,7 @@ ALTER TABLE books
     DROP COLUMN IF EXISTS updated_at;
 
 ALTER TABLE books
-    ADD CONSTRAINT books_url_nonempty CHECK (length(btrim(url)) > 0);
+    ADD CONSTRAINT books_url_nonempty CHECK (length(btrim(url)) > 0),
+    ADD CONSTRAINT books_url_http CHECK (url ~* '^https?://[^/?#[:space:]@]+([/?#][^[:space:]]*)?$');
 
 COMMIT;
