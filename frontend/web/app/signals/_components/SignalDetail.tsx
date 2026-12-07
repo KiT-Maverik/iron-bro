@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { PublicSignal } from '@iron-bro/contracts/api';
-import { useListBooks } from '@iron-bro/api-hooks/endpoints/visitor';
 import { useGetSignal } from '@iron-bro/api-hooks/endpoints/visitor/signals';
 import { PageHeader } from '../../_components/PageHeader';
 import { Tab, TabPanel } from '../../_components/TabPanel';
@@ -17,45 +16,25 @@ type Props = { signalSlug: string; backQuery?: string };
 type SignalTab = 'info' | 'performance';
 type Publication = PublicSignal['supportingPublications'][number];
 
-function PublicationItems({
-    items,
-    bookSlugs,
-    booksLoading,
-}: {
-    items: Publication[];
-    bookSlugs: ReadonlySet<string>;
-    booksLoading: boolean;
-}) {
+function PublicationItems({ items }: { items: Publication[] }) {
     return (
         <ul className={styles.publicationItems}>
-            {items.map((publication) => {
-                const libraryHref =
-                    publication.type === 'book' && publication.slug && bookSlugs.has(publication.slug)
-                        ? '/library/' + encodeURIComponent(publication.slug)
-                        : null;
-                return (
-                    <li key={publication.id}>
-                        {libraryHref ? (
-                            <Link className={styles.publicationItem} href={libraryHref}>
-                                {publication.title}
-                            </Link>
-                        ) : publication.type === 'book' && booksLoading && publication.slug ? (
-                            <span className={styles.publicationItem}>{publication.title}</span>
-                        ) : publication.url ? (
-                            <a
-                                className={styles.publicationItem}
-                                href={publication.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                {publication.title} <span aria-hidden="true">↗</span>
-                            </a>
-                        ) : (
-                            <span className={styles.publicationItem}>{publication.title}</span>
-                        )}
-                    </li>
-                );
-            })}
+            {items.map((publication) => (
+                <li key={publication.id}>
+                    {publication.url ? (
+                        <a
+                            className={styles.publicationItem}
+                            href={publication.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {publication.title} <span aria-hidden="true">↗</span>
+                        </a>
+                    ) : (
+                        <span className={styles.publicationItem}>{publication.title}</span>
+                    )}
+                </li>
+            ))}
         </ul>
     );
 }
@@ -67,8 +46,6 @@ function SupportingPublications({
     publications: PublicSignal['supportingPublications'];
     signalSlug: string;
 }) {
-    const { books: libraryBooks, listBooks: booksQuery } = useListBooks();
-    const bookSlugs = new Set(libraryBooks.map((book) => book.slug));
     const books = publications.filter((publication) => publication.type === 'book');
     const articles = publications.filter((publication) => publication.type === 'article');
     return (
@@ -79,13 +56,13 @@ function SupportingPublications({
             {books.length > 0 && (
                 <section className={styles.publicationGroup}>
                     <h3>{copy.detail.publicationGroups.books}</h3>
-                    <PublicationItems items={books} bookSlugs={bookSlugs} booksLoading={booksQuery.isPending} />
+                    <PublicationItems items={books} />
                 </section>
             )}
             {articles.length > 0 && (
                 <section className={styles.publicationGroup}>
                     <h3>{copy.detail.publicationGroups.articles}</h3>
-                    <PublicationItems items={articles} bookSlugs={bookSlugs} booksLoading={false} />
+                    <PublicationItems items={articles} />
                 </section>
             )}
             <Link className={styles.publicationItem} href={'/report?signal=' + encodeURIComponent(signalSlug)}>
