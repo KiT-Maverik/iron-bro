@@ -78,11 +78,11 @@ Only these tables are writable:
 - `signals`: insert and partial update (name is `name`, **not** title).
 - `signal_sets`: insert and partial update.
 - `publications`: insert and partial update.
-- `books`: insert and partial update, with `signalSetSlug` instead of a UUID.
+- `books`: insert `{title, url, signalSetSlug}`; partial title/URL updates are addressed by the linked set's slug. Books have no independent slug.
 - `signal_set_members`: insert only, fields `setSlug` and `signalSlug`.
 - `signal_publications`: insert only, fields `signalSlug` and `publicationSlug`.
 
-For entities with a slug, the insertion file name must equal the slug. For updates,
+For entities with a slug, the insertion file name must equal the slug. For books, the file name must equal `signalSetSlug` (the associated signal set's slug). For updates,
 the file name is the current slug; signal updates can also use `CDQ-220.json` (category/index).
 The public signal code is computed, not a database column.
 

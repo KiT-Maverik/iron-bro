@@ -86,7 +86,7 @@ test('each named profile has its own independently validated JSON config', async
             JSON.stringify({
                 ...config,
                 table: 'books',
-                fields: ['slug', 'title'],
+                fields: ['title', 'url'],
                 orderBy: 'title',
             }),
         );

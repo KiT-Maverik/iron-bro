@@ -59,14 +59,8 @@ GRANT INSERT (slug, type, title, url, year, publisher, authors)
 GRANT UPDATE (type, title, url, year, publisher, authors)
     ON publications TO iron_bro_curator;
 
-GRANT INSERT (
-    slug, title, subtitle, description, authors, author_description,
-    cover_url, url, isbn, publication_year, signal_set_id
-) ON books TO iron_bro_curator;
-GRANT UPDATE (
-    title, subtitle, description, authors, author_description,
-    cover_url, url, isbn, publication_year, signal_set_id, updated_at
-) ON books TO iron_bro_curator;
+GRANT INSERT (title, url, signal_set_id) ON books TO iron_bro_curator;
+GRANT UPDATE (title, url) ON books TO iron_bro_curator;
 
 GRANT INSERT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;
 GRANT INSERT (signal_id, publication_id) ON signal_publications TO iron_bro_curator;
