@@ -15,7 +15,7 @@ describe('signal and proposal creation contracts', () => {
             assert.equal(
                 schema.shape.supportingPublications.safeParse(
                     schema === SignalAuthoring_Schema
-                        ? ['engineering-research']
+                        ? ['00000000-0000-4000-8000-000000000044']
                         : [{ type: 'article', title: 'Research article', url: 'https://example.org/article' }],
                 ).success,
                 true,
