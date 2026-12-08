@@ -44,7 +44,7 @@ export const ThresholdRules_Table = pgTable(
         parameter: text('parameter', { enum: signalStatisticParameters }),
         value: text('value'),
         unit: text('unit', { enum: ['count', 'percent'] }),
-        metric: text('metric', { enum: ['weight', 'rating', 'performanceScore'] }),
+        metric: text('metric', { enum: ['weight', 'rating', 'performanceScore', 'concordance'] }),
         operator: text('operator', { enum: ['lt', 'lte', 'eq', 'neq', 'gte', 'gt'] }).notNull(),
         threshold: doublePrecision('threshold').notNull(),
     },
@@ -67,7 +67,7 @@ export const ThresholdRules_Table = pgTable(
             sql`
                 (${table.kind} = 'score'
                     AND ${table.metric} IS NOT NULL
-                    AND ${table.metric} IN ('weight', 'rating', 'performanceScore')
+                    AND ${table.metric} IN ('weight', 'rating', 'performanceScore', 'concordance')
                     AND ${table.parameter} IS NULL
                     AND ${table.value} IS NULL
                     AND ${table.unit} IS NULL
@@ -85,6 +85,9 @@ export const ThresholdRules_Table = pgTable(
                             AND ${inArray(table.value, [...reviewCheckConstraints.finding.enum]).inlineParams()})
                         OR (${table.parameter} = 'userVerdict'
                             AND ${inArray(table.value, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()})
+                        OR (${table.parameter} = 'agentProposition'
+                            AND ${inArray(table.value, [...reviewCheckConstraints.agentProposition.enum]).inlineParams()})
+                        OR (${table.parameter} = 'verdictAgreement' AND ${table.value} IN ('agree', 'disagree'))
                         OR (${table.parameter} = 'fixStatus'
                             AND ${inArray(table.value, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()})
                         OR (${table.parameter} = 'userNote'
@@ -106,7 +109,9 @@ export const ThresholdRules_Table = pgTable(
             sql`
                 ${table.threshold} NOT IN ('NaN'::float8, 'Infinity'::float8, '-Infinity'::float8)
                 AND (
-                    ${table.kind} = 'score'
+                    (${table.kind} = 'score'
+                        AND (${table.metric} <> 'concordance'
+                            OR (${table.threshold} >= 0 AND ${table.threshold} <= 100)))
                     OR (
                         ${table.threshold} = trunc(${table.threshold})
                         AND ${table.threshold} >= 0
