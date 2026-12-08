@@ -27,7 +27,7 @@ export const performanceMetricQuestions = [
     {
         id: 'metric-consensus',
         category: 'metrics',
-        index: '48',
+        index: '85',
         question: 'What does Consensus measure?',
         answer: "Consensus measures how often an independent reviewing agent's suggested verdict agrees with the review owner's final verdict for the same suspected code finding. Only explicit comparable decisions count. Missing suggestions, skipped or withheld verdicts, and findings that were not suspected contribute nothing. The score starts conservatively toward a neutral midpoint when there is little evidence, so a handful of matching reports cannot imply universal agreement. When no comparable pairs exist, Consensus is unavailable rather than zero. This measures agreement, not whether either judgment is objectively correct. A Signal Set displays the average score of members with comparable reports, not a pooled decision count.",
     },
