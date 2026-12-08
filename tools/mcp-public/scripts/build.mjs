@@ -52,4 +52,6 @@ for (const token of ['x-ironbro-internal-key', 'serviceToken', 'DATABASE_URL', '
 }
 
 await writeFile(resolve(dist, 'index.d.ts'), generatePublicTypes(), 'utf8');
-console.log('Public MCP bundle: ' + Object.keys(result.metafile.inputs).length + ' source modules; only zod is external.');
+console.log(
+    'Public MCP bundle: ' + Object.keys(result.metafile.inputs).length + ' source modules; only zod is external.',
+);

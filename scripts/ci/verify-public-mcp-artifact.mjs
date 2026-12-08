@@ -10,8 +10,14 @@ const packagePath = 'tools/mcp-public';
 const manifest = JSON.parse(readFileSync(join(root, packagePath, 'package.json'), 'utf8'));
 const packageName = manifest.name;
 const forbiddenDependencies = new Set([
-    '@iron-bro/db', '@iron-bro/contracts', '@iron-bro/api',
-    'drizzle-orm', 'drizzle-kit', 'pg', 'postgres', '@neondatabase/serverless',
+    '@iron-bro/db',
+    '@iron-bro/contracts',
+    '@iron-bro/api',
+    'drizzle-orm',
+    'drizzle-kit',
+    'pg',
+    'postgres',
+    '@neondatabase/serverless',
 ]);
 const allowedFiles = new Set(['package.json', 'README.md', 'dist/index.js', 'dist/index.d.ts']);
 const temp = mkdtempSync(join(tmpdir(), 'iron-bro-public-mcp-'));
@@ -20,8 +26,15 @@ function run(command, args, cwd = root) {
     const result = spawnSync(command, args, { cwd, encoding: 'utf8', timeout: 180000 });
     if (result.error || result.status !== 0) {
         throw new Error(
-            command + ' ' + args.join(' ') + ' failed:\n' +
-                (result.error?.stack ?? '') + '\n' + result.stdout + '\n' + result.stderr,
+            command +
+                ' ' +
+                args.join(' ') +
+                ' failed:\n' +
+                (result.error?.stack ?? '') +
+                '\n' +
+                result.stdout +
+                '\n' +
+                result.stderr,
         );
     }
     return result.stdout.trim();
@@ -33,7 +46,10 @@ function inspectPackFiles(files, label) {
         label + ' contains missing or unexpected files (including DB internals)',
     );
     for (const path of files) {
-        assert(!/(^|\/)(src|node_modules|migrations|scripts|db|restricted)(\/|$)/i.test(path), 'Unsafe npm tar path: ' + path);
+        assert(
+            !/(^|\/)(src|node_modules|migrations|scripts|db|restricted)(\/|$)/i.test(path),
+            'Unsafe npm tar path: ' + path,
+        );
     }
 }
 function inspectDependencyTree(dependencies, location = 'consumer') {
@@ -49,16 +65,23 @@ try {
 
     const dry = JSON.parse(run('npm', ['pack', '--dry-run', '--json', '--workspace', packageName]));
     assert.equal(dry.length, 1);
-    inspectPackFiles(dry[0].files.map((file) => file.path), 'npm pack --dry-run');
-
-    const packed = JSON.parse(
-        run('npm', ['pack', '--json', '--workspace', packageName, '--pack-destination', temp]),
+    inspectPackFiles(
+        dry[0].files.map((file) => file.path),
+        'npm pack --dry-run',
     );
+
+    const packed = JSON.parse(run('npm', ['pack', '--json', '--workspace', packageName, '--pack-destination', temp]));
     assert.equal(packed.length, 1);
-    inspectPackFiles(packed[0].files.map((file) => file.path), 'npm pack');
+    inspectPackFiles(
+        packed[0].files.map((file) => file.path),
+        'npm pack',
+    );
     const archive = join(temp, packed[0].filename);
     const entries = run('tar', ['-tzf', archive]).split('\n');
-    inspectPackFiles(entries.map((entry) => entry.replace(/^package\//, '')), 'real .tgz');
+    inspectPackFiles(
+        entries.map((entry) => entry.replace(/^package\//, '')),
+        'real .tgz',
+    );
 
     const js = run('tar', ['-xOzf', archive, 'package/dist/index.js']);
     const declarations = run('tar', ['-xOzf', archive, 'package/dist/index.d.ts']);
@@ -66,9 +89,15 @@ try {
     assert.deepEqual(Object.keys(shippedManifest.dependencies), ['zod']);
     for (const content of [js, declarations]) {
         for (const marker of [
-            '@iron-bro/db', '@iron-bro/contracts', '@iron-bro/api',
-            'x-ironbro-internal-key', 'serviceToken', 'DATABASE_URL',
-            'drizzle-orm', 'node_modules/pg', 'index.restricted',
+            '@iron-bro/db',
+            '@iron-bro/contracts',
+            '@iron-bro/api',
+            'x-ironbro-internal-key',
+            'serviceToken',
+            'DATABASE_URL',
+            'drizzle-orm',
+            'node_modules/pg',
+            'index.restricted',
         ]) {
             assert(!content.includes(marker), 'Forbidden implementation reference in packed artifact: ' + marker);
         }
@@ -78,10 +107,19 @@ try {
 
     const consumer = join(temp, 'consumer');
     mkdirSync(consumer);
-    writeFileSync(join(consumer, 'package.json'), JSON.stringify({
-        name: 'iron-bro-public-mcp-smoke', private: true, type: 'module',
-    }));
-    run('npm', ['install', '--omit=dev', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund', archive], consumer);
+    writeFileSync(
+        join(consumer, 'package.json'),
+        JSON.stringify({
+            name: 'iron-bro-public-mcp-smoke',
+            private: true,
+            type: 'module',
+        }),
+    );
+    run(
+        'npm',
+        ['install', '--omit=dev', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund', archive],
+        consumer,
+    );
     const tree = JSON.parse(run('npm', ['ls', '--omit=dev', '--all', '--json'], consumer));
     inspectDependencyTree(tree.dependencies);
 
@@ -119,14 +157,22 @@ const parsed: GetSets_Input = GetSets_Input_Schema.parse(input);
 const options: PublicApiOptions = { baseUrl: 'https://public.example.test' };
 void [name, parsed, options, MCP_TOOL_DEFINITIONS.get_sets, listSignalSets];`;
     writeFileSync(join(consumer, 'types.mts'), types);
-    writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({
-        compilerOptions: {
-            target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext',
-            strict: true, skipLibCheck: false, noEmit: true,
-            lib: ['ES2022', 'DOM'], types: [],
-        },
-        include: ['types.mts'],
-    }));
+    writeFileSync(
+        join(consumer, 'tsconfig.json'),
+        JSON.stringify({
+            compilerOptions: {
+                target: 'ES2022',
+                module: 'NodeNext',
+                moduleResolution: 'NodeNext',
+                strict: true,
+                skipLibCheck: false,
+                noEmit: true,
+                lib: ['ES2022', 'DOM'],
+                types: [],
+            },
+            include: ['types.mts'],
+        }),
+    );
     run('node', [resolve(root, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.json'], consumer);
 
     console.log('Public MCP npm isolation verified: dry-run, tarball, install tree, runtime, TypeScript.');

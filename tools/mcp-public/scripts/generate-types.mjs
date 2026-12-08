@@ -34,9 +34,12 @@ function toType(schema, root = schema, visiting = new Set()) {
     }
     if ('const' in schema) return literal(schema.const);
     if (Array.isArray(schema.enum)) return schema.enum.map(literal).join(' | ') || 'never';
-    if (Array.isArray(schema.anyOf)) return '(' + schema.anyOf.map((part) => toType(part, root, visiting)).join(' | ') + ')';
-    if (Array.isArray(schema.oneOf)) return '(' + schema.oneOf.map((part) => toType(part, root, visiting)).join(' | ') + ')';
-    if (Array.isArray(schema.allOf)) return '(' + schema.allOf.map((part) => toType(part, root, visiting)).join(' & ') + ')';
+    if (Array.isArray(schema.anyOf))
+        return '(' + schema.anyOf.map((part) => toType(part, root, visiting)).join(' | ') + ')';
+    if (Array.isArray(schema.oneOf))
+        return '(' + schema.oneOf.map((part) => toType(part, root, visiting)).join(' | ') + ')';
+    if (Array.isArray(schema.allOf))
+        return '(' + schema.allOf.map((part) => toType(part, root, visiting)).join(' & ') + ')';
     if (Array.isArray(schema.type)) {
         return '(' + schema.type.map((type) => toType({ ...schema, type }, root, visiting)).join(' | ') + ')';
     }
@@ -55,11 +58,17 @@ function toType(schema, root = schema, visiting = new Set()) {
     if (schema.type === 'object' || schema.properties) {
         const properties = Object.entries(schema.properties ?? {});
         const required = new Set(schema.required ?? []);
-        const fields = properties.map(([name, part]) =>
-            'readonly ' + JSON.stringify(name) + (required.has(name) ? ': ' : '?: ') + toType(part, root, visiting) + ';',
+        const fields = properties.map(
+            ([name, part]) =>
+                'readonly ' +
+                JSON.stringify(name) +
+                (required.has(name) ? ': ' : '?: ') +
+                toType(part, root, visiting) +
+                ';',
         );
         if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
-            if (!properties.length) return 'Record<string, ' + toType(schema.additionalProperties, root, visiting) + '>';
+            if (!properties.length)
+                return 'Record<string, ' + toType(schema.additionalProperties, root, visiting) + '>';
             // Intersections preserve named fields without weakening them to any.
             return '({ ' + fields.join(' ') + ' } & Record<string, unknown>)';
         }
@@ -80,9 +89,13 @@ function declarationFor(name, schema) {
 function constType(value) {
     if (Array.isArray(value)) return 'readonly [' + value.map(constType).join(', ') + ']';
     if (value && typeof value === 'object') {
-        return '{ ' + Object.entries(value).map(([key, item]) =>
-            'readonly ' + JSON.stringify(key) + ': ' + constType(item) + ';',
-        ).join(' ') + ' }';
+        return (
+            '{ ' +
+            Object.entries(value)
+                .map(([key, item]) => 'readonly ' + JSON.stringify(key) + ': ' + constType(item) + ';')
+                .join(' ') +
+            ' }'
+        );
     }
     return literal(value);
 }
@@ -110,10 +123,12 @@ export function generatePublicTypes() {
     const tools = Object.entries(mcp.MCP_TOOL_DEFINITIONS);
     if (!tools.length || !tools.some(([name]) => name === 'get_sets')) throw new Error('Missing MCP tools');
     lines.push('export interface McpToolInputs {');
-    for (const [name, tool] of tools) lines.push('    ' + JSON.stringify(name) + ': ' + toType(schemaJson(tool.inputSchema, 'input')) + ';');
+    for (const [name, tool] of tools)
+        lines.push('    ' + JSON.stringify(name) + ': ' + toType(schemaJson(tool.inputSchema, 'input')) + ';');
     lines.push('}');
     lines.push('export interface McpToolOutputs {');
-    for (const [name, tool] of tools) lines.push('    ' + JSON.stringify(name) + ': ' + toType(schemaJson(tool.outputSchema, 'output')) + ';');
+    for (const [name, tool] of tools)
+        lines.push('    ' + JSON.stringify(name) + ': ' + toType(schemaJson(tool.outputSchema, 'output')) + ';');
     lines.push('}');
     lines.push('export type McpToolName = keyof McpToolInputs;');
     lines.push('export type McpToolInput<T extends McpToolName> = McpToolInputs[T];');
@@ -124,14 +139,22 @@ export function generatePublicTypes() {
     lines.push('    readonly description: string;');
     lines.push('    readonly inputSchema: z.ZodType<unknown, Input>;');
     lines.push('    readonly outputSchema: z.ZodType<Output>;');
-    lines.push('    readonly annotations: { readonly readOnlyHint?: boolean; readonly idempotentHint?: boolean; readonly openWorldHint?: boolean };');
+    lines.push(
+        '    readonly annotations: { readonly readOnlyHint?: boolean; readonly idempotentHint?: boolean; readonly openWorldHint?: boolean };',
+    );
     lines.push('}');
     lines.push('export declare const MCP_TOOL_DEFINITIONS: {');
     for (const [name] of tools) {
         lines.push(
-            '    readonly ' + JSON.stringify(name) + ': PublicMcpToolDefinition<McpToolInputs[' +
-                JSON.stringify(name) + '], McpToolOutputs[' + JSON.stringify(name) +
-                ']> & { readonly name: ' + JSON.stringify(name) + ' };',
+            '    readonly ' +
+                JSON.stringify(name) +
+                ': PublicMcpToolDefinition<McpToolInputs[' +
+                JSON.stringify(name) +
+                '], McpToolOutputs[' +
+                JSON.stringify(name) +
+                ']> & { readonly name: ' +
+                JSON.stringify(name) +
+                ' };',
         );
     }
     lines.push('};');
