@@ -44,6 +44,20 @@ test('independent technology withholding is not exempted by security result', ()
     assert.deepEqual(ordinary.fieldPaths, ['projectContext.languages']);
 });
 
+test('undetermined means insufficient evidence, never an ordinary-withheld disclosure', () => {
+    const inconclusive = {
+        ...withheldResult,
+        checkStatus: 'checked',
+        finding: 'suspected',
+        userVerdict: 'confirmed',
+        agentSuggestedVerdict: 'undetermined',
+        fixStatus: 'deferred',
+    };
+    const result = classifyOrdinaryWithheld([inconclusive], {}, {}, pending, new Set());
+    assert.deepEqual(result.fieldPaths, []);
+    assert.equal(result.pendingChecks.length, 0);
+});
+
 test('agent withheld alone warns and scopes only the independent field', () => {
     const report = {
         ...withheldResult,
