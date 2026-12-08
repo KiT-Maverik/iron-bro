@@ -1,4 +1,6 @@
-import { Client } from 'pg';
+import pg from 'pg';
+
+const { Client } = pg;
 
 // Mandatory operator preflight for an existing populated UUID-schema database.
 // PostgreSQL does not implement WHATWG URL normalization; validate in Node
