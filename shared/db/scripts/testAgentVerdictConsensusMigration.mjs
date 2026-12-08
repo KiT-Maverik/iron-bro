@@ -98,6 +98,12 @@ test('populated additive Consensus migration preserves reviews and rejects inval
             [checkId],
         );
         await db.query("UPDATE review_checks SET agent_suggested_verdict='false-positive' WHERE id=$1", [checkId]);
+        await db.query("UPDATE review_checks SET agent_suggested_verdict='undetermined' WHERE id=$1", [checkId]);
+        assert.equal(
+            (await db.query('SELECT agent_suggested_verdict FROM review_checks WHERE id=$1', [checkId])).rows[0]
+                .agent_suggested_verdict,
+            'undetermined',
+        );
         await assert.rejects(
             db.query("UPDATE review_checks SET agent_suggested_verdict='skipped' WHERE id=$1", [checkId]),
             { code: '23514' },
