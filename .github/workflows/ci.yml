@@ -107,7 +107,6 @@ jobs:
               env:
                   CI_PREVIOUS_SHA: ${{ github.event.before }}
               run: npm run ci:format:check
-
     postgres-integration:
         name: Review DB integration
         # Full-quality PRs, ALL master-bound release PRs and post-merge
