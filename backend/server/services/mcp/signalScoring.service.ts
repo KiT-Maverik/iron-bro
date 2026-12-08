@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import {
     calculateSignalScores,
     calculateConsensusScore,
+    substantiveReviewVerdicts,
     scoreReportedCheck,
     SIGNAL_SCORING_POINTS,
     SIGNAL_SCORING_LOCK_NAMESPACE,
@@ -101,14 +102,8 @@ export async function updateReportedScores(
                 inArray(ReviewChecks_Table.signalId, locks.signalIds),
                 eq(ReviewChecks_Table.checkStatus, 'checked'),
                 eq(ReviewChecks_Table.finding, 'suspected'),
-                sql`${ReviewChecks_Table.agentSuggestedVerdict} IS NOT NULL AND ${ReviewChecks_Table.agentSuggestedVerdict} <> 'withheld'`,
-                inArray(ReviewChecks_Table.userVerdict, [
-                    'confirmed',
-                    'false-positive',
-                    'irrelevant',
-                    'trivial',
-                    'spam',
-                ]),
+                inArray(ReviewChecks_Table.agentSuggestedVerdict, [...substantiveReviewVerdicts]),
+                inArray(ReviewChecks_Table.userVerdict, [...substantiveReviewVerdicts]),
             ),
         )
         .groupBy(ReviewChecks_Table.signalId);
@@ -185,14 +180,8 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
                 and(
                     eq(ReviewChecks_Table.checkStatus, 'checked'),
                     eq(ReviewChecks_Table.finding, 'suspected'),
-                    sql`${ReviewChecks_Table.agentSuggestedVerdict} IS NOT NULL AND ${ReviewChecks_Table.agentSuggestedVerdict} <> 'withheld'`,
-                    inArray(ReviewChecks_Table.userVerdict, [
-                        'confirmed',
-                        'false-positive',
-                        'irrelevant',
-                        'trivial',
-                        'spam',
-                    ]),
+                    inArray(ReviewChecks_Table.agentSuggestedVerdict, [...substantiveReviewVerdicts]),
+                inArray(ReviewChecks_Table.userVerdict, [...substantiveReviewVerdicts]),
                 ),
             )
             .groupBy(ReviewChecks_Table.signalId);
