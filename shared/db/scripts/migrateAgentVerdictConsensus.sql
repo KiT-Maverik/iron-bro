@@ -48,6 +48,26 @@ BEGIN
     END IF;
 END
 $migration$;
+-- Existing threshold_rules CHECK constraints predate Consensus. Upgrade them
+-- in the same transaction so the MCP threshold tool can store the new metric.
+-- This is additive in accepted values and preserves existing rule rows.
+ALTER TABLE threshold_rules DROP CONSTRAINT IF EXISTS threshold_rules_dimensions_valid;
+ALTER TABLE threshold_rules ADD CONSTRAINT threshold_rules_dimensions_valid CHECK (
+        (kind = 'score' AND metric IS NOT NULL AND metric IN ('weight','rating','performanceScore','consensusScore')
+            AND parameter IS NULL AND value IS NULL AND unit IS NULL)
+        OR (kind = 'statistic' AND metric IS NULL AND parameter IS NOT NULL AND value IS NOT NULL
+            AND unit IS NOT NULL AND unit IN ('count','percent') AND (
+                (parameter = 'delivery' AND value = 'served')
+                OR (parameter = 'checkStatus' AND value IN ('checked','skipped','withheld'))
+                OR (parameter = 'finding' AND value IN ('not-found','suspected','not-applicable','skipped','withheld'))
+                OR (parameter = 'userVerdict' AND value IN ('confirmed','false-positive','irrelevant','trivial','spam','skipped','withheld'))
+                OR (parameter = 'fixStatus' AND value IN ('deferred','wont-fix','fixed','skipped','withheld'))
+                OR (parameter = 'userNote' AND value IN ('provided','skipped','withheld'))
+                OR (parameter = 'signalFeedback' AND value IN ('ok','incorrect','incorrect-classification','incomplete','unclear','duplicate','ai-slop','not-evaluated','withheld'))
+            ) AND (unit = 'count' OR (parameter <> 'delivery' AND value <> 'withheld'
+                AND NOT (parameter = 'signalFeedback' AND value = 'not-evaluated'))))
+    );
+
 COMMIT;
 
 -- After applying, run the score rebuild under the existing scoring advisory lock:
