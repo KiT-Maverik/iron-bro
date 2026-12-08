@@ -63,7 +63,9 @@ export const ReviewChecks_Table = pgTable(
         ),
         check(
             'review_checks_agent_suggested_verdict_checked',
-            sql`${table.agentSuggestedVerdict} IS NULL OR (${table.checkStatus} = 'checked' AND ${table.finding} = 'suspected')`,
+            sql`${table.agentSuggestedVerdict} IS NULL OR
+                (${table.agentSuggestedVerdict} = 'withheld' AND ${table.userVerdict} = 'withheld') OR
+                (${table.checkStatus} = 'checked' AND ${table.finding} = 'suspected' AND ${table.userVerdict} <> 'withheld')`,
         ),
         check(
             'review_checks_fix_status_valid',
