@@ -91,3 +91,29 @@ export type Meatbag_Select = typeof Meatbags_Table.$inferSelect;
 export type Ironbro_Select = typeof Ironbros_Table.$inferSelect;
 export type AgentCredential_Select = typeof AgentCredentials_Table.$inferSelect;
 export type AgentClaim_Select = typeof AgentClaims_Table.$inferSelect;
+
+/** Email-verified, session- and action-bound human confirmation (never an OAuth assertion). */
+export const HumanStepups_Table = pgTable(
+    'human_stepups',
+    {
+        id: uuid('id').primaryKey().defaultRandom(),
+        userId: uuid('user_id').notNull().references(() => Users_Table.id, { onDelete: 'cascade' }),
+        contextHash: text('context_hash').notNull(),
+        otpHash: text('otp_hash').notNull(),
+        tokenHash: text('token_hash'),
+        expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+        verifiedAt: timestamp('verified_at', { withTimezone: true }),
+        consumedAt: timestamp('consumed_at', { withTimezone: true }),
+        attempts: integer('attempts').notNull().default(0),
+        createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    },
+    (t) => [
+        index('human_stepups_user_idx').on(t.userId),
+        uniqueIndex('human_stepups_token_hash_uq').on(t.tokenHash),
+        check('human_stepups_context_valid', sql`${t.contextHash} ~ '^[a-f0-9]{64}$'`),
+        check('human_stepups_otp_valid', sql`${t.otpHash} ~ '^[a-f0-9]{64}$'`),
+        check('human_stepups_token_valid', sql`${t.tokenHash} IS NULL OR ${t.tokenHash} ~ '^[a-f0-9]{64}$'`),
+        check('human_stepups_attempts_valid', sql`${t.attempts} BETWEEN 0 AND 5`),
+    ],
+);
+export type HumanStepup_Select = typeof HumanStepups_Table.$inferSelect;

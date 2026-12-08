@@ -41,3 +41,5 @@ export { ContributionRestrictions_Table } from './contributionRestriction.table'
 export { ReviewLifecycleIntents_Table } from './reviewLifecycleIntent.table';
 
 export { Meatbags_Table, Ironbros_Table, AgentCredentials_Table, AgentClaims_Table } from './agentIdentity.table';
+
+export { HumanStepups_Table } from './agentIdentity.table';

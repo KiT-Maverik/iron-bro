@@ -74,4 +74,22 @@ SELECT u.id,
 FROM users u LEFT JOIN reporter_profiles p ON p.user_id = u.id
 ON CONFLICT (user_id) DO NOTHING;
 
+CREATE TABLE IF NOT EXISTS human_stepups (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    context_hash text NOT NULL,
+    otp_hash text NOT NULL,
+    token_hash text,
+    expires_at timestamptz NOT NULL,
+    verified_at timestamptz,
+    consumed_at timestamptz,
+    attempts integer NOT NULL DEFAULT 0,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT human_stepups_context_valid CHECK (context_hash ~ '^[a-f0-9]{64}),
+    CONSTRAINT human_stepups_otp_valid CHECK (otp_hash ~ '^[a-f0-9]{64}),
+    CONSTRAINT human_stepups_token_valid CHECK (token_hash IS NULL OR token_hash ~ '^[a-f0-9]{64}),
+    CONSTRAINT human_stepups_attempts_valid CHECK (attempts BETWEEN 0 AND 5)
+);
+CREATE INDEX IF NOT EXISTS human_stepups_user_idx ON human_stepups(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS human_stepups_token_hash_uq ON human_stepups(token_hash);
 COMMIT;
