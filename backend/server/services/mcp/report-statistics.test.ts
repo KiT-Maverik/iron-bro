@@ -143,6 +143,16 @@ test('retries match immutable answers exactly, including withheld and legacy NUL
     assert.equal(matchesReportedAnswer({ ...first, signalFeedback: null }, first), false);
 });
 
+test('first-write-wins retains independent agent suggestions and rejects changed retry', () => {
+    const first = { ...checked, agentSuggestedVerdict: 'false-positive' as const, signalFeedbackNote: null };
+    assert.equal(matchesReportedAnswer(first, { ...first }), true);
+    assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: 'confirmed' }), false);
+    assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: null }), false);
+    assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: undefined }), false);
+    assert.equal(matchesReportedAnswer({ ...first, agentSuggestedVerdict: null }, { ...first, agentSuggestedVerdict: null }), true);
+    assert.deepEqual(collectStatisticIncrements([first]), collectStatisticIncrements([checked]));
+});
+
 test('reordered disclosed technology is idempotent; withheld cannot be changed', () => {
     assert.equal(matchesReportFacet(['typescript', 'javascript'], ['javascript', 'typescript']), true);
     assert.equal(matchesReportFacet('withheld', 'withheld'), true);
