@@ -99,8 +99,10 @@ older deployments; do **not** rerun it against the already simplified local DB.
 
 ## Agent verdict proposal and Consensus migration
 
-A reviewing agent may optionally submit `agentSuggestedVerdict` on a checked,
-suspected finding, using the same substantive values as `userVerdict`. This
+Every new MCP `report` check **requires** `agentSuggestedVerdict`. For a
+checked suspected finding, provide an independent agent disposition using the
+five substantive verdicts, or explicitly `withheld`; for a skipped check use
+`skipped`, and for a checked non-suspected finding use `not-applicable`. This
 is an independent **proposal**, not the review owner's final assessment; the
 first accepted pair is immutable. Skipped, withheld, missing, and non-suspected
 checks never form substantive consensus evidence. When `userVerdict=withheld`,
@@ -108,6 +110,13 @@ checks never form substantive consensus evidence. When `userVerdict=withheld`,
 agent supplied a different proposal or omitted it. Masking runs before durable
 idempotency fingerprints and reporting writes, and PostgreSQL rejects direct
 attempts to persist an unmasked agent value for a withheld user verdict.
+An explicit agent-only `withheld` on a suspected finding goes through the
+ordinary withholding consent warning: first intent does not write, deliberate
+second acceptance triggers one 24-hour Ainakin Slopwalker restriction. When
+withholding is forced by an owner `withheld`, the original owner withholding
+already triggers its warning/restriction; no separate agent penalty applies.
+The security-result exception remains limited to trusted protected results.
+
 Those paired `withheld/withheld` rows remain available for future counts of
 **disclosure/withholding events**, but never increase the code-verdict Consensus.
 Because the server forces the second `withheld`, the pair is not independent
