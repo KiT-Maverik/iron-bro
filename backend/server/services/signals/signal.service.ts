@@ -63,7 +63,9 @@ export async function listPublishedSignals(
             ? Signals_Table.weight
             : input.sortBy === 'rating'
               ? Signals_Table.rating
-              : Signals_Table.performanceScore;
+              : input.sortBy === 'concordance'
+                ? Signals_Table.concordance
+                : Signals_Table.performanceScore;
     // Match the detail endpoint's delivery gate, not the hidden raw score.
     const published = sql`EXISTS (
         SELECT 1 FROM ${SignalStatistics_Table}
@@ -83,9 +85,13 @@ export async function listPublishedSignals(
     )`.mapWith({
         mapFromDriverValue: (value: unknown) => (value === null ? null : Number(value)),
     });
-    const rank = input.sortBy ? sql<number>`CASE WHEN ${published} THEN 0 ELSE 1 END` : sql<number>`0`;
+    // NULL Concordance means insufficient paired evidence, not a zero score.
+    // Treat it like suppressed statistics so both keyset cursor and page sorting
+    // keep unavailable values last, in stable natural order, in either direction.
+    const eligible = sql`(${published} AND ${scoreColumn} IS NOT NULL)`;
+    const rank = input.sortBy ? sql<number>`CASE WHEN ${eligible} THEN 0 ELSE 1 END` : sql<number>`0`;
     const score = input.sortBy
-        ? sql<number | null>`CASE WHEN ${published} THEN ${scoreColumn} ELSE NULL END`
+        ? sql<number | null>`CASE WHEN ${eligible} THEN ${scoreColumn} ELSE NULL END`
         : sql<number | null>`NULL::double precision`;
     const tieAfter = (after: { category: string; index: number; id: string }) =>
         sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
