@@ -368,7 +368,7 @@ describe('MCP contract tools', () => {
             const { projectContext: _context, ...withoutContext } = base;
             const suspected = { ...check, finding: 'suspected', userVerdict: 'fix-now', fixStatus: 'deferred', agentSuggestedVerdict: 'fix-now' };
             const { agentSuggestedVerdict: _proposal, ...withoutAgent } = suspected;
-            const { agentSuggestedVerdict: _ignored, ...withoutFeedback } = { ...check, signalFeedback: undefined };
+            const { signalFeedback: _ignored, ...withoutFeedback } = check;
             assert.equal(schema.safeParse(withoutContext).success, false);
             assert.equal(schema.safeParse({ ...base, checks: [withoutFeedback] }).success, false);
             assert.equal(schema.safeParse({ ...base, checks: [withoutAgent] }).success, schema !== Report_Validation_Schema);
