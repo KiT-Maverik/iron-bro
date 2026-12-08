@@ -88,6 +88,7 @@ test('HTTP schema accepts genuine per-check provenance and rejects internal mode
         checkStatus: 'checked',
         finding: 'not-found',
         userVerdict: 'skipped',
+        agentSuggestedVerdict: 'not-applicable',
         fixStatus: 'skipped',
         signalFeedback: 'not-evaluated',
         modelProvenance: { reviewingModel: { name: 'GPT-6', evidence: 'agent-attested' }, codeOrigin: 'unknown' },
