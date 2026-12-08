@@ -232,12 +232,12 @@ export async function buildPlan(
 ): Promise<Plan> {
     const staged = new Set<string>();
     for (const file of files) {
+        if (file.operation !== 'insert') continue;
         const identity = file.table === 'sources' ? sourceIdentity(file.data.type, file.data.url) : file.data.slug;
-        if (file.operation === 'insert' && typeof identity === 'string') {
-            const key = refKey(file.table, identity);
-            if (staged.has(key)) throw new Error('Duplicate pending insertion: ' + key);
-            staged.add(key);
-        }
+        if (typeof identity !== 'string') throw new Error('Missing insert identity');
+        const key = refKey(file.table, identity);
+        if (staged.has(key)) throw new Error('Duplicate pending insertion: ' + key);
+        staged.add(key);
     }
     const pairs = new Set<string>();
     const updatedTargets = new Set<string>();
