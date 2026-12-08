@@ -87,6 +87,19 @@ test('source changes take the scoring advisory lock before set and signal FK row
             ])
         ).rows[0].id;
 
+        // A BEFORE ROW UPDATE trigger is not early enough: PostgreSQL locks
+        // the target Source tuple before running row-level trigger functions.
+        const triggerKinds = await admin.query(`
+            SELECT tgname, (tgtype & 1) = 0 AS statement_level
+            FROM pg_trigger
+            WHERE tgname IN (
+                'sources_acquire_scoring_lock_before_write',
+                'signal_sources_acquire_scoring_lock_before_write'
+            )
+        `);
+        assert.equal(triggerKinds.rows.length, 2);
+        assert.ok(triggerKinds.rows.every((row) => row.statement_level));
+
         await expectEarlyAdvisoryLock(
             'UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2',
             [[setId], firstSourceId],
