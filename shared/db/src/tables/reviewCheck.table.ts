@@ -22,6 +22,8 @@ export const ReviewChecks_Table = pgTable(
             .default('served'),
         finding: text('finding', { enum: reviewCheckConstraints.finding.enum }),
         userVerdict: text('user_verdict', { enum: reviewCheckConstraints.userVerdict.enum }),
+        /** Original independent agent proposal; immutable after the first accepted report. */
+        agentSuggestedVerdict: text('agent_suggested_verdict', { enum: reviewCheckConstraints.agentSuggestedVerdict.enum }),
         fixStatus: text('fix_status', { enum: reviewCheckConstraints.fixStatus.enum }),
         /** Optional human validation of this specific check; not a report-completion requirement. */
         humanValidation: text('human_validation', { enum: reviewCheckConstraints.humanValidation.enum }),
@@ -52,6 +54,14 @@ export const ReviewChecks_Table = pgTable(
         check(
             'review_checks_verdict_valid',
             sql`${table.userVerdict} IS NULL OR ${inArray(table.userVerdict, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_checks_agent_suggested_verdict_valid',
+            sql`${table.agentSuggestedVerdict} IS NULL OR ${inArray(table.agentSuggestedVerdict, [...reviewCheckConstraints.agentSuggestedVerdict.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_checks_agent_suggested_verdict_checked',
+            sql`${table.agentSuggestedVerdict} IS NULL OR (${table.checkStatus} = 'checked' AND ${table.finding} = 'suspected')`,
         ),
         check(
             'review_checks_fix_status_valid',
