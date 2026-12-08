@@ -47,7 +47,7 @@ process.env.IRON_BRO_X_BEARER_TOKEN = 'ci-fixture-x-bearer-token';
 process.env.IRON_BRO_X_ACCOUNT_HANDLE = 'IronBroAI';
 let expectedXPostText = '';
 // Distinct per CI run: another integration suite also consumes a public post ID.
-const expectedXPostId = '1' + (BigInt('0x' + randomBytes(8).toString('hex')) % (10n ** 18n)).toString().padStart(18, '0');
+const expectedXPostId = '1' + (BigInt('0x' + randomBytes(8).toString('hex')) % 10n ** 18n).toString().padStart(18, '0');
 
 const { createApp } = await import('../../backend/server/app.js');
 const { db, closeDatabaseConnection } = await import('../../backend/server/lib/postgres.js');
