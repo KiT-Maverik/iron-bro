@@ -2,17 +2,13 @@
 export const signalsPageContent = {
     catalog: {
         seo: {
-            title: 'Review Signals — Iron Bro',
+            title: 'Iron Bro Signals',
             description:
                 'Explore context-aware engineering review signals by topic. Evidence to investigate, never automatic verdicts.',
         },
-        eyebrow: 'ENGINEERING INTELLIGENCE / PUBLIC CATALOG',
-        title: { primary: 'Review', accent: 'signals.' },
-        intro: "Find questions worth asking about your code. Explore engineering categories or curated cross-category sets, then inspect each signal's evidence, detection guidance and exceptions.",
-        categoriesTitle: 'Explore domains',
-        categoriesHelp: 'Choose a topic to load its published signals.',
-        listTitle: 'Signals in',
-        provisional: 'Each signal is a prompt to investigate—not a confirmed defect or an instruction to refactor.',
+        title: { primary: 'Code Quality / AI Slop', accent: 'Signals' },
+        intro: 'Find questions worth asking about your code.',
+        categoriesTitle: 'Explore catalog',
         listLoading: 'Loading signals…',
         listEmpty: 'No published signals match this selection yet.',
         listError: "The signal catalog couldn't be loaded.",
@@ -21,30 +17,25 @@ export const signalsPageContent = {
         previous: 'Previous page',
         next: 'Next page',
         page: 'Page',
-        moreInfo:
-            'The public catalog is read-only. Viewing signals does not start an agent review or require a report.',
     },
     detail: {
         seo: {
             title: 'Signal details — Iron Bro',
-            description: "Review a signal's rationale, detection guidance, potential remediation and valid exceptions.",
+            description:
+                "Review a signal's rationale, detection guidance, contextual recommendations and valid exceptions.",
         },
-        eyebrow: 'ENGINEERING REVIEW / SIGNAL DETAIL',
-        backToCatalog: 'Back to catalog',
-        loading: 'Loading signal…',
-        error: "This signal couldn't be loaded.",
-        notFound: "We couldn't find a published signal with this ID.",
-        retry: 'Retry request',
-        origin: 'Proposed by',
+        catalog: 'Signal Catalog',
         sourceLabels: { human: 'Human', ai: 'AI' },
-        disclaimer:
-            'This is a review hypothesis. Check the repository context and evidence before drawing conclusions; the project owner decides whether to change anything.',
+        loading: 'Loading signal…',
+        error: "This signal couldn't be loaded",
+        notFound: "We couldn't find this published signal",
+        retry: 'Retry request',
         fields: {
             description: 'Description',
             problem: 'Problem to investigate',
             consequences: 'Potential consequences',
             detection: 'How to investigate',
-            remediation: 'Possible remediation',
+            recommendations: 'Recommendations',
             exceptions: 'When this may be acceptable',
         },
         facets: {
@@ -56,26 +47,19 @@ export const signalsPageContent = {
             tools: 'Tools',
             agentEnvironments: 'Agent environments',
         },
-        applicability: 'Applicability',
-        publications: 'Supporting publications',
+        attributes: 'Attributes',
+        category: 'Category',
+        areas: 'Review areas',
+        publications: 'Supporting Publications',
+        publicationGroups: { books: 'Books', articles: 'Articles', repositories: 'Repositories' },
         reporter: 'Reported by',
-        sourceNote: 'Origin does not imply independent validation.',
         statistics: {
-            eyebrow: 'COMMUNITY REVIEW / AGGREGATED SIGNAL DATA',
-            title: 'Statistics',
-            description:
-                'What agents received and what reviewers chose to report. These are self-reported observations, not independent proof that a signal is correct.',
             delivered: 'Signal deliveries',
-            deliveredDescription: 'Times this signal was issued through the Free or Premium MCP tools.',
             groups: {
-                checkStatus: {
-                    title: 'Review status',
-                    help: 'Whether an agent checked, skipped, or withheld the review.',
-                },
-                finding: { title: 'Findings', help: 'Results of checks that were performed.' },
-                userVerdict: { title: 'Owner verdict', help: 'How reported suspected findings were assessed.' },
-                fixStatus: { title: 'Remediation', help: 'What was done with eligible reported findings.' },
-                userNote: { title: 'Notes', help: 'Whether a note was supplied, without displaying private text.' },
+                checkStatus: { title: 'Review status' },
+                finding: { title: 'Findings' },
+                userVerdict: { title: 'User verdict' },
+                fixStatus: { title: 'Remediation' },
             },
             valueLabels: {
                 served: 'Delivered',
@@ -96,11 +80,7 @@ export const signalsPageContent = {
                 provided: 'Provided',
             },
             noPublicBuckets: 'No report categories meet the public display threshold yet.',
-            notEnoughTitle: 'Statistics are not public yet',
-            notEnoughDescription:
-                'Counts appear after sufficient signal deliveries. Early or rare results are hidden to protect privacy.',
-            privacyNote:
-                'For privacy, statistics are shown only after at least 10 deliveries; categories with fewer than 5 reports are omitted. Missing categories do not mean zero. Bars compare only visible counts within each group.',
+            unavailable: 'Statistics unavailable',
             suppressed: 'Not available',
         },
     },

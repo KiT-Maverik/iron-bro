@@ -13,53 +13,113 @@ export const technologyFacetKeys = [
 /** Structured attribution fields shared by published signals and proposed signals. */
 export const supportingPublicationConstraints = {
     title: { type: 'string', minLength: 1, maxLength: 300, normalize: { trim: true } },
-    link: { type: 'string', format: 'url', normalize: { trim: true } },
+    link: { type: 'string', format: 'url', maxLength: 2048, normalize: { trim: true } },
 } as const satisfies RefinementConfig;
+
+/** Avoid invisible control and bidi-override characters while permitting normal Unicode names. */
+export const safeDisplayNamePattern = /^[^\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]+$/;
+/** The only permitted path segment in a generated LinkedIn profile link. */
+export const linkedinIdPattern = /^[A-Za-z0-9][A-Za-z0-9-]{1,98}[A-Za-z0-9]$/;
 
 export const signalReporterConstraints = {
-    firstName: { type: 'string', minLength: 1, maxLength: 100, normalize: { trim: true } },
-    lastName: { type: 'string', minLength: 1, maxLength: 100, normalize: { trim: true } },
-    linkedinUrl: { type: 'string', format: 'url', normalize: { trim: true } },
+    firstName: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 100,
+        regex: safeDisplayNamePattern,
+        normalize: { trim: true },
+    },
+    lastName: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 100,
+        regex: safeDisplayNamePattern,
+        normalize: { trim: true },
+    },
+    linkedinId: { type: 'string', minLength: 3, maxLength: 100, regex: linkedinIdPattern, normalize: { trim: true } },
 } as const satisfies RefinementConfig;
 
-/** Curated signal categories; facets remain open-ended values. */
+/** Immutable, three-letter category codes; public numbers are assigned by PostgreSQL. */
+export enum SignalCategoryCode {
+    AIE = 'AIE',
+    ARC = 'ARC',
+    CDQ = 'CDQ',
+    MNT = 'MNT',
+    CRS = 'CRS',
+    SEC = 'SEC',
+    PRF = 'PRF',
+    RLB = 'RLB',
+    TST = 'TST',
+    ALY = 'ALY',
+    UXP = 'UXP',
+    OBS = 'OBS',
+    EFC = 'EFC',
+}
+
+/** Canonical category code for storage, authoring, MCP, and HTTP. */
+export type SignalCategory = `${SignalCategoryCode}`;
+export const signalCategoryCodeValues = Object.values(SignalCategoryCode) as [SignalCategory, ...SignalCategory[]];
+
+/** Labels are presentation metadata, never alternative category identifiers. */
+export const signalCategoryLabels: Readonly<Record<SignalCategory, string>> = {
+    AIE: 'AI engineering',
+    ARC: 'Architecture',
+    CDQ: 'Code Quality',
+    MNT: 'Maintainability',
+    CRS: 'Correctness',
+    SEC: 'Security',
+    PRF: 'Performance',
+    RLB: 'Reliability',
+    TST: 'Test Quality',
+    ALY: 'Accessibility',
+    UXP: 'User Experience',
+    OBS: 'Observability',
+    EFC: 'Engineering Efficiency',
+};
+
+/** Derived public address; never a stored column or relational key. */
+export function formatSignalCode(category: SignalCategory, index: number): string {
+    if (!Number.isSafeInteger(index) || index <= 0)
+        throw new RangeError('Signal index must be a positive safe integer');
+    return `${category}-${String(index).padStart(3, '0')}`;
+}
+
+/** Where to look: one or more review surfaces, independent of the problem category. */
+export const signalAreaValues = [
+    'frontend',
+    'backend',
+    'api',
+    'database',
+    'data-pipelines',
+    'tests',
+    'ci-cd',
+    'infrastructure',
+    'mobile',
+    'tooling',
+    'repository',
+    'documentation',
+    'dependencies',
+    'agent-workflows',
+    'mcp',
+    'prompts',
+    'agent-context',
+    'agent-skills',
+    'rag',
+    'agent-personas',
+    'model-integration',
+    'cross-cutting',
+    'types',
+] as const;
+export type SignalArea = (typeof signalAreaValues)[number];
+
+/** Curated category and area taxonomy; technology facets remain open-ended. */
 export const signalConstraints = {
     id: { type: 'string' },
     name: { type: 'string' },
     summary: { type: 'string' },
     source: { type: 'string', enum: ['human', 'ai'] as const },
-    categories: {
-        type: 'array',
-        items: {
-            type: 'string',
-            enum: [
-                'accessibility',
-                'ai-engineering',
-                'api',
-                'architecture',
-                'backend',
-                'ci',
-                'cloud',
-                'code-quality',
-                'data-engineering',
-                'database',
-                'dependencies',
-                'documentation',
-                'frontend',
-                'github',
-                'mobile',
-                'observability',
-                'performance',
-                'reliability',
-                'security',
-                'testing',
-                'tooling',
-                'types',
-                'ux',
-                'other',
-            ] as const,
-        },
-    },
+    category: { type: 'string', enum: signalCategoryCodeValues },
+    areas: { type: 'array', minItems: 1, items: { type: 'string', enum: signalAreaValues } },
     /**
      * Applicability of the signal to architectural styles (not a review category
      * and NOT one of the six required reporting facets). Empty = unclassified,
@@ -222,7 +282,7 @@ export const signalConstraints = {
     problem: { type: 'string' },
     consequences: { type: 'string' },
     detection: { type: 'string' },
-    remediation: { type: 'string' },
+    recommendations: { type: 'string' },
     exceptions: { type: 'string' },
     supportingPublications: { type: 'array', minItems: 1, items: { type: 'object' } },
     reporter: { type: 'object' },

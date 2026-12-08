@@ -1,7 +1,7 @@
 /* Hall of Fame uses the same restrained green-on-charcoal visual language as the signal catalog. */
 .main {
     min-height: 72vh;
-    padding: 82px 0 120px;
+    padding: var(--page-content-top-gap) 0 0;
     background: radial-gradient(ellipse at 85% 6%, rgba(98, 153, 94, 0.16), transparent 42%), #090e12;
 }
 .eyebrow {
@@ -15,10 +15,8 @@
 }
 .hero {
     max-width: 790px;
-    margin: 0 0 73px;
 }
 .hero h1 {
-    margin: 22px 0 20px;
     font-size: clamp(54px, 8vw, 102px);
     line-height: 1;
     letter-spacing: -0.078em;
@@ -26,24 +24,11 @@
 .hero h1 span {
     color: #c2fa89;
 }
-.lead {
-    margin: 0 0 12px;
-    font-size: clamp(19px, 2.4vw, 25px);
-    font-weight: 650;
-    letter-spacing: -0.025em;
-}
-.description {
-    max-width: 670px;
-    color: #a2b4a7;
-    line-height: 1.8;
-    font-size: 15px;
-    margin: 0;
-}
+
 .directory,
 .contributions {
     max-width: 1150px;
 }
-.listHeader,
 .contributionsHeading {
     padding-bottom: 28px;
     margin-bottom: 4px;
@@ -53,56 +38,18 @@
     align-items: end;
     gap: 28px;
 }
-.listHeader h2,
 .contributionsHeading h2 {
     font-size: clamp(30px, 4vw, 45px);
     letter-spacing: -0.06em;
     margin: 10px 0 8px;
 }
-.listHeader p,
 .contributionsHeading p {
     font-size: 13px;
     line-height: 1.7;
     color: #9aada0;
     margin: 0;
 }
-.totalCount {
-    text-align: right;
-    flex-shrink: 0;
-}
-.totalCount strong {
-    display: block;
-    font-size: 38px;
-    line-height: 1;
-    color: #c2fa89;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.045em;
-}
-.totalCount span {
-    display: block;
-    margin-top: 9px;
-    color: #8fa794;
-    font:
-        700 10px ui-monospace,
-        Menlo,
-        monospace;
-    letter-spacing: 0.08em;
-}
-.columnLabels {
-    padding: 19px 25px;
-    display: grid;
-    grid-template-columns: 88px minmax(0, 1fr) 167px;
-    color: #83998a;
-    font:
-        700 10px ui-monospace,
-        Menlo,
-        monospace;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
-}
-.columnLabels span:last-child {
-    text-align: right;
-}
+
 .reporterList {
     padding: 0;
     margin: 0;
@@ -112,7 +59,7 @@
 }
 .reporterRow {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr) 167px;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     padding: 25px 24px;
     gap: 0;
@@ -128,19 +75,7 @@
     border-color: rgba(194, 250, 137, 0.44);
     background: #15211e;
 }
-.rank,
-.topRank {
-    color: #8d9f94;
-    font:
-        700 18px ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    font-variant-numeric: tabular-nums;
-}
-.topRank {
-    color: #c2fa89;
-}
+
 .person {
     display: flex;
     align-items: center;
@@ -272,15 +207,7 @@
     opacity: 0.42;
     cursor: not-allowed;
 }
-.privacyNote {
-    border-top: 1px solid rgba(211, 230, 216, 0.12);
-    margin: 37px 0 0;
-    padding-top: 24px;
-    font-size: 12px;
-    line-height: 1.8;
-    color: #8da496;
-    max-width: 800px;
-}
+
 .back {
     display: inline-block;
     color: #bddf9f;
@@ -420,19 +347,10 @@
 }
 @media (max-width: 800px) {
     .main {
-        padding: 55px 0 85px;
-    }
-    .hero {
-        margin-bottom: 48px;
-    }
-    .columnLabels {
-        display: none;
-    }
-    .listHeader {
-        margin-bottom: 22px;
+        padding: var(--page-content-top-gap) 0 0;
     }
     .reporterRow {
-        grid-template-columns: 65px minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto;
         padding: 19px;
     }
     .person {
@@ -454,12 +372,8 @@
         font-size: clamp(49px, 12vw, 66px);
     }
     .reporterRow {
-        grid-template-columns: 49px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         gap: 10px;
-    }
-    .rank,
-    .topRank {
-        font-size: 14px;
     }
     .avatar {
         width: 42px;
@@ -473,7 +387,6 @@
         font-size: 10px;
     }
     .rowEnd {
-        grid-column: 2;
         justify-content: space-between;
         padding-left: 54px;
     }

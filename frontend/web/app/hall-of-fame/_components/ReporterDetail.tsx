@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { DEFAULT_PAGE_SIZE } from '@iron-bro/contracts/api';
 import { PublicApiError } from '@iron-bro/api';
 import { useGetReporter } from '@iron-bro/api-hooks/endpoints/visitor/reporters';
 import { hallOfFameContent as copy } from '../../../content/hallOfFame.content';
 import styles from '../hall-of-fame.module.css';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 export function ReporterDetail({ reporterId }: { reporterId: string }) {
     const [offset, setOffset] = useState(0);
@@ -21,7 +22,17 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
         limit: PAGE_SIZE,
         offset,
     });
-    const name = reporter ? `${reporter.firstName} ${reporter.lastName}` : '';
+    const name = reporter
+        ? reporter.firstName && reporter.lastName
+            ? `${reporter.firstName} ${reporter.lastName}`
+            : reporter.displayName
+        : '';
+    const initials = name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0] ?? '')
+        .join('')
+        .toUpperCase();
 
     return (
         <article className={styles.detail}>
@@ -59,14 +70,23 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
                         <span className={styles.eyebrow}>{copy.profile.eyebrow}</span>
                         <div className={styles.profileIdentity}>
                             <div className={styles.largeAvatar} aria-hidden="true">
-                                {reporter.firstName[0]?.toUpperCase()}
-                                {reporter.lastName[0]?.toUpperCase()}
+                                {initials}
                             </div>
                             <div className={styles.profileTitle}>
                                 <h1>{name}</h1>
-                                <a href={reporter.linkedinUrl} target="_blank" rel="noopener noreferrer">
-                                    LinkedIn profile <span aria-hidden="true">↗</span>
-                                </a>
+                                {reporter.linkedinId ? (
+                                    <a
+                                        href={`https://www.linkedin.com/in/${encodeURIComponent(reporter.linkedinId)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        LinkedIn profile <span aria-hidden="true">↗</span>
+                                    </a>
+                                ) : (
+                                    <span>
+                                        {reporter.identityType === 'iron-bro' ? 'Iron Bro' : 'Meatbag'} · self-declared
+                                    </span>
+                                )}
                             </div>
                             <div className={styles.profileTotal}>
                                 <strong>{reporter.publishedSignalCount}</strong>
@@ -105,12 +125,12 @@ export function ReporterDetail({ reporterId }: { reporterId: string }) {
                                         </h3>
                                         <p>{signal.summary}</p>
                                         <div className={styles.categoryList}>
-                                            {signal.categories.map((category) => (
-                                                <Link
-                                                    key={category}
-                                                    href={`/signals?category=${encodeURIComponent(category)}`}
-                                                >
-                                                    {category}
+                                            <Link href={`/signals?category=${encodeURIComponent(signal.category)}`}>
+                                                {signal.category}
+                                            </Link>
+                                            {signal.areas.map((area) => (
+                                                <Link key={area} href={`/signals?area=${encodeURIComponent(area)}`}>
+                                                    {area}
                                                 </Link>
                                             ))}
                                         </div>

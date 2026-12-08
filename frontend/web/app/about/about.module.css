@@ -1,27 +1,44 @@
+/* Only the page boundaries use the shared header/footer spacing tokens.
+   Interior sections keep their independent editorial rhythm. */
+main.aboutMain > .introduction:first-child {
+    padding-top: var(--page-header-content-gap);
+}
+
+main.aboutMain > .contact:last-child {
+    padding-bottom: var(--page-footer-content-gap);
+}
+
 .introduction {
     background: radial-gradient(ellipse at 80% 10%, rgba(72, 116, 72, 0.15), transparent 55%), #090e12;
 }
 
-.introGrid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.75fr);
-    align-items: center;
-    gap: clamp(40px, 8vw, 110px);
-}
-
 .heading {
-    font-size: clamp(46px, 6vw, 80px);
-    line-height: 1.04;
+    font-size: clamp(24px, 5vw, 72px);
+    line-height: 1.06;
     font-weight: 760;
     letter-spacing: -0.075em;
-    max-width: 800px;
     margin: 0 0 32px;
 }
 
-.heading span,
+.heading > span {
+    display: block;
+    white-space: nowrap;
+}
+
+.heading > span:last-child,
+.contact h2 span {
+    color: var(--accent);
+}
+
 .contact h2 span {
     display: block;
-    color: var(--accent);
+}
+
+.introGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 330px);
+    align-items: start;
+    gap: clamp(24px, 4vw, 56px);
 }
 
 .paragraphs {
@@ -34,15 +51,22 @@
     font-size: 15px;
     line-height: 1.95;
     margin: 0 0 20px;
+    text-align: justify;
+    hyphens: auto;
 }
 
 .experience {
     display: flex;
     flex-direction: column;
-    padding: clamp(28px, 4vw, 42px);
+    align-items: center;
+    justify-self: end;
+    width: 100%;
+    max-width: 330px;
+    padding: 24px 18px;
     border: 1px solid #456448;
     border-radius: 10px;
     background: linear-gradient(145deg, rgba(194, 250, 137, 0.09), transparent 58%), #111c1e;
+    text-align: center;
 }
 
 .experienceEyebrow {
@@ -52,29 +76,34 @@
         Menlo,
         Consolas,
         monospace;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
 }
 
 .experience strong {
-    font-size: clamp(43px, 5vw, 67px);
+    font-size: clamp(40px, 4vw, 54px);
     letter-spacing: -0.07em;
     line-height: 1.1;
-    margin-top: 34px;
+    margin-top: 18px;
 }
 
 .experienceLabel {
     color: #d5e3d3;
-    font-size: 13px;
-    margin-top: 10px;
+    font-size: clamp(10px, calc(1vw + 6px), 13px);
+    line-height: 1.6;
+    margin-top: 9px;
+    white-space: nowrap;
 }
 
 .experience p {
     border-top: 1px solid rgba(211, 230, 216, 0.14);
-    padding-top: 22px;
-    margin: 36px 0 0;
+    padding-top: 18px;
+    margin: 22px 0 0;
+    max-width: 230px;
     font-size: 13px;
     color: #9fafaa;
-    line-height: 1.75;
+    line-height: 1.7;
+    white-space: pre-line;
 }
 
 .storyGrid {
@@ -109,17 +138,31 @@
     margin-top: 20px;
 }
 
-@media (max-width: 800px) {
-    .introGrid,
-    .storyGrid {
-        grid-template-columns: 1fr;
-    }
-
+@media (max-width: 960px) {
     .introGrid {
+        grid-template-columns: 1fr;
         gap: 38px;
     }
 
     .experience {
-        max-width: 500px;
+        justify-self: center;
+    }
+}
+
+@media (max-width: 800px) {
+    .storyGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 490px) {
+    .heading {
+        font-size: clamp(20px, 6vw, 28px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kickerText::after {
+        animation: none;
     }
 }

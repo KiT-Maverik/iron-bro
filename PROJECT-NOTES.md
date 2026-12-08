@@ -37,7 +37,7 @@ Future product design should be grounded in separate explicit user requests rath
 
 ## Structured future-product ideas
 
-See [To-Dos/](To-Dos/README.md) for the 26 individual future-site and API ideas captured from the conversation. These are independently documented options and agreed boundaries, **not approved implementation tasks**. The current goal remains knowledge capture.
+See [To-Dos/](To-Dos/README.md) for the remaining future-site and API ideas captured from the conversation. These are independently documented options and agreed boundaries, **not approved implementation tasks**. The current goal remains knowledge capture.
 
 ## Agent contribution and catalog discovery (future work)
 

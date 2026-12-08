@@ -14,10 +14,10 @@ const run = async () => {
         const health = await fetch(`${baseUrl}/health`);
         if (health.status !== 200) throw new Error(`Health check: ${health.status}`);
 
-        const invalidList = await fetch(`${baseUrl}${apiModule.visitor}${visitorRoute.signal.index}`);
+        const invalidList = await fetch(`${baseUrl}${apiModule.visitor}${visitorRoute.signal.index}?category=invalid`);
         if (invalidList.status !== 400) throw new Error(`Visitor list validation check: ${invalidList.status}`);
 
-        const anonymousMcp = await fetch(`${baseUrl}${mcpApiRoutes.getSignals}`, { method: 'POST' });
+        const anonymousMcp = await fetch(`${baseUrl}${mcpApiRoutes.startReview}`, { method: 'POST' });
         if (anonymousMcp.status !== 401 && anonymousMcp.status !== 503) {
             throw new Error(`MCP authentication boundary check: ${anonymousMcp.status}`);
         }

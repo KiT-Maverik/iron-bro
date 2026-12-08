@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { aboutContent as content } from '../../content/about.content';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { Breadcrumbs } from '../_components/Breadcrumbs';
 import styles from '../page.module.css';
 import aboutStyles from './about.module.css';
 
@@ -22,31 +23,39 @@ export default function AboutPage() {
         <div className={styles.site}>
             <SiteHeader />
 
-            <main id={content.topId}>
+            <main id={content.topId} className={aboutStyles.aboutMain}>
                 <section
                     className={[styles.section, aboutStyles.introduction].join(' ')}
                     id={content.id}
                     aria-labelledby={content.titleId}
                 >
-                    <div className={[styles.container, aboutStyles.introGrid].join(' ')}>
-                        <div>
-                            <div className={styles.kicker}>{content.eyebrow}</div>
-                            <h1 className={aboutStyles.heading} id={content.titleId}>
-                                {content.title.primary}
-                                <span>{content.title.accent}</span>
-                            </h1>
+                    <div className={styles.container}>
+                        <div className={styles.kicker}>
+                            <Breadcrumbs
+                                items={[
+                                    { text: 'Iron Bro', href: '/' },
+                                    { text: 'Personnel' },
+                                    { text: content.eyebrow },
+                                ]}
+                            />
+                        </div>
+                        <h1 className={aboutStyles.heading} id={content.titleId}>
+                            <span>{content.title.primary}</span>
+                            <span>{content.title.accent}</span>
+                        </h1>
+                        <div className={aboutStyles.introGrid}>
                             <div className={aboutStyles.paragraphs}>
                                 {content.introduction.map((paragraph) => (
                                     <p key={paragraph}>{paragraph}</p>
                                 ))}
                             </div>
+                            <aside className={aboutStyles.experience} aria-label={content.experience.label}>
+                                <span className={aboutStyles.experienceEyebrow}>{content.experience.eyebrow}</span>
+                                <strong>{content.experience.value}</strong>
+                                <span className={aboutStyles.experienceLabel}>{content.experience.label}</span>
+                                <p>{content.experience.focus}</p>
+                            </aside>
                         </div>
-                        <aside className={aboutStyles.experience} aria-label={content.experience.label}>
-                            <span className={aboutStyles.experienceEyebrow}>{content.experience.eyebrow}</span>
-                            <strong>{content.experience.value}</strong>
-                            <span className={aboutStyles.experienceLabel}>{content.experience.label}</span>
-                            <p>{content.experience.focus}</p>
-                        </aside>
                     </div>
                 </section>
 
@@ -91,7 +100,6 @@ export default function AboutPage() {
                             rel="noopener noreferrer"
                         >
                             {content.contact.action.label}
-                            <span aria-hidden="true">↗</span>
                         </a>
                     </div>
                 </section>

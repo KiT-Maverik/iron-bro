@@ -1,4 +1,11 @@
 :root {
+    /* Consistent page rhythm, including pages without PageHeader. */
+    --page-content-top-gap: 40px;
+    --page-content-gap: 40px;
+    --page-header-content-gap: var(--page-content-gap);
+    --page-footer-content-gap: var(--page-content-gap);
+    --page-title-top-gap: 8px;
+    --page-title-subtitle-gap: 8px;
     color-scheme: dark;
     font-family: Arial, Helvetica, sans-serif;
     font-synthesis: none;
@@ -10,6 +17,8 @@
 }
 html {
     scroll-behavior: smooth;
+    /* Prevent horizontal jumps when routes or filters gain/lose a vertical scrollbar. */
+    scrollbar-gutter: stable;
 }
 body {
     margin: 0;

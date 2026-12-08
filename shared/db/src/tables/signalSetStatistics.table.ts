@@ -1,13 +1,13 @@
 import { sql } from 'drizzle-orm';
-import { bigint, check, pgTable, text } from 'drizzle-orm/pg-core';
+import { bigint, check, pgTable, uuid } from 'drizzle-orm/pg-core';
 
 import { SignalSets_Table } from './signalSet.table.js';
 
-/** One atomic lifetime counter per signal set, across all requested pages. */
+/** Legacy MCP-only issuance counter; older rows may include catalog reads. Not authoritative for analytics. */
 export const SignalSetStatistics_Table = pgTable(
     'signal_set_statistics',
     {
-        setId: text('set_id')
+        setId: uuid('set_id')
             .primaryKey()
             .references(() => SignalSets_Table.id, { onDelete: 'cascade' }),
         deliveryCount: bigint('delivery_count', { mode: 'number' }).notNull().default(0),

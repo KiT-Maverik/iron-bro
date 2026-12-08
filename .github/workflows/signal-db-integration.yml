@@ -1,0 +1,91 @@
+name: Signal Database Integration
+
+on:
+    pull_request:
+        branches:
+            [develop, master, integration/issue-121-premium-thresholds, integration/iron-bro-2-professional-network]
+        types: [opened, synchronize, reopened, edited, ready_for_review]
+        paths:
+            - 'shared/db/**'
+            - 'shared/contracts/**'
+            - 'backend/server/services/**'
+            - 'frontend/web/**'
+            - 'backend/server/lib/postgres.ts'
+            - '.github/workflows/signal-db-integration.yml'
+
+permissions:
+    contents: read
+
+jobs:
+    postgres:
+        name: Fresh PostgreSQL Schema and Production Checks
+        if: >-
+            ${{
+                github.event.pull_request.draft == false ||
+                contains(github.event.pull_request.body, '<!-- ci:production-quality -->')
+            }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 35
+        env:
+            CI: 'true'
+            NEXT_TELEMETRY_DISABLED: '1'
+        services:
+            postgres:
+                image: postgres:16-alpine
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: iron_bro_ci
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d iron_bro_ci"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Install locked dependencies
+              run: npm ci --no-audit --no-fund
+
+            - name: Check changed-file formatting
+              env:
+                  FORMAT_BASE_BRANCH: ${{ github.base_ref || 'develop' }}
+              run: npm run ci:format:check
+
+            - name: Build shared dependencies
+              run: npm run app:build:dependencies
+
+            - name: Type-check every active workspace
+              run: npm run code:check-types
+
+            - name: Lint active workspaces
+              run: npm run code:lint
+
+            - name: Test generated Drizzle baseline and triggers against disposable PostgreSQL
+              env:
+                  IRON_BRO_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/iron_bro_ci
+              run: npm run -w @iron-bro/db test
+
+            - name: Forward-upgrade populated pre-137 schema (never production)
+              if: github.event.pull_request.head.ref == 'feature/iron-bro-2-e-frozen-review-snapshot'
+              run: bash scripts/ci/test-frozen-selection-upgrade.sh
+
+            - name: Run full workspace test suite
+              run: npm test
+
+            - name: Build production backend
+              run: npm run -w @iron-bro/server app:build
+
+            - name: Build production frontend
+              run: npm run -w @iron-bro/web app:build

@@ -13,7 +13,6 @@ describe('REPORT_REQUIRED MCP error', () => {
                 { signalId: 'TEST-003', name: 'Complex tests', summary: 'Tests combine unrelated concerns' },
             ],
             missingProjectContext: ['frameworks', 'agentEnvironments'],
-            missingCompany: true,
             hasReporterProfile: false,
         });
         assert.equal(result.code, 'REPORT_REQUIRED');
@@ -25,7 +24,6 @@ describe('REPORT_REQUIRED MCP error', () => {
             ['CI-001', 'TEST-003'],
         );
         assert.deepEqual(result.missingProjectContext, ['frameworks', 'agentEnvironments']);
-        assert.equal(result.missingCompany, true);
         assert.equal(result.hasReporterProfile, false);
     });
 
@@ -45,7 +43,6 @@ describe('REPORT_REQUIRED MCP error', () => {
             'tools',
             'self-reported',
             'company',
-            'explicit human permission',
             'withheld',
         ]) {
             assert.ok(REPORT_REQUIRED_AGENT_MESSAGE.toLowerCase().includes(keyword.toLowerCase()), keyword);

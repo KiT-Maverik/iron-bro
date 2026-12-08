@@ -5,10 +5,8 @@ import { handleCreateReporterProfile } from './createReporterProfile';
 
 test('create_reporter_profile refuses unauthenticated profile creation', async () => {
     const input = CreateReporterProfile_Input_Schema.parse({
-        firstName: 'Ada',
-        lastName: 'Lovelace',
-        linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace',
-        showOnLeaderboard: false,
+        displayName: 'Iron Bro Alpha',
+        identityType: 'iron-bro',
     });
     const result = await handleCreateReporterProfile(input);
     assert.equal('isError' in result && result.isError, true);

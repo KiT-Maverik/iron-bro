@@ -1,29 +1,9 @@
 import { z } from 'zod';
+import { signalReporterConstraints, signalConstraints } from '../constants/signal.constraints.js';
+import { PublicationInput_Schema } from './publication.schema.js';
 
-import {
-    supportingPublicationConstraints,
-    signalReporterConstraints,
-    signalConstraints,
-} from '../constants/signal.constraints.js';
-
-/** Supporting references are citations, not proof that the source endorses the signal. */
-export const SignalSupportingPublication_Schema = z
-    .object({
-        title: z
-            .string()
-            .trim()
-            .min(supportingPublicationConstraints.title.minLength)
-            .max(supportingPublicationConstraints.title.maxLength),
-        link: z
-            .string()
-            .trim()
-            .url()
-            .refine(
-                (value) => URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol),
-                'Supporting publication must have an HTTP(S) URL',
-            ),
-    })
-    .strict();
+/** Proposal source metadata, distinct from editorial published-signal slug references. */
+export const SignalSupportingPublication_Schema = PublicationInput_Schema;
 
 /**
  * Reporter is an optional, self-reported discoverer of a catalog signal.
@@ -35,25 +15,20 @@ export const SignalReporter_Schema = z
             .string()
             .trim()
             .min(signalReporterConstraints.firstName.minLength)
-            .max(signalReporterConstraints.firstName.maxLength),
+            .max(signalReporterConstraints.firstName.maxLength)
+            .regex(signalReporterConstraints.firstName.regex),
         lastName: z
             .string()
             .trim()
             .min(signalReporterConstraints.lastName.minLength)
-            .max(signalReporterConstraints.lastName.maxLength),
-        linkedinUrl: z
+            .max(signalReporterConstraints.lastName.maxLength)
+            .regex(signalReporterConstraints.lastName.regex),
+        linkedinId: z
             .string()
             .trim()
-            .url()
-            .refine((value) => {
-                if (!URL.canParse(value)) return false;
-                const parsed = new URL(value);
-                return (
-                    parsed.protocol === 'https:' &&
-                    (parsed.hostname === 'linkedin.com' || parsed.hostname === 'www.linkedin.com') &&
-                    /^\/(?:in|pub)\/[^/]+/.test(parsed.pathname)
-                );
-            }, 'Reporter LinkedIn URL must be an HTTPS personal profile link'),
+            .min(signalReporterConstraints.linkedinId.minLength)
+            .max(signalReporterConstraints.linkedinId.maxLength)
+            .regex(signalReporterConstraints.linkedinId.regex, 'Use the LinkedIn /in/ profile identifier, not a URL'),
     })
     .strict();
 

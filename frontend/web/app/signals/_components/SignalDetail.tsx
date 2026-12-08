@@ -1,36 +1,95 @@
 'use client';
 
 import Link from 'next/link';
-
+import { useState } from 'react';
+import type { PublicSignal } from '@iron-bro/contracts/api';
 import { useGetSignal } from '@iron-bro/api-hooks/endpoints/visitor/signals';
-import type { SignalCategory } from '../_utils/categories';
-import { categoryLabel } from '../_utils/categoryLabel';
+import { PageHeader } from '../../_components/PageHeader';
+import { Tab, TabPanel } from '../../_components/TabPanel';
+import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { SignalStatistics } from './SignalStatistics';
 import { signalsPageContent as copy } from '../../../content/signals.content';
+import { buildSignalReviewPrompt } from '../../../content/signalReviewPrompt';
 import styles from '../signals.module.css';
 
-type Props = {
-    signalId: string;
-    category: SignalCategory | null;
-    setId?: string;
-};
+type Props = { signalSlug: string; backQuery?: string };
+type SignalTab = 'info' | 'performance';
+type Publication = PublicSignal['supportingPublications'][number];
 
-export function SignalDetail({ signalId, category, setId }: Props) {
-    const { signal, getSignal: query } = useGetSignal(signalId);
-    const fallbackCategory = category ?? signal?.categories[0] ?? 'architecture';
-    const backLink = setId
-        ? `/signals?setId=${encodeURIComponent(setId)}`
-        : `/signals?category=${encodeURIComponent(fallbackCategory)}`;
+function PublicationItems({ items }: { items: Publication[] }) {
+    return (
+        <ul className={styles.publicationItems}>
+            {items.map((publication) => (
+                <li key={publication.id}>
+                    {publication.url ? (
+                        <a
+                            className={styles.publicationItem}
+                            href={publication.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {publication.title} <span aria-hidden="true">↗</span>
+                        </a>
+                    ) : (
+                        <span className={styles.publicationItem}>{publication.title}</span>
+                    )}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function SupportingPublications({
+    publications,
+    signalSlug,
+}: {
+    publications: PublicSignal['supportingPublications'];
+    signalSlug: string;
+}) {
+    const books = publications.filter((publication) => publication.type === 'book');
+    const articles = publications.filter((publication) => publication.type === 'article');
+    const repositories = publications.filter((publication) => publication.type === 'repository');
+    return (
+        <section className={styles.asideCard} aria-labelledby="supporting-publications-heading">
+            <h2 id="supporting-publications-heading">{copy.detail.publications}</h2>
+            <div className={styles.asideDivider} />
+            {books.length === 0 && articles.length === 0 && repositories.length === 0 && (
+                <p>No supporting sources have been linked yet.</p>
+            )}
+            {books.length > 0 && (
+                <section className={styles.publicationGroup}>
+                    <h3>{copy.detail.publicationGroups.books}</h3>
+                    <PublicationItems items={books} />
+                </section>
+            )}
+            {articles.length > 0 && (
+                <section className={styles.publicationGroup}>
+                    <h3>{copy.detail.publicationGroups.articles}</h3>
+                    <PublicationItems items={articles} />
+                </section>
+            )}
+            {repositories.length > 0 && (
+                <section className={styles.publicationGroup}>
+                    <h3>{copy.detail.publicationGroups.repositories}</h3>
+                    <PublicationItems items={repositories} />
+                </section>
+            )}
+            <Link className={styles.publicationItem} href={'/report?signal=' + encodeURIComponent(signalSlug)}>
+                Suggest a source ↗
+            </Link>
+        </section>
+    );
+}
+
+export function SignalDetail({ signalSlug, backQuery }: Props) {
+    const [tab, setTab] = useState<SignalTab>('info');
+    const backHref = backQuery ? '/signals?' + backQuery : '/signals';
+    const { signal, getSignal: query } = useGetSignal(signalSlug);
 
     if (query.isPending) {
         return (
-            <div className={styles.detailPage}>
-                <Link className={styles.back} href={backLink}>
-                    ← {copy.detail.backToCatalog}
-                </Link>
-                <div className={styles.state} role="status">
-                    {copy.detail.loading}
-                </div>
+            <div className={styles.state} role="status">
+                {copy.detail.loading}
             </div>
         );
     }
@@ -38,19 +97,17 @@ export function SignalDetail({ signalId, category, setId }: Props) {
     if (query.isError) {
         const notFound = 'status' in query.error && query.error.status === 404;
         return (
-            <div className={styles.detailPage}>
-                <Link className={styles.back} href={backLink}>
-                    ← {copy.detail.backToCatalog}
-                </Link>
-                <div className={styles.state} role="alert">
-                    <h1>{notFound ? copy.detail.notFound : copy.detail.error}</h1>
-                    {!notFound && <p>{query.error.message}</p>}
-                    {!notFound && (
-                        <button type="button" onClick={() => void query.refetch()}>
-                            {copy.detail.retry}
-                        </button>
-                    )}
-                </div>
+            <div className={styles.state} role="alert">
+                <h1>{notFound ? copy.detail.notFound : copy.detail.error}</h1>
+                {!notFound && <p>{query.error.message}</p>}
+                {!notFound && (
+                    <button type="button" onClick={() => void query.refetch()}>
+                        {copy.detail.retry}
+                    </button>
+                )}
+                <p>
+                    <Link href={backHref}>{copy.detail.catalog}</Link>
+                </p>
             </div>
         );
     }
@@ -62,7 +119,7 @@ export function SignalDetail({ signalId, category, setId }: Props) {
         { title: copy.detail.fields.problem, body: signal.problem },
         { title: copy.detail.fields.consequences, body: signal.consequences },
         { title: copy.detail.fields.detection, body: signal.detection },
-        { title: copy.detail.fields.remediation, body: signal.remediation },
+        { title: copy.detail.fields.recommendations, body: signal.recommendations },
         { title: copy.detail.fields.exceptions, body: signal.exceptions },
     ].filter((item) => item.body);
 
@@ -78,80 +135,147 @@ export function SignalDetail({ signalId, category, setId }: Props) {
 
     return (
         <article className={styles.detailPage}>
-            <Link className={styles.back} href={backLink}>
-                ← {copy.detail.backToCatalog}
-            </Link>
-            <header className={styles.detailHeader}>
-                <span className={styles.eyebrow}>{copy.detail.eyebrow}</span>
-                <div className={styles.detailMeta}>
-                    <code>{signal.id}</code>
-                    <span>
-                        {copy.detail.origin}: {copy.detail.sourceLabels[signal.source]}
-                    </span>
-                </div>
-                <h1>{signal.name}</h1>
-                <p className={styles.detailSummary}>{signal.summary}</p>
-                <div className={styles.tags}>
-                    {signal.categories.map((item) => (
-                        <Link href={`/signals?category=${encodeURIComponent(item)}`} key={item}>
-                            {categoryLabel(item)}
-                        </Link>
-                    ))}
-                </div>
-            </header>
-
-            <div className={styles.note} role="note">
-                {copy.detail.disclaimer}
-            </div>
-
-            <div className={styles.detailLayout}>
-                <div className={styles.detailSections}>
-                    {details.map(({ title, body }) => (
-                        <section className={styles.detailSection} key={title}>
-                            <h2>{title}</h2>
-                            <p>{body}</p>
-                        </section>
-                    ))}
-                    {signal.supportingPublications && signal.supportingPublications.length > 0 && (
-                        <section className={styles.detailSection}>
-                            <h2>{copy.detail.publications}</h2>
-                            <ul className={styles.publications}>
-                                {signal.supportingPublications.map(({ title, link }) => (
-                                    <li key={link}>
-                                        <a href={link} target="_blank" rel="noopener noreferrer">
-                                            {title} ↗
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    )}
-                </div>
-
-                <aside className={styles.applicability}>
-                    <h2>{copy.detail.applicability}</h2>
-                    {facets.map(({ label, values }) => (
-                        <section className={styles.facet} key={label}>
-                            <h3>{label}</h3>
-                            <div className={styles.tags}>
-                                {values.map((item) => (
-                                    <span key={item}>{item}</span>
+            <PageHeader
+                className={styles.detailHeader}
+                breadcrumbs={[
+                    { text: 'Iron Bro', href: '/' },
+                    { text: 'Signals', href: '/signals' },
+                    {
+                        text: categoryLabel(signal.category),
+                        href: '/signals?category=' + encodeURIComponent(signal.category),
+                    },
+                    { text: signal.code },
+                ]}
+                title={signal.name}
+                description={signal.summary}
+                descriptionClassName={styles.detailSummary}
+                showPrompt
+                promptText={buildSignalReviewPrompt(signal)}
+                promptLabels={{
+                    copyButton: 'Copy prompt',
+                    noteLine1: 'Want to check your codebase?',
+                    noteLine2: 'Feed this signal prompt to your agent.',
+                    previewTitle: 'Review your code against this signal',
+                    previewDescription:
+                        'Send this prompt to your coding agent to investigate this exact Iron Bro signal.',
+                    promptTextLabel: 'Single-signal review prompt text',
+                }}
+            />
+            <TabPanel<SignalTab>
+                value={tab}
+                onChange={setTab}
+                ariaLabel="Signal details sections"
+                panelId="signal-detail-tab-content"
+                id="signal-detail-tabs"
+            >
+                <Tab value="info">Info</Tab>
+                <Tab value="performance">Performance</Tab>
+            </TabPanel>
+            <div
+                id="signal-detail-tab-content"
+                className={styles.signalTabContent}
+                role="tabpanel"
+                aria-labelledby={`signal-detail-tabs-tab-${tab === 'info' ? 0 : 1}`}
+                tabIndex={0}
+            >
+                {tab === 'info' ? (
+                    <>
+                        <div className={styles.detailLayout}>
+                            <div className={styles.detailSections}>
+                                {details.map(({ title, body }) => (
+                                    <section className={styles.detailSection} key={title}>
+                                        <h2>{title}</h2>
+                                        <p>{body}</p>
+                                    </section>
                                 ))}
                             </div>
-                        </section>
-                    ))}
-                    {signal.reporter && (
-                        <section className={styles.facet}>
-                            <h3>{copy.detail.reporter}</h3>
-                            <a href={signal.reporter.linkedinUrl} target="_blank" rel="noopener noreferrer">
-                                {signal.reporter.firstName} {signal.reporter.lastName} ↗
-                            </a>
-                        </section>
-                    )}
-                    <p className={styles.sourceNote}>{copy.detail.sourceNote}</p>
-                </aside>
+
+                            <aside className={styles.detailAside}>
+                                <section className={styles.asideCard} aria-labelledby="signal-attributes-heading">
+                                    <h2 id="signal-attributes-heading">{copy.detail.attributes}</h2>
+                                    <div className={styles.asideDivider} />
+                                    <section className={styles.attribute}>
+                                        <h3>{copy.detail.category}</h3>
+                                        <div className={styles.tags}>
+                                            <Link href={'/signals?category=' + encodeURIComponent(signal.category)}>
+                                                {categoryLabel(signal.category)}
+                                            </Link>
+                                        </div>
+                                    </section>
+                                    <section className={styles.attribute}>
+                                        <h3>{copy.detail.areas}</h3>
+                                        <div className={styles.tags}>
+                                            {signal.areas.map((area) => (
+                                                <Link key={area} href={'/signals?area=' + encodeURIComponent(area)}>
+                                                    {areaLabel(area)}
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </section>
+                                    {facets.map(({ label, values }) => (
+                                        <section className={styles.attribute} key={label}>
+                                            <h3>{label}</h3>
+                                            <div className={styles.tags}>
+                                                {values.map((value) => (
+                                                    <span key={value}>{value}</span>
+                                                ))}
+                                            </div>
+                                        </section>
+                                    ))}
+                                    {signal.reporterPersona ? (
+                                        <section className={styles.attribute}>
+                                            <h3>{copy.detail.reporter}</h3>
+                                            {signal.reporterPersona.hasPublicProfile ? (
+                                                <Link
+                                                    className={styles.reporterLink}
+                                                    href={
+                                                        '/hall-of-fame/' +
+                                                        encodeURIComponent(signal.reporterPersona.publicId)
+                                                    }
+                                                >
+                                                    {signal.reporterPersona.displayName} ↗
+                                                </Link>
+                                            ) : (
+                                                <span>{signal.reporterPersona.displayName}</span>
+                                            )}
+                                            <p>
+                                                Credited for this signal ·{' '}
+                                                {signal.reporterPersona.identityType === 'meatbag'
+                                                    ? 'Meatbag'
+                                                    : 'Iron Bro'}{' '}
+                                                (self-declared)
+                                            </p>
+                                        </section>
+                                    ) : (
+                                        signal.reporter && (
+                                            <section className={styles.attribute}>
+                                                <h3>{copy.detail.reporter}</h3>
+                                                <a
+                                                    className={styles.reporterLink}
+                                                    href={
+                                                        'https://www.linkedin.com/in/' +
+                                                        encodeURIComponent(signal.reporter.linkedinId)
+                                                    }
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    {signal.reporter.firstName} {signal.reporter.lastName} ↗
+                                                </a>
+                                            </section>
+                                        )
+                                    )}
+                                </section>
+                                <SupportingPublications
+                                    publications={signal.supportingPublications}
+                                    signalSlug={signalSlug}
+                                />
+                            </aside>
+                        </div>
+                    </>
+                ) : (
+                    <SignalStatistics statistics={signal.statistics} scores={signal.statistics?.scores} />
+                )}
             </div>
-            <SignalStatistics statistics={signal.statistics} />
         </article>
     );
 }

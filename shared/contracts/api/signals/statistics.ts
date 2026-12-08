@@ -11,13 +11,13 @@ import { SignalId_Input_Schema } from './common';
 const Count_Schema = z.number().int().nonnegative();
 export const SignalStatistics_Schema = z
     .object({
-        available: z.boolean(),
         delivery: z.object({ served: Count_Schema.optional() }).strict(),
         checkStatus: z.partialRecord(z.enum(reportedCheckStatuses), Count_Schema),
         finding: z.partialRecord(z.enum(reviewCheckConstraints.finding.enum), Count_Schema),
         userVerdict: z.partialRecord(z.enum(reviewCheckConstraints.userVerdict.enum), Count_Schema),
         fixStatus: z.partialRecord(z.enum(reviewCheckConstraints.fixStatus.enum), Count_Schema),
         userNote: z.partialRecord(z.enum(['provided', ...reportPlaceholderValues]), Count_Schema),
+        signalFeedback: z.partialRecord(z.enum(reviewCheckConstraints.signalFeedback.enum), Count_Schema),
     })
     .strict();
 export type SignalStatistics = z.infer<typeof SignalStatistics_Schema>;
@@ -26,17 +26,18 @@ export type SignalStatistics = z.infer<typeof SignalStatistics_Schema>;
 export const GetSignalStatistics_Input_Schema = SignalId_Input_Schema;
 export const GetSignalStatistics_Output_Schema = z
     .object({
-        signalId: z.string(),
-        available: z.boolean(),
-        buckets: z.array(
-            z
-                .object({
-                    parameter: z.enum(signalStatisticParameters),
-                    value: z.string(),
-                    count: Count_Schema,
-                })
-                .strict(),
-        ),
+        signalId: z.uuid(),
+        buckets: z
+            .array(
+                z
+                    .object({
+                        parameter: z.enum(signalStatisticParameters),
+                        value: z.string(),
+                        count: Count_Schema,
+                    })
+                    .strict(),
+            )
+            .nullable(),
     })
     .strict();
 export type GetSignalStatistics_Input = z.input<typeof GetSignalStatistics_Input_Schema>;

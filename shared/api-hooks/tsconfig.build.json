@@ -16,7 +16,8 @@
         "endpoints/visitor/signals/*.ts",
         "endpoints/visitor/reporters/*.ts",
         "types/index.ts",
-        "types/query.types.ts"
+        "types/query.types.ts",
+        "queries/public.ts"
     ],
     "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts", "**/*.spec.tsx", "**/example/**"]
 }

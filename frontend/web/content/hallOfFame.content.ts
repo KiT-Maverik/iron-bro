@@ -8,28 +8,19 @@ export const hallOfFameContent = {
         description: 'Meet the opt-in contributors behind published Iron Bro engineering review signals.',
     },
     hero: {
-        eyebrow: 'IRON BRO / COMMUNITY',
         title: 'Hall of',
-        highlight: 'Fame.',
-        lead: 'The people behind the signals.',
-        description:
-            'Discover contributors who chose to share their work. Rankings reflect published signals, not submissions or review reports.',
+        highlight: 'Fame',
     },
     list: {
-        title: 'Community contributors',
-        subtitle: 'Ranked by published, attributed engineering signals.',
-        columns: ['Rank', 'Contributor', 'Published signals'],
         loading: 'Loading the Hall of Fame…',
         error: 'Could not load the Hall of Fame.',
-        empty: 'No contributors have opted into the public Hall of Fame with published signals yet.',
+        empty: 'No contributors have joined the public Iron Bro family yet.',
         end: 'There are no contributors on this page.',
         retry: 'Try again',
         next: 'Next page',
         previous: 'Previous page',
         linkedIn: 'LinkedIn profile',
         openProfile: 'View profile',
-        privacy:
-            'Only members who opted into public display are shown. Profiles and LinkedIn details are self-reported, not verified. Unattributed and unapproved proposals are not counted.',
     },
     profile: {
         back: 'All contributors',
@@ -38,11 +29,11 @@ export const hallOfFameContent = {
         signalsTitle: 'Signals contributed',
         signalsSubtitle: 'Published engineering review signals attributed to this contributor.',
         loading: 'Loading reporter profile…',
-        notFound: 'This public reporter profile is unavailable.',
-        error: 'Could not load this reporter profile.',
+        notFound: 'This public reporter profile is unavailable',
+        error: 'Could not load this reporter profile',
         empty: 'No published signals found on this page.',
         retry: 'Try again',
         privacy:
-            'Profile details are self-reported and LinkedIn ownership is not verified. Profiles and associated signals appear only with permission for public listing. A signal remains a review prompt, not proof of a confirmed defect.',
+            'Personas and optional personal details are self-reported, not verified. Public listings include only attributed published signal proposals, never private review findings. A signal is not proof of a confirmed defect.',
     },
 } as const;

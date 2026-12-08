@@ -28,6 +28,4 @@ The user described an agent posting an 85% subjective score in GitHub; a second 
 
 ## Related ideas
 
-- [05-copy-review-prompts.md](./05-copy-review-prompts.md)
-- [06-prompt-composition.md](./06-prompt-composition.md)
 - [22-user-owned-remediation-decisions.md](./22-user-owned-remediation-decisions.md)

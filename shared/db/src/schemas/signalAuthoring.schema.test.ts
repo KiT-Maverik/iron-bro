@@ -13,16 +13,18 @@ describe('signal and proposal creation contracts', () => {
             }
             assert.equal(schema.shape.supportingPublications.safeParse([]).success, false);
             assert.equal(
-                schema.shape.supportingPublications.safeParse([
-                    { title: 'Research article', link: 'https://example.org/article' },
-                ]).success,
+                schema.shape.supportingPublications.safeParse(
+                    schema === SignalAuthoring_Schema
+                        ? ['00000000-0000-4000-8000-000000000044']
+                        : [{ type: 'article', title: 'Research article', url: 'https://example.org/article' }],
+                ).success,
                 true,
             );
             assert.equal(
                 schema.shape.reporter.safeParse({
                     firstName: 'Ada',
                     lastName: 'Lovelace',
-                    linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace',
+                    linkedinId: 'ada-lovelace',
                 }).success,
                 true,
             );
@@ -31,14 +33,16 @@ describe('signal and proposal creation contracts', () => {
 
     test('signal authoring requires both explicit decisions at full-object validation', () => {
         const base = {
-            id: 'CI-001',
+            slug: 'noisy-ci-logs',
+            category: 'ARC',
+            areas: ['ci-cd'],
             name: 'Noisy CI logs',
             summary: 'Excessive CI output',
             source: 'human',
             problem: 'Oversized log output',
             consequences: 'Review becomes difficult',
             detection: 'Inspect CI logs',
-            remediation: 'Reduce unnecessary output',
+            recommendations: 'Reduce unnecessary output',
             exceptions: 'Verbose diagnostics while debugging',
         };
         assert.equal(SignalAuthoring_Schema.safeParse(base).success, false);
@@ -50,5 +54,25 @@ describe('signal and proposal creation contracts', () => {
             }).success,
             true,
         );
+        for (const forbidden of [
+            { id: '00000000-0000-4000-8000-000000000001' },
+            { index: 1 },
+            { code: 'ARC-001' },
+            { weight: 500 },
+            { rating: 4.5 },
+            { performanceScore: 22.5 },
+            { category: 'architecture' },
+        ]) {
+            assert.equal(
+                SignalAuthoring_Schema.safeParse({
+                    ...base,
+                    supportingPublications: null,
+                    reporter: null,
+                    ...forbidden,
+                }).success,
+                false,
+                JSON.stringify(forbidden),
+            );
+        }
     });
 });

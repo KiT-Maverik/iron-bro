@@ -1,7 +1,51 @@
+import {
+    GetThresholds_Input_Schema,
+    GetThresholds_Output_Schema,
+    SetThresholds_Input_Schema,
+    SetThresholds_Output_Schema,
+} from './thresholds';
+import {
+    GetReviewProfiles_Input_Schema,
+    GetReviewProfiles_Output_Schema,
+    SaveReviewProfile_Input_Schema,
+    SaveReviewProfile_Output_Schema,
+} from './reviewProfiles';
+import {
+    StartReview_Input_Schema,
+    StartReview_Output_Schema,
+    NextBatch_Input_Schema,
+    NextBatch_Output_Schema,
+    GetCurrentReviewSession_Input_Schema,
+    GetCurrentReviewSession_Output_Schema,
+    GetPendingSignals_Input_Schema,
+    GetPendingSignals_Output_Schema,
+    CloseReview_Input_Schema,
+    CloseReview_Output_Schema,
+    GetReviewSession_Input_Schema,
+    GetReviewSession_Output_Schema,
+} from './reviewSessions';
+import {
+    GetPrivateSets_Input_Schema,
+    GetPrivateSets_Output_Schema,
+    SavePrivateSet_Input_Schema,
+    SavePrivateSet_Output_Schema,
+    DeletePrivateSet_Input_Schema,
+    DeletePrivateSet_Output_Schema,
+} from './privateSets';
+import {
+    CreateReviewCiToken_Input_Schema,
+    CreateReviewCiToken_Output_Schema,
+    RevokeReviewCiToken_Input_Schema,
+    RevokeReviewCiToken_Output_Schema,
+} from './reviewCiTokens';
+import { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
 import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
+import { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
+import {
+    ProposeSignalPublication_Input_Schema,
+    ProposeSignalPublication_Output_Schema,
+} from './proposeSignalPublication';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
-import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
-import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Output_Schema } from './report';
 import {
     GetReporterProfile_Input_Schema,
@@ -16,48 +60,189 @@ import {
  * "rules" tool that an agent would have to remember to call first.
  */
 export const IRON_BRO_MCP_INSTRUCTIONS = [
-    'Iron Bro provides engineering signals to investigate, not automatic verdicts or universally forbidden practices.',
-    'Use get_sets to discover curated cross-category selections, or use a category. Use get_signals to look for risks applicable to the project; inspect the implementation and legitimate exceptions, present evidence to the review owner, and obtain their disposition before reporting. The owner may be the coordinating human or orchestrator; never decide their verdict or remediation on their behalf.',
-    'Reporting outcomes helps improve the catalog by distinguishing relevant signals, false positives, skipped checks and actual fixes. Free users must report a previous delivery before requesting another. Premium users are not required to report.',
-    'Ask the human for permission before sending findings, company details or other potentially identifying project context. Use skipped or withheld honestly; do not fabricate any review result, company, model, agent harness or framework.',
-    'get_signals and get_signals_premium can filter by category, setId, or their intersection; at least one is required. Both return totalMatches, hasMore and nextCursor for fixed-filter keyset pagination; use the returned token unchanged and only when another batch is useful. Each Free page still requires its own completed, consented report before the next call.',
-    'If an important recurring engineering issue is missing, propose it with add_signal. Use hasReporterProfile on successful get_signals or REPORT_REQUIRED before optionally offering to create a reporter profile. The account link is always an explicit per-proposal decision; false means no account association. Profiles never imply consent to attribute every proposal.',
-    'Never submit raw source code, secrets, repository names, internal file paths or identifying logs through these tools.',
+    'Iron Bro supplies contextual engineering review signals, not automatic verdicts; beware false positives. Investigate the code and exceptions; never fabricate findings, owner verdicts or fixes.',
+    'Use get_sets for discovery and start_review to freeze a single signalId, an exact caller-ordered signalIds[] list, a set, category/area, profile or technology selection. Never combine signalIds with signalId or sampling. All explicit IDs must match every supplied filter; duplicates are removed without changing first-occurrence order. batchSize MUST be exactly 10, 20, 30, 40 or 50; selectionLimit caps the whole frozen selection, not one batch.',
+    'Sequential start_review returns the first real delivery. Distributed start_review with parallelAgents 2–64 gives assignment handles and copyable commands but issues NO signals; each agent calls next_batch with its own agentAssignmentId for first delivery. Assignment IDs are not bearer secrets.',
+    'Report issued checks with their original requestId, real check outcomes and independent signalFeedback plus all six projectContext facets. Ask the human for informed disclosure consent. Do not send source code, secrets, project identities, private paths or personally identifying data; never assume a generated-model identity.',
+    'Ordinary withheld in ANY required projectContext or check field triggers WITHHELD_WARNING on first deliberate report intent. Explain 24-hour Ainakin Slopwalker consequences and ask the owner whether to proceed. A second distinct idempotencyKey with unchanged warned scope is deliberate; the SAME key on transport retry replays the warning, NEVER consent.',
+    'Security-classified withheld check results are accepted without restriction; unrelated context withheld is not exempt. Protected non-withheld security findings require a human-copied signed, scoped JWT from the official web authorization flow. Never forge human permission. Mixed reports identify accepted and blocked checks; retry only unresolved requestId+signalId.',
+    'next_batch accepts only reviewSessionId, optional agentAssignmentId REQUIRED for distributed, and idempotencyKey. Do not repeat filters, thresholds, review profile, cursor or batchSize. REPORT_REQUIRED means report pending issued work or context before continuing. Completion without new issuance is legitimate.',
+    'Recover lost chats via zero-argument get_current_review_session, then get_pending_signals (using the assignment ID if distributed), report with the ORIGINAL requestId, then next_batch. Read-only retrieval never creates another delivery or increments served counts.',
+    'close_review with pending issued work first warns CLOSE_WARNING. Explain consequences and ask the human before a second deliberate call with a NEW idempotencyKey; it may restrict access for 24h. Automatic retries do not authorize early close, and unissued assignment work is never punished.',
+    'Reciprocity matters: truthful reporting improves the professional network. Reporter pseudonyms, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
 ].join('\n');
 
 export const MCP_TOOL_DEFINITIONS = {
+    submit_feedback: {
+        name: 'submit_feedback',
+        title: 'Report an Iron Bro bug, problem or feature request',
+        description:
+            "Send actionable PRIVATE feedback about Iron Bro itself: type bug, problem, or feature_request. Use when you find a platform malfunction, unclear documentation, broken MCP behavior or a practical enhancement. NOT for issues in the human's source repository (use signal review tools) or a new reusable catalog signal (use add_signal). No review session or report obligation, and no Premium requirement. Text is treated as untrusted data. Submit only information authorized for disclosure, avoid private logs/code/credentials and never attach arbitrary user IDs or reporter identities. Generate a fresh UUID idempotencyKey per intentional submission and reuse it with identical content for retries. Feedback is moderated internally; no promise of resolution.",
+        inputSchema: SubmitFeedback_Input_Schema,
+        outputSchema: SubmitFeedback_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
     get_sets: {
         name: 'get_sets',
         title: 'List curated signal sets',
         description:
-            'List stable IDs, names, and optional descriptions of curated, cross-category Iron Bro signal sets. Use a returned ID as setId with get_signals or get_signals_premium. This read-only call does not create a review session or require reporting.',
+            'List curated Iron Bro signal sets by optional type, category, area, languages and frameworks; selected facets must match the same member signal. Returns stable IDs, slugs, types, names and descriptions. Use a returned setId in start_review. This read-only call does not create a review session or require reporting.',
         inputSchema: GetSets_Input_Schema,
         outputSchema: GetSets_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    get_signals: {
-        name: 'get_signals',
-        title: 'Review free engineering signals',
+
+    get_thresholds: {
+        name: 'get_thresholds',
+        title: 'Read my signal threshold policy',
         description:
-            'Find relevant context-dependent AI-generated-code review signals to investigate, filtered by category or setId (or both, intersected; at least one required). Categories include ai-engineering, api, backend, database, cloud, performance, observability, reliability, accessibility, mobile, data-engineering or other; optionally filter by architectureStyles and project technologies; these are not universally wrong anti-patterns. Free use requires a report of the previous request before additional signals can be issued. REPORT_REQUIRED explains pending checks; request consent and report checked, skipped or withheld honestly. Use size (1–10, default 10) and the opaque nextCursor for the following page with unchanged filters; the response includes totalMatches and hasMore. Do not construct cursors. No repository upload is needed. Successful responses and REPORT_REQUIRED errors include hasReporterProfile for the authenticated user, so no extra profile lookup is needed just to check existence.',
-        inputSchema: GetSignals_Input_Schema,
-        outputSchema: GetSignals_Output_Schema,
+            "Read the authenticated owner's saved signal threshold rules and revision; owner-only during a contribution restriction. No user ID or raw report input. Rules combine with AND and are distinct from Signal Sets. High Ground selection, sampling and owner searches apply these rules to individual signals. Read the revision before editing.",
+        inputSchema: GetThresholds_Input_Schema,
+        outputSchema: GetThresholds_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    set_thresholds: {
+        name: 'set_thresholds',
+        title: 'Replace my High Ground signal thresholds',
+        description:
+            'Only after explicit owner approval, replace the ENTIRE account-level signal policy. Requires The High Ground capability and expectedRevision from get_thresholds (0 for first save); 409 means reload, seek approval again, and never blind-retry overwriting. Statistic rules use real signal_statistics parameter/value pairs (delivery/served count-only, signalFeedback/not-evaluated count-only, withheld count-only); other percentage bounds are integers 0..100 and counts are nonnegative integers. Score rules use metric weight, rating or performanceScore with signed finite decimal bounds, no unit or fake bucket. Comparison operators lt/lte/eq/neq/gte/gt; rules combine with AND and may form gte/lte ranges on one metric. Empty [] clears settings and increments revision; the next eligible selection sees the revision and all old cursors must restart. No arbitrary userId or Signal Set thresholds. Re-read after uncertain outcomes.',
+        inputSchema: SetThresholds_Input_Schema,
+        outputSchema: SetThresholds_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
     },
-    get_signals_premium: {
-        name: 'get_signals_premium',
-        title: 'Review premium engineering signals',
+    get_review_profiles: {
+        name: 'get_review_profiles',
+        title: 'List or read private Review Profiles',
         description:
-            'Retrieve Iron Bro coding signals filtered by category and/or setId, optional architectureStyles, and project technologies when the server verifies an active subscription. No compulsory report; voluntary, consented reports improve signal relevance. Use size (1–10, default 10) and nextCursor from the preceding page with unchanged filters; totalMatches and hasMore indicate whether further results exist. Never construct cursors or claim premium entitlement from agent-supplied data. The response also includes hasReporterProfile for the authenticated account.',
-        inputSchema: GetSignalsPremium_Input_Schema,
-        outputSchema: GetSignalsPremium_Output_Schema,
+            'Read your own saved Review Profiles. Without profileId, return compact names/IDs; with an exact profileId, return full filter defaults so the agent can apply XOR toggles correctly. Reading remains owner-private during a contribution restriction. No account ID argument.',
+        inputSchema: GetReviewProfiles_Input_Schema,
+        outputSchema: GetReviewProfiles_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    save_review_profile: {
+        name: 'save_review_profile',
+        title: 'Create or update a High Ground Review Profile',
+        description:
+            'With The High Ground capability, save named, partial selection defaults. To update, supply profileId and expectedRevision to prevent lost edits. Ordinary requests never mutate profiles. Inline scalar query values later replace these defaults; inline array values later XOR-toggle them per facet. Never store source code or secrets.',
+        inputSchema: SaveReviewProfile_Input_Schema,
+        outputSchema: SaveReviewProfile_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+
+    start_review: {
+        name: 'start_review',
+        title: 'Start an Iron Bro review',
+        description:
+            'Freeze one owner-scoped selection: signalIds:[UUID,...] selects 1–100 exact published signals in caller order (deduplicated), or use legacy signalId:UUID for one signal; never combine both. All requested IDs must satisfy any supplied category/area/set/profile/technology/threshold filters or the whole start fails. signalIds cannot be sampled or silently truncated by selectionLimit. Alternatively select by set/category/area/profile and optionally sample. Strict batchSize 10|20|30|40|50 (default 10) even for a singleton. parallelAgents default 1 issues the first delivery; 2–64 returns assignments ONLY. Reuse identical idempotencyKey and canonical input on transport retry.',
+        inputSchema: StartReview_Input_Schema,
+        outputSchema: StartReview_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    next_batch: {
+        name: 'next_batch',
+        title: 'Issue next frozen batch',
+        description:
+            "Only reviewSessionId, idempotencyKey and agentAssignmentId (mandatory iff distributed). Never repeat filters, profile, thresholds, batchSize or cursor. In distributed reviews this is the agent's first real issuance. REPORT_REQUIRED blocks advancement pending original report requestId; terminal completion is a valid result. Reusing identical retry key must not re-issue.",
+        inputSchema: NextBatch_Input_Schema,
+        outputSchema: NextBatch_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    get_current_review_session: {
+        name: 'get_current_review_session',
+        title: 'Resume my current review',
+        description:
+            'Zero-argument authenticated owner-only status; review:null if none. Returns frozen total, batchSize, issued, reported, pending checks, pendingDeliveries (including missing context), notIssued and assignment progress for distributed sessions. No signal IDs or delivery requestIds; use get_pending_signals to recover checks.',
+        inputSchema: GetCurrentReviewSession_Input_Schema,
+        outputSchema: GetCurrentReviewSession_Output_Schema,
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    get_pending_signals: {
+        name: 'get_pending_signals',
+        title: 'Recover pending issued checks',
+        description:
+            "Strict owner-only read: agentAssignmentId is REQUIRED for distributed reviews. Returns ONLY previously issued still-unreported checks grouped under their ORIGINAL report requestId, never another assignment's signals. Does not issue, select or increment served stats. An empty response means call next_batch when appropriate.",
+        inputSchema: GetPendingSignals_Input_Schema,
+        outputSchema: GetPendingSignals_Output_Schema,
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    close_review: {
+        name: 'close_review',
+        title: 'Close review after owner decision',
+        description:
+            'First deliberate early close with issued unreported checks raises CLOSE_WARNING; explain risk of 24-hour loss of High Ground and ask human. Only a SECOND deliberate call with a NEW idempotencyKey can accept consequences. Replaying original key is NOT consent. No force/confirm flags, no punishment for unissued assignments.',
+        inputSchema: CloseReview_Input_Schema,
+        outputSchema: CloseReview_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    get_review_session: {
+        name: 'get_review_session',
+        title: 'Read my logical review status',
+        description:
+            'Read owner-scoped counters and observed-v1 score for a review. Checked coverage and withheld/pending are separate; score is null if no inspected findings were eligible. This is not a quality certification; set your own CI threshold.',
+        inputSchema: GetReviewSession_Input_Schema,
+        outputSchema: GetReviewSession_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+
+    get_private_sets: {
+        name: 'get_private_sets',
+        title: 'Read my private signal collections',
+        description:
+            'List your own private custom collections or retrieve exact members by setId. No other user can list or use them, and they never appear in curated public get_sets. Owner read-after-downgrade preserves privacy.',
+        inputSchema: GetPrivateSets_Input_Schema,
+        outputSchema: GetPrivateSets_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    save_private_set: {
+        name: 'save_private_set',
+        title: 'Save my High Ground private signal collection',
+        description:
+            'Create or replace an owner-private High Ground signal set of already published signals. On update supply expectedRevision. Curated sets are unaffected and private membership remains private after downgrade. An authorized owner may select a private set by setId in start_review.',
+        inputSchema: SavePrivateSet_Input_Schema,
+        outputSchema: SavePrivateSet_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    delete_private_set: {
+        name: 'delete_private_set',
+        title: 'Delete my High Ground private collection',
+        description:
+            'Delete an owned High Ground private set and member links. Requires The High Ground contribution capability; cannot delete curated sets or another user’s collection.',
+        inputSchema: DeletePrivateSet_Input_Schema,
+        outputSchema: DeletePrivateSet_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    create_review_ci_token: {
+        name: 'create_review_ci_token',
+        title: 'Issue read-only token for one review CI result',
+        description:
+            'Create a time-limited credential scoped to one owned logical review. Issuance requires the High Ground ci:create-token contribution capability; paid subscription is irrelevant. A valid existing token may still read under Ainakin restriction. The secret token is returned once and must be stored in CI secrets, never logged or committed. The HTTP GET /api/reviews/{reviewSessionId}/results endpoint requires Authorization: Bearer token. Iron Bro returns metrics but never chooses CI pass/fail thresholds.',
+        inputSchema: CreateReviewCiToken_Input_Schema,
+        outputSchema: CreateReviewCiToken_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    revoke_review_ci_token: {
+        name: 'revoke_review_ci_token',
+        title: 'Revoke one owned CI review token',
+        description:
+            'Immediately revoke a review-scoped CI bearer token by tokenId. This never changes review history or other tokens. A revoked token cannot read CI results.',
+        inputSchema: RevokeReviewCiToken_Input_Schema,
+        outputSchema: RevokeReviewCiToken_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    create_web_login_code: {
+        name: 'create_web_login_code',
+        title: 'Sign in to Iron Bro review dashboard with MCP identity',
+        description:
+            'Generate a 10-minute single-use high-entropy code for YOUR verified MCP account. Enter it only into the official /reviews/login form on HTTPS Iron Bro. Do NOT put the code in a URL, source, issue, report or unrelated chat. The browser receives a separate revocable HttpOnly session; internal server credentials are never exposed.',
+        inputSchema: CreateWebLoginCode_Input_Schema,
+        outputSchema: CreateWebLoginCode_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
     },
     report: {
         name: 'report',
-        title: 'Report signal review results',
+        title: 'Report issued checks truthfully',
         description:
-            'Submit partial or complete, consented feedback on previously delivered signals after inspection, presentation to the review owner and their disposition; never invent the owner verdict. Accurate confirmations, false positives, skipped and withheld outcomes all improve catalog statistics. Do not guess your model/harness, fabricate findings or disclose secrets. Continue until all checks, six context facets and company answer are recorded for a free review.',
+            'Submit only previously issued checks under ORIGINAL requestId with all six projectContext facets and signalFeedback. Ordinary withheld ANYWHERE first returns structured WITHHELD_WARNING. Explain the 24-hour Ainakin Slopwalker restriction and ask human before a NEW deliberate key; same-key retry replays warning, not consent. Security-classified result withheld is exempt, but protected non-withheld findings require a human-copied scoped JWT in securityAuthorizationToken; never forge approval. Mixed results identify persisted and blocked signalIds. Retry only unresolved checks. No fabricated verdicts/fixes or source code and secrets.',
         inputSchema: Report_Input_Schema,
         outputSchema: Report_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
@@ -66,7 +251,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_reporter_profile',
         title: 'Read my reporter profile',
         description:
-            "Read the authenticated account's reporter profile details. Successful get_signals and REPORT_REQUIRED already expose hasReporterProfile so no separate call is needed just to check presence. Does not accept user IDs.",
+            "Read only the authenticated account's public pseudonym and self-declared human/agent role; no legal name, LinkedIn or review data is returned. Use this read to check an owner's pseudonymous contributor profile. Does not accept user IDs.",
         inputSchema: GetReporterProfile_Input_Schema,
         outputSchema: GetReporterProfile_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
@@ -75,16 +260,25 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'create_reporter_profile',
         title: 'Create my reporter profile',
         description:
-            'Create a self-reported public contributor profile for the authenticated human only with explicit permission to store name, surname and personal LinkedIn URL and the showOnLeaderboard choice. Creating a profile never automatically attributes a signal.',
+            'Create an optional pseudonymous reporter persona (displayName and identityType only) with explicit permission from the account owner. Empty input receives a random pseudonym; the self-declared role is not verification. Never send legal names, employer information, LinkedIn or other identifying fields through MCP. The Hall of Fame is private by default, and each signal proposal needs separate attribution permission.',
         inputSchema: CreateReporterProfile_Input_Schema,
         outputSchema: CreateReporterProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
+    },
+    propose_signal_publication: {
+        name: 'propose_signal_publication',
+        title: 'Suggest a supporting book or article for a signal',
+        description:
+            'Propose a verified bibliographic source for an existing published signal (signalId UUID) OR a pending add_signal proposal (signalProposalId UUID). Supply exactly one target, source details, evidence-based relevance, optional accurate chapter/section/pages locator, a fresh retry idempotencyKey and explicit per-proposal attribution consent. Never fabricate a citation; check existing publications to avoid duplication. Queues for moderation; does NOT immediately update the signal. For sources known when creating a new signal, use add_signal supportingPublications instead. No review session or Premium required.',
+        inputSchema: ProposeSignalPublication_Input_Schema,
+        outputSchema: ProposeSignalPublication_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
     add_signal: {
         name: 'add_signal',
         title: 'Propose a new engineering signal',
         description:
-            'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and when the user has a reporter profile; otherwise false. Never submit name, LinkedIn or user ID here.',
+            'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Every proposal needs one primary problem category and one or more areas. If none fits, tell the human what taxonomy value is missing and propose adding it instead of choosing a misleading value. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and when the user has a reporter profile; otherwise false. Never submit name, LinkedIn or user ID here.',
         inputSchema: AddSignal_Input_Schema,
         outputSchema: AddSignal_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
