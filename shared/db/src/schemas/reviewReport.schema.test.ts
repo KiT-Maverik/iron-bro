@@ -203,7 +203,15 @@ describe('ReviewReport_Schema minimization', () => {
         );
         assert.equal(
             ReviewReport_Schema.safeParse(
-                report([{ ...suspected, finding: 'not-found', userVerdict: 'skipped', fixStatus: 'skipped', agentSuggestedVerdict: 'undetermined' }]),
+                report([
+                    {
+                        ...suspected,
+                        finding: 'not-found',
+                        userVerdict: 'skipped',
+                        fixStatus: 'skipped',
+                        agentSuggestedVerdict: 'undetermined',
+                    },
+                ]),
             ).success,
             false,
             'uncertainty is only valid for a suspected finding',
