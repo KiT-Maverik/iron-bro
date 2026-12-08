@@ -21,6 +21,9 @@ export const ReportCheck_Schema = z
         finding: ReviewReportItem_Schema.shape.finding.describe(
             'not-found, suspected or not-applicable when checked; skipped/withheld must match the check status.',
         ),
+        agentProposition: ReviewReportItem_Schema.shape.agentProposition.describe(
+            'OPTIONAL provisional agent verdict for a checked suspected finding, before owner assessment: confirmed, false-positive, irrelevant, trivial or spam. Never infer this from userVerdict or finding. Omit without a genuine independent assessment; no placeholder values.',
+        ),
         userVerdict: ReviewReportItem_Schema.shape.userVerdict.describe(
             "Review owner assessment (coordinating human or authorized orchestrator) of a suspected finding, or skipped/withheld when not provided. Never substitute the reviewing agent's judgment or presume confirmation.",
         ),
