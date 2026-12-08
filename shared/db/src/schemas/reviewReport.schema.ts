@@ -54,7 +54,7 @@ export const ReviewReportItem_Schema = z
         finding: z.enum(reviewCheckConstraints.finding.enum),
         userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
         /** Agent's independent suggestion, made before the owner finalizes the verdict. */
-        agentSuggestedVerdict: z.enum(reviewCheckConstraints.agentSuggestedVerdict.enum).optional(),
+        agentSuggestedVerdict: z.enum(reviewCheckConstraints.agentSuggestedVerdict.enum),
         fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
         userNote: z
             .string()
@@ -82,16 +82,27 @@ export const ReviewReportItem_Schema = z
     })
     .strict()
     .superRefine((item, context) => {
-        if (
-            item.agentSuggestedVerdict &&
-            item.userVerdict !== 'withheld' &&
-            (item.checkStatus !== 'checked' || item.finding !== 'suspected')
-        ) {
-            context.addIssue({
-                code: 'custom',
-                path: ['agentSuggestedVerdict'],
-                message: 'An agent verdict is only meaningful for a checked, suspected finding',
-            });
+        // The owner can withhold any verdict. In that case the server masks
+        // the agent field before persistence; never reject on its raw value.
+        // Otherwise every report must distinguish absence of inspection, an
+        // inapplicable finding and an explicit agent disposition.
+        if (item.userVerdict !== 'withheld') {
+            const proposal = item.agentSuggestedVerdict;
+            const valid =
+                item.checkStatus === 'skipped'
+                    ? proposal === 'skipped'
+                    : item.checkStatus === 'checked' && item.finding !== 'suspected'
+                      ? proposal === 'not-applicable'
+                      : item.checkStatus === 'checked' &&
+                        item.finding === 'suspected' &&
+                        !['skipped', 'not-applicable'].includes(proposal);
+            if (!valid) {
+                context.addIssue({
+                    code: 'custom',
+                    path: ['agentSuggestedVerdict'],
+                    message: 'Agent verdict must match the inspected finding: skipped, not-applicable, or a substantive verdict/withheld',
+                });
+            }
         }
         if (item.modelProvenance?.reviewingModel && item.checkStatus !== 'checked') {
             context.addIssue({
