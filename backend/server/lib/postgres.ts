@@ -85,7 +85,9 @@ export async function verifyDatabaseConnection() {
         );
     }
     if (!state.agentPropositionReady) {
-        throw new Error('Agent proposition/concordance migration missing: apply migrateAgentPropositionConcordance.sql');
+        throw new Error(
+            'Agent proposition/concordance migration missing: apply migrateAgentPropositionConcordance.sql',
+        );
     }
     if (!state.reporterUnlinkGuards) {
         throw new Error('Incomplete reporter privacy migration: installReporterAttributionPrivacy.sql is required');
