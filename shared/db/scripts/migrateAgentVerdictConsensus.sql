@@ -6,27 +6,27 @@ ALTER TABLE review_checks ADD COLUMN IF NOT EXISTS agent_suggested_verdict text;
 ALTER TABLE signals ADD COLUMN IF NOT EXISTS consensus_score double precision;
 ALTER TABLE signal_sets ADD COLUMN IF NOT EXISTS consensus_score double precision;
 
-DO $migration$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint WHERE conrelid = 'review_checks'::regclass
-        AND conname = 'review_checks_agent_suggested_verdict_valid'
-    ) THEN
-        ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_valid CHECK (
-            agent_suggested_verdict IS NULL OR
-            agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam')
-        );
-    END IF;
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint WHERE conrelid = 'review_checks'::regclass
-        AND conname = 'review_checks_agent_suggested_verdict_checked'
-    ) THEN
-        ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_checked CHECK (
-            agent_suggested_verdict IS NULL OR (check_status = 'checked' AND finding = 'suspected')
-        );
-    END IF;
-END
-$migration$;
+
+-- Existing pre-masking snapshots are scrubbed without touching historical NULLs.
+-- A NULL legacy proposal is unknown, not an invented withholding decision.
+UPDATE review_checks
+SET agent_suggested_verdict = 'withheld'
+WHERE user_verdict = 'withheld' AND agent_suggested_verdict IS NOT NULL
+  AND agent_suggested_verdict <> 'withheld';
+
+-- Recreate these constraints on every run: earlier feature-branch databases
+-- may still have the original, narrower accepted vocabulary.
+ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_agent_suggested_verdict_valid;
+ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_valid CHECK (
+    agent_suggested_verdict IS NULL
+    OR agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam','withheld')
+);
+ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_agent_suggested_verdict_checked;
+ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_checked CHECK (
+    agent_suggested_verdict IS NULL
+    OR (agent_suggested_verdict = 'withheld' AND user_verdict = 'withheld')
+    OR (check_status = 'checked' AND finding = 'suspected' AND user_verdict <> 'withheld')
+);
 
 DO $migration$
 BEGIN
