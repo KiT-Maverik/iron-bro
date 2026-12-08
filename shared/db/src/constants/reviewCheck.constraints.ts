@@ -6,6 +6,9 @@ export const reportedCheckStatuses = ['checked', 'skipped', 'withheld'] as const
 /** Explicit non-disclosure is distinct from not performing the check. */
 export const reportPlaceholderValues = ['skipped', 'withheld'] as const;
 
+/** Only these five substantive verdicts can be compared for Consensus. */
+export const substantiveReviewVerdicts = ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'] as const;
+
 export const reviewCheckConstraints = {
     signalId: { type: 'string', minLength: 1 },
     checkStatus: { type: 'string', enum: ['served', ...reportedCheckStatuses] as const },
@@ -15,21 +18,12 @@ export const reviewCheckConstraints = {
     },
     userVerdict: {
         type: 'string',
-        enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', ...reportPlaceholderValues] as const,
+        enum: [...substantiveReviewVerdicts, ...reportPlaceholderValues] as const,
     },
     /** Required on every new submitted MCP check; historical/served DB rows may remain NULL. */
     agentSuggestedVerdict: {
         type: 'string',
-        enum: [
-            'confirmed',
-            'false-positive',
-            'irrelevant',
-            'trivial',
-            'spam',
-            'skipped',
-            'not-applicable',
-            'withheld',
-        ] as const,
+        enum: [...substantiveReviewVerdicts, 'undetermined', 'skipped', 'not-applicable', 'withheld'] as const,
     },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string', minLength: 1, maxLength: 2000 },
