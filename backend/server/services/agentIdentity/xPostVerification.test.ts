@@ -55,13 +55,18 @@ test('one official X lookup parses the original author/date and expanded site UR
         calls += 1;
         assert.equal(new URL(String(input)).host, 'api.x.com');
         assert.equal(init?.headers && (init.headers as Record<string, string>).authorization, 'Bearer test-only-token');
-        return new Response(JSON.stringify({
-            data: {
-                id, text: body, author_id: '555555555',
-                created_at: '2026-12-08T18:00:00.000Z',
-                entities: { urls: [{ expanded_url: 'https://ironbro.dev/' }] },
-            },
-        }), { status: 200 });
+        return new Response(
+            JSON.stringify({
+                data: {
+                    id,
+                    text: body,
+                    author_id: '555555555',
+                    created_at: '2026-12-08T18:00:00.000Z',
+                    entities: { urls: [{ expanded_url: 'https://ironbro.dev/' }] },
+                },
+            }),
+            { status: 200 },
+        );
     };
     const post = await fetchXPost(id, fakeFetch);
     assert.equal(calls, 1);

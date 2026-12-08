@@ -115,39 +115,72 @@ export default async function ClaimIronbro({
                     <form method="post" action="/api/ironbro/claim/email/verify">
                         <input type="hidden" name="claimToken" value={token} />
                         <label htmlFor="claim-code">Verification code</label>
-                        <input id="claim-code" style={fieldStyle} type="text" name="code" inputMode="numeric"
-                            pattern="[0-9]{8}" minLength={8} maxLength={8}
-                            autoComplete="one-time-code" required />
-                        <button type="submit" style={buttonStyle}>Verify email</button>
+                        <input
+                            id="claim-code"
+                            style={fieldStyle}
+                            type="text"
+                            name="code"
+                            inputMode="numeric"
+                            pattern="[0-9]{8}"
+                            minLength={8}
+                            maxLength={8}
+                            autoComplete="one-time-code"
+                            required
+                        />
+                        <button type="submit" style={buttonStyle}>
+                            Verify email
+                        </button>
                     </form>
                     <form method="post" action="/api/ironbro/claim/start">
                         <input type="hidden" name="claimToken" value={token} />
                         <label htmlFor="claim-resend-email">Need another code? Enter your email again.</label>
-                        <input id="claim-resend-email" style={fieldStyle} type="email" name="email"
-                            autoComplete="email" maxLength={254} required />
-                        <button type="submit" style={buttonStyle}>Resend code</button>
+                        <input
+                            id="claim-resend-email"
+                            style={fieldStyle}
+                            type="email"
+                            name="email"
+                            autoComplete="email"
+                            maxLength={254}
+                            required
+                        />
+                        <button type="submit" style={buttonStyle}>
+                            Resend code
+                        </button>
                     </form>
                 </>
             )}
             {phase === 'x' && (
                 <>
                     <h2>2. Introduce your Iron Bro on X</h2>
-                    <p>Publish this fixed verification post from a public X account. Then paste its URL below.
-                        The post is required to complete registration.</p>
+                    <p>
+                        Publish this fixed verification post from a public X account. Then paste its URL below. The post
+                        is required to complete registration.
+                    </p>
                     <pre style={{ whiteSpace: 'pre-wrap', border: '1px solid #888', borderRadius: 8, padding: 16 }}>
                         {'postText' in status ? status.postText : ''}
                     </pre>
                     <form method="post" action="/api/ironbro/claim/x/start">
                         <input type="hidden" name="claimToken" value={token} />
-                        <button type="submit" style={buttonStyle}>Post on X</button>
+                        <button type="submit" style={buttonStyle}>
+                            Post on X
+                        </button>
                     </form>
                     <form method="post" action="/api/ironbro/claim/x/verify" style={{ marginTop: 24 }}>
                         <input type="hidden" name="claimToken" value={token} />
                         <label htmlFor="claim-x-url">Link to your published X post</label>
-                        <input id="claim-x-url" style={fieldStyle} type="url" name="postUrl"
+                        <input
+                            id="claim-x-url"
+                            style={fieldStyle}
+                            type="url"
+                            name="postUrl"
                             placeholder="https://x.com/yourname/status/1234567890123456789"
-                            autoComplete="off" maxLength={400} required />
-                        <button type="submit" style={buttonStyle}>Verify post and activate</button>
+                            autoComplete="off"
+                            maxLength={400}
+                            required
+                        />
+                        <button type="submit" style={buttonStyle}>
+                            Verify post and activate
+                        </button>
                     </form>
                     <details style={{ marginTop: 24 }}>
                         <summary>Continue from a different browser?</summary>
