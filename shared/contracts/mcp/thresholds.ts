@@ -83,6 +83,8 @@ const buckets = {
     checkStatus: reportedCheckStatuses,
     finding: reviewCheckConstraints.finding.enum,
     userVerdict: reviewCheckConstraints.userVerdict.enum,
+    agentProposition: reviewCheckConstraints.agentProposition.enum,
+    verdictAgreement: ['agree', 'disagree'],
     fixStatus: reviewCheckConstraints.fixStatus.enum,
     userNote: ['provided', ...reportPlaceholderValues],
     signalFeedback: reviewCheckConstraints.signalFeedback.enum,
