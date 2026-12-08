@@ -36,7 +36,7 @@ const forbidden = [
 ];
 for (const input of Object.keys(result.metafile.inputs)) {
     const path = input.split(sep).join('/');
-    if (path.endsWith('/shared/db/dist/tables/index.safe.js')) {
+    if (/\/shared\/db\/dist\/(?:tables|types)\/index\.safe\.js$/.test(path)) {
         // Compiled JS from a TS 'export type' barrel must have no runtime behavior.
         const contents = (await readFile(resolve(directory, input), 'utf8'))
             .replace(/^\/\/# sourceMappingURL=.*$/gm, '')
