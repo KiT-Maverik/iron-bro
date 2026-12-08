@@ -17,6 +17,7 @@ const checked = {
     checkStatus: 'checked',
     finding: 'not-found',
     userVerdict: 'withheld',
+    agentSuggestedVerdict: 'withheld',
     fixStatus: 'withheld',
     signalFeedback: 'not-evaluated',
 };
@@ -25,6 +26,7 @@ const withheld = {
     checkStatus: 'withheld',
     finding: 'withheld',
     userVerdict: 'withheld',
+    agentSuggestedVerdict: 'withheld',
     fixStatus: 'withheld',
     signalFeedback: 'withheld',
 };
@@ -33,6 +35,7 @@ const skipped = {
     checkStatus: 'skipped',
     finding: 'skipped',
     userVerdict: 'skipped',
+    agentSuggestedVerdict: 'skipped',
     fixStatus: 'skipped',
     signalFeedback: 'not-evaluated',
 };
@@ -173,8 +176,14 @@ describe('ReviewReport_Schema minimization', () => {
         }
     });
 
-    test('agent suggestions are optional, substantive and only valid for checked suspected findings', () => {
-        const suspected = { ...checked, finding: 'suspected', userVerdict: 'confirmed', fixStatus: 'fixed' };
+    test('agent verdict is mandatory, state-specific and privacy maskable', () => {
+        const suspected = {
+            ...checked,
+            finding: 'suspected',
+            userVerdict: 'confirmed',
+            agentSuggestedVerdict: 'confirmed',
+            fixStatus: 'fixed',
+        };
         for (const suggestion of ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
             assert.equal(
                 ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: suggestion }])).success,
@@ -182,16 +191,23 @@ describe('ReviewReport_Schema minimization', () => {
             );
         }
         assert.equal(ReviewReport_Schema.safeParse(report([suspected])).success, true);
+        const { agentSuggestedVerdict: _proposal, ...noProposal } = suspected;
+        assert.equal(ReviewReport_Schema.safeParse(report([noProposal])).success, false);
         assert.equal(
             ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: 'withheld' }])).success,
             true,
         );
-        for (const suggestion of ['skipped', 'unknown', null]) {
+        for (const suggestion of ['skipped', 'not-applicable', 'unknown', null]) {
             assert.equal(
                 ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: suggestion }])).success,
                 false,
             );
         }
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, agentSuggestedVerdict: 'skipped' }])).success, true);
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...checked, userVerdict: 'skipped', agentSuggestedVerdict: 'not-applicable' }])).success,
+            true,
+        );
         for (const invalid of [skipped]) {
             assert.equal(
                 ReviewReport_Schema.safeParse(report([{ ...invalid, agentSuggestedVerdict: 'confirmed' }])).success,
@@ -226,7 +242,13 @@ describe('ReviewReport_Schema minimization', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, finding: 'withheld' }])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...withheld, finding: 'skipped' }])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, finding: 'withheld' }])).success, false);
-        const candidate = { ...checked, finding: 'suspected', userVerdict: 'confirmed', fixStatus: 'fixed' };
+        const candidate = {
+            ...checked,
+            finding: 'suspected',
+            userVerdict: 'confirmed',
+            agentSuggestedVerdict: 'confirmed',
+            fixStatus: 'fixed',
+        };
         assert.equal(ReviewReport_Schema.safeParse(report([candidate])).success, true);
         assert.equal(
             ReviewReport_Schema.safeParse(report([{ ...candidate, userVerdict: 'false-positive' }])).success,
