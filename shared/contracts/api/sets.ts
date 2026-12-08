@@ -33,7 +33,9 @@ export const ListSignalSets_Input_Schema = z
         sortBy: z
             .enum(['weight', 'rating', 'performanceScore', 'concordance'])
             .optional()
-            .describe('Public sort by materialized member-average score; concordance (Consensus) needs qualifying verdict pairs. Omitted means alphabetical by name.'),
+            .describe(
+                'Public sort by materialized member-average score; concordance (Consensus) needs qualifying verdict pairs. Omitted means alphabetical by name.',
+            ),
         sortOrder: z.enum(['asc', 'desc']).optional().describe('Direction for score sorting; ignored without sortBy.'),
     })
     .strict();
