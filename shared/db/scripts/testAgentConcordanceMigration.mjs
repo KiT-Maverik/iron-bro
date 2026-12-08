@@ -38,7 +38,7 @@ test('additive Concordance upgrade preserves historical rows and prevents invali
             "ALTER TABLE threshold_rules ADD CONSTRAINT threshold_rules_dimensions_valid CHECK (kind = 'score' AND metric IN ('weight', 'rating', 'performanceScore'))",
         );
         await client.query(
-            "ALTER TABLE threshold_rules ADD CONSTRAINT threshold_rules_numeric_valid CHECK (threshold >= -1000)",
+            'ALTER TABLE threshold_rules ADD CONSTRAINT threshold_rules_numeric_valid CHECK (threshold >= -1000)',
         );
         await client.query(
             'CREATE TABLE signal_statistics (signal_id uuid NOT NULL, parameter text NOT NULL, value text NOT NULL, count bigint NOT NULL)',
@@ -52,7 +52,10 @@ test('additive Concordance upgrade preserves historical rows and prevents invali
         await client.query('INSERT INTO signals (id) VALUES ($1)', [oldSignal]);
         await client.query('INSERT INTO signal_sets (id) VALUES ($1)', [oldSet]);
         const oldRule = randomUUID();
-        await client.query("INSERT INTO threshold_rules (id, kind, metric, threshold) VALUES ($1, 'score', 'rating', 2)", [oldRule]);
+        await client.query(
+            "INSERT INTO threshold_rules (id, kind, metric, threshold) VALUES ($1, 'score', 'rating', 2)",
+            [oldRule],
+        );
         await client.query(
             "INSERT INTO review_checks (id, check_status, finding) VALUES ($1, 'checked', 'suspected')",
             [randomUUID()],
