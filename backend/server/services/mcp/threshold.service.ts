@@ -21,7 +21,7 @@ export const toThresholdRule = (row: ThresholdRule_Select): ThresholdRule =>
     row.kind === 'score'
         ? {
               kind: 'score',
-              metric: row.metric as 'weight' | 'rating' | 'performanceScore',
+              metric: row.metric as 'weight' | 'rating' | 'performanceScore' | 'consensusScore',
               operator: row.operator,
               threshold: row.threshold,
           }
