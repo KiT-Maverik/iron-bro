@@ -92,7 +92,7 @@ const withheldCheck = (id: string) => ({
     checkStatus: 'withheld' as const,
     finding: 'withheld' as const,
     userVerdict: 'withheld' as const,
-    agentSuggestedVerdict: 'withheld' as const,
+
     fixStatus: 'withheld' as const,
     signalFeedback: 'withheld' as const,
 });
@@ -760,8 +760,8 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
         signalId: id,
         checkStatus: 'checked' as const,
         finding,
-        userVerdict: finding === 'suspected' ? ('confirmed' as const) : ('withheld' as const),
-        agentSuggestedVerdict: finding === 'suspected' ? ('confirmed' as const) : ('withheld' as const),
+        userVerdict: finding === 'suspected' ? ('fix-now' as const) : ('withheld' as const),
+        agentSuggestedVerdict: finding === 'suspected' ? ('fix-now' as const) : undefined,
         fixStatus: finding === 'suspected' ? ('fixed' as const) : ('withheld' as const),
         userNote: finding === 'suspected' ? 'Human verified' : undefined,
         signalFeedback: 'not-evaluated' as const,
@@ -774,7 +774,7 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
             checkStatus: 'skipped' as const,
             finding: 'skipped' as const,
             userVerdict: 'skipped' as const,
-            agentSuggestedVerdict: 'skipped' as const,
+
             fixStatus: 'skipped' as const,
             signalFeedback: 'not-evaluated' as const,
         },
@@ -1004,7 +1004,7 @@ test('partial reports persist distinct checks and reject conflicting facets or a
                         checkStatus: 'skipped',
                         finding: 'skipped',
                         userVerdict: 'skipped',
-                        agentSuggestedVerdict: 'skipped',
+
                         fixStatus: 'skipped',
                     },
                 ],
@@ -1038,7 +1038,7 @@ test('legacy signal feedback NULL remains immutable on a completed context-only 
             checkStatus: 'skipped',
             finding: 'skipped',
             userVerdict: 'skipped',
-            agentSuggestedVerdict: 'skipped',
+
             fixStatus: 'skipped',
             userNote: 'skipped',
             signalFeedback: null,
@@ -1059,7 +1059,7 @@ test('legacy signal feedback NULL remains immutable on a completed context-only 
                         checkStatus: 'skipped',
                         finding: 'skipped',
                         userVerdict: 'skipped',
-                        agentSuggestedVerdict: 'skipped',
+
                         fixStatus: 'skipped',
                         signalFeedback: 'not-evaluated',
                     },
@@ -1210,12 +1210,12 @@ test('persisted signal and set scores update on first report and survive histori
                 signalId: first.id,
                 checkStatus: 'checked' as const,
                 finding: 'suspected' as const,
-                userVerdict: 'confirmed' as const,
-                agentSuggestedVerdict: 'false-positive' as const,
+                userVerdict: 'fix-now' as const,
+                agentSuggestedVerdict: 'put-in-backlog' as const,
                 fixStatus: 'fixed' as const,
                 signalFeedback: 'ok' as const,
             },
-            { ...withheldCheck(second.id), agentSuggestedVerdict: 'confirmed' as const },
+            { ...withheldCheck(second.id), agentSuggestedVerdict: 'fix-now' as const },
         ],
     };
     await saveReport(report, account.id);
@@ -1250,7 +1250,7 @@ test('persisted signal and set scores update on first report and survive histori
                 eq(ReviewChecks_Table.signalId, second.id),
             ),
         );
-    assert.equal(masked?.proposal, 'withheld', 'owner withholding must hide even a proposed confirmed verdict');
+    assert.equal(masked?.proposal, null, 'owner withholding must erase even an offered agent recommendation');
     const before = await getScores();
     assert.equal(before.signals[0]?.weight, 5);
     assert.equal(before.signals[0]?.rating, 5 / 21);
@@ -1274,7 +1274,7 @@ test('persisted signal and set scores update on first report and survive histori
     await saveReport(
         {
             ...report,
-            checks: [report.checks[0]!, { ...withheldCheck(second.id), agentSuggestedVerdict: 'false-positive' }],
+            checks: [report.checks[0]!, { ...withheldCheck(second.id), agentSuggestedVerdict: 'put-in-backlog' }],
         },
         account.id,
     );
@@ -1292,11 +1292,11 @@ test('persisted signal and set scores update on first report and survive histori
         tools: [],
         agentEnvironments: [],
     };
-    const inspected = (id: string, proposal: 'confirmed' | 'deferred-to-human') => ({
+    const inspected = (id: string, proposal: 'fix-now' | 'put-in-backlog') => ({
         signalId: id,
         checkStatus: 'checked' as const,
         finding: 'suspected' as const,
-        userVerdict: 'confirmed' as const,
+        userVerdict: 'fix-now' as const,
         agentSuggestedVerdict: proposal,
         fixStatus: 'deferred' as const,
         signalFeedback: 'ok' as const,
@@ -1309,11 +1309,11 @@ test('persisted signal and set scores update on first report and survive histori
         {
             requestId: agreed.requestId,
             projectContext: disclosed,
-            checks: [inspected(first.id, 'confirmed'), inspected(second.id, 'deferred-to-human')],
+            checks: [inspected(first.id, 'fix-now'), inspected(second.id, 'put-in-backlog')],
         },
         account.id,
     );
-    assert.equal(agreedResult.isReported, true, 'deferred-to-human must not trigger a warning');
+    assert.equal(agreedResult.isReported, true, 'a positive recommendation must not trigger a warning');
     assert.equal(
         (
             await db
@@ -1322,7 +1322,7 @@ test('persisted signal and set scores update on first report and survive histori
                 .where(eq(ContributionRestrictions_Table.userId, account.id))
         ).length,
         0,
-        'an inspected but inconclusive agent assessment is not withheld',
+        'independent positive recommendations do not trigger withholding',
     );
 
     const mixed = await issueBoth();
@@ -1330,7 +1330,7 @@ test('persisted signal and set scores update on first report and survive histori
         {
             requestId: mixed.requestId,
             projectContext: disclosed,
-            checks: [inspected(first.id, 'deferred-to-human'), inspected(second.id, 'confirmed')],
+            checks: [inspected(first.id, 'put-in-backlog'), inspected(second.id, 'fix-now')],
         },
         account.id,
     );
@@ -1346,7 +1346,7 @@ test('persisted signal and set scores update on first report and survive histori
                     checkStatus: 'checked',
                     finding: 'not-found',
                     userVerdict: 'skipped',
-                    agentSuggestedVerdict: 'not-applicable',
+
                     fixStatus: 'skipped',
                     signalFeedback: 'ok',
                 },
@@ -1355,7 +1355,7 @@ test('persisted signal and set scores update on first report and survive histori
                     checkStatus: 'skipped',
                     finding: 'skipped',
                     userVerdict: 'skipped',
-                    agentSuggestedVerdict: 'skipped',
+
                     fixStatus: 'skipped',
                     signalFeedback: 'not-evaluated',
                 },
@@ -1418,7 +1418,7 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
         checkStatus: 'checked' as const,
         finding: 'suspected' as const,
         userVerdict: 'withheld' as const,
-        agentSuggestedVerdict: 'confirmed' as const,
+        agentSuggestedVerdict: 'fix-now' as const,
         fixStatus: 'withheld' as const,
         signalFeedback: 'ok' as const,
     };
@@ -1440,7 +1440,7 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
         .where(
             and(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId), eq(ReviewChecks_Table.signalId, signalId)),
         );
-    assert.deepEqual(stored, { agent: 'withheld', owner: 'withheld' });
+    assert.deepEqual(stored, { agent: null, owner: 'withheld' });
 
     // The transport idempotency key must refer to the canonical masked payload,
     // irrespective of what the agent originally submitted.
@@ -1457,7 +1457,7 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
     await assert.rejects(
         db
             .update(ReviewChecks_Table)
-            .set({ agentSuggestedVerdict: 'confirmed' })
+            .set({ agentSuggestedVerdict: 'fix-now' })
             .where(
                 and(
                     eq(ReviewChecks_Table.signalDeliveryId, issued.requestId),
@@ -1575,8 +1575,8 @@ test('concurrent set membership changes, report and score rebuild preserve curre
                 signalId,
                 checkStatus: 'checked' as const,
                 finding: 'suspected' as const,
-                userVerdict: 'confirmed' as const,
-                agentSuggestedVerdict: 'confirmed' as const,
+                userVerdict: 'fix-now' as const,
+                agentSuggestedVerdict: 'fix-now' as const,
                 fixStatus: 'fixed' as const,
                 signalFeedback: 'not-evaluated' as const,
             },
