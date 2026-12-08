@@ -19,5 +19,14 @@ export function signalSetScoreAverages() {
         weight: mean(Signals_Table.weight),
         rating: mean(Signals_Table.rating),
         performanceScore: mean(Signals_Table.performanceScore),
+        // Unreviewed members are not disagreements: the mean stays NULL
+        // until at least one member has a comparable pair.
+        consensusScore: sql<number | null>`(
+            SELECT AVG(${Signals_Table.consensusScore})::double precision
+            FROM ${SignalSetMembers_Table}
+            INNER JOIN ${Signals_Table}
+                ON ${SignalSetMembers_Table.signalId} = ${Signals_Table.id}
+            WHERE ${SignalSetMembers_Table.setId} = ${SignalSets_Table.id}
+        )`,
     };
 }
