@@ -259,7 +259,8 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
     `);
     if (agentMaskConstraints.rows.length)
         throw new Error(
-            'Incomplete agent recommendation schema upgrade: ' + agentMaskConstraints.rows.map((row) => row.name).join(', '),
+            'Incomplete agent recommendation schema upgrade: ' +
+                agentMaskConstraints.rows.map((row) => row.name).join(', '),
         );
 
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
