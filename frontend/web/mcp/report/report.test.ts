@@ -41,6 +41,7 @@ test('privacy-preserving complete report is valid without invented findings', ()
                 checkStatus: 'withheld',
                 finding: 'withheld',
                 userVerdict: 'withheld',
+                agentSuggestedVerdict: 'withheld',
                 fixStatus: 'withheld',
                 signalFeedback: 'withheld',
             },
