@@ -55,11 +55,22 @@ and persistence** so later scans can cover just new commits.
 ### Upgrading populated databases
 
 **Back up first.** After confirming that the deployed database is at the current
-UUID-schema stage, run **once**:
+UUID-schema stage, first check canonical URL identities **on the restored copy**:
+`DATABASE_URL="$DATABASE_URL" node shared/db/scripts/checkSourceUrlsBeforeMigration.mjs`.
+The preflight uses WHATWG URL normalization and fails on non-canonical entries or
+normalization collisions. Reconcile them and their citation UUIDs before continuing.
+After an independently verified backup, run the one-off schema upgrade:
 `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSources.sql`,
 then install the affiliation safeguards:
 `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql`.
-These are operator-controlled scripts and **never run at backend startup**.
+**If the database already has a DB Curator role**, rerun its column-level grants as
+an administrator after both SQL scripts:
+`psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/grants.sql`.
+This step revokes legacy Source identity updates and grants access to the new
+`sources.affiliations`, `sources.last_reviewed_commit_sha` and
+`signal_sets.source_id` columns. Verify `db:verify` and Curator role checks
+before admitting catalog writes. These are operator-controlled scripts and
+**never run at backend startup**.
 The migration preserves UUIDs and citations by renaming the tables, matches
 existing books to canonical `book` sources by URL, and retains curated set
 relationships. It intentionally drops discarded bibliographic metadata after
