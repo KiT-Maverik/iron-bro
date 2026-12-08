@@ -173,6 +173,31 @@ describe('ReviewReport_Schema minimization', () => {
         }
     });
 
+    test('agent proposition is optional and independent, restricted to inspected suspected findings', () => {
+        const suspected = { ...checked, finding: 'suspected', userVerdict: 'skipped', fixStatus: 'skipped' };
+        for (const proposition of ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...suspected, agentProposition: proposition }])).success,
+                true,
+            );
+        }
+        assert.equal(ReviewReport_Schema.safeParse(report([suspected])).success, true);
+        for (const invalid of ['skipped', 'withheld', 'not-found', 'certain', null]) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...suspected, agentProposition: invalid }])).success,
+                false,
+            );
+        }
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...checked, agentProposition: 'confirmed' }])).success,
+            false,
+        );
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...withheld, agentProposition: 'confirmed' }])).success,
+            false,
+        );
+    });
+
     test('rejects inconsistent outcomes while permitting omitted notes and preserving human verdicts', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([checked, checked])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, finding: 'withheld' }])).success, false);
