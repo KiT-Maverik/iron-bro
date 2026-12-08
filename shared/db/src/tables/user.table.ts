@@ -1,12 +1,13 @@
 import { pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
-/** OAuth identity only; passwords and provider access tokens are never persisted here. */
+/** Stable internal principal; historical OAuth identifiers exist only for migrated DB records. */
 export const Users_Table = pgTable(
     'users',
     {
         id: uuid('id').defaultRandom().primaryKey(),
-        authIssuer: text('auth_issuer').notNull(),
-        authSubject: text('auth_subject').notNull(),
+        /** Deprecated historical identifiers; never used for authentication. */
+        authIssuer: text('auth_issuer'),
+        authSubject: text('auth_subject'),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (table) => [uniqueIndex('users_issuer_subject_uq').on(table.authIssuer, table.authSubject)],
