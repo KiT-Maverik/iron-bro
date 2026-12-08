@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "relationship": "official-company-source",
+  "company": "Anthropic",
+  "companySetSlug": "company-anthropic",
+  "companySetType": "ai-providers",
+  "sourceRepository": "anthropics/skills",
+  "sourceRepositoryUrl": "https://github.com/anthropics/skills",
+  "pinnedSourceSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "attributionNote": "Official Anthropic-owned repository; source affiliation is not a claim of company endorsement or a detected defect. No third-party source copies are redistributed.",
+  "candidateMembershipProposals": [
+    {
+      "candidateSlug": "agent-skill-description-omits-invocation-context",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "agent-skill-references-required-but-not-discoverable",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "agent-skill-changed-without-representative-execution-tests",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "agent-skill-benchmark-lacks-comparable-baseline",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "agent-evaluation-assertions-do-not-discriminate-failure",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-tool-description-misrepresents-contract",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-collection-tool-has-no-bounded-continuation",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-response-truncation-breaks-page-boundaries",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-tool-annotations-conflict-with-side-effects",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-tool-forwards-unvalidated-external-arguments",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-http-handler-reuses-stateful-server-across-requests",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "mcp-structured-output-disagrees-with-declared-schema",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "streamed-agent-tool-input-executes-before-complete-validation",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "agent-loop-treats-interrupted-generation-as-success",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "agent-prompt-prefix-changes-on-every-turn",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "browser-test-selectors-invented-without-rendered-state-check",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    },
+    {
+      "candidateSlug": "technical-document-assumes-undocumented-reader-context",
+      "setSlugs": [
+        "company-anthropic"
+      ]
+    }
+  ],
+  "newSetProposals": [],
+  "legendsSetProposals": [],
+  "status": "proposal-only-after-canonical-dedup"
+}
