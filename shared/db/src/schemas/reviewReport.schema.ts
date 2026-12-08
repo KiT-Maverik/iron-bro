@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 import { reportDisclosureValue } from '../constants/reviewSession.constraints.js';
-import { reviewCheckConstraints, reportedCheckStatuses } from '../constants/reviewCheck.constraints.js';
+import {
+    reviewCheckConstraints,
+    reportedCheckStatuses,
+    positiveReviewVerdicts,
+} from '../constants/reviewCheck.constraints.js';
 import { technologyFacetKeys } from '../constants/signal.constraints.js';
 import { containsLikelyPrivateContent } from './disclosureSafety.js';
 import { CheckModelProvenance_Schema } from './modelProvenance.schema.js';
@@ -53,8 +57,8 @@ export const ReviewReportItem_Schema = z
         checkStatus: z.enum(reportedCheckStatuses),
         finding: z.enum(reviewCheckConstraints.finding.enum),
         userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
-        /** Agent's independent suggestion, made before the owner finalizes the verdict. */
-        agentSuggestedVerdict: z.enum(reviewCheckConstraints.agentSuggestedVerdict.enum),
+        /** A positive recommendation for an inspected suspected finding; otherwise omitted. */
+        agentSuggestedVerdict: z.enum(reviewCheckConstraints.agentSuggestedVerdict.enum).optional(),
         fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
         userNote: z
             .string()
@@ -82,28 +86,23 @@ export const ReviewReportItem_Schema = z
     })
     .strict()
     .superRefine((item, context) => {
-        // The owner can withhold any verdict. In that case the server masks
-        // the agent field before persistence; never reject on its raw value.
-        // Otherwise every report must distinguish absence of inspection, an
-        // inapplicable finding and an explicit agent disposition.
-        if (item.userVerdict !== 'withheld') {
-            const proposal = item.agentSuggestedVerdict;
-            const valid =
-                item.checkStatus === 'skipped'
-                    ? proposal === 'skipped'
-                    : item.checkStatus === 'checked' && item.finding !== 'suspected'
-                      ? proposal === 'not-applicable'
-                      : item.checkStatus === 'checked' &&
-                        item.finding === 'suspected' &&
-                        !['skipped', 'not-applicable'].includes(proposal);
-            if (!valid) {
-                context.addIssue({
-                    code: 'custom',
-                    path: ['agentSuggestedVerdict'],
-                    message:
-                        'Agent verdict must match the inspected finding: skipped, not-applicable, or a substantive verdict/deferred-to-human/withheld',
-                });
-            }
+        // Agent proposals are positive decisions, not check statuses. Require a
+        // proposal only for an inspected suspected finding with disclosed owner
+        // verdict; with withheld owner verdict, any submitted proposal is masked.
+        const suspected = item.checkStatus === 'checked' && item.finding === 'suspected';
+        if (!suspected && item.agentSuggestedVerdict !== undefined) {
+            context.addIssue({
+                code: 'custom',
+                path: ['agentSuggestedVerdict'],
+                message: 'Only a checked suspected finding can have an agent recommendation',
+            });
+        }
+        if (suspected && item.userVerdict !== 'withheld' && item.agentSuggestedVerdict === undefined) {
+            context.addIssue({
+                code: 'custom',
+                path: ['agentSuggestedVerdict'],
+                message: 'A suspected finding requires one of the three positive agent recommendations',
+            });
         }
         if (item.modelProvenance?.reviewingModel && item.checkStatus !== 'checked') {
             context.addIssue({
@@ -174,13 +173,12 @@ export const ReviewReportItem_Schema = z
 
         if (
             !['skipped', 'withheld'].includes(item.fixStatus) &&
-            item.userVerdict !== 'confirmed' &&
-            item.userVerdict !== 'trivial'
+            !positiveReviewVerdicts.some((verdict) => verdict === item.userVerdict)
         ) {
             context.addIssue({
                 code: 'custom',
                 path: ['fixStatus'],
-                message: 'Fix status requires confirmed or trivial user verdict',
+                message: 'Fix status requires a positive user verdict',
             });
         }
     });
