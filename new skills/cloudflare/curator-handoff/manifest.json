@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "sourceKey": "cloudflare",
+  "repository": "cloudflare/skills",
+  "analysisSnapshotSha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+  "reviewedAt": "2026-12-06",
+  "originalCandidateCount": 26,
+  "activeCandidateCount": 21,
+  "decisionCounts": {
+    "NEW": 21,
+    "DUPLICATE": 1,
+    "ENRICH": 4,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "comparisonScope": "Current child PR candidates and current integrated PR #160 GitHub corpus only; no unmerged child PRs or PostgreSQL",
+  "localDbChecked": false,
+  "DB_CURATOR_CHECK": [],
+  "localQueuePopulated": false,
+  "previewExecuted": false,
+  "dbApplied": false,
+  "existingCompanySet": "company-cloudflare",
+  "canonicalTargets": [
+    "transient-event-failure-is-acknowledged",
+    "consumer-replays-non-idempotent-side-effects",
+    "request-scoped-data-held-in-server-module-state",
+    "worker-credentials-embedded-in-source-or-public-configuration"
+  ],
+  "canonicalSeedEdits": [
+    "new skills/google/candidates/transient-event-failure-is-acknowledged.ts",
+    "new skills/google/candidates/consumer-replays-non-idempotent-side-effects.ts",
+    "new skills/vercel/candidates/request-scoped-data-held-in-server-module-state.ts"
+  ],
+  "canonicalStagingEdits": [
+    "new skills/google/curator-handoff/pending/signals/insert/transient-event-failure-is-acknowledged.json",
+    "new skills/google/curator-handoff/pending/signals/insert/consumer-replays-non-idempotent-side-effects.json",
+    "tools/db-curator/handoffs/vercel/pending/signals/insert/request-scoped-data-held-in-server-module-state.json"
+  ],
+  "candidates": [
+    {
+      "candidateSlug": "agent-queue-retry-exhaustion-loses-required-work",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-queue-retry-exhaustion-loses-required-work",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-agents-sdk"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/agent-queue-retry-exhaustion-loses-required-work.json",
+        "signal_publications/insert/agent-queue-retry-exhaustion-loses-required-work--cloudflare-skill-agents-sdk.json",
+        "signal_set_members/insert/agent-queue-retry-exhaustion-loses-required-work--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "durable-object-alarm-overwritten-by-independent-job",
+      "decision": "NEW",
+      "canonicalSignalSlug": "durable-object-alarm-overwritten-by-independent-job",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-durable-objects"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/durable-object-alarm-overwritten-by-independent-job.json",
+        "signal_publications/insert/durable-object-alarm-overwritten-by-independent-job--cloudflare-skill-durable-objects.json",
+        "signal_set_members/insert/durable-object-alarm-overwritten-by-independent-job--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "durable-object-concurrency-gate-held-over-external-io",
+      "decision": "NEW",
+      "canonicalSignalSlug": "durable-object-concurrency-gate-held-over-external-io",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-durable-objects"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/durable-object-concurrency-gate-held-over-external-io.json",
+        "signal_publications/insert/durable-object-concurrency-gate-held-over-external-io--cloudflare-skill-durable-objects.json",
+        "signal_set_members/insert/durable-object-concurrency-gate-held-over-external-io--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "durable-object-critical-state-kept-only-in-memory",
+      "decision": "NEW",
+      "canonicalSignalSlug": "durable-object-critical-state-kept-only-in-memory",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-durable-objects"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/durable-object-critical-state-kept-only-in-memory.json",
+        "signal_publications/insert/durable-object-critical-state-kept-only-in-memory--cloudflare-skill-durable-objects.json",
+        "signal_set_members/insert/durable-object-critical-state-kept-only-in-memory--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "eventually-consistent-kv-used-for-immediate-revocation",
+      "decision": "NEW",
+      "canonicalSignalSlug": "eventually-consistent-kv-used-for-immediate-revocation",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/eventually-consistent-kv-used-for-immediate-revocation.json",
+        "signal_publications/insert/eventually-consistent-kv-used-for-immediate-revocation--cloudflare-skill-cloudflare.json",
+        "signal_set_members/insert/eventually-consistent-kv-used-for-immediate-revocation--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "feature-flag-server-token-exposed-in-browser-sdk",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "rationale": "A privileged server token is embedded into public browser code; consolidate specific Flagship SDK case with Cloudflare secret leakage canonical.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-flagship"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/worker-credentials-embedded-in-source-or-public-configuration--cloudflare-skill-flagship.json",
+        "signal_set_members/insert/worker-credentials-embedded-in-source-or-public-configuration--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "feature-flag-update-replaces-unrelated-targeting-rules",
+      "decision": "NEW",
+      "canonicalSignalSlug": "feature-flag-update-replaces-unrelated-targeting-rules",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-flagship"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/feature-flag-update-replaces-unrelated-targeting-rules.json",
+        "signal_publications/insert/feature-flag-update-replaces-unrelated-targeting-rules--cloudflare-skill-flagship.json",
+        "signal_set_members/insert/feature-flag-update-replaces-unrelated-targeting-rules--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "gateway-continuation-used-to-reroute-request",
+      "decision": "NEW",
+      "canonicalSignalSlug": "gateway-continuation-used-to-reroute-request",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-gateway-workers"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/gateway-continuation-used-to-reroute-request.json",
+        "signal_publications/insert/gateway-continuation-used-to-reroute-request--cloudflare-skill-gateway-workers.json",
+        "signal_set_members/insert/gateway-continuation-used-to-reroute-request--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "gateway-forward-policy-targets-worker-without-middleware-entrypoint",
+      "decision": "NEW",
+      "canonicalSignalSlug": "gateway-forward-policy-targets-worker-without-middleware-entrypoint",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-gateway-workers"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/gateway-forward-policy-targets-worker-without-middleware-entrypoint.json",
+        "signal_publications/insert/gateway-forward-policy-targets-worker-without-middleware-entrypoint--cloudflare-skill-gateway-workers.json",
+        "signal_set_members/insert/gateway-forward-policy-targets-worker-without-middleware-entrypoint--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "hyperdrive-cached-query-used-as-fresh-authorization",
+      "decision": "NEW",
+      "canonicalSignalSlug": "hyperdrive-cached-query-used-as-fresh-authorization",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/hyperdrive-cached-query-used-as-fresh-authorization.json",
+        "signal_publications/insert/hyperdrive-cached-query-used-as-fresh-authorization--cloudflare-skill-cloudflare.json",
+        "signal_set_members/insert/hyperdrive-cached-query-used-as-fresh-authorization--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "non-atomic-kv-read-modify-write",
+      "decision": "NEW",
+      "canonicalSignalSlug": "non-atomic-kv-read-modify-write",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/non-atomic-kv-read-modify-write.json",
+        "signal_publications/insert/non-atomic-kv-read-modify-write--cloudflare-skill-cloudflare.json",
+        "signal_set_members/insert/non-atomic-kv-read-modify-write--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "preview-worker-writes-to-production-binding",
+      "decision": "NEW",
+      "canonicalSignalSlug": "preview-worker-writes-to-production-binding",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-wrangler",
+        "cloudflare-skill-cloudflare-app-bootstrap",
+        "cloudflare-skill-workers-development"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/preview-worker-writes-to-production-binding.json",
+        "signal_publications/insert/preview-worker-writes-to-production-binding--cloudflare-skill-wrangler.json",
+        "signal_publications/insert/preview-worker-writes-to-production-binding--cloudflare-skill-cloudflare-app-bootstrap.json",
+        "signal_publications/insert/preview-worker-writes-to-production-binding--cloudflare-skill-workers-development.json",
+        "signal_set_members/insert/preview-worker-writes-to-production-binding--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "production-worker-failures-lack-usable-traces",
+      "decision": "NEW",
+      "canonicalSignalSlug": "production-worker-failures-lack-usable-traces",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-workers-best-practices"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/production-worker-failures-lack-usable-traces.json",
+        "signal_publications/insert/production-worker-failures-lack-usable-traces--cloudflare-skill-workers-best-practices.json",
+        "signal_set_members/insert/production-worker-failures-lack-usable-traces--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "queue-consumer-acknowledges-failed-message",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "transient-event-failure-is-acknowledged",
+      "rationale": "Acknowledged retryable delivery after failed processing, extended to Cloudflare per-message/batch disposition and mixed-success retries.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/transient-event-failure-is-acknowledged--cloudflare-skill-cloudflare.json",
+        "signal_set_members/insert/transient-event-failure-is-acknowledged--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "queue-consumer-repeats-non-idempotent-side-effects",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "consumer-replays-non-idempotent-side-effects",
+      "rationale": "Same at-least-once consumer redelivery after an externally visible effect; canonical already covers duplicates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/consumer-replays-non-idempotent-side-effects--cloudflare-skill-cloudflare.json",
+        "signal_set_members/insert/consumer-replays-non-idempotent-side-effects--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "request-data-stored-in-reused-worker-module-state",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "request-scoped-data-held-in-server-module-state",
+      "rationale": "Same mutable module variable carrying per-request identity across reused execution contexts; broaden canonical beyond SSR to Worker isolates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-workers-best-practices"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/request-scoped-data-held-in-server-module-state--cloudflare-skill-workers-best-practices.json",
+        "signal_set_members/insert/request-scoped-data-held-in-server-module-state--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "sandbox-worker-package-and-image-on-incompatible-lines",
+      "decision": "NEW",
+      "canonicalSignalSlug": "sandbox-worker-package-and-image-on-incompatible-lines",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-sandbox-next",
+        "cloudflare-skill-sandbox-stable",
+        "cloudflare-skill-sandbox-migrate-to-next"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/sandbox-worker-package-and-image-on-incompatible-lines.json",
+        "signal_publications/insert/sandbox-worker-package-and-image-on-incompatible-lines--cloudflare-skill-sandbox-next.json",
+        "signal_publications/insert/sandbox-worker-package-and-image-on-incompatible-lines--cloudflare-skill-sandbox-stable.json",
+        "signal_publications/insert/sandbox-worker-package-and-image-on-incompatible-lines--cloudflare-skill-sandbox-migrate-to-next.json",
+        "signal_set_members/insert/sandbox-worker-package-and-image-on-incompatible-lines--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "turnstile-frontend-only-verification",
+      "decision": "NEW",
+      "canonicalSignalSlug": "turnstile-frontend-only-verification",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-turnstile-spin"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/turnstile-frontend-only-verification.json",
+        "signal_publications/insert/turnstile-frontend-only-verification--cloudflare-skill-turnstile-spin.json",
+        "signal_set_members/insert/turnstile-frontend-only-verification--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "turnstile-verification-ignores-hostname-or-action",
+      "decision": "NEW",
+      "canonicalSignalSlug": "turnstile-verification-ignores-hostname-or-action",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-turnstile-spin"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/turnstile-verification-ignores-hostname-or-action.json",
+        "signal_publications/insert/turnstile-verification-ignores-hostname-or-action--cloudflare-skill-turnstile-spin.json",
+        "signal_set_members/insert/turnstile-verification-ignores-hostname-or-action--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "unbounded-response-buffering-in-workers",
+      "decision": "NEW",
+      "canonicalSignalSlug": "unbounded-response-buffering-in-workers",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-workers-best-practices"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/unbounded-response-buffering-in-workers.json",
+        "signal_publications/insert/unbounded-response-buffering-in-workers--cloudflare-skill-workers-best-practices.json",
+        "signal_set_members/insert/unbounded-response-buffering-in-workers--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "unrelated-tenants-serialized-through-one-durable-object",
+      "decision": "NEW",
+      "canonicalSignalSlug": "unrelated-tenants-serialized-through-one-durable-object",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-durable-objects"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/unrelated-tenants-serialized-through-one-durable-object.json",
+        "signal_publications/insert/unrelated-tenants-serialized-through-one-durable-object--cloudflare-skill-durable-objects.json",
+        "signal_set_members/insert/unrelated-tenants-serialized-through-one-durable-object--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "untracked-asynchronous-work-after-worker-response",
+      "decision": "NEW",
+      "canonicalSignalSlug": "untracked-asynchronous-work-after-worker-response",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-workers-best-practices"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/untracked-asynchronous-work-after-worker-response.json",
+        "signal_publications/insert/untracked-asynchronous-work-after-worker-response--cloudflare-skill-workers-best-practices.json",
+        "signal_set_members/insert/untracked-asynchronous-work-after-worker-response--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "worker-bindings-diverge-from-deployment-configuration",
+      "decision": "NEW",
+      "canonicalSignalSlug": "worker-bindings-diverge-from-deployment-configuration",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-workers-best-practices",
+        "cloudflare-skill-wrangler"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/worker-bindings-diverge-from-deployment-configuration.json",
+        "signal_publications/insert/worker-bindings-diverge-from-deployment-configuration--cloudflare-skill-workers-best-practices.json",
+        "signal_publications/insert/worker-bindings-diverge-from-deployment-configuration--cloudflare-skill-wrangler.json",
+        "signal_set_members/insert/worker-bindings-diverge-from-deployment-configuration--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "decision": "NEW",
+      "canonicalSignalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-workers-best-practices",
+        "cloudflare-skill-cloudflare-app-bootstrap",
+        "cloudflare-skill-flagship"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/worker-credentials-embedded-in-source-or-public-configuration.json",
+        "signal_publications/insert/worker-credentials-embedded-in-source-or-public-configuration--cloudflare-skill-workers-best-practices.json",
+        "signal_publications/insert/worker-credentials-embedded-in-source-or-public-configuration--cloudflare-skill-cloudflare-app-bootstrap.json",
+        "signal_publications/insert/worker-credentials-embedded-in-source-or-public-configuration--cloudflare-skill-flagship.json",
+        "signal_set_members/insert/worker-credentials-embedded-in-source-or-public-configuration--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "worker-failure-silently-bypassed-to-origin",
+      "decision": "NEW",
+      "canonicalSignalSlug": "worker-failure-silently-bypassed-to-origin",
+      "rationale": "Distinct independently investigable engineering failure mechanism, no substantive match in integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-workers-best-practices"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signals/insert/worker-failure-silently-bypassed-to-origin.json",
+        "signal_publications/insert/worker-failure-silently-bypassed-to-origin--cloudflare-skill-workers-best-practices.json",
+        "signal_set_members/insert/worker-failure-silently-bypassed-to-origin--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    },
+    {
+      "candidateSlug": "workflow-retry-repeats-non-idempotent-operation",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "consumer-replays-non-idempotent-side-effects",
+      "rationale": "Same repeated side-effect boundary on retry, widened canonical to durable workflow step re-execution after ambiguous outcomes.",
+      "sourcePublicationSlugs": [
+        "cloudflare-skill-cloudflare"
+      ],
+      "selectedSetSlugs": [
+        "company-cloudflare"
+      ],
+      "operationPaths": [
+        "signal_publications/insert/consumer-replays-non-idempotent-side-effects--cloudflare-skill-cloudflare.json",
+        "signal_set_members/insert/consumer-replays-non-idempotent-side-effects--company-cloudflare.json"
+      ],
+      "sourceCommit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    }
+  ],
+  "operationCounts": {
+    "signalsInsert": 21,
+    "publicationsInsert": 13,
+    "signalPublicationsInsert": 31,
+    "signalSetMembersInsert": 24,
+    "total": 89
+  }
+}
