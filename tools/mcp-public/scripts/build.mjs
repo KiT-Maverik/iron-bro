@@ -41,7 +41,10 @@ for (const input of Object.keys(result.metafile.inputs)) {
         const contents = (await readFile(resolve(directory, input), 'utf8'))
             .replace(/^\/\/# sourceMappingURL=.*$/gm, '')
             .trim();
-        assert(['', 'export {};', 'export {}'].includes(contents), 'DB safe type-only barrel acquired runtime code');
+        assert(
+            ['', 'export {};', 'export {}'].includes(contents),
+            'DB safe type-only barrel acquired runtime code',
+        );
         continue;
     }
     assert(!forbidden.some((expression) => expression.test(path)), 'Forbidden public MCP bundle input: ' + path);
