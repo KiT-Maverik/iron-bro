@@ -1,4 +1,4 @@
-import { reviewStatisticParameters } from '@iron-bro/db/safe';
+import { reportedVerdictAgreement, reviewStatisticParameters } from '@iron-bro/db/safe';
 import { isDeepStrictEqual } from 'node:util';
 import type { signalStatisticParameters } from '@iron-bro/db/safe';
 import type { ReviewCheck_Select } from '@iron-bro/db/safe';
@@ -9,6 +9,7 @@ export type ReportedCheck = Pick<
 > & {
     /** Historical reported rows may have NULL feedback; new reports require a value. */
     signalFeedback?: ReviewCheck_Select['signalFeedback'];
+    agentProposition?: ReviewCheck_Select['agentProposition'];
 };
 
 export type StatisticIncrement = {
@@ -28,7 +29,7 @@ export const collectStatisticIncrements = (checks: ReadonlyArray<ReportedCheck>)
     for (const check of checks) {
         if (check.checkStatus === 'served') continue;
         for (const parameter of reviewStatisticParameters) {
-            const raw = check[parameter];
+            const raw = parameter === 'verdictAgreement' ? reportedVerdictAgreement(check) : check[parameter];
             if (raw == null) continue; // Optional feedback and historical rows may be absent.
             const value = parameter === 'userNote' && raw !== 'skipped' && raw !== 'withheld' ? 'provided' : raw;
             const key = JSON.stringify([check.signalId, parameter, value]);
@@ -59,14 +60,24 @@ export const collectDeliveryIncrements = (signalIds: ReadonlyArray<string>): Sta
  */
 type PriorAnswer = Pick<
     ReviewCheck_Select,
-    'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
-> & { modelProvenance?: ReviewCheck_Select['modelProvenance'] };
+    | 'checkStatus'
+    | 'finding'
+    | 'userVerdict'
+    | 'fixStatus'
+    | 'userNote'
+    | 'signalFeedback'
+    | 'signalFeedbackNote'
+> & {
+    modelProvenance?: ReviewCheck_Select['modelProvenance'];
+    agentProposition?: ReviewCheck_Select['agentProposition'];
+};
 
 export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAnswer): boolean {
     return (
         previous.checkStatus === submitted.checkStatus &&
         previous.finding === submitted.finding &&
         previous.userVerdict === submitted.userVerdict &&
+        (previous.agentProposition ?? null) === (submitted.agentProposition ?? null) &&
         previous.fixStatus === submitted.fixStatus &&
         previous.userNote === submitted.userNote &&
         previous.signalFeedback === submitted.signalFeedback &&
