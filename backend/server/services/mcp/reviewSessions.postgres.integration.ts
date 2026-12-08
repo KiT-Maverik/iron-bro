@@ -1238,7 +1238,12 @@ test('persisted signal and set scores update on first report and survive histori
     const [masked] = await db
         .select({ proposal: ReviewChecks_Table.agentSuggestedVerdict })
         .from(ReviewChecks_Table)
-        .where(and(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId), eq(ReviewChecks_Table.signalId, second.id)));
+        .where(
+            and(
+                eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId),
+                eq(ReviewChecks_Table.signalId, second.id),
+            ),
+        );
     assert.equal(masked?.proposal, 'withheld', 'owner withholding must hide even a proposed confirmed verdict');
     const before = await getScores();
     assert.equal(before.signals[0]?.weight, 5);
@@ -1260,10 +1265,13 @@ test('persisted signal and set scores update on first report and survive histori
     );
 
     await saveReport(report, account.id);
-    await saveReport({
-        ...report,
-        checks: [report.checks[0]!, { ...withheldCheck(second.id), agentSuggestedVerdict: 'false-positive' }],
-    }, account.id);
+    await saveReport(
+        {
+            ...report,
+            checks: [report.checks[0]!, { ...withheldCheck(second.id), agentSuggestedVerdict: 'false-positive' }],
+        },
+        account.id,
+    );
     assert.deepEqual(await getScores(), before, 'masked retries cannot alter scores or reveal the original proposal');
     await rebuildSignalScores(db);
     assert.deepEqual(await getScores(), before, 'rebuild must reproduce first-report metrics');
@@ -1308,7 +1316,9 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
     const [stored] = await db
         .select({ agent: ReviewChecks_Table.agentSuggestedVerdict, owner: ReviewChecks_Table.userVerdict })
         .from(ReviewChecks_Table)
-        .where(and(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId), eq(ReviewChecks_Table.signalId, signalId)));
+        .where(
+            and(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId), eq(ReviewChecks_Table.signalId, signalId)),
+        );
     assert.deepEqual(stored, { agent: 'withheld', owner: 'withheld' });
 
     // The transport idempotency key must refer to the canonical masked payload,
@@ -1327,9 +1337,15 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
         db
             .update(ReviewChecks_Table)
             .set({ agentSuggestedVerdict: 'confirmed' })
-            .where(and(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId), eq(ReviewChecks_Table.signalId, signalId))),
-        (error: unknown) => (error as { cause?: { code?: string }; code?: string }).code === '23514'
-            || (error as { cause?: { code?: string } }).cause?.code === '23514',
+            .where(
+                and(
+                    eq(ReviewChecks_Table.signalDeliveryId, issued.requestId),
+                    eq(ReviewChecks_Table.signalId, signalId),
+                ),
+            ),
+        (error: unknown) =>
+            (error as { cause?: { code?: string }; code?: string }).code === '23514' ||
+            (error as { cause?: { code?: string } }).cause?.code === '23514',
     );
 
     const after = await db
@@ -1339,7 +1355,10 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
     assert.deepEqual(after, before, 'withheld pairs must not add substantive Consensus evidence');
     await rebuildSignalScores(db);
     assert.deepEqual(
-        await db.select({ consensus: Signals_Table.consensusScore }).from(Signals_Table).where(eq(Signals_Table.id, signalId)),
+        await db
+            .select({ consensus: Signals_Table.consensusScore })
+            .from(Signals_Table)
+            .where(eq(Signals_Table.id, signalId)),
         before,
         'full rebuild excludes withheld/withheld pairs as well',
     );
