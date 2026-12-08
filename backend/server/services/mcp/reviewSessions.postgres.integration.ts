@@ -690,10 +690,10 @@ test('source lookup waits for the global scoring lock before locking Source rows
     });
     try {
         await locker.query('BEGIN');
-        await locker.query(
-            'SELECT pg_advisory_xact_lock($1, $2)',
-            [SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY],
-        );
+        await locker.query('SELECT pg_advisory_xact_lock($1, $2)', [
+            SIGNAL_SCORING_LOCK_NAMESPACE,
+            SIGNAL_SCORING_LOCK_KEY,
+        ]);
         pending = db.transaction(async (tx) => {
             const result = await tx.execute(sql`SELECT pg_backend_pid()::integer AS pid`);
             publishPid(Number(result.rows[0]?.pid));
@@ -702,10 +702,9 @@ test('source lookup waits for the global scoring lock before locking Source rows
         const pid = await pidReady;
         let waiting = false;
         for (let attempt = 0; attempt < 120; attempt++) {
-            const state = await locker.query(
-                'SELECT wait_event_type, wait_event FROM pg_stat_activity WHERE pid=$1',
-                [pid],
-            );
+            const state = await locker.query('SELECT wait_event_type, wait_event FROM pg_stat_activity WHERE pid=$1', [
+                pid,
+            ]);
             if (state.rows[0]?.wait_event_type === 'Lock' && state.rows[0]?.wait_event === 'advisory') {
                 waiting = true;
                 break;
