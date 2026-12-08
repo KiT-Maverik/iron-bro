@@ -7,6 +7,9 @@ export const SIGNAL_SCORING_PRIOR = 20;
 export const SIGNAL_SCORING_POINTS = {
     fixed: 5,
     accepted: 2,
+    /** Preserve weights of historical pre-taxonomy confirmed records only. */
+    legacyConfirmed: 2,
+    legacyWontFix: -1,
     falsePositive: -4,
     irrelevant: -1,
     trivial: -1,
@@ -35,6 +38,11 @@ export function scoreReportedCheck(check: ScoredCheck): { weight: number; evalua
     if (check.userVerdict === 'trivial') return { weight: SIGNAL_SCORING_POINTS.trivial, evaluated: 1 };
     if (check.userVerdict === 'not-worth-fixing')
         return { weight: SIGNAL_SCORING_POINTS.notWorthFixing, evaluated: 1 };
+    if (check.userVerdict === 'confirmed') {
+        if (check.fixStatus === 'fixed') return { weight: SIGNAL_SCORING_POINTS.fixed, evaluated: 1 };
+        if (check.fixStatus === 'wont-fix') return { weight: SIGNAL_SCORING_POINTS.legacyWontFix, evaluated: 1 };
+        return { weight: SIGNAL_SCORING_POINTS.legacyConfirmed, evaluated: 1 };
+    }
     if (['fix-now', 'put-in-backlog', 'too-expensive-to-fix'].includes(check.userVerdict ?? '')) {
         if (check.fixStatus === 'fixed') return { weight: SIGNAL_SCORING_POINTS.fixed, evaluated: 1 };
         return { weight: SIGNAL_SCORING_POINTS.accepted, evaluated: 1 };
