@@ -59,7 +59,7 @@ test('MCP set discovery accepts filters without HTTP pagination', async () => {
 test('public set scores sort only by the allowed fields, with an alphabetical default', async () => {
     const { ListSignalSets_Input_Schema } = await import('./sets.js');
     assert.deepEqual(ListSignalSets_Input_Schema.parse({}).sortBy, undefined);
-    for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
+    for (const sortBy of ['weight', 'rating', 'performanceScore', 'consensusScore'] as const) {
         for (const sortOrder of ['asc', 'desc'] as const) {
             const input = ListSignalSets_Input_Schema.parse({ sortBy, sortOrder, page: 2, limit: 4 });
             assert.equal(input.sortBy, sortBy);
