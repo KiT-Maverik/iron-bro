@@ -356,7 +356,6 @@ describe('MCP contract tools', () => {
             checkStatus: 'checked',
             finding: 'not-found',
             userVerdict: 'withheld',
-            agentSuggestedVerdict: 'withheld',
             fixStatus: 'withheld',
             signalFeedback: 'not-evaluated',
         };
@@ -367,11 +366,12 @@ describe('MCP contract tools', () => {
             assert.equal(schema.safeParse({ ...base, company: 'ACME' }).success, false);
             assert.equal(schema.safeParse({ ...base, projectContext: null }).success, false);
             const { projectContext: _context, ...withoutContext } = base;
-            const { signalFeedback: _feedback, agentSuggestedVerdict: _proposition, ...withoutAgent } = check;
+            const suspected = { ...check, finding: 'suspected', userVerdict: 'fix-now', fixStatus: 'deferred', agentSuggestedVerdict: 'fix-now' };
+            const { agentSuggestedVerdict: _proposal, ...withoutAgent } = suspected;
             const { agentSuggestedVerdict: _ignored, ...withoutFeedback } = { ...check, signalFeedback: undefined };
             assert.equal(schema.safeParse(withoutContext).success, false);
             assert.equal(schema.safeParse({ ...base, checks: [withoutFeedback] }).success, false);
-            assert.equal(schema.safeParse({ ...base, checks: [withoutAgent] }).success, false);
+            assert.equal(schema.safeParse({ ...base, checks: [withoutAgent] }).success, schema !== Report_Validation_Schema);
             for (const key of Object.keys(context)) {
                 const incomplete = { ...context } as Record<string, unknown>;
                 delete incomplete[key];
@@ -411,15 +411,14 @@ describe('MCP contract tools', () => {
                 'checkStatus',
                 'finding',
                 'userVerdict',
-                'agentSuggestedVerdict',
                 'fixStatus',
                 'signalFeedback',
             ]),
         );
         const properties = item.properties as Record<string, { enum?: string[]; description?: string }>;
-        assert.ok(properties.agentSuggestedVerdict.enum?.includes('deferred-to-human'));
-        assert.match(properties.agentSuggestedVerdict.description ?? '', /NEVER copy/);
-        assert.match(properties.agentSuggestedVerdict.description ?? '', /EXCLUDED from Consensus/);
+        assert.deepEqual(properties.agentSuggestedVerdict.enum, ['fix-now', 'put-in-backlog', 'too-expensive-to-fix']);
+        assert.match(properties.agentSuggestedVerdict.description ?? '', /Do not copy/);
+        assert.match(properties.agentSuggestedVerdict.description ?? '', /disagreements with a positive agent recommendation/);
         assert.deepEqual(properties.signalFeedback.enum, [
             'ok',
             'incorrect',
@@ -441,7 +440,6 @@ describe('MCP contract tools', () => {
                     checkStatus: 'skipped',
                     finding: 'skipped',
                     userVerdict: 'skipped',
-                    agentSuggestedVerdict: 'skipped',
                     fixStatus: 'skipped',
                     signalFeedback: 'withheld',
                     signalFeedbackNote: 'No signal-document assessment authorized',
