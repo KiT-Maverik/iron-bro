@@ -74,6 +74,14 @@ jobs:
               if: steps.tier.outputs.value != 'draft'
               run: npm ci --no-audit --no-fund
 
+            # Run before build: Next.js rewrites the tracked next-env.d.ts during
+            # production compilation, which must not affect source formatting.
+            - name: Check changed-file formatting
+              if: steps.tier.outputs.value == 'production'
+              env:
+                  CI_PREVIOUS_SHA: ${{ github.event.before }}
+              run: npm run ci:format:check
+
             - name: Build shared dependencies
               if: steps.tier.outputs.value != 'draft'
               run: npm run app:build:dependencies
@@ -102,11 +110,6 @@ jobs:
               if: steps.tier.outputs.value == 'production'
               run: npm run -w @iron-bro/web app:build
 
-            - name: Check changed-file formatting
-              if: steps.tier.outputs.value == 'production'
-              env:
-                  CI_PREVIOUS_SHA: ${{ github.event.before }}
-              run: npm run ci:format:check
 
     postgres-integration:
         name: Review DB integration
