@@ -10,6 +10,7 @@ const withheldResult = {
     checkStatus: 'withheld',
     finding: 'withheld',
     userVerdict: 'withheld',
+    agentSuggestedVerdict: 'withheld',
     fixStatus: 'withheld',
     signalFeedback: 'ok',
 };
@@ -41,4 +42,32 @@ test('independent technology withholding is not exempted by security result', ()
         protectedChecks,
     );
     assert.deepEqual(ordinary.fieldPaths, ['projectContext.languages']);
+});
+
+test('agent withheld alone warns and scopes only the independent field', () => {
+    const report = {
+        ...withheldResult,
+        checkStatus: 'checked',
+        finding: 'suspected',
+        userVerdict: 'confirmed',
+        agentSuggestedVerdict: 'withheld',
+        fixStatus: 'deferred',
+    };
+    const ordinary = classifyOrdinaryWithheld([report], {}, {}, pending, new Set());
+    assert.deepEqual(ordinary.fieldPaths, ['checks[' + signalId + '].agentSuggestedVerdict']);
+    assert.equal(ordinary.pendingChecks.length, 1);
+    assert.equal(classifyOrdinaryWithheld([report], {}, {}, new Set(), new Set()).pendingChecks.length, 0);
+});
+
+test('derived agent masking cannot double count an already withheld owner decision', () => {
+    const report = {
+        ...withheldResult,
+        checkStatus: 'checked',
+        finding: 'suspected',
+        agentSuggestedVerdict: 'withheld',
+        fixStatus: 'withheld',
+    };
+    const ordinary = classifyOrdinaryWithheld([report], {}, {}, pending, new Set());
+    assert.deepEqual(ordinary.fieldPaths, ['checks[' + signalId + '].fixStatus', 'checks[' + signalId + '].userVerdict']);
+    assert.equal(ordinary.pendingChecks.length, 1);
 });
