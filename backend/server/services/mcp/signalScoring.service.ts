@@ -171,7 +171,13 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
             .groupBy(ReviewChecks_Table.signalId);
         await tx
             .update(Signals_Table)
-            .set({ weight: 0, rating: 0, performanceScore: 0, concordance: null, updatedAt: sql`${Signals_Table.updatedAt}` });
+            .set({
+                weight: 0,
+                rating: 0,
+                performanceScore: 0,
+                concordance: null,
+                updatedAt: sql`${Signals_Table.updatedAt}`,
+            });
         for (const row of totals) {
             const scores = calculateSignalScores(row.weight, row.evaluated);
             const concordance = calculateConcordance(row.agreed, row.paired);
