@@ -45,10 +45,15 @@ export const AgentCredentials_Table = pgTable(
     'agent_credentials',
     {
         id: uuid('id').primaryKey().defaultRandom(),
-        userId: uuid('user_id').notNull().references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
+        userId: uuid('user_id')
+            .notNull()
+            .references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
         keyHash: text('key_hash').notNull(),
         keyPrefix: text('key_prefix').notNull(),
-        scopes: text('scopes').array().notNull().default(sql`ARRAY['ironbro:mcp']::text[]`),
+        scopes: text('scopes')
+            .array()
+            .notNull()
+            .default(sql`ARRAY['ironbro:mcp']::text[]`),
         expiresAt: timestamp('expires_at', { withTimezone: true }),
         revokedAt: timestamp('revoked_at', { withTimezone: true }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -57,7 +62,10 @@ export const AgentCredentials_Table = pgTable(
         uniqueIndex('agent_credentials_hash_uq').on(t.keyHash),
         index('agent_credentials_user_idx').on(t.userId),
         check('agent_credentials_hash_valid', sql`${t.keyHash} ~ '^[a-f0-9]{64}$'`),
-        check('agent_credentials_scopes_valid', sql`cardinality(${t.scopes}) >= 1 AND ${t.scopes} <@ ARRAY['ironbro:mcp']::text[]`),
+        check(
+            'agent_credentials_scopes_valid',
+            sql`cardinality(${t.scopes}) >= 1 AND ${t.scopes} <@ ARRAY['ironbro:mcp']::text[]`,
+        ),
     ],
 );
 
@@ -66,7 +74,9 @@ export const AgentClaims_Table = pgTable(
     'agent_claims',
     {
         id: uuid('id').primaryKey().defaultRandom(),
-        userId: uuid('user_id').notNull().references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
+        userId: uuid('user_id')
+            .notNull()
+            .references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
         claimHash: text('claim_hash').notNull(),
         expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
         consumedAt: timestamp('consumed_at', { withTimezone: true }),
@@ -97,7 +107,9 @@ export const HumanStepups_Table = pgTable(
     'human_stepups',
     {
         id: uuid('id').primaryKey().defaultRandom(),
-        userId: uuid('user_id').notNull().references(() => Users_Table.id, { onDelete: 'cascade' }),
+        userId: uuid('user_id')
+            .notNull()
+            .references(() => Users_Table.id, { onDelete: 'cascade' }),
         contextHash: text('context_hash').notNull(),
         otpHash: text('otp_hash').notNull(),
         tokenHash: text('token_hash'),
