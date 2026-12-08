@@ -58,7 +58,6 @@ const checked = (signalId: string) => ({
     checkStatus: 'checked' as const,
     finding: 'not-found' as const,
     userVerdict: 'skipped' as const,
-
     fixStatus: 'skipped' as const,
     signalFeedback: 'not-evaluated' as const,
 });
@@ -67,7 +66,6 @@ const withheld = (signalId: string) => ({
     checkStatus: 'withheld' as const,
     finding: 'withheld' as const,
     userVerdict: 'withheld' as const,
-
     fixStatus: 'withheld' as const,
     signalFeedback: 'not-evaluated' as const,
 });
