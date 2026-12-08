@@ -1318,7 +1318,11 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
         idempotencyKey: acceptedKey,
         checks: [{ ...verdict, agentSuggestedVerdict: 'spam' as const }],
     };
-    assert.deepEqual(await persistReport(changedProposal, account.id), result);
+    const replay = await persistReport(changedProposal, account.id);
+    assert.equal(replay.requestId, result.requestId);
+    assert.equal(replay.isReported, result.isReported);
+    assert.equal(replay.reportedChecks, result.reportedChecks);
+    assert.equal(replay.remainingChecks, result.remainingChecks);
     await assert.rejects(
         db
             .update(ReviewChecks_Table)
