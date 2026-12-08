@@ -40,6 +40,19 @@ function fakeDb(records: Record<string, Record<string, unknown>>) {
             if (sql.includes("'reporter_user_id'")) return { rows: [{ can_select_private: false }] };
             if (sql.includes("'public.signal_category_counters'"))
                 return { rows: [{ can_insert: false, can_update: false }] };
+            if (sql.includes("'public.sources', 'type', 'UPDATE'"))
+                return {
+                    rows: [
+                        {
+                            can_edit_type: false,
+                            can_edit_url: false,
+                            can_insert_affiliations: true,
+                            can_update_affiliations: true,
+                            can_update_checkpoint: true,
+                            can_assign_set_source: true,
+                        },
+                    ],
+                };
             if (sql.includes('FROM pg_class'))
                 return {
                     rows: TABLES.map((name) => ({
@@ -89,6 +102,7 @@ test('local-only connection and privileged credentials are refused', async () =>
 
     const fake = fakeDb({});
     await assertRestrictedRole(fake.client);
+    assert.ok(fake.calls.some((sql) => sql.includes("'public.sources', 'type', 'UPDATE'")));
     const privileged = { query: async () => ({ rows: [{ rolsuper: true }] }) } as unknown as PoolClient;
     await assert.rejects(assertRestrictedRole(privileged), /non-admin/);
 });
