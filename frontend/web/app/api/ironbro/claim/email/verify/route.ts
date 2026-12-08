@@ -1,3 +1,4 @@
+import { claimProofCookieName } from '../../_lib/proofCookie';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -27,7 +28,18 @@ export async function POST(request: NextRequest) {
             headers: { 'content-type': 'application/json', 'x-ironbro-internal-key': secret },
             body: JSON.stringify(parsed.data),
         });
-        return back(!response.ok);
+        if (!response.ok) return back(true);
+        const proof = z.object({ verified: z.literal(true), proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/) })
+            .strict().parse(await response.json());
+        const redirect = back(false);
+        redirect.cookies.set(claimProofCookieName(parsed.data.claimToken), proof.proof, {
+            path: '/api/ironbro/claim',
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: request.nextUrl.protocol === 'https:',
+            maxAge: 7 * 24 * 60 * 60,
+        });
+        return redirect;
     } catch {
         return back(true);
     }

@@ -1,3 +1,4 @@
+import { claimProofCookieName } from '../../_lib/proofCookie';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -17,11 +18,12 @@ export async function POST(request: NextRequest) {
     try {
         const host = process.env.IRON_BRO_BACKEND_URL;
         const secret = process.env.IRON_BRO_INTERNAL_API_KEY;
-        if (!host || !secret) return fail();
+        const proof = request.cookies.get(claimProofCookieName(parsed.data.claimToken))?.value;
+        if (!host || !secret || !proof) return fail();
         const response = await fetch(new URL('/api/mcp/auth/claim/x/start', host), {
             method: 'POST', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000),
             headers: { 'content-type': 'application/json', 'x-ironbro-internal-key': secret },
-            body: JSON.stringify(parsed.data),
+            body: JSON.stringify({ ...parsed.data, proof }),
         });
         if (!response.ok) return fail();
         const data = z.object({ postText: z.string().min(1).max(280) }).strict().parse(await response.json());

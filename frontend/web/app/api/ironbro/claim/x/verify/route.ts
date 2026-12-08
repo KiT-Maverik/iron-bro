@@ -1,3 +1,4 @@
+import { claimProofCookieName } from '../../_lib/proofCookie';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -26,13 +27,14 @@ export async function POST(request: NextRequest) {
     try {
         const host = process.env.IRON_BRO_BACKEND_URL,
             secret = process.env.IRON_BRO_INTERNAL_API_KEY;
-        if (!host || !secret) return fail();
+        const proof = request.cookies.get(claimProofCookieName(result.data.claimToken))?.value;
+        if (!host || !secret || !proof) return fail();
         const response = await fetch(new URL('/api/mcp/auth/claim/x/verify', host), {
             method: 'POST',
             cache: 'no-store',
             redirect: 'error',
             headers: { 'content-type': 'application/json', 'x-ironbro-internal-key': secret },
-            body: JSON.stringify(result.data),
+            body: JSON.stringify({ ...result.data, proof }),
             signal: AbortSignal.timeout(10000),
         });
         if (!response.ok) return fail();
@@ -71,6 +73,9 @@ export async function POST(request: NextRequest) {
                 'x-content-type-options': 'nosniff',
                 'x-frame-options': 'DENY',
                 'x-robots-tag': 'noindex, nofollow, noarchive',
+                'set-cookie': claimProofCookieName(result.data.claimToken) +
+                    '=; Path=/api/ironbro/claim; Max-Age=0; HttpOnly; SameSite=Lax' +
+                    (request.nextUrl.protocol === 'https:' ? '; Secure' : ''),
             },
         });
     } catch {
