@@ -93,7 +93,7 @@ before(async () => {
     assert.equal(users.length, 3);
     [owner, stranger, anonymous] = users.map((user) => user.id);
     ownerEmail = (await seedClaimedTestIronbro(owner)).email;
-    await Promise.all([stranger, anonymous].map(id => seedClaimedTestIronbro(id)));
+    await Promise.all([stranger, anonymous].map((id) => seedClaimedTestIronbro(id)));
     await db.insert(ReporterProfiles_Table).values({
         userId: owner,
         firstName: 'Security',
@@ -128,7 +128,6 @@ after(async () => {
     globalThis.fetch = originalFetch;
     await closeDatabaseConnection();
 });
-
 
 /** Complete fresh owner email verification, bound to an exact browser session and payload. */
 async function verifiedStepUp(
@@ -308,7 +307,8 @@ test('email OTP step-up is bound to exact payload, browser session, owner and on
         .send({
             challengeId: challenge.body.challengeId,
             code: code === '00000000' ? '00000001' : '00000000',
-            action: 'security-grant', payload: scope,
+            action: 'security-grant',
+            payload: scope,
         });
     assert.equal(wrong.status, 403);
     const verified = await supertest(app)
@@ -353,10 +353,7 @@ test('email OTP step-up is bound to exact payload, browser session, owner and on
 
 test('human reauthentication permits precise personal identity edit; MCP-only login cannot clear it afterward', async () => {
     const app = createApp();
-    const [humanUser] = await db
-        .insert(Users_Table)
-        .values({})
-        .returning({ id: Users_Table.id });
+    const [humanUser] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(humanUser);
     const humanEmail = (await seedClaimedTestIronbro(humanUser.id)).email;
     await db.insert(ReporterProfiles_Table).values({ userId: humanUser.id });
