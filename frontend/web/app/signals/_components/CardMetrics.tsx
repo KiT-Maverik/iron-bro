@@ -115,7 +115,10 @@ export function CardMetrics({
                 kind: 'consensus',
                 label: 'Consensus',
                 value: scores.consensusScore === null ? 'N/A' : `${scoreText(scores.consensusScore, 1)}%`,
-                fullValue: scores.consensusScore === null ? 'No comparable verdicts' : `${formatGroupedNumber(scores.consensusScore, 1)}%`,
+                fullValue:
+                    scores.consensusScore === null
+                        ? 'No comparable verdicts'
+                        : `${formatGroupedNumber(scores.consensusScore, 1)}%`,
             },
             {
                 kind: 'score',
