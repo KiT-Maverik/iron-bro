@@ -56,7 +56,10 @@ function setFilterPredicates(input: SetFilters): SQL[] {
  * set-statistics counters or catalog page views. Hidden sets are grouped
  * last, in neutral alphabetical order, regardless of their private scores.
  */
-function setDirectoryOrder(sortBy?: 'weight' | 'rating' | 'performanceScore' | 'concordance', sortOrder: 'asc' | 'desc' = 'desc') {
+function setDirectoryOrder(
+    sortBy?: 'weight' | 'rating' | 'performanceScore' | 'concordance',
+    sortOrder: 'asc' | 'desc' = 'desc',
+) {
     const alphabetical = [asc(SignalSets_Table.name), asc(SignalSets_Table.id)];
     if (!sortBy) return alphabetical;
 
