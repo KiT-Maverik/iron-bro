@@ -8,7 +8,7 @@ import {
 
 export const ThresholdComparison_Schema = z.enum(['lt', 'lte', 'eq', 'neq', 'gte', 'gt']);
 export const SignalStatisticParameter_Schema = z.enum(signalStatisticParameters);
-export const ThresholdScoreMetric_Schema = z.enum(['weight', 'rating', 'performanceScore']);
+export const ThresholdScoreMetric_Schema = z.enum(['weight', 'rating', 'performanceScore', 'concordance']);
 export const StatisticThresholdRule_Schema = z
     .object({
         kind: z.literal('statistic').describe('Use actual signal_statistics parameter/value buckets.'),
@@ -33,11 +33,20 @@ export const StatisticThresholdRule_Schema = z
 export const ScoreThresholdRule_Schema = z
     .object({
         kind: z.literal('score').describe('Compare a persisted signal score, not an aggregate bucket.'),
-        metric: ThresholdScoreMetric_Schema.describe('Persisted weight, rating or performanceScore.'),
+        metric: ThresholdScoreMetric_Schema.describe('Persisted weight, rating, performanceScore or concordance (Consensus, 0..100%).'),
         operator: ThresholdComparison_Schema.describe('Numeric comparison: lt, lte, eq, neq, gte, gt.'),
-        threshold: z.number().finite().describe('Finite signed decimal, including negative and fractional values.'),
+        threshold: z.number().finite().describe('Finite decimal; Concordance thresholds must be between 0 and 100 inclusive.'),
     })
-    .strict();
+    .strict()
+    .superRefine((rule, ctx) => {
+        if (rule.metric === 'concordance' && (rule.threshold < 0 || rule.threshold > 100)) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['threshold'],
+                message: 'Consensus (concordance) percentage must be between 0 and 100',
+            });
+        }
+    });
 export const ThresholdRule_Schema = z
     .discriminatedUnion('kind', [StatisticThresholdRule_Schema, ScoreThresholdRule_Schema])
     .describe('One signal threshold rule; all saved rules combine using AND.');
