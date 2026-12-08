@@ -107,7 +107,7 @@ independent validation**; it must never be inferred from `finding = suspected`.
 No agent opinion is synthesized for historical checks or omitted/withheld data.
 
 `verdictAgreement` is a bounded derived statistic (`agree` or `disagree`)
-recorded exactly once per accepted check with *both* explicit verdicts.
+recorded exactly once per accepted check with _both_ explicit verdicts.
 `signals.concordance` is `100 × agree / (agree + disagree)`, or SQL NULL
 when fewer than 20 comparable pairs are available. The number is not a model
 accuracy estimate. Signal Sets average eligible member percentages; unreviewed
