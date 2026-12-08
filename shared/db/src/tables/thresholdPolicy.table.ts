@@ -67,6 +67,7 @@ export const ThresholdRules_Table = pgTable(
             sql`
                 (${table.kind} = 'score'
                     AND ${table.metric} IS NOT NULL
+                    AND ${table.metric} IS NOT NULL
                     AND ${table.metric} IN ('weight', 'rating', 'performanceScore', 'concordance')
                     AND ${table.parameter} IS NULL
                     AND ${table.value} IS NULL
