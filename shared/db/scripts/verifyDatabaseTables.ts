@@ -46,8 +46,10 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
 
     const affiliationTriggers = await client.query<{ name: string }>(`
         SELECT required.name FROM (VALUES
+            ('sources', 'sources_acquire_scoring_lock_before_write'),
             ('sources', 'sources_validate_affiliations_before_write'),
             ('sources', 'sources_affiliations_changed_after_write'),
+            ('signal_sources', 'signal_sources_acquire_scoring_lock_before_write'),
             ('signal_sources', 'signal_sources_affiliations_changed_after_write'),
             ('signal_sets', 'signal_sets_guard_affiliations_delete')
         ) AS required(table_name, name)
