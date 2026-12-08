@@ -890,7 +890,7 @@ test('historical signal-statistics SQL rebuild handles reported feedback and leg
     try {
         await client.query(`CREATE TEMP TABLE review_checks (
             signal_id uuid NOT NULL, check_status text NOT NULL,
-            finding text, user_verdict text, fix_status text,
+            finding text, user_verdict text, agent_proposition text, fix_status text,
             user_note text, signal_feedback text
         )`);
         await client.query(`CREATE TEMP TABLE signal_statistics (
