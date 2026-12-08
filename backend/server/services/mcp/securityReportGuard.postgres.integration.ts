@@ -79,7 +79,7 @@ before(async () => {
     globalThis.fetch = async (input, init) => {
         if (String(input) === 'https://api.resend.com/emails') {
             const data = JSON.parse(String(init?.body)) as { to: string[]; text: string };
-            const code = data.text.match(/\\b[0-9]{8}\\b/)?.[0];
+            const code = data.text.match(/\b[0-9]{8}\b/)?.[0];
             if (!code) throw new Error('Expected a human email OTP');
             sentCodes.set(data.to[0]!, code);
             return Response.json({ id: randomUUID() });

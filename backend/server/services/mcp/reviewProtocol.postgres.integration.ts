@@ -359,6 +359,7 @@ test('High Ground creation and restriction-safe recovery work without any paid s
         .values({ authIssuer: 'review-first-high-ground', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(owner);
+    await seedClaimedTestIronbro(owner.id);
     const app = appFor(owner.id);
     const request = { setId, selectionLimit: 12, batchSize: 10, idempotencyKey: randomUUID() };
     const started = await supertest(app).post(mcpApiRoutes.startReview).send(request);
@@ -426,6 +427,7 @@ test('pre-v2 pending deliveries without frozen positions recover with a stable t
         .values({ authIssuer: 'review-legacy-recovery', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(owner);
+    await seedClaimedTestIronbro(owner.id);
     const [review] = await db
         .insert(ReviewSessions_Table)
         .values({ userId: owner.id, createdTier: 'premium', visibility: 'private' })
