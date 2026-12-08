@@ -569,7 +569,12 @@ test('agent-only withheld requires warning, deliberate acceptance and one 24-hou
         .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
     assert.equal(before?.status, 'served');
     assert.equal(
-        (await db.select().from(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, owner.id))).length,
+        (
+            await db
+                .select()
+                .from(ContributionRestrictions_Table)
+                .where(eq(ContributionRestrictions_Table.userId, owner.id))
+        ).length,
         0,
     );
 
@@ -587,6 +592,9 @@ test('agent-only withheld requires warning, deliberate acceptance and one 24-hou
         .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
     assert.deepEqual(persisted, { agent: 'withheld', verdict: 'confirmed' });
     assert.equal((await saveReport({ ...input, idempotencyKey: acceptedKey }, owner.id)).isReported, true);
-    const [retried] = await db.select().from(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, owner.id));
+    const [retried] = await db
+        .select()
+        .from(ContributionRestrictions_Table)
+        .where(eq(ContributionRestrictions_Table.userId, owner.id));
     assert.equal(retried?.expiresAt.getTime(), restriction.expiresAt.getTime());
 });
