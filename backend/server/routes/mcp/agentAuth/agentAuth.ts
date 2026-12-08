@@ -4,11 +4,16 @@ import { authenticateMcpService } from '../authenticateMcp.js';
 import { McpHttpError } from '../../../services/mcp/mcp.errors.js';
 import {
     agentSignupSchema,
-    claimCompleteSchema,
+    claimEmailVerifySchema,
     claimStartSchema,
-    completeIronbroClaim,
+    claimStatusSchema,
+    claimXVerifySchema,
+    completeIronbroXClaim,
+    getIronbroClaimStatus,
     registerIronbro,
     startIronbroClaim,
+    startIronbroXClaim,
+    verifyIronbroClaimEmail,
     verifyAgentKey,
 } from '../../../services/agentIdentity/agentIdentity.service.js';
 
@@ -42,7 +47,10 @@ agentAuthRouter.post(
     '/auth/claim/start',
     route((raw) => startIronbroClaim(claimStartSchema.parse(raw))),
 );
+agentAuthRouter.post('/auth/claim/status', route((raw) => getIronbroClaimStatus(claimStatusSchema.parse(raw))));
 agentAuthRouter.post(
-    '/auth/claim/complete',
-    route((raw) => completeIronbroClaim(claimCompleteSchema.parse(raw))),
+    '/auth/claim/email/verify',
+    route((raw) => verifyIronbroClaimEmail(claimEmailVerifySchema.parse(raw))),
 );
+agentAuthRouter.post('/auth/claim/x/start', route((raw) => startIronbroXClaim(claimStatusSchema.parse(raw))));
+agentAuthRouter.post('/auth/claim/x/verify', route((raw) => completeIronbroXClaim(claimXVerifySchema.parse(raw))));
