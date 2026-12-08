@@ -112,12 +112,14 @@ export function CardMetrics({
             },
             ...(scores.concordance == null
                 ? []
-                : [{
-                    kind: 'concordance' as const,
-                    label: 'Concordance — agent and owner verdict agreement',
-                    value: scoreText(scores.concordance, 1) + '%',
-                    fullValue: formatGroupedNumber(scores.concordance, 1) + '%',
-                }]),
+                : [
+                      {
+                          kind: 'concordance' as const,
+                          label: 'Concordance — agent and owner verdict agreement',
+                          value: scoreText(scores.concordance, 1) + '%',
+                          fullValue: formatGroupedNumber(scores.concordance, 1) + '%',
+                      },
+                  ]),
             {
                 kind: 'score',
                 label: 'Performance Score',
