@@ -9,6 +9,7 @@ export type ReportedCheck = Pick<
 > & {
     /** Historical reported rows may have NULL feedback; new reports require a value. */
     signalFeedback?: ReviewCheck_Select['signalFeedback'];
+    agentSuggestedVerdict?: ReviewCheck_Select['agentSuggestedVerdict'];
 };
 
 export type StatisticIncrement = {
@@ -60,13 +61,17 @@ export const collectDeliveryIncrements = (signalIds: ReadonlyArray<string>): Sta
 type PriorAnswer = Pick<
     ReviewCheck_Select,
     'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
-> & { modelProvenance?: ReviewCheck_Select['modelProvenance'] };
+> & {
+    modelProvenance?: ReviewCheck_Select['modelProvenance'];
+    agentSuggestedVerdict?: ReviewCheck_Select['agentSuggestedVerdict'];
+};
 
 export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAnswer): boolean {
     return (
         previous.checkStatus === submitted.checkStatus &&
         previous.finding === submitted.finding &&
         previous.userVerdict === submitted.userVerdict &&
+        previous.agentSuggestedVerdict === submitted.agentSuggestedVerdict &&
         previous.fixStatus === submitted.fixStatus &&
         previous.userNote === submitted.userNote &&
         previous.signalFeedback === submitted.signalFeedback &&

@@ -105,7 +105,8 @@ for migration in \
     migrateReviewAgentAssignments.sql \
     migrateReviewLifecycleIntents.sql \
     migrateSources.sql \
-    migrateAgentIdentity.sql; do
+    migrateAgentIdentity.sql \
+    migrateAgentVerdictConsensus.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
 

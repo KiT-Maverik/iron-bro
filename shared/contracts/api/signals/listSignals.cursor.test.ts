@@ -86,7 +86,7 @@ test('numeric pages are validated without changing existing cursor semantics', (
 });
 
 test('score cursors bind every metric and direction and never serialize a suppressed score', () => {
-    for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
+    for (const sortBy of ['weight', 'rating', 'performanceScore', 'consensusScore'] as const) {
         for (const sortOrder of ['asc', 'desc'] as const) {
             const sort = { ...filters, sortBy, sortOrder, languages: 'typescript' };
             const scored = makeListCursor({ ...signal, sortRank: 0, sortScore: -3.75 }, sort);

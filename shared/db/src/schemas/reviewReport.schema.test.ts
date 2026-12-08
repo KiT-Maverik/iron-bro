@@ -153,9 +153,10 @@ describe('ReviewReport_Schema minimization', () => {
         const withNotes = {
             ...checked,
             finding: 'suspected',
-            userVerdict: 'confirmed',
+            userVerdict: 'fix-now',
             fixStatus: 'fixed',
-            userNote: 'Owner confirmed the finding',
+            agentSuggestedVerdict: 'fix-now',
+            userNote: 'Owner accepted the finding',
             signalFeedbackNote: 'Signal document omits a valid exception',
         };
         assert.equal(ReviewReport_Schema.safeParse(report([withNotes])).success, true);
@@ -173,18 +174,116 @@ describe('ReviewReport_Schema minimization', () => {
         }
     });
 
+    test('agent recommendations contain exactly three positive actions, only for suspected findings', () => {
+        const suspected = {
+            ...checked,
+            finding: 'suspected',
+            userVerdict: 'fix-now',
+            agentSuggestedVerdict: 'fix-now',
+            fixStatus: 'deferred',
+        };
+        const positive = ['fix-now', 'put-in-backlog', 'too-expensive-to-fix'] as const;
+        for (const recommendation of positive) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: recommendation }]))
+                    .success,
+                true,
+                recommendation,
+            );
+        }
+        assert.equal(ReviewReport_Schema.safeParse(report([suspected])).success, true);
+        const { agentSuggestedVerdict: _proposal, ...withoutAgent } = suspected;
+        assert.equal(ReviewReport_Schema.safeParse(report([withoutAgent])).success, false);
+        for (const invalid of [
+            'confirmed',
+            'false-positive',
+            'irrelevant',
+            'trivial',
+            'spam',
+            'not-worth-fixing',
+            'deferred-to-human',
+            'undetermined',
+            'skipped',
+            'not-applicable',
+            'withheld',
+            null,
+        ]) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: invalid }])).success,
+                false,
+                String(invalid),
+            );
+        }
+        assert.equal(ReviewReport_Schema.safeParse(report([skipped])).success, true);
+        assert.equal(ReviewReport_Schema.safeParse(report([checked])).success, true);
+        for (const check of [skipped, checked, withheld]) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...check, agentSuggestedVerdict: 'fix-now' }])).success,
+                false,
+                'no recommendation can be invented for a non-suspected outcome',
+            );
+        }
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: 'withheld', fixStatus: 'withheld' }]))
+                .success,
+            true,
+            'an owner withholding is masked on ingestion and is not a comparable pair',
+        );
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...withoutAgent, userVerdict: 'withheld', fixStatus: 'withheld' }]))
+                .success,
+            true,
+            'no independent agent recommendation is required for a withheld owner verdict',
+        );
+    });
+
+    test('positive owner decisions and negative dismissals are distinct', () => {
+        const suspected = {
+            ...checked,
+            finding: 'suspected',
+            agentSuggestedVerdict: 'fix-now',
+        };
+        for (const positive of ['fix-now', 'put-in-backlog', 'too-expensive-to-fix']) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: positive, fixStatus: 'deferred' }]))
+                    .success,
+                true,
+            );
+        }
+        for (const negative of ['false-positive', 'irrelevant', 'trivial', 'spam', 'not-worth-fixing']) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: negative, fixStatus: 'skipped' }]))
+                    .success,
+                true,
+                negative,
+            );
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: negative, fixStatus: 'fixed' }]))
+                    .success,
+                false,
+                'rejected findings cannot claim a fix',
+            );
+        }
+    });
+
     test('rejects inconsistent outcomes while permitting omitted notes and preserving human verdicts', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([checked, checked])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, finding: 'withheld' }])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...withheld, finding: 'skipped' }])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, finding: 'withheld' }])).success, false);
-        const candidate = { ...checked, finding: 'suspected', userVerdict: 'confirmed', fixStatus: 'fixed' };
+        const candidate = {
+            ...checked,
+            finding: 'suspected',
+            userVerdict: 'fix-now',
+            agentSuggestedVerdict: 'fix-now',
+            fixStatus: 'fixed',
+        };
         assert.equal(ReviewReport_Schema.safeParse(report([candidate])).success, true);
         assert.equal(
             ReviewReport_Schema.safeParse(report([{ ...candidate, userVerdict: 'false-positive' }])).success,
             false,
         );
-        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, userVerdict: 'confirmed' }])).success, false);
+        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, userVerdict: 'fix-now' }])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, userNote: 'withheld' }])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...withheld, userNote: 'withheld' }])).success, false);
     });
@@ -236,7 +335,8 @@ describe('per-check model provenance', () => {
                     {
                         ...checked,
                         finding: 'suspected',
-                        userVerdict: 'confirmed',
+                        userVerdict: 'fix-now',
+                        agentSuggestedVerdict: 'fix-now',
                         fixStatus: 'fixed',
                         modelProvenance: { fixingModel: named('GPT-6'), codeOrigin: 'human' },
                     },

@@ -1,4 +1,5 @@
 import { and, eq } from 'drizzle-orm';
+import { positiveReviewVerdicts } from '@iron-bro/db/safe';
 import { createHash } from 'node:crypto';
 import {
     ReviewAgentAssignments_Table,
@@ -53,8 +54,11 @@ export function calculateReviewMetrics(
         notFound,
         suspected,
         notApplicable: findingCount('not-applicable'),
-        humanConfirmed: checks.filter((check) => check.checkStatus === 'checked' && check.userVerdict === 'confirmed')
-            .length,
+        acceptedFindings: checks.filter(
+            (check) =>
+                check.checkStatus === 'checked' &&
+                (check.userVerdict === 'confirmed' || positiveReviewVerdicts.some((v) => v === check.userVerdict)),
+        ).length,
         coverage: issuedChecks ? checked / issuedChecks : null,
         disclosureCompletion: issuedChecks ? (checked + skipped + withheld) / issuedChecks : null,
         score: denominator ? Math.round((notFound * 10000) / denominator) / 100 : null,
@@ -109,7 +113,10 @@ async function loadMetrics(
         notFound,
         suspected,
         notApplicable: bucket('finding', 'not-applicable'),
-        humanConfirmed: bucket('userVerdict', 'confirmed'),
+        acceptedFindings: positiveReviewVerdicts.reduce(
+            (sum, verdict) => sum + bucket('userVerdict', verdict),
+            bucket('userVerdict', 'confirmed'),
+        ),
         coverage: issuedChecks ? checked / issuedChecks : null,
         disclosureCompletion: issuedChecks ? (checked + skipped + withheld) / issuedChecks : null,
         score: denominator ? Math.round((notFound * 10000) / denominator) / 100 : null,

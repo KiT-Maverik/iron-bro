@@ -366,9 +366,21 @@ describe('MCP contract tools', () => {
             assert.equal(schema.safeParse({ ...base, company: 'ACME' }).success, false);
             assert.equal(schema.safeParse({ ...base, projectContext: null }).success, false);
             const { projectContext: _context, ...withoutContext } = base;
-            const { signalFeedback: _feedback, ...withoutFeedback } = check;
+            const suspected = {
+                ...check,
+                finding: 'suspected',
+                userVerdict: 'fix-now',
+                fixStatus: 'deferred',
+                agentSuggestedVerdict: 'fix-now',
+            };
+            const { agentSuggestedVerdict: _proposal, ...withoutAgent } = suspected;
+            const { signalFeedback: _ignored, ...withoutFeedback } = check;
             assert.equal(schema.safeParse(withoutContext).success, false);
             assert.equal(schema.safeParse({ ...base, checks: [withoutFeedback] }).success, false);
+            assert.equal(
+                schema.safeParse({ ...base, checks: [withoutAgent] }).success,
+                schema !== Report_Validation_Schema,
+            );
             for (const key of Object.keys(context)) {
                 const incomplete = { ...context } as Record<string, unknown>;
                 delete incomplete[key];
@@ -405,7 +417,13 @@ describe('MCP contract tools', () => {
             new Set(item.required),
             new Set(['signalId', 'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'signalFeedback']),
         );
-        const properties = item.properties as Record<string, { enum?: string[] }>;
+        const properties = item.properties as Record<string, { enum?: string[]; description?: string }>;
+        assert.deepEqual(properties.agentSuggestedVerdict.enum, ['fix-now', 'put-in-backlog', 'too-expensive-to-fix']);
+        assert.match(properties.agentSuggestedVerdict.description ?? '', /Do not copy/);
+        assert.match(
+            properties.agentSuggestedVerdict.description ?? '',
+            /disagreements with a positive agent recommendation/,
+        );
         assert.deepEqual(properties.signalFeedback.enum, [
             'ok',
             'incorrect',

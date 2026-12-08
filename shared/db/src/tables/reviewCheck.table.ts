@@ -22,6 +22,10 @@ export const ReviewChecks_Table = pgTable(
             .default('served'),
         finding: text('finding', { enum: reviewCheckConstraints.finding.enum }),
         userVerdict: text('user_verdict', { enum: reviewCheckConstraints.userVerdict.enum }),
+        /** Original independent agent proposal; immutable after the first accepted report. */
+        agentSuggestedVerdict: text('agent_suggested_verdict', {
+            enum: reviewCheckConstraints.agentSuggestedVerdict.enum,
+        }),
         fixStatus: text('fix_status', { enum: reviewCheckConstraints.fixStatus.enum }),
         /** Optional human validation of this specific check; not a report-completion requirement. */
         humanValidation: text('human_validation', { enum: reviewCheckConstraints.humanValidation.enum }),
@@ -52,6 +56,17 @@ export const ReviewChecks_Table = pgTable(
         check(
             'review_checks_verdict_valid',
             sql`${table.userVerdict} IS NULL OR ${inArray(table.userVerdict, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_checks_agent_suggested_verdict_valid',
+            sql`${table.agentSuggestedVerdict} IS NULL OR ${inArray(table.agentSuggestedVerdict, [...reviewCheckConstraints.agentSuggestedVerdict.enum]).inlineParams()}`,
+        ),
+        check(
+            'review_checks_agent_suggested_verdict_checked',
+            sql`${table.agentSuggestedVerdict} IS NULL
+                OR (${table.agentSuggestedVerdict} IN ('fix-now', 'put-in-backlog', 'too-expensive-to-fix')
+                    AND ${table.checkStatus} = 'checked' AND ${table.finding} = 'suspected'
+                    AND ${table.userVerdict} <> 'withheld')`,
         ),
         check(
             'review_checks_fix_status_valid',
@@ -109,7 +124,7 @@ export const ReviewChecks_Table = pgTable(
                 )
                 AND (
                     ${table.fixStatus} IN ('skipped', 'withheld')
-                    OR ${table.userVerdict} IN ('confirmed', 'trivial')
+                    OR ${table.userVerdict} IN ('fix-now', 'put-in-backlog', 'too-expensive-to-fix')
                 )
             )
         ), FALSE)`,

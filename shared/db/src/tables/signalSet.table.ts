@@ -17,12 +17,18 @@ export const SignalSets_Table = pgTable(
         weight: doublePrecision('weight').notNull().default(0),
         rating: doublePrecision('rating').notNull().default(0),
         performanceScore: doublePrecision('performance_score').notNull().default(0),
+        /** Mean of member Signals that have comparable agent and owner verdicts. */
+        consensusScore: doublePrecision('consensus_score'),
     },
     (table) => [
         check('signal_sets_type_valid', inArray(table.type, [...signalSetTypeValues]).inlineParams()),
         check(
             'signal_sets_slug_format',
             sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.slug}) <= 160`,
+        ),
+        check(
+            'signal_sets_consensus_score_range',
+            sql`${table.consensusScore} IS NULL OR (${table.consensusScore} >= 0 AND ${table.consensusScore} <= 100)`,
         ),
         check('signal_sets_name_nonempty', sql`length(btrim(${table.name})) > 0`),
         check(

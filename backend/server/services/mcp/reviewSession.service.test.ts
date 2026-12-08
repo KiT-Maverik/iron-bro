@@ -6,7 +6,7 @@ test('observed v1 score does not treat pending, skipped, withheld or inapplicabl
     const result = calculateReviewMetrics(
         [
             { signalId: 'S-1', checkStatus: 'checked', finding: 'not-found', userVerdict: 'withheld' },
-            { signalId: 'S-1', checkStatus: 'checked', finding: 'suspected', userVerdict: 'confirmed' },
+            { signalId: 'S-1', checkStatus: 'checked', finding: 'suspected', userVerdict: 'fix-now' },
             { signalId: 'S-2', checkStatus: 'checked', finding: 'not-applicable', userVerdict: 'skipped' },
             { signalId: 'S-3', checkStatus: 'skipped', finding: 'skipped', userVerdict: 'skipped' },
             { signalId: 'S-4', checkStatus: 'withheld', finding: 'withheld', userVerdict: 'withheld' },

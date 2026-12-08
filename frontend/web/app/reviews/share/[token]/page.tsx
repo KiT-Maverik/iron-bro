@@ -71,7 +71,7 @@ export default async function SharedReviewPage({ params }: { params: Promise<{ t
                         <dt>Not applicable</dt>
                         <dd>{review.notApplicable}</dd>
                         <dt>Human-confirmed</dt>
-                        <dd>{review.humanConfirmed}</dd>
+                        <dd>{review.acceptedFindings}</dd>
                     </dl>
                     <p>
                         The reviewing agent&apos;s suspicion is not a confirmed human verdict. Withheld, skipped and

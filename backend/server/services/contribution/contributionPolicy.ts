@@ -63,6 +63,7 @@ export interface ValidatedContributionDisclosure {
         checkStatus: string;
         finding?: string | null;
         userVerdict?: string | null;
+        agentSuggestedVerdict?: string | null;
         fixStatus?: string | null;
         userNote?: string | null;
         signalFeedback?: string | null;

@@ -6,6 +6,11 @@ export const reportedCheckStatuses = ['checked', 'skipped', 'withheld'] as const
 /** Explicit non-disclosure is distinct from not performing the check. */
 export const reportPlaceholderValues = ['skipped', 'withheld'] as const;
 
+/** A finding may be actionable without having been fixed yet. */
+export const positiveReviewVerdicts = ['fix-now', 'put-in-backlog', 'too-expensive-to-fix'] as const;
+export const negativeReviewVerdicts = ['false-positive', 'irrelevant', 'trivial', 'spam', 'not-worth-fixing'] as const;
+export const substantiveReviewVerdicts = [...positiveReviewVerdicts, ...negativeReviewVerdicts] as const;
+
 export const reviewCheckConstraints = {
     signalId: { type: 'string', minLength: 1 },
     checkStatus: { type: 'string', enum: ['served', ...reportedCheckStatuses] as const },
@@ -15,7 +20,12 @@ export const reviewCheckConstraints = {
     },
     userVerdict: {
         type: 'string',
-        enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', ...reportPlaceholderValues] as const,
+        enum: [...substantiveReviewVerdicts, ...reportPlaceholderValues] as const,
+    },
+    /** Agent recommends one actionable disposition for suspected findings only; NULL otherwise. */
+    agentSuggestedVerdict: {
+        type: 'string',
+        enum: positiveReviewVerdicts,
     },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string', minLength: 1, maxLength: 2000 },
@@ -64,3 +74,15 @@ export const reviewSessionStatisticParameters = [
     'signalFeedback',
     'userNote',
 ] as const;
+
+/**
+ * User withholding masks the reviewing agent's recommendation to NULL.
+ * NULL also covers skipped/non-suspected checks and historical rows; it is never
+ * comparable Consensus evidence.
+ */
+export function normalizeAgentSuggestedVerdict(check: {
+    userVerdict: string | null;
+    agentSuggestedVerdict?: (typeof reviewCheckConstraints.agentSuggestedVerdict.enum)[number] | null;
+}): (typeof reviewCheckConstraints.agentSuggestedVerdict.enum)[number] | null {
+    return check.userVerdict === 'withheld' ? null : (check.agentSuggestedVerdict ?? null);
+}

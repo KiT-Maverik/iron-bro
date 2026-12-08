@@ -1,6 +1,6 @@
 .grid {
     display: grid;
-    grid-template-columns: repeat(var(--performance-metric-columns, 4), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--performance-metric-columns, 5), minmax(0, 1fr));
     gap: 16px;
 }
 

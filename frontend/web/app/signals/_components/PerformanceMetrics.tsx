@@ -54,7 +54,7 @@ export function PerformanceMetricGrid({ entries }: { entries: readonly Performan
     );
 }
 
-/** One uniform four-card row; values are computed by the backend, not here. */
+/** Uniform performance summary; values are computed by the backend, not here. */
 export function PerformanceSummaryMetrics({
     deliveredLabel,
     deliveredValue,
@@ -74,6 +74,11 @@ export function PerformanceSummaryMetrics({
                     questionId: 'metric-weight',
                 },
                 { label: 'Rating', value: formatGroupedNumber(scores.rating, 3), questionId: 'metric-rating' },
+                {
+                    label: 'Consensus',
+                    value: scores.consensusScore === null ? 'N/A' : `${formatGroupedNumber(scores.consensusScore, 1)}%`,
+                    questionId: 'metric-consensus',
+                },
                 {
                     label: 'Performance Score',
                     value: formatGroupedNumber(scores.performanceScore, 3),

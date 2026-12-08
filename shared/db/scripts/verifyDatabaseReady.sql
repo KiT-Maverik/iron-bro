@@ -75,6 +75,38 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Incomplete reporter_profiles identity upgrade; apply migrateReporterIdentity.sql';
     END IF;
+    -- New reports and catalog projections require the additive verdict-consensus upgrade.
+    FOREACH required IN ARRAY ARRAY[
+        'review_checks:agent_suggested_verdict',
+        'signals:consensus_score',
+        'signal_sets:consensus_score'
+    ] LOOP
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_attribute a
+            WHERE a.attrelid = to_regclass(split_part(required, ':', 1))
+              AND a.attname = split_part(required, ':', 2)
+              AND a.attnum > 0 AND NOT a.attisdropped
+        ) THEN
+            RAISE EXCEPTION 'Incomplete verdict Consensus migration: %', required;
+        END IF;
+    END LOOP;
+    -- Require the new positive-only agent recommendation constraints.
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('review_checks')
+          AND c.conname = 'review_checks_agent_suggested_verdict_valid'
+          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%fix-now%'
+          AND pg_get_constraintdef(c.oid) LIKE '%put-in-backlog%'
+          AND pg_get_constraintdef(c.oid) LIKE '%too-expensive-to-fix%'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('review_checks')
+          AND c.conname = 'review_checks_agent_suggested_verdict_checked'
+          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%suspected%'
+          AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
+    ) THEN
+        RAISE EXCEPTION 'Incomplete agent recommendation schema upgrade; rerun migrateAgentVerdictConsensus.sql';
+    END IF;
     -- Fail closed on partially migrated derived score columns.
     FOREACH required IN ARRAY ARRAY[
         'signals:weight:integer',

@@ -8,7 +8,7 @@ export const performanceMetricQuestions = [
         category: 'metrics',
         index: '41',
         question: 'What does Weight measure?',
-        answer: 'Weight adds up real review outcomes for a signal. A reported fix provides the strongest positive evidence, while confirmed findings also count positively. False positives reduce the score more strongly; skipped, trivial, irrelevant and not-worth-fixing outcomes also count against it. Each evaluated check contributes one outcome, and merely receiving or withholding a signal adds nothing. Weight can be negative. For a Signal Set, the displayed Weight is the average across its current members, including signals without reviews.',
+        answer: 'Weight adds up real review outcomes for a signal. A reported fix provides the strongest positive evidence, while other accepted findings also count positively even if too expensive to fix. False positives reduce the score more strongly; skipped, trivial, irrelevant and not-worth-fixing outcomes also count against it. Each evaluated check contributes one outcome, and merely receiving or withholding a signal adds nothing. Weight can be negative. For a Signal Set, the displayed Weight is the average across its current members, including signals without reviews.',
     },
     {
         id: 'metric-rating',
@@ -23,5 +23,12 @@ export const performanceMetricQuestions = [
         index: '43',
         question: 'What is Performance Score?',
         answer: "Performance Score considers both the signal's Rating and the amount of evaluated review evidence behind it. Consistently useful outcomes supported by more real-world checks carry more weight, but the influence of review volume grows gradually so raw popularity is not the same as credibility. Poor outcomes can result in a negative score. A Signal Set shows the average Performance Score of all its current signals, including unreviewed signals with neutral scores.",
+    },
+    {
+        id: 'metric-consensus',
+        category: 'metrics',
+        index: '85',
+        question: 'What does Consensus measure?',
+        answer: 'Consensus measures how often the review owner chooses the exact positive action independently recommended by the agent for the same suspected code finding. An agent may recommend only fix-now, put-in-backlog or too-expensive-to-fix; a negative owner verdict such as false-positive or not-worth-fixing is a disagreement, not a missing observation. A different positive owner action is also a disagreement about disposition, not necessarily about whether the finding is real. Only checked suspected findings with a stored agent recommendation and a substantive owner verdict count. Skipped, withheld, non-findings and historical NULL recommendations are excluded. When the owner withholds their verdict, the server stores no agent proposal. The Bayesian score conservatively shrinks toward 50% until sufficient evidence accumulates. No comparable pairs means Consensus is unavailable. It measures recommendation agreement, not objective correctness. Signal Sets show the mean Consensus of members with comparable evidence.',
     },
 ] as const;

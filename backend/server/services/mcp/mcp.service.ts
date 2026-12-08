@@ -19,6 +19,7 @@ import {
     technologyFacetKeys,
     SIGNAL_SCORING_LOCK_NAMESPACE,
     SIGNAL_SCORING_LOCK_KEY,
+    normalizeAgentSuggestedVerdict,
 } from '@iron-bro/db/safe';
 import type { AddSignalApi_Response, ReportApi_Response } from '@iron-bro/contracts/api';
 import type { AddSignalApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
@@ -86,7 +87,19 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
 };
 
 export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {
-    const input = Report_Validation_Schema.parse(raw);
+    const parsed = Report_Validation_Schema.parse(raw);
+    // Canonicalize BEFORE fingerprinting, warning/replay checks and any writes.
+    // A withheld owner verdict must never leave a substantive agent opinion in
+    // stored reports or leaked into a durable idempotency fingerprint.
+    const input = {
+        ...parsed,
+        checks: parsed.checks.map((check) => ({
+            ...check,
+            // A withheld owner masks the independent recommendation to NULL.
+            // Non-suspected checks also have no recommendation.
+            agentSuggestedVerdict: normalizeAgentSuggestedVerdict(check),
+        })),
+    };
     // Read-only replay fast path. A previously WARNED transport intent must
     // return the same warning even after a separate accepted call finished the
     // delivery or automatically completed the entire review.
@@ -121,7 +134,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 throw new McpHttpError(
                     409,
                     'WITHHELD_WARNING',
-                    "Don't do it, bro. This is a transport retry of the original warning, NOT consent. Explain the 24-hour High Ground restriction before a new intentional request.",
+                    "Don't do it, bro. This is a transport retry of the original warning, NOT consent. Explain the 24-hour Ainakin Slopwalker restriction (loss of The High Ground) before a new intentional request.",
                     {
                         requestId: input.requestId,
                         affectedCount: replay.affectedCount,
@@ -323,6 +336,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         checkStatus: check.checkStatus,
                         finding: check.finding,
                         userVerdict: check.userVerdict,
+                        agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                         fixStatus: check.fixStatus,
                         userNote: check.userNote ?? null,
                         signalFeedback: check.signalFeedback,
@@ -345,6 +359,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     checkStatus: check.checkStatus,
                     finding: check.finding,
                     userVerdict: check.userVerdict,
+                    agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                     fixStatus: check.fixStatus,
                     userNote: check.userNote ?? null,
                     signalFeedback: check.signalFeedback,
@@ -366,6 +381,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             newlyReported.push({
                 ...check,
                 userNote: check.userNote ?? null,
+                agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                 signalFeedbackNote: check.signalFeedbackNote ?? null,
                 modelProvenance: check.modelProvenance ?? null,
             });
@@ -476,7 +492,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         throw new McpHttpError(
             409,
             'WITHHELD_WARNING',
-            "Don't do it, bro. Ordinary withheld outcomes cost The High Ground for 24 hours. Explain this to your meatbag; only a NEW deliberate idempotencyKey with the same scope can accept them.",
+            "Don't do it, bro. Ordinary withheld outcomes trigger Ainakin Slopwalker mode for 24 hours (loss of The High Ground). Explain this to your meatbag; only a NEW deliberate idempotencyKey with the same scope can accept them.",
             result.warning,
         );
     }

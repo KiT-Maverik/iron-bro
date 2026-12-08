@@ -185,3 +185,53 @@ test('legacy natural ordering, exact set/facet totals, and disclosure threshold 
         suppressed,
     );
 });
+
+test('Consensus sort has stable ASC/DESC cursor pages, ties and unavailable evidence last', async () => {
+    const evidence = new Map<number, number>([
+        [0, 80],
+        [1, 20],
+        [2, 80],
+        [3, 0],
+        [12, 100], // Hidden delivery counts must not reveal private scores.
+    ]);
+    for (const fixture of fixtures) {
+        await db
+            .update(Signals_Table)
+            .set({ consensusScore: evidence.get(fixture.ordinal) ?? null })
+            .where(eq(Signals_Table.id, fixture.id));
+    }
+
+    for (const sortOrder of ['asc', 'desc'] as const) {
+        const expected = [...fixtures]
+            .sort((a, b) => {
+                const aScore = a.published ? evidence.get(a.ordinal) : undefined;
+                const bScore = b.published ? evidence.get(b.ordinal) : undefined;
+                if ((aScore === undefined) !== (bScore === undefined)) return aScore === undefined ? 1 : -1;
+                if (aScore !== undefined && bScore !== undefined && aScore !== bScore)
+                    return sortOrder === 'asc' ? aScore - bScore : bScore - aScore;
+                return a.index - b.index || a.id.localeCompare(b.id);
+            })
+            .map((fixture) => fixture.id);
+        const input = { setId, sortBy: 'consensusScore' as const, sortOrder, limit: 4 };
+        const pages: string[] = [];
+        const cursors: string[] = [];
+        for (let page = 1; page <= 4; page++) {
+            const result = await listPublishedSignals({ ...input, page });
+            pages.push(...result.signals.map((signal) => signal.id));
+        }
+        let cursor: string | undefined;
+        do {
+            const page = await listPublishedSignals({ ...input, ...(cursor ? { cursor } : {}) });
+            cursors.push(...page.signals.map((signal) => signal.id));
+            cursor = page.nextCursor ?? undefined;
+        } while (cursor);
+        assert.deepEqual(pages, expected, sortOrder + ': numbered pages');
+        assert.deepEqual(cursors, expected, sortOrder + ': cursor pages');
+        assert.equal(new Set(cursors).size, fixtures.length);
+        const first = await listPublishedSignals(input);
+        await assert.rejects(
+            listPublishedSignals({ ...input, sortBy: 'rating', cursor: first.nextCursor! }),
+            /Cursor|cursor/,
+        );
+    }
+});

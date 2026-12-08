@@ -5,6 +5,7 @@ export type ProposedReportCheck = {
     checkStatus: string;
     finding: string;
     userVerdict: string;
+    agentSuggestedVerdict?: string | null;
     fixStatus: string;
     signalFeedback: string;
     userNote?: string;

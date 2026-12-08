@@ -35,7 +35,7 @@ export function ReviewStats({ review }: { review: ReviewSummary }) {
                                 ['Withheld by owner', review.withheld],
                                 ['No issue found', review.notFound],
                                 ['Agent-suspected findings', review.suspected],
-                                ['Human-confirmed', review.humanConfirmed],
+                                ['Accepted findings', review.acceptedFindings],
                                 ['Not applicable', review.notApplicable],
                             ] as const
                         ).map(([label, value]) => (

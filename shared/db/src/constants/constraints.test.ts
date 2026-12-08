@@ -8,7 +8,12 @@ import { SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
 import { SignalProposals_Table } from '../tables/signalProposal.table.js';
 import { Subscriptions_Table } from '../tables/subscription.table.js';
 import { ReviewProjectContextPatch_Schema, ReviewReportItem_Schema } from '../schemas/reviewReport.schema.js';
-import { reportPlaceholderValues, reportedCheckStatuses, reviewCheckConstraints } from './reviewCheck.constraints.js';
+import {
+    normalizeAgentSuggestedVerdict,
+    reportPlaceholderValues,
+    reportedCheckStatuses,
+    reviewCheckConstraints,
+} from './reviewCheck.constraints.js';
 import { reviewSessionConstraints } from './reviewSession.constraints.js';
 import {
     signalConstraints,
@@ -67,6 +72,37 @@ describe('reusable entity constraints', () => {
         }
 
         assert.deepEqual(reportPlaceholderValues, ['skipped', 'withheld']);
+    });
+
+    test('agent recommendations are exactly three actions and owner withholding masks them to NULL', () => {
+        assert.deepEqual(reviewCheckConstraints.agentSuggestedVerdict.enum, [
+            'fix-now',
+            'put-in-backlog',
+            'too-expensive-to-fix',
+        ]);
+        assert.deepEqual(reviewCheckConstraints.userVerdict.enum, [
+            'fix-now',
+            'put-in-backlog',
+            'too-expensive-to-fix',
+            'false-positive',
+            'irrelevant',
+            'trivial',
+            'spam',
+            'not-worth-fixing',
+            'skipped',
+            'withheld',
+        ]);
+        for (const proposal of [...reviewCheckConstraints.agentSuggestedVerdict.enum, null]) {
+            assert.equal(
+                normalizeAgentSuggestedVerdict({ userVerdict: 'withheld', agentSuggestedVerdict: proposal }),
+                null,
+            );
+        }
+        assert.equal(normalizeAgentSuggestedVerdict({ userVerdict: 'fix-now' }), null);
+        assert.equal(
+            normalizeAgentSuggestedVerdict({ userVerdict: 'false-positive', agentSuggestedVerdict: 'fix-now' }),
+            'fix-now',
+        );
     });
 
     test('published signals and proposals share optional attribution field contracts', () => {

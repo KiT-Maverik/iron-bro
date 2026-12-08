@@ -63,7 +63,9 @@ export async function listPublishedSignals(
             ? Signals_Table.weight
             : input.sortBy === 'rating'
               ? Signals_Table.rating
-              : Signals_Table.performanceScore;
+              : input.sortBy === 'consensusScore'
+                ? Signals_Table.consensusScore
+                : Signals_Table.performanceScore;
     // Match the detail endpoint's delivery gate, not the hidden raw score.
     const published = sql`EXISTS (
         SELECT 1 FROM ${SignalStatistics_Table}
@@ -83,9 +85,12 @@ export async function listPublishedSignals(
     )`.mapWith({
         mapFromDriverValue: (value: unknown) => (value === null ? null : Number(value)),
     });
-    const rank = input.sortBy ? sql<number>`CASE WHEN ${published} THEN 0 ELSE 1 END` : sql<number>`0`;
+    // NULL Consensus is unavailable evidence, not 0% agreement. Rank it after
+    // observed values, like privacy-suppressed scores, in both sort directions.
+    const scored = input.sortBy ? sql`(${published} AND ${scoreColumn} IS NOT NULL)` : sql`FALSE`;
+    const rank = input.sortBy ? sql<number>`CASE WHEN ${scored} THEN 0 ELSE 1 END` : sql<number>`0`;
     const score = input.sortBy
-        ? sql<number | null>`CASE WHEN ${published} THEN ${scoreColumn} ELSE NULL END`
+        ? sql<number | null>`CASE WHEN ${scored} THEN ${scoreColumn} ELSE NULL END`
         : sql<number | null>`NULL::double precision`;
     const tieAfter = (after: { category: string; index: number; id: string }) =>
         sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
@@ -138,6 +143,7 @@ export async function listPublishedSignals(
                     scoreWeight: Signals_Table.weight,
                     scoreRating: Signals_Table.rating,
                     scorePerformance: Signals_Table.performanceScore,
+                    scoreConsensus: Signals_Table.consensusScore,
                 })
                 .from(Signals_Table)
                 .where(and(...predicates, ...cursorPredicates))
@@ -154,6 +160,7 @@ export async function listPublishedSignals(
                     scoreWeight,
                     scoreRating,
                     scorePerformance,
+                    scoreConsensus,
                     ...signal
                 }) => ({
                     ...signal,
@@ -166,6 +173,7 @@ export async function listPublishedSignals(
                                       weight: scoreWeight,
                                       rating: scoreRating,
                                       performanceScore: scorePerformance,
+                                      consensusScore: scoreConsensus,
                                   },
                               },
                 }),
@@ -193,12 +201,13 @@ export async function getPublishedSignal(
             scoreWeight: Signals_Table.weight,
             scoreRating: Signals_Table.rating,
             scorePerformance: Signals_Table.performanceScore,
+            scoreConsensus: Signals_Table.consensusScore,
         })
         .from(Signals_Table)
         .where(condition)
         .limit(1);
     if (!signal) return null;
-    const { scoreWeight, scoreRating, scorePerformance, ...publicSignal } = signal;
+    const { scoreWeight, scoreRating, scorePerformance, scoreConsensus, ...publicSignal } = signal;
     const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id, database));
     return {
         ...projectSignalNested(publicSignal),
@@ -206,7 +215,12 @@ export async function getPublishedSignal(
         statistics: statistics
             ? {
                   ...statistics,
-                  scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance },
+                  scores: {
+                      weight: scoreWeight,
+                      rating: scoreRating,
+                      performanceScore: scorePerformance,
+                      consensusScore: scoreConsensus,
+                  },
               }
             : null,
     } satisfies GetSignal_Output;

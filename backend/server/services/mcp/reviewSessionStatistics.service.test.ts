@@ -14,7 +14,7 @@ test('review statistics respect explicit checked, skipped, withheld and human ou
         {
             checkStatus: 'checked',
             finding: 'suspected',
-            userVerdict: 'confirmed',
+            userVerdict: 'fix-now',
             fixStatus: 'fixed',
             userNote: 'Human accepted',
             humanValidation: 'validated',
@@ -50,7 +50,7 @@ test('review statistics respect explicit checked, skipped, withheld and human ou
     assert.equal(value('finding', 'suspected'), 1);
     assert.equal(value('finding', 'not-applicable'), 1);
     assert.equal(value('finding', 'skipped'), 0);
-    assert.equal(value('userVerdict', 'confirmed'), 1);
+    assert.equal(value('userVerdict', 'fix-now'), 1);
     assert.equal(value('humanValidation', 'validated'), 1);
     assert.equal(value('userNote', 'provided'), 1);
     assert.equal(value('userNote', 'skipped'), 1);

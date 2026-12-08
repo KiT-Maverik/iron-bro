@@ -56,7 +56,10 @@ function setFilterPredicates(input: SetFilters): SQL[] {
  * set-statistics counters or catalog page views. Hidden sets are grouped
  * last, in neutral alphabetical order, regardless of their private scores.
  */
-function setDirectoryOrder(sortBy?: 'weight' | 'rating' | 'performanceScore', sortOrder: 'asc' | 'desc' = 'desc') {
+function setDirectoryOrder(
+    sortBy?: 'weight' | 'rating' | 'performanceScore' | 'consensusScore',
+    sortOrder: 'asc' | 'desc' = 'desc',
+) {
     const alphabetical = [asc(SignalSets_Table.name), asc(SignalSets_Table.id)];
     if (!sortBy) return alphabetical;
 
@@ -65,9 +68,11 @@ function setDirectoryOrder(sortBy?: 'weight' | 'rating' | 'performanceScore', so
         FROM ${SignalDeliveries_Table}
         WHERE ${SignalDeliveries_Table.signalSetId} = ${SignalSets_Table.id}
     )`;
-    const publicScore = sql<number>`CASE WHEN ${visible} THEN ${SignalSets_Table[sortBy]} END`;
+    const publicScore = sql<number | null>`CASE WHEN ${visible} THEN ${SignalSets_Table[sortBy]} END`;
+    // Unknown Consensus is not zero and must follow observed values in both directions.
+    const hasScore = sql`(${visible} AND ${SignalSets_Table[sortBy]} IS NOT NULL)`;
     return [
-        asc(sql`CASE WHEN ${visible} THEN 0 ELSE 1 END`),
+        asc(sql`CASE WHEN ${hasScore} THEN 0 ELSE 1 END`),
         sortOrder === 'asc' ? asc(publicScore) : desc(publicScore),
         ...alphabetical,
     ];
@@ -91,6 +96,7 @@ export async function listSignalSets(
                 weight: SignalSets_Table.weight,
                 rating: SignalSets_Table.rating,
                 performanceScore: SignalSets_Table.performanceScore,
+                consensusScore: SignalSets_Table.consensusScore,
                 // Match the privacy gate used by getPublicSignalSetStatistics.
                 publicDeliveries: sql<number>`(
                     SELECT count(*) FROM ${SignalDeliveries_Table} AS deliveries
@@ -148,14 +154,16 @@ export async function listSignalSets(
     }
 
     return {
-        sets: sets.map(({ weight, rating, performanceScore, publicDeliveries, memberServed, ...set }) => ({
-            ...set,
-            ...deriveSignalSetDirectoryMetadata(grouped.get(set.id) ?? []),
-            performance:
-                publicDeliveries < MIN_PUBLIC_STATISTICS_DELIVERIES
-                    ? null
-                    : { served: memberServed, scores: { weight, rating, performanceScore } },
-        })),
+        sets: sets.map(
+            ({ weight, rating, performanceScore, consensusScore, publicDeliveries, memberServed, ...set }) => ({
+                ...set,
+                ...deriveSignalSetDirectoryMetadata(grouped.get(set.id) ?? []),
+                performance:
+                    publicDeliveries < MIN_PUBLIC_STATISTICS_DELIVERIES
+                        ? null
+                        : { served: memberServed, scores: { weight, rating, performanceScore, consensusScore } },
+            }),
+        ),
         totalCount: total[0]?.value ?? 0,
     };
 }

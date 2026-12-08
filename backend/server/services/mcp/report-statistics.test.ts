@@ -41,7 +41,7 @@ const checked: ReportedCheck = {
     signalId: '00000000-0000-4000-8000-000000000001',
     checkStatus: 'checked',
     finding: 'suspected',
-    userVerdict: 'confirmed',
+    userVerdict: 'fix-now',
     fixStatus: 'fixed',
     userNote: 'private note must not leak',
     signalFeedback: 'ok',
@@ -141,6 +141,19 @@ test('retries match immutable answers exactly, including withheld and legacy NUL
     assert.equal(matchesReportedAnswer(first, { ...first, signalFeedback: 'withheld' }), false);
     assert.equal(matchesReportedAnswer(first, { ...first, finding: 'not-found' }), false);
     assert.equal(matchesReportedAnswer({ ...first, signalFeedback: null }, first), false);
+});
+
+test('first-write-wins retains independent agent suggestions and rejects changed retry', () => {
+    const first = { ...checked, agentSuggestedVerdict: 'put-in-backlog' as const, signalFeedbackNote: null };
+    assert.equal(matchesReportedAnswer(first, { ...first }), true);
+    assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: 'fix-now' }), false);
+    assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: null }), false);
+    assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: undefined }), false);
+    assert.equal(
+        matchesReportedAnswer({ ...first, agentSuggestedVerdict: null }, { ...first, agentSuggestedVerdict: null }),
+        true,
+    );
+    assert.deepEqual(collectStatisticIncrements([first]), collectStatisticIncrements([checked]));
 });
 
 test('reordered disclosed technology is idempotent; withheld cannot be changed', () => {

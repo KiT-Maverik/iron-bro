@@ -32,6 +32,10 @@ export { userConstraints } from './user.constraints.js';
 export { reviewSessionConstraints, reportDisclosureValue } from './reviewSession.constraints.js';
 export {
     reviewCheckConstraints,
+    substantiveReviewVerdicts,
+    positiveReviewVerdicts,
+    negativeReviewVerdicts,
+    normalizeAgentSuggestedVerdict,
     reportedCheckStatuses,
     reportPlaceholderValues,
     reviewStatisticParameters,
@@ -50,4 +54,6 @@ export {
     SIGNAL_SCORING_POINTS,
     scoreReportedCheck,
     calculateSignalScores,
+    SIGNAL_CONSENSUS_PRIOR,
+    calculateConsensusScore,
 } from './signalScoring.js';
