@@ -1292,7 +1292,7 @@ test('persisted signal and set scores update on first report and survive histori
         tools: [],
         agentEnvironments: [],
     };
-    const inspected = (id: string, proposal: 'confirmed' | 'undetermined') => ({
+    const inspected = (id: string, proposal: 'confirmed' | 'deferred-to-human') => ({
         signalId: id,
         checkStatus: 'checked' as const,
         finding: 'suspected' as const,
@@ -1309,11 +1309,11 @@ test('persisted signal and set scores update on first report and survive histori
         {
             requestId: agreed.requestId,
             projectContext: disclosed,
-            checks: [inspected(first.id, 'confirmed'), inspected(second.id, 'undetermined')],
+            checks: [inspected(first.id, 'confirmed'), inspected(second.id, 'deferred-to-human')],
         },
         account.id,
     );
-    assert.equal(agreedResult.isReported, true, 'undetermined must not trigger a warning');
+    assert.equal(agreedResult.isReported, true, 'deferred-to-human must not trigger a warning');
     assert.equal(
         (
             await db
@@ -1330,7 +1330,7 @@ test('persisted signal and set scores update on first report and survive histori
         {
             requestId: mixed.requestId,
             projectContext: disclosed,
-            checks: [inspected(first.id, 'undetermined'), inspected(second.id, 'confirmed')],
+            checks: [inspected(first.id, 'deferred-to-human'), inspected(second.id, 'confirmed')],
         },
         account.id,
     );
