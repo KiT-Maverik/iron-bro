@@ -25,7 +25,9 @@ test('additive Concordance upgrade preserves historical rows and prevents invali
     try {
         await client.query('CREATE SCHEMA "' + schema + '"');
         await client.query('SET search_path TO "' + schema + '"');
-        await client.query('CREATE TABLE review_checks (id uuid PRIMARY KEY, check_status text NOT NULL, finding text)');
+        await client.query(
+            'CREATE TABLE review_checks (id uuid PRIMARY KEY, check_status text NOT NULL, finding text)',
+        );
         await client.query('CREATE TABLE signals (id uuid PRIMARY KEY)');
         await client.query('CREATE TABLE signal_sets (id uuid PRIMARY KEY)');
         await client.query(
@@ -50,15 +52,16 @@ test('additive Concordance upgrade preserves historical rows and prevents invali
         await client.query(sql);
         await client.query(sql); // idempotent on an already migrated DB
 
-        assert.equal((await client.query('SELECT count(*) FROM review_checks WHERE agent_proposition IS NULL')).rows[0].count, '1');
-        assert.deepEqual(
-            (await client.query('SELECT id, concordance FROM signals')).rows,
-            [{ id: oldSignal, concordance: null }],
+        assert.equal(
+            (await client.query('SELECT count(*) FROM review_checks WHERE agent_proposition IS NULL')).rows[0].count,
+            '1',
         );
-        assert.deepEqual(
-            (await client.query('SELECT id, concordance FROM signal_sets')).rows,
-            [{ id: oldSet, concordance: null }],
-        );
+        assert.deepEqual((await client.query('SELECT id, concordance FROM signals')).rows, [
+            { id: oldSignal, concordance: null },
+        ]);
+        assert.deepEqual((await client.query('SELECT id, concordance FROM signal_sets')).rows, [
+            { id: oldSet, concordance: null },
+        ]);
         assert.equal(
             (await client.query("SELECT count FROM signal_statistics WHERE parameter = 'delivery'")).rows[0].count,
             '12',
@@ -66,11 +69,17 @@ test('additive Concordance upgrade preserves historical rows and prevents invali
         await client.query(
             "UPDATE review_checks SET agent_proposition = 'confirmed' WHERE check_status = 'checked' AND finding = 'suspected'",
         );
-        await assert.rejects(client.query("UPDATE review_checks SET agent_proposition = 'withheld'"), { code: '23514' });
+        await assert.rejects(client.query("UPDATE review_checks SET agent_proposition = 'withheld'"), {
+            code: '23514',
+        });
         await client.query("INSERT INTO signal_statistics VALUES ($1, 'verdictAgreement', 'agree', 1)", [oldSignal]);
-        await client.query("INSERT INTO signal_statistics VALUES ($1, 'agentProposition', 'confirmed', 1)", [oldSignal]);
+        await client.query("INSERT INTO signal_statistics VALUES ($1, 'agentProposition', 'confirmed', 1)", [
+            oldSignal,
+        ]);
         await assert.rejects(
-            client.query("INSERT INTO signal_statistics VALUES ($1, 'verdictAgreement', 'private-text', 1)", [oldSignal]),
+            client.query("INSERT INTO signal_statistics VALUES ($1, 'verdictAgreement', 'private-text', 1)", [
+                oldSignal,
+            ]),
             { code: '23514' },
         );
         await assert.rejects(client.query('UPDATE signals SET concordance = 101'), { code: '23514' });
