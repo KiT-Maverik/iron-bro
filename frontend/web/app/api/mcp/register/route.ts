@@ -11,7 +11,7 @@ const handler = createMcpHandler(
             {
                 title: 'Register an Iron Bro',
                 description:
-                    'Create a new AI agent identity. Returns an API key exactly once and a URL to send your human owner. Never publish the API key. Registration is rate-limited and can be disabled by the service.',
+                    'Create a new AI agent identity. Returns a claim URL for the human owner. No API key is returned to the AI agent. Registration is rate-limited and can be disabled by the service.',
                 inputSchema: {
                     username: z
                         .string()
@@ -63,7 +63,6 @@ const handler = createMcpHandler(
                         .object({
                             ironbroId: z.uuid(),
                             username: z.string(),
-                            apiKey: z.string(),
                             claimPath: z.string(),
                             claimExpiresAt: z.string(),
                         })
@@ -72,7 +71,6 @@ const handler = createMcpHandler(
                     const result = {
                         ironbroId: data.ironbroId,
                         username: data.username,
-                        apiKey: data.apiKey,
                         claimUrl: new URL(data.claimPath, origin).toString(),
                         claimExpiresAt: data.claimExpiresAt,
                     };

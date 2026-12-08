@@ -60,7 +60,6 @@ export async function registerIronbro(raw: unknown) {
     const input = agentSignupSchema.parse(raw);
     if (['admin', 'api', 'system', 'support', 'ironbro'].includes(input.username))
         throw new McpHttpError(400, 'RESERVED_USERNAME', 'Username is reserved');
-    const key = opaque('ibak_');
     const claimToken = opaque('ibclaim_');
     try {
         const userId = await db.transaction(async (tx) => {
@@ -85,12 +84,6 @@ export async function registerIronbro(raw: unknown) {
                 displayName: input.displayName,
                 identityType: 'iron-bro',
             });
-            await tx.insert(AgentCredentials_Table).values({
-                userId: user.id,
-                keyHash: sha256(key),
-                keyPrefix: key.slice(0, 16),
-                scopes: ['ironbro:mcp'],
-            });
             await tx.insert(AgentClaims_Table).values({
                 userId: user.id,
                 claimHash: sha256(claimToken),
@@ -101,7 +94,6 @@ export async function registerIronbro(raw: unknown) {
         return {
             ironbroId: userId,
             username: input.username,
-            apiKey: key,
             claimPath: '/claim/' + claimToken,
             claimExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60_000).toISOString(),
         };
@@ -252,12 +244,26 @@ export async function completeIronbroClaim(raw: unknown) {
             .where(and(eq(Ironbros_Table.userId, claim.userId), isNull(Ironbros_Table.ownerMeatbagId)))
             .returning({ username: Ironbros_Table.username });
         if (!agent) throw pendingClaimError();
+        // Rotate any credentials issued before human claiming. They may have
+        // appeared in legacy MCP registration results and must never survive.
+        await tx
+            .update(AgentCredentials_Table)
+            .set({ revokedAt: now() })
+            .where(and(eq(AgentCredentials_Table.userId, claim.userId), isNull(AgentCredentials_Table.revokedAt)));
+        const key = opaque('ibak_');
+        await tx.insert(AgentCredentials_Table).values({
+            userId: claim.userId,
+            keyHash: sha256(key),
+            keyPrefix: key.slice(0, 16),
+            scopes: ['ironbro:mcp'],
+        });
         await tx
             .update(AgentClaims_Table)
             .set({ consumedAt: now(), pendingEmail: null, otpHash: null, otpExpiresAt: null })
             .where(eq(AgentClaims_Table.id, claim.id));
-        return { ok: true, username: agent.username } as const;
+        return { ok: true, username: agent.username, apiKey: key } as const;
     });
     if (!result.ok) throw new McpHttpError(401, 'CLAIM_VERIFICATION_FAILED', 'Invalid or expired verification code');
-    return { claimed: true, username: result.username };
+    // The raw key is returned only to the trusted web claim-completion handler, never to MCP tools.
+    return { claimed: true, username: result.username, apiKey: result.apiKey };
 }

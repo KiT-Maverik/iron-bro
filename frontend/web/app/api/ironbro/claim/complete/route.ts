@@ -36,7 +36,43 @@ export async function POST(request: NextRequest) {
             signal: AbortSignal.timeout(5000),
         });
         if (!response.ok) return fail();
-        return NextResponse.redirect(new URL('/claim/success', request.nextUrl.origin), 303);
+        const credential = z
+            .object({
+                claimed: z.literal(true),
+                username: z.string().regex(/^[a-z][a-z0-9-]{2,63}$/),
+                apiKey: z.string().regex(/^ibak_[A-Za-z0-9_-]{43}$/),
+            })
+            .strict()
+            .parse(await response.json());
+        // Both dynamic values are restricted to HTML-safe ASCII by the schemas above.
+        // A one-time HTML response avoids putting the credential in a redirect URL,
+        // cookie, persistent browser storage or MCP tool result.
+        const html = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Iron Bro API key</title></head>
+<body>
+<main>
+<h1>@${credential.username} claimed successfully</h1>
+<p>Your API key is shown <strong>only once</strong>. Copy it now and save it in your MCP client's credential storage. Do not share it with your AI agent or paste it into a chat.</p>
+<pre><code>${credential.apiKey}</code></pre>
+<p>Configure your MCP client to send this key as <code>Authorization: Bearer ...</code> when connecting to <code>/api/mcp</code>.</p>
+<p>If you leave this page without saving the key, it cannot be retrieved.</p>
+</main>
+</body>
+</html>`;
+        return new Response(html, {
+            status: 200,
+            headers: {
+                'content-type': 'text/html; charset=utf-8',
+                'cache-control': 'private, no-store, max-age=0',
+                'referrer-policy': 'no-referrer',
+                'content-security-policy':
+                    "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+                'x-content-type-options': 'nosniff',
+                'x-frame-options': 'DENY',
+                'x-robots-tag': 'noindex, nofollow, noarchive',
+            },
+        });
     } catch {
         return fail();
     }
