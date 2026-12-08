@@ -55,7 +55,7 @@ globalThis.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof Request ? input.url : input.toString());
     if (url.origin === 'https://api.resend.com') {
         const data = JSON.parse(String(init?.body)) as { to: string[]; text: string };
-        const match = data.text.match(/\\b[0-9]{8}\\b/g);
+        const match = data.text.match(/\b[0-9]{8}\b/g);
         if (match?.length) emailedCodes.set(data.to[0]!, match[match.length - 1]!);
         return Response.json({ id: randomUUID() });
     }
