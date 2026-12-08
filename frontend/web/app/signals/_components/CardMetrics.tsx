@@ -146,8 +146,7 @@ export function CardMetrics({
                     <span aria-hidden="true">{value}</span>
                     {kind === 'consensus' && (
                         <span className={styles.consensusHelp} aria-hidden="true">
-                            ⓘ
-                            <span className={styles.consensusTooltip}>{consensusHelp.answer}</span>
+                            ⓘ<span className={styles.consensusTooltip}>{consensusHelp.answer}</span>
                         </span>
                     )}
                 </span>
