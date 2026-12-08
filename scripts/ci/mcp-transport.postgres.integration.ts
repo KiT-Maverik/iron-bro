@@ -1,5 +1,5 @@
 /**
- * Real in-process boundary: RSA-signed OAuth bearer -> Next.js MCP JSON-RPC
+ * Real in-process boundary: agent API key -> Next.js MCP JSON-RPC
  * -> typed @iron-bro/api client -> Express router -> disposable PostgreSQL.
  *
  * Only the TCP network hop is replaced with an in-process Supertest adapter;
@@ -7,12 +7,15 @@
  * CI requires a disposable DATABASE_URL and the production-quality marker.
  */
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, randomBytes, randomUUID, sign } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
 import {
     Users_Table,
+    Ironbros_Table,
+    Meatbags_Table,
+    AgentCredentials_Table,
     Signals_Table,
     SignalSets_Table,
     SignalSetMembers_Table,
@@ -26,22 +29,20 @@ if (!process.env.DATABASE_URL || process.env.CI !== 'true') {
     throw new Error('Real MCP E2E must run only against a disposable CI PostgreSQL database');
 }
 
-const issuer = 'https://issuer.mcp-pg-fixture.test';
 const audience = 'https://ironbro.mcp-pg-fixture.test/api/mcp';
 const internalOrigin = 'http://127.0.0.1:4000';
-const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const secret = '0123456789abcdef0123456789abcdef';
 const originalFetch = globalThis.fetch;
 const originalEnv = { ...process.env };
+const ownerIds = new Map<string, string>();
+const ownerEmails = new Map<string, string>();
+const emailedCodes = new Map<string, string>();
 
-process.env.IRON_BRO_MCP_OIDC_ISSUER = issuer;
-process.env.IRON_BRO_MCP_OIDC_AUDIENCE = audience;
-process.env.IRON_BRO_MCP_OIDC_JWKS_JSON = JSON.stringify({
-    keys: [{ ...publicKey.export({ format: 'jwk' }), kty: 'RSA', alg: 'RS256', use: 'sig', kid: 'e2e' }],
-});
-delete process.env.IRON_BRO_MCP_OIDC_JWKS_URI;
 process.env.IRON_BRO_BACKEND_URL = internalOrigin;
 process.env.IRON_BRO_INTERNAL_API_KEY = secret;
+process.env.IRON_BRO_RESEND_API_KEY = 'ci-fixture-key';
+process.env.IRON_BRO_EMAIL_FROM = 'Iron Bro <no-reply@example.test>';
+process.env.IRON_BRO_CLAIM_OTP_PEPPER = 'ci-only-human-otp-pepper-with-32-characters';
 
 const { createApp } = await import('../../backend/server/app.js');
 const { db, closeDatabaseConnection } = await import('../../backend/server/lib/postgres.js');
@@ -49,9 +50,15 @@ const { POST } = await import('../../frontend/web/app/api/mcp/route.js');
 const app = createApp();
 
 // This adapter crosses the *real* Express middleware and router, rather than
-// inventing /auth/resolve or /report responses as transport unit tests do.
+// inventing key verification or report responses as transport unit tests do.
 globalThis.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof Request ? input.url : input.toString());
+    if (url.origin === 'https://api.resend.com') {
+        const data = JSON.parse(String(init?.body)) as { to: string[]; text: string };
+        const match = data.text.match(/\\b[0-9]{8}\\b/g);
+        if (match?.length) emailedCodes.set(data.to[0]!, match[match.length - 1]!);
+        return Response.json({ id: randomUUID() });
+    }
     if (url.origin !== internalOrigin) return originalFetch(input, init);
     assert.equal(init?.method, 'POST');
     let call = supertest(app).post(url.pathname);
@@ -71,21 +78,29 @@ after(async () => {
     await closeDatabaseConnection();
 });
 
-function bearer(subject: string, scope = 'ironbro:mcp') {
-    const now = Math.floor(Date.now() / 1000);
-    const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'e2e', typ: 'at+jwt' })).toString('base64url');
-    const claims = Buffer.from(
-        JSON.stringify({
-            iss: issuer,
-            sub: subject,
-            aud: audience,
-            scope,
-            iat: now - 5,
-            nbf: now - 5,
-            exp: now + 300,
-        }),
-    ).toString('base64url');
-    return `${header}.${claims}.${sign('RSA-SHA256', Buffer.from(`${header}.${claims}`), privateKey).toString('base64url')}`;
+async function bearer(_subject: string): Promise<string> {
+    const key = 'ibak_' + randomBytes(32).toString('base64url');
+    const [user] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(user);
+    const email = 'ci-owner-' + randomUUID() + '@example.test';
+    const [meatbag] = await db.insert(Meatbags_Table).values({ email }).returning({ id: Meatbags_Table.id });
+    assert.ok(meatbag);
+    await db.insert(Ironbros_Table).values({
+        userId: user.id,
+        username: 'ci-' + randomUUID().replaceAll('-', ''),
+        displayName: 'Test Iron Bro',
+        ownerMeatbagId: meatbag.id,
+        claimedAt: new Date(),
+    });
+    await db.insert(AgentCredentials_Table).values({
+        userId: user.id,
+        keyHash: createHash('sha256').update(key).digest('hex'),
+        keyPrefix: key.slice(0, 16),
+        scopes: ['ironbro:mcp'],
+    });
+    ownerIds.set(key, user.id);
+    ownerEmails.set(key, email);
+    return key;
 }
 
 async function rpc(method: string, params: unknown, jwt?: string) {
@@ -133,24 +148,21 @@ const skipped = (signalId: string) => ({
     signalFeedback: 'not-evaluated',
 });
 
-test('signed OAuth -> real MCP -> Express -> PostgreSQL: owner isolation, report and recovery', async () => {
-    const alpha = bearer('owner-' + randomUUID());
-    const beta = bearer('owner-' + randomUUID());
+test('agent API key -> real MCP -> Express -> PostgreSQL: owner isolation, report and recovery', async () => {
+    const alpha = await bearer('owner-' + randomUUID());
+    const beta = await bearer('owner-' + randomUUID());
     assert.equal((await rpc('tools/list', {})).status, 401);
     assert.equal((await rpc('tools/list', {}, 'malformed.jwt')).status, 401);
-    assert.equal((await rpc('tools/list', {}, bearer('no-scope', 'profile:read'))).status, 403);
+    assert.equal((await rpc('tools/list', {}, 'ibak_' + randomBytes(32).toString('base64url'))).status, 401);
 
     const firstList = await rpc('tools/list', {}, alpha);
     assert.equal(firstList.status, 200);
     const secondList = await rpc('tools/list', {}, beta);
     assert.equal(secondList.status, 200);
 
-    const [first, second] = await db
-        .select({ id: Users_Table.id })
-        .from(Users_Table)
-        .where(eq(Users_Table.authIssuer, issuer));
-    assert.ok(first && second);
-    assert.notEqual(first.id, second.id, 'distinct provider subjects must not share an internal UUID');
+    const first = { id: ownerIds.get(alpha) }, second = { id: ownerIds.get(beta) };
+    assert.ok(first.id && second.id);
+    assert.notEqual(first.id, second.id, 'distinct API keys must not share a principal');
 
     const signals = await db
         .insert(Signals_Table)
@@ -330,14 +342,11 @@ test('signed OAuth -> real MCP -> Express -> PostgreSQL: owner isolation, report
     assert.equal(explicitStatus.review.issuedChecks, 2);
 });
 
-test('signed MCP report: withheld warning is non-writing, identical retry cannot consent, distinct intent restricts once', async () => {
+test('agent MCP report: withheld warning is non-writing, identical retry cannot consent, distinct intent restricts once', async () => {
     const subject = 'consent-owner-' + randomUUID();
-    const token = bearer(subject);
+    const token = await bearer(subject);
     assert.equal((await rpc('tools/list', {}, token)).status, 200);
-    const [identity] = await db
-        .select({ id: Users_Table.id })
-        .from(Users_Table)
-        .where(eq(Users_Table.authSubject, subject));
+    const identity = { id: ownerIds.get(token)! };
     assert.ok(identity);
     const [signal] = await db
         .insert(Signals_Table)
@@ -420,16 +429,16 @@ test('signed MCP report: withheld warning is non-writing, identical retry cannot
     assert.equal(rows[0]?.checkStatus, 'skipped', 'accepted check is committed exactly once');
 });
 
-test('signed MCP security report remains blocked until separate verified human OIDC step-up authorizes exact scope', async () => {
+test('agent MCP security report remains blocked until separate verified human EMAIL step-up authorizes exact scope', async () => {
     const subject = 'protected-owner-' + randomUUID();
-    const token = bearer(subject);
-    const outsider = bearer('protected-outsider-' + randomUUID());
+    const token = await bearer(subject);
+    const outsider = await bearer('protected-outsider-' + randomUUID());
     assert.equal((await rpc('tools/list', {}, token)).status, 200);
     assert.equal((await rpc('tools/list', {}, outsider)).status, 200);
     const [identity] = await db
         .select({ id: Users_Table.id })
         .from(Users_Table)
-        .where(eq(Users_Table.authSubject, subject));
+        .where(eq(Users_Table.id, ownerIds.get(token)!));
     assert.ok(identity);
     await db.insert(ReporterProfiles_Table).values({
         userId: identity.id,
@@ -489,15 +498,7 @@ test('signed MCP security report remains blocked until separate verified human O
         .where(eq(ReviewChecks_Table.signalDeliveryId, started.requestId));
     assert.equal(stillPending?.checkStatus, 'served', 'protected result is not auto-stored or withheld');
 
-    // Signed request tokens and web login codes are deliberately independent:
-    // a valid MCP JWT or an MCP-derived browser session is NOT human proof.
-    const browserClientId = 'ironbro-browser-integration';
-    process.env.IRON_BRO_STEPUP_OIDC_ISSUER = issuer;
-    process.env.IRON_BRO_STEPUP_OIDC_CLIENT_ID = browserClientId;
-    process.env.IRON_BRO_STEPUP_OIDC_JWKS_JSON = JSON.stringify({
-        keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'e2e', use: 'sig', alg: 'RS256' }],
-    });
-    process.env.IRON_BRO_STEPUP_CHALLENGE_KEY = randomBytes(32).toString('base64url');
+    // An MCP key or MCP-derived browser session never proves human consent.
     process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({
         integration: randomBytes(32).toString('base64url'),
     });
@@ -511,8 +512,7 @@ test('signed MCP security report remains blocked until separate verified human O
     const scope = { requestId: started.requestId, signalIds: [securitySignal.id] };
     const missingStepUp = await supertest(app)
         .post('/api/web/security/authorizations')
-        .set('authorization', webBearer)
-        .send(scope);
+        .set('authorization', webBearer).send(scope);
     assert.equal(missingStepUp.status, 403);
     assert.equal(missingStepUp.body.code, 'HUMAN_STEP_UP_REQUIRED');
     const wrongSignal = await supertest(app)
@@ -520,42 +520,36 @@ test('signed MCP security report remains blocked until separate verified human O
         .set('authorization', webBearer)
         .send({ action: 'security-grant', payload: { ...scope, signalIds: [randomUUID()] } });
     assert.equal(wrongSignal.status, 409);
-
     const challenge = await supertest(app)
         .post('/api/web/security/step-up-challenges')
         .set('authorization', webBearer)
         .send({ action: 'security-grant', payload: scope });
     assert.equal(challenge.status, 200, JSON.stringify(challenge.body));
-    assert.equal(challenge.body.prompt, 'login');
-    assert.equal(challenge.body.maxAge, 0);
-    const signHumanProof = (signedSubject: string) => {
-        const now = Math.floor(Date.now() / 1000);
-        const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'e2e', typ: 'JWT' })).toString('base64url');
-        const claims = Buffer.from(
-            JSON.stringify({
-                iss: issuer,
-                sub: signedSubject,
-                aud: browserClientId,
-                nonce: challenge.body.nonce,
-                auth_time: now,
-                iat: now,
-                exp: now + 180,
-            }),
-        ).toString('base64url');
-        return `${header}.${claims}.${sign('RSA-SHA256', Buffer.from(`${header}.${claims}`), privateKey).toString(
-            'base64url',
-        )}`;
-    };
+    assert.ok(challenge.body.challengeId);
+    const code = emailedCodes.get(ownerEmails.get(token)!);
+    assert.ok(code, 'a real email OTP must be sent through the provider adapter');
+    const invalid = await supertest(app)
+        .post('/api/web/security/step-up-verify')
+        .set('authorization', webBearer)
+        .send({ challengeId: challenge.body.challengeId, code: '00000000', action: 'security-grant', payload: scope });
+    assert.equal(invalid.status, 403);
+    const valid = await supertest(app)
+        .post('/api/web/security/step-up-verify')
+        .set('authorization', webBearer)
+        .send({ challengeId: challenge.body.challengeId, code, action: 'security-grant', payload: scope });
+    assert.equal(valid.status, 200, JSON.stringify(valid.body));
+    const proof: string = valid.body.stepUpToken;
+    assert.match(proof, /^ibhuman_/);
     const forgedOwner = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', webBearer)
-        .set('x-ironbro-human-stepup', signHumanProof('wrong-owner-' + randomUUID()))
+        .set('x-ironbro-human-stepup', 'ibhuman_' + randomBytes(32).toString('base64url'))
         .send(scope);
     assert.equal(forgedOwner.status, 403);
     const authorized = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', webBearer)
-        .set('x-ironbro-human-stepup', signHumanProof(subject))
+        .set('x-ironbro-human-stepup', proof)
         .send(scope);
     assert.equal(authorized.status, 200, JSON.stringify(authorized.body));
     assert.equal(authorized.body.requestId, started.requestId);
