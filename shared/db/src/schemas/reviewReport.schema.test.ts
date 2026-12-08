@@ -336,6 +336,7 @@ describe('per-check model provenance', () => {
                         ...checked,
                         finding: 'suspected',
                         userVerdict: 'fix-now',
+                        agentSuggestedVerdict: 'fix-now',
                         fixStatus: 'fixed',
                         modelProvenance: { fixingModel: named('GPT-6'), codeOrigin: 'human' },
                     },
