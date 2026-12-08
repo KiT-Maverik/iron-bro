@@ -222,6 +222,24 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
+    const consensusColumns = await client.query<{ table_name: string; column_name: string }>(`
+        WITH expected(table_name, column_name) AS (
+            VALUES ('review_checks', 'agent_suggested_verdict'),
+                   ('signals', 'consensus_score'),
+                   ('signal_sets', 'consensus_score')
+        )
+        SELECT e.table_name, e.column_name FROM expected e
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_attribute a
+            JOIN pg_class t ON t.oid = a.attrelid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = e.table_name AND a.attname = e.column_name
+              AND a.attnum > 0 AND NOT a.attisdropped
+        )
+    `);
+    if (consensusColumns.rows.length)
+        throw new Error('Incomplete verdict Consensus migration: ' + consensusColumns.rows.map((row) => row.table_name + '.' + row.column_name).join(', '));
+
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name, type_name) AS (
             VALUES
