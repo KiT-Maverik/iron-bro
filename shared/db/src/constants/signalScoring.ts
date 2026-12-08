@@ -4,6 +4,32 @@ export const SIGNAL_SCORING_VERSION = 1;
 export const SIGNAL_SCORING_LOCK_NAMESPACE = 47653;
 export const SIGNAL_SCORING_LOCK_KEY = 1;
 export const SIGNAL_SCORING_PRIOR = 20;
+/** Avoid publishing apparent agreement from a handful of paired opinions. */
+export const SIGNAL_CONCORDANCE_MIN_COMPARISONS = 20;
+
+/**
+ * Exact agreement only. A finding of 'suspected' does not itself mean that an
+ * agent agreed/disagreed with an owner's final disposition.
+ */
+export function reportedVerdictAgreement(check: {
+    checkStatus: string;
+    finding: string | null;
+    agentProposition?: string | null;
+    userVerdict: string | null;
+}): 'agree' | 'disagree' | null {
+    if (check.checkStatus !== 'checked' || check.finding !== 'suspected' || !check.agentProposition)
+        return null;
+    if (!['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'].includes(check.userVerdict ?? ''))
+        return null;
+    return check.agentProposition === check.userVerdict ? 'agree' : 'disagree';
+}
+
+/** Null means insufficient comparable evidence, never zero agreement. */
+export function calculateConcordance(agreed: number, total: number): number | null {
+    if (!Number.isSafeInteger(agreed) || !Number.isSafeInteger(total) || agreed < 0 || total < agreed)
+        throw new Error('Invalid concordance inputs');
+    return total >= SIGNAL_CONCORDANCE_MIN_COMPARISONS ? (100 * agreed) / total : null;
+}
 export const SIGNAL_SCORING_POINTS = {
     fixed: 5,
     confirmed: 2,
