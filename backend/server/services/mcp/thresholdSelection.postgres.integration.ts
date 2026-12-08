@@ -61,7 +61,7 @@ const trackDelivery = <T extends { requestId: string; reviewSessionId?: string }
 };
 
 const score = (
-    metric: 'weight' | 'rating' | 'performanceScore',
+    metric: 'weight' | 'rating' | 'performanceScore' | 'concordance',
     operator: ThresholdRule['operator'],
     threshold: number,
 ): ThresholdRule => ({ kind: 'score', metric, operator, threshold });
@@ -579,4 +579,24 @@ test('Premium issuance, review, sampling and search use eligible universe; Free 
     assert.equal(afterSubscriptionCancellation.totalCount, 1);
     assert.equal(afterSubscriptionCancellation.thresholds?.revision, 2);
     assert.equal(afterSubscriptionCancellation.thresholds?.applied, true);
+});
+
+test('Consensus predicates compare only evidence-backed scores; NULL never matches any operator', async () => {
+    const [first, second, third] = ids;
+    assert.ok(first && second && third);
+    await db.update(Signals_Table).set({ concordance: 75 }).where(eq(Signals_Table.id, first));
+    await db.update(Signals_Table).set({ concordance: 0 }).where(eq(Signals_Table.id, second));
+    // Third signal retains NULL (not enough agent/owner pairs).
+    for (const operator of ['eq', 'neq', 'lt', 'lte', 'gt', 'gte'] as const) {
+        const rule = [score('concordance', operator, 0)];
+        assert.equal(await matches(third, rule), false, 'NULL consensus must not match ' + operator);
+    }
+    assert.equal(await matches(first, [score('concordance', 'gte', 75)]), true);
+    assert.equal(await matches(first, [score('concordance', 'gt', 75)]), false);
+    assert.equal(await matches(first, [score('concordance', 'lte', 100)]), true);
+    assert.equal(await matches(second, [score('concordance', 'eq', 0)]), true);
+    assert.equal(await matches(second, [score('concordance', 'neq', 0)]), false);
+    assert.equal(await matches(second, [score('concordance', 'lt', 1)]), true);
+    assert.equal(await matches(first, [score('concordance', 'gte', 70), score('concordance', 'lt', 80)]), true);
+    assert.equal(await matches(first, [score('concordance', 'gte', 80)]), false);
 });
