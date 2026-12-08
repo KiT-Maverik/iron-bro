@@ -25,7 +25,7 @@ export const ReportCheck_Schema = z
             "Review owner assessment (coordinating human or authorized orchestrator) of a suspected finding, or skipped/withheld when not provided. Never substitute the reviewing agent's judgment or presume confirmation.",
         ),
         agentSuggestedVerdict: ReviewReportItem_Schema.shape.agentSuggestedVerdict.describe(
-            'OPTIONAL independent proposal for a checked suspected finding: confirmed/false-positive/irrelevant/trivial/spam, or withheld if the agent explicitly declines disclosure. Record BEFORE owner judgment. If userVerdict is withheld, the server ALWAYS stores agentSuggestedVerdict=withheld regardless of this field; the original proposal is never retained. Do not invent an opinion or copy the owner decision. Never send skipped.',
+            'REQUIRED on EVERY submitted check. Use skipped when the check was skipped, not-applicable for checked non-suspected findings, otherwise a prior independent agent verdict (confirmed/false-positive/irrelevant/trivial/spam) or explicit withheld. The owner verdict must NOT be copied. Explicit agent withheld on a substantive finding triggers the ordinary-withheld warning and, after deliberate acceptance, a 24-hour Ainakin Slopwalker restriction. If userVerdict is withheld, the server masks any incoming proposal as withheld; no separate penalty applies for this derived masking. Record any independent assessment BEFORE receiving the owner verdict.',
         ),
         fixStatus: ReviewReportItem_Schema.shape.fixStatus.describe(
             'Disposition of a confirmed or trivial finding, or skipped/withheld. Do not claim a fix without evidence.',
