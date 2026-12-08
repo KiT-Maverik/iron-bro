@@ -8,6 +8,9 @@ test('all four performance metric tooltip explanations come from the canonical Q
     assert.ok(qaContent.categories.some((category) => category.id === 'metrics'));
     const metricItems = qaContent.items.filter((item) => item.category === 'metrics');
     assert.equal(metricItems.length, 4);
+    const consensus = performanceMetricQuestions.find((item) => item.id === 'metric-consensus');
+    assert.match(consensus?.answer ?? '', /undetermined/);
+    assert.match(consensus?.answer ?? '', /not a disagreement/);
     for (const item of performanceMetricQuestions) {
         assert.ok(metricItems.includes(item), item.id);
         assert.ok(item.question.length > 10);
