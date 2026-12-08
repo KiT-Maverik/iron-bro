@@ -153,6 +153,11 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
             WHEN ${ReviewChecks_Table.userVerdict} = 'irrelevant' THEN ${SIGNAL_SCORING_POINTS.irrelevant}
             WHEN ${ReviewChecks_Table.userVerdict} = 'trivial' THEN ${SIGNAL_SCORING_POINTS.trivial}
             WHEN ${ReviewChecks_Table.userVerdict} = 'not-worth-fixing' THEN ${SIGNAL_SCORING_POINTS.notWorthFixing}
+            WHEN ${ReviewChecks_Table.userVerdict} = 'confirmed' AND ${ReviewChecks_Table.fixStatus} = 'fixed'
+                THEN ${SIGNAL_SCORING_POINTS.fixed}
+            WHEN ${ReviewChecks_Table.userVerdict} = 'confirmed' AND ${ReviewChecks_Table.fixStatus} = 'wont-fix'
+                THEN ${SIGNAL_SCORING_POINTS.legacyWontFix}
+            WHEN ${ReviewChecks_Table.userVerdict} = 'confirmed' THEN ${SIGNAL_SCORING_POINTS.legacyConfirmed}
             WHEN ${ReviewChecks_Table.userVerdict} IN ('fix-now','put-in-backlog','too-expensive-to-fix')
                 AND ${ReviewChecks_Table.fixStatus} = 'fixed' THEN ${SIGNAL_SCORING_POINTS.fixed}
             WHEN ${ReviewChecks_Table.userVerdict} IN ('fix-now','put-in-backlog','too-expensive-to-fix')
