@@ -60,13 +60,7 @@ export const collectDeliveryIncrements = (signalIds: ReadonlyArray<string>): Sta
  */
 type PriorAnswer = Pick<
     ReviewCheck_Select,
-    | 'checkStatus'
-    | 'finding'
-    | 'userVerdict'
-    | 'fixStatus'
-    | 'userNote'
-    | 'signalFeedback'
-    | 'signalFeedbackNote'
+    'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
 > & {
     modelProvenance?: ReviewCheck_Select['modelProvenance'];
     agentProposition?: ReviewCheck_Select['agentProposition'];
