@@ -82,7 +82,6 @@ const withheldCheck = (signalId: string) => ({
     checkStatus: 'withheld' as const,
     finding: 'withheld' as const,
     userVerdict: 'withheld' as const,
-    agentSuggestedVerdict: 'withheld' as const,
     fixStatus: 'withheld' as const,
     signalFeedback: 'withheld' as const,
 });
