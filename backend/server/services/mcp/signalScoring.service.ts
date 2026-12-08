@@ -181,7 +181,7 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
                     eq(ReviewChecks_Table.checkStatus, 'checked'),
                     eq(ReviewChecks_Table.finding, 'suspected'),
                     inArray(ReviewChecks_Table.agentSuggestedVerdict, [...substantiveReviewVerdicts]),
-                inArray(ReviewChecks_Table.userVerdict, [...substantiveReviewVerdicts]),
+                    inArray(ReviewChecks_Table.userVerdict, [...substantiveReviewVerdicts]),
                 ),
             )
             .groupBy(ReviewChecks_Table.signalId);
