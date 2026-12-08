@@ -84,6 +84,14 @@ describe('reusable entity constraints', () => {
         }
         assert.equal(normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed' }), null);
         assert.equal(
+            normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed', agentSuggestedVerdict: 'undetermined' }),
+            'undetermined',
+        );
+        assert.equal(
+            normalizeAgentSuggestedVerdict({ userVerdict: 'withheld', agentSuggestedVerdict: 'undetermined' }),
+            'withheld',
+        );
+        assert.equal(
             normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed', agentSuggestedVerdict: 'false-positive' }),
             'false-positive',
         );
