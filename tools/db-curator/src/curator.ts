@@ -161,6 +161,33 @@ export async function assertRestrictedRole(client: QueryClient): Promise<void> {
     `);
     if (!counters.rows[0] || counters.rows[0].can_insert || counters.rows[0].can_update)
         throw new Error('DB Curator role must not directly modify the signal index allocator');
+    const grants = await client.query<{
+        can_edit_type: boolean;
+        can_edit_url: boolean;
+        can_insert_affiliations: boolean;
+        can_update_affiliations: boolean;
+        can_update_checkpoint: boolean;
+        can_assign_set_source: boolean;
+    }>(`
+        SELECT
+            has_column_privilege(current_user, 'public.sources', 'type', 'UPDATE') AS can_edit_type,
+            has_column_privilege(current_user, 'public.sources', 'url', 'UPDATE') AS can_edit_url,
+            has_column_privilege(current_user, 'public.sources', 'affiliations', 'INSERT') AS can_insert_affiliations,
+            has_column_privilege(current_user, 'public.sources', 'affiliations', 'UPDATE') AS can_update_affiliations,
+            has_column_privilege(current_user, 'public.sources', 'last_reviewed_commit_sha', 'UPDATE') AS can_update_checkpoint,
+            has_column_privilege(current_user, 'public.signal_sets', 'source_id', 'UPDATE') AS can_assign_set_source
+    `);
+    const allowed = grants.rows[0];
+    if (
+        !allowed ||
+        allowed.can_edit_type ||
+        allowed.can_edit_url ||
+        !allowed.can_insert_affiliations ||
+        !allowed.can_update_affiliations ||
+        !allowed.can_update_checkpoint ||
+        !allowed.can_assign_set_source
+    )
+        throw new Error('DB Curator grants are outdated or allow modification of Source identity; rerun grants.sql');
 }
 
 /**
