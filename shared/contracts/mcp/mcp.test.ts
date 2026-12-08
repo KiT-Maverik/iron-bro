@@ -406,7 +406,15 @@ describe('MCP contract tools', () => {
         const item = z.toJSONSchema(Report_Input_Schema.shape.checks.element, { io: 'input' });
         assert.deepEqual(
             new Set(item.required),
-            new Set(['signalId', 'checkStatus', 'finding', 'userVerdict', 'agentSuggestedVerdict', 'fixStatus', 'signalFeedback']),
+            new Set([
+                'signalId',
+                'checkStatus',
+                'finding',
+                'userVerdict',
+                'agentSuggestedVerdict',
+                'fixStatus',
+                'signalFeedback',
+            ]),
         );
         const properties = item.properties as Record<string, { enum?: string[] }>;
         assert.deepEqual(properties.signalFeedback.enum, [
