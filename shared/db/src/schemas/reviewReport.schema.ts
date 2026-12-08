@@ -53,6 +53,7 @@ export const ReviewReportItem_Schema = z
         checkStatus: z.enum(reportedCheckStatuses),
         finding: z.enum(reviewCheckConstraints.finding.enum),
         userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
+        agentProposition: z.enum(reviewCheckConstraints.agentProposition.enum).optional(),
         fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
         userNote: z
             .string()
@@ -80,6 +81,13 @@ export const ReviewReportItem_Schema = z
     })
     .strict()
     .superRefine((item, context) => {
+        if (item.agentProposition && (item.checkStatus !== 'checked' || item.finding !== 'suspected')) {
+            context.addIssue({
+                code: 'custom',
+                path: ['agentProposition'],
+                message: 'Agent proposition requires an inspected, suspected code finding',
+            });
+        }
         if (item.modelProvenance?.reviewingModel && item.checkStatus !== 'checked') {
             context.addIssue({
                 code: 'custom',
