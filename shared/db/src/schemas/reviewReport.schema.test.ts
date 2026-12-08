@@ -203,9 +203,14 @@ describe('ReviewReport_Schema minimization', () => {
                 false,
             );
         }
-        assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, agentSuggestedVerdict: 'skipped' }])).success, true);
         assert.equal(
-            ReviewReport_Schema.safeParse(report([{ ...checked, userVerdict: 'skipped', agentSuggestedVerdict: 'not-applicable' }])).success,
+            ReviewReport_Schema.safeParse(report([{ ...skipped, agentSuggestedVerdict: 'skipped' }])).success,
+            true,
+        );
+        assert.equal(
+            ReviewReport_Schema.safeParse(
+                report([{ ...checked, userVerdict: 'skipped', agentSuggestedVerdict: 'not-applicable' }]),
+            ).success,
             true,
         );
         for (const invalid of [skipped]) {
