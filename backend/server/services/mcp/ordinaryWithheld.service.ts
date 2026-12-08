@@ -5,6 +5,7 @@ export type ProposedReportCheck = {
     checkStatus: string;
     finding: string;
     userVerdict: string;
+    agentSuggestedVerdict: string;
     fixStatus: string;
     signalFeedback: string;
     userNote?: string;
@@ -30,6 +31,7 @@ export function classifyOrdinaryWithheld(
         const protectedResult = protectedSecuritySignalIds.has(check.signalId) && check.checkStatus === 'withheld';
         return (
             check.signalFeedback === 'withheld' ||
+            (check.agentSuggestedVerdict === 'withheld' && check.userVerdict !== 'withheld') ||
             (!protectedResult &&
                 (check.checkStatus === 'withheld' ||
                     check.finding === 'withheld' ||
@@ -42,12 +44,14 @@ export function classifyOrdinaryWithheld(
         ...pendingFacets.map((f) => 'projectContext.' + f),
         ...pendingChecks.flatMap((check) => {
             const fields = (
-                ['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'signalFeedback'] as const
+                ['checkStatus', 'finding', 'userVerdict', 'agentSuggestedVerdict', 'fixStatus', 'userNote', 'signalFeedback'] as const
             ).filter(
                 (field) =>
                     check[field] === 'withheld' &&
                     (field === 'signalFeedback' ||
-                        !(protectedSecuritySignalIds.has(check.signalId) && check.checkStatus === 'withheld')),
+                        (field === 'agentSuggestedVerdict' && check.userVerdict !== 'withheld') ||
+                        !(protectedSecuritySignalIds.has(check.signalId) && check.checkStatus === 'withheld')) &&
+                    (field !== 'agentSuggestedVerdict' || check.userVerdict !== 'withheld'),
             );
             return fields.map((field) => 'checks[' + check.signalId + '].' + field);
         }),
