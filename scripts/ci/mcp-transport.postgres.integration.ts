@@ -731,7 +731,9 @@ test('MCP registration never exposes a key; human claim displays one key and rev
         .from(Ironbros_Table)
         .where(eq(Ironbros_Table.userId, user[0]!.userId));
     assert.equal(afterEmail?.ownerId, null, 'email OTP alone must never claim the Iron Bro');
-    const credentialsAfterEmail = await db.select().from(AgentCredentials_Table)
+    const credentialsAfterEmail = await db
+        .select()
+        .from(AgentCredentials_Table)
         .where(eq(AgentCredentials_Table.userId, user[0]!.userId));
     assert.equal(credentialsAfterEmail.length, 1, 'email OTP must not issue any new credential');
     assert.equal((await rpc('tools/list', {}, legacyKey)).status, 200);
