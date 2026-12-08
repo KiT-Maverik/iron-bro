@@ -89,26 +89,23 @@ BEGIN
             RAISE EXCEPTION 'Incomplete verdict Consensus migration: %', required;
         END IF;
     END LOOP;
-    -- A pre-masking migration has the same columns but would reject normalized
-    -- withheld/withheld reports. Require the upgraded privacy CHECKs as well.
+    -- Require the new positive-only agent recommendation constraints.
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint c
         WHERE c.conrelid = to_regclass('review_checks')
           AND c.conname = 'review_checks_agent_suggested_verdict_valid'
-          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
-          AND pg_get_constraintdef(c.oid) LIKE '%skipped%'
-          AND pg_get_constraintdef(c.oid) LIKE '%not-applicable%'
-          AND pg_get_constraintdef(c.oid) LIKE '%deferred-to-human%'
+          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%fix-now%'
+          AND pg_get_constraintdef(c.oid) LIKE '%put-in-backlog%'
+          AND pg_get_constraintdef(c.oid) LIKE '%too-expensive-to-fix%'
     ) OR NOT EXISTS (
         SELECT 1 FROM pg_constraint c
         WHERE c.conrelid = to_regclass('review_checks')
           AND c.conname = 'review_checks_agent_suggested_verdict_checked'
-          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
-          AND pg_get_constraintdef(c.oid) LIKE '%skipped%'
-          AND pg_get_constraintdef(c.oid) LIKE '%not-applicable%'
-          AND pg_get_constraintdef(c.oid) LIKE '%deferred-to-human%'
+          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%fix-now%'
+          AND pg_get_constraintdef(c.oid) LIKE '%put-in-backlog%'
+          AND pg_get_constraintdef(c.oid) LIKE '%too-expensive-to-fix%'
     ) THEN
-        RAISE EXCEPTION 'Incomplete agent verdict privacy upgrade; rerun migrateAgentVerdictConsensus.sql';
+        RAISE EXCEPTION 'Incomplete agent recommendation schema upgrade; rerun migrateAgentVerdictConsensus.sql';
     END IF;
     -- Fail closed on partially migrated derived score columns.
     FOREACH required IN ARRAY ARRAY[
