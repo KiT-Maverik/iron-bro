@@ -63,7 +63,8 @@ test('populated additive Consensus migration preserves reviews and rejects inval
             randomUUID(),
         ]);
         assert.equal(
-            (await db.query("SELECT count(*)::integer AS n FROM threshold_rules WHERE metric='consensusScore'")).rows[0].n,
+            (await db.query("SELECT count(*)::integer AS n FROM threshold_rules WHERE metric='consensusScore'")).rows[0]
+                .n,
             1,
         );
         assert.equal((await db.query('SELECT weight FROM signals WHERE id=$1', [signalId])).rows[0].weight, 7);
