@@ -102,7 +102,10 @@ export const Signals_Table = pgTable(
         check('signals_slug_format', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.slug}) <= 160`),
         uniqueIndex('signals_category_index_uq').on(table.category, table.index),
         check('signals_index_positive', sql`${table.index} > 0`),
-        check('signals_consensus_score_range', sql`${table.consensusScore} IS NULL OR (${table.consensusScore} >= 0 AND ${table.consensusScore} <= 100)`),
+        check(
+            'signals_consensus_score_range',
+            sql`${table.consensusScore} IS NULL OR (${table.consensusScore} >= 0 AND ${table.consensusScore} <= 100)`,
+        ),
         check('signals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
         check(
             'signals_cross_cutting_exclusive',
