@@ -182,16 +182,27 @@ describe('ReviewReport_Schema minimization', () => {
             );
         }
         assert.equal(ReviewReport_Schema.safeParse(report([suspected])).success, true);
-        for (const suggestion of ['skipped', 'withheld', 'unknown', null]) {
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: 'withheld' }])).success,
+            true,
+        );
+        for (const suggestion of ['skipped', 'unknown', null]) {
             assert.equal(
                 ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: suggestion }])).success,
                 false,
             );
         }
-        for (const invalid of [checked, skipped, withheld]) {
+        for (const invalid of [skipped]) {
             assert.equal(
                 ReviewReport_Schema.safeParse(report([{ ...invalid, agentSuggestedVerdict: 'confirmed' }])).success,
                 false,
+            );
+        }
+        for (const hidden of [checked, withheld]) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...hidden, agentSuggestedVerdict: 'confirmed' }])).success,
+                true,
+                'A withheld owner verdict overrides any agent proposal during ingestion',
             );
         }
         assert.equal(
