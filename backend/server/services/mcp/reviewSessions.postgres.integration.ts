@@ -1244,8 +1244,15 @@ test('persisted signal and set scores update on first report and survive histori
     assert.equal(before.sets[0]?.score, (5 / 42) * Math.log10(2));
     assert.equal(before.signals[0]?.consensus, (100 * 10) / 21);
     assert.equal(before.sets[0]?.consensus, before.signals[0]?.consensus);
-    const unanswered = await db.select({ consensus: Signals_Table.consensusScore }).from(Signals_Table).where(eq(Signals_Table.id, second.id));
-    assert.equal(unanswered[0]?.consensus, null, 'withheld and missing agent opinions must never count as disagreement');
+    const unanswered = await db
+        .select({ consensus: Signals_Table.consensusScore })
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, second.id));
+    assert.equal(
+        unanswered[0]?.consensus,
+        null,
+        'withheld and missing agent opinions must never count as disagreement',
+    );
 
     await saveReport(report, account.id);
     assert.deepEqual(await getScores(), before, 'duplicate reports cannot accrue scores');
