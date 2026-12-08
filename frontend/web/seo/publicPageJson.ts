@@ -28,14 +28,22 @@ import { serverCatalogListOptions, serverCatalogOptions } from './serverCatalog'
 export async function loadPublicPageJson(segments: string[], query: URLSearchParams): Promise<unknown | undefined> {
     if (segments.length === 1) {
         switch (segments[0]) {
-            case 'home': return homePageContent;
-            case 'about': return aboutContent;
-            case 'qa': return qaContent;
-            case 'use-cases': return useCasesContent;
-            case 'build-for-good': return buildForGoodPageContent;
-            case 'donate': return donatePageContent;
-            case 'report': return reportContent;
-            case 'benchmarks': return { benchmarks, areas: benchmarkAreas, publishedReports: benchmarkReports };
+            case 'home':
+                return homePageContent;
+            case 'about':
+                return aboutContent;
+            case 'qa':
+                return qaContent;
+            case 'use-cases':
+                return useCasesContent;
+            case 'build-for-good':
+                return buildForGoodPageContent;
+            case 'donate':
+                return donatePageContent;
+            case 'report':
+                return reportContent;
+            case 'benchmarks':
+                return { benchmarks, areas: benchmarkAreas, publishedReports: benchmarkReports };
             case 'hall-of-fame': {
                 const rawOffset = query.get('offset');
                 const offset = rawOffset !== null && /^(0|[1-9]\d*)$/.test(rawOffset) ? Number(rawOffset) : 0;
@@ -79,8 +87,10 @@ export async function loadPublicPageJson(segments: string[], query: URLSearchPar
         const [kind, id] = segments;
         if (!id || id.length > 160) return undefined;
         switch (kind) {
-            case 'signals': return getSignal({ id }, serverCatalogOptions);
-            case 'hall-of-fame': return getReporter({ id }, serverCatalogListOptions);
+            case 'signals':
+                return getSignal({ id }, serverCatalogOptions);
+            case 'hall-of-fame':
+                return getReporter({ id }, serverCatalogListOptions);
             case 'sets': {
                 const set = await getSignalSet({ id }, serverCatalogOptions);
                 const params = Object.fromEntries(query.entries());

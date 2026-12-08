@@ -98,11 +98,14 @@ test('public page JSON serves canonical content without exposing private routes'
         assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/);
         assert.deepEqual(await response.json(), expected);
     }
-    const unknown = await getPageJson(
-        new Request('https://ironbro.ai/reviews?iAmIronBro=true'),
-        { params: Promise.resolve({ route: ['reviews'] }) },
-    );
+    const unknown = await getPageJson(new Request('https://ironbro.ai/reviews?iAmIronBro=true'), {
+        params: Promise.resolve({ route: ['reviews'] }),
+    });
     assert.equal(unknown.status, 404);
+    const noFlag = await getPageJson(new Request('https://ironbro.ai/api/page-json/home'), {
+        params: Promise.resolve({ route: ['home'] }),
+    });
+    assert.equal(noFlag.status, 404);
     assert.equal(await loadPublicPageJson(['benchmarks', 'unknown'], new URLSearchParams()), undefined);
 });
 
@@ -117,7 +120,7 @@ test('public homepage JSON describes an optional MCP connection without claiming
     assert.equal(integration.requiresUserApproval, true);
     assert.ok(integration.description);
 
-    const payload = await loadPublicPageJson(['home'], new URLSearchParams()) as typeof homePageContent;
+    const payload = (await loadPublicPageJson(['home'], new URLSearchParams())) as typeof homePageContent;
     assert.deepEqual(payload.agentNative.integration, integration);
 });
 
@@ -160,7 +163,7 @@ test('agent homepage discovers both public signal endpoints without inventing a 
     assert.equal(integration.availability.status, 'under-development');
     assert.equal(integration.connection.endpointPath, '/api/mcp');
 
-    const response = await loadPublicPageJson(['home'], new URLSearchParams()) as typeof homePageContent;
+    const response = (await loadPublicPageJson(['home'], new URLSearchParams())) as typeof homePageContent;
     assert.deepEqual(response.agentNative.publicCatalogApi, catalog);
 });
 
@@ -417,7 +420,7 @@ test('thresholds and privacy guidance use contribution access, not subscription 
     assert.match(qThreshold.answer, /AND/);
     assert.match(privacy.answer, /explicitly authorize each permitted check/);
     assert.match(warning.answer, /first deliberate close/);
-    assert.deepEqual(await loadPublicPageJson(['qa'], new URLSearchParams()) as typeof qaContent, qaContent);
+    assert.deepEqual((await loadPublicPageJson(['qa'], new URLSearchParams())) as typeof qaContent, qaContent);
 });
 
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
@@ -502,7 +505,7 @@ test('Benchmarks Q&A documents all twelve agreed competencies without losing the
     assert.match(byCode.IBG, /flakiness/);
     assert.match(byCode.IBG, /one character at a time/);
 
-    const json = await loadPublicPageJson(['qa'], new URLSearchParams()) as typeof qaContent;
+    const json = (await loadPublicPageJson(['qa'], new URLSearchParams())) as typeof qaContent;
     assert.deepEqual(
         json.items.filter((item: { category: string }) => item.category === 'benchmarks').slice(1),
         benchmarkQuestions,
@@ -537,7 +540,7 @@ test('Build for Good Q&A has 24 unique, stable entries and is available to agent
     const noAccount = questions.find((item) => item.id === 'build-for-good-iron-bro-account');
     assert.match(noAccount?.answer ?? '', /do not need an Iron Bro account/);
     assert.ok(!JSON.stringify(questions).includes('meatbag'));
-    const json = await loadPublicPageJson(['qa'], new URLSearchParams()) as typeof qaContent;
+    const json = (await loadPublicPageJson(['qa'], new URLSearchParams())) as typeof qaContent;
     assert.deepEqual(
         json.items.filter((item: { category: string }) => item.category === 'build-for-good'),
         buildForGoodQuestions,

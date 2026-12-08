@@ -11,12 +11,15 @@ test('public page JSON rewrites require the exact opt-in query', () => {
     const rewrites = publicPageJsonRewrites();
     assert.equal(rewrites.length, publicPageJsonRoutes.length + publicPageJsonDynamicRoutes.length);
     assert.equal(AGENT_JSON_QUERY, 'iAmIronBro');
-    assert.ok(rewrites.every((rule) =>
-        rule.has.length === 1 &&
-        rule.has[0].type === 'query' &&
-        rule.has[0].key === 'iAmIronBro' &&
-        rule.has[0].value === 'true',
-    ));
+    assert.ok(
+        rewrites.every(
+            (rule) =>
+                rule.has.length === 1 &&
+                rule.has[0].type === 'query' &&
+                rule.has[0].key === 'iAmIronBro' &&
+                rule.has[0].value === 'true',
+        ),
+    );
 });
 
 test('public page JSON allowlist never rewrites private routes, MCP or authentication', () => {
@@ -35,10 +38,13 @@ test('public page JSON allowlist never rewrites private routes, MCP or authentic
 test('agent JSON only adds a representation; ordinary URLs keep existing HTML routes', () => {
     const rewrites = publicPageJsonRewrites();
     const matching = (pathname: string, value: string | null) =>
-        rewrites.some((rule) =>
-            rule.source === pathname && rule.has.every((condition) =>
-                condition.type === 'query' && condition.key === AGENT_JSON_QUERY && value === condition.value,
-            ),
+        rewrites.some(
+            (rule) =>
+                rule.source === pathname &&
+                rule.has.every(
+                    (condition) =>
+                        condition.type === 'query' && condition.key === AGENT_JSON_QUERY && value === condition.value,
+                ),
         );
     assert.equal(matching('/about', null), false);
     assert.equal(matching('/about', 'false'), false);

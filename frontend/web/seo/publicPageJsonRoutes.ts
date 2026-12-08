@@ -17,11 +17,11 @@ export const publicPageJsonRoutes = [
 ] as const;
 
 export const publicPageJsonDynamicRoutes = [
-    { source: '/signals/:slug', destination: '/api/page-json/signals/:slug' },
-    { source: '/sets/:slug', destination: '/api/page-json/sets/:slug' },
-    { source: '/hall-of-fame/:id', destination: '/api/page-json/hall-of-fame/:id' },
-    { source: '/benchmarks/:type', destination: '/api/page-json/benchmarks/:type' },
-    { source: '/benchmarks/:type/:reportId', destination: '/api/page-json/benchmarks/:type/:reportId' },
+    { source: '/signals/:slug', destination: '/api/page-json/signals/:slug?iAmIronBro=true' },
+    { source: '/sets/:slug', destination: '/api/page-json/sets/:slug?iAmIronBro=true' },
+    { source: '/hall-of-fame/:id', destination: '/api/page-json/hall-of-fame/:id?iAmIronBro=true' },
+    { source: '/benchmarks/:type', destination: '/api/page-json/benchmarks/:type?iAmIronBro=true' },
+    { source: '/benchmarks/:type/:reportId', destination: '/api/page-json/benchmarks/:type/:reportId?iAmIronBro=true' },
 ] as const;
 
 export const AGENT_JSON_QUERY = 'iAmIronBro';
@@ -31,7 +31,7 @@ export function publicPageJsonRewrites() {
     return [
         ...publicPageJsonRoutes.map(({ source, id }) => ({
             source,
-            destination: '/api/page-json/' + id,
+            destination: '/api/page-json/' + id + '?iAmIronBro=true',
             has,
         })),
         ...publicPageJsonDynamicRoutes.map(({ source, destination }) => ({
