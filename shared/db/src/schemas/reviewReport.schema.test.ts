@@ -184,13 +184,30 @@ describe('ReviewReport_Schema minimization', () => {
             agentSuggestedVerdict: 'confirmed',
             fixStatus: 'fixed',
         };
-        for (const suggestion of ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
+        for (const suggestion of ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'undetermined']) {
             assert.equal(
                 ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: suggestion }])).success,
                 true,
             );
         }
         assert.equal(ReviewReport_Schema.safeParse(report([suspected])).success, true);
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: 'undetermined' }])).success,
+            true,
+            'inconclusive judgment after inspection is distinct from withheld',
+        );
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...skipped, agentSuggestedVerdict: 'undetermined' }])).success,
+            false,
+            'uncertainty cannot replace a skipped check',
+        );
+        assert.equal(
+            ReviewReport_Schema.safeParse(
+                report([{ ...suspected, finding: 'not-found', userVerdict: 'skipped', fixStatus: 'skipped', agentSuggestedVerdict: 'undetermined' }]),
+            ).success,
+            false,
+            'uncertainty is only valid for a suspected finding',
+        );
         const { agentSuggestedVerdict: _proposal, ...noProposal } = suspected;
         assert.equal(ReviewReport_Schema.safeParse(report([noProposal])).success, false);
         assert.equal(
