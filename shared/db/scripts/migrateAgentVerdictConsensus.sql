@@ -7,41 +7,61 @@ ALTER TABLE signals ADD COLUMN IF NOT EXISTS consensus_score double precision;
 ALTER TABLE signal_sets ADD COLUMN IF NOT EXISTS consensus_score double precision;
 
 
--- Existing pre-masking snapshots are scrubbed without touching historical NULLs.
--- A NULL legacy proposal is unknown, not an invented withholding decision.
+-- The previous agent vocabulary included negative dispositions, skipped,
+-- withheld, and deferred-to-human. None is a positive recommendation. Do
+-- not fabricate a new agent action from that history.
 UPDATE review_checks
-SET agent_suggested_verdict = 'withheld'
-WHERE user_verdict = 'withheld' AND agent_suggested_verdict IS NOT NULL
-  AND agent_suggested_verdict <> 'withheld';
+SET agent_suggested_verdict = NULL
+WHERE agent_suggested_verdict IS NOT NULL
+  AND (agent_suggested_verdict NOT IN ('fix-now','put-in-backlog','too-expensive-to-fix')
+       OR user_verdict = 'withheld'
+       OR check_status <> 'checked' OR finding <> 'suspected');
 
--- The former 'deferred-to-human' meant uncertainty, not a verified human handoff.
--- Preserve such historical reports as unknown (NULL), never fabricate a delegation.
-UPDATE review_checks SET agent_suggested_verdict = NULL WHERE agent_suggested_verdict = 'deferred-to-human';
+-- Preserve historical confirmed owner results without inventing urgency or a
+-- backlog decision. New MCP reports only accept the new owner vocabulary.
+ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_verdict_valid;
+ALTER TABLE review_checks ADD CONSTRAINT review_checks_verdict_valid CHECK (
+    user_verdict IS NULL
+    OR user_verdict IN ('fix-now','put-in-backlog','too-expensive-to-fix',
+                        'false-positive','irrelevant','trivial','spam','not-worth-fixing',
+                        'skipped','withheld','confirmed')
+);
 
--- Legacy 'undetermined' meant uncertainty, not a real human handoff.
--- Preserve those prior proposals as unknown rather than inventing a delegation.
-UPDATE review_checks SET agent_suggested_verdict = NULL WHERE agent_suggested_verdict = 'undetermined';
-
--- Recreate these constraints on every run: earlier feature-branch databases
--- may still have the original, narrower accepted vocabulary.
 ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_agent_suggested_verdict_valid;
 ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_valid CHECK (
     agent_suggested_verdict IS NULL
-    OR agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam','deferred-to-human','skipped','not-applicable','withheld')
+    OR agent_suggested_verdict IN ('fix-now','put-in-backlog','too-expensive-to-fix')
 );
 ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_agent_suggested_verdict_checked;
 ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_checked CHECK (
     agent_suggested_verdict IS NULL
-    OR (agent_suggested_verdict = 'withheld' AND (
-        user_verdict = 'withheld' OR (check_status = 'checked' AND finding = 'suspected')
-    ))
-    OR (user_verdict <> 'withheld' AND (
-        (agent_suggested_verdict = 'skipped' AND check_status = 'skipped')
-        OR (agent_suggested_verdict = 'not-applicable' AND check_status = 'checked'
-            AND finding IN ('not-found','not-applicable'))
-        OR (agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam','deferred-to-human')
-            AND check_status = 'checked' AND finding = 'suspected')
-    ))
+    OR (check_status = 'checked' AND finding = 'suspected' AND user_verdict <> 'withheld')
+);
+
+-- Replace the old result consistency rule, which required confirmed/trivial
+-- for actual fix statuses, with positive owner decisions (plus historical
+-- confirmed/trivial outcomes that already exist in populated databases).
+ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_results_consistent;
+ALTER TABLE review_checks ADD CONSTRAINT review_checks_results_consistent CHECK (
+    COALESCE((
+        (check_status = 'served'
+            AND finding IS NULL AND user_verdict IS NULL AND fix_status IS NULL
+            AND user_note IS NULL AND signal_feedback IS NULL AND signal_feedback_note IS NULL)
+        OR (check_status IN ('skipped','withheld')
+            AND finding = check_status AND user_verdict = check_status
+            AND fix_status = check_status
+            AND (user_note IS NULL OR user_note = check_status))
+        OR (check_status = 'checked'
+            AND finding IN ('not-found','suspected','not-applicable')
+            AND user_verdict IS NOT NULL AND fix_status IS NOT NULL
+            AND (finding = 'suspected' OR (
+                user_verdict IN ('skipped','withheld')
+                AND fix_status IN ('skipped','withheld')
+                AND (user_note IS NULL OR user_note IN ('skipped','withheld'))
+            ))
+            AND (fix_status IN ('skipped','withheld') OR
+                user_verdict IN ('fix-now','put-in-backlog','too-expensive-to-fix','confirmed','trivial')))
+    ), FALSE)
 );
 
 DO $migration$
@@ -76,7 +96,7 @@ ALTER TABLE threshold_rules ADD CONSTRAINT threshold_rules_dimensions_valid CHEC
                 (parameter = 'delivery' AND value = 'served')
                 OR (parameter = 'checkStatus' AND value IN ('checked','skipped','withheld'))
                 OR (parameter = 'finding' AND value IN ('not-found','suspected','not-applicable','skipped','withheld'))
-                OR (parameter = 'userVerdict' AND value IN ('confirmed','false-positive','irrelevant','trivial','spam','skipped','withheld'))
+                OR (parameter = 'userVerdict' AND value IN ('fix-now','put-in-backlog','too-expensive-to-fix','false-positive','irrelevant','trivial','spam','not-worth-fixing','confirmed','skipped','withheld'))
                 OR (parameter = 'fixStatus' AND value IN ('deferred','wont-fix','fixed','skipped','withheld'))
                 OR (parameter = 'userNote' AND value IN ('provided','skipped','withheld'))
                 OR (parameter = 'signalFeedback' AND value IN ('ok','incorrect','incorrect-classification','incomplete','unclear','duplicate','ai-slop','not-evaluated','withheld'))
