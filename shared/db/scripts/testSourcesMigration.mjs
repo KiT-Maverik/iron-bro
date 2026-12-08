@@ -138,6 +138,16 @@ test('real populated migration preserves cited UUIDs and coalesces book links', 
     });
 });
 
+test('non-canonical legacy root URLs abort before destructive migration steps', async () => {
+    await withLegacySchema(async (db) => {
+        await db.query("UPDATE publications SET url='https://example.org' WHERE id=$1", [ids.article]);
+        await assert.rejects(db.query(upgrade), /Non-canonical source URLs/);
+        await db.query('ROLLBACK');
+        assert.equal((await db.query('SELECT count(*) FROM publications')).rows[0].count, '2');
+        assert.equal((await db.query('SELECT count(*) FROM signal_publications')).rows[0].count, '1');
+    });
+});
+
 test('ambiguous old books fail closed without changing any catalog or citation rows', async () => {
     await withLegacySchema(async (db) => {
         const setId = randomUUID();
