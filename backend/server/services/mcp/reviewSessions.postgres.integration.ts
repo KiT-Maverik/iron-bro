@@ -1210,7 +1210,7 @@ test('persisted signal and set scores update on first report and survive histori
                 fixStatus: 'fixed' as const,
                 signalFeedback: 'ok' as const,
             },
-            { ...withheldCheck(second.id), agentSuggestedVerdict: 'fix-now' as const },
+            withheldCheck(second.id),
         ],
     };
     await saveReport(report, account.id);
@@ -1269,7 +1269,7 @@ test('persisted signal and set scores update on first report and survive histori
     await saveReport(
         {
             ...report,
-            checks: [report.checks[0]!, { ...withheldCheck(second.id), agentSuggestedVerdict: 'put-in-backlog' }],
+            checks: [report.checks[0]!, withheldCheck(second.id)],
         },
         account.id,
     );
