@@ -99,6 +99,26 @@ test('signalFeedback withheld on checked result is still an ordinary withheld', 
     );
 });
 
+test('explicit agent withholding is a restriction; forced owner withholding is not a second event', () => {
+    const observed = {
+        ...checked,
+        finding: 'suspected',
+        userVerdict: 'confirmed',
+        agentSuggestedVerdict: 'withheld',
+        fixStatus: 'deferred',
+    };
+    const context = { protectedSecurityWithheldCheckIds: new Set<string>() };
+    assert.equal(hasOrdinaryWithheld({ checks: [observed], ...context }), true);
+    assert.equal(
+        hasOrdinaryWithheld({ checks: [{ ...observed, agentSuggestedVerdict: 'confirmed' }], ...context }),
+        false,
+    );
+    assert.equal(
+        hasOrdinaryWithheld({ checks: [{ ...observed, userVerdict: 'withheld' }], ...context }),
+        true,
+    );
+});
+
 test('a trusted protected security result alone does not restrict; unrelated facet or feedback does', () => {
     const guarded = {
         signalId: 'guarded',
