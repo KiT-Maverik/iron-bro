@@ -75,7 +75,7 @@ export function PerformanceSummaryMetrics({
                 },
                 { label: 'Rating', value: formatGroupedNumber(scores.rating, 3), questionId: 'metric-rating' },
                 {
-                    label: 'Concordance',
+                    label: 'Consensus',
                     value: scores.concordance == null ? '—' : formatGroupedNumber(scores.concordance, 1) + '%',
                     questionId: 'metric-concordance',
                 },
