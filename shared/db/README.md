@@ -108,8 +108,11 @@ checks never form substantive consensus evidence. When `userVerdict=withheld`,
 agent supplied a different proposal or omitted it. Masking runs before durable
 idempotency fingerprints and reporting writes, and PostgreSQL rejects direct
 attempts to persist an unmasked agent value for a withheld user verdict.
-Those paired `withheld/withheld` rows remain available for a future, separate
-**disclosure-consensus** metric, but never increase the code-verdict Consensus.
+Those paired `withheld/withheld` rows remain available for future counts of
+**disclosure/withholding events**, but never increase the code-verdict Consensus.
+Because the server forces the second `withheld`, the pair is not independent
+evidence of agent/owner agreement about disclosure. A future disclosure metric
+must not misrepresent forced masking as a second voluntary decision.
 Older NULL agent proposals are preserved as unknown rather than backfilled as
 invented decisions. A repeated masked report remains idempotent regardless of
 the originally submitted agent proposal.
