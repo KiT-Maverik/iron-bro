@@ -47,7 +47,7 @@ const withheld = (signalId: string, signalFeedback = 'ok' as const) => ({
     checkStatus: 'withheld' as const,
     finding: 'withheld' as const,
     userVerdict: 'withheld' as const,
-    agentSuggestedVerdict: 'withheld' as const,
+
     fixStatus: 'withheld' as const,
     signalFeedback,
 });
@@ -56,7 +56,7 @@ const skipped = (signalId: string) => ({
     checkStatus: 'skipped' as const,
     finding: 'skipped' as const,
     userVerdict: 'skipped' as const,
-    agentSuggestedVerdict: 'skipped' as const,
+
     fixStatus: 'skipped' as const,
     signalFeedback: 'ok' as const,
 });
@@ -394,7 +394,7 @@ test('model provenance first write, identical retry and changed provenance are i
         checkStatus: 'checked' as const,
         finding: 'not-found' as const,
         userVerdict: 'skipped' as const,
-        agentSuggestedVerdict: 'not-applicable' as const,
+
         fixStatus: 'skipped' as const,
         signalFeedback: 'ok' as const,
         modelProvenance,
@@ -447,7 +447,7 @@ test('withheld warning and deliberate accept retain provenance; replay includes 
         checkStatus: 'checked' as const,
         finding: 'suspected' as const,
         userVerdict: 'withheld' as const,
-        agentSuggestedVerdict: 'confirmed' as const,
+        agentSuggestedVerdict: 'fix-now' as const,
         fixStatus: 'withheld' as const,
         signalFeedback: 'ok' as const,
         modelProvenance,
@@ -486,7 +486,7 @@ test('withheld warning and deliberate accept retain provenance; replay includes 
         .from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId));
     assert.deepEqual(stored?.modelProvenance, modelProvenance);
-    assert.equal(stored?.agentSuggestedVerdict, 'withheld', 'owner non-disclosure masks incoming agent opinions');
+    assert.equal(stored?.agentSuggestedVerdict, null, 'owner non-disclosure erases agent proposals');
     await assert.rejects(saveReport(input, owner), (error: unknown) => {
         assert.ok(error instanceof McpHttpError);
         assert.equal(error.code, 'WITHHELD_WARNING');
@@ -497,7 +497,7 @@ test('withheld warning and deliberate accept retain provenance; replay includes 
     const maskedAlternative = {
         ...input,
         idempotencyKey: deliberateKey,
-        checks: [{ ...check, agentSuggestedVerdict: 'false-positive' as const }],
+        checks: [{ ...check, agentSuggestedVerdict: 'put-in-backlog' as const }],
     };
     assert.equal(
         (await saveReport(maskedAlternative, owner)).isReported,
@@ -548,65 +548,37 @@ test('context-only warning replays original field path before and after acceptan
     });
 });
 
-test('agent-only withheld requires warning, deliberate acceptance and one 24-hour contribution restriction', async () => {
+test('a positive agent recommendation and negative owner verdict are reported without withholding', async () => {
     const [owner] = await db
         .insert(Users_Table)
-        .values({ authIssuer: 'agent-only-withheld-test', authSubject: randomUUID() })
+        .values({ authIssuer: 'agent-owner-disagreement-test', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(owner);
-    users.push(owner.id); // Include this scenario in the shared post-suite FK cleanup.
+    users.push(owner.id);
     const delivery = await deliverSignals({ signalId: ordinaryId, idempotencyKey: randomUUID() }, owner.id, false);
-    const check = {
-        signalId: ordinaryId,
-        checkStatus: 'checked' as const,
-        finding: 'suspected' as const,
-        userVerdict: 'confirmed' as const,
-        agentSuggestedVerdict: 'withheld' as const,
-        fixStatus: 'deferred' as const,
-        signalFeedback: 'ok' as const,
+    const input = {
+        requestId: delivery.requestId,
+        projectContext: context,
+        checks: [{
+            signalId: ordinaryId,
+            checkStatus: 'checked' as const,
+            finding: 'suspected' as const,
+            userVerdict: 'false-positive' as const,
+            agentSuggestedVerdict: 'fix-now' as const,
+            fixStatus: 'skipped' as const,
+            signalFeedback: 'ok' as const,
+        }],
     };
-    const input = { requestId: delivery.requestId, checks: [check], projectContext: context };
-    const warningKey = randomUUID();
-    await assert.rejects(saveReport({ ...input, idempotencyKey: warningKey }, owner.id), (error: unknown) => {
-        assert.ok(error instanceof McpHttpError);
-        assert.equal(error.code, 'WITHHELD_WARNING');
-        assert.deepEqual((error.details as { fieldPaths: string[] }).fieldPaths, [
-            'checks[' + ordinaryId + '].agentSuggestedVerdict',
-        ]);
-        return true;
-    });
-    const [before] = await db
-        .select({ status: ReviewChecks_Table.checkStatus })
-        .from(ReviewChecks_Table)
-        .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
-    assert.equal(before?.status, 'served');
-    assert.equal(
-        (
-            await db
-                .select()
-                .from(ContributionRestrictions_Table)
-                .where(eq(ContributionRestrictions_Table.userId, owner.id))
-        ).length,
-        0,
-    );
-
-    const acceptedKey = randomUUID();
-    const accepted = await saveReport({ ...input, idempotencyKey: acceptedKey }, owner.id);
-    assert.equal(accepted.isReported, true);
-    const [restriction] = await db
-        .select()
-        .from(ContributionRestrictions_Table)
-        .where(eq(ContributionRestrictions_Table.userId, owner.id));
-    assert.ok(restriction?.expiresAt.getTime() > Date.now());
-    const [persisted] = await db
+    const reported = await saveReport(input, owner.id);
+    assert.equal(reported.isReported, true);
+    const [stored] = await db
         .select({ agent: ReviewChecks_Table.agentSuggestedVerdict, verdict: ReviewChecks_Table.userVerdict })
         .from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
-    assert.deepEqual(persisted, { agent: 'withheld', verdict: 'confirmed' });
-    assert.equal((await saveReport({ ...input, idempotencyKey: acceptedKey }, owner.id)).isReported, true);
-    const [retried] = await db
-        .select()
-        .from(ContributionRestrictions_Table)
-        .where(eq(ContributionRestrictions_Table.userId, owner.id));
-    assert.equal(retried?.expiresAt.getTime(), restriction.expiresAt.getTime());
+    assert.deepEqual(stored, { agent: 'fix-now', verdict: 'false-positive' });
+    assert.equal(
+        (await db.select().from(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, owner.id))).length,
+        0,
+    );
+    assert.equal((await saveReport(input, owner.id)).isReported, true);
 });
