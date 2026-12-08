@@ -130,6 +130,26 @@ test('insert files reject database identity, computed numbers and arbitrary prop
     );
 });
 
+test('Source insert and typed references normalize to a single canonical URL', () => {
+    const book = parseChange('sources', 'insert', {
+        type: 'book',
+        title: 'Canonical book',
+        url: 'HTTPS://EXAMPLE.ORG:443',
+    });
+    const set = parseChange('signal_sets', 'insert', {
+        slug: 'canonical-set',
+        name: 'Canonical set',
+        sourceRef: 'book|https://example.org',
+    });
+    const citation = parseChange('signal_sources', 'insert', {
+        signalSlug: 'existing-signal',
+        sourceRef: 'book|https://example.org/',
+    });
+    assert.equal(book.url, 'https://example.org/');
+    assert.equal(set.sourceRef, 'book|https://example.org/');
+    assert.equal(citation.sourceRef, 'book|https://example.org/');
+});
+
 test('dependency phases put sets before sources; set source references are deferred', () => {
     assert.ok(PHASES[0].includes('signal_sets'));
     assert.ok(PHASES[1].includes('sources'));
