@@ -89,6 +89,8 @@ export const Signals_Table = pgTable(
         weight: integer('weight').notNull().default(0),
         rating: doublePrecision('rating').notNull().default(0),
         performanceScore: doublePrecision('performance_score').notNull().default(0),
+        /** Nullable until the first paired independent agent and owner verdict. */
+        consensusScore: doublePrecision('consensus_score'),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         updatedAt: timestamp('updated_at', { withTimezone: true })
             .notNull()
