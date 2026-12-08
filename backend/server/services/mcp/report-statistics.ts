@@ -5,7 +5,7 @@ import type { ReviewCheck_Select } from '@iron-bro/db/safe';
 
 export type ReportedCheck = Pick<
     ReviewCheck_Select,
-    'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote'
+    'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'agentSuggestedVerdict' | 'fixStatus' | 'userNote'
 > & {
     /** Historical reported rows may have NULL feedback; new reports require a value. */
     signalFeedback?: ReviewCheck_Select['signalFeedback'];
@@ -59,7 +59,7 @@ export const collectDeliveryIncrements = (signalIds: ReadonlyArray<string>): Sta
  */
 type PriorAnswer = Pick<
     ReviewCheck_Select,
-    'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
+    'checkStatus' | 'finding' | 'userVerdict' | 'agentSuggestedVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
 > & { modelProvenance?: ReviewCheck_Select['modelProvenance'] };
 
 export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAnswer): boolean {
@@ -67,6 +67,7 @@ export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAns
         previous.checkStatus === submitted.checkStatus &&
         previous.finding === submitted.finding &&
         previous.userVerdict === submitted.userVerdict &&
+        previous.agentSuggestedVerdict === submitted.agentSuggestedVerdict &&
         previous.fixStatus === submitted.fixStatus &&
         previous.userNote === submitted.userNote &&
         previous.signalFeedback === submitted.signalFeedback &&
