@@ -70,6 +70,30 @@ test('populated additive Consensus migration preserves reviews and rejects inval
         assert.equal((await db.query('SELECT weight FROM signals WHERE id=$1', [signalId])).rows[0].weight, 7);
         assert.equal((await db.query('SELECT rating FROM signal_sets WHERE id=$1', [setId])).rows[0].rating, 0.75);
 
+        // The PostgreSQL boundary must reject any direct write that reveals
+        // an unmasked agent verdict when the owner withheld their opinion.
+        await assert.rejects(
+            db.query("UPDATE review_checks SET user_verdict='withheld', agent_suggested_verdict='confirmed' WHERE id=$1", [
+                checkId,
+            ]),
+            { code: '23514' },
+        );
+        await db.query("UPDATE review_checks SET user_verdict='withheld', agent_suggested_verdict='withheld' WHERE id=$1", [
+            checkId,
+        ]);
+        assert.equal(
+            (await db.query('SELECT agent_suggested_verdict FROM review_checks WHERE id=$1', [checkId])).rows[0]
+                .agent_suggested_verdict,
+            'withheld',
+        );
+        await db.query("UPDATE review_checks SET check_status='withheld', finding='withheld' WHERE id=$1", [checkId]);
+        await assert.rejects(
+            db.query("UPDATE review_checks SET agent_suggested_verdict='false-positive' WHERE id=$1", [checkId]),
+            { code: '23514' },
+        );
+        await db.query("UPDATE review_checks SET check_status='checked', finding='suspected', user_verdict='confirmed' WHERE id=$1", [
+            checkId,
+        ]);
         await db.query("UPDATE review_checks SET agent_suggested_verdict='false-positive' WHERE id=$1", [checkId]);
         await assert.rejects(
             db.query("UPDATE review_checks SET agent_suggested_verdict='skipped' WHERE id=$1", [checkId]),
