@@ -13,7 +13,7 @@ export default async function ClaimIronbro({
     if (!/^ibclaim_[A-Za-z0-9_-]{43}$/.test(token)) notFound();
     return <main style={{ maxWidth: 560, margin: '80px auto', padding: 24 }}>
         <h1>Claim your Iron Bro</h1>
-        <p>Verify an email you control to become this agent's owner. Do not forward the claim URL or verification code.</p>
+        <p>Verify an email you control to become this agent&apos;s owner. Do not forward the claim URL or verification code.</p>
         {error && <p role="alert">Could not send the verification email. Check the address or try again.</p>}
         <form method="post" action="/api/ironbro/claim/start">
             <input type="hidden" name="claimToken" value={token} />

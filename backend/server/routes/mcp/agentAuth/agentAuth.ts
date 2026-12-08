@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { authenticateMcpService } from '../authenticateMcp.js';
 import { McpHttpError } from '../../../services/mcp/mcp.errors.js';
@@ -16,7 +16,7 @@ import {
 export const agentAuthRouter = Router();
 agentAuthRouter.use('/auth', authenticateMcpService);
 
-const route = (run: (raw: unknown) => Promise<unknown>) => async (req: import('express').Request, res: import('express').Response) => {
+const route = (run: (raw: unknown) => Promise<unknown>) => async (req: Request, res: Response) => {
     res.set('Cache-Control', 'no-store');
     try { res.json(await run(req.body)); }
     catch (error) {

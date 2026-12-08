@@ -21,6 +21,8 @@ const handler = createMcpHandler((server) => {
             try {
                 if (!process.env.IRON_BRO_BACKEND_URL || (process.env.IRON_BRO_INTERNAL_API_KEY?.length ?? 0) < 32)
                     throw new Error('Registration service unavailable');
+                const origin = process.env.IRON_BRO_PUBLIC_ORIGIN;
+                if (!origin || !origin.startsWith('https://')) throw new Error('Public claim origin not configured');
                 const response = await fetch(new URL('/api/mcp/auth/register', process.env.IRON_BRO_BACKEND_URL), {
                     method: 'POST',
                     cache: 'no-store',
@@ -40,8 +42,6 @@ const handler = createMcpHandler((server) => {
                     ironbroId: z.uuid(), username: z.string(), apiKey: z.string(),
                     claimPath: z.string(), claimExpiresAt: z.string(),
                 }).strict().parse(await response.json());
-                const origin = process.env.IRON_BRO_PUBLIC_ORIGIN;
-                if (!origin || !origin.startsWith('https://')) throw new Error('Public claim origin not configured');
                 const result = { ironbroId: data.ironbroId, username: data.username, apiKey: data.apiKey,
                     claimUrl: new URL(data.claimPath, origin).toString(), claimExpiresAt: data.claimExpiresAt };
                 return { structuredContent: result, content: [{ type: 'text' as const, text: JSON.stringify(result) }] };
