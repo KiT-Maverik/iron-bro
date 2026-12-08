@@ -50,9 +50,10 @@ and an aggregate across Signal Set members. It does **not** modify Weight,
 Rating or Performance Score coefficients. It compares only explicit
 `review_checks.agent_suggested_verdict` with the owner's final substantive
 `user_verdict` where the finding was checked and suspected. Skipped, withheld,
-missing, undetermined and non-substantive comparisons do not count. An agent's
-undetermined is an honest inconclusive assessment after inspection, not a withholding
-event or a disagreement. MCP instructions prohibit copying the owner's verdict; in
+missing, deferred-to-human and non-substantive comparisons do not count. An agent's
+deferred-to-human records an actual handoff of the suspected finding to a human,
+with the agent relying on that person's verdict instead of making its own.
+It is neither independent agreement nor a withholding event. MCP instructions prohibit copying the owner's verdict; in
 this initial protocol, independence is self-reported rather than cryptographically proven.
 
 For (m) matching verdict pairs and (n) comparable pairs, Consensus =
