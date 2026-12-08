@@ -129,6 +129,7 @@ const skipped = (signalId: string) => ({
     checkStatus: 'skipped',
     finding: 'skipped',
     userVerdict: 'skipped',
+    agentSuggestedVerdict: 'skipped',
     fixStatus: 'skipped',
     signalFeedback: 'not-evaluated',
 });
@@ -476,6 +477,7 @@ test('signed MCP security report remains blocked until separate verified human O
         checkStatus: 'checked',
         finding: 'not-found',
         userVerdict: 'skipped',
+        agentSuggestedVerdict: 'not-applicable',
         fixStatus: 'skipped',
         signalFeedback: 'not-evaluated',
     };
