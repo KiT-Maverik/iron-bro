@@ -97,6 +97,37 @@ Use a **disposable PostgreSQL database only** to test the actual SQL:
 The previous minimal Books migration still has its own regression test for
 older deployments; do **not** rerun it against the already simplified local DB.
 
+## Agent proposition and Concordance (additive upgrade)
+
+Each checked suspected finding may include an **optional** `agentProposition`
+using the same five decisive categories as the owner `userVerdict`: confirmed,
+false-positive, irrelevant, trivial, or spam. The owner's verdict remains
+authoritative. The agent's opinion is a self-reported snapshot, **not an
+independent validation**; it must never be inferred from `finding = suspected`.
+No agent opinion is synthesized for historical checks or omitted/withheld data.
+
+`verdictAgreement` is a bounded derived statistic (`agree` or `disagree`)
+recorded exactly once per accepted check with *both* explicit verdicts.
+`signals.concordance` is `100 × agree / (agree + disagree)`, or SQL NULL
+when fewer than 20 comparable pairs are available. The number is not a model
+accuracy estimate. Signal Sets average eligible member percentages; unreviewed
+members do not become fabricated zeros. The public API applies its existing
+delivery and bucket disclosure rules, with no raw project identifiers stored.
+
+**Upgrading an existing populated database from the pre-Concordance schema:**
+
+1. Verify the checked-out `develop` schema version and create/restore-test a backup.
+2. Temporarily stop report writers and database curators.
+3. As the trusted schema owner, run `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateAgentPropositionConcordance.sql`.
+4. Check `npm run -w @iron-bro/db db:verify`, then start the backend and verify it passes its startup readiness gate.
+5. Do not rerun `db:push --force` on a populated database. Do not populate old
+   agent propositions with fabricated historical estimates.
+
+The migration adds nullable columns and replaces bounded statistic checks; it
+does not overwrite historical scores, IDs, citations or reports. Rebuilding
+scores/statistics is optional and must only be attempted in the documented
+maintenance window under the shared scoring lock.
+
 ## Set-specific review analytics
 
 `signal_deliveries.signal_set_id` is a nullable foreign key to `signal_sets`,
