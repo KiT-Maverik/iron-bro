@@ -34,6 +34,7 @@ describe('account-level threshold policy', () => {
             score('performanceScore', 'gte', -0.125),
             score('performanceScore', 'lte', 0.75),
             score('weight', 'neq', -3),
+            score('consensusScore', 'gte', 65),
         ];
         assert.equal(SetThresholds_Validation_Schema.safeParse({ expectedRevision: 0, rules }).success, true);
         assert.equal(SetThresholds_Validation_Schema.safeParse({ expectedRevision: 2, rules: [] }).success, true);
@@ -51,6 +52,7 @@ describe('account-level threshold policy', () => {
             bucket('finding', 'skipped', 'count', 1.5),
             score('rating', 'gte', Number.POSITIVE_INFINITY),
             score('rating', 'gte', Number.NaN),
+            score('consensusScore', 'lte', Number.NaN),
             score('set.weight', 'gte', 0),
             score('rating', 'between', 1),
             { ...score('rating', 'gte', 1), unit: 'percent' },
