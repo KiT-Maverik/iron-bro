@@ -117,7 +117,12 @@ webSecurityGrantRouter.post(
             .string()
             .regex(/^[0-9]{8}$/)
             .parse(req.body?.code);
-        const { action, payload } = stepUpChallengeRequest.parse(req.body);
+        // The verification envelope also contains challengeId and code; validate
+        // the embedded action and payload against the exact original challenge contract.
+        const { action, payload } = stepUpChallengeRequest.parse({
+            action: req.body?.action,
+            payload: req.body?.payload,
+        });
         await ensureStepUpSupported(req.webUserId!);
         return completeHumanStepUp(challengeId, code, {
             userId: req.webUserId!,
