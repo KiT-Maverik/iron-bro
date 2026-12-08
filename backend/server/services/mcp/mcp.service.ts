@@ -95,7 +95,9 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         ...parsed,
         checks: parsed.checks.map((check) => ({
             ...check,
-            agentSuggestedVerdict: normalizeAgentSuggestedVerdict(check) ?? undefined,
+            // MCP validation requires this value; normalizing a withheld owner
+            // can only replace it with the withholding sentinel.
+            agentSuggestedVerdict: normalizeAgentSuggestedVerdict(check)!,
         })),
     };
     // Read-only replay fast path. A previously WARNED transport intent must
