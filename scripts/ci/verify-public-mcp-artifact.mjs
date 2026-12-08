@@ -133,6 +133,8 @@ import * as pkg from '@iron-bro/mcp-public';
 assert(pkg.MCP_TOOL_DEFINITIONS.get_sets, 'MCP schema registry missing');
 assert(pkg.MCP_TOOL_DEFINITIONS.start_review, 'Review schemas missing');
 assert(pkg.GetSets_Input_Schema.safeParse({}).success, 'Canonical MCP schema not functional');
+assert(pkg.ListSignalSets_Input_Schema.safeParse({}).success, 'Public catalog schema not exported');
+assert.equal(typeof pkg.GetSignalSet_Output_Schema.parse, 'function');
 assert.equal(typeof pkg.IRON_BRO_MCP_INSTRUCTIONS, 'string');
 const result = await pkg.listSignalSets({
     baseUrl: 'https://public.example.test',
@@ -149,13 +151,14 @@ assert.deepEqual(result, { sets: [], totalCount: 0 });
 assert.equal(typeof pkg.getSignalSet, 'function');`;
     run('node', ['--input-type=module', '--eval', runtime], consumer);
 
-    const types = String.raw`import { GetSets_Input_Schema, MCP_TOOL_DEFINITIONS, listSignalSets } from '@iron-bro/mcp-public';
+    const types = String.raw`import { GetSets_Input_Schema, ListSignalSets_Input_Schema, MCP_TOOL_DEFINITIONS, listSignalSets } from '@iron-bro/mcp-public';
 import type { GetSets_Input, McpToolName, McpToolInput, PublicApiOptions } from '@iron-bro/mcp-public';
 const name: McpToolName = 'get_sets';
 const input: McpToolInput<'get_sets'> = {};
 const parsed: GetSets_Input = GetSets_Input_Schema.parse(input);
+const publicQuery = ListSignalSets_Input_Schema.parse({});
 const options: PublicApiOptions = { baseUrl: 'https://public.example.test' };
-void [name, parsed, options, MCP_TOOL_DEFINITIONS.get_sets, listSignalSets];`;
+void [name, parsed, publicQuery, options, MCP_TOOL_DEFINITIONS.get_sets, listSignalSets];`;
     writeFileSync(join(consumer, 'types.mts'), types);
     writeFileSync(
         join(consumer, 'tsconfig.json'),
