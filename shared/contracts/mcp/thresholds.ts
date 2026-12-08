@@ -33,7 +33,9 @@ export const StatisticThresholdRule_Schema = z
 export const ScoreThresholdRule_Schema = z
     .object({
         kind: z.literal('score').describe('Compare a persisted signal score, not an aggregate bucket.'),
-        metric: ThresholdScoreMetric_Schema.describe('Persisted weight, rating, performanceScore or consensusScore (0–100; unavailable scores never match).'),
+        metric: ThresholdScoreMetric_Schema.describe(
+            'Persisted weight, rating, performanceScore or consensusScore (0–100; unavailable scores never match).',
+        ),
         operator: ThresholdComparison_Schema.describe('Numeric comparison: lt, lte, eq, neq, gte, gt.'),
         threshold: z.number().finite().describe('Finite signed decimal, including negative and fractional values.'),
     })
