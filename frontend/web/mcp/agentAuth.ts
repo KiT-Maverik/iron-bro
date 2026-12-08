@@ -4,8 +4,7 @@ import { z } from 'zod';
 export const MCP_REQUIRED_SCOPE = 'ironbro:mcp';
 
 export function mcpAgentAuthConfigured(): boolean {
-    return Boolean(process.env.IRON_BRO_BACKEND_URL &&
-        (process.env.IRON_BRO_INTERNAL_API_KEY?.length ?? 0) >= 32);
+    return Boolean(process.env.IRON_BRO_BACKEND_URL && (process.env.IRON_BRO_INTERNAL_API_KEY?.length ?? 0) >= 32);
 }
 
 /**
@@ -27,12 +26,15 @@ export async function verifyMcpBearerToken(_request: Request, bearerToken?: stri
             body: JSON.stringify({ key: bearerToken }),
         });
         if (!response.ok) return undefined;
-        const result = z.object({
-            userId: z.uuid(),
-            ironbroId: z.uuid(),
-            scopes: z.array(z.string()),
-            claimed: z.boolean(),
-        }).strict().parse(await response.json());
+        const result = z
+            .object({
+                userId: z.uuid(),
+                ironbroId: z.uuid(),
+                scopes: z.array(z.string()),
+                claimed: z.boolean(),
+            })
+            .strict()
+            .parse(await response.json());
         if (result.ironbroId !== result.userId || !result.scopes.includes(MCP_REQUIRED_SCOPE)) return undefined;
         return {
             token: bearerToken,

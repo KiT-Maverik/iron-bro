@@ -4,48 +4,57 @@ import { reviewWebFetch } from '../../../../reviews/_lib/api';
 import { parseIdentityUpdate } from '../_lib/identityPayload';
 import { FLOW_COOKIE, sealFlow, type StepUpAction } from '../_lib/flow';
 
-export const runtime='nodejs';
-const uuid=z.uuid();
-const challenge=z.object({challengeId:z.uuid(),expiresAt:z.iso.datetime()}).strict();
-const formText=(form:FormData,key:string) => {
-    const value=form.get(key);
-    return typeof value==='string' ? value.trim() : '';
+export const runtime = 'nodejs';
+const uuid = z.uuid();
+const challenge = z.object({ challengeId: z.uuid(), expiresAt: z.iso.datetime() }).strict();
+const formText = (form: FormData, key: string) => {
+    const value = form.get(key);
+    return typeof value === 'string' ? value.trim() : '';
 };
 
-export async function POST(request:NextRequest){
-    if(request.headers.get('origin')!==request.nextUrl.origin)
-        return new Response('Forbidden',{status:403});
-    const destination=(code:string)=>NextResponse.redirect(new URL('/reviews/reporter?error='+code,request.url),303);
-    try{
-        if(Number(request.headers.get('content-length')??0)>8192) return destination('invalid');
-        const form=await request.formData();
-        const kind=formText(form,'kind');
-        let action:StepUpAction,payload:Record<string,unknown>;
-        if(kind==='security-grant'){
-            action='security-grant';
-            const requestId=uuid.parse(formText(form,'requestId'));
-            const signalIds=form.getAll('signalIds').map(value=>uuid.parse(value));
-            if(!signalIds.length||signalIds.length>100||new Set(signalIds).size!==signalIds.length)
+export async function POST(request: NextRequest) {
+    if (request.headers.get('origin') !== request.nextUrl.origin) return new Response('Forbidden', { status: 403 });
+    const destination = (code: string) =>
+        NextResponse.redirect(new URL('/reviews/reporter?error=' + code, request.url), 303);
+    try {
+        if (Number(request.headers.get('content-length') ?? 0) > 8192) return destination('invalid');
+        const form = await request.formData();
+        const kind = formText(form, 'kind');
+        let action: StepUpAction, payload: Record<string, unknown>;
+        if (kind === 'security-grant') {
+            action = 'security-grant';
+            const requestId = uuid.parse(formText(form, 'requestId'));
+            const signalIds = form.getAll('signalIds').map((value) => uuid.parse(value));
+            if (!signalIds.length || signalIds.length > 100 || new Set(signalIds).size !== signalIds.length)
                 throw new Error('Invalid scope');
-            payload={requestId,signalIds};
-        }else if(kind==='identity-update'){
-            action='identity-update';payload=parseIdentityUpdate(form);
-        }else if(kind==='identity-read'){
-            action='identity-read';payload={};
-        }else throw new Error('Unsupported action');
+            payload = { requestId, signalIds };
+        } else if (kind === 'identity-update') {
+            action = 'identity-update';
+            payload = parseIdentityUpdate(form);
+        } else if (kind === 'identity-read') {
+            action = 'identity-read';
+            payload = {};
+        } else throw new Error('Unsupported action');
 
-        const response=await reviewWebFetch('/api/web/security/step-up-challenges',{
-            method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,payload}),
+        const response = await reviewWebFetch('/api/web/security/step-up-challenges', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ action, payload }),
         });
-        if(!response.ok)return destination('unavailable');
-        const result=challenge.parse(await response.json());
-        const encrypted=sealFlow({action,payload,challengeId:result.challengeId,createdAt:Date.now()});
-        const next=NextResponse.redirect(new URL('/reviews/step-up',request.url),303);
-        next.cookies.set(FLOW_COOKIE,encrypted,{
-            httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',
-            path:'/api/reviews/step-up',maxAge:5*60,
+        if (!response.ok) return destination('unavailable');
+        const result = challenge.parse(await response.json());
+        const encrypted = sealFlow({ action, payload, challengeId: result.challengeId, createdAt: Date.now() });
+        const next = NextResponse.redirect(new URL('/reviews/step-up', request.url), 303);
+        next.cookies.set(FLOW_COOKIE, encrypted, {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production',
+            path: '/api/reviews/step-up',
+            maxAge: 5 * 60,
         });
-        next.headers.set('cache-control','private, no-store');
+        next.headers.set('cache-control', 'private, no-store');
         return next;
-    }catch{return destination('unavailable')}
+    } catch {
+        return destination('unavailable');
+    }
 }
