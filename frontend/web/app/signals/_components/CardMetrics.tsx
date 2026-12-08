@@ -3,7 +3,7 @@ import { formatCompactNumber } from '../../../utils/numbers/formatCompactNumber'
 import { formatGroupedNumber } from '../../../utils/numbers/formatGroupedNumber';
 import styles from './CardMetrics.module.css';
 
-type MetricKind = 'signals' | 'served' | 'weight' | 'rating' | 'score';
+type MetricKind = 'signals' | 'served' | 'weight' | 'rating' | 'score' | 'concordance';
 type Metric = { kind: MetricKind; label: string; value: string; fullValue: string };
 
 function MetricIcon({ kind }: { kind: MetricKind }) {
@@ -45,6 +45,13 @@ function MetricIcon({ kind }: { kind: MetricKind }) {
                     <path d="m12 2 3.1 6.3 7 .9-5.1 5 .9 7-5.9-3.2-5.9 3.2.9-7-5.1-5 7-.9Z" />
                 </svg>
             );
+        case 'concordance':
+            return (
+                <svg {...common}>
+                    <path d="m2 12 4-4 4 4 3-3 4 4 5-5" />
+                    <path d="m2 17 4-4 4 4 3-3 4 4 5-5" />
+                </svg>
+            );
         case 'score':
             return (
                 <svg {...common}>
@@ -61,7 +68,7 @@ function scoreText(value: number, digits: number): string {
 // Temporary local UI preview. Never publish synthetic statistics in production.
 const developmentPreview: PublicCardPerformance = {
     served: 45500,
-    scores: { weight: 128, rating: 0.875, performanceScore: 45.567 },
+    scores: { weight: 128, rating: 0.875, performanceScore: 45.567, concordance: 78.3 },
 };
 
 /** Compact, accessible public metrics; never fall back to hidden raw scores. */
@@ -103,6 +110,14 @@ export function CardMetrics({
                 value: scoreText(scores.rating, 3),
                 fullValue: formatGroupedNumber(scores.rating, 3),
             },
+            ...(scores.concordance == null
+                ? []
+                : [{
+                    kind: 'concordance' as const,
+                    label: 'Concordance — agent and owner verdict agreement',
+                    value: scoreText(scores.concordance, 1) + '%',
+                    fullValue: formatGroupedNumber(scores.concordance, 1) + '%',
+                }]),
             {
                 kind: 'score',
                 label: 'Performance Score',
