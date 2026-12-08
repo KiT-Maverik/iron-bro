@@ -64,6 +64,7 @@ describe('reusable entity constraints', () => {
                     checkStatus: status,
                     finding: status === 'checked' ? 'not-found' : status,
                     userVerdict: status === 'checked' ? 'withheld' : status,
+                    agentSuggestedVerdict: status === 'checked' ? 'withheld' : status,
                     fixStatus: status === 'checked' ? 'withheld' : status,
                     signalFeedback: status === 'withheld' ? 'withheld' : 'not-evaluated',
                 }).success,
