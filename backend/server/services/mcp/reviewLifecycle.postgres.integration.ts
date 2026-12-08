@@ -47,7 +47,6 @@ const withheld = (signalId: string, signalFeedback = 'ok' as const) => ({
     checkStatus: 'withheld' as const,
     finding: 'withheld' as const,
     userVerdict: 'withheld' as const,
-
     fixStatus: 'withheld' as const,
     signalFeedback,
 });
@@ -56,7 +55,6 @@ const skipped = (signalId: string) => ({
     checkStatus: 'skipped' as const,
     finding: 'skipped' as const,
     userVerdict: 'skipped' as const,
-
     fixStatus: 'skipped' as const,
     signalFeedback: 'ok' as const,
 });
@@ -394,7 +392,6 @@ test('model provenance first write, identical retry and changed provenance are i
         checkStatus: 'checked' as const,
         finding: 'not-found' as const,
         userVerdict: 'skipped' as const,
-
         fixStatus: 'skipped' as const,
         signalFeedback: 'ok' as const,
         modelProvenance,
