@@ -222,6 +222,23 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
+    const missingAgentAnalytics = await client.query<{ name: string }>(`
+        SELECT expected.name FROM (VALUES
+            ('review_checks', 'agent_proposition'),
+            ('signals', 'concordance'),
+            ('signal_sets', 'concordance')
+        ) AS expected(table_name, name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_attribute a
+            JOIN pg_catalog.pg_class t ON t.oid = a.attrelid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = expected.table_name AND a.attname = expected.name
+              AND a.attnum > 0 AND NOT a.attisdropped
+        )
+    `);
+    if (missingAgentAnalytics.rows.length)
+        throw new Error('Missing agent proposition/concordance columns: ' + missingAgentAnalytics.rows.map((r) => r.name).join(', '));
+
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name, type_name) AS (
             VALUES
