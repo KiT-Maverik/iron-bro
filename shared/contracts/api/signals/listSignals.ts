@@ -30,7 +30,7 @@ export const catalogFacetOptions = {
 } as const;
 
 /** Public score sorting is independent of Premium thresholds. */
-export const catalogSortFields = ['weight', 'rating', 'performanceScore'] as const;
+export const catalogSortFields = ['weight', 'rating', 'performanceScore', 'concordance'] as const;
 export const catalogSortOrders = ['asc', 'desc'] as const;
 export type CatalogSortBy = (typeof catalogSortFields)[number];
 export type CatalogSortOrder = (typeof catalogSortOrders)[number];
