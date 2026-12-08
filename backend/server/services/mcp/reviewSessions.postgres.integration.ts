@@ -639,7 +639,10 @@ test('canonical source proposals deduplicate concurrent and trusted matching URL
     // used to acquire per-Source advisory locks in opposite orders (AB/BA).
     const sourceA = { ...article, title: 'First lock identity', url: 'https://example.org/source-lock-a' };
     const sourceB = { ...article, title: 'Second lock identity', url: 'https://example.org/source-lock-b' };
-    const existingSources = await db.insert(Sources_Table).values([sourceA, sourceB]).returning({ id: Sources_Table.id });
+    const existingSources = await db
+        .insert(Sources_Table)
+        .values([sourceA, sourceB])
+        .returning({ id: Sources_Table.id });
     assert.equal(existingSources.length, 2);
     const [orderAB, orderBA] = await Promise.all([
         proposeSignal(input([sourceA, sourceB]), freeUser),
@@ -664,7 +667,15 @@ test('canonical source proposals deduplicate concurrent and trusted matching URL
         .from(SignalProposalSources_Table)
         .where(eq(SignalProposalSources_Table.proposalId, normalized.proposalId));
     assert.equal(normalizedLinks[0]?.sourceId, rootId[0]?.id);
-    assert.equal((await db.select().from(Sources_Table).where(eq(Sources_Table.url, root + '/'))).length, 1);
+    assert.equal(
+        (
+            await db
+                .select()
+                .from(Sources_Table)
+                .where(eq(Sources_Table.url, root + '/'))
+        ).length,
+        1,
+    );
 });
 
 test('source lookup waits for the global scoring lock before locking Source rows', async () => {
