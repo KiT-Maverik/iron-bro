@@ -45,7 +45,7 @@ export interface RelationshipPlan {
 
 async function assertEntityExists(
     client: QueryClient,
-    table: 'signals' | 'signal_sets' | 'publications',
+    table: 'signals' | 'signal_sets' | 'sources',
     entityId: string,
 ): Promise<void> {
     // The table name comes only from a Zod-validated enum, never arbitrary input.
@@ -192,6 +192,7 @@ export async function applyRelationshipChanges(input: unknown) {
     try {
         await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
         try {
+            await client.query('SELECT pg_advisory_xact_lock(47653, 1)');
             await client.query('SELECT pg_advisory_xact_lock(19061, 22001)');
             plan = await planRelationships(client, files);
             if (plan.planId !== planId) throw new Error('STALE_PLAN: preview relationships again');

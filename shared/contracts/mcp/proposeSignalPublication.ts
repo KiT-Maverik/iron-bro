@@ -10,7 +10,7 @@ export const ProposeSignalPublication_Input_Schema = z
             .optional()
             .describe('Pending add_signal proposal UUID; provide this OR signalId, never both.'),
         publication: McpPublicationInput_Schema.describe(
-            'Verified book/article metadata. Do not invent a source or claim you have read it.',
+            'Verified book/article/repository source. Do not invent a source or claim you have read it.',
         ),
         relevance: z
             .string()

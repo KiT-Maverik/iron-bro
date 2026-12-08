@@ -60,14 +60,15 @@ export async function readPending(tables: readonly TableName[], root = PENDING_R
                     }
                     if (operation === 'insert' && 'slug' in data && data.slug !== key)
                         throw new Error(relativePath + ': file name must match the insert slug');
-                    if (operation === 'insert' && table === 'books' && data.signalSetSlug !== key)
-                        throw new Error(relativePath + ': book file name must match signalSetSlug');
                     if (
                         operation === 'update' &&
                         !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key) &&
-                        !(table === 'signals' && /^[A-Z]{3}-[1-9][0-9]*$/.test(key))
+                        !(table === 'signals' && /^[A-Z]{3}-[1-9][0-9]*$/.test(key)) &&
+                        !(table === 'sources' && /^[0-9a-f]{8}-[0-9a-f-]{27,}$/.test(key))
                     )
-                        throw new Error(relativePath + ': updates must use slug or signal code as file name');
+                        throw new Error(
+                            relativePath + ': updates must use slug, source UUID, or signal code as file name',
+                        );
                     changes.push({
                         table,
                         operation,

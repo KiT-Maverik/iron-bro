@@ -1,16 +1,17 @@
 import { createHash } from 'node:crypto';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import {
-    Publications_Table,
+    Sources_Table,
     ReporterProfiles_Table,
-    SignalProposalPublications_Table,
+    SignalProposalSources_Table,
     SignalProposals_Table,
     SignalPublicationProposals_Table,
-    SignalPublications_Table,
+    SignalSources_Table,
     Signals_Table,
     Users_Table,
 } from '@iron-bro/db/restricted';
-import { PublicationInput_Schema, type PublicationInput } from '@iron-bro/db/safe';
+import { SourceInput_Schema, type SourceInput } from '@iron-bro/db/safe';
+import { findOrCreateSource } from './sourceCatalog.service.js';
 import { ProposeSignalPublication_Input_Schema, type ProposeSignalPublication_Output } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
@@ -20,24 +21,10 @@ const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const MAX_PER_HOUR = 10;
 
-function sourceIdentity(source: PublicationInput) {
-    return source.url
-        ? JSON.stringify([source.type, new URL(source.url).href])
-        : JSON.stringify([
-              source.type,
-              source.title,
-              source.year ?? null,
-              source.publisher ?? null,
-              source.authors ?? null,
-          ]);
-}
-function sourceMatches(a: PublicationInput, b: PublicationInput) {
+function sourceMatches(a: SourceInput, b: SourceInput) {
     if (a.type !== b.type) return false;
     if (a.url || b.url) return Boolean(a.url && b.url && new URL(a.url).href === new URL(b.url).href);
-    return a.title === b.title && (a.year ?? null) === (b.year ?? null);
-}
-function publicationSlug(source: PublicationInput) {
-    return 'submitted-' + createHash('sha256').update(sourceIdentity(source)).digest('hex');
+    return a.title === b.title;
 }
 function fingerprint(data: unknown) {
     return createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -49,8 +36,8 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
     if (Boolean(input.signalId) === Boolean(input.signalProposalId)) {
         throw new McpHttpError(400, 'INVALID_TARGET', 'Provide exactly one of signalId and signalProposalId');
     }
-    const publication = PublicationInput_Schema.parse(input.publication);
-    const normalized: PublicationInput = {
+    const publication = SourceInput_Schema.parse(input.publication);
+    const normalized: SourceInput = {
         ...publication,
         ...(publication.url ? { url: new URL(publication.url).href } : {}),
     };
@@ -106,10 +93,10 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
                 .limit(1);
             if (!signal) throw new McpHttpError(404, 'SIGNAL_NOT_FOUND', 'Published signal not found');
             const linked = await tx
-                .select({ publication: Publications_Table })
-                .from(SignalPublications_Table)
-                .innerJoin(Publications_Table, eq(SignalPublications_Table.publicationId, Publications_Table.id))
-                .where(eq(SignalPublications_Table.signalId, input.signalId));
+                .select({ publication: Sources_Table })
+                .from(SignalSources_Table)
+                .innerJoin(Sources_Table, eq(SignalSources_Table.sourceId, Sources_Table.id))
+                .where(eq(SignalSources_Table.signalId, input.signalId));
             if (linked.some((row) => sourceMatches(row.publication, normalized))) {
                 throw new McpHttpError(
                     409,
@@ -127,13 +114,10 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
                 throw new McpHttpError(404, 'SIGNAL_PROPOSAL_NOT_PENDING', 'Pending signal proposal not found');
             }
             const linked = await tx
-                .select({ publication: Publications_Table })
-                .from(SignalProposalPublications_Table)
-                .innerJoin(
-                    Publications_Table,
-                    eq(SignalProposalPublications_Table.publicationId, Publications_Table.id),
-                )
-                .where(eq(SignalProposalPublications_Table.proposalId, input.signalProposalId!));
+                .select({ publication: Sources_Table })
+                .from(SignalProposalSources_Table)
+                .innerJoin(Sources_Table, eq(SignalProposalSources_Table.sourceId, Sources_Table.id))
+                .where(eq(SignalProposalSources_Table.proposalId, input.signalProposalId!));
             if (linked.some((row) => sourceMatches(row.publication, normalized))) {
                 throw new McpHttpError(
                     409,
@@ -220,93 +204,13 @@ export async function reviewSignalPublicationProposal(id: string, decision: 'app
             throw new McpHttpError(409, 'PUBLICATION_PROPOSAL_REVIEWED', 'Citation was already reviewed');
 
         if (decision === 'approved') {
-            const source = PublicationInput_Schema.parse(proposal.publication);
-            const slug = publicationSlug(source);
-            await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${slug}, 0))`);
-            const [existing] = source.url
-                ? await tx
-                      .select()
-                      .from(Publications_Table)
-                      .where(
-                          and(
-                              eq(Publications_Table.type, source.type),
-                              eq(Publications_Table.url, new URL(source.url).href),
-                          ),
-                      )
-                      .for('update')
-                      .limit(1)
-                : await tx
-                      .select()
-                      .from(Publications_Table)
-                      .where(eq(Publications_Table.slug, slug))
-                      .for('update')
-                      .limit(1);
-            if (
-                existing &&
-                (existing.type !== source.type ||
-                    existing.title !== source.title ||
-                    (source.url && existing.url !== new URL(source.url).href))
-            ) {
-                throw new McpHttpError(
-                    409,
-                    'PUBLICATION_CONFLICT',
-                    'Existing publication identity has incompatible metadata',
-                );
-            }
-            if (existing) {
-                for (const field of ['year', 'publisher', 'authors'] as const) {
-                    if (
-                        source[field] != null &&
-                        existing[field] != null &&
-                        JSON.stringify(source[field]) !== JSON.stringify(existing[field])
-                    ) {
-                        throw new McpHttpError(
-                            409,
-                            'PUBLICATION_CONFLICT',
-                            'Existing publication has different edition metadata',
-                        );
-                    }
-                }
-            }
-            let publicationId = existing?.id;
-            if (existing) {
-                if (
-                    (existing.year == null && source.year != null) ||
-                    (existing.publisher == null && source.publisher != null) ||
-                    (existing.authors == null && source.authors != null)
-                ) {
-                    await tx
-                        .update(Publications_Table)
-                        .set({
-                            year: existing.year ?? source.year ?? null,
-                            publisher: existing.publisher ?? source.publisher ?? null,
-                            authors: existing.authors ?? source.authors ?? null,
-                        })
-                        .where(eq(Publications_Table.id, existing.id));
-                }
-            } else {
-                const [created] = await tx
-                    .insert(Publications_Table)
-                    .values({
-                        slug,
-                        type: source.type,
-                        title: source.title,
-                        url: source.url ?? null,
-                        year: source.year ?? null,
-                        publisher: source.publisher ?? null,
-                        authors: source.authors ?? null,
-                    })
-                    .onConflictDoNothing()
-                    .returning({ id: Publications_Table.id });
-                if (!created)
-                    throw new McpHttpError(
-                        409,
-                        'PUBLICATION_CONFLICT',
-                        'Publication identity collision requires editorial resolution',
-                    );
-                publicationId = created.id;
-            }
-            if (!publicationId) throw new Error('Could not resolve publication');
+            // Existing pending proposals may contain old extra metadata.
+            const payload = proposal.publication;
+            const sourceId = await findOrCreateSource(tx, {
+                type: payload.type,
+                title: payload.title,
+                url: payload.url ?? null,
+            });
 
             let signalId = proposal.signalId;
             if (proposal.signalProposalId) {
@@ -324,15 +228,15 @@ export async function reviewSignalPublicationProposal(id: string, decision: 'app
                 }
                 if (target.status === 'pending') {
                     await tx
-                        .insert(SignalProposalPublications_Table)
-                        .values({ proposalId: proposal.signalProposalId, publicationId })
+                        .insert(SignalProposalSources_Table)
+                        .values({ proposalId: proposal.signalProposalId, sourceId })
                         .onConflictDoNothing();
                 } else {
                     signalId = target.approvedSignalId;
                 }
             }
             if (signalId) {
-                await tx.insert(SignalPublications_Table).values({ signalId, publicationId }).onConflictDoNothing();
+                await tx.insert(SignalSources_Table).values({ signalId, sourceId }).onConflictDoNothing();
             }
         }
 

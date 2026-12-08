@@ -46,33 +46,20 @@ const signalFields = Signal_Select_Schema.pick({
 export const McpPublication_Schema = z
     .object({
         id: z.uuid(),
-        /** Editorial identity, shared with Library slugs for curated editions. */
-        slug: z
-            .string()
-            .min(1)
-            .max(160)
-            .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-            .optional(),
-        type: z.enum(['book', 'article']),
+        type: z.enum(['book', 'article', 'repository']),
         title: z.string().trim().min(1).max(300),
         url: z
             .url()
             .regex(/^https?:\/\//i)
             .nullable(),
-        year: z.number().int().min(1).max(9999).nullable(),
-        publisher: z.string().min(1).max(300).nullable(),
-        authors: z.array(z.string().min(1).max(200)).nullable(),
     })
     .strict();
-export const McpPublicationInput_Schema = McpPublication_Schema.omit({ id: true, slug: true }).extend({
+export const McpPublicationInput_Schema = McpPublication_Schema.omit({ id: true }).extend({
     url: z
         .url()
         .regex(/^https?:\/\//i)
         .nullable()
         .optional(),
-    year: z.number().int().min(1).max(9999).nullable().optional(),
-    publisher: z.string().min(1).max(300).nullable().optional(),
-    authors: z.array(z.string().min(1).max(200)).max(30).nullable().optional(),
 });
 
 export const McpReporter_Schema = z

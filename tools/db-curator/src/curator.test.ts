@@ -40,11 +40,24 @@ function fakeDb(records: Record<string, Record<string, unknown>>) {
             if (sql.includes("'reporter_user_id'")) return { rows: [{ can_select_private: false }] };
             if (sql.includes("'public.signal_category_counters'"))
                 return { rows: [{ can_insert: false, can_update: false }] };
+            if (sql.includes("'public.sources', 'type', 'UPDATE'"))
+                return {
+                    rows: [
+                        {
+                            can_edit_type: false,
+                            can_edit_url: false,
+                            can_insert_affiliations: true,
+                            can_update_affiliations: true,
+                            can_update_checkpoint: true,
+                            can_assign_set_source: true,
+                        },
+                    ],
+                };
             if (sql.includes('FROM pg_class'))
                 return {
                     rows: TABLES.map((name) => ({
                         name,
-                        can_delete: name === 'signal_set_members' || name === 'signal_publications',
+                        can_delete: name === 'signal_set_members' || name === 'signal_sources',
                         can_truncate: false,
                         can_own: false,
                     })),
@@ -89,6 +102,7 @@ test('local-only connection and privileged credentials are refused', async () =>
 
     const fake = fakeDb({});
     await assertRestrictedRole(fake.client);
+    assert.ok(fake.calls.some((sql) => sql.includes("'public.sources', 'type', 'UPDATE'")));
     const privileged = { query: async () => ({ rows: [{ rolsuper: true }] }) } as unknown as PoolClient;
     await assert.rejects(assertRestrictedRole(privileged), /non-admin/);
 });
@@ -100,30 +114,45 @@ test('insert files reject database identity, computed numbers and arbitrary prop
     assert.deepEqual(parseChange('signals', 'update', { name: 'Better title' }), { name: 'Better title' });
     assert.throws(() => parseChange('signals', 'update', {}), /Update must contain/);
     assert.deepEqual(
-        parseChange('books', 'insert', {
-            title: 'Clean Code',
-            url: 'https://example.org/book',
-            signalSetSlug: 'clean-code',
-        }),
-        { title: 'Clean Code', url: 'https://example.org/book', signalSetSlug: 'clean-code' },
+        parseChange('sources', 'insert', { type: 'article', title: 'Article', url: 'https://example.org/article' }),
+        { type: 'article', title: 'Article', url: 'https://example.org/article' },
     );
     assert.throws(() =>
-        parseChange('books', 'insert', { title: 'Bad', url: 'javascript:alert(1)', signalSetSlug: 'clean-code' }),
+        parseChange('sources', 'insert', { type: 'article', title: 'Bad', url: 'javascript:alert(1)' }),
     );
     assert.throws(() =>
-        parseChange('books', 'insert', {
-            slug: 'old-book',
+        parseChange('sources', 'insert', {
+            type: 'article',
             title: 'Bad',
-            url: 'https://example.org/book',
-            signalSetSlug: 'clean-code',
+            url: 'https://example.org',
+            authors: ['Old'],
         }),
     );
-    assert.throws(() => parseChange('books', 'update', { signalSetSlug: 'different-set' }));
 });
 
-test('dependency phases put signal sets before books and associations', () => {
+test('Source insert and typed references normalize to a single canonical URL', () => {
+    const book = parseChange('sources', 'insert', {
+        type: 'book',
+        title: 'Canonical book',
+        url: 'HTTPS://EXAMPLE.ORG:443',
+    });
+    const set = parseChange('signal_sets', 'insert', {
+        slug: 'canonical-set',
+        name: 'Canonical set',
+        sourceRef: 'book|https://example.org',
+    });
+    const citation = parseChange('signal_sources', 'insert', {
+        signalSlug: 'existing-signal',
+        sourceRef: 'book|https://example.org/',
+    });
+    assert.equal(book.url, 'https://example.org/');
+    assert.equal(set.sourceRef, 'book|https://example.org/');
+    assert.equal(citation.sourceRef, 'book|https://example.org/');
+});
+
+test('dependency phases put sets before sources; set source references are deferred', () => {
     assert.ok(PHASES[0].includes('signal_sets'));
-    assert.ok(PHASES[1].includes('books'));
+    assert.ok(PHASES[1].includes('sources'));
     assert.ok(PHASES[2].includes('signal_set_members'));
 });
 
@@ -156,12 +185,36 @@ test('preview resolves signal public code and detects stale updates', async () =
     assert.notEqual(a.planId, b.planId);
 });
 
-test('unknown association reference is rejected before apply', async () => {
-    const change = file('signal_publications', 'insert', 'missing', {
-        signalSlug: 'missing',
-        publicationSlug: 'another-missing',
+test('typed Source references distinguish book and article with the same URL', async () => {
+    const url = 'https://example.org/shared';
+    const files = [
+        file('sources', 'insert', 'book', { type: 'book', title: 'Book', url }),
+        file('sources', 'insert', 'article', { type: 'article', title: 'Article', url }),
+        file('signal_sources', 'insert', 'article-link', {
+            signalSlug: 'existing-signal',
+            sourceRef: 'article|' + url,
+        }),
+        file('signal_sets', 'insert', 'book-set', {
+            slug: 'book-set',
+            name: 'Book Set',
+            sourceRef: 'book|' + url,
+        }),
+    ];
+    const { client } = fakeDb({
+        'signals:existing-signal': { id: 'signal-id', slug: 'existing-signal' },
     });
-    await assert.rejects(buildPlan(fakeDb({}).client, [change], ['signal_publications']), /Missing reference/);
+    const plan = await buildPlan(client, files, ['sources', 'signal_sources', 'signal_sets']);
+    assert.equal(plan.preview.counts.insert, 4);
+    assert.equal(plan.changes[2]?.references?.sourceRef, '@pending:sources:article|' + url);
+    assert.equal(plan.changes[3]?.references?.sourceRef, '@pending:sources:book|' + url);
+});
+
+test('unknown association reference is rejected before apply', async () => {
+    const change = file('signal_sources', 'insert', 'missing', {
+        signalSlug: 'missing',
+        sourceRef: 'article|https://example.org/missing',
+    });
+    await assert.rejects(buildPlan(fakeDb({}).client, [change], ['signal_sources']), /Missing reference/);
 });
 
 test('duplicate update targeting the same UUID by slug and signal code is rejected', async () => {

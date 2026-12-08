@@ -19,13 +19,12 @@ import {
     PrivateSignalSetMembers_Table,
     Signals_Table,
     SignalSets_Table,
-    Books_Table,
     SignalProposals_Table,
     Subscriptions_Table,
     Users_Table,
     ReporterProfiles_Table,
     PlatformFeedback_Table,
-    Publications_Table,
+    Sources_Table,
     ReviewSessionStatistics_Table,
 } from '@tables/restricted';
 
@@ -79,8 +78,7 @@ const modelProvenanceStructure = z
 // All persisted entities are inputs to the Drizzle-to-Zod generator.
 export const Signal_Schemas = fromTable('Signal', Signals_Table, attributionOverrides);
 export const SignalSet_Schemas = fromTable('SignalSet', SignalSets_Table);
-export const Book_Schemas = fromTable('Book', Books_Table);
-export const Publication_Schemas = fromTable('Publication', Publications_Table);
+export const Source_Schemas = fromTable('Source', Sources_Table);
 export const ReviewSessionStatistic_Schemas = fromTable('ReviewSessionStatistic', ReviewSessionStatistics_Table);
 export const ReviewSessionSignal_Schemas = fromTable('ReviewSessionSignal', ReviewSessionSignals_Table);
 export const ReviewAgentAssignment_Schemas = fromTable('ReviewAgentAssignment', ReviewAgentAssignments_Table);

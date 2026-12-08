@@ -103,9 +103,13 @@ for migration in \
     migrateCheckModelProvenance.sql \
     migrateFrozenReviewSelection.sql \
     migrateReviewAgentAssignments.sql \
-    migrateReviewLifecycleIntents.sql; do
+    migrateReviewLifecycleIntents.sql \
+    migrateSources.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
+
+# Install current source affiliation guards after the forward-only consolidation.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
 
 # Strict canonical readiness and persisted data invariants after the upgrade.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql

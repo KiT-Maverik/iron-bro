@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import {
-    Book_Insert_Schema,
-    PublicationSeed_Schema,
+    Source_Insert_Schema,
     Signal_Insert_Schema,
     SignalSet_Insert_Schema,
     SignalReporter_Schema,
@@ -10,14 +9,7 @@ import {
 } from '@iron-bro/db/safe';
 
 /** Only these explicitly reviewed catalog tables are ever writable. */
-export const TABLES = [
-    'signals',
-    'signal_sets',
-    'publications',
-    'books',
-    'signal_set_members',
-    'signal_publications',
-] as const;
+export const TABLES = ['signals', 'signal_sets', 'sources', 'signal_set_members', 'signal_sources'] as const;
 export type TableName = (typeof TABLES)[number];
 export type Operation = 'insert' | 'update';
 
@@ -63,45 +55,80 @@ const signalFields = Signal_Insert_Schema.omit({
     })
     .strict();
 
+const sourceUrl = z
+    .string()
+    .trim()
+    .url()
+    .max(2048)
+    .refine((value) => {
+        if (!URL.canParse(value) || !value.toLowerCase().startsWith('http')) return false;
+        const parsed = new URL(value);
+        const authority = value.slice(value.indexOf('://') + 3).split(/[/?#]/, 1)[0];
+        return (
+            ['http:', 'https:'].includes(parsed.protocol) &&
+            authority.length > 0 &&
+            !authority.includes('@') &&
+            !Array.from(value).some((character) => character.charCodeAt(0) <= 32) &&
+            !parsed.username &&
+            !parsed.password
+        );
+    })
+    .transform((value) => new URL(value).href);
+
+/** Typed URL reference: unlike a bare URL, this uniquely identifies a Source. */
+const sourceRef = z
+    .string()
+    .refine((value) => {
+        const delimiter = value.indexOf('|');
+        if (delimiter < 0) return false;
+        const type = value.slice(0, delimiter);
+        return (
+            ['book', 'article', 'repository'].includes(type) && sourceUrl.safeParse(value.slice(delimiter + 1)).success
+        );
+    }, 'Expected source reference in type|https://... format')
+    .transform((value) => {
+        const delimiter = value.indexOf('|');
+        return value.slice(0, delimiter) + '|' + sourceUrl.parse(value.slice(delimiter + 1));
+    });
+
 const setFields = SignalSet_Insert_Schema.omit({
     id: true,
     weight: true,
     rating: true,
     performanceScore: true,
+    sourceId: true,
 })
     .safeExtend({
         slug,
         name: requiredText,
         description: nullableText,
+        sourceRef: sourceRef.optional(),
     })
     .strict();
 
-const publicationFields = PublicationSeed_Schema;
-const bookFields = Book_Insert_Schema.omit({
-    id: true,
-    signalSetId: true,
-})
+const sourceFields = Source_Insert_Schema.omit({ id: true })
     .safeExtend({
+        type: z.enum(['book', 'article', 'repository']),
         title: requiredText,
-        url: z
-            .url()
-            .refine(
-                (value) =>
-                    /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(value) &&
-                    URL.canParse(value) &&
-                    ['http:', 'https:'].includes(new URL(value).protocol),
-            ),
-        signalSetSlug: slug,
+        url: sourceUrl,
+        affiliations: z
+            .array(z.uuid())
+            .refine((ids) => new Set(ids).size === ids.length, 'Duplicate affiliation')
+            .optional(),
+        lastReviewedCommitSha: z
+            .string()
+            .regex(/^[0-9a-f]{40}([0-9a-f]{24})?$/)
+            .nullable()
+            .optional(),
     })
     .strict();
 
 export const INSERT_SCHEMAS = {
     signals: signalFields,
     signal_sets: setFields,
-    publications: publicationFields,
-    books: bookFields,
+    sources: sourceFields,
     signal_set_members: z.object({ setSlug: slug, signalSlug: slug }).strict(),
-    signal_publications: z.object({ signalSlug: slug, publicationSlug: slug }).strict(),
+    signal_sources: z.object({ signalSlug: slug, sourceRef }).strict(),
 } as const;
 
 /** Partial updates are allowed, but never change database-owned or natural identity. */
@@ -110,8 +137,7 @@ const update = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) =>
 export const UPDATE_SCHEMAS = {
     signals: update(signalFields.omit({ slug: true, category: true })),
     signal_sets: update(setFields.omit({ slug: true })),
-    publications: update(publicationFields.omit({ slug: true })),
-    books: update(bookFields.omit({ signalSetSlug: true })),
+    sources: update(sourceFields.omit({ url: true, type: true })),
 } as const;
 
 export const selectionSchema = z
@@ -148,30 +174,23 @@ export const COLUMNS: Record<TableName, Record<string, string>> = {
         exceptions: 'exceptions',
         reporter: 'reporter',
     },
-    signal_sets: { slug: 'slug', name: 'name', description: 'description', type: 'type' },
-    publications: {
-        slug: 'slug',
+    signal_sets: { slug: 'slug', name: 'name', description: 'description', type: 'type', sourceRef: 'source_id' },
+    sources: {
         type: 'type',
         title: 'title',
         url: 'url',
-        year: 'year',
-        publisher: 'publisher',
-        authors: 'authors',
-    },
-    books: {
-        title: 'title',
-        url: 'url',
-        signalSetSlug: 'signal_set_id',
+        affiliations: 'affiliations',
+        lastReviewedCommitSha: 'last_reviewed_commit_sha',
     },
     signal_set_members: { setSlug: 'set_id', signalSlug: 'signal_id' },
-    signal_publications: { signalSlug: 'signal_id', publicationSlug: 'publication_id' },
+    signal_sources: { signalSlug: 'signal_id', sourceRef: 'source_id' },
 };
 
 /** Referenced independent entities are committed before dependent rows. */
 export const PHASES: readonly (readonly TableName[])[] = [
-    ['signals', 'signal_sets', 'publications'],
-    ['books'],
-    ['signal_set_members', 'signal_publications'],
+    ['signals', 'signal_sets'],
+    ['sources'],
+    ['signal_set_members', 'signal_sources'],
 ];
 
 export function tablesFromSelection(tables: 'all' | TableName[]): TableName[] {

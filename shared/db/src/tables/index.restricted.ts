@@ -1,7 +1,6 @@
 export { Signals_Table, SignalCategory_Enum, SignalArea_Enum } from './signal.table';
 export { SignalSets_Table } from './signalSet.table';
 export { SignalSetMembers_Table } from './signalSetMember.table';
-export { Books_Table } from './book.table';
 export { SignalSetStatistics_Table } from './signalSetStatistics.table';
 export { SignalProposals_Table } from './signalProposal.table';
 export { ReviewSessions_Table } from './reviewSession.table';
@@ -16,9 +15,9 @@ export { Subscriptions_Table } from './subscription.table';
 export { SignalSourceCounts_View } from './signalSourceCounts.view';
 export { SignalStatistics_Table } from './signalStatistics.table';
 export { ReviewSessionStatistics_Table } from './reviewSessionStatistics.table';
-export { Publications_Table, PublicationType_Enum } from './publication.table';
-export { SignalPublications_Table } from './signalPublication.table';
-export { SignalProposalPublications_Table } from './signalProposalPublication.table';
+export { Sources_Table, sourceTypes } from './source.table';
+export { SignalSources_Table } from './signalSource.table';
+export { SignalProposalSources_Table } from './signalProposalSource.table';
 export { SignalPublicationProposals_Table } from './signalPublicationProposal.table';
 
 export { ReporterProfiles_Table } from './reporterProfile.table';

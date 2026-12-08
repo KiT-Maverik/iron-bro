@@ -159,15 +159,21 @@ jobs:
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
             - name: Regression-test actual minimal Books migration against UUID relationships
               run: BOOK_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:books
+            - name: Regression-test populated Sources migration
+              run: SOURCES_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:sources
             - name: Forward-upgrade populated pre-v2 Iron Bro data to v2 (disposable database)
               # Always when this production-quality PostgreSQL job runs, including
               # the parent integration PR and both protected-branch push builds.
               run: bash scripts/ci/test-finalization-populated-upgrade.sh
+
+            - name: Regression-test source affiliation and citation scoring lock ordering
+              run: node shared/db/scripts/testSourceLockOrdering.mjs
 
             - name: Verify real-DB review lifecycle, concurrency and entitlements
               run: npm run -w @iron-bro/server test:postgres
@@ -182,6 +188,13 @@ jobs:
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/access-admin-grants.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE iron_bro_curator WITH PASSWORD 'ephemeral-curator-ci'"
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE iron_bro_access_admin WITH PASSWORD 'ephemeral-admin-ci'"
+
+            - name: Regression-test curator grant reconciliation after populated upgrade
+              run: |
+                  # Simulate the legacy curator role: old identity UPDATE grants exist,
+                  # while newly added Source/Signal Set columns have no grants yet.
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "GRANT UPDATE (type, url) ON sources TO iron_bro_curator; REVOKE UPDATE (affiliations, last_reviewed_commit_sha) ON sources FROM iron_bro_curator; REVOKE UPDATE (source_id) ON signal_sets FROM iron_bro_curator;"
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/grants.sql
 
             - name: Test actual DB Curator mutations, atomicity and permissions
               env:

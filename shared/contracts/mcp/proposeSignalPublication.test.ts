@@ -8,7 +8,7 @@ import {
 
 const input = {
     signalProposalId: '11111111-1111-4111-8111-111111111111',
-    publication: { type: 'book', title: 'A Programming Book', year: 2024 },
+    publication: { type: 'book', title: 'A Programming Book', url: 'https://example.org/book' },
     relevance: 'Chapter four describes this exact repeated engineering problem.',
     attributeToMyAccount: false,
     idempotencyKey: '22222222-2222-4222-8222-222222222222',

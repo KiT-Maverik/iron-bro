@@ -198,11 +198,14 @@ test(
                 "INSERT INTO signal_sets(slug,name) VALUES('sample-set','Sample set') RETURNING id",
             );
             await db.query('INSERT INTO signal_set_members(set_id,signal_id) VALUES($1,$2)', [set.rows[0]!.id, id]);
-            await db.query('INSERT INTO books(title,url,signal_set_id) VALUES($1,$2,$3)', [
-                'Sample Book',
-                'https://example.org/sample-book',
-                set.rows[0]!.id,
-            ]);
+            const [source] = (
+                await db.query<{ id: string }>('INSERT INTO sources(type,title,url) VALUES($1,$2,$3) RETURNING id', [
+                    'book',
+                    'Sample Book',
+                    'https://example.org/sample-book',
+                ])
+            ).rows;
+            await db.query('UPDATE signal_sets SET source_id=$1 WHERE id=$2', [source.id, set.rows[0]!.id]);
             await db.query(
                 "UPDATE signal_proposals SET status='approved',reviewed_at=now(),approved_signal_id=$1 WHERE id=$2",
                 [id, proposal.rows[0]!.id],
@@ -226,7 +229,7 @@ test(
 );
 
 test(
-    'real Drizzle baseline: entity slugs, unique book set references and multiple set memberships',
+    'real Drizzle baseline: UUID source links and multiple set memberships',
     {
         skip: !connectionString,
     },
@@ -278,25 +281,26 @@ test(
                 /foreign key/i,
             );
 
-            // Books have no slug. A curated set can own at most one book.
-            const book = await db.query<{ id: string }>(
-                'INSERT INTO books(title,url,signal_set_id) VALUES($1,$2,$3) RETURNING id',
-                ['Book', 'https://example.org/book', firstSet],
+            // A canonical Source belongs to a set without its own Books table.
+            const source = await db.query<{ id: string }>(
+                'INSERT INTO sources(type,title,url) VALUES($1,$2,$3) RETURNING id',
+                ['book', 'Book', 'https://example.org/book'],
             );
-            assert.match(book.rows[0]!.id, /^[a-f0-9-]{36}$/i);
+            assert.match(source.rows[0]!.id, /^[a-f0-9-]{36}$/i);
+            await db.query('UPDATE signal_sets SET source_id=$1 WHERE id=$2', [source.rows[0]!.id, firstSet]);
             await assert.rejects(
-                db.query('INSERT INTO books(title,url,signal_set_id) VALUES($1,$2,$3)', [
-                    'Duplicate set',
-                    'https://example.org/another-book',
-                    firstSet,
+                db.query('INSERT INTO sources(type,title,url) VALUES($1,$2,$3)', [
+                    'book',
+                    'Duplicate URL',
+                    'https://example.org/book',
                 ]),
                 /duplicate key/i,
             );
             await assert.rejects(
-                db.query('INSERT INTO books(title,url,signal_set_id) VALUES($1,$2,$3)', [
-                    'Invalid URL',
+                db.query('INSERT INTO sources(type,title,url) VALUES($1,$2,$3)', [
+                    'repository',
+                    'Unsafe URL',
                     'javascript:alert(1)',
-                    secondSet,
                 ]),
                 /check constraint/i,
             );

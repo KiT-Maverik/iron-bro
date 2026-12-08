@@ -4,76 +4,98 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 
 ## Data model
 
-| Table                          | Meaning                                                                                                            |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `signals`                      | Published and editorially approved signal definitions                                                              |
-| `signal_sets`                  | Curated groups with database-generated UUID `id` and unique editorial `slug`                                       |
-| `signal_set_members`           | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                      |
-| `books`                        | Bibliographic records with unique `slug` and one required UUID `signal_set_id`                                     |
-| `signal_set_statistics`        | Legacy per-set MCP issuance counter; pre-fix historical rows may also include catalog requests                     |
-| `signal_proposals`             | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
-| `users`                        | Identity from OAuth issuer + subject, without passwords or access tokens                                           |
-| `platform_feedback`            | Private bug/problem/feature requests from MCP agents; verified account attribution and retry deduplication         |
-| `review_sessions`              | Durable multi-delivery logical review with owner, profile snapshot, visibility and lifecycle                       |
-| `signal_deliveries`            | Individual issued batch, idempotency receipt, Free/Premium state and project context                               |
-| `review_session_statistics`    | Bounded, rebuildable count buckets for one logical review                                                          |
-| `publications`                 | Reusable typed source bibliography, independent of curated books                                                   |
-| `signal_publications`          | Published signal ↔ publication M:N associations                                                                    |
-| `signal_proposal_publications` | Moderation proposal ↔ publication M:N associations                                                                 |
-| `review_checks`                | One atomic row **per signal served in a delivery**, with individual findings and report status                     |
-| `subscriptions`                | Provider-backed paid entitlement snapshot                                                                          |
-| `signal_statistics`            | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                       |
+| Table                       | Meaning                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `signals`                   | Published and editorially approved signal definitions                                                              |
+| `signal_sets`               | Curated groups with database-generated UUID `id` and unique editorial `slug`                                       |
+| `signal_set_members`        | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                      |
+| `books`                     | Superseded by canonical `sources` and `signal_sets.source_id`                                                      |
+| `signal_set_statistics`     | Legacy per-set MCP issuance counter; pre-fix historical rows may also include catalog requests                     |
+| `signal_proposals`          | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
+| `users`                     | Identity from OAuth issuer + subject, without passwords or access tokens                                           |
+| `platform_feedback`         | Private bug/problem/feature requests from MCP agents; verified account attribution and retry deduplication         |
+| `review_sessions`           | Durable multi-delivery logical review with owner, profile snapshot, visibility and lifecycle                       |
+| `signal_deliveries`         | Individual issued batch, idempotency receipt, Free/Premium state and project context                               |
+| `review_session_statistics` | Bounded, rebuildable count buckets for one logical review                                                          |
+| `sources`                   | Reusable book/article/repository catalog and Signal Set affiliations                                               |
+| `signal_sources`            | Published signal ↔ canonical source UUID M:N associations                                                          |
+| `signal_proposal_sources`   | Proposed signal ↔ canonical source UUID M:N associations                                                           |
+| `review_checks`             | One atomic row **per signal served in a delivery**, with individual findings and report status                     |
+| `subscriptions`             | Provider-backed paid entitlement snapshot                                                                          |
+| `signal_statistics`         | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                       |
 
 The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; standalone batches have `review_session_id=NULL`. Each issued delivery owns N review checks.
 
-## Minimal books and normalized provenance
+## Canonical sources, affiliations and populated upgrades
 
-`books` is **only** a minimal reference to a curated book set:
-`id UUID`, `title TEXT NOT NULL`, `url TEXT NOT NULL`, and
-`signal_set_id UUID NOT NULL UNIQUE` referencing `signal_sets(id)` with
-`ON DELETE RESTRICT`. Books do not have a public detail page, independent
-performance, slug, bibliography metadata, or their own visitor Books API.
-Book-set performance is the existing Signal Set performance.
+`sources` is the **only** canonical bibliography and repository catalog:
+`id UUID`, `type` (book/article/repository), `title`, `url`, `affiliations UUID[]`,
+and nullable `last_reviewed_commit_sha` (repository-only). No standalone
+`books`, `publications`, affiliation entity table or repository scan log.
+Keep `sources.url` nullable to preserve historical bibliography without a URL;
+new repositories must have a verified HTTP(S) URL.
 
-The linked `signal_sets` row owns membership through
-`signal_set_members(set_id, signal_id)`. A curated book set may contain
-deliberately selected signals, independent from every citation mentioning
-the source book. Do not infer or rewrite membership during a Books migration.
-`publications` and `signal_publications` remain the canonical, normalized
-bibliography; do not add a redundant `signal_books` table.
+`signal_sources` and `signal_proposal_sources` connect canonical UUIDs
+to published and proposed signals. `signal_sets.source_id` preserves the
+association between a curated book and its corresponding set; it **does not**
+imply every citation should join that book set. Regular curated membership remains
+in `signal_set_members`.
 
-### Populated database upgrade
+`sources.affiliations` contains direct UUIDs of _existing public Signal Sets_.
+PostgreSQL triggers validate affiliations and **add missing** signal-set memberships
+whenever a source's affiliations or a published citation link changes.
+No automatic deletion of manually or historically earned memberships occurs when
+an affiliation or citation is removed. The propagation trigger refreshes derived
+set scores and participates in the shared scoring advisory lock.
 
-For an older **develop UUID** database with the 14-column `books` table,
-back up first, verify that every book has a valid HTTP(S) URL, then run
-`scripts/migrateBookMinimalReferences.sql` **once** with `ON_ERROR_STOP=1`.
-The SQL removes the obsolete book metadata columns while preserving book
-UUIDs, titles, verified URLs, and UUID set references. It does not modify
-`signals`, `signal_sets`, `signal_set_members`, or publications.
+`sources.last_reviewed_commit_sha` is a **checkpoint**, not history; write
+the full 40/64-character commit SHA **only after successful repository review
+and persistence** so later scans can cover just new commits.
 
-If the table already has exactly the four required columns, **do not rerun**
-the migration. The local developer database migrated after PR #195 already
-has this shape. Neither the backend nor DB Curator runs migrations implicitly.
+### Upgrading populated databases
 
-The migration's PostgreSQL regression test is
-`BOOK_MIGRATION_TEST_DATABASE_URL=postgres://... npm run -w @iron-bro/db test:migration:books`;
-use **only a disposable test database**. The CI PostgreSQL job runs the
-same test in an isolated temporary schema. Fresh databases use the
-canonical `develop` Drizzle schema.
+**Back up first.** After confirming that the deployed database is at the current
+UUID-schema stage, first check canonical URL identities **on the restored copy**:
+`DATABASE_URL="$DATABASE_URL" node shared/db/scripts/checkSourceUrlsBeforeMigration.mjs`.
+The preflight uses WHATWG URL normalization and fails on non-canonical entries or
+normalization collisions. Reconcile them and their citation UUIDs before continuing.
+After an independently verified backup, run the one-off schema upgrade:
+`psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSources.sql`,
+then install the affiliation safeguards:
+`psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql`.
+**If the database already has a DB Curator role**, rerun its column-level grants as
+an administrator after both SQL scripts:
+`psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/grants.sql`.
+This step revokes legacy Source identity updates and grants access to the new
+`sources.affiliations`, `sources.last_reviewed_commit_sha` and
+`signal_sets.source_id` columns. Verify `db:verify` and Curator role checks
+before admitting catalog writes. These are operator-controlled scripts and
+**never run at backend startup**.
+The migration preserves UUIDs and citations by renaming the tables, matches
+existing books to canonical `book` sources by URL, and retains curated set
+relationships. It intentionally drops discarded bibliographic metadata after
+backup. Check for conflicts, repeated URLs or invalid title/URL values **before**
+running on an irreplaceable database.
 
-For an existing populated database, also follow the separately documented
-`scripts/migrateSignalSetType.sql` upgrade when necessary. Do not apply
-older legacy bootstrap scripts or `db:push` to populated databases.
+**Conflicting books must be reconciled before migration.** On a restored
+**disposable copy** of the original database, inspect books sharing a URL but
+having different titles, and book/publication pairs with the same URL but
+different titles. The migration rejects either condition and rolls back.
+For one genuinely identical book, agree on a single canonical title and
+normalize the old records on the disposable copy before rerunning the
+migration. For genuinely different editions/works, first assign each a
+distinct, verified canonical URL and update any corresponding publication
+record consistently; do not replace or reassign published citation UUIDs.
+Run the conflict queries again, then compare source UUIDs, citations and
+Signal Set associations against the pre-upgrade snapshot. If a verified
+distinct URL or identity mapping cannot be established, **stop and resolve
+the records manually**. Never bypass the preflight or use `CASCADE` to force
+the migration through.
 
-**Safe database startup:** `db:init:fresh` checks the target database schema is empty **before**
-running Drizzle `db:push`; it refuses any pre-existing tables, views, sequences,
-enums or routines without modifying them. `db:start` initializes only an
-empty local database; subsequent starts verify the existing schema without
-running `db:push`. `db:verify` performs read-only checks against every
-table exported by the **canonical Drizzle schema** (automatically including
-new tables) and checks the required custom SQL triggers. A partially
-initialized database fails closed and requires explicit recovery, never
-automatic destructive schema modification.
+Use a **disposable PostgreSQL database only** to test the actual SQL:
+`SOURCES_MIGRATION_TEST_DATABASE_URL=postgres://... npm run -w @iron-bro/db test:migration:sources`.
+The previous minimal Books migration still has its own regression test for
+older deployments; do **not** rerun it against the already simplified local DB.
 
 ## Set-specific review analytics
 
@@ -173,33 +195,19 @@ The report data supports aggregate signal-quality statistics, not company or emp
 
 Existing populated databases must explicitly run `scripts/migrateReportDataMinimization.sql` after a reviewed backup. This forward-only migration drops all previously stored company values from the live table while preserving review outcomes, identifiers, technology context and statistics. It cannot scrub older company values from backups, WAL archives, exports or external analytics copies; audit and retire those under a retention policy.
 
-## Normalized publications and explicit attribution
+## Supporting sources and explicit attribution
 
-A publication with a canonical HTTP(S) URL is unique by **(type, URL)**. Subsequent submissions with the
-same identity enrich missing optional metadata without changing existing values; incompatible metadata or
-changed title returns an explicit conflict for editorial resolution, not a second publication. Distinct
-editions must have distinct edition URLs or be curated separately without shared URLs. Trusted imports
-reuse existing proposal sources, retain DB-issued UUIDs and adopt the editorial slug **only when the existing slug is a temporary `submitted-<SHA256>` proposal identity**. Once an editorial slug has been assigned, it is a stable lookup key and cannot be silently renamed by importing another seed with the same (type, URL); conflicting editorial identities fail transactionally. The temporary namespace is reserved and cannot be used for authored publication seeds.
-For a trusted re-import, an omitted or null source URL means **no new URL
-information**, not a request to delete the existing canonical URL. The importer
-preserves the stored URL, UUID and existing associations; an explicit conflicting
-URL is rejected. There is no implicit URL-deletion operation in catalog import.
+Published and proposed signals cite canonical `sources` via UUID junction rows.
+Proposal input still uses the existing MCP transport field name
+`supportingPublications` for compatibility; accepted payload metadata is only
+`type`, `title`, `url`. Trusted authors and importers should use canonical
+source UUIDs/URLs; there is no persisted source slug.
 
-`publications` stores reusable, typed bibliography with a DB-generated UUID, unique editorial
-`slug`, `publication_type` (book/article), `title`, optional URL/year/publisher/authors and
-`created_at`. `signal_publications` and `signal_proposal_publications` enforce M:N relations
-with composite PKs. A single publication may support many signals; a single signal may cite
-both books and articles. Curated `books` stay independent, without automatic synchronization.
-
-Published signal seeds explicitly declare `supportingPublications: ['publication-slug']` or
-`supportingPublications: null`, while external proposals submit typed source metadata or
-`null`. Both reject an omitted decision or `[]`. The trusted importer resolves slugs
-transactionally and reconciles associations on every import; clients never choose database IDs.
-A publisher/source citation alone is not proof of author affiliation or endorsement.
-
-Reporter attribution is separate: source authors do not automatically become credited signal
-discoverers. Explicit per-proposal consent is required before associating a reporter profile;
-`reporter` JSONB is retained only for historical self-reported attribution snapshots.
+A source citation documents supporting evidence, **not** endorsement, authorship,
+employment or direct ownership by any company. The source-affiliation UUID array is
+an explicit curatorial assertion: only trustworthy sources should be affiliated,
+and the resulting set-membership propagation is additive. Reporter consent is
+independent of source attribution.
 
 ## Review-session statistics
 
@@ -309,9 +317,9 @@ Fresh databases create `reporter_profiles` and its foreign keys from the reviewe
 
 ## Curated signal sets and stable slugs
 
-`signal_sets.id` is a PostgreSQL-generated UUID. `signal_sets.slug` is a required unique editorial key; `signals.slug` and `books.slug` are independently required and unique within their tables. `signal_set_members` is the many-to-many join table with two UUID foreign keys, a composite primary key (deduplication), and automatic cascading cleanup. A set may be empty, and one published signal may belong to multiple sets.
+`signal_sets.id` is a PostgreSQL-generated UUID. `signal_sets.slug` is a required unique editorial key; `signals.slug` and `sources.id` identify independent canonical sources. `signal_set_members` is the many-to-many join table with two UUID foreign keys, a composite primary key (deduplication), and automatic cascading cleanup. A set may be empty, and one published signal may belong to multiple sets.
 
-PostgreSQL is the authoritative catalog for signals, sets, books and publications. New catalog records and relationships are maintained through the [DB Curator](../../tools/db-curator/README.md). Database-generated IDs and per-category indexes are not supplied by editorial authors.
+PostgreSQL is the authoritative catalog for signals, sets and sources. New catalog records and relationships are maintained through the [DB Curator](../../tools/db-curator/README.md). Database-generated IDs and per-category indexes are not supplied by editorial authors.
 
 Public `GET /api/visitor/sets` and read-only MCP `get_sets` return the UUID, slug, name and optional description. Public signal listing and Free/Premium MCP `get_signals` accept category, area, a validated UUID setId, or intersections. A set selection is a filter, not permission to insert arbitrary membership IDs.
 

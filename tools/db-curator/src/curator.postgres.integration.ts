@@ -39,10 +39,11 @@ test(
         const suffix = randomUUID().slice(0, 12);
         const signalSlug = 'curator-e2e-signal-' + suffix;
         const setSlug = 'curator-e2e-set-' + suffix;
-        const publicationSlug = 'curator-e2e-publication-' + suffix;
         const conflictSetSlug = 'curator-e2e-conflict-' + suffix;
-        const conflictPublicationSlug = 'curator-e2e-duplicate-' + suffix;
+        const conflictSourceSlug = 'curator-e2e-invalid-' + suffix;
         const uniqueUrl = 'https://example.org/curator-e2e/' + suffix;
+        const sharedUrl = 'https://example.org/curator-shared/' + suffix;
+        const batchSetSlug = 'curator-book-ref-' + suffix;
         const paths: string[] = [];
 
         async function pending(table: string, operation: string, key: string, payload: unknown): Promise<string> {
@@ -71,6 +72,7 @@ test(
         }
 
         let userId: string | undefined;
+        let sourceId: string | undefined;
         try {
             // No code path in this test uses the PostgreSQL superuser for a
             // curator mutation: admin is only a fixture provider and inspector.
@@ -80,11 +82,16 @@ test(
             );
             userId = user.rows[0].id;
 
-            const publication = await admin.query<{ id: string }>(
-                'INSERT INTO publications (slug, type, title, url) VALUES ($1, $2, $3, $4) RETURNING id',
-                [publicationSlug, 'article', 'Curator fixture publication', uniqueUrl],
+            const source = await admin.query<{ id: string }>(
+                'INSERT INTO sources (type, title, url) VALUES ($1, $2, $3) RETURNING id',
+                ['article', 'Curator fixture source', uniqueUrl],
             );
-            const publicationId = publication.rows[0].id;
+            sourceId = source.rows[0].id;
+            const affiliated = await admin.query<{ id: string }>(
+                'INSERT INTO signal_sets (slug, name, type) VALUES ($1,$2,$3) RETURNING id',
+                ['curator-affiliation-' + suffix, 'Auto-affiliated set', 'other'],
+            );
+            const affiliatedSetId = affiliated.rows[0].id;
 
             const { pool: curatorPool, client } = await connect();
             try {
@@ -186,17 +193,16 @@ test(
                 slug: conflictSetSlug,
                 name: 'Should be rolled back',
             });
-            const conflictFile = await pending('publications', 'insert', conflictPublicationSlug, {
-                slug: conflictPublicationSlug,
+            const conflictFile = await pending('sources', 'insert', conflictSourceSlug, {
                 type: 'article',
-                title: 'Duplicate URL to force a transaction failure',
-                url: uniqueUrl,
+                title: 'x'.repeat(301),
+                url: 'https://example.org/curator-invalid/' + suffix,
             });
-            const failingSelection = { tables: ['signal_sets', 'publications'] };
+            const failingSelection = { tables: ['signal_sets', 'sources'] };
             const failingPreview = await previewChanges(failingSelection);
             await assert.rejects(
                 applyChanges({ ...failingSelection, planId: failingPreview.planId }),
-                (error: unknown) => (error as { code?: string }).code === '23505',
+                (error: unknown) => (error as { code?: string }).code === '23514',
             );
             const absent = await admin.query<{ count: string }>(
                 'SELECT count(*)::text AS count FROM signal_sets WHERE slug = $1',
@@ -208,26 +214,89 @@ test(
             await rm(conflictFile, { force: true });
 
             // Relationship MCP uses UUIDs, with real SERIALIZABLE transactions.
-            await relationship('e2e-add-' + suffix, signalId, 'publications', publicationId, 'add');
+            await relationship('e2e-add-' + suffix, signalId, 'sources', sourceId, 'add');
             const link = await previewRelationshipChanges({});
             const linked = await applyRelationshipChanges({ planId: link.planId });
             assert.equal(linked.applied, true);
             assert.deepEqual(linked.cleanupErrors, []);
             const related = await admin.query<{ count: string }>(
-                'SELECT count(*)::text AS count FROM signal_publications WHERE signal_id = $1 AND publication_id = $2',
-                [signalId, publicationId],
+                'SELECT count(*)::text AS count FROM signal_sources WHERE signal_id = $1 AND source_id = $2',
+                [signalId, sourceId],
             );
             assert.equal(related.rows[0].count, '1');
+            // A URL may be shared across distinct source types. The Curator must
+            // create a book alongside its set and link in the SAME atomic batch.
+            await admin.query('INSERT INTO sources (type,title,url) VALUES ($1,$2,$3)', [
+                'article',
+                'Article using the same URL',
+                sharedUrl,
+            ]);
+            await pending('sources', 'insert', 'e2e-book-' + suffix, {
+                type: 'book',
+                title: 'Book using shared URL',
+                url: sharedUrl,
+            });
+            await pending('signal_sets', 'insert', batchSetSlug, {
+                slug: batchSetSlug,
+                name: 'Book-linked set',
+                type: 'book',
+                sourceRef: 'book|' + sharedUrl,
+            });
+            await pending('signal_sources', 'insert', 'e2e-book-link-' + suffix, {
+                signalSlug,
+                sourceRef: 'book|' + sharedUrl,
+            });
+            const batchSelection = { tables: ['signal_sets', 'sources', 'signal_sources'] };
+            const batchPreview = await previewChanges(batchSelection);
+            assert.equal(batchPreview.counts.insert, 3);
+            assert.equal((await applyChanges({ ...batchSelection, planId: batchPreview.planId })).applied, true);
+            const batchRows = await admin.query<{ source_id: string; book_id: string }>(
+                `SELECT ss.source_id, s.id AS book_id FROM signal_sets ss
+                 JOIN sources s ON s.id=ss.source_id
+                 WHERE ss.slug=$1 AND s.type='book' AND s.url=$2`,
+                [batchSetSlug, sharedUrl],
+            );
+            assert.equal(batchRows.rows.length, 1, 'new set resolves newly inserted book source');
+            assert.equal(batchRows.rows[0].source_id, batchRows.rows[0].book_id);
+            const sharedSources = await admin.query<{ type: string }>(
+                'SELECT type FROM sources WHERE url=$1 ORDER BY type',
+                [sharedUrl],
+            );
+            assert.deepEqual(
+                sharedSources.rows.map((x) => x.type),
+                ['article', 'book'],
+            );
+            const batchLink = await admin.query<{ count: string }>(
+                'SELECT count(*)::text AS count FROM signal_sources WHERE signal_id=$1 AND source_id=$2',
+                [signalId, batchRows.rows[0].book_id],
+            );
+            assert.equal(batchLink.rows[0].count, '1');
 
-            await relationship('e2e-remove-' + suffix, signalId, 'publications', publicationId, 'remove');
+            // Trigger must propagate source affiliations to another Signal Set.
+            await pending('sources', 'update', sourceId, { affiliations: [affiliatedSetId] });
+            const sourceSelection = { tables: ['sources'] };
+            const sourcePreview = await previewChanges(sourceSelection);
+            assert.equal((await applyChanges({ ...sourceSelection, planId: sourcePreview.planId })).applied, true);
+            const autoMember = await admin.query<{ count: string }>(
+                'SELECT count(*)::text AS count FROM signal_set_members WHERE set_id = $1 AND signal_id = $2',
+                [affiliatedSetId, signalId],
+            );
+            assert.equal(autoMember.rows[0].count, '1');
+
+            await relationship('e2e-remove-' + suffix, signalId, 'sources', sourceId, 'remove');
             const unlink = await previewRelationshipChanges({});
             const removed = await applyRelationshipChanges({ planId: unlink.planId });
             assert.equal(removed.applied, true);
             const unlinked = await admin.query<{ count: string }>(
-                'SELECT count(*)::text AS count FROM signal_publications WHERE signal_id = $1 AND publication_id = $2',
-                [signalId, publicationId],
+                'SELECT count(*)::text AS count FROM signal_sources WHERE signal_id = $1 AND source_id = $2',
+                [signalId, sourceId],
             );
             assert.equal(unlinked.rows[0].count, '0');
+            const retainedMember = await admin.query<{ count: string }>(
+                'SELECT count(*)::text AS count FROM signal_set_members WHERE set_id = $1 AND signal_id = $2',
+                [affiliatedSetId, signalId],
+            );
+            assert.equal(retainedMember.rows[0].count, '1', 'unlink never removes previously earned membership');
 
             // Separate role: cannot edit catalog but can change contribution access.
             const accessPool = new Pool({ connectionString: accessAdminUrl, max: 1 });
@@ -270,7 +339,7 @@ test(
         } finally {
             for (const path of paths) await rm(path, { force: true }).catch(() => undefined);
             await admin
-                .query('DELETE FROM signal_publications WHERE signal_id IN (SELECT id FROM signals WHERE slug = $1)', [
+                .query('DELETE FROM signal_sources WHERE signal_id IN (SELECT id FROM signals WHERE slug = $1)', [
                     signalSlug,
                 ])
                 .catch(() => undefined);
@@ -280,12 +349,11 @@ test(
                 ])
                 .catch(() => undefined);
             await admin.query('DELETE FROM signals WHERE slug = $1', [signalSlug]).catch(() => undefined);
+            if (sourceId) await admin.query('DELETE FROM sources WHERE id = $1', [sourceId]).catch(() => undefined);
+            await admin.query('DELETE FROM sources WHERE url = $1', [sharedUrl]).catch(() => undefined);
             await admin
-                .query('DELETE FROM signal_sets WHERE slug = ANY($1::text[])', [[setSlug, conflictSetSlug]])
-                .catch(() => undefined);
-            await admin
-                .query('DELETE FROM publications WHERE slug = ANY($1::text[])', [
-                    [publicationSlug, conflictPublicationSlug],
+                .query('DELETE FROM signal_sets WHERE slug = ANY($1::text[])', [
+                    [setSlug, conflictSetSlug, batchSetSlug, 'curator-affiliation-' + suffix],
                 ])
                 .catch(() => undefined);
             if (userId) await admin.query('DELETE FROM users WHERE id = $1', [userId]).catch(() => undefined);

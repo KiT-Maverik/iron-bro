@@ -3,11 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq } from 'drizzle-orm';
 import {
-    Publications_Table,
-    SignalProposalPublications_Table,
+    Sources_Table,
+    SignalProposalSources_Table,
     SignalProposals_Table,
     SignalPublicationProposals_Table,
-    SignalPublications_Table,
+    SignalSources_Table,
     Signals_Table,
     Users_Table,
 } from '@iron-bro/db/restricted';
@@ -24,7 +24,6 @@ const source = {
     type: 'article' as const,
     title: 'Engineering Reliability Study',
     url: 'https://example.org/engineering/reliability',
-    year: 2024,
 };
 
 function input(target: { signalId: string } | { signalProposalId: string }) {
@@ -101,10 +100,7 @@ test('published source proposal is private and moderated before linking', async 
     assert.equal(row.signalProposalId, null);
     assert.equal(row.locator, 'Section 3');
     assert.equal(row.status, 'pending');
-    const beforeLinks = await db
-        .select()
-        .from(SignalPublications_Table)
-        .where(eq(SignalPublications_Table.signalId, signalId));
+    const beforeLinks = await db.select().from(SignalSources_Table).where(eq(SignalSources_Table.signalId, signalId));
     assert.equal(beforeLinks.length, 0);
 
     assert.deepEqual(await proposeSignalPublication(payload, userId), { ...created, deduplicated: true });
@@ -115,15 +111,9 @@ test('published source proposal is private and moderated before linking', async 
     );
 
     await reviewSignalPublicationProposal(created.publicationProposalId, 'approved');
-    const afterLinks = await db
-        .select()
-        .from(SignalPublications_Table)
-        .where(eq(SignalPublications_Table.signalId, signalId));
+    const afterLinks = await db.select().from(SignalSources_Table).where(eq(SignalSources_Table.signalId, signalId));
     assert.equal(afterLinks.length, 1);
-    const [publication] = await db
-        .select()
-        .from(Publications_Table)
-        .where(eq(Publications_Table.id, afterLinks[0].publicationId));
+    const [publication] = await db.select().from(Sources_Table).where(eq(Sources_Table.id, afterLinks[0].sourceId));
     assert.equal(publication.title, source.title);
     await assert.rejects(proposeSignalPublication(payload, userId), errorCode('PUBLICATION_PROPOSAL_REVIEWED'));
     await assert.rejects(
@@ -137,17 +127,17 @@ test('pending signal proposal accepts a later supporting publication', async () 
     const created = await proposeSignalPublication(second, userId);
     const beforeLinks = await db
         .select()
-        .from(SignalProposalPublications_Table)
-        .where(eq(SignalProposalPublications_Table.proposalId, proposalId));
+        .from(SignalProposalSources_Table)
+        .where(eq(SignalProposalSources_Table.proposalId, proposalId));
     assert.equal(beforeLinks.length, 0);
     const decision = await reviewSignalPublicationProposal(created.publicationProposalId, 'approved');
     assert.equal(decision.status, 'approved');
     const afterLinks = await db
         .select()
-        .from(SignalProposalPublications_Table)
-        .where(eq(SignalProposalPublications_Table.proposalId, proposalId));
+        .from(SignalProposalSources_Table)
+        .where(eq(SignalProposalSources_Table.proposalId, proposalId));
     assert.equal(afterLinks.length, 1);
-    assert.equal(afterLinks[0].publicationId != null, true);
+    assert.equal(afterLinks[0].sourceId != null, true);
 });
 
 test('citation submissions validate target identity and attribution consent', async () => {
@@ -186,9 +176,6 @@ test('rejection never edits canonical publication relationships', async () => {
         .from(SignalPublicationProposals_Table)
         .where(eq(SignalPublicationProposals_Table.id, rejected.publicationProposalId));
     assert.equal(row.status, 'rejected');
-    const links = await db
-        .select()
-        .from(SignalPublications_Table)
-        .where(eq(SignalPublications_Table.signalId, signalId));
+    const links = await db.select().from(SignalSources_Table).where(eq(SignalSources_Table.signalId, signalId));
     assert.equal(links.length, 1);
 });
