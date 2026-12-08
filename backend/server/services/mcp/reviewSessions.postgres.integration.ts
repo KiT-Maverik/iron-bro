@@ -1335,6 +1335,28 @@ test('persisted signal and set scores update on first report and survive histori
         account.id,
     );
 
+    const distinct = await issueBoth();
+    await persistReport(
+        {
+            requestId: distinct.requestId,
+            projectContext: disclosed,
+            checks: [
+                {
+                    ...inspected(first.id, 'fix-now'),
+                    userVerdict: 'false-positive',
+                    fixStatus: 'skipped',
+                },
+                {
+                    ...inspected(second.id, 'fix-now'),
+                    userVerdict: 'too-expensive-to-fix',
+                    agentSuggestedVerdict: 'too-expensive-to-fix',
+                    fixStatus: 'wont-fix',
+                },
+            ],
+        },
+        account.id,
+    );
+
     const skipped = await issueBoth();
     await persistReport(
         {
@@ -1382,14 +1404,15 @@ test('persisted signal and set scores update on first report and survive histori
             .orderBy(Signals_Table.id);
     const incremental = await readConsensus();
     const actual = new Map(incremental.map((row) => [row.id, row.consensus]));
-    // First: one match and one mismatch. Second: one match, no mismatch.
-    assert.equal(actual.get(first.id), (100 * 11) / 22);
-    assert.equal(actual.get(second.id), (100 * 11) / 21);
+    // First: one match, three disagreements (including false-positive).
+    // Second: two matches and one disagreement; a costly but accepted fix counts.
+    assert.equal(actual.get(first.id), (100 * 11) / 24);
+    assert.equal(actual.get(second.id), (100 * 12) / 23);
     const [aggregate] = await db
         .select({ consensus: SignalSets_Table.consensusScore })
         .from(SignalSets_Table)
         .where(eq(SignalSets_Table.id, set.id));
-    const expectedMean = ((100 * 11) / 22 + (100 * 11) / 21) / 2;
+    const expectedMean = ((100 * 11) / 24 + (100 * 12) / 23) / 2;
     assert.ok(Math.abs(aggregate!.consensus! - expectedMean) < 1e-10);
 
     const beforeRebuild = await getScores();
