@@ -6,6 +6,8 @@ export const PerformanceScores_Schema = z
         weight: z.number().finite(),
         rating: z.number().finite(),
         performanceScore: z.number().finite(),
+        /** Null until at least twenty comparable human/agent verdict pairs. */
+        concordance: z.number().finite().min(0).max(100).nullable().default(null),
     })
     .strict();
 
