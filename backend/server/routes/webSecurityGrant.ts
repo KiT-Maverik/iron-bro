@@ -6,6 +6,7 @@ import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../service
 import {
     currentIdentityVersion,
     ensureStepUpSupported,
+    completeHumanStepUp,
     issueHumanStepUpChallenge,
     requireHumanStepUp,
 } from '../services/security/humanStepUp.service.js';
@@ -99,6 +100,24 @@ webSecurityGrantRouter.post(
                 );
         }
         return issueHumanStepUpChallenge({
+            userId: req.webUserId!,
+            sessionBearer: webSessionBearer(req),
+            action,
+            payload,
+            identityVersion: await currentIdentityVersion(req.webUserId!),
+        });
+    }),
+);
+
+
+webSecurityGrantRouter.post(
+    '/api/web/security/step-up-verify',
+    endpoint(async (req) => {
+        const challengeId = z.uuid().parse(req.body?.challengeId);
+        const code = z.string().regex(/^[0-9]{8}$/).parse(req.body?.code);
+        const { action, payload } = stepUpChallengeRequest.parse(req.body);
+        await ensureStepUpSupported(req.webUserId!);
+        return completeHumanStepUp(challengeId, code, {
             userId: req.webUserId!,
             sessionBearer: webSessionBearer(req),
             action,
