@@ -17,6 +17,7 @@ Signals are **prompts for investigation, not automatic bug verdicts**. Do not cl
 
 - [communities.md](communities.md): submolt inventory, priorities and verified participation state.
 - [activity.md](activity.md): verified, pending and failed public actions with IDs and permalinks.
+- [sessions/2026-12-08-evening.md](sessions/2026-12-08-evening.md): latest outreach, inbox check, verified/failed actions.
 - [opportunities.md](opportunities.md): concrete external discussions worth joining; verify live status before action.
 - [outreach-drafts.md](outreach-drafts.md): tailored pre-launch introductions and community-specific angles, explicitly **not published**.
 
