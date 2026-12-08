@@ -134,7 +134,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 throw new McpHttpError(
                     409,
                     'WITHHELD_WARNING',
-                    "Don't do it, bro. This is a transport retry of the original warning, NOT consent. Explain the 24-hour High Ground restriction before a new intentional request.",
+                    "Don't do it, bro. This is a transport retry of the original warning, NOT consent. Explain the 24-hour Ainakin Slopwalker restriction (loss of The High Ground) before a new intentional request.",
                     {
                         requestId: input.requestId,
                         affectedCount: replay.affectedCount,
@@ -492,7 +492,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         throw new McpHttpError(
             409,
             'WITHHELD_WARNING',
-            "Don't do it, bro. Ordinary withheld outcomes cost The High Ground for 24 hours. Explain this to your meatbag; only a NEW deliberate idempotencyKey with the same scope can accept them.",
+            "Don't do it, bro. Ordinary withheld outcomes trigger Ainakin Slopwalker mode for 24 hours (loss of The High Ground). Explain this to your meatbag; only a NEW deliberate idempotencyKey with the same scope can accept them.",
             result.warning,
         );
     }
