@@ -233,15 +233,13 @@ test('persisted MCP threshold policy accepts Consensus without rewriting existin
         currentPeriodEnd: new Date(Date.now() + 86_400_000),
     });
     const rule = { kind: 'score' as const, metric: 'consensusScore' as const, operator: 'gte' as const, threshold: 65 };
-    try {
-        assert.deepEqual(await setThresholds({ expectedRevision: 0, rules: [rule] }, user.id), {
-            revision: 1,
-            rules: [rule],
-        });
-        assert.deepEqual(await getThresholds({}, user.id), { revision: 1, rules: [rule] });
-        const rows = await db.select({ metric: ThresholdRules_Table.metric }).from(ThresholdRules_Table);
-        assert.ok(rows.some((row) => row.metric === 'consensusScore'));
-    } finally {
-        await db.delete(Users_Table).where(eq(Users_Table.id, user.id));
-    }
+    assert.deepEqual(await setThresholds({ expectedRevision: 0, rules: [rule] }, user.id), {
+        revision: 1,
+        rules: [rule],
+    });
+    assert.deepEqual(await getThresholds({}, user.id), { revision: 1, rules: [rule] });
+    const rows = await db.select({ metric: ThresholdRules_Table.metric }).from(ThresholdRules_Table);
+    assert.ok(rows.some((row) => row.metric === 'consensusScore'));
+    // The test database is disposable: retain this user's audit history, since
+    // historical subscriptions deliberately prevent deleting the account.
 });
