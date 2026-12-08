@@ -238,7 +238,10 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         )
     `);
     if (consensusColumns.rows.length)
-        throw new Error('Incomplete verdict Consensus migration: ' + consensusColumns.rows.map((row) => row.table_name + '.' + row.column_name).join(', '));
+        throw new Error(
+            'Incomplete verdict Consensus migration: ' +
+                consensusColumns.rows.map((row) => row.table_name + '.' + row.column_name).join(', '),
+        );
 
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name, type_name) AS (
