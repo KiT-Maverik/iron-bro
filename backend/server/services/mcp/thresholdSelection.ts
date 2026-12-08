@@ -76,7 +76,11 @@ export function buildThresholdPredicates(rules: readonly ThresholdRule[]): SQL[]
                     ? Signals_Table.weight
                     : rule.metric === 'rating'
                       ? Signals_Table.rating
-                      : Signals_Table.performanceScore;
+                      : rule.metric === 'concordance'
+                        ? Signals_Table.concordance
+                        : Signals_Table.performanceScore;
+            // NULL Concordance (fewer than 20 paired verdicts) never passes
+            // ANY comparison, including != / <. Unknown is not 0% consensus.
             return compare(sql`${column}::numeric`, rule.operator, bound);
         }
 
