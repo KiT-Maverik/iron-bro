@@ -157,10 +157,13 @@ test('typed Source references distinguish book and article with the same URL', a
         file('sources', 'insert', 'book', { type: 'book', title: 'Book', url }),
         file('sources', 'insert', 'article', { type: 'article', title: 'Article', url }),
         file('signal_sources', 'insert', 'article-link', {
-            signalSlug: 'existing-signal', sourceRef: 'article|' + url,
+            signalSlug: 'existing-signal',
+            sourceRef: 'article|' + url,
         }),
         file('signal_sets', 'insert', 'book-set', {
-            slug: 'book-set', name: 'Book Set', sourceRef: 'book|' + url,
+            slug: 'book-set',
+            name: 'Book Set',
+            sourceRef: 'book|' + url,
         }),
     ];
     const { client } = fakeDb({

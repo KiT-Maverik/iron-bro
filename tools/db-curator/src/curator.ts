@@ -192,10 +192,10 @@ async function getRow(client: QueryClient, table: TableName, key: string): Promi
         }
         const delimiter = key.indexOf('|');
         if (delimiter < 0) throw new Error('Source reference must specify type and URL');
-        const result = await client.query(
-            'SELECT ' + columns + ' FROM "sources" WHERE type = $1 AND url = $2',
-            [key.slice(0, delimiter), key.slice(delimiter + 1)],
-        );
+        const result = await client.query('SELECT ' + columns + ' FROM "sources" WHERE type = $1 AND url = $2', [
+            key.slice(0, delimiter),
+            key.slice(delimiter + 1),
+        ]);
         return result.rows[0] as Row | undefined;
     }
     const result = await client.query('SELECT ' + columns + ' FROM ' + quoted(table) + ' WHERE slug = $1', [key]);
@@ -384,7 +384,11 @@ async function executeChange(
                 ') VALUES (' +
                 placeholders +
                 ') RETURNING ' +
-                (SLUG_TABLES.has(file.table) ? 'id, slug' : file.table === 'sources' ? 'id, type, url' : '1 AS affected'),
+                (SLUG_TABLES.has(file.table)
+                    ? 'id, slug'
+                    : file.table === 'sources'
+                      ? 'id, type, url'
+                      : '1 AS affected'),
             entries.map(([, value]) => value),
         );
         const row = result.rows[0] as Row | undefined;
@@ -494,7 +498,8 @@ export async function applyChanges(input: unknown) {
                         if (!setId) throw new Error('Could not resolve Signal Set for deferred source');
                         const sourceId = await getReferenceId(client, ids, 'sourceRef', String(file.data.sourceRef));
                         const updated = await client.query('UPDATE "signal_sets" SET source_id = $1 WHERE id = $2', [
-                            sourceId, setId,
+                            sourceId,
+                            setId,
                         ]);
                         if (updated.rowCount !== 1) throw new Error('Deferred source assignment failed');
                     }

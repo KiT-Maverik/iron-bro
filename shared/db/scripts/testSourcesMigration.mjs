@@ -130,7 +130,10 @@ test('conflicting publication and book titles for the same URL are rejected tran
         await db.query("UPDATE publications SET title = 'Another edition' WHERE id = $1", [ids.published]);
         await assert.rejects(db.query(upgrade), /Ambiguous books sharing a URL/);
         await db.query('ROLLBACK');
-        assert.equal((await db.query('SELECT title FROM publications WHERE id = $1', [ids.published])).rows[0].title, 'Another edition');
+        assert.equal(
+            (await db.query('SELECT title FROM publications WHERE id = $1', [ids.published])).rows[0].title,
+            'Another edition',
+        );
         assert.equal((await db.query('SELECT count(*) FROM books')).rows[0].count, '2');
     });
 });

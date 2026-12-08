@@ -63,8 +63,7 @@ const sourceRef = z.string().refine((value) => {
     const delimiter = value.indexOf('|');
     if (delimiter < 0) return false;
     const type = value.slice(0, delimiter);
-    return ['book', 'article', 'repository'].includes(type) &&
-        sourceUrl.safeParse(value.slice(delimiter + 1)).success;
+    return ['book', 'article', 'repository'].includes(type) && sourceUrl.safeParse(value.slice(delimiter + 1)).success;
 }, 'Expected source reference in type|https://... format');
 
 const setFields = SignalSet_Insert_Schema.omit({

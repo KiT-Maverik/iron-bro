@@ -66,7 +66,9 @@ export async function readPending(tables: readonly TableName[], root = PENDING_R
                         !(table === 'signals' && /^[A-Z]{3}-[1-9][0-9]*$/.test(key)) &&
                         !(table === 'sources' && /^[0-9a-f]{8}-[0-9a-f-]{27,}$/.test(key))
                     )
-                        throw new Error(relativePath + ': updates must use slug, source UUID, or signal code as file name');
+                        throw new Error(
+                            relativePath + ': updates must use slug, source UUID, or signal code as file name',
+                        );
                     changes.push({
                         table,
                         operation,
