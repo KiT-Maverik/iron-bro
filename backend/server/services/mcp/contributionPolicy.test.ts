@@ -115,9 +115,9 @@ test('explicit agent withholding is a restriction; forced owner withholding is n
     );
     assert.equal(hasOrdinaryWithheld({ checks: [{ ...observed, userVerdict: 'withheld' }], ...context }), true);
     assert.equal(
-        hasOrdinaryWithheld({ checks: [{ ...observed, agentSuggestedVerdict: 'undetermined' }], ...context }),
+        hasOrdinaryWithheld({ checks: [{ ...observed, agentSuggestedVerdict: 'deferred-to-human' }], ...context }),
         false,
-        'undetermined is inconclusive assessment, not a refusal to disclose',
+        'delegating an assessment to a human is not a refusal to disclose',
     );
 });
 
