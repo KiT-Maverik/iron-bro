@@ -32,12 +32,6 @@ test('Source URLs use the same canonical WHATWG identity as the MCP and Curator'
         PublicationInput_Schema.parse({ ...source, url: 'HTTPS://EXAMPLE.ORG:443' }).url,
         'https://example.org/',
     );
-    assert.equal(
-        PublicationInput_Schema.parse({ ...source, url: 'https://example.org' }).url,
-        'https://example.org/',
-    );
-    assert.equal(
-        PublicationInput_Schema.parse({ ...source, url: 'https://example.org/' }).url,
-        'https://example.org/',
-    );
+    assert.equal(PublicationInput_Schema.parse({ ...source, url: 'https://example.org' }).url, 'https://example.org/');
+    assert.equal(PublicationInput_Schema.parse({ ...source, url: 'https://example.org/' }).url, 'https://example.org/');
 });
