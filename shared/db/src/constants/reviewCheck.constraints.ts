@@ -20,7 +20,7 @@ export const reviewCheckConstraints = {
     /** Optional agent proposal, distinct from the review owner's final verdict. */
     agentSuggestedVerdict: {
         type: 'string',
-        enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'] as const,
+        enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'withheld'] as const,
     },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string', minLength: 1, maxLength: 2000 },
@@ -69,3 +69,16 @@ export const reviewSessionStatisticParameters = [
     'signalFeedback',
     'userNote',
 ] as const;
+
+/**
+ * User withholding also masks the reviewing agent's proposal. Never persist
+ * a substantive agent verdict against a withheld owner result, even when the
+ * caller submits one. Keep this sentinel for a future disclosure-agreement
+ * statistic; it is NOT substantive finding consensus.
+ */
+export function normalizeAgentSuggestedVerdict(check: {
+    userVerdict: string | null;
+    agentSuggestedVerdict?: (typeof reviewCheckConstraints.agentSuggestedVerdict.enum)[number] | null;
+}): (typeof reviewCheckConstraints.agentSuggestedVerdict.enum)[number] | null {
+    return check.userVerdict === 'withheld' ? 'withheld' : (check.agentSuggestedVerdict ?? null);
+}
