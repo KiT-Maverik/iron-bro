@@ -115,7 +115,7 @@ export function CardMetrics({
                 : [
                       {
                           kind: 'concordance' as const,
-                          label: 'Concordance — agent and owner verdict agreement',
+                          label: 'Consensus — agent and owner verdict agreement',
                           value: scoreText(scores.concordance, 1) + '%',
                           fullValue: formatGroupedNumber(scores.concordance, 1) + '%',
                       },
