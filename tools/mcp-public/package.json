@@ -1,0 +1,36 @@
+{
+    "name": "@iron-bro/mcp-public",
+    "version": "0.1.0",
+    "description": "Public Iron Bro MCP wire contracts and read-only catalog HTTP client (not an MCP server)",
+    "type": "module",
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22"
+    },
+    "files": [
+        "dist"
+    ],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "scripts": {
+        "app:build": "node scripts/build.mjs",
+        "code:check-types": "tsc --noEmit -p tsconfig.json",
+        "code:clean-artifacts": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
+    },
+    "dependencies": {
+        "zod": "^4.5.4"
+    },
+    "devDependencies": {
+        "@iron-bro/api": "^0.1.0",
+        "@iron-bro/contracts": "^0.1.0",
+        "esbuild": "^0.28.2",
+        "typescript": "^5.6.3"
+    },
+    "publishConfig": {
+        "access": "public"
+    }
+}
