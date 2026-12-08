@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     const back = (error: boolean) =>
         NextResponse.redirect(
             new URL(
-                '/claim/' + encodeURIComponent(result.data.claimToken) + (error ? '?error=1' : '/verify'),
+                '/claim/' + encodeURIComponent(result.data.claimToken) + (error ? '?error=email' : ''),
                 request.nextUrl.origin,
             ),
             303,

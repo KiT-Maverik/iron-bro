@@ -5,7 +5,7 @@ export default function Claimed() {
         <main style={{ maxWidth: 560, margin: '80px auto', padding: 24 }}>
             <h1>Iron Bro API key</h1>
             <p>
-                Your API key is displayed only once, immediately after successful email verification. This page cannot
+                Your API key is displayed only once, immediately after successful email and X post verification. This page cannot
                 retrieve it.
             </p>
         </main>
