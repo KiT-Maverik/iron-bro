@@ -155,9 +155,18 @@ export default async function ClaimIronbro({
                         <form method="post" action="/api/ironbro/claim/start">
                             <input type="hidden" name="claimToken" value={token} />
                             <label htmlFor="claim-restore-email">Your previously verified email</label>
-                            <input id="claim-restore-email" style={fieldStyle} type="email" name="email"
-                                autoComplete="email" maxLength={254} required />
-                            <button type="submit" style={buttonStyle}>Send another code</button>
+                            <input
+                                id="claim-restore-email"
+                                style={fieldStyle}
+                                type="email"
+                                name="email"
+                                autoComplete="email"
+                                maxLength={254}
+                                required
+                            />
+                            <button type="submit" style={buttonStyle}>
+                                Send another code
+                            </button>
                         </form>
                     </details>
                 </>

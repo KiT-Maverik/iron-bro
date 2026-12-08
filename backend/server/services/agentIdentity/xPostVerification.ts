@@ -52,8 +52,7 @@ export function parseXPostUrl(raw: string): string {
 
 export function getXAccountHandle(): string | null {
     const value = (process.env.IRON_BRO_X_ACCOUNT_HANDLE ?? '').replace(/^@/, '');
-    if (!value)
-        throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'Official X account handle is required');
+    if (!value) throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'Official X account handle is required');
     if (!/^[A-Za-z0-9_]{1,15}$/.test(value))
         throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'X account handle is invalid');
     return value;
