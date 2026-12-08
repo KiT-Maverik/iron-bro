@@ -55,7 +55,11 @@ GRANT INSERT (slug, name, description, type, source_id) ON signal_sets TO iron_b
 GRANT UPDATE (name, description, type, source_id) ON signal_sets TO iron_bro_curator;
 
 GRANT INSERT (type, title, url, affiliations, last_reviewed_commit_sha) ON sources TO iron_bro_curator;
-GRANT UPDATE (type, title, url, affiliations, last_reviewed_commit_sha) ON sources TO iron_bro_curator;
+-- Legacy column grants survive the publications -> sources table rename. Remove
+-- identity-changing privileges even on previously provisioned curator roles.
+REVOKE UPDATE ON sources FROM iron_bro_curator;
+REVOKE UPDATE (type, url) ON sources FROM iron_bro_curator;
+GRANT UPDATE (title, affiliations, last_reviewed_commit_sha) ON sources TO iron_bro_curator;
 
 GRANT INSERT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;
 GRANT INSERT (signal_id, source_id) ON signal_sources TO iron_bro_curator;
