@@ -36,6 +36,14 @@ const forbidden = [
 ];
 for (const input of Object.keys(result.metafile.inputs)) {
     const path = input.split(sep).join('/');
+    if (path.endsWith('/shared/db/dist/tables/index.safe.js')) {
+        // Compiled JS from a TS 'export type' barrel must have no runtime behavior.
+        const contents = (await readFile(resolve(directory, input), 'utf8'))
+            .replace(/^\/\/# sourceMappingURL=.*$/gm, '')
+            .trim();
+        assert(['', 'export {};', 'export {}'].includes(contents), 'DB safe type-only barrel acquired runtime code');
+        continue;
+    }
     assert(!forbidden.some((expression) => expression.test(path)), 'Forbidden public MCP bundle input: ' + path);
 }
 const output = Object.values(result.metafile.outputs).find((entry) => entry.exports.includes('MCP_TOOL_DEFINITIONS'));
