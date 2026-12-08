@@ -10,8 +10,10 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export async function findOrCreateSource(tx: Tx, raw: SourceInput): Promise<string> {
     const input = SourceInput_Schema.parse(raw);
     const url = input.url ? new URL(input.url).href : null;
-    const identity = JSON.stringify([input.type, url ?? input.title]);
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${identity}, 0))`);
+    // Source-link triggers and the Curator acquire the scoring lock before touching
+    // Source rows. Follow the same order to avoid row/advisory lock inversion.
+    // This transaction-wide lock also serializes conflicting source creations.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(47653, 1)`);
     const predicate = and(
         eq(Sources_Table.type, input.type),
         url ? eq(Sources_Table.url, url) : and(isNull(Sources_Table.url), eq(Sources_Table.title, input.title)),
