@@ -54,8 +54,11 @@ export function calculateReviewMetrics(
         notFound,
         suspected,
         notApplicable: findingCount('not-applicable'),
-        acceptedFindings: checks.filter((check) => check.checkStatus === 'checked' && (check.userVerdict === 'confirmed' || positiveReviewVerdicts.some((v) => v === check.userVerdict)))
-            .length,
+        acceptedFindings: checks.filter(
+            (check) =>
+                check.checkStatus === 'checked' &&
+                (check.userVerdict === 'confirmed' || positiveReviewVerdicts.some((v) => v === check.userVerdict)),
+        ).length,
         coverage: issuedChecks ? checked / issuedChecks : null,
         disclosureCompletion: issuedChecks ? (checked + skipped + withheld) / issuedChecks : null,
         score: denominator ? Math.round((notFound * 10000) / denominator) / 100 : null,
@@ -110,7 +113,10 @@ async function loadMetrics(
         notFound,
         suspected,
         notApplicable: bucket('finding', 'not-applicable'),
-        acceptedFindings: positiveReviewVerdicts.reduce((sum, verdict) => sum + bucket('userVerdict', verdict), bucket('userVerdict', 'confirmed')),
+        acceptedFindings: positiveReviewVerdicts.reduce(
+            (sum, verdict) => sum + bucket('userVerdict', verdict),
+            bucket('userVerdict', 'confirmed'),
+        ),
         coverage: issuedChecks ? checked / issuedChecks : null,
         disclosureCompletion: issuedChecks ? (checked + skipped + withheld) / issuedChecks : null,
         score: denominator ? Math.round((notFound * 10000) / denominator) / 100 : null,
