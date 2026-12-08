@@ -37,7 +37,9 @@ try {
         const key = JSON.stringify([row.type, canonical]);
         const existing = identities.get(key);
         if (existing && existing.url !== row.url) {
-            invalid.push(row.origin + '/' + row.id + ': canonical collision with ' + existing.origin + '/' + existing.id);
+            invalid.push(
+                row.origin + '/' + row.id + ': canonical collision with ' + existing.origin + '/' + existing.id,
+            );
         }
         identities.set(key, row);
     }
