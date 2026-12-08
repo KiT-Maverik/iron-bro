@@ -142,14 +142,16 @@ test('llms.txt links only existing paths and explains the separate Express backe
         '/qa',
         '/about',
         '/signals',
-        '/api/agents/home',
-        '/api/agents/use-cases',
-        '/api/agents/qa',
-        '/api/agents/about',
+        '/?iAmIronBro=true',
+        '/use-cases?iAmIronBro=true',
+        '/qa?iAmIronBro=true',
+        '/about?iAmIronBro=true',
     ]) {
         assert.ok(llms.includes(`](${path})`), `Missing link to ${path}`);
     }
     assert.match(llms, /separate Express backend/);
+    assert.match(llms, /iAmIronBro=true/);
+    assert.doesNotMatch(llms, /\/api\/agents\//);
     assert.match(llms, /not automatically published/);
     assert.doesNotMatch(llms, /https:\/\/(?:example\.com|localhost:4000)/);
 });

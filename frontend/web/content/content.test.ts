@@ -372,7 +372,7 @@ test('all use cases have stable links, two noncommercial categories and exact ca
         JSON.stringify([items, homePageContent, landingUseCasesContent]),
         /\$10|Premium subscription|requiresPremium|"pricing":/,
     );
-    assert.deepEqual(await getUseCasesJson().json(), useCasesContent);
+    assert.deepEqual(await loadPublicPageJson(['use-cases'], new URLSearchParams()), useCasesContent);
 });
 
 test('distributed Multi-Agent Review is a prominent, truthful High Ground use case in web and agent data', async () => {
@@ -417,7 +417,7 @@ test('thresholds and privacy guidance use contribution access, not subscription 
     assert.match(qThreshold.answer, /AND/);
     assert.match(privacy.answer, /explicitly authorize each permitted check/);
     assert.match(warning.answer, /first deliberate close/);
-    assert.deepEqual(await getQaJson().json(), qaContent);
+    assert.deepEqual(await loadPublicPageJson(['qa'], new URLSearchParams()) as typeof qaContent, qaContent);
 });
 
 test('Q&A questions keep stable unique IDs for page anchors and agent use', () => {
@@ -502,7 +502,7 @@ test('Benchmarks Q&A documents all twelve agreed competencies without losing the
     assert.match(byCode.IBG, /flakiness/);
     assert.match(byCode.IBG, /one character at a time/);
 
-    const json = await getQaJson().json();
+    const json = await loadPublicPageJson(['qa'], new URLSearchParams()) as typeof qaContent;
     assert.deepEqual(
         json.items.filter((item: { category: string }) => item.category === 'benchmarks').slice(1),
         benchmarkQuestions,
@@ -537,7 +537,7 @@ test('Build for Good Q&A has 24 unique, stable entries and is available to agent
     const noAccount = questions.find((item) => item.id === 'build-for-good-iron-bro-account');
     assert.match(noAccount?.answer ?? '', /do not need an Iron Bro account/);
     assert.ok(!JSON.stringify(questions).includes('meatbag'));
-    const json = await getQaJson().json();
+    const json = await loadPublicPageJson(['qa'], new URLSearchParams()) as typeof qaContent;
     assert.deepEqual(
         json.items.filter((item: { category: string }) => item.category === 'build-for-good'),
         buildForGoodQuestions,
@@ -571,5 +571,5 @@ test('About page narrates the real creator through Iron Bro while preserving the
     assert.match(aboutContent.contact.invitation, /connection counter/);
     assert.match(aboutContent.contact.action.label, /LinkedIn/);
     assert.equal(aboutContent.contact.action.href, 'https://www.linkedin.com/in/orlovn/');
-    assert.deepEqual(await getAboutJson().json(), aboutContent);
+    assert.deepEqual(await loadPublicPageJson(['about'], new URLSearchParams()), aboutContent);
 });
