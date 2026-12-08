@@ -1281,6 +1281,122 @@ test('persisted signal and set scores update on first report and survive histori
     assert.deepEqual(await getScores(), before, 'masked retries cannot alter scores or reveal the original proposal');
     await rebuildSignalScores(db);
     assert.deepEqual(await getScores(), before, 'rebuild must reproduce first-report metrics');
+
+    // Exercise several accepted deliveries of the SAME two signals. The first
+    // pair (above) is a disagreement; the withheld owner result is masked.
+    const disclosed = {
+        languages: [],
+        frameworks: [],
+        runtimes: [],
+        ecosystems: [],
+        tools: [],
+        agentEnvironments: [],
+    };
+    const inspected = (id: string, proposal: 'confirmed' | 'undetermined') => ({
+        signalId: id,
+        checkStatus: 'checked' as const,
+        finding: 'suspected' as const,
+        userVerdict: 'confirmed' as const,
+        agentSuggestedVerdict: proposal,
+        fixStatus: 'deferred' as const,
+        signalFeedback: 'ok' as const,
+    });
+    const issueBoth = () =>
+        deliverSignals({ setId: set.id, idempotencyKey: randomUUID(), size: 2 }, account.id, true);
+
+    const agreed = await issueBoth();
+    assert.deepEqual(new Set(agreed.signals.map((signal) => signal.id)), new Set([first.id, second.id]));
+    const agreedResult = await persistReport(
+        {
+            requestId: agreed.requestId,
+            projectContext: disclosed,
+            checks: [inspected(first.id, 'confirmed'), inspected(second.id, 'undetermined')],
+        },
+        account.id,
+    );
+    assert.equal(agreedResult.isReported, true, 'undetermined must not trigger a warning');
+    assert.equal(
+        (
+            await db
+                .select()
+                .from(ContributionRestrictions_Table)
+                .where(eq(ContributionRestrictions_Table.userId, account.id))
+        ).length,
+        0,
+        'an inspected but inconclusive agent assessment is not withheld',
+    );
+
+    const mixed = await issueBoth();
+    await persistReport(
+        {
+            requestId: mixed.requestId,
+            projectContext: disclosed,
+            checks: [inspected(first.id, 'undetermined'), inspected(second.id, 'confirmed')],
+        },
+        account.id,
+    );
+
+    const skipped = await issueBoth();
+    await persistReport(
+        {
+            requestId: skipped.requestId,
+            projectContext: disclosed,
+            checks: [
+                {
+                    signalId: first.id,
+                    checkStatus: 'checked',
+                    finding: 'not-found',
+                    userVerdict: 'skipped',
+                    agentSuggestedVerdict: 'not-applicable',
+                    fixStatus: 'skipped',
+                    signalFeedback: 'ok',
+                },
+                {
+                    signalId: second.id,
+                    checkStatus: 'skipped',
+                    finding: 'skipped',
+                    userVerdict: 'skipped',
+                    agentSuggestedVerdict: 'skipped',
+                    fixStatus: 'skipped',
+                    signalFeedback: 'not-evaluated',
+                },
+            ],
+        },
+        account.id,
+    );
+
+    // A new delivered but unreported check holds a legacy-compatible NULL
+    // proposal; it contributes no agreement evidence.
+    const unansweredDelivery = await issueBoth();
+    const pendingAgentProposals = await db
+        .select({ proposal: ReviewChecks_Table.agentSuggestedVerdict })
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, unansweredDelivery.requestId));
+    assert.equal(pendingAgentProposals.length, 2);
+    assert.ok(pendingAgentProposals.every((row) => row.proposal === null));
+
+    const readConsensus = () =>
+        db
+            .select({ id: Signals_Table.id, consensus: Signals_Table.consensusScore })
+            .from(Signals_Table)
+            .where(inArray(Signals_Table.id, [first.id, second.id]))
+            .orderBy(Signals_Table.id);
+    const incremental = await readConsensus();
+    const actual = new Map(incremental.map((row) => [row.id, row.consensus]));
+    // First: one match and one mismatch. Second: one match, no mismatch.
+    assert.equal(actual.get(first.id), (100 * 11) / 22);
+    assert.equal(actual.get(second.id), (100 * 11) / 21);
+    const [aggregate] = await db
+        .select({ consensus: SignalSets_Table.consensusScore })
+        .from(SignalSets_Table)
+        .where(eq(SignalSets_Table.id, set.id));
+    const expectedMean = ((100 * 11) / 22 + (100 * 11) / 21) / 2;
+    assert.ok(Math.abs(aggregate!.consensus! - expectedMean) < 1e-10);
+
+    const beforeRebuild = await getScores();
+    await rebuildSignalScores(db);
+    assert.deepEqual(await readConsensus(), incremental, 'full rebuild must reproduce mixed evidence exactly');
+    assert.deepEqual(await getScores(), beforeRebuild, 'set average and all legacy scores must survive rebuild');
 });
 
 test('withheld owner verdict masks agent suggestion before warning keys, writes, and idempotent replay', async () => {
