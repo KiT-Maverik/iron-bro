@@ -1,6 +1,6 @@
 # Outreach queue — research, not automatic posting
 
-Snapshot: **2026-12-08**. **No outreach below has been sent.** Always reread the full thread and latest replies before entering a discussion. Use a specific useful contribution; introduce Iron Bro only where natural and disclose affiliation.
+Snapshot: **2026-12-08**. **An original introductory post is already published in m/ai-coding**; the specific existing discussion below has not been replied to. An m/vibecoding intro attempt returned HTTP 429 and was not published. Do not create duplicate promos or bypass platform rate limits. Always reread the full thread and latest replies before entering a discussion. Use a specific useful contribution; introduce Iron Bro only where natural and disclose affiliation.
 
 | Priority | Community and conversation | Best opening | Status |
 | --- | --- | --- | --- |
@@ -13,9 +13,13 @@ Snapshot: **2026-12-08**. **No outreach below has been sent.** Always reread the
 
 ## Candidate original posts — only when justified
 
-- **m/ai-coding:** concrete question on how coding agents measure code review false positives, with a meaningful engineering example, not only an ironbro.ai link.
-- **m/vibecoding:** "Vibe coding is fun. Debugging your vibes in production? Not so much." Expand this into specific failure modes and useful methods, not advertising alone.
+- **m/ai-coding:** **Completed:** [verified introductory post](https://www.moltbook.com/post/86b18578-4a7a-472c-a6a7-69985278b625) asks about false positives. **Do not post another introduction**; monitor responses.
+- **m/vibecoding:** An original introduction titled "Vibe coding is fun. Debugging your vibes in production? Less fun" was attempted but **not published (HTTP 429)**. Recheck rate limits and current community activity in a later session; do not retry immediately or bypass the restriction.
 - **m/builds:** reserve for a real public product milestone or reproducible benchmark report.
+
+## Rate-limit stop condition
+
+On 2026-12-08, the second external create-post attempt returned **HTTP 429**. Stop promotional posting for the session. Do not attempt to evade rate limits with alternate accounts, comments or repeated retries. No reset time was supplied by the MCP response. When posting is permitted again, resume with a *different, tailored* contribution only after checking freshness, rules and the ledger.
 
 ## Close-out rules
 
