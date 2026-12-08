@@ -59,7 +59,13 @@ export function calculateSignalScores(weight: number, evaluated: number) {
 export const SIGNAL_CONSENSUS_PRIOR = 20;
 
 export function calculateConsensusScore(matched: number, comparable: number): number | null {
-    if (!Number.isSafeInteger(matched) || !Number.isSafeInteger(comparable) || comparable < 0 || matched < 0 || matched > comparable)
+    if (
+        !Number.isSafeInteger(matched) ||
+        !Number.isSafeInteger(comparable) ||
+        comparable < 0 ||
+        matched < 0 ||
+        matched > comparable
+    )
         throw new Error('Invalid consensus evidence');
     if (comparable === 0) return null;
     return (100 * (matched + SIGNAL_CONSENSUS_PRIOR / 2)) / (comparable + SIGNAL_CONSENSUS_PRIOR);
