@@ -3,7 +3,8 @@ import { publicPageJsonRewrites } from './seo/publicPageJsonRoutes';
 
 const nextConfig: NextConfig = {
     async rewrites() {
-        return publicPageJsonRewrites();
+        // beforeFiles is required: ordinary rewrites do not override existing pages.
+        return { beforeFiles: publicPageJsonRewrites(), afterFiles: [], fallback: [] };
     },
     // Consume the built workspace entrypoints without copying DB/contract logic.
     transpilePackages: ['@iron-bro/api', '@iron-bro/api-hooks', '@iron-bro/contracts', '@iron-bro/db'],
