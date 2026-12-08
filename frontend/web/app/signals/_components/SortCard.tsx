@@ -16,6 +16,7 @@ const sortFields = [
     { value: 'weight', label: 'Weight' },
     { value: 'rating', label: 'Rating' },
     { value: 'performanceScore', label: 'Score' },
+    { value: 'concordance', label: 'Consensus' },
 ] as const;
 
 /** One sorting sidebar card for Signals, Signal Sets, and an individual Signal Set. */
