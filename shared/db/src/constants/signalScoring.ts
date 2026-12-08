@@ -36,8 +36,7 @@ export function scoreReportedCheck(check: ScoredCheck): { weight: number; evalua
     if (check.userVerdict === 'false-positive') return { weight: SIGNAL_SCORING_POINTS.falsePositive, evaluated: 1 };
     if (check.userVerdict === 'irrelevant') return { weight: SIGNAL_SCORING_POINTS.irrelevant, evaluated: 1 };
     if (check.userVerdict === 'trivial') return { weight: SIGNAL_SCORING_POINTS.trivial, evaluated: 1 };
-    if (check.userVerdict === 'not-worth-fixing')
-        return { weight: SIGNAL_SCORING_POINTS.notWorthFixing, evaluated: 1 };
+    if (check.userVerdict === 'not-worth-fixing') return { weight: SIGNAL_SCORING_POINTS.notWorthFixing, evaluated: 1 };
     if (check.userVerdict === 'confirmed') {
         if (check.fixStatus === 'fixed') return { weight: SIGNAL_SCORING_POINTS.fixed, evaluated: 1 };
         if (check.fixStatus === 'wont-fix') return { weight: SIGNAL_SCORING_POINTS.legacyWontFix, evaluated: 1 };
