@@ -119,7 +119,7 @@ test('public list serializes all score sort modes without altering baseline URLs
         urls.push(String(url));
         return Response.json({ signals: [], nextCursor: null, totalCount: 0 });
     };
-    for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
+    for (const sortBy of ['weight', 'rating', 'performanceScore', 'consensusScore'] as const) {
         for (const sortOrder of ['asc', 'desc'] as const) {
             await listSignals(
                 { category: 'ARC', sortBy, sortOrder, page: 3, limit: 4 },
@@ -147,7 +147,7 @@ test('catalog client retains public card metrics and safely defaults missing sna
         languages: [],
         frameworks: [],
     };
-    const scores = { weight: 20, rating: 1.234, performanceScore: -0.123 };
+    const scores = { weight: 20, rating: 1.234, performanceScore: -0.123, consensusScore: null };
     const fake: typeof fetch = async () =>
         Response.json({
             signals: [
