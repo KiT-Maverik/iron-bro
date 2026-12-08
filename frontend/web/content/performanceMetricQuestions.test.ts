@@ -9,7 +9,7 @@ test('all four performance metric tooltip explanations come from the canonical Q
     const metricItems = qaContent.items.filter((item) => item.category === 'metrics');
     assert.equal(metricItems.length, 4);
     const consensus = performanceMetricQuestions.find((item) => item.id === 'metric-consensus');
-    assert.match(consensus?.answer ?? '', /undetermined/);
+    assert.match(consensus?.answer ?? '', /deferred-to-human/);
     assert.match(consensus?.answer ?? '', /not a disagreement/);
     for (const item of performanceMetricQuestions) {
         assert.ok(metricItems.includes(item), item.id);
