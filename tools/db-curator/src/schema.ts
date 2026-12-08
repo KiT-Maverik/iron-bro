@@ -76,15 +76,20 @@ const sourceUrl = z
     .transform((value) => new URL(value).href);
 
 /** Typed URL reference: unlike a bare URL, this uniquely identifies a Source. */
-const sourceRef = z.string().refine((value) => {
-    const delimiter = value.indexOf('|');
-    if (delimiter < 0) return false;
-    const type = value.slice(0, delimiter);
-    return ['book', 'article', 'repository'].includes(type) && sourceUrl.safeParse(value.slice(delimiter + 1)).success;
-}, 'Expected source reference in type|https://... format').transform((value) => {
-    const delimiter = value.indexOf('|');
-    return value.slice(0, delimiter) + '|' + sourceUrl.parse(value.slice(delimiter + 1));
-});
+const sourceRef = z
+    .string()
+    .refine((value) => {
+        const delimiter = value.indexOf('|');
+        if (delimiter < 0) return false;
+        const type = value.slice(0, delimiter);
+        return (
+            ['book', 'article', 'repository'].includes(type) && sourceUrl.safeParse(value.slice(delimiter + 1)).success
+        );
+    }, 'Expected source reference in type|https://... format')
+    .transform((value) => {
+        const delimiter = value.indexOf('|');
+        return value.slice(0, delimiter) + '|' + sourceUrl.parse(value.slice(delimiter + 1));
+    });
 
 const setFields = SignalSet_Insert_Schema.omit({
     id: true,
