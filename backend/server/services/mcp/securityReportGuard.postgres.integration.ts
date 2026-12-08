@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, randomBytes, randomUUID, sign } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { and, eq } from 'drizzle-orm';
 import supertest from 'supertest';
@@ -17,35 +17,15 @@ import { saveReport } from './mcp.service.js';
 import { createSecurityGrant } from '../security/securityGrant.service.js';
 import { issueWebLoginCode, exchangeWebLoginCode } from '../webReviewAuth.service.js';
 import { issueSecurityGrant, verifySecurityGrant } from '../security/securityReportJwt.js';
+import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres required for security report integration');
 
 const key = randomBytes(32).toString('base64url');
-const oidcIssuer = 'https://owner-reauth.example.test';
-const oidcClientId = 'iron-bro-step-up-integration';
-const { publicKey: oidcPublicKey, privateKey: oidcPrivateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-const makeIdToken = (nonce: string, subject: string, overrides: Record<string, unknown> = {}) => {
-    const now = Math.floor(Date.now() / 1000);
-    const header = Buffer.from(JSON.stringify({ typ: 'JWT', alg: 'RS256', kid: 'integration-key' })).toString(
-        'base64url',
-    );
-    const claims = Buffer.from(
-        JSON.stringify({
-            iss: oidcIssuer,
-            sub: subject,
-            aud: oidcClientId,
-            nonce,
-            auth_time: now,
-            iat: now,
-            exp: now + 180,
-            ...overrides,
-        }),
-    ).toString('base64url');
-    const input = header + '.' + claims;
-    return input + '.' + sign('RSA-SHA256', Buffer.from(input), oidcPrivateKey).toString('base64url');
-};
+const originalFetch = globalThis.fetch;
+const sentCodes = new Map<string, string>();
 let owner: string;
-let ownerSubject: string;
+let ownerEmail: string;
 let stranger: string;
 let anonymous: string;
 let securityBlocked: string;
@@ -91,25 +71,29 @@ const addDelivery = async (userId: string, signalIds: string[]) => {
 before(async () => {
     process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({ integration: key });
     process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
-    process.env.IRON_BRO_STEPUP_CHALLENGE_KEY = randomBytes(32).toString('base64url');
-    process.env.IRON_BRO_STEPUP_OIDC_ISSUER = oidcIssuer;
-    process.env.IRON_BRO_STEPUP_OIDC_CLIENT_ID = oidcClientId;
-    process.env.IRON_BRO_STEPUP_OIDC_JWKS_JSON = JSON.stringify({
-        keys: [{ ...oidcPublicKey.export({ format: 'jwk' }), kid: 'integration-key', use: 'sig', alg: 'RS256' }],
-    });
+    process.env.IRON_BRO_RESEND_API_KEY = 'ci-email-fixture';
+    process.env.IRON_BRO_EMAIL_FROM = 'Iron Bro <no-reply@example.test>';
+    process.env.IRON_BRO_CLAIM_OTP_PEPPER = 'ci-only-email-stepup-secret-at-least-32-bytes';
+
+    const previousFetch = globalThis.fetch;
+    globalThis.fetch = async (input, init) => {
+        if (String(input) === 'https://api.resend.com/emails') {
+            const data = JSON.parse(String(init?.body)) as { to: string[]; text: string };
+            const code = data.text.match(/\\b[0-9]{8}\\b/)?.[0];
+            if (!code) throw new Error('Expected a human email OTP');
+            sentCodes.set(data.to[0]!, code);
+            return Response.json({ id: randomUUID() });
+        }
+        return previousFetch(input, init);
+    };
     const users = await db
         .insert(Users_Table)
-        .values([0, 1, 2].map(() => ({ authIssuer: oidcIssuer, authSubject: randomUUID() })))
+        .values([0, 1, 2].map(() => ({})))
         .returning({ id: Users_Table.id });
     assert.equal(users.length, 3);
     [owner, stranger, anonymous] = users.map((user) => user.id);
-    const [ownerUser] = await db
-        .select({ authSubject: Users_Table.authSubject })
-        .from(Users_Table)
-        .where(eq(Users_Table.id, owner))
-        .limit(1);
-    assert.ok(ownerUser);
-    ownerSubject = ownerUser.authSubject;
+    ownerEmail = (await seedClaimedTestIronbro(owner)).email;
+    await Promise.all([stranger, anonymous].map(id => seedClaimedTestIronbro(id)));
     await db.insert(ReporterProfiles_Table).values({
         userId: owner,
         firstName: 'Security',
@@ -141,8 +125,34 @@ before(async () => {
     requestId = await addDelivery(owner, [securityBlocked, securityWithheld, ordinary]);
 });
 after(async () => {
+    globalThis.fetch = originalFetch;
     await closeDatabaseConnection();
 });
+
+
+/** Complete fresh owner email verification, bound to an exact browser session and payload. */
+async function verifiedStepUp(
+    app: ReturnType<typeof createApp>,
+    bearer: string,
+    action: 'security-grant' | 'identity-update' | 'identity-read',
+    payload: Record<string, unknown>,
+    email: string,
+): Promise<string> {
+    const challenge = await supertest(app)
+        .post('/api/web/security/step-up-challenges')
+        .set('authorization', bearer)
+        .send({ action, payload });
+    assert.equal(challenge.status, 200, JSON.stringify(challenge.body));
+    const code = sentCodes.get(email);
+    assert.match(code ?? '', /^[0-9]{8}$/);
+    const proof = await supertest(app)
+        .post('/api/web/security/step-up-verify')
+        .set('authorization', bearer)
+        .send({ challengeId: challenge.body.challengeId, code, action, payload });
+    assert.equal(proof.status, 200, JSON.stringify(proof.body));
+    assert.match(proof.body.stepUpToken, /^ibhuman_[A-Za-z0-9_-]{43}$/);
+    return proof.body.stepUpToken as string;
+}
 
 test('identified mixed report records allowed ordinary and protected-withheld, blocks security finding without auto-withholding', async () => {
     const result = await saveReport(
@@ -211,14 +221,7 @@ test('grant API is browser-only, owner-scoped, subset-limited, no-store, and rev
         assert.equal(wrong.status, 409);
         assert.equal(JSON.stringify(wrong.body).includes(wrongId), false);
     }
-    const stepUpChallenge = await supertest(app)
-        .post('/api/web/security/step-up-challenges')
-        .set('authorization', 'Bearer ' + session.token)
-        .send({ action: 'security-grant', payload: scope });
-    assert.equal(stepUpChallenge.status, 200);
-    assert.equal(stepUpChallenge.body.prompt, 'login');
-    assert.equal(stepUpChallenge.body.maxAge, 0);
-    const signedProof = makeIdToken(stepUpChallenge.body.nonce, ownerSubject);
+    const signedProof = await verifiedStepUp(app, 'Bearer ' + session.token, 'security-grant', scope, ownerEmail);
     const granted = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', 'Bearer ' + session.token)
@@ -276,12 +279,7 @@ test('MCP-only web bearer cannot mint authorization or remove/restore personal i
         .send({ firstName: 'Security', lastName: 'Owner', linkedinId: null, consentToPersonalAttribution: true });
     assert.equal(restoreWithoutProof.status, 403);
 
-    const challenge = await supertest(app)
-        .post('/api/web/security/step-up-challenges')
-        .set('authorization', bearer)
-        .send({ action: 'security-grant', payload: { requestId, signalIds: [securityBlocked] } });
-    assert.equal(challenge.status, 200);
-    const forgedProof = makeIdToken(challenge.body.nonce, ownerSubject, { sub: randomUUID() });
+    const forgedProof = 'ibhuman_' + randomBytes(32).toString('base64url');
     const grant = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', bearer)
@@ -291,10 +289,10 @@ test('MCP-only web bearer cannot mint authorization or remove/restore personal i
     assert.equal(grant.body.code, 'HUMAN_STEP_UP_REQUIRED');
 });
 
-test('OIDC step-up is bound to exact action, session, account, fresh interactive login and proper signature', async () => {
+test('email OTP step-up is bound to exact payload, browser session, owner and one-time use', async () => {
     const app = createApp();
-    const code = await issueWebLoginCode({}, owner);
-    const session = await exchangeWebLoginCode(code.code);
+    const login = await issueWebLoginCode({}, owner);
+    const session = await exchangeWebLoginCode(login.code);
     const bearer = 'Bearer ' + session.token;
     const scope = { requestId, signalIds: [securityBlocked] };
     const challenge = await supertest(app)
@@ -302,49 +300,65 @@ test('OIDC step-up is bound to exact action, session, account, fresh interactive
         .set('authorization', bearer)
         .send({ action: 'security-grant', payload: scope });
     assert.equal(challenge.status, 200);
-    const nonce = challenge.body.nonce as string;
-    const now = Math.floor(Date.now() / 1000);
-    const failures = [
-        makeIdToken(nonce, ownerSubject, { auth_time: now - 500 }),
-        makeIdToken(nonce, ownerSubject, { aud: 'untrusted-client' }),
-        makeIdToken(nonce, ownerSubject, { iss: 'https://evil.example.test' }),
-        makeIdToken(nonce, ownerSubject, { nonce: 'attacker-chosen' }),
-        makeIdToken(nonce, ownerSubject, { sub: randomUUID() }),
-        makeIdToken(nonce, ownerSubject) + 'tampering',
-    ];
-    for (const invalid of failures) {
-        const result = await supertest(app)
-            .post('/api/web/security/authorizations')
-            .set('authorization', bearer)
-            .set('x-ironbro-human-stepup', invalid)
-            .send(scope);
-        assert.equal(result.status, 403);
-        assert.equal(result.body.code, 'HUMAN_STEP_UP_REQUIRED');
-        assert.ok(!JSON.stringify(result.body).includes(invalid));
-    }
+    const code = sentCodes.get(ownerEmail);
+    assert.match(code ?? '', /^[0-9]{8}$/);
+    const wrong = await supertest(app)
+        .post('/api/web/security/step-up-verify')
+        .set('authorization', bearer)
+        .send({
+            challengeId: challenge.body.challengeId,
+            code: code === '00000000' ? '00000001' : '00000000',
+            action: 'security-grant', payload: scope,
+        });
+    assert.equal(wrong.status, 403);
+    const verified = await supertest(app)
+        .post('/api/web/security/step-up-verify')
+        .set('authorization', bearer)
+        .send({ challengeId: challenge.body.challengeId, code, action: 'security-grant', payload: scope });
+    assert.equal(verified.status, 200, JSON.stringify(verified.body));
+    const proof = verified.body.stepUpToken as string;
+    const replayCode = await supertest(app)
+        .post('/api/web/security/step-up-verify')
+        .set('authorization', bearer)
+        .send({ challengeId: challenge.body.challengeId, code, action: 'security-grant', payload: scope });
+    assert.equal(replayCode.status, 403);
+
     const alternateScope = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', makeIdToken(nonce, ownerSubject))
+        .set('x-ironbro-human-stepup', proof)
         .send({ requestId, signalIds: [securityWithheld] });
     assert.equal(alternateScope.status, 403);
-    const otherCode = await issueWebLoginCode({}, owner);
-    const otherSession = await exchangeWebLoginCode(otherCode.code);
+    const loginOther = await issueWebLoginCode({}, owner);
+    const otherSession = await exchangeWebLoginCode(loginOther.code);
     const crossSession = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', 'Bearer ' + otherSession.token)
-        .set('x-ironbro-human-stepup', makeIdToken(nonce, ownerSubject))
+        .set('x-ironbro-human-stepup', proof)
         .send(scope);
     assert.equal(crossSession.status, 403);
+    const approved = await supertest(app)
+        .post('/api/web/security/authorizations')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', proof)
+        .send(scope);
+    assert.equal(approved.status, 200);
+    const replayProof = await supertest(app)
+        .post('/api/web/security/authorizations')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', proof)
+        .send(scope);
+    assert.equal(replayProof.status, 403);
 });
 
 test('human reauthentication permits precise personal identity edit; MCP-only login cannot clear it afterward', async () => {
     const app = createApp();
     const [humanUser] = await db
         .insert(Users_Table)
-        .values({ authIssuer: oidcIssuer, authSubject: randomUUID() })
-        .returning({ id: Users_Table.id, authSubject: Users_Table.authSubject });
+        .values({})
+        .returning({ id: Users_Table.id });
     assert.ok(humanUser);
+    const humanEmail = (await seedClaimedTestIronbro(humanUser.id)).email;
     await db.insert(ReporterProfiles_Table).values({ userId: humanUser.id });
     const login = await issueWebLoginCode({}, humanUser.id);
     const session = await exchangeWebLoginCode(login.code);
@@ -352,12 +366,7 @@ test('human reauthentication permits precise personal identity edit; MCP-only lo
     const payload = { firstName: 'Verified', lastName: 'Owner', linkedinId: null, consentToPersonalAttribution: true };
     const blocked = await supertest(app).patch('/api/web/reporter-profile').set('authorization', bearer).send(payload);
     assert.equal(blocked.status, 403);
-    const challenge = await supertest(app)
-        .post('/api/web/security/step-up-challenges')
-        .set('authorization', bearer)
-        .send({ action: 'identity-update', payload });
-    assert.equal(challenge.status, 200);
-    const proof = makeIdToken(challenge.body.nonce, humanUser.authSubject);
+    const proof = await verifiedStepUp(app, bearer, 'identity-update', payload, humanEmail);
     const accepted = await supertest(app)
         .patch('/api/web/reporter-profile')
         .set('authorization', bearer)
@@ -369,15 +378,11 @@ test('human reauthentication permits precise personal identity edit; MCP-only lo
     const unverifiedRead = await supertest(app).get('/api/web/reporter-profile').set('authorization', bearer);
     assert.equal(unverifiedRead.status, 200);
     assert.equal(unverifiedRead.body.profile.firstName, null);
-    const readChallenge = await supertest(app)
-        .post('/api/web/security/step-up-challenges')
-        .set('authorization', bearer)
-        .send({ action: 'identity-read', payload: {} });
-    assert.equal(readChallenge.status, 200);
+    const readProof = await verifiedStepUp(app, bearer, 'identity-read', {}, humanEmail);
     const verifiedRead = await supertest(app)
         .get('/api/web/reporter-profile')
         .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', makeIdToken(readChallenge.body.nonce, humanUser.authSubject));
+        .set('x-ironbro-human-stepup', readProof);
     assert.equal(verifiedRead.status, 200);
     assert.equal(verifiedRead.body.profile.firstName, 'Verified');
     assert.equal(verifiedRead.body.profile.sensitiveFieldsRedacted, false);
