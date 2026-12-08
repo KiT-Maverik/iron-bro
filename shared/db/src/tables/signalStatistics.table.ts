@@ -38,6 +38,10 @@ export const SignalStatistics_Table = pgTable(
                 ${inArray(table.value, [...reviewCheckConstraints.finding.enum]).inlineParams()})
             OR (${table.parameter} = 'userVerdict' AND
                 ${inArray(table.value, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()})
+            OR (${table.parameter} = 'agentProposition' AND
+                ${inArray(table.value, [...reviewCheckConstraints.agentProposition.enum]).inlineParams()})
+            OR (${table.parameter} = 'verdictAgreement' AND
+                ${inArray(table.value, ['agree', 'disagree']).inlineParams()})
             OR (${table.parameter} = 'fixStatus' AND
                 ${inArray(table.value, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()})
             OR (${table.parameter} = 'userNote' AND
