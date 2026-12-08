@@ -139,7 +139,6 @@ export async function listPublishedSignals(
                     scoreRating: Signals_Table.rating,
                     scorePerformance: Signals_Table.performanceScore,
                     scoreConsensus: Signals_Table.consensusScore,
-                    scoreConsensus: Signals_Table.consensusScore,
                 })
                 .from(Signals_Table)
                 .where(and(...predicates, ...cursorPredicates))
@@ -197,6 +196,7 @@ export async function getPublishedSignal(
             scoreWeight: Signals_Table.weight,
             scoreRating: Signals_Table.rating,
             scorePerformance: Signals_Table.performanceScore,
+            scoreConsensus: Signals_Table.consensusScore,
         })
         .from(Signals_Table)
         .where(condition)
