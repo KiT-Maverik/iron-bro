@@ -63,6 +63,7 @@ export interface ValidatedContributionDisclosure {
         checkStatus: string;
         finding?: string | null;
         userVerdict?: string | null;
+        agentSuggestedVerdict?: string | null;
         fixStatus?: string | null;
         userNote?: string | null;
         signalFeedback?: string | null;
@@ -84,6 +85,9 @@ export function hasOrdinaryWithheld(disclosure: ValidatedContributionDisclosure)
         // Protected security withholding covers only this signal's guarded result
         // placeholders, not its independent signal-quality feedback.
         if (check.signalFeedback === 'withheld') return true;
+        // Owner-withheld masking is derived from the same disclosure choice;
+        // never create an additional independent restriction event for it.
+        if (check.agentSuggestedVerdict === 'withheld' && check.userVerdict !== 'withheld') return true;
         if (disclosure.protectedSecurityWithheldCheckIds.has(check.signalId) && check.checkStatus === 'withheld')
             return false;
         return (
