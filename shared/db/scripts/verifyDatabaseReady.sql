@@ -48,6 +48,31 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Model provenance migration missing; apply migrateCheckModelProvenance.sql';
     END IF;
+    -- Agent proposition/concordance requires a coordinated additive upgrade.
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_attribute
+        WHERE attrelid = to_regclass('review_checks') AND attname = 'agent_proposition'
+          AND attnum > 0 AND NOT attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute
+        WHERE attrelid = to_regclass('signals') AND attname = 'concordance'
+          AND atttypid = 'double precision'::regtype AND attnum > 0 AND NOT attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute
+        WHERE attrelid = to_regclass('signal_sets') AND attname = 'concordance'
+          AND atttypid = 'double precision'::regtype AND attnum > 0 AND NOT attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = to_regclass('review_checks')
+          AND conname = 'review_checks_agent_proposition_valid' AND convalidated
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = to_regclass('signal_statistics')
+          AND conname = 'signal_statistics_parameter_valid' AND convalidated
+          AND pg_get_constraintdef(oid) LIKE '%verdictAgreement%'
+    ) THEN
+        RAISE EXCEPTION 'Agent proposition/concordance migration missing; apply migrateAgentPropositionConcordance.sql';
+    END IF;
     -- Pseudonymous reporter identity migration is mandatory for the new API.
     IF NOT EXISTS (
         SELECT 1 FROM pg_attribute a
