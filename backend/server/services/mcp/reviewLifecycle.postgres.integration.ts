@@ -494,12 +494,13 @@ test('withheld warning and deliberate accept retain provenance; replay includes 
         return true;
     });
     assert.equal((await saveReport({ ...input, idempotencyKey: deliberateKey }, owner)).isReported, true);
+    const maskedAlternative = {
+        ...input,
+        idempotencyKey: deliberateKey,
+        checks: [{ ...check, agentSuggestedVerdict: 'false-positive' as const }],
+    };
     assert.equal(
-        (await saveReport({
-            ...input,
-            idempotencyKey: deliberateKey,
-            checks: [{ ...check, agentSuggestedVerdict: 'false-positive' }],
-        }, owner)).isReported,
+        (await saveReport(maskedAlternative, owner)).isReported,
         true,
         'masked proposals must share the same idempotent report snapshot',
     );
