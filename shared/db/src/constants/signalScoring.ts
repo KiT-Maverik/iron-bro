@@ -50,3 +50,17 @@ export function calculateSignalScores(weight: number, evaluated: number) {
         performanceScore: rating * Math.log10(1 + evaluated),
     };
 }
+
+/**
+ * Independent agent-to-owner verdict consensus. Bayesian shrinkage toward an
+ * uninformative 50% prior avoids treating a single matching proposal as 100%.
+ * Null means there have been no comparable pairs, not zero agreement.
+ */
+export const SIGNAL_CONSENSUS_PRIOR = 20;
+
+export function calculateConsensusScore(matched: number, comparable: number): number | null {
+    if (!Number.isSafeInteger(matched) || !Number.isSafeInteger(comparable) || comparable < 0 || matched < 0 || matched > comparable)
+        throw new Error('Invalid consensus evidence');
+    if (comparable === 0) return null;
+    return (100 * (matched + SIGNAL_CONSENSUS_PRIOR / 2)) / (comparable + SIGNAL_CONSENSUS_PRIOR);
+}
