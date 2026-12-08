@@ -44,7 +44,7 @@ export const ThresholdRules_Table = pgTable(
         parameter: text('parameter', { enum: signalStatisticParameters }),
         value: text('value'),
         unit: text('unit', { enum: ['count', 'percent'] }),
-        metric: text('metric', { enum: ['weight', 'rating', 'performanceScore'] }),
+        metric: text('metric', { enum: ['weight', 'rating', 'performanceScore', 'consensusScore'] }),
         operator: text('operator', { enum: ['lt', 'lte', 'eq', 'neq', 'gte', 'gt'] }).notNull(),
         threshold: doublePrecision('threshold').notNull(),
     },
@@ -67,7 +67,7 @@ export const ThresholdRules_Table = pgTable(
             sql`
                 (${table.kind} = 'score'
                     AND ${table.metric} IS NOT NULL
-                    AND ${table.metric} IN ('weight', 'rating', 'performanceScore')
+                    AND ${table.metric} IN ('weight', 'rating', 'performanceScore', 'consensusScore')
                     AND ${table.parameter} IS NULL
                     AND ${table.value} IS NULL
                     AND ${table.unit} IS NULL
