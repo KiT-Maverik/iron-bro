@@ -184,7 +184,7 @@ describe('ReviewReport_Schema minimization', () => {
             agentSuggestedVerdict: 'confirmed',
             fixStatus: 'fixed',
         };
-        for (const suggestion of ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'undetermined']) {
+        for (const suggestion of ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'deferred-to-human']) {
             assert.equal(
                 ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: suggestion }])).success,
                 true,
@@ -193,13 +193,18 @@ describe('ReviewReport_Schema minimization', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([suspected])).success, true);
         assert.equal(
             ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: 'undetermined' }])).success,
-            true,
-            'inconclusive judgment after inspection is distinct from withheld',
+            false,
+            'removed ambiguous sentinel must not be accepted',
         );
         assert.equal(
-            ReviewReport_Schema.safeParse(report([{ ...skipped, agentSuggestedVerdict: 'undetermined' }])).success,
+            ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: 'deferred-to-human' }])).success,
+            true,
+            'actual human deferral is distinct from withheld',
+        );
+        assert.equal(
+            ReviewReport_Schema.safeParse(report([{ ...skipped, agentSuggestedVerdict: 'deferred-to-human' }])).success,
             false,
-            'uncertainty cannot replace a skipped check',
+            'human deferral cannot replace a skipped check',
         );
         assert.equal(
             ReviewReport_Schema.safeParse(
@@ -209,12 +214,12 @@ describe('ReviewReport_Schema minimization', () => {
                         finding: 'not-found',
                         userVerdict: 'skipped',
                         fixStatus: 'skipped',
-                        agentSuggestedVerdict: 'undetermined',
+                        agentSuggestedVerdict: 'deferred-to-human',
                     },
                 ]),
             ).success,
             false,
-            'uncertainty is only valid for a suspected finding',
+            'human deferral is only valid for a suspected finding',
         );
         const { agentSuggestedVerdict: _proposal, ...noProposal } = suspected;
         assert.equal(ReviewReport_Schema.safeParse(report([noProposal])).success, false);
