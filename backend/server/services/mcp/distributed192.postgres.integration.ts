@@ -35,6 +35,7 @@ const skipped = (signalId: string) => ({
     checkStatus: 'skipped',
     finding: 'skipped',
     userVerdict: 'skipped',
+    agentSuggestedVerdict: 'skipped',
     fixStatus: 'skipped',
     signalFeedback: 'not-evaluated',
 });
