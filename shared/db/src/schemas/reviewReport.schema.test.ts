@@ -185,7 +185,8 @@ describe('ReviewReport_Schema minimization', () => {
         const positive = ['fix-now', 'put-in-backlog', 'too-expensive-to-fix'] as const;
         for (const recommendation of positive) {
             assert.equal(
-                ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: recommendation }])).success,
+                ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: recommendation }]))
+                    .success,
                 true,
                 recommendation,
             );
@@ -194,9 +195,18 @@ describe('ReviewReport_Schema minimization', () => {
         const { agentSuggestedVerdict: _proposal, ...withoutAgent } = suspected;
         assert.equal(ReviewReport_Schema.safeParse(report([withoutAgent])).success, false);
         for (const invalid of [
-            'confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam',
-            'not-worth-fixing', 'deferred-to-human', 'undetermined',
-            'skipped', 'not-applicable', 'withheld', null,
+            'confirmed',
+            'false-positive',
+            'irrelevant',
+            'trivial',
+            'spam',
+            'not-worth-fixing',
+            'deferred-to-human',
+            'undetermined',
+            'skipped',
+            'not-applicable',
+            'withheld',
+            null,
         ]) {
             assert.equal(
                 ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: invalid }])).success,
@@ -214,16 +224,14 @@ describe('ReviewReport_Schema minimization', () => {
             );
         }
         assert.equal(
-            ReviewReport_Schema.safeParse(
-                report([{ ...suspected, userVerdict: 'withheld', fixStatus: 'withheld' }]),
-            ).success,
+            ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: 'withheld', fixStatus: 'withheld' }]))
+                .success,
             true,
             'an owner withholding is masked on ingestion and is not a comparable pair',
         );
         assert.equal(
-            ReviewReport_Schema.safeParse(
-                report([{ ...withoutAgent, userVerdict: 'withheld', fixStatus: 'withheld' }]),
-            ).success,
+            ReviewReport_Schema.safeParse(report([{ ...withoutAgent, userVerdict: 'withheld', fixStatus: 'withheld' }]))
+                .success,
             true,
             'no independent agent recommendation is required for a withheld owner verdict',
         );
@@ -237,18 +245,21 @@ describe('ReviewReport_Schema minimization', () => {
         };
         for (const positive of ['fix-now', 'put-in-backlog', 'too-expensive-to-fix']) {
             assert.equal(
-                ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: positive, fixStatus: 'deferred' }])).success,
+                ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: positive, fixStatus: 'deferred' }]))
+                    .success,
                 true,
             );
         }
         for (const negative of ['false-positive', 'irrelevant', 'trivial', 'spam', 'not-worth-fixing']) {
             assert.equal(
-                ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: negative, fixStatus: 'skipped' }])).success,
+                ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: negative, fixStatus: 'skipped' }]))
+                    .success,
                 true,
                 negative,
             );
             assert.equal(
-                ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: negative, fixStatus: 'fixed' }])).success,
+                ReviewReport_Schema.safeParse(report([{ ...suspected, userVerdict: negative, fixStatus: 'fixed' }]))
+                    .success,
                 false,
                 'rejected findings cannot claim a fix',
             );
