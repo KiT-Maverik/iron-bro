@@ -78,9 +78,9 @@ Only these tables are writable:
 - `signals`: insert and partial update (name is `name`, **not** title).
 - `signal_sets`: insert and partial update.
 - `sources`: insert `{type,title,url,affiliations?}` and partial update by source UUID (filename); optional checkpoint `lastReviewedCommitSha` for repositories.
-- `signal_sets`: optionally specify `sourceUrl` to reference an existing canonical source.
+- `signal_sets`: optionally specify `sourceRef` in the form `book|https://...` to reference an existing or same-batch canonical source. The assignment is applied after source insertion.
 - `signal_set_members`: insert only, fields `setSlug` and `signalSlug`.
-- `signal_sources`: insert only, fields `signalSlug` and `sourceUrl`.
+- `signal_sources`: insert only, fields `signalSlug` and typed `sourceRef` (e.g. `article|https://example.org/post`).
 
 For entities with a slug, the insertion file name must equal the slug. Sources inserts have arbitrary safe filenames; Source updates use the UUID as the filename. For other updates,
 the file name is the current slug; signal updates can also use `CDQ-220.json` (category/index).
@@ -125,7 +125,7 @@ pending/
 in PostgreSQL or be newly inserted in the selected batch. An unselected pending
 insertion is **not** automatically added; an unresolved reference fails safely.
 
-Order: signals/sets → sources → association tables. PostgreSQL creates
+Order: signals/sets → sources → deferred set-to-source assignments → association tables. PostgreSQL creates
 UUIDs; the executor captures them through `RETURNING` and holds them in an in-memory
 map for dependent inserts. All operations share one PostgreSQL transaction. A
 failure rolls back the entire batch, and leaves files untouched.

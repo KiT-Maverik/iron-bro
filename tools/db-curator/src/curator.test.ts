@@ -116,7 +116,7 @@ test('insert files reject database identity, computed numbers and arbitrary prop
     );
 });
 
-test('dependency phases put sets and signals before sources and associations', () => {
+test('dependency phases put sets before sources; set source references are deferred', () => {
     assert.ok(PHASES[0].includes('signal_sets'));
     assert.ok(PHASES[1].includes('sources'));
     assert.ok(PHASES[2].includes('signal_set_members'));
@@ -151,10 +151,31 @@ test('preview resolves signal public code and detects stale updates', async () =
     assert.notEqual(a.planId, b.planId);
 });
 
+test('typed Source references distinguish book and article with the same URL', async () => {
+    const url = 'https://example.org/shared';
+    const files = [
+        file('sources', 'insert', 'book', { type: 'book', title: 'Book', url }),
+        file('sources', 'insert', 'article', { type: 'article', title: 'Article', url }),
+        file('signal_sources', 'insert', 'article-link', {
+            signalSlug: 'existing-signal', sourceRef: 'article|' + url,
+        }),
+        file('signal_sets', 'insert', 'book-set', {
+            slug: 'book-set', name: 'Book Set', sourceRef: 'book|' + url,
+        }),
+    ];
+    const { client } = fakeDb({
+        'signals:existing-signal': { id: 'signal-id', slug: 'existing-signal' },
+    });
+    const plan = await buildPlan(client, files, ['sources', 'signal_sources', 'signal_sets']);
+    assert.equal(plan.preview.counts.insert, 4);
+    assert.equal(plan.changes[2]?.references?.sourceRef, '@pending:sources:article|' + url);
+    assert.equal(plan.changes[3]?.references?.sourceRef, '@pending:sources:book|' + url);
+});
+
 test('unknown association reference is rejected before apply', async () => {
     const change = file('signal_sources', 'insert', 'missing', {
         signalSlug: 'missing',
-        sourceUrl: 'https://example.org/missing',
+        sourceRef: 'article|https://example.org/missing',
     });
     await assert.rejects(buildPlan(fakeDb({}).client, [change], ['signal_sources']), /Missing reference/);
 });

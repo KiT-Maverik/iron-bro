@@ -41,9 +41,14 @@ const SLUG_TABLES = new Set<TableName>(['signals', 'signal_sets']);
 const ID_TABLES: Readonly<Record<string, TableName>> = {
     setSlug: 'signal_sets',
     signalSlug: 'signals',
-    sourceUrl: 'sources',
+    sourceRef: 'sources',
     signalSetSlug: 'signal_sets',
 };
+
+function sourceIdentity(type: unknown, url: unknown): string {
+    if (typeof type !== 'string' || typeof url !== 'string') throw new Error('Invalid source identity');
+    return type + '|' + url;
+}
 
 function quoted(column: string): string {
     // Never accept dynamic identifiers that have not appeared in our hardcoded registry.
@@ -181,12 +186,16 @@ async function getRow(client: QueryClient, table: TableName, key: string): Promi
         return result.rows[0] as Row | undefined;
     }
     if (table === 'sources') {
-        const lookupById = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/.test(key);
+        if (/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(key)) {
+            const result = await client.query('SELECT ' + columns + ' FROM "sources" WHERE id = $1', [key]);
+            return result.rows[0] as Row | undefined;
+        }
+        const delimiter = key.indexOf('|');
+        if (delimiter < 0) throw new Error('Source reference must specify type and URL');
         const result = await client.query(
-            'SELECT ' + columns + ' FROM "sources" WHERE ' + (lookupById ? 'id' : 'url') + ' = $1 LIMIT 2',
-            [key],
+            'SELECT ' + columns + ' FROM "sources" WHERE type = $1 AND url = $2',
+            [key.slice(0, delimiter), key.slice(delimiter + 1)],
         );
-        if (result.rows.length > 1) throw new Error('Ambiguous source URL; use source UUID');
         return result.rows[0] as Row | undefined;
     }
     const result = await client.query('SELECT ' + columns + ' FROM ' + quoted(table) + ' WHERE slug = $1', [key]);
@@ -223,7 +232,7 @@ export async function buildPlan(
 ): Promise<Plan> {
     const staged = new Set<string>();
     for (const file of files) {
-        const identity = file.table === 'sources' ? file.data.url : file.data.slug;
+        const identity = file.table === 'sources' ? sourceIdentity(file.data.type, file.data.url) : file.data.slug;
         if (file.operation === 'insert' && typeof identity === 'string') {
             const key = refKey(file.table, identity);
             if (staged.has(key)) throw new Error('Duplicate pending insertion: ' + key);
@@ -236,7 +245,7 @@ export async function buildPlan(
     for (const file of files) {
         const item: PlanItem = { file };
         if (file.operation === 'insert' && (SLUG_TABLES.has(file.table) || file.table === 'sources')) {
-            const identity = file.table === 'sources' ? file.data.url : file.data.slug;
+            const identity = file.table === 'sources' ? sourceIdentity(file.data.type, file.data.url) : file.data.slug;
             if (await getRow(client, file.table, String(identity)))
                 throw new Error(file.relativePath + ': identity already exists; do not overwrite');
         }
@@ -273,7 +282,7 @@ export async function buildPlan(
             const columns =
                 file.table === 'signal_set_members'
                     ? (['setSlug', 'signalSlug'] as const)
-                    : (['signalSlug', 'sourceUrl'] as const);
+                    : (['signalSlug', 'sourceRef'] as const);
             const ids = columns.map((field) => refs[field]);
             const key = file.table + ':' + ids.join(':');
             if (pairs.has(key)) throw new Error(file.relativePath + ': duplicate association in pending batch');
@@ -352,6 +361,8 @@ async function executeChange(
     const columns = COLUMNS[file.table];
     const entries: [string, unknown][] = [];
     for (const [field, value] of Object.entries(file.data)) {
+        // Source references on sets are resolved after the source insert phase.
+        if (file.table === 'signal_sets' && field === 'sourceRef') continue;
         const name = columns[field];
         if (!name) throw new Error('Unapproved column: ' + field);
         const resolved =
@@ -373,17 +384,18 @@ async function executeChange(
                 ') VALUES (' +
                 placeholders +
                 ') RETURNING ' +
-                (SLUG_TABLES.has(file.table) ? 'id, slug' : file.table === 'sources' ? 'id, url' : '1 AS affected'),
+                (SLUG_TABLES.has(file.table) ? 'id, slug' : file.table === 'sources' ? 'id, type, url' : '1 AS affected'),
             entries.map(([, value]) => value),
         );
         const row = result.rows[0] as Row | undefined;
         if (!row) throw new Error('INSERT returned no row: ' + file.relativePath);
         if (typeof row.id === 'string' && typeof row.slug === 'string') ids.set(refKey(file.table, row.slug), row.id);
         if (file.table === 'sources' && typeof row.id === 'string' && typeof row.url === 'string')
-            ids.set(refKey('sources', row.url), row.id);
+            ids.set(refKey('sources', sourceIdentity(row.type, row.url)), row.id);
         return { file: file.relativePath, ...(typeof row.id === 'string' ? { id: row.id } : {}) };
     }
     if (!existingId) throw new Error('Missing update target');
+    if (!entries.length && file.table === 'signal_sets') return { file: file.relativePath, id: existingId };
     const setClauses = entries.map(([name], index) => quoted(name) + ' = $' + (index + 1)).join(', ');
     const result = await client.query(
         'UPDATE ' +
@@ -459,16 +471,35 @@ export async function applyChanges(input: unknown) {
     try {
         await client.query('BEGIN');
         try {
+            // Match report/rebuild scoring lock ordering before catalog entity rows.
+            await client.query('SELECT pg_advisory_xact_lock(47653, 1)');
             await client.query('SELECT pg_advisory_xact_lock(19061, 22001)');
             const plan = await buildPlan(client, files, selected, true);
             if (plan.planId !== planId) throw new Error('STALE_PLAN: preview again before applying');
             const ids = new Map<string, string>();
-            for (const phase of PHASES)
+            for (const phase of PHASES) {
                 for (const table of phase) {
                     for (const item of plan.changes.filter((entry) => entry.file.table === table)) {
                         completed.push(await executeChange(client, item, ids));
                     }
                 }
+                // Sets are created first so Sources can reference their UUIDs in affiliations.
+                // Set.source_id is deferred until AFTER sources are created in this transaction.
+                if (phase.includes('sources')) {
+                    for (const item of plan.changes.filter(
+                        (entry) => entry.file.table === 'signal_sets' && typeof entry.file.data.sourceRef === 'string',
+                    )) {
+                        const { file } = item;
+                        const setId = item.existingId ?? ids.get(refKey('signal_sets', String(file.data.slug)));
+                        if (!setId) throw new Error('Could not resolve Signal Set for deferred source');
+                        const sourceId = await getReferenceId(client, ids, 'sourceRef', String(file.data.sourceRef));
+                        const updated = await client.query('UPDATE "signal_sets" SET source_id = $1 WHERE id = $2', [
+                            sourceId, setId,
+                        ]);
+                        if (updated.rowCount !== 1) throw new Error('Deferred source assignment failed');
+                    }
+                }
+            }
             await assertFilesUnchanged(files);
             await client.query('COMMIT');
             committed = true;

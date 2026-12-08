@@ -58,6 +58,15 @@ const signalFields = Signal_Insert_Schema.omit({
 const sourceUrl = z
     .url()
     .refine((value) => /^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(value) && URL.canParse(value));
+/** Typed URL reference: unlike a bare URL, this uniquely identifies a Source. */
+const sourceRef = z.string().refine((value) => {
+    const delimiter = value.indexOf('|');
+    if (delimiter < 0) return false;
+    const type = value.slice(0, delimiter);
+    return ['book', 'article', 'repository'].includes(type) &&
+        sourceUrl.safeParse(value.slice(delimiter + 1)).success;
+}, 'Expected source reference in type|https://... format');
+
 const setFields = SignalSet_Insert_Schema.omit({
     id: true,
     weight: true,
@@ -69,7 +78,7 @@ const setFields = SignalSet_Insert_Schema.omit({
         slug,
         name: requiredText,
         description: nullableText,
-        sourceUrl: sourceUrl.optional(),
+        sourceRef: sourceRef.optional(),
     })
     .strict();
 
@@ -95,7 +104,7 @@ export const INSERT_SCHEMAS = {
     signal_sets: setFields,
     sources: sourceFields,
     signal_set_members: z.object({ setSlug: slug, signalSlug: slug }).strict(),
-    signal_sources: z.object({ signalSlug: slug, sourceUrl }).strict(),
+    signal_sources: z.object({ signalSlug: slug, sourceRef }).strict(),
 } as const;
 
 /** Partial updates are allowed, but never change database-owned or natural identity. */
@@ -104,7 +113,7 @@ const update = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) =>
 export const UPDATE_SCHEMAS = {
     signals: update(signalFields.omit({ slug: true, category: true })),
     signal_sets: update(setFields.omit({ slug: true })),
-    sources: update(sourceFields.omit({ url: true })),
+    sources: update(sourceFields.omit({ url: true, type: true })),
 } as const;
 
 export const selectionSchema = z
@@ -141,7 +150,7 @@ export const COLUMNS: Record<TableName, Record<string, string>> = {
         exceptions: 'exceptions',
         reporter: 'reporter',
     },
-    signal_sets: { slug: 'slug', name: 'name', description: 'description', type: 'type', sourceUrl: 'source_id' },
+    signal_sets: { slug: 'slug', name: 'name', description: 'description', type: 'type', sourceRef: 'source_id' },
     sources: {
         type: 'type',
         title: 'title',
@@ -150,7 +159,7 @@ export const COLUMNS: Record<TableName, Record<string, string>> = {
         lastReviewedCommitSha: 'last_reviewed_commit_sha',
     },
     signal_set_members: { setSlug: 'set_id', signalSlug: 'signal_id' },
-    signal_sources: { signalSlug: 'signal_id', sourceUrl: 'source_id' },
+    signal_sources: { signalSlug: 'signal_id', sourceRef: 'source_id' },
 };
 
 /** Referenced independent entities are committed before dependent rows. */
