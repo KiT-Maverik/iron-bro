@@ -53,6 +53,8 @@ export const ReviewReportItem_Schema = z
         checkStatus: z.enum(reportedCheckStatuses),
         finding: z.enum(reviewCheckConstraints.finding.enum),
         userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
+        /** Agent's independent suggestion, made before the owner finalizes the verdict. */
+        agentSuggestedVerdict: z.enum(reviewCheckConstraints.agentSuggestedVerdict.enum).optional(),
         fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
         userNote: z
             .string()
@@ -80,6 +82,13 @@ export const ReviewReportItem_Schema = z
     })
     .strict()
     .superRefine((item, context) => {
+        if (item.agentSuggestedVerdict && (item.checkStatus !== 'checked' || item.finding !== 'suspected')) {
+            context.addIssue({
+                code: 'custom',
+                path: ['agentSuggestedVerdict'],
+                message: 'An agent verdict is only meaningful for a checked, suspected finding',
+            });
+        }
         if (item.modelProvenance?.reviewingModel && item.checkStatus !== 'checked') {
             context.addIssue({
                 code: 'custom',
