@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 1,
+  "sourceKey": "expo",
+  "repository": "expo/skills",
+  "analysisSnapshotSha": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "sourceHeadAtCompletionSha": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "reviewedAt": "2026-12-06",
+  "originalCandidateCount": 22,
+  "activeCandidateCount": 15,
+  "decisionCounts": {
+    "NEW": 15,
+    "DUPLICATE": 0,
+    "ENRICH": 7,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "comparisonScope": "Current child PR and integrated candidates in latest PR #160 GitHub branch only; neither PostgreSQL nor still-unmerged sibling PRs examined",
+  "dbCatalogChecked": false,
+  "DB_CURATOR_CHECK": [],
+  "localPendingPopulated": false,
+  "previewExecuted": false,
+  "dbApplied": false,
+  "existingCanonicalSeedEdits": [
+    {
+      "removedCandidateSlug": "failed-mobile-save-discards-unsaved-input",
+      "canonicalSlug": "unsaved-form-state-lost-on-navigation",
+      "canonicalGroup": "vercel",
+      "stagedInsertUpdatedInCanonicalSource": true
+    },
+    {
+      "removedCandidateSlug": "gesture-animation-triggers-react-renders-every-frame",
+      "canonicalSlug": "react-updates-rerender-unrelated-subtrees",
+      "canonicalGroup": "addy-osmani",
+      "stagedInsertUpdatedInCanonicalSource": true
+    },
+    {
+      "removedCandidateSlug": "native-interactive-control-lacks-accessible-name-or-state",
+      "canonicalSlug": "interactive-controls-without-accessible-names",
+      "canonicalGroup": "vercel",
+      "stagedInsertUpdatedInCanonicalSource": true
+    },
+    {
+      "removedCandidateSlug": "public-expo-environment-variable-contains-server-secret",
+      "canonicalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "canonicalGroup": "cloudflare",
+      "stagedInsertUpdatedInCanonicalSource": true
+    },
+    {
+      "removedCandidateSlug": "release-workflow-runs-unreviewed-code-with-signing-credentials",
+      "canonicalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "canonicalGroup": "github-copilot",
+      "stagedInsertUpdatedInCanonicalSource": true
+    },
+    {
+      "removedCandidateSlug": "static-export-exposes-per-user-web-loader-data",
+      "canonicalSlug": "user-specific-response-served-through-shared-cache",
+      "canonicalGroup": "vercel",
+      "stagedInsertUpdatedInCanonicalSource": true
+    },
+    {
+      "removedCandidateSlug": "unbounded-expo-ui-list-renders-every-record",
+      "canonicalSlug": "nonvirtualized-large-react-native-feed",
+      "canonicalGroup": "vercel",
+      "stagedInsertUpdatedInCanonicalSource": true
+    }
+  ],
+  "setProposals": [
+    {
+      "slug": "expo-mobile-engineering-failure-modes",
+      "type": "other",
+      "name": "Expo and React Native Engineering Failure Modes",
+      "approved": false,
+      "canonicalSlugs": [
+        "auth-token-stored-in-unprotected-mobile-key-value-storage",
+        "brownfield-react-native-feature-depends-on-metro-in-release",
+        "eas-build-archive-includes-gitignored-secrets",
+        "expo-module-renaming-breaks-autolinking",
+        "expo-modules-migration-blocks-js-thread",
+        "unsaved-form-state-lost-on-navigation",
+        "react-updates-rerender-unrelated-subtrees",
+        "keyboard-obscures-mobile-form-primary-action",
+        "loading-state-is-mistaken-for-empty-results",
+        "mobile-qa-runs-against-a-stale-release-binary",
+        "interactive-controls-without-accessible-names",
+        "native-route-depends-on-web-only-loader",
+        "obsolete-network-response-overwrites-current-screen-data",
+        "ota-channel-points-to-an-unintended-release-branch",
+        "ota-update-targets-incompatible-native-runtime",
+        "persisted-auth-state-redirects-before-hydration",
+        "platform-specific-expo-ui-import-crashes-shared-screen",
+        "ported-native-screen-uses-relative-web-api-url",
+        "worker-credentials-embedded-in-source-or-public-configuration",
+        "privileged-ci-executes-untrusted-build-artifacts",
+        "user-specific-response-served-through-shared-cache",
+        "nonvirtualized-large-react-native-feed"
+      ],
+      "memberOperationsStaged": 0,
+      "reason": "New catalog set has no registered identity or explicit approval"
+    },
+    {
+      "slug": "company-expo",
+      "type": "other",
+      "name": "Expo",
+      "approved": false,
+      "canonicalSlugs": [
+        "auth-token-stored-in-unprotected-mobile-key-value-storage",
+        "brownfield-react-native-feature-depends-on-metro-in-release",
+        "eas-build-archive-includes-gitignored-secrets",
+        "expo-module-renaming-breaks-autolinking",
+        "expo-modules-migration-blocks-js-thread",
+        "unsaved-form-state-lost-on-navigation",
+        "react-updates-rerender-unrelated-subtrees",
+        "keyboard-obscures-mobile-form-primary-action",
+        "loading-state-is-mistaken-for-empty-results",
+        "mobile-qa-runs-against-a-stale-release-binary",
+        "interactive-controls-without-accessible-names",
+        "native-route-depends-on-web-only-loader",
+        "obsolete-network-response-overwrites-current-screen-data",
+        "ota-channel-points-to-an-unintended-release-branch",
+        "ota-update-targets-incompatible-native-runtime",
+        "persisted-auth-state-redirects-before-hydration",
+        "platform-specific-expo-ui-import-crashes-shared-screen",
+        "ported-native-screen-uses-relative-web-api-url",
+        "worker-credentials-embedded-in-source-or-public-configuration",
+        "privileged-ci-executes-untrusted-build-artifacts",
+        "user-specific-response-served-through-shared-cache",
+        "nonvirtualized-large-react-native-feed"
+      ],
+      "memberOperationsStaged": 0,
+      "reason": "Verified publisher but company-expo is not an existing canonical set; approval required before DB registration"
+    }
+  ],
+  "candidates": [
+    {
+      "candidateSlug": "auth-token-stored-in-unprotected-mobile-key-value-storage",
+      "decision": "NEW",
+      "canonicalSignalSlug": "auth-token-stored-in-unprotected-mobile-key-value-storage",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-native",
+        "expo-skill-web-to-native",
+        "expo-skill-fetching"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/auth-token-stored-in-unprotected-mobile-key-value-storage.json",
+        "signal_publications/insert/auth-token-stored-in-unprotected-mobile-key-value-storage--expo-skill-native.json",
+        "signal_publications/insert/auth-token-stored-in-unprotected-mobile-key-value-storage--expo-skill-web-to-native.json",
+        "signal_publications/insert/auth-token-stored-in-unprotected-mobile-key-value-storage--expo-skill-fetching.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "brownfield-react-native-feature-depends-on-metro-in-release",
+      "decision": "NEW",
+      "canonicalSignalSlug": "brownfield-react-native-feature-depends-on-metro-in-release",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-brownfield"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/brownfield-react-native-feature-depends-on-metro-in-release.json",
+        "signal_publications/insert/brownfield-react-native-feature-depends-on-metro-in-release--expo-skill-brownfield.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "eas-build-archive-includes-gitignored-secrets",
+      "decision": "NEW",
+      "canonicalSignalSlug": "eas-build-archive-includes-gitignored-secrets",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-stores"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/eas-build-archive-includes-gitignored-secrets.json",
+        "signal_publications/insert/eas-build-archive-includes-gitignored-secrets--expo-skill-stores.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "expo-module-renaming-breaks-autolinking",
+      "decision": "NEW",
+      "canonicalSignalSlug": "expo-module-renaming-breaks-autolinking",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-migrate"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/expo-module-renaming-breaks-autolinking.json",
+        "signal_publications/insert/expo-module-renaming-breaks-autolinking--expo-skill-migrate.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "expo-modules-migration-blocks-js-thread",
+      "decision": "NEW",
+      "canonicalSignalSlug": "expo-modules-migration-blocks-js-thread",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-migrate"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/expo-modules-migration-blocks-js-thread.json",
+        "signal_publications/insert/expo-modules-migration-blocks-js-thread--expo-skill-migrate.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "failed-mobile-save-discards-unsaved-input",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "unsaved-form-state-lost-on-navigation",
+      "canonicalGroup": "vercel",
+      "rationale": "Same unsaved draft is destroyed before persistence; canonical now covers pending saves, failed mutations and navigation.",
+      "sourcePublicationSlugs": [
+        "expo-skill-fetching",
+        "expo-skill-native"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/unsaved-form-state-lost-on-navigation--expo-skill-fetching.json",
+        "signal_publications/insert/unsaved-form-state-lost-on-navigation--expo-skill-native.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "gesture-animation-triggers-react-renders-every-frame",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "react-updates-rerender-unrelated-subtrees",
+      "canonicalGroup": "addy-osmani",
+      "rationale": "Same frequent unnecessary React work; canonical now covers Reanimated gesture callbacks and native frame pacing.",
+      "sourcePublicationSlugs": [
+        "expo-skill-animation"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/react-updates-rerender-unrelated-subtrees--expo-skill-animation.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "keyboard-obscures-mobile-form-primary-action",
+      "decision": "NEW",
+      "canonicalSignalSlug": "keyboard-obscures-mobile-form-primary-action",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-native",
+        "expo-skill-design"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/keyboard-obscures-mobile-form-primary-action.json",
+        "signal_publications/insert/keyboard-obscures-mobile-form-primary-action--expo-skill-native.json",
+        "signal_publications/insert/keyboard-obscures-mobile-form-primary-action--expo-skill-design.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "loading-state-is-mistaken-for-empty-results",
+      "decision": "NEW",
+      "canonicalSignalSlug": "loading-state-is-mistaken-for-empty-results",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-fetching",
+        "expo-skill-design"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/loading-state-is-mistaken-for-empty-results.json",
+        "signal_publications/insert/loading-state-is-mistaken-for-empty-results--expo-skill-fetching.json",
+        "signal_publications/insert/loading-state-is-mistaken-for-empty-results--expo-skill-design.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "mobile-qa-runs-against-a-stale-release-binary",
+      "decision": "NEW",
+      "canonicalSignalSlug": "mobile-qa-runs-against-a-stale-release-binary",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-simulator"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/mobile-qa-runs-against-a-stale-release-binary.json",
+        "signal_publications/insert/mobile-qa-runs-against-a-stale-release-binary--expo-skill-simulator.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "native-interactive-control-lacks-accessible-name-or-state",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "interactive-controls-without-accessible-names",
+      "canonicalGroup": "vercel",
+      "rationale": "Same inaccessible interactive control semantics; canonical now includes native role, state, VoiceOver and TalkBack.",
+      "sourcePublicationSlugs": [
+        "expo-skill-design",
+        "expo-skill-native"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/interactive-controls-without-accessible-names--expo-skill-design.json",
+        "signal_publications/insert/interactive-controls-without-accessible-names--expo-skill-native.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "native-route-depends-on-web-only-loader",
+      "decision": "NEW",
+      "canonicalSignalSlug": "native-route-depends-on-web-only-loader",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-fetching"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/native-route-depends-on-web-only-loader.json",
+        "signal_publications/insert/native-route-depends-on-web-only-loader--expo-skill-fetching.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "obsolete-network-response-overwrites-current-screen-data",
+      "decision": "NEW",
+      "canonicalSignalSlug": "obsolete-network-response-overwrites-current-screen-data",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-fetching"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/obsolete-network-response-overwrites-current-screen-data.json",
+        "signal_publications/insert/obsolete-network-response-overwrites-current-screen-data--expo-skill-fetching.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "ota-channel-points-to-an-unintended-release-branch",
+      "decision": "NEW",
+      "canonicalSignalSlug": "ota-channel-points-to-an-unintended-release-branch",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-update"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/ota-channel-points-to-an-unintended-release-branch.json",
+        "signal_publications/insert/ota-channel-points-to-an-unintended-release-branch--expo-skill-update.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "ota-update-targets-incompatible-native-runtime",
+      "decision": "NEW",
+      "canonicalSignalSlug": "ota-update-targets-incompatible-native-runtime",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-update"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/ota-update-targets-incompatible-native-runtime.json",
+        "signal_publications/insert/ota-update-targets-incompatible-native-runtime--expo-skill-update.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "persisted-auth-state-redirects-before-hydration",
+      "decision": "NEW",
+      "canonicalSignalSlug": "persisted-auth-state-redirects-before-hydration",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-fetching"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/persisted-auth-state-redirects-before-hydration.json",
+        "signal_publications/insert/persisted-auth-state-redirects-before-hydration--expo-skill-fetching.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "platform-specific-expo-ui-import-crashes-shared-screen",
+      "decision": "NEW",
+      "canonicalSignalSlug": "platform-specific-expo-ui-import-crashes-shared-screen",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-ui"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/platform-specific-expo-ui-import-crashes-shared-screen.json",
+        "signal_publications/insert/platform-specific-expo-ui-import-crashes-shared-screen--expo-skill-ui.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "ported-native-screen-uses-relative-web-api-url",
+      "decision": "NEW",
+      "canonicalSignalSlug": "ported-native-screen-uses-relative-web-api-url",
+      "canonicalGroup": "expo",
+      "rationale": "Independent failure mechanism with source- and runtime-specific evidence, no semantic duplicate in integrated GitHub source candidates.",
+      "sourcePublicationSlugs": [
+        "expo-skill-web-to-native"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/ported-native-screen-uses-relative-web-api-url.json",
+        "signal_publications/insert/ported-native-screen-uses-relative-web-api-url--expo-skill-web-to-native.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "public-expo-environment-variable-contains-server-secret",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "worker-credentials-embedded-in-source-or-public-configuration",
+      "canonicalGroup": "cloudflare",
+      "rationale": "Same privileged server secret exposed through public client bundle/config; canonical now includes EXPO_PUBLIC_ inlining and mobile release assets.",
+      "sourcePublicationSlugs": [
+        "expo-skill-fetching",
+        "expo-skill-hosting"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/worker-credentials-embedded-in-source-or-public-configuration--expo-skill-fetching.json",
+        "signal_publications/insert/worker-credentials-embedded-in-source-or-public-configuration--expo-skill-hosting.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "release-workflow-runs-unreviewed-code-with-signing-credentials",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Same unreviewed executable input crossing into release job with protected credentials; canonical now includes EAS signing and source refs.",
+      "sourcePublicationSlugs": [
+        "expo-skill-stores",
+        "expo-skill-workflows"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/privileged-ci-executes-untrusted-build-artifacts--expo-skill-stores.json",
+        "signal_publications/insert/privileged-ci-executes-untrusted-build-artifacts--expo-skill-workflows.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "static-export-exposes-per-user-web-loader-data",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "user-specific-response-served-through-shared-cache",
+      "canonicalGroup": "vercel",
+      "rationale": "Same viewer-dependent private response made available to unrelated visitors via shared output; canonical now includes build-time Expo Router static artifacts.",
+      "sourcePublicationSlugs": [
+        "expo-skill-fetching"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/user-specific-response-served-through-shared-cache--expo-skill-fetching.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    },
+    {
+      "candidateSlug": "unbounded-expo-ui-list-renders-every-record",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "nonvirtualized-large-react-native-feed",
+      "canonicalGroup": "vercel",
+      "rationale": "Same eager mounting of unbounded native list rows; canonical now covers @expo/ui List as well as ScrollView.",
+      "sourcePublicationSlugs": [
+        "expo-skill-ui"
+      ],
+      "proposedSetSlugs": [
+        "expo-mobile-engineering-failure-modes",
+        "company-expo"
+      ],
+      "selectedApprovedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/nonvirtualized-large-react-native-feed--expo-skill-ui.json"
+      ],
+      "sourceCommit": "1223b9b2e3e2081f6728369472601990515d9c58"
+    }
+  ],
+  "operationCounts": {
+    "signalsInsert": 15,
+    "publicationsInsert": 13,
+    "signalPublicationsInsert": 30,
+    "signalSetMembersInsert": 0,
+    "signalSetsInsert": 0,
+    "total": 58
+  }
+}
