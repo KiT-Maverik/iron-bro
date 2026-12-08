@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import { qaContent } from './qa.content';
 import { performanceMetricQuestions } from './performanceMetricQuestions';
 
-test('all three performance metric tooltip explanations come from the canonical Q&A data', () => {
+test('all four performance metric tooltip explanations come from the canonical Q&A data', () => {
     assert.ok(qaContent.categories.some((category) => category.id === 'metrics'));
     const metricItems = qaContent.items.filter((item) => item.category === 'metrics');
-    assert.equal(metricItems.length, 3);
+    assert.equal(metricItems.length, 4);
     for (const item of performanceMetricQuestions) {
         assert.ok(metricItems.includes(item), item.id);
         assert.ok(item.question.length > 10);
