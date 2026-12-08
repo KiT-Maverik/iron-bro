@@ -32,6 +32,7 @@ export { userConstraints } from './user.constraints.js';
 export { reviewSessionConstraints, reportDisclosureValue } from './reviewSession.constraints.js';
 export {
     reviewCheckConstraints,
+    normalizeAgentSuggestedVerdict,
     reportedCheckStatuses,
     reportPlaceholderValues,
     reviewStatisticParameters,
