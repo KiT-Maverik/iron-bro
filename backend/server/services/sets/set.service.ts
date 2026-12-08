@@ -91,6 +91,7 @@ export async function listSignalSets(
                 weight: SignalSets_Table.weight,
                 rating: SignalSets_Table.rating,
                 performanceScore: SignalSets_Table.performanceScore,
+                concordance: SignalSets_Table.concordance,
                 // Match the privacy gate used by getPublicSignalSetStatistics.
                 publicDeliveries: sql<number>`(
                     SELECT count(*) FROM ${SignalDeliveries_Table} AS deliveries
@@ -148,13 +149,13 @@ export async function listSignalSets(
     }
 
     return {
-        sets: sets.map(({ weight, rating, performanceScore, publicDeliveries, memberServed, ...set }) => ({
+        sets: sets.map(({ weight, rating, performanceScore, concordance, publicDeliveries, memberServed, ...set }) => ({
             ...set,
             ...deriveSignalSetDirectoryMetadata(grouped.get(set.id) ?? []),
             performance:
                 publicDeliveries < MIN_PUBLIC_STATISTICS_DELIVERIES
                     ? null
-                    : { served: memberServed, scores: { weight, rating, performanceScore } },
+                    : { served: memberServed, scores: { weight, rating, performanceScore, concordance } },
         })),
         totalCount: total[0]?.value ?? 0,
     };
