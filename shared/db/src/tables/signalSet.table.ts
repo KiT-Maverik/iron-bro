@@ -21,7 +21,10 @@ export const SignalSets_Table = pgTable(
         concordance: doublePrecision('concordance'),
     },
     (table) => [
-        check('signal_sets_concordance_range', sql`${table.concordance} IS NULL OR (${table.concordance} >= 0 AND ${table.concordance} <= 100)`),
+        check(
+            'signal_sets_concordance_range',
+            sql`${table.concordance} IS NULL OR (${table.concordance} >= 0 AND ${table.concordance} <= 100)`,
+        ),
         check('signal_sets_type_valid', inArray(table.type, [...signalSetTypeValues]).inlineParams()),
         check(
             'signal_sets_slug_format',
