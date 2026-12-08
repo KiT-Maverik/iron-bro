@@ -7,6 +7,7 @@ import {
     claimEmailVerifySchema,
     claimStartSchema,
     claimStatusSchema,
+    claimXStartSchema,
     claimXVerifySchema,
     completeIronbroXClaim,
     getIronbroClaimStatus,
@@ -52,5 +53,5 @@ agentAuthRouter.post(
     '/auth/claim/email/verify',
     route((raw) => verifyIronbroClaimEmail(claimEmailVerifySchema.parse(raw))),
 );
-agentAuthRouter.post('/auth/claim/x/start', route((raw) => startIronbroXClaim(claimStatusSchema.parse(raw))));
+agentAuthRouter.post('/auth/claim/x/start', route((raw) => startIronbroXClaim(claimXStartSchema.parse(raw))));
 agentAuthRouter.post('/auth/claim/x/verify', route((raw) => completeIronbroXClaim(claimXVerifySchema.parse(raw))));

@@ -40,9 +40,12 @@ export const claimEmailVerifySchema = z
     })
     .strict();
 export const claimStatusSchema = z.object({ claimToken: z.string().regex(/^ibclaim_[A-Za-z0-9_-]{43}$/) }).strict();
+const claimProof = z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/);
+export const claimXStartSchema = claimStatusSchema.extend({ proof: claimProof });
 export const claimXVerifySchema = z
     .object({
         claimToken: z.string().regex(/^ibclaim_[A-Za-z0-9_-]{43}$/),
+        proof: claimProof,
         postUrl: z.url().max(400),
     })
     .strict();
@@ -65,6 +68,18 @@ const otpDigest = (claimHash: string, code: string) =>
 /** Stable across reloads; claim URL alone never reveals the HMAC key. */
 const xChallenge = (claimHash: string) =>
     'IB-' + createHmac('sha256', otpKey()).update('x-claim:' + claimHash).digest('hex').slice(0, 16).toUpperCase();
+
+/** Issued ONLY by successful OTP verification to the web server, then kept in an HttpOnly cookie. */
+const continuationProof = (claimHash: string, emailVerifiedAt: Date) =>
+    'ibproof_' + createHmac('sha256', otpKey())
+        .update('email-proof:' + claimHash + ':' + emailVerifiedAt.toISOString())
+        .digest('base64url');
+const requireContinuationProof = (proof: string, claimHash: string, verifiedAt: Date) => {
+    const expected = Buffer.from(continuationProof(claimHash, verifiedAt), 'utf8');
+    const actual = Buffer.from(proof, 'utf8');
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual))
+        throw new McpHttpError(403, 'EMAIL_PROOF_REQUIRED', 'Email verification from this browser is required');
+};
 
 /** A new agent is its own UUID principal; no human or OAuth identity is fabricated. */
 export async function registerIronbro(raw: unknown) {
@@ -274,18 +289,19 @@ export async function verifyIronbroClaimEmail(raw: unknown) {
         await tx.update(AgentClaims_Table)
             .set({ otpHash: null, otpExpiresAt: null })
             .where(eq(AgentClaims_Table.id, claim.id));
+        const verifiedAt = now();
         await tx.update(RegistrationFlows_Table)
-            .set({ emailVerifiedAt: now(), lastActivityAt: now() })
+            .set({ emailVerifiedAt: verifiedAt, lastActivityAt: verifiedAt })
             .where(eq(RegistrationFlows_Table.claimId, claim.id));
-        return true;
+        return verifiedAt;
     });
     if (!result) throw new McpHttpError(401, 'EMAIL_VERIFICATION_FAILED', 'Invalid or expired verification code');
-    return { verified: true };
+    return { verified: true, proof: continuationProof(claimHash, result) };
 }
 
 /** Record the deliberate outbound click, not a fabricated post or OAuth grant. */
 export async function startIronbroXClaim(raw: unknown) {
-    const { claimToken } = claimStatusSchema.parse(raw);
+    const { claimToken, proof } = claimXStartSchema.parse(raw);
     if (!process.env.IRON_BRO_X_BEARER_TOKEN)
         throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'X verification is not configured');
     const claimHash = sha256(claimToken);
@@ -294,6 +310,7 @@ export async function startIronbroXClaim(raw: unknown) {
         const [flow] = await tx.select().from(RegistrationFlows_Table)
             .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
         if (!flow?.emailVerifiedAt) throw pendingClaimError();
+        requireContinuationProof(proof, claimHash, flow.emailVerifiedAt);
         await tx.update(RegistrationFlows_Table).set({
             xStartedAt: sql`coalesce(${RegistrationFlows_Table.xStartedAt}, now())`,
             lastActivityAt: now(),
@@ -315,6 +332,7 @@ export async function completeIronbroXClaim(raw: unknown) {
         const [flow] = await tx.select().from(RegistrationFlows_Table)
             .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
         if (!flow?.emailVerifiedAt || !flow.xStartedAt || !claim.pendingEmail) throw pendingClaimError();
+        requireContinuationProof(input.proof, claimHash, flow.emailVerifiedAt);
         if (flow.xAttempts >= 5)
             throw new McpHttpError(429, 'X_VERIFICATION_LIMIT', 'Too many X verification attempts');
         await tx.update(RegistrationFlows_Table).set({
@@ -346,6 +364,7 @@ export async function completeIronbroXClaim(raw: unknown) {
             if (!flow?.emailVerifiedAt || !flow.xStartedAt || !claim.pendingEmail ||
                 post.createdAt.getTime() < flow.emailVerifiedAt.getTime())
                 throw pendingClaimError();
+            requireContinuationProof(input.proof, claimHash, flow.emailVerifiedAt);
             const [owner] = await tx.insert(Meatbags_Table).values({ email: claim.pendingEmail })
                 .onConflictDoUpdate({ target: Meatbags_Table.email, set: { verifiedAt: now() } })
                 .returning({ id: Meatbags_Table.id });
