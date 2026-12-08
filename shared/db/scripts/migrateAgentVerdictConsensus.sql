@@ -28,12 +28,26 @@ BEGIN
 END
 $migration$;
 
-ALTER TABLE signals ADD CONSTRAINT signals_consensus_score_range CHECK (
-    consensus_score IS NULL OR (consensus_score >= 0 AND consensus_score <= 100)
-);
-ALTER TABLE signal_sets ADD CONSTRAINT signal_sets_consensus_score_range CHECK (
-    consensus_score IS NULL OR (consensus_score >= 0 AND consensus_score <= 100)
-);
+DO $migration$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conrelid = 'signals'::regclass
+        AND conname = 'signals_consensus_score_range'
+    ) THEN
+        ALTER TABLE signals ADD CONSTRAINT signals_consensus_score_range CHECK (
+            consensus_score IS NULL OR (consensus_score >= 0 AND consensus_score <= 100)
+        );
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conrelid = 'signal_sets'::regclass
+        AND conname = 'signal_sets_consensus_score_range'
+    ) THEN
+        ALTER TABLE signal_sets ADD CONSTRAINT signal_sets_consensus_score_range CHECK (
+            consensus_score IS NULL OR (consensus_score >= 0 AND consensus_score <= 100)
+        );
+    END IF;
+END
+$migration$;
 COMMIT;
 
 -- After applying, run the score rebuild under the existing scoring advisory lock:
