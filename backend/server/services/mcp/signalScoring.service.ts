@@ -199,15 +199,13 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
         const comparisonScores = new Map(
             comparisonRows.map((row) => [row.signalId, calculateConsensusScore(row.matched, row.comparable)]),
         );
-        await tx
-            .update(Signals_Table)
-            .set({
-                weight: 0,
-                rating: 0,
-                performanceScore: 0,
-                consensusScore: null,
-                updatedAt: sql`${Signals_Table.updatedAt}`,
-            });
+        await tx.update(Signals_Table).set({
+            weight: 0,
+            rating: 0,
+            performanceScore: 0,
+            consensusScore: null,
+            updatedAt: sql`${Signals_Table.updatedAt}`,
+        });
         for (const row of totals) {
             const scores = calculateSignalScores(row.weight, row.evaluated);
             await tx
