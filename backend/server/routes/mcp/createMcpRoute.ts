@@ -2,6 +2,7 @@ import { Router, type Response } from 'express';
 import { z } from 'zod';
 import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
 import { McpHttpError } from '../../services/mcp/mcp.errors.js';
+import { requireClaimedIronbro } from '../../services/agentIdentity/agentIdentity.service.js';
 import type { McpAuthenticatedRequest } from './authenticateMcp.js';
 
 /** One fully typed HTTP endpoint per route module, with shared error semantics. */
@@ -18,6 +19,11 @@ export function createMcpRoute<S extends z.ZodType, O extends z.ZodType>(
     router.post(fullPath.slice(mcpApiBase.length), async (req: McpAuthenticatedRequest, res: Response) => {
         try {
             const payload = schema.parse(req.body);
+            // Validate tool arguments before touching the database, and keep unknown routes at 404.
+            // Only public-set discovery and reading one's own persona work before human claim.
+            if (fullPath !== mcpApiRoutes.getSets && fullPath !== mcpApiRoutes.getReporterProfile) {
+                await requireClaimedIronbro(req.mcpUserId!);
+            }
             res.json(await operation(payload, req.mcpUserId!));
         } catch (error) {
             if (error instanceof z.ZodError) {

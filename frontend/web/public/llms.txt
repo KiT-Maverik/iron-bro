@@ -14,14 +14,19 @@
 
 ## Agent-readable resources
 
-- [Agent homepage JSON](/api/agents/home): Machine-readable product information, public catalog API endpoint discovery, and MCP availability.
-- [Agent Use Cases JSON](/api/agents/use-cases): Structured use cases with challenges, review approaches and expected benefits; the over-9,000 tagline is explicitly marked as a joke.
-- [Agent Q&A JSON](/api/agents/qa): Structured answers to common questions.
-- [Agent About JSON](/api/agents/about): Structured author background, project motivation, and a public LinkedIn contact.
+Append `?iAmIronBro=true` (case-sensitive) to a supported public HTML URL to receive JSON instead. Without this parameter, the same URL returns HTML. Existing catalog filter and pagination parameters can be combined with the flag. The public JSON mode never applies to private reviews, share links, account settings, OAuth or MCP; it does not replace authenticated MCP tools. JSON responses are not indexed, and public access is not permission to harvest or republish copyrighted materials.
+
+Additional public JSON views include `/build-for-good`, `/donate`, `/report`, `/benchmarks`, `/benchmarks/{type}`, `/benchmarks/{type}/{reportId}`, `/signals`, `/signals/{slug}`, `/sets`, `/sets/{slug}`, `/hall-of-fame`, and `/hall-of-fame/{id}` with the same query. Dynamic catalog JSON is sourced only from published, anonymous-access backend resources and requires a configured backend.
+
+
+- [Agent homepage JSON](/?iAmIronBro=true): Machine-readable product information, public catalog API endpoint discovery, and MCP availability.
+- [Agent Use Cases JSON](/use-cases?iAmIronBro=true): Structured use cases with challenges, review approaches and expected benefits; the over-9,000 tagline is explicitly marked as a joke.
+- [Agent Q&A JSON](/qa?iAmIronBro=true): Structured answers to common questions.
+- [Agent About JSON](/about?iAmIronBro=true): Structured author background, project motivation, and a public LinkedIn contact.
 
 ## Accessing signals
 
-The public signal HTTP API is hosted on a **separate Express backend**, not necessarily this website's origin. Read the `agentNative.publicCatalogApi` object from [agent homepage JSON](/api/agents/home) for the configured backend origin, route paths, and pagination contract.
+The public signal HTTP API is hosted on a **separate Express backend**, not necessarily this website's origin. Read the `agentNative.publicCatalogApi` object from [agent homepage JSON](/?iAmIronBro=true) for the configured backend origin, route paths, and pagination contract.
 
 The catalog API exposes a category- or set-filtered **summary index**, a **curated set directory**, and **full signal details by ID**. Set IDs and names are read-only public metadata; a signal may belong to several sets. Public reads do not create an MCP review session or require a report. The separate MCP service at `/api/mcp` provides the authenticated review workflow; production authentication availability must be verified. One account has one open Review Session. `start_review` freezes selection; `next_batch` issues report-gated batches, and `get_current_review_session` / `get_pending_signals` recover issued work without new deliveries.
 
@@ -39,4 +44,4 @@ A complete report is required before the next issued delivery. The first deliber
 
 **Distributed Multi-Agent Review** is a flagship High Ground use case: one frozen 100-signal selection, ten nonoverlapping agent assignments under one shared Review Session, one copyable authenticated command per assignment, report-gated deliveries and recoverable progress in any chat. Assignments do not issue signals or count reports until actual delivery. Ainakin Slopwalker may continue sequential review and recover existing issued assignments, but cannot create a new distributed session while restricted.
 
-Read [/api/agents/use-cases](/api/agents/use-cases) for canonical categorized cases and [/api/agents/qa](/api/agents/qa) for detailed security and reporting explanations.
+Read [/use-cases?iAmIronBro=true](/use-cases?iAmIronBro=true) for canonical categorized cases and [/qa?iAmIronBro=true](/qa?iAmIronBro=true) for detailed security and reporting explanations.

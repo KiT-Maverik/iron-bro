@@ -1,7 +1,7 @@
 import type { UseCase } from './useCase.types';
 
 /**
- * Human-facing use case catalog and detailed public /api/agents/use-cases JSON.
+ * Human-facing use case catalog and detailed public /use-cases?iAmIronBro=true JSON.
  * Landing-page marketing copy lives independently in landingUseCases.content.ts.
  * IDs and access categories are shared by meaning, not by copied prose.
  */
