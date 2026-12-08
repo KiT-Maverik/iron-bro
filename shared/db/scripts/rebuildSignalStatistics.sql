@@ -11,6 +11,14 @@ CROSS JOIN LATERAL (VALUES
     ('checkStatus', checks.check_status),
     ('finding', checks.finding),
     ('userVerdict', checks.user_verdict),
+    ('agentProposition', checks.agent_proposition),
+    ('verdictAgreement', CASE
+        WHEN checks.check_status = 'checked'
+         AND checks.finding = 'suspected'
+         AND checks.agent_proposition IS NOT NULL
+         AND checks.user_verdict IN ('confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam')
+        THEN CASE WHEN checks.agent_proposition = checks.user_verdict THEN 'agree' ELSE 'disagree' END
+        ELSE NULL END),
     ('fixStatus', checks.fix_status),
     -- Historical reported checks may have NULL feedback: do not invent a rating.
     ('signalFeedback', checks.signal_feedback),
