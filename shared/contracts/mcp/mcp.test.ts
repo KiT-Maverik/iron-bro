@@ -366,12 +366,21 @@ describe('MCP contract tools', () => {
             assert.equal(schema.safeParse({ ...base, company: 'ACME' }).success, false);
             assert.equal(schema.safeParse({ ...base, projectContext: null }).success, false);
             const { projectContext: _context, ...withoutContext } = base;
-            const suspected = { ...check, finding: 'suspected', userVerdict: 'fix-now', fixStatus: 'deferred', agentSuggestedVerdict: 'fix-now' };
+            const suspected = {
+                ...check,
+                finding: 'suspected',
+                userVerdict: 'fix-now',
+                fixStatus: 'deferred',
+                agentSuggestedVerdict: 'fix-now',
+            };
             const { agentSuggestedVerdict: _proposal, ...withoutAgent } = suspected;
             const { signalFeedback: _ignored, ...withoutFeedback } = check;
             assert.equal(schema.safeParse(withoutContext).success, false);
             assert.equal(schema.safeParse({ ...base, checks: [withoutFeedback] }).success, false);
-            assert.equal(schema.safeParse({ ...base, checks: [withoutAgent] }).success, schema !== Report_Validation_Schema);
+            assert.equal(
+                schema.safeParse({ ...base, checks: [withoutAgent] }).success,
+                schema !== Report_Validation_Schema,
+            );
             for (const key of Object.keys(context)) {
                 const incomplete = { ...context } as Record<string, unknown>;
                 delete incomplete[key];
