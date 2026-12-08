@@ -243,6 +243,23 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
                 consensusColumns.rows.map((row) => row.table_name + '.' + row.column_name).join(', '),
         );
 
+    const agentMaskConstraints = await client.query<{ name: string }>(`
+        SELECT expected.name FROM (VALUES
+            ('review_checks_agent_suggested_verdict_valid'),
+            ('review_checks_agent_suggested_verdict_checked')
+        ) AS expected(name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_constraint c
+            WHERE c.conrelid = to_regclass('review_checks')
+              AND c.conname = expected.name AND c.convalidated
+              AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
+        )
+    `);
+    if (agentMaskConstraints.rows.length)
+        throw new Error(
+            'Incomplete agent verdict privacy upgrade: ' + agentMaskConstraints.rows.map((row) => row.name).join(', '),
+        );
+
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name, type_name) AS (
             VALUES
