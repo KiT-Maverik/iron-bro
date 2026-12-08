@@ -101,7 +101,7 @@ export async function updateReportedScores(
                 inArray(ReviewChecks_Table.signalId, locks.signalIds),
                 eq(ReviewChecks_Table.checkStatus, 'checked'),
                 eq(ReviewChecks_Table.finding, 'suspected'),
-                sql`${ReviewChecks_Table.agentSuggestedVerdict} IS NOT NULL`,
+                sql`${ReviewChecks_Table.agentSuggestedVerdict} IS NOT NULL AND ${ReviewChecks_Table.agentSuggestedVerdict} <> 'withheld'`,
                 inArray(ReviewChecks_Table.userVerdict, [
                     'confirmed',
                     'false-positive',
@@ -185,7 +185,7 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
                 and(
                     eq(ReviewChecks_Table.checkStatus, 'checked'),
                     eq(ReviewChecks_Table.finding, 'suspected'),
-                    sql`${ReviewChecks_Table.agentSuggestedVerdict} IS NOT NULL`,
+                    sql`${ReviewChecks_Table.agentSuggestedVerdict} IS NOT NULL AND ${ReviewChecks_Table.agentSuggestedVerdict} <> 'withheld'`,
                     inArray(ReviewChecks_Table.userVerdict, [
                         'confirmed',
                         'false-positive',
