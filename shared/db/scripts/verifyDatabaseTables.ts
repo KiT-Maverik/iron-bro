@@ -58,6 +58,10 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             WHERE tbl.relnamespace = current_schema()::regnamespace
               AND tbl.relname = required.table_name AND tr.tgname = required.name
               AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal
+              AND (required.name NOT IN (
+                  'sources_acquire_scoring_lock_before_write',
+                  'signal_sources_acquire_scoring_lock_before_write'
+              ) OR (tr.tgtype & 1) = 0)
         )
     `);
     if (affiliationTriggers.rows.length)
