@@ -215,3 +215,35 @@ test('PostgreSQL rolls back the complete duplicate rule insert', async () => {
     );
     assert.deepEqual(await getThresholds({}, owner), { revision: 4, rules: [served] });
 });
+
+test('Consensus score thresholds persist through MCP service and reject out-of-range values', async () => {
+    const [account] = await db
+        .insert(Users_Table)
+        .values({ authIssuer: 'consensus-threshold-integration', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(account);
+    const consensus = {
+        kind: 'score' as const,
+        metric: 'concordance' as const,
+        operator: 'gte' as const,
+        threshold: 75,
+    };
+    try {
+        const saved = await setThresholds({ expectedRevision: 0, rules: [consensus] }, account.id);
+        assert.deepEqual(saved, { revision: 1, rules: [consensus] });
+        assert.deepEqual(await getThresholds({}, account.id), saved);
+        const [row] = await db
+            .select({ metric: ThresholdRules_Table.metric, threshold: ThresholdRules_Table.threshold })
+            .from(ThresholdRules_Table)
+            .where(eq(ThresholdRules_Table.policyUserId, account.id));
+        assert.deepEqual(row, { metric: 'concordance', threshold: 75 });
+        for (const invalid of [-0.01, 100.01, Number.POSITIVE_INFINITY]) {
+            await assert.rejects(
+                setThresholds({ expectedRevision: 1, rules: [{ ...consensus, threshold: invalid }] }, account.id),
+            );
+        }
+        assert.deepEqual(await getThresholds({}, account.id), saved, 'rejected rules must not mutate history');
+    } finally {
+        await db.delete(Users_Table).where(eq(Users_Table.id, account.id));
+    }
+});
