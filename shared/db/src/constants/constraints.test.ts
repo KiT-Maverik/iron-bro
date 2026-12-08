@@ -8,7 +8,12 @@ import { SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
 import { SignalProposals_Table } from '../tables/signalProposal.table.js';
 import { Subscriptions_Table } from '../tables/subscription.table.js';
 import { ReviewProjectContextPatch_Schema, ReviewReportItem_Schema } from '../schemas/reviewReport.schema.js';
-import { reportPlaceholderValues, reportedCheckStatuses, reviewCheckConstraints } from './reviewCheck.constraints.js';
+import {
+    normalizeAgentSuggestedVerdict,
+    reportPlaceholderValues,
+    reportedCheckStatuses,
+    reviewCheckConstraints,
+} from './reviewCheck.constraints.js';
 import { reviewSessionConstraints } from './reviewSession.constraints.js';
 import {
     signalConstraints,
@@ -67,6 +72,24 @@ describe('reusable entity constraints', () => {
         }
 
         assert.deepEqual(reportPlaceholderValues, ['skipped', 'withheld']);
+    });
+
+    test('user withholding always masks the proposed agent verdict without inventing historical opinions', () => {
+        for (const proposal of [...reviewCheckConstraints.agentSuggestedVerdict.enum, null]) {
+            assert.equal(
+                normalizeAgentSuggestedVerdict({ userVerdict: 'withheld', agentSuggestedVerdict: proposal }),
+                'withheld',
+            );
+        }
+        assert.equal(normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed' }), null);
+        assert.equal(
+            normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed', agentSuggestedVerdict: 'false-positive' }),
+            'false-positive',
+        );
+        assert.equal(
+            normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed', agentSuggestedVerdict: 'withheld' }),
+            'withheld',
+        );
     });
 
     test('published signals and proposals share optional attribution field contracts', () => {
