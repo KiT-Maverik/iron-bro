@@ -26,6 +26,7 @@ export const SignalSets_Table = pgTable(
             'signal_sets_slug_format',
             sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(${table.slug}) <= 160`,
         ),
+        check('signal_sets_consensus_score_range', sql`${table.consensusScore} IS NULL OR (${table.consensusScore} >= 0 AND ${table.consensusScore} <= 100)`),
         check('signal_sets_name_nonempty', sql`length(btrim(${table.name})) > 0`),
         check(
             'signal_sets_description_nonempty',
