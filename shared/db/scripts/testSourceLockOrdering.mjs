@@ -140,6 +140,9 @@ test('source changes take the scoring advisory lock before set and signal FK row
 
         // The existing source link must propagate membership, and removing
         // the affiliation later must not delete the historical membership.
+        // Exercise the SECURITY DEFINER source-affiliation path with a scored
+        // member: it must refresh all current materialized set dimensions.
+        await admin.query('UPDATE signals SET consensus_score=75 WHERE id=$1', [signalId]);
         await admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [[setId], secondSourceId]);
         assert.equal(
             (
@@ -149,6 +152,12 @@ test('source changes take the scoring advisory lock before set and signal FK row
                 ])
             ).rows[0].count,
             '1',
+        );
+        assert.equal(
+            (await admin.query('SELECT consensus_score FROM signal_sets WHERE id=$1', [setId])).rows[0]
+                .consensus_score,
+            75,
+            'Source affiliation must refresh the member Consensus average',
         );
         await assert.rejects(
             admin.query('DELETE FROM signal_sets WHERE id=$1', [setId]),
