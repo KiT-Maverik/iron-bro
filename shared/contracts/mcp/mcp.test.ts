@@ -415,19 +415,15 @@ describe('MCP contract tools', () => {
         const item = z.toJSONSchema(Report_Input_Schema.shape.checks.element, { io: 'input' });
         assert.deepEqual(
             new Set(item.required),
-            new Set([
-                'signalId',
-                'checkStatus',
-                'finding',
-                'userVerdict',
-                'fixStatus',
-                'signalFeedback',
-            ]),
+            new Set(['signalId', 'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'signalFeedback']),
         );
         const properties = item.properties as Record<string, { enum?: string[]; description?: string }>;
         assert.deepEqual(properties.agentSuggestedVerdict.enum, ['fix-now', 'put-in-backlog', 'too-expensive-to-fix']);
         assert.match(properties.agentSuggestedVerdict.description ?? '', /Do not copy/);
-        assert.match(properties.agentSuggestedVerdict.description ?? '', /disagreements with a positive agent recommendation/);
+        assert.match(
+            properties.agentSuggestedVerdict.description ?? '',
+            /disagreements with a positive agent recommendation/,
+        );
         assert.deepEqual(properties.signalFeedback.enum, [
             'ok',
             'incorrect',
