@@ -57,5 +57,7 @@ zero). Rebuilds derive all counts from original `review_checks` and preserve
 immutability of previously accepted reports.
 
 Populated upgrades must run `migrateAgentVerdictConsensus.sql` **before**
-starting any application using the new columns, then execute the same
-`rebuildSignalScores.cli.ts` repair command shown above.
+starting any application using the new columns, reinstall
+`installSourceAffiliations.sql` so its SECURITY DEFINER score propagation
+includes Consensus, then execute the same `rebuildSignalScores.cli.ts`
+repair command shown above.
