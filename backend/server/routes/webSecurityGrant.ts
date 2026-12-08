@@ -109,12 +109,14 @@ webSecurityGrantRouter.post(
     }),
 );
 
-
 webSecurityGrantRouter.post(
     '/api/web/security/step-up-verify',
     endpoint(async (req) => {
         const challengeId = z.uuid().parse(req.body?.challengeId);
-        const code = z.string().regex(/^[0-9]{8}$/).parse(req.body?.code);
+        const code = z
+            .string()
+            .regex(/^[0-9]{8}$/)
+            .parse(req.body?.code);
         const { action, payload } = stepUpChallengeRequest.parse(req.body);
         await ensureStepUpSupported(req.webUserId!);
         return completeHumanStepUp(challengeId, code, {

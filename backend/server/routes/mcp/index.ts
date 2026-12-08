@@ -31,8 +31,10 @@ mcpRouter.use(agentAuthRouter);
 mcpRouter.use(authenticateMcp);
 mcpRouter.use(getSetsRouter, getReporterProfileRouter);
 mcpRouter.use(async (req, res, next) => {
-    try { await requireClaimedIronbro((req as typeof req & { mcpUserId: string }).mcpUserId); next(); }
-    catch (error) {
+    try {
+        await requireClaimedIronbro((req as typeof req & { mcpUserId: string }).mcpUserId);
+        next();
+    } catch (error) {
         if (error instanceof McpHttpError) res.status(error.status).json({ code: error.code, message: error.message });
         else res.status(503).json({ code: 'IDENTITY_UNAVAILABLE', message: 'Could not check Iron Bro claim' });
     }

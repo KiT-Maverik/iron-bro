@@ -18,10 +18,10 @@ agentAuthRouter.use('/auth', authenticateMcpService);
 
 const route = (run: (raw: unknown) => Promise<unknown>) => async (req: Request, res: Response) => {
     res.set('Cache-Control', 'no-store');
-    try { res.json(await run(req.body)); }
-    catch (error) {
-        if (error instanceof McpHttpError)
-            res.status(error.status).json({ code: error.code, message: error.message });
+    try {
+        res.json(await run(req.body));
+    } catch (error) {
+        if (error instanceof McpHttpError) res.status(error.status).json({ code: error.code, message: error.message });
         else if (error instanceof z.ZodError)
             res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid authorization request' });
         else {
@@ -30,8 +30,19 @@ const route = (run: (raw: unknown) => Promise<unknown>) => async (req: Request, 
         }
     }
 };
-agentAuthRouter.post('/auth/register', route((raw) => registerIronbro(agentSignupSchema.parse(raw))));
-agentAuthRouter.post('/auth/verify-key', route((raw) =>
-    verifyAgentKey(z.object({ key: z.string() }).strict().parse(raw).key)));
-agentAuthRouter.post('/auth/claim/start', route((raw) => startIronbroClaim(claimStartSchema.parse(raw))));
-agentAuthRouter.post('/auth/claim/complete', route((raw) => completeIronbroClaim(claimCompleteSchema.parse(raw))));
+agentAuthRouter.post(
+    '/auth/register',
+    route((raw) => registerIronbro(agentSignupSchema.parse(raw))),
+);
+agentAuthRouter.post(
+    '/auth/verify-key',
+    route((raw) => verifyAgentKey(z.object({ key: z.string() }).strict().parse(raw).key)),
+);
+agentAuthRouter.post(
+    '/auth/claim/start',
+    route((raw) => startIronbroClaim(claimStartSchema.parse(raw))),
+);
+agentAuthRouter.post(
+    '/auth/claim/complete',
+    route((raw) => completeIronbroClaim(claimCompleteSchema.parse(raw))),
+);
