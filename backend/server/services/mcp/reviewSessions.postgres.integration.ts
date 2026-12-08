@@ -1209,7 +1209,7 @@ test('persisted signal and set scores update on first report and survive histori
                 fixStatus: 'fixed' as const,
                 signalFeedback: 'ok' as const,
             },
-            withheldCheck(second.id),
+            { ...withheldCheck(second.id), agentSuggestedVerdict: 'confirmed' as const },
         ],
     };
     await saveReport(report, account.id);
@@ -1235,6 +1235,11 @@ test('persisted signal and set scores update on first report and survive histori
             .from(SignalSets_Table)
             .where(eq(SignalSets_Table.id, set.id)),
     });
+    const [masked] = await db
+        .select({ proposal: ReviewChecks_Table.agentSuggestedVerdict })
+        .from(ReviewChecks_Table)
+        .where(and(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId), eq(ReviewChecks_Table.signalId, second.id)));
+    assert.equal(masked?.proposal, 'withheld', 'owner withholding must hide even a proposed confirmed verdict');
     const before = await getScores();
     assert.equal(before.signals[0]?.weight, 5);
     assert.equal(before.signals[0]?.rating, 5 / 21);
@@ -1255,9 +1260,85 @@ test('persisted signal and set scores update on first report and survive histori
     );
 
     await saveReport(report, account.id);
-    assert.deepEqual(await getScores(), before, 'duplicate reports cannot accrue scores');
+    await saveReport({
+        ...report,
+        checks: [report.checks[0]!, { ...withheldCheck(second.id), agentSuggestedVerdict: 'false-positive' }],
+    }, account.id);
+    assert.deepEqual(await getScores(), before, 'masked retries cannot alter scores or reveal the original proposal');
     await rebuildSignalScores(db);
     assert.deepEqual(await getScores(), before, 'rebuild must reproduce first-report metrics');
+});
+
+test('withheld owner verdict masks agent suggestion before warning keys, writes, and idempotent replay', async () => {
+    const [account] = await db
+        .insert(Users_Table)
+        .values({ authIssuer: 'agent-withholding-mask', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(account);
+    await db.insert(Subscriptions_Table).values({
+        userId: account.id,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
+
+    const issued = await deliverSignals({ signalId, idempotencyKey: randomUUID() }, account.id, true);
+    const verdict = {
+        signalId,
+        checkStatus: 'checked' as const,
+        finding: 'suspected' as const,
+        userVerdict: 'withheld' as const,
+        fixStatus: 'withheld' as const,
+        signalFeedback: 'ok' as const,
+        agentSuggestedVerdict: 'confirmed' as const,
+    };
+    const before = await db
+        .select({ consensus: Signals_Table.consensusScore })
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, signalId));
+    const input = { requestId: issued.requestId, projectContext: context, checks: [verdict] };
+    const warnedKey = randomUUID();
+    await assert.rejects(
+        persistReport({ ...input, idempotencyKey: warnedKey }, account.id),
+        unavailable('WITHHELD_WARNING'),
+    );
+    const acceptedKey = randomUUID();
+    const result = await persistReport({ ...input, idempotencyKey: acceptedKey }, account.id);
+    const [stored] = await db
+        .select({ agent: ReviewChecks_Table.agentSuggestedVerdict, owner: ReviewChecks_Table.userVerdict })
+        .from(ReviewChecks_Table)
+        .where(and(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId), eq(ReviewChecks_Table.signalId, signalId)));
+    assert.deepEqual(stored, { agent: 'withheld', owner: 'withheld' });
+
+    // The transport idempotency key must refer to the canonical masked payload,
+    // irrespective of what the agent originally submitted.
+    const changedProposal = {
+        ...input,
+        idempotencyKey: acceptedKey,
+        checks: [{ ...verdict, agentSuggestedVerdict: 'spam' as const }],
+    };
+    assert.deepEqual(await persistReport(changedProposal, account.id), result);
+    await assert.rejects(
+        db
+            .update(ReviewChecks_Table)
+            .set({ agentSuggestedVerdict: 'confirmed' })
+            .where(and(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId), eq(ReviewChecks_Table.signalId, signalId))),
+        (error: unknown) => (error as { cause?: { code?: string }; code?: string }).code === '23514'
+            || (error as { cause?: { code?: string } }).cause?.code === '23514',
+    );
+
+    const after = await db
+        .select({ consensus: Signals_Table.consensusScore })
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, signalId));
+    assert.deepEqual(after, before, 'withheld pairs must not add substantive Consensus evidence');
+    await rebuildSignalScores(db);
+    assert.deepEqual(
+        await db.select({ consensus: Signals_Table.consensusScore }).from(Signals_Table).where(eq(Signals_Table.id, signalId)),
+        before,
+        'full rebuild excludes withheld/withheld pairs as well',
+    );
 });
 
 test('concurrent set membership changes, report and score rebuild preserve current membership and averages', async () => {
