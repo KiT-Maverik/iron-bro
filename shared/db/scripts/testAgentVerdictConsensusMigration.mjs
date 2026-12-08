@@ -63,15 +63,17 @@ test('populated verdict upgrade preserves old owner decisions and enforces the n
             fix_status: 'deferred',
         });
         assert.equal(
-            (await db.query('SELECT agent_suggested_verdict FROM review_checks WHERE id=$1', [maskedId]))
-                .rows[0].agent_suggested_verdict,
+            (await db.query('SELECT agent_suggested_verdict FROM review_checks WHERE id=$1', [maskedId])).rows[0]
+                .agent_suggested_verdict,
             null,
         );
         assert.equal(
             (await db.query('SELECT metric FROM threshold_rules WHERE id=$1', [oldRule])).rows[0].metric,
             'rating',
         );
-        await db.query("INSERT INTO threshold_rules(id,kind,metric) VALUES($1,'score','consensusScore')", [randomUUID()]);
+        await db.query("INSERT INTO threshold_rules(id,kind,metric) VALUES($1,'score','consensusScore')", [
+            randomUUID(),
+        ]);
         await db.query(
             "INSERT INTO threshold_rules(id,kind,parameter,value,unit) VALUES($1,'statistic','userVerdict','not-worth-fixing','count')",
             [randomUUID()],
@@ -93,7 +95,18 @@ test('populated verdict upgrade preserves old owner decisions and enforces the n
             "UPDATE review_checks SET user_verdict='not-worth-fixing',agent_suggested_verdict='too-expensive-to-fix' WHERE id=$1",
             [proposalId],
         );
-        for (const invalid of ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'withheld', 'skipped', 'not-applicable', 'deferred-to-human', 'undetermined']) {
+        for (const invalid of [
+            'confirmed',
+            'false-positive',
+            'irrelevant',
+            'trivial',
+            'spam',
+            'withheld',
+            'skipped',
+            'not-applicable',
+            'deferred-to-human',
+            'undetermined',
+        ]) {
             await assert.rejects(
                 db.query('UPDATE review_checks SET agent_suggested_verdict=$1 WHERE id=$2', [invalid, proposalId]),
                 { code: '23514' },
@@ -101,7 +114,10 @@ test('populated verdict upgrade preserves old owner decisions and enforces the n
             );
         }
         await assert.rejects(
-            db.query("UPDATE review_checks SET user_verdict='withheld',agent_suggested_verdict='fix-now',fix_status='withheld' WHERE id=$1", [proposalId]),
+            db.query(
+                "UPDATE review_checks SET user_verdict='withheld',agent_suggested_verdict='fix-now',fix_status='withheld' WHERE id=$1",
+                [proposalId],
+            ),
             { code: '23514' },
         );
         await db.query(
