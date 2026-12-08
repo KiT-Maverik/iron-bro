@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calculateConsensusScore, calculateSignalScores, scoreReportedCheck, SIGNAL_SCORING_PRIOR } from './signalScoring.js';
+import {
+    calculateConsensusScore,
+    calculateSignalScores,
+    scoreReportedCheck,
+    SIGNAL_SCORING_PRIOR,
+} from './signalScoring.js';
 
 test('first-report verdicts get one score, with fixed superseding confirmed', () => {
     const checked = (userVerdict: string | null, fixStatus: string | null) =>
