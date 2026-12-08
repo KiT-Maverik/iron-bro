@@ -17,11 +17,17 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Ambiguous books sharing a URL have different titles; reconcile them before migrating';
     END IF;
-    -- Common non-canonical host-only spellings must never be silently copied.
-    -- The operator must additionally run checkSourceUrlsBeforeMigration.mjs,
-    -- which checks all WHATWG normalizations (case, ports, encoded paths, etc.).
+    -- Refuse common non-canonical host-only URLs even when JS preflight was missed.
+    -- The operator's JS preflight checks all WHATWG URL canonicalization cases.
     IF EXISTS (
-        SELECT 1 FROM publications WHERE url ~* '^https?://[^/?#]+
+        SELECT 1 FROM publications WHERE url ~* '^https?://[^/?#]+$'
+    ) OR EXISTS (
+        SELECT 1 FROM books WHERE url ~* '^https?://[^/?#]+$'
+    ) THEN
+        RAISE EXCEPTION 'Non-canonical source URLs; run checkSourceUrlsBeforeMigration.mjs before migrating';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM books b JOIN publications p ON p.id = b.id
         WHERE p.type <> 'book' OR p.title IS DISTINCT FROM b.title OR p.url IS DISTINCT FROM b.url
     ) THEN
         RAISE EXCEPTION 'Book UUID collides with an incompatible publication; reconcile before migrating';
