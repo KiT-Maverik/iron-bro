@@ -33,7 +33,8 @@ test('source changes take the scoring advisory lock before set and signal FK row
             let waiting = false;
             for (let attempt = 0; attempt < 120; attempt++) {
                 const state = await observer.query(
-                    'SELECT wait_event_type, wait_event FROM pg_stat_activity WHERE pid=$1', [pid],
+                    'SELECT wait_event_type, wait_event FROM pg_stat_activity WHERE pid=$1',
+                    [pid],
                 );
                 if (state.rows[0]?.wait_event_type === 'Lock' && state.rows[0]?.wait_event === 'advisory') {
                     waiting = true;
@@ -45,9 +46,7 @@ test('source changes take the scoring advisory lock before set and signal FK row
 
             // Simulate report's next step. This succeeds only when the writer has
             // NOT already acquired the referenced set/signal KEY SHARE row lock.
-            const locked = await holder.query('SELECT id FROM "' + table + '" WHERE id=$1 FOR UPDATE NOWAIT', [
-                rowId,
-            ]);
+            const locked = await holder.query('SELECT id FROM "' + table + '" WHERE id=$1 FOR UPDATE NOWAIT', [rowId]);
             assert.equal(locked.rows.length, 1);
         } finally {
             await holder.query('ROLLBACK').catch(() => undefined);
@@ -59,33 +58,51 @@ test('source changes take the scoring advisory lock before set and signal FK row
     }
 
     try {
-        setId = (await admin.query(
-            'INSERT INTO signal_sets (slug,name,type) VALUES($1,$2,$3) RETURNING id',
-            ['source-lock-set-' + tag, 'Source lock order test', 'other'],
-        )).rows[0].id;
-        signalId = (await admin.query(
-            'INSERT INTO signals(slug,name,summary,source,category,areas,problem,consequences,detection,recommendations,exceptions) ' +
-            "VALUES($1,'Source lock signal','Source lock regression','human','CDQ',ARRAY['backend']::signal_area[],'p','c','d','r','e') RETURNING id",
-            ['source-lock-signal-' + tag],
-        )).rows[0].id;
-        firstSourceId = (await admin.query(
-            'INSERT INTO sources(type,title,url) VALUES($1,$2,$3) RETURNING id',
-            ['article', 'Source lock test one', 'https://example.org/lock-one/' + tag],
-        )).rows[0].id;
-        secondSourceId = (await admin.query(
-            'INSERT INTO sources(type,title,url) VALUES($1,$2,$3) RETURNING id',
-            ['article', 'Source lock test two', 'https://example.org/lock-two/' + tag],
-        )).rows[0].id;
+        setId = (
+            await admin.query('INSERT INTO signal_sets (slug,name,type) VALUES($1,$2,$3) RETURNING id', [
+                'source-lock-set-' + tag,
+                'Source lock order test',
+                'other',
+            ])
+        ).rows[0].id;
+        signalId = (
+            await admin.query(
+                'INSERT INTO signals(slug,name,summary,source,category,areas,problem,consequences,detection,recommendations,exceptions) ' +
+                    "VALUES($1,'Source lock signal','Source lock regression','human','CDQ',ARRAY['backend']::signal_area[],'p','c','d','r','e') RETURNING id",
+                ['source-lock-signal-' + tag],
+            )
+        ).rows[0].id;
+        firstSourceId = (
+            await admin.query('INSERT INTO sources(type,title,url) VALUES($1,$2,$3) RETURNING id', [
+                'article',
+                'Source lock test one',
+                'https://example.org/lock-one/' + tag,
+            ])
+        ).rows[0].id;
+        secondSourceId = (
+            await admin.query('INSERT INTO sources(type,title,url) VALUES($1,$2,$3) RETURNING id', [
+                'article',
+                'Source lock test two',
+                'https://example.org/lock-two/' + tag,
+            ])
+        ).rows[0].id;
 
         await expectEarlyAdvisoryLock(
-            'UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [[setId], firstSourceId],
-            'signal_sets', setId,
+            'UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2',
+            [[setId], firstSourceId],
+            'signal_sets',
+            setId,
         );
         await expectEarlyAdvisoryLock(
-            'INSERT INTO signal_sources(signal_id,source_id) VALUES($1,$2)', [signalId, secondSourceId],
-            'signals', signalId,
+            'INSERT INTO signal_sources(signal_id,source_id) VALUES($1,$2)',
+            [signalId, secondSourceId],
+            'signals',
+            signalId,
         );
-        assert.equal((await admin.query('SELECT count(*) FROM signal_sources WHERE signal_id=$1', [signalId])).rows[0].count, '1');
+        assert.equal(
+            (await admin.query('SELECT count(*) FROM signal_sources WHERE signal_id=$1', [signalId])).rows[0].count,
+            '1',
+        );
     } finally {
         try {
             if (firstSourceId || secondSourceId) {

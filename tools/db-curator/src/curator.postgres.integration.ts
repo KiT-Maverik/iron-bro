@@ -227,16 +227,24 @@ test(
             // A URL may be shared across distinct source types. The Curator must
             // create a book alongside its set and link in the SAME atomic batch.
             await admin.query('INSERT INTO sources (type,title,url) VALUES ($1,$2,$3)', [
-                'article', 'Article using the same URL', sharedUrl,
+                'article',
+                'Article using the same URL',
+                sharedUrl,
             ]);
             await pending('sources', 'insert', 'e2e-book-' + suffix, {
-                type: 'book', title: 'Book using shared URL', url: sharedUrl,
+                type: 'book',
+                title: 'Book using shared URL',
+                url: sharedUrl,
             });
             await pending('signal_sets', 'insert', batchSetSlug, {
-                slug: batchSetSlug, name: 'Book-linked set', type: 'book', sourceRef: 'book|' + sharedUrl,
+                slug: batchSetSlug,
+                name: 'Book-linked set',
+                type: 'book',
+                sourceRef: 'book|' + sharedUrl,
             });
             await pending('signal_sources', 'insert', 'e2e-book-link-' + suffix, {
-                signalSlug, sourceRef: 'book|' + sharedUrl,
+                signalSlug,
+                sourceRef: 'book|' + sharedUrl,
             });
             const batchSelection = { tables: ['signal_sets', 'sources', 'signal_sources'] };
             const batchPreview = await previewChanges(batchSelection);
@@ -251,9 +259,13 @@ test(
             assert.equal(batchRows.rows.length, 1, 'new set resolves newly inserted book source');
             assert.equal(batchRows.rows[0].source_id, batchRows.rows[0].book_id);
             const sharedSources = await admin.query<{ type: string }>(
-                'SELECT type FROM sources WHERE url=$1 ORDER BY type', [sharedUrl],
+                'SELECT type FROM sources WHERE url=$1 ORDER BY type',
+                [sharedUrl],
             );
-            assert.deepEqual(sharedSources.rows.map((x) => x.type), ['article', 'book']);
+            assert.deepEqual(
+                sharedSources.rows.map((x) => x.type),
+                ['article', 'book'],
+            );
             const batchLink = await admin.query<{ count: string }>(
                 'SELECT count(*)::text AS count FROM signal_sources WHERE signal_id=$1 AND source_id=$2',
                 [signalId, batchRows.rows[0].book_id],
