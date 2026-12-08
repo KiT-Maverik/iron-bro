@@ -76,12 +76,21 @@ describe('reusable entity constraints', () => {
 
     test('agent recommendations are exactly three actions and owner withholding masks them to NULL', () => {
         assert.deepEqual(reviewCheckConstraints.agentSuggestedVerdict.enum, [
-            'fix-now', 'put-in-backlog', 'too-expensive-to-fix',
+            'fix-now',
+            'put-in-backlog',
+            'too-expensive-to-fix',
         ]);
         assert.deepEqual(reviewCheckConstraints.userVerdict.enum, [
-            'fix-now', 'put-in-backlog', 'too-expensive-to-fix',
-            'false-positive', 'irrelevant', 'trivial', 'spam', 'not-worth-fixing',
-            'skipped', 'withheld',
+            'fix-now',
+            'put-in-backlog',
+            'too-expensive-to-fix',
+            'false-positive',
+            'irrelevant',
+            'trivial',
+            'spam',
+            'not-worth-fixing',
+            'skipped',
+            'withheld',
         ]);
         for (const proposal of [...reviewCheckConstraints.agentSuggestedVerdict.enum, null]) {
             assert.equal(
