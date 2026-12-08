@@ -25,6 +25,7 @@ export async function getSignalSet(identifier: string): Promise<GetSignalSet_Out
         weight: set.weight,
         rating: set.rating,
         performanceScore: set.performanceScore,
+        concordance: set.concordance,
     });
     return {
         id: set.id,
