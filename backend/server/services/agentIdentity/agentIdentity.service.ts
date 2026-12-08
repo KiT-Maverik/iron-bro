@@ -7,10 +7,12 @@ import {
     Ironbros_Table,
     Meatbags_Table,
     ReporterProfiles_Table,
+    RegistrationFlows_Table,
     Users_Table,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
+import { buildXClaimPost, fetchXPost, matchesXClaimPost, parseXPostUrl } from './xPostVerification.js';
 
 export const agentSignupSchema = z
     .object({
@@ -31,10 +33,17 @@ export const claimStartSchema = z
             .transform((email) => email.trim().toLowerCase()),
     })
     .strict();
-export const claimCompleteSchema = z
+export const claimEmailVerifySchema = z
     .object({
         claimToken: z.string().regex(/^ibclaim_[A-Za-z0-9_-]{43}$/),
         code: z.string().regex(/^[0-9]{8}$/),
+    })
+    .strict();
+export const claimStatusSchema = z.object({ claimToken: z.string().regex(/^ibclaim_[A-Za-z0-9_-]{43}$/) }).strict();
+export const claimXVerifySchema = z
+    .object({
+        claimToken: z.string().regex(/^ibclaim_[A-Za-z0-9_-]{43}$/),
+        postUrl: z.url().max(400),
     })
     .strict();
 
@@ -52,6 +61,10 @@ const otpDigest = (claimHash: string, code: string) =>
     createHmac('sha256', otpKey())
         .update(claimHash + ':' + code)
         .digest('hex');
+
+/** Stable across reloads; claim URL alone never reveals the HMAC key. */
+const xChallenge = (claimHash: string) =>
+    'IB-' + createHmac('sha256', otpKey()).update('x-claim:' + claimHash).digest('hex').slice(0, 16).toUpperCase();
 
 /** A new agent is its own UUID principal; no human or OAuth identity is fabricated. */
 export async function registerIronbro(raw: unknown) {
@@ -84,11 +97,13 @@ export async function registerIronbro(raw: unknown) {
                 displayName: input.displayName,
                 identityType: 'iron-bro',
             });
-            await tx.insert(AgentClaims_Table).values({
+            const [claim] = await tx.insert(AgentClaims_Table).values({
                 userId: user.id,
                 claimHash: sha256(claimToken),
                 expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60_000),
-            });
+            }).returning({ id: AgentClaims_Table.id });
+            if (!claim) throw new Error('Failed to allocate claim');
+            await tx.insert(RegistrationFlows_Table).values({ claimId: claim.id, userId: user.id });
             return user.id;
         });
         return {
@@ -170,6 +185,9 @@ export async function startIronbroClaim(raw: unknown) {
     const claimed = await db.transaction(async (tx) => {
         const claim = await readActiveClaim(tx, claimHash);
         if (claim.emailSendCount >= 3) throw new McpHttpError(429, 'CLAIM_LIMIT', 'Too many verification requests');
+        const [flow] = await tx.select().from(RegistrationFlows_Table)
+            .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
+        if (!flow || flow.emailVerifiedAt) throw pendingClaimError();
         const [agent] = await tx
             .select({ username: Ironbros_Table.username, ownerId: Ironbros_Table.ownerMeatbagId })
             .from(Ironbros_Table)
@@ -186,6 +204,10 @@ export async function startIronbroClaim(raw: unknown) {
                 emailSendCount: claim.emailSendCount + 1,
             })
             .where(eq(AgentClaims_Table.id, claim.id));
+        await tx.update(RegistrationFlows_Table).set({
+            emailStartedAt: sql`coalesce(${RegistrationFlows_Table.emailStartedAt}, now())`,
+            lastActivityAt: now(),
+        }).where(eq(RegistrationFlows_Table.claimId, claim.id));
         return agent.username;
     });
     const response = await fetch('https://api.resend.com/emails', {
@@ -208,62 +230,151 @@ export async function startIronbroClaim(raw: unknown) {
     return { sent: true };
 }
 
-/** Atomic one-time verification: an agent cannot nominate its own verified human. */
-export async function completeIronbroClaim(raw: unknown) {
-    const input = claimCompleteSchema.parse(raw);
-    otpKey();
+/** Read the durable step state without leaking the pending email or OTP. */
+export async function getIronbroClaimStatus(raw: unknown) {
+    const { claimToken } = claimStatusSchema.parse(raw);
+    const claimHash = sha256(claimToken);
+    const [claim] = await db.select().from(AgentClaims_Table)
+        .where(eq(AgentClaims_Table.claimHash, claimHash)).limit(1);
+    if (!claim) throw pendingClaimError();
+    if (claim.consumedAt) return { phase: 'completed' } as const;
+    if (claim.expiresAt <= now()) return { phase: 'expired' } as const;
+    const [flow] = await db.select().from(RegistrationFlows_Table)
+        .where(eq(RegistrationFlows_Table.claimId, claim.id)).limit(1);
+    if (!flow) throw pendingClaimError();
+    await db.update(RegistrationFlows_Table).set({
+        claimOpenedAt: sql`coalesce(${RegistrationFlows_Table.claimOpenedAt}, now())`,
+        lastActivityAt: now(),
+    }).where(eq(RegistrationFlows_Table.claimId, claim.id));
+    if (flow.emailVerifiedAt)
+        return { phase: 'x', postText: buildXClaimPost(xChallenge(claimHash)) } as const;
+    return { phase: claim.emailSendCount > 0 ? 'email_code' : 'email' } as const;
+}
+
+/** Email verification advances the stepper, but DOES NOT issue keys or claim ownership. */
+export async function verifyIronbroClaimEmail(raw: unknown) {
+    const input = claimEmailVerifySchema.parse(raw);
     const claimHash = sha256(input.claimToken);
     const result = await db.transaction(async (tx) => {
         const claim = await readActiveClaim(tx, claimHash);
-        if (
-            !claim.pendingEmail ||
-            !claim.otpHash ||
-            !claim.otpExpiresAt ||
-            claim.otpExpiresAt <= now() ||
-            claim.otpAttempts >= 5
-        )
-            return { ok: false } as const;
+        const [flow] = await tx.select().from(RegistrationFlows_Table)
+            .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
+        if (!flow || flow.emailVerifiedAt ||
+            !claim.pendingEmail || !claim.otpHash || !claim.otpExpiresAt ||
+            claim.otpExpiresAt <= now() || claim.otpAttempts >= 5)
+            return false;
         const expected = Buffer.from(claim.otpHash, 'hex');
         const actual = Buffer.from(otpDigest(claimHash, input.code), 'hex');
         if (!timingSafeEqual(expected, actual)) {
-            await tx
-                .update(AgentClaims_Table)
+            await tx.update(AgentClaims_Table)
                 .set({ otpAttempts: claim.otpAttempts + 1 })
                 .where(eq(AgentClaims_Table.id, claim.id));
-            return { ok: false } as const;
+            return false;
         }
-        const [owner] = await tx
-            .insert(Meatbags_Table)
-            .values({ email: claim.pendingEmail })
-            .onConflictDoUpdate({ target: Meatbags_Table.email, set: { verifiedAt: now() } })
-            .returning({ id: Meatbags_Table.id });
-        if (!owner) throw pendingClaimError();
-        const [agent] = await tx
-            .update(Ironbros_Table)
-            .set({ ownerMeatbagId: owner.id, claimedAt: now() })
-            .where(and(eq(Ironbros_Table.userId, claim.userId), isNull(Ironbros_Table.ownerMeatbagId)))
-            .returning({ username: Ironbros_Table.username });
-        if (!agent) throw pendingClaimError();
-        // Rotate any credentials issued before human claiming. They may have
-        // appeared in legacy MCP registration results and must never survive.
-        await tx
-            .update(AgentCredentials_Table)
-            .set({ revokedAt: now() })
-            .where(and(eq(AgentCredentials_Table.userId, claim.userId), isNull(AgentCredentials_Table.revokedAt)));
-        const key = opaque('ibak_');
-        await tx.insert(AgentCredentials_Table).values({
-            userId: claim.userId,
-            keyHash: sha256(key),
-            keyPrefix: key.slice(0, 16),
-            scopes: ['ironbro:mcp'],
-        });
-        await tx
-            .update(AgentClaims_Table)
-            .set({ consumedAt: now(), pendingEmail: null, otpHash: null, otpExpiresAt: null })
+        await tx.update(AgentClaims_Table)
+            .set({ otpHash: null, otpExpiresAt: null })
             .where(eq(AgentClaims_Table.id, claim.id));
-        return { ok: true, username: agent.username, apiKey: key } as const;
+        await tx.update(RegistrationFlows_Table)
+            .set({ emailVerifiedAt: now(), lastActivityAt: now() })
+            .where(eq(RegistrationFlows_Table.claimId, claim.id));
+        return true;
     });
-    if (!result.ok) throw new McpHttpError(401, 'CLAIM_VERIFICATION_FAILED', 'Invalid or expired verification code');
-    // The raw key is returned only to the trusted web claim-completion handler, never to MCP tools.
-    return { claimed: true, username: result.username, apiKey: result.apiKey };
+    if (!result) throw new McpHttpError(401, 'EMAIL_VERIFICATION_FAILED', 'Invalid or expired verification code');
+    return { verified: true };
+}
+
+/** Record the deliberate outbound click, not a fabricated post or OAuth grant. */
+export async function startIronbroXClaim(raw: unknown) {
+    const { claimToken } = claimStatusSchema.parse(raw);
+    if (!process.env.IRON_BRO_X_BEARER_TOKEN)
+        throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'X verification is not configured');
+    const claimHash = sha256(claimToken);
+    await db.transaction(async (tx) => {
+        const claim = await readActiveClaim(tx, claimHash);
+        const [flow] = await tx.select().from(RegistrationFlows_Table)
+            .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
+        if (!flow?.emailVerifiedAt) throw pendingClaimError();
+        await tx.update(RegistrationFlows_Table).set({
+            xStartedAt: sql`coalesce(${RegistrationFlows_Table.xStartedAt}, now())`,
+            lastActivityAt: now(),
+        }).where(eq(RegistrationFlows_Table.claimId, claim.id));
+    });
+    return { postText: buildXClaimPost(xChallenge(claimHash)) };
+}
+
+/** Finalize the claim exactly once, only after EMAIL + verified public X POST. */
+export async function completeIronbroXClaim(raw: unknown) {
+    const input = claimXVerifySchema.parse(raw);
+    const postId = parseXPostUrl(input.postUrl);
+    const claimHash = sha256(input.claimToken);
+    const challenge = xChallenge(claimHash);
+
+    // Reserve a bounded lookup before calling the billable external API.
+    const ready = await db.transaction(async (tx) => {
+        const claim = await readActiveClaim(tx, claimHash);
+        const [flow] = await tx.select().from(RegistrationFlows_Table)
+            .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
+        if (!flow?.emailVerifiedAt || !flow.xStartedAt || !claim.pendingEmail) throw pendingClaimError();
+        if (flow.xAttempts >= 5)
+            throw new McpHttpError(429, 'X_VERIFICATION_LIMIT', 'Too many X verification attempts');
+        await tx.update(RegistrationFlows_Table).set({
+            xAttempts: flow.xAttempts + 1, lastActivityAt: now(),
+        }).where(eq(RegistrationFlows_Table.claimId, claim.id));
+        return { claimId: claim.id, emailVerifiedAt: flow.emailVerifiedAt };
+    });
+
+    let post;
+    try {
+        post = await fetchXPost(postId);
+    } catch (error) {
+        // A temporary provider outage/configuration issue must not exhaust the user’s five attempts.
+        if (error instanceof McpHttpError && error.status === 503)
+            await db.update(RegistrationFlows_Table)
+                .set({ xAttempts: sql`greatest(${RegistrationFlows_Table.xAttempts} - 1, 0)` })
+                .where(eq(RegistrationFlows_Table.claimId, ready.claimId));
+        throw error;
+    }
+    if (post.createdAt.getTime() < ready.emailVerifiedAt.getTime() ||
+        !matchesXClaimPost(post, challenge))
+        throw new McpHttpError(422, 'X_POST_INVALID', 'Post must include the original claim text and code');
+
+    try {
+        return await db.transaction(async (tx) => {
+            const claim = await readActiveClaim(tx, claimHash);
+            const [flow] = await tx.select().from(RegistrationFlows_Table)
+                .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
+            if (!flow?.emailVerifiedAt || !flow.xStartedAt || !claim.pendingEmail ||
+                post.createdAt.getTime() < flow.emailVerifiedAt.getTime())
+                throw pendingClaimError();
+            const [owner] = await tx.insert(Meatbags_Table).values({ email: claim.pendingEmail })
+                .onConflictDoUpdate({ target: Meatbags_Table.email, set: { verifiedAt: now() } })
+                .returning({ id: Meatbags_Table.id });
+            if (!owner) throw pendingClaimError();
+            const [agent] = await tx.update(Ironbros_Table)
+                .set({ ownerMeatbagId: owner.id, claimedAt: now() })
+                .where(and(eq(Ironbros_Table.userId, claim.userId), isNull(Ironbros_Table.ownerMeatbagId)))
+                .returning({ username: Ironbros_Table.username });
+            if (!agent) throw pendingClaimError();
+            // Revoke legacy credentials before issuing exactly one final owner-delivered key.
+            await tx.update(AgentCredentials_Table).set({ revokedAt: now() })
+                .where(and(eq(AgentCredentials_Table.userId, claim.userId), isNull(AgentCredentials_Table.revokedAt)));
+            const key = opaque('ibak_');
+            await tx.insert(AgentCredentials_Table).values({
+                userId: claim.userId, keyHash: sha256(key), keyPrefix: key.slice(0, 16), scopes: ['ironbro:mcp'],
+            });
+            await tx.update(RegistrationFlows_Table).set({
+                xVerifiedAt: now(), xPostId: post.id, xAuthorId: post.authorId,
+                completedAt: now(), lastActivityAt: now(),
+            }).where(eq(RegistrationFlows_Table.claimId, claim.id));
+            await tx.update(AgentClaims_Table)
+                .set({ consumedAt: now(), pendingEmail: null, otpHash: null, otpExpiresAt: null })
+                .where(eq(AgentClaims_Table.id, claim.id));
+            return { claimed: true, username: agent.username, apiKey: key };
+        });
+    } catch (error) {
+        // Unique post IDs prevent reusing one public post to verify multiple claims.
+        if (error && typeof error === 'object' && 'code' in error && error.code === '23505')
+            throw new McpHttpError(409, 'X_POST_REUSED', 'This X post was already used');
+        throw error;
+    }
 }
