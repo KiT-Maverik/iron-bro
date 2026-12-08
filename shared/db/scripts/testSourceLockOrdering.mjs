@@ -107,6 +107,12 @@ test('source changes take the scoring advisory lock before set and signal FK row
             setId,
         );
         await expectEarlyAdvisoryLock(
+            'UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2',
+            [[setId], firstSourceId],
+            'sources',
+            firstSourceId,
+        );
+        await expectEarlyAdvisoryLock(
             'INSERT INTO signal_sources(signal_id,source_id) VALUES($1,$2)',
             [signalId, secondSourceId],
             'signals',
