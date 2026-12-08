@@ -50,4 +50,6 @@ export {
     SIGNAL_SCORING_POINTS,
     scoreReportedCheck,
     calculateSignalScores,
+    SIGNAL_CONSENSUS_PRIOR,
+    calculateConsensusScore,
 } from './signalScoring.js';
