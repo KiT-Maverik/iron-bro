@@ -232,7 +232,7 @@ export async function buildPlan(
 ): Promise<Plan> {
     const staged = new Set<string>();
     for (const file of files) {
-        if (file.operation !== 'insert') continue;
+        if (file.operation !== 'insert' || (file.table !== 'sources' && !SLUG_TABLES.has(file.table))) continue;
         const identity = file.table === 'sources' ? sourceIdentity(file.data.type, file.data.url) : file.data.slug;
         if (typeof identity !== 'string') throw new Error('Missing insert identity');
         const key = refKey(file.table, identity);
