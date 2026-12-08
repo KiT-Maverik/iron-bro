@@ -51,3 +51,5 @@ export type { ContributionRestriction_Select, ContributionRestriction_Insert } f
 export type { Meatbag_Select, Ironbro_Select, AgentCredential_Select, AgentClaim_Select } from './agentIdentity.table';
 
 export type { HumanStepup_Select } from './agentIdentity.table';
+
+export type { RegistrationFlow_Select } from './agentIdentity.table';

@@ -129,3 +129,39 @@ export const HumanStepups_Table = pgTable(
     ],
 );
 export type HumanStepup_Select = typeof HumanStepups_Table.$inferSelect;
+
+
+/**
+ * Durable registration-funnel analytics, separate from secret-bearing agent_claims.
+ * A null milestone means the step has not completed; expiry is derived from agent_claims.expires_at.
+ */
+export const RegistrationFlows_Table = pgTable(
+    'registration_flows',
+    {
+        claimId: uuid('claim_id')
+            .primaryKey()
+            .references(() => AgentClaims_Table.id, { onDelete: 'cascade' }),
+        userId: uuid('user_id')
+            .notNull()
+            .references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
+        claimOpenedAt: timestamp('claim_opened_at', { withTimezone: true }),
+        emailStartedAt: timestamp('email_started_at', { withTimezone: true }),
+        emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
+        xStartedAt: timestamp('x_started_at', { withTimezone: true }),
+        xVerifiedAt: timestamp('x_verified_at', { withTimezone: true }),
+        xPostId: text('x_post_id'),
+        xAuthorId: text('x_author_id'),
+        xAttempts: integer('x_attempts').notNull().default(0),
+        completedAt: timestamp('completed_at', { withTimezone: true }),
+        lastActivityAt: timestamp('last_activity_at', { withTimezone: true }).notNull().defaultNow(),
+        createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    },
+    (t) => [
+        index('registration_flows_user_idx').on(t.userId),
+        uniqueIndex('registration_flows_x_post_id_uq').on(t.xPostId),
+        check('registration_flows_x_attempts_valid', sql`${t.xAttempts} BETWEEN 0 AND 5`),
+        check('registration_flows_x_requires_email', sql`${t.xVerifiedAt} IS NULL OR ${t.emailVerifiedAt} IS NOT NULL`),
+        check('registration_flows_complete_requires_x', sql`${t.completedAt} IS NULL OR ${t.xVerifiedAt} IS NOT NULL`),
+    ],
+);
+export type RegistrationFlow_Select = typeof RegistrationFlows_Table.$inferSelect;
