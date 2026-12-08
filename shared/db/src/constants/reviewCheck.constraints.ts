@@ -20,7 +20,16 @@ export const reviewCheckConstraints = {
     /** Required on every new submitted MCP check; historical/served DB rows may remain NULL. */
     agentSuggestedVerdict: {
         type: 'string',
-        enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'skipped', 'not-applicable', 'withheld'] as const,
+        enum: [
+            'confirmed',
+            'false-positive',
+            'irrelevant',
+            'trivial',
+            'spam',
+            'skipped',
+            'not-applicable',
+            'withheld',
+        ] as const,
     },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string', minLength: 1, maxLength: 2000 },
