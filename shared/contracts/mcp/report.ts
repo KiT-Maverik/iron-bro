@@ -22,13 +22,13 @@ export const ReportCheck_Schema = z
             'not-found, suspected or not-applicable when checked; skipped/withheld must match the check status.',
         ),
         userVerdict: ReviewReportItem_Schema.shape.userVerdict.describe(
-            "Review owner assessment (coordinating human or authorized orchestrator) of a suspected finding, or skipped/withheld when not provided. Never substitute the reviewing agent's judgment or presume confirmation.",
+            'Review owner final disposition. Positive: fix-now, put-in-backlog, too-expensive-to-fix. Negative: false-positive, irrelevant, trivial, spam, not-worth-fixing. Use skipped for no owner verdict and withheld for explicitly undisclosed results. Do not infer this from the reviewing agent recommendation.',
         ),
         agentSuggestedVerdict: ReviewReportItem_Schema.shape.agentSuggestedVerdict.describe(
-            "REQUIRED on EVERY submitted check. Give YOUR OWN evidence-based assessment of the suspected code problem BEFORE seeing the review owner's verdict. NEVER copy, infer, align with, or simply repeat userVerdict; agreement is meaningful only when judgments were formed independently. checked + suspected: choose confirmed/false-positive/irrelevant/trivial/spam when supported by inspected evidence; choose deferred-to-human ONLY if you actually presented the suspected finding and supporting evidence to a human reviewer and explicitly delegated the final judgment to that human instead of making an independent decision. Do NOT infer a human handoff just because userVerdict is present, do NOT claim a handoff that never happened, and do NOT use deferred-to-human as a default or an escape from evaluating code. Use skipped when the check was not performed, not-applicable for checked non-suspected findings. deferred-to-human documents genuine reliance on a human decision, is EXCLUDED from Consensus and does NOT trigger Slopwalker. A human-deferred outcome is neither an independent agreement nor a disagreement. withheld is an explicit non-disclosure decision, NOT uncertainty: it triggers an ordinary-withheld warning and, after deliberate acceptance, a 24-hour Ainakin Slopwalker restriction. If userVerdict is withheld, the server masks the incoming agent verdict as withheld without an additional penalty. Never fabricate a verdict.",
+            'OPTIONAL, but REQUIRED for every checked suspected finding with a disclosed owner verdict. Give an independent, evidence-based POSITIVE recommendation BEFORE receiving the owner verdict: fix-now, put-in-backlog, or too-expensive-to-fix. Do not copy userVerdict, declare the finding confirmed, or infer its dismissal. Omit this field for skipped/withheld checks and checked not-found/not-applicable findings. When the owner withholds the verdict, the server stores no agent proposal. Negative owner verdicts are counted as disagreements with a positive agent recommendation in Consensus. Never invent cost or urgency evidence.',
         ),
         fixStatus: ReviewReportItem_Schema.shape.fixStatus.describe(
-            'Disposition of a confirmed or trivial finding, or skipped/withheld. Do not claim a fix without evidence.',
+            'Actual resolution status: fixed, deferred or wont-fix for a positive owner disposition, otherwise skipped/withheld. A positive verdict never means a fix has already happened; do not claim a fix without evidence.',
         ),
         userNote: ReviewReportItem_Schema.shape.userNote.describe(
             'OPTIONAL short factual owner note for a suspected finding. Omit when not useful; never use skipped/withheld placeholders or include proprietary code, secrets, paths or identifiers.',
@@ -78,7 +78,7 @@ export const Report_Input_Schema = z
     })
     .strict()
     .describe(
-        'Report any subset of issued checks (including zero for a technology-context-only call), with all six technology facets on EVERY call. Every submitted check has explicit signalFeedback; owner notes, feedback notes and per-check model provenance are optional. Withheld follows server warning semantics. Never send code, private project identifiers, secrets, personal information or internal tool names. Obtain consent; never invent findings. Retries are idempotent.',
+        'Report any subset of issued checks (including zero for a technology-context-only call), with all six technology facets on EVERY call. Every submitted check has explicit signalFeedback; agentSuggestedVerdict is conditionally required for checked suspected findings, and owner notes, feedback notes and per-check model provenance are optional. Withheld follows server warning semantics. Never send code, private project identifiers, secrets, personal information or internal tool names. Obtain consent; never invent findings. Retries are idempotent.',
     );
 
 /** Canonical runtime validator enforcing DB-authored report cross-field rules. */
