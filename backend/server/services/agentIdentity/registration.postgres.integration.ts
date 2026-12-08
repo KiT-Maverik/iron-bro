@@ -26,7 +26,7 @@ process.env.IRON_BRO_X_ACCOUNT_HANDLE = 'IronBroAI';
 const originalFetch = globalThis.fetch;
 let emailCode = '';
 let xPostText = '';
-let xPostId = '1234567890123456789';
+const xPostId = '1' + (BigInt('0x' + randomBytes(8).toString('hex')) % (10n ** 18n)).toString().padStart(18, '0');
 globalThis.fetch = async (input, init) => {
     const url = String(input);
     if (url.startsWith('https://api.resend.com/emails')) {
