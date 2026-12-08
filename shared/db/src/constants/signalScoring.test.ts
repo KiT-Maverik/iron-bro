@@ -7,17 +7,19 @@ import {
     SIGNAL_SCORING_PRIOR,
 } from './signalScoring.js';
 
-test('first-report verdicts get one score, with fixed superseding confirmed', () => {
+test('positive owner dispositions reward useful findings, rejection and skipped checks reduce scores', () => {
     const checked = (userVerdict: string | null, fixStatus: string | null) =>
         scoreReportedCheck({ checkStatus: 'checked', userVerdict, fixStatus });
-    assert.deepEqual(checked('confirmed', 'fixed'), { weight: 5, evaluated: 1 });
-    assert.deepEqual(checked('confirmed', 'deferred'), { weight: 2, evaluated: 1 });
-    assert.deepEqual(checked('confirmed', 'wont-fix'), { weight: -1, evaluated: 1 });
+    for (const positive of ['fix-now', 'put-in-backlog', 'too-expensive-to-fix']) {
+        assert.deepEqual(checked(positive, 'fixed'), { weight: 5, evaluated: 1 });
+        assert.deepEqual(checked(positive, 'deferred'), { weight: 2, evaluated: 1 });
+        assert.deepEqual(checked(positive, 'wont-fix'), { weight: 2, evaluated: 1 });
+    }
     assert.deepEqual(checked('false-positive', 'skipped'), { weight: -4, evaluated: 1 });
     assert.deepEqual(checked('irrelevant', 'skipped'), { weight: -1, evaluated: 1 });
-    assert.deepEqual(checked('trivial', 'fixed'), { weight: -1, evaluated: 1 });
+    assert.deepEqual(checked('trivial', 'skipped'), { weight: -1, evaluated: 1 });
+    assert.deepEqual(checked('not-worth-fixing', 'skipped'), { weight: -1, evaluated: 1 });
     assert.deepEqual(checked('spam', 'skipped'), { weight: 0, evaluated: 1 });
-    assert.deepEqual(checked('skipped', 'skipped'), { weight: 0, evaluated: 1 });
     assert.deepEqual(scoreReportedCheck({ checkStatus: 'skipped', userVerdict: 'skipped', fixStatus: 'skipped' }), {
         weight: -1,
         evaluated: 1,
