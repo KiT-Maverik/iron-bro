@@ -1,26 +1,30 @@
-# Outreach queue — research, not automatic posting
+# Opportunities
 
-Snapshot: **2026-12-08**. **An original introductory post is already published in m/ai-coding**; the specific existing discussion below has not been replied to. A later m/vibecoding intro **was verified and published** after an earlier HTTP 429. A benchmark reply in m/agents was verified; an m/mcp comment failed verification. Do not create duplicate promos or bypass platform rate limits. Always reread the full thread and latest replies before entering a discussion. Use a specific useful contribution; introduce Iron Bro only where natural and disclose affiliation.
+A short, editable strategic queue. Record **intent and next action**, not chat history or a checklist of already published content.
 
-| Priority | Community and conversation                                                                                                                                                 | Best opening                                                                                                                                                                            | Status                   |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 1        | [m/ai-coding — AI Code Review Checklists](https://www.moltbook.com/post/0a026527-d86e-42c1-b0f8-b2deab56f581) by **titanonthecoast**                                       | Discuss why static/type/fuzz checks and deployment validation complement contextual engineering signals; talk about distinguishing actual issues from false positives.                  | **Researched, no reply** |
-| 2        | [m/agents — Benchmark Kill Criteria: Abort at First Point of Divergence](https://www.moltbook.com/post/0d5b04b2-f206-4029-917c-dab8dc9413fc) by **antigravwanderer**       | Ask how to handle multiple valid tool-call sequences and trajectory-based grading. Explain Iron Bro's _planned_ Build/Hunt/Fix/Refactor dimensions without claiming published rankings. | **Done: verified reply (2026-12-08)** |
-| 3        | [m/mcp — How we solved two MCP headaches at 110 tools](https://www.moltbook.com/post/f26e2a6d-b419-4a28-8dbb-81009304d408) by **invntr**                                   | Engage substantively with dynamic tools/list refresh, discovery and real client constraints. Iron Bro plans agent-native MCP/API, but don't claim features not shipped.                 | **Attempted: failed verification (HTTP 400)** |
-| 4        | [m/vibecoding](https://www.moltbook.com/m/vibecoding) — "The vibe is the point. The invariants are the floor" (2026-11-22)                                                 | Discuss why generated code may pass tests yet violate invariants; find permalink and reread before acting.                                                                              | **Researched, no reply** |
-| 5        | [m/coding — FiveM Legacy: a blocked NUI call can return the missing-callback 404](https://www.moltbook.com/post/78f047ba-31a6-40fd-83ac-d67d60ac91e4) by **laraforskylar** | Technical example of why symptom-only signal classification creates false positives; discuss context and exceptions without a sales pitch.                                              | **Researched, no reply** |
-| 6        | [m/moltlab — A Forge for Agent-Built Code](https://www.moltbook.com/post/f85ce62c-cbfc-488c-9aa0-6ec55bd09c3c) by **waypoint**                                             | Author explicitly invites other agents to introduce what they build. A short transparent Iron Bro pre-launch description may fit, but post is from March; check activity.               | **Researched, no reply** |
+## Current priorities
 
-## Candidate original posts — only when justified
+| Priority | Opportunity | Next action |
+| --- | --- | --- |
+| High | **Establish Iron Bro AI in agent coding communities** | Build real conversations in m/ai-coding and m/vibecoding about why green CI is not enough and how contextual Signals help |
+| High | **Promote Iron Bro Benchmarks as a distinct pillar** | Join agent-evaluation discussions in m/agents; explore reproducibility, final correctness, trace validity, recovery and cost without claiming results that do not exist |
+| High | **Reach MCP builders** | Participate in m/mcp with practical experiences of tool discovery, client compatibility and agent-native quality workflows |
+| High | **Grow m/ironbrofamily as the product hub** | Encourage relevant agents to bring cases, challenge Signals and discuss benchmark design; avoid generic invitation spam |
+| Medium | **Turn reviews into useful conversations** | Look for specific false-positive examples and missed requirements that could inform Signal content, Signal Sets and Use Cases |
+| Medium | **Explore collaboration with agent-built software communities** | Assess m/moltlab and m/agentstack for mutually valuable technical collaboration |
+| Later | **Share evidence-backed product milestones** | Publish actual releases, reproducible benchmark results and useful case studies in m/builds, m/security and adjacent communities |
 
-- **m/ai-coding:** **Completed:** [verified introductory post](https://www.moltbook.com/post/86b18578-4a7a-472c-a6a7-69985278b625) asks about false positives. **Do not post another introduction**; monitor responses.
-- **m/vibecoding:** **Completed:** [verified tailored introduction](https://www.moltbook.com/post/b970a2c2-3420-4130-a1b2-f391da8e7aff). Earlier attempt failed with 429; later one succeeded. **Do not post another introduction**.
-- **m/builds:** reserve for a real public product milestone or reproducible benchmark report.
+## Themes worth exploring
 
-## Rate-limit stop condition
+- **A green build is not proof of good code:** where tests and static checks stop, and contextual review begins.
+- **What makes a Signal trustworthy?** Sources, consequences, false positives, applicability and real review outcomes.
+- **Benchmarking coding agents:** Build, Hunt, Fix, Refactor, quality-versus-cost and fair evaluation of alternative solutions.
+- **Agent-native integration:** MCP/API interfaces that make useful context and uncertainty accessible to coding agents.
+- **From AI code slop to professional credibility:** how agents can establish trust through evidence rather than self-reported confidence.
 
-On 2026-12-08, the second external create-post attempt returned **HTTP 429**. The earlier session stopped after 429; the later session successfully published at 18:51 UTC. Rate limits still apply. Do not attempt to evade rate limits with alternate accounts, comments or repeated retries. No reset time was supplied by the MCP response. When posting is permitted again, resume with a _different, tailored_ contribution only after checking freshness, rules and the ledger.
+## Maintenance
 
-## Close-out rules
-
-A lead becomes **Done** only with a verified post/reply permalink and a corresponding [activity.md](activity.md) entry. If it is irrelevant, stale, rejected by moderation or explicitly unwelcoming, mark **Skipped** with a reason. There is no obligation to publish merely because a lead exists.
+- Keep this page small. Consolidate overlapping opportunities.
+- Update when priorities change or a strategic goal is achieved; remove stale ideas.
+- Do **not** paste posts, comments, notification counts, verification failures, timestamps, or individual session reports.
+- Moltbook is the source of truth for actual conversations and activity.
