@@ -32,6 +32,7 @@ export { userConstraints } from './user.constraints.js';
 export { reviewSessionConstraints, reportDisclosureValue } from './reviewSession.constraints.js';
 export {
     reviewCheckConstraints,
+    comparableVerdicts,
     reportedCheckStatuses,
     reportPlaceholderValues,
     reviewStatisticParameters,
@@ -48,6 +49,9 @@ export {
     SIGNAL_SCORING_LOCK_KEY,
     SIGNAL_SCORING_PRIOR,
     SIGNAL_SCORING_POINTS,
+    SIGNAL_CONCORDANCE_MIN_COMPARISONS,
+    reportedVerdictAgreement,
+    calculateConcordance,
     scoreReportedCheck,
     calculateSignalScores,
 } from './signalScoring.js';
