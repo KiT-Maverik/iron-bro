@@ -73,7 +73,13 @@ export const ReviewSessionSummary_Schema = z
             .int()
             .nonnegative()
             .describe('Inspected but inapplicable checks excluded from the score denominator.'),
-        acceptedFindings: z.number().int().nonnegative().describe('Suspected findings accepted under a positive owner disposition, whether fixed now, scheduled or too costly.'),
+        acceptedFindings: z
+            .number()
+            .int()
+            .nonnegative()
+            .describe(
+                'Suspected findings accepted under a positive owner disposition, whether fixed now, scheduled or too costly.',
+            ),
         coverage: z
             .number()
             .min(0)
