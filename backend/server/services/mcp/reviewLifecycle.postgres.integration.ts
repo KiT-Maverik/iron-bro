@@ -445,9 +445,9 @@ test('withheld warning and deliberate accept retain provenance; replay includes 
     const check = {
         signalId: ordinaryId,
         checkStatus: 'checked' as const,
-        finding: 'not-found' as const,
+        finding: 'suspected' as const,
         userVerdict: 'withheld' as const,
-        agentSuggestedVerdict: 'withheld' as const,
+        agentSuggestedVerdict: 'confirmed' as const,
         fixStatus: 'withheld' as const,
         signalFeedback: 'ok' as const,
         modelProvenance,
@@ -486,6 +486,7 @@ test('withheld warning and deliberate accept retain provenance; replay includes 
         .from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId));
     assert.deepEqual(stored?.modelProvenance, modelProvenance);
+    assert.equal(stored?.agentSuggestedVerdict, 'withheld', 'owner non-disclosure masks incoming agent opinions');
     await assert.rejects(saveReport(input, owner), (error: unknown) => {
         assert.ok(error instanceof McpHttpError);
         assert.equal(error.code, 'WITHHELD_WARNING');
@@ -493,6 +494,15 @@ test('withheld warning and deliberate accept retain provenance; replay includes 
         return true;
     });
     assert.equal((await saveReport({ ...input, idempotencyKey: deliberateKey }, owner)).isReported, true);
+    assert.equal(
+        (await saveReport({
+            ...input,
+            idempotencyKey: deliberateKey,
+            checks: [{ ...check, agentSuggestedVerdict: 'false-positive' }],
+        }, owner)).isReported,
+        true,
+        'masked proposals must share the same idempotent report snapshot',
+    );
     await assert.rejects(
         saveReport(
             {
