@@ -55,6 +55,7 @@ ALTER TABLE signal_statistics ADD CONSTRAINT signal_statistics_value_valid
 ALTER TABLE threshold_rules DROP CONSTRAINT IF EXISTS threshold_rules_dimensions_valid;
 ALTER TABLE threshold_rules ADD CONSTRAINT threshold_rules_dimensions_valid CHECK (
     (kind = 'score'
+        AND metric IS NOT NULL
         AND metric IN ('weight', 'rating', 'performanceScore', 'concordance')
         AND parameter IS NULL AND value IS NULL AND unit IS NULL)
     OR (kind = 'statistic' AND metric IS NULL
