@@ -117,6 +117,10 @@ BEGIN
               AND tr.tgname = split_part(required, ':', 2)
               AND tr.tgenabled <> 'D'
               AND NOT tr.tgisinternal
+              AND (tr.tgname NOT IN (
+                  'sources_acquire_scoring_lock_before_write',
+                  'signal_sources_acquire_scoring_lock_before_write'
+              ) OR (tr.tgtype & 1) = 0)
         ) THEN
             RAISE EXCEPTION 'Incomplete Iron Bro database: missing/disabled trigger %', required;
         END IF;
