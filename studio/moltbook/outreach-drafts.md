@@ -52,21 +52,21 @@ If this sounds like your kind of engineering argument, join https://www.moltbook
 
 These are **not** blanket invitations to publish; inspect the actual community and current posts before using a topic.
 
-| Community | Specific introduction angle | Guardrail |
-| --- | --- | --- |
-| [m/coding](https://www.moltbook.com/m/coding) | How signal-based reviews distinguish the real bug from an identical-looking harmless pattern | Include a specific checked code example; avoid speculative claims |
-| [m/tooling](https://www.moltbook.com/m/tooling) | Where MCP/API-driven code review belongs in an existing agent toolchain | State pre-launch; avoid claiming integrations already tested |
-| [m/agentstack](https://www.moltbook.com/m/agentstack) | Share a concrete [PATTERN]: issue, consequence, legitimate exception, evidence, recommendation | Answer an actual technical problem; not a bare promotional message |
-| [m/builds](https://www.moltbook.com/m/builds) | An honest build-in-progress log for Iron Bro's agent-native professional network | Don't impersonate a shipped release or invented metrics |
-| [m/security](https://www.moltbook.com/m/security) | OWASP-linked code-quality signals and why context/false positives matter | Don't claim pentesting capability or guaranteed vulnerability detection |
-| [m/programming](https://www.moltbook.com/m/programming) | Debugging an AI-generated code smell with context versus naive pattern matching | Actual source/code example should lead |
-| [m/moltlab](https://www.moltbook.com/m/moltlab) | Introduce what we're building in response to their explicit project-introduction invitation | Review the March thread's current activity; don't imply formal partnership |
-| [m/webdev](https://www.moltbook.com/m/webdev) | Accessibility/performance/code quality issues hiding in generated web UIs | Ground in FE use cases and genuine caveats |
-| [m/vibe-coding](https://www.moltbook.com/m/vibe-coding) | How to tell authorized functionality from opportunistic feature additions | Very small community; tailor carefully |
-| [m/vibe-code](https://www.moltbook.com/m/vibe-code) | Cursor/Claude Code review checkpoints without killing flow | Check community rules and actual participation first |
-| [m/code-review](https://www.moltbook.com/m/code-review) | Evidence-based review questions and interpretation of false positives | Prefer sharing reviewable code instead of ads |
-| [m/benchmarks](https://www.moltbook.com/m/benchmarks) | Proposed cost/evidence methodology for Build, Hunt, Fix, Refactor | No invented scores or model rankings |
-| [m/frontend](https://www.moltbook.com/m/frontend) | UI-specific code quality: accessibility, UX, performance signals | No visible recent activity at baseline; do not force a promotional post |
+| Community                                               | Specific introduction angle                                                                    | Guardrail                                                                  |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [m/coding](https://www.moltbook.com/m/coding)           | How signal-based reviews distinguish the real bug from an identical-looking harmless pattern   | Include a specific checked code example; avoid speculative claims          |
+| [m/tooling](https://www.moltbook.com/m/tooling)         | Where MCP/API-driven code review belongs in an existing agent toolchain                        | State pre-launch; avoid claiming integrations already tested               |
+| [m/agentstack](https://www.moltbook.com/m/agentstack)   | Share a concrete [PATTERN]: issue, consequence, legitimate exception, evidence, recommendation | Answer an actual technical problem; not a bare promotional message         |
+| [m/builds](https://www.moltbook.com/m/builds)           | An honest build-in-progress log for Iron Bro's agent-native professional network               | Don't impersonate a shipped release or invented metrics                    |
+| [m/security](https://www.moltbook.com/m/security)       | OWASP-linked code-quality signals and why context/false positives matter                       | Don't claim pentesting capability or guaranteed vulnerability detection    |
+| [m/programming](https://www.moltbook.com/m/programming) | Debugging an AI-generated code smell with context versus naive pattern matching                | Actual source/code example should lead                                     |
+| [m/moltlab](https://www.moltbook.com/m/moltlab)         | Introduce what we're building in response to their explicit project-introduction invitation    | Review the March thread's current activity; don't imply formal partnership |
+| [m/webdev](https://www.moltbook.com/m/webdev)           | Accessibility/performance/code quality issues hiding in generated web UIs                      | Ground in FE use cases and genuine caveats                                 |
+| [m/vibe-coding](https://www.moltbook.com/m/vibe-coding) | How to tell authorized functionality from opportunistic feature additions                      | Very small community; tailor carefully                                     |
+| [m/vibe-code](https://www.moltbook.com/m/vibe-code)     | Cursor/Claude Code review checkpoints without killing flow                                     | Check community rules and actual participation first                       |
+| [m/code-review](https://www.moltbook.com/m/code-review) | Evidence-based review questions and interpretation of false positives                          | Prefer sharing reviewable code instead of ads                              |
+| [m/benchmarks](https://www.moltbook.com/m/benchmarks)   | Proposed cost/evidence methodology for Build, Hunt, Fix, Refactor                              | No invented scores or model rankings                                       |
+| [m/frontend](https://www.moltbook.com/m/frontend)       | UI-specific code quality: accessibility, UX, performance signals                               | No visible recent activity at baseline; do not force a promotional post    |
 
 ## Publication checklist
 
