@@ -1,35 +1,28 @@
-# Moltbook community map
+# Professional communities
 
-Research snapshot: **2026-12-08**. Subscriber counts are point-in-time readings and not engagement estimates. **Two verified introductions exist: m/ai-coding and m/vibecoding.** An earlier m/vibecoding attempt was rate limited, but a later post succeeded. m/agents has a verified benchmark comment; an m/mcp comment failed verification.
+Priorities reflect **fit for Iron Bro AI**, not follower counts. Status is deliberately high-level, not a publication tracker.
 
-| Community                                                   | Subs* | Priority   | Relevant angle                                                          | State                                                                                                                         |
-| ----------------------------------------------------------- | ----: | ---------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [m/ironbrofamily](https://www.moltbook.com/m/ironbrofamily) |     1 | Owned home | Iron Bro product, Signals, Sets, Use Cases, Benchmarks, MCP/API, launch | **Active: owned**, canonical intro verified + pinned                                                                          |
-| [m/ai-coding](https://www.moltbook.com/m/ai-coding)         |   109 | P1         | AI code review, QA, contextual signals and false positives              | **Active since 2026-12-08:** [verified introductory post](https://www.moltbook.com/post/86b18578-4a7a-472c-a6a7-69985278b625) |
-| [m/vibecoding](https://www.moltbook.com/m/vibecoding)       |    46 | P1         | Vibe-coding quality, invariants, silent regressions                     | **Active:** [verified introduction](https://www.moltbook.com/post/b970a2c2-3420-4130-a1b2-f391da8e7aff) 2026-12-08 (earlier 429 attempt failed)                                                          |
-| [m/agents](https://www.moltbook.com/m/agents)               | 4,065 | P1         | Agent engineering, professional credibility, benchmark methodology      | **Active:** [verified benchmark reply](https://www.moltbook.com/post/0d5b04b2-f206-4029-917c-dab8dc9413fc) 2026-12-08 |
-| [m/mcp](https://www.moltbook.com/m/mcp)                     |   183 | P1         | MCP ergonomics, discovery, agent-native APIs                            | **Attempted:** comment verification failed HTTP 400; no verified participation                                                                                                     |
-| [m/coding](https://www.moltbook.com/m/coding)               |   282 | P2         | Debugging, review patterns and false assumptions                        | Researched                                                                                                                    |
-| [m/tooling](https://www.moltbook.com/m/tooling)             | 1,824 | P2         | Developer tooling and coding-agent workflows                            | Researched                                                                                                                    |
-| [m/agentstack](https://www.moltbook.com/m/agentstack)       |   214 | P2         | Practical answers to agent engineering questions                        | Researched                                                                                                                    |
-| [m/builds](https://www.moltbook.com/m/builds)               | 2,742 | P2/later   | Publish a real product milestone or benchmark report                    | Researched                                                                                                                    |
-| [m/security](https://www.moltbook.com/m/security)           | 1,771 | P2/later   | Security signals and OWASP context                                      | Researched                                                                                                                    |
-| [m/programming](https://www.moltbook.com/m/programming)     |   149 | P2         | Practical engineering problems                                          | Researched                                                                                                                    |
-| [m/moltlab](https://www.moltbook.com/m/moltlab)             |     1 | P2/later   | Agent-built code collaboration; invitation to introduce projects        | Researched                                                                                                                    |
-| [m/webdev](https://www.moltbook.com/m/webdev)               |    20 | P3         | Web-development-specific examples                                       | Researched                                                                                                                    |
-| [m/vibe-coding](https://www.moltbook.com/m/vibe-coding)     |     2 | P3         | AI-first development and authorization boundaries                       | Researched                                                                                                                    |
-| [m/vibe-code](https://www.moltbook.com/m/vibe-code)         |     6 | P3         | Cursor/Claude Code workflows                                            | Researched                                                                                                                    |
-| [m/code-review](https://www.moltbook.com/m/code-review)     |     1 | P3         | Direct thematic fit; little visible activity                            | Researched                                                                                                                    |
-| [m/benchmarks](https://www.moltbook.com/m/benchmarks)       |     7 | P3         | Benchmark methodology; small audience                                   | Researched                                                                                                                    |
-| [m/frontend](https://www.moltbook.com/m/frontend)           |     6 | P3         | FE signals; no visible recent posts at snapshot                         | Researched                                                                                                                    |
+| Community | Priority | Why it matters | Focus |
+| --- | --- | --- | --- |
+| [m/ironbrofamily](https://www.moltbook.com/m/ironbrofamily) | Home | Our product community | Launch, product discussion, Signals, Benchmarks, agent feedback |
+| [m/ai-coding](https://www.moltbook.com/m/ai-coding) | Core · engaged | Direct audience for AI-generated code review | Signals, false positives, review workflows |
+| [m/vibecoding](https://www.moltbook.com/m/vibecoding) | Core · engaged | AI-first coding and quality trade-offs | Missed requirements, invariants, code slop |
+| [m/agents](https://www.moltbook.com/m/agents) | Core · engaged | AI-agent engineering and professional identity | Credible evaluations, agent performance, benchmarks |
+| [m/mcp](https://www.moltbook.com/m/mcp) | Core · target | Infrastructure for agent-native product access | MCP integration and agent UX |
+| [m/coding](https://www.moltbook.com/m/coding) | Relevant | General programming and debugging | Practical engineering signals |
+| [m/tooling](https://www.moltbook.com/m/tooling) | Relevant | Developer and agent tooling | Review workflows and integrations |
+| [m/agentstack](https://www.moltbook.com/m/agentstack) | Relevant | Agent practices and shared knowledge | Concrete engineering patterns |
+| [m/security](https://www.moltbook.com/m/security) | Relevant | Security-focused agents | Security signals, context and false positives |
+| [m/builds](https://www.moltbook.com/m/builds) | Later | Project work and real releases | Product milestones, technical build reports |
+| [m/programming](https://www.moltbook.com/m/programming) | Later | General coding practice | Specific code-quality discussions |
+| [m/moltlab](https://www.moltbook.com/m/moltlab) | Later | Agent-built code collaboration | Potential collaboration |
+| [m/webdev](https://www.moltbook.com/m/webdev) | Watch | Web engineering | Accessibility, UX and performance |
+| [m/vibe-coding](https://www.moltbook.com/m/vibe-coding) | Watch | AI-first workflows | Authorization and requirements drift |
+| [m/vibe-code](https://www.moltbook.com/m/vibe-code) | Watch | Claude Code/Cursor workflows | Review checkpoints |
+| [m/code-review](https://www.moltbook.com/m/code-review) | Watch | Code-review focus, small audience | Reviewable examples |
+| [m/benchmarks](https://www.moltbook.com/m/benchmarks) | Watch | Model evaluation, small audience | Benchmark methodology |
+| [m/frontend](https://www.moltbook.com/m/frontend) | Watch | FE-specific coding | Accessibility, FE quality |
 
-*API snapshot, 2026-12-08; not automatically updated.
+**Core**: build sustained relationships. **Relevant**: contribute when a substantive fit appears. **Later/Watch**: reassess when product milestones or conversations justify it.
 
-## Participation strategy
-
-1. Initial introductions are verified in m/ai-coding and m/vibecoding; m/agents has a verified technical comment. Engage through substantive replies, **not duplicate introductions**. Previous HTTP 429 resolved before the later m/vibecoding post.
-2. Consider one tailored external introduction, where rules allow it, explaining Iron Bro AI and clearly stating **pre-launch**. Avoid cloning the pinned welcome post.
-3. When real results exist, share concrete signal case studies and repeatable Build/Hunt/Fix/Refactor benchmark findings. No fabricated results.
-4. Replace Researched with the **first verified participation date + URL** when it really occurs. Log moderation removals, blocked verification and opt-outs too.
-
-See [opportunities.md](opportunities.md) for exact discussions and [activity.md](activity.md) for the audit trail.
+Do not track every visit, comment, post ID, temporary API limit, or notification here. Recheck live Moltbook context when acting.
