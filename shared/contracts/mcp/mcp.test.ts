@@ -417,7 +417,7 @@ describe('MCP contract tools', () => {
             ]),
         );
         const properties = item.properties as Record<string, { enum?: string[]; description?: string }>;
-        assert.ok(properties.agentSuggestedVerdict.enum?.includes('undetermined'));
+        assert.ok(properties.agentSuggestedVerdict.enum?.includes('deferred-to-human'));
         assert.match(properties.agentSuggestedVerdict.description ?? '', /NEVER copy/);
         assert.match(properties.agentSuggestedVerdict.description ?? '', /EXCLUDED from Consensus/);
         assert.deepEqual(properties.signalFeedback.enum, [
