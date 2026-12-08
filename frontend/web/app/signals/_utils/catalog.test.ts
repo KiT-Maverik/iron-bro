@@ -314,3 +314,15 @@ test("Filters Apply and Sort Apply never commit each other's pending edits", () 
     assert.deepEqual(clearedFacets, { setId, sortBy: 'rating', sortOrder: 'asc' });
     assert.equal(areCatalogFiltersEqual(catalogFacetSelection(clearedFacets), { setId }), true);
 });
+
+test('Consensus sort preserves the chosen direction in URL state and filter Apply', () => {
+    const selected = resolveCatalogFilters({ category: 'all', sortBy: 'concordance', sortOrder: 'asc' });
+    assert.equal(selected.sortBy, 'concordance');
+    assert.equal(selected.sortOrder, 'asc');
+    const query = catalogSearchQuery(selected, true);
+    assert.equal(query, 'category=all&sortBy=concordance&sortOrder=asc');
+    assert.deepEqual(resolveCatalogFilters(Object.fromEntries(new URLSearchParams(query))), selected);
+    const changed = updateCatalogDraftFilter(selected, 'sortOrder', 'desc');
+    assert.equal(changed.sortBy, 'concordance');
+    assert.equal(catalogSearchQuery(changed, true), 'category=all&sortBy=concordance');
+});
