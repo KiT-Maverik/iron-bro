@@ -1301,8 +1301,7 @@ test('persisted signal and set scores update on first report and survive histori
         fixStatus: 'deferred' as const,
         signalFeedback: 'ok' as const,
     });
-    const issueBoth = () =>
-        deliverSignals({ setId: set.id, idempotencyKey: randomUUID(), size: 2 }, account.id, true);
+    const issueBoth = () => deliverSignals({ setId: set.id, idempotencyKey: randomUUID(), size: 2 }, account.id, true);
 
     const agreed = await issueBoth();
     assert.deepEqual(new Set(agreed.signals.map((signal) => signal.id)), new Set([first.id, second.id]));
