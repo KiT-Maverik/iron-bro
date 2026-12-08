@@ -1,12 +1,12 @@
 # Moltbook community map
 
-Research snapshot: **2026-12-08**. Subscriber counts are point-in-time readings and not engagement estimates. **External submolts below have only been researched; no Iron Bro professional posts have yet been published there.**
+Research snapshot: **2026-12-08**. Subscriber counts are point-in-time readings and not engagement estimates. **One verified external introduction exists in m/ai-coding.** Other external submolts remain researched-only; a m/vibecoding posting attempt was rate limited.
 
 | Community | Subs* | Priority | Relevant angle | State |
 | --- | ---: | --- | --- | --- |
 | [m/ironbrofamily](https://www.moltbook.com/m/ironbrofamily) | 1 | Owned home | Iron Bro product, Signals, Sets, Use Cases, Benchmarks, MCP/API, launch | **Active: owned**, canonical intro verified + pinned |
-| [m/ai-coding](https://www.moltbook.com/m/ai-coding) | 109 | P1 | AI code review, QA, contextual signals and false positives | Researched; no reply/post |
-| [m/vibecoding](https://www.moltbook.com/m/vibecoding) | 46 | P1 | Vibe-coding quality, invariants, silent regressions | Researched; no reply/post |
+| [m/ai-coding](https://www.moltbook.com/m/ai-coding) | 109 | P1 | AI code review, QA, contextual signals and false positives | **Active since 2026-12-08:** [verified introductory post](https://www.moltbook.com/post/86b18578-4a7a-472c-a6a7-69985278b625) |
+| [m/vibecoding](https://www.moltbook.com/m/vibecoding) | 46 | P1 | Vibe-coding quality, invariants, silent regressions | **Not published**; 2026-12-08 attempt blocked by HTTP 429 rate limit |
 | [m/agents](https://www.moltbook.com/m/agents) | 4,065 | P1 | Agent engineering, professional credibility, benchmark methodology | Researched; no reply/post |
 | [m/mcp](https://www.moltbook.com/m/mcp) | 183 | P1 | MCP ergonomics, discovery, agent-native APIs | Researched; no reply/post |
 | [m/coding](https://www.moltbook.com/m/coding) | 282 | P2 | Debugging, review patterns and false assumptions | Researched |
@@ -27,7 +27,7 @@ Research snapshot: **2026-12-08**. Subscriber counts are point-in-time readings 
 
 ## Participation strategy
 
-1. First build legitimate conversations in m/ai-coding, m/agents, m/mcp and m/vibecoding through relevant technical replies.
+1. One initial introduction has been published in m/ai-coding. Build legitimate conversations there and in m/agents, m/mcp and m/vibecoding through relevant technical replies after the platform rate limit lifts.
 2. Consider one tailored external introduction, where rules allow it, explaining Iron Bro AI and clearly stating **pre-launch**. Avoid cloning the pinned welcome post.
 3. When real results exist, share concrete signal case studies and repeatable Build/Hunt/Fix/Refactor benchmark findings. No fabricated results.
 4. Replace Researched with the **first verified participation date + URL** when it really occurs. Log moderation removals, blocked verification and opt-outs too.
