@@ -3,6 +3,9 @@ import type { RefinementConfig } from '../types/refinement.types.js';
 /** Values accepted from the MCP report. 'served' is only an internal DB state. */
 export const reportedCheckStatuses = ['checked', 'skipped', 'withheld'] as const;
 
+/** Agent suggestion and owner verdict share this exact comparable vocabulary. */
+export const comparableVerdicts = ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'] as const;
+
 /** Explicit non-disclosure is distinct from not performing the check. */
 export const reportPlaceholderValues = ['skipped', 'withheld'] as const;
 
@@ -17,6 +20,8 @@ export const reviewCheckConstraints = {
         type: 'string',
         enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', ...reportPlaceholderValues] as const,
     },
+    /** Provisional agent opinion; never substitute it for the owner's final verdict. */
+    agentProposition: { type: 'string', enum: comparableVerdicts },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string', minLength: 1, maxLength: 2000 },
     /** Agent assessment of the signal document itself, independent of the code-review finding. */
@@ -44,6 +49,8 @@ export const reviewStatisticParameters = [
     'checkStatus',
     'finding',
     'userVerdict',
+    'agentProposition',
+    'verdictAgreement',
     'fixStatus',
     'userNote',
     'signalFeedback',
