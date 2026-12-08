@@ -35,6 +35,12 @@ async function withLegacySchema(run) {
         );
         await db.query('CREATE UNIQUE INDEX publications_type_url_uq ON publications(type,url)');
         await db.query(
+            "ALTER TABLE publications ADD CONSTRAINT publications_title_valid CHECK (length(btrim(title)) BETWEEN 1 AND 300 AND title !~ '[[:cntrl:]]')",
+        );
+        await db.query(
+            "ALTER TABLE publications ADD CONSTRAINT publications_url_valid CHECK (url IS NULL OR (length(url) <= 2048 AND url ~* '^https?://[^/@[:space:]]+([/?#]|$)' AND url !~ '[[:cntrl:]]'))",
+        );
+        await db.query(
             'CREATE TABLE books (id uuid PRIMARY KEY, title text NOT NULL, url text NOT NULL, signal_set_id uuid NOT NULL UNIQUE REFERENCES signal_sets(id) ON DELETE RESTRICT)',
         );
         await db.query(
@@ -102,6 +108,29 @@ test('real populated migration preserves cited UUIDs and coalesces book links', 
             "SELECT count(*)::integer AS n FROM information_schema.tables WHERE table_schema=current_schema() AND table_name IN ('books','publications','signal_publications','signal_proposal_publications')",
         );
         assert.equal(old.rows[0].n, 0);
+        const constraints = (
+            await db.query("SELECT conname FROM pg_constraint WHERE conrelid='sources'::regclass AND contype='c'")
+        ).rows.map((row) => row.conname);
+        assert.ok(constraints.includes('sources_title_valid'));
+        assert.ok(constraints.includes('sources_url_valid'));
+        assert.ok(!constraints.includes('publications_title_valid'));
+        assert.ok(!constraints.includes('publications_url_valid'));
+        await assert.rejects(
+            db.query('INSERT INTO sources(type,title,url) VALUES($1,$2,$3)', [
+                'article',
+                'Invalid\\nTitle'.replace('\\n', '\n'),
+                'https://example.org/invalid-title',
+            ]),
+            { code: '23514' },
+        );
+        await assert.rejects(
+            db.query('INSERT INTO sources(type,title,url) VALUES($1,$2,$3)', [
+                'article',
+                'Invalid URL',
+                'https://example.org/path\\nunsafe'.replace('\\n', '\n'),
+            ]),
+            { code: '23514' },
+        );
         await assert.rejects(
             db.query("INSERT INTO sources(type,title,url) VALUES('repository','Bad','javascript:alert(1)')"),
             { code: '23514' },
