@@ -89,6 +89,21 @@ BEGIN
             RAISE EXCEPTION 'Incomplete verdict Consensus migration: %', required;
         END IF;
     END LOOP;
+    -- A pre-masking migration has the same columns but would reject normalized
+    -- withheld/withheld reports. Require the upgraded privacy CHECKs as well.
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('review_checks')
+          AND c.conname = 'review_checks_agent_suggested_verdict_valid'
+          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('review_checks')
+          AND c.conname = 'review_checks_agent_suggested_verdict_checked'
+          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
+    ) THEN
+        RAISE EXCEPTION 'Incomplete agent verdict privacy upgrade; rerun migrateAgentVerdictConsensus.sql';
+    END IF;
     -- Fail closed on partially migrated derived score columns.
     FOREACH required IN ARRAY ARRAY[
         'signals:weight:integer',
