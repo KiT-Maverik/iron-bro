@@ -16,7 +16,8 @@ const httpUrl = z
         if (!/^https?:\/\/[^/?#\s@]+([/?#][^\s]*)?$/i.test(url) || !URL.canParse(url)) return false;
         const parsed = new URL(url);
         return !parsed.username && !parsed.password;
-    }, 'Source URL must be HTTP(S) without embedded credentials');
+    }, 'Source URL must be HTTP(S) without embedded credentials')
+    .transform((url) => new URL(url).href);
 
 export const SourceInput_Schema = z
     .object({
