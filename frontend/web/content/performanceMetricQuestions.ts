@@ -28,7 +28,7 @@ export const performanceMetricQuestions = [
         id: 'metric-concordance',
         category: 'metrics',
         index: '85',
-        question: 'What does Concordance measure?',
-        answer: 'Concordance is the share of explicitly recorded agent-proposed verdicts that exactly agree with the review owner’s final verdict for the same suspected issue. Both must use the same verdict categories: confirmed, false positive, irrelevant, trivial or spam. Missing opinions, withheld or skipped verdicts, and findings that were never suspected are excluded rather than counted as disagreements. The metric appears only after enough comparable reports, and a Signal Set averages only members with sufficient evidence. Agreement reflects consistency between Iron Bro’s reviewing agents and the human decision-maker, not correctness, code quality or independent verification.',
+        question: 'What does Consensus measure?',
+        answer: 'Consensus (technically, concordance) is the share of explicitly recorded agent-proposed verdicts that exactly agree with the review owner’s final verdict for the same suspected issue. Both must use the same verdict categories: confirmed, false positive, irrelevant, trivial or spam. Missing opinions, withheld or skipped verdicts, and findings that were never suspected are excluded rather than counted as disagreements. The metric appears only after enough comparable reports, and a Signal Set averages only members with sufficient evidence. Agreement reflects consistency between Iron Bro’s reviewing agents and the human decision-maker, not correctness, code quality or independent verification.',
     },
 ] as const;
