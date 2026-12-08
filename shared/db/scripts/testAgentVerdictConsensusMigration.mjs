@@ -21,6 +21,22 @@ test('populated additive Consensus migration preserves reviews and rejects inval
         await db.query(
             'CREATE TABLE review_checks (id uuid PRIMARY KEY, check_status text NOT NULL, finding text, user_verdict text)',
         );
+        await db.query(`
+            CREATE TABLE threshold_rules (
+                id uuid PRIMARY KEY,
+                kind text NOT NULL,
+                metric text,
+                parameter text,
+                value text,
+                unit text,
+                CONSTRAINT threshold_rules_dimensions_valid CHECK (
+                    kind = 'score' AND metric IN ('weight', 'rating', 'performanceScore')
+                    AND parameter IS NULL AND value IS NULL AND unit IS NULL
+                )
+            )
+        `);
+        const oldThresholdId = randomUUID();
+        await db.query("INSERT INTO threshold_rules(id,kind,metric) VALUES($1,'score','rating')", [oldThresholdId]);
         const checkId = randomUUID();
         const signalId = randomUUID();
         const setId = randomUUID();
@@ -37,6 +53,19 @@ test('populated additive Consensus migration preserves reviews and rejects inval
         assert.equal(report.rows.length, 1);
         assert.equal(report.rows[0].user_verdict, 'confirmed');
         assert.equal(report.rows[0].agent_suggested_verdict, null);
+        // The existing CHECK formerly rejected consensusScore. Its upgrade must
+        // preserve saved rules and accept the new metric without recreating tables.
+        assert.equal(
+            (await db.query('SELECT metric FROM threshold_rules WHERE id=$1', [oldThresholdId])).rows[0].metric,
+            'rating',
+        );
+        await db.query("INSERT INTO threshold_rules(id,kind,metric) VALUES($1,'score','consensusScore')", [
+            randomUUID(),
+        ]);
+        assert.equal(
+            (await db.query("SELECT count(*)::integer AS n FROM threshold_rules WHERE metric='consensusScore'")).rows[0].n,
+            1,
+        );
         assert.equal((await db.query('SELECT weight FROM signals WHERE id=$1', [signalId])).rows[0].weight, 7);
         assert.equal((await db.query('SELECT rating FROM signal_sets WHERE id=$1', [setId])).rows[0].rating, 0.75);
 
