@@ -253,6 +253,8 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             WHERE c.conrelid = to_regclass('review_checks')
               AND c.conname = expected.name AND c.convalidated
               AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
+              AND pg_get_constraintdef(c.oid) LIKE '%skipped%'
+              AND pg_get_constraintdef(c.oid) LIKE '%not-applicable%'
         )
     `);
     if (agentMaskConstraints.rows.length)
