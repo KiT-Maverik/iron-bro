@@ -138,7 +138,7 @@ export async function listPublishedSignals(
                     scoreWeight: Signals_Table.weight,
                     scoreRating: Signals_Table.rating,
                     scorePerformance: Signals_Table.performanceScore,
-            scoreConsensus: Signals_Table.consensusScore,
+                    scoreConsensus: Signals_Table.consensusScore,
                     scoreConsensus: Signals_Table.consensusScore,
                 })
                 .from(Signals_Table)
@@ -210,7 +210,12 @@ export async function getPublishedSignal(
         statistics: statistics
             ? {
                   ...statistics,
-                  scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance, consensusScore: scoreConsensus },
+                  scores: {
+                      weight: scoreWeight,
+                      rating: scoreRating,
+                      performanceScore: scorePerformance,
+                      consensusScore: scoreConsensus,
+                  },
               }
             : null,
     } satisfies GetSignal_Output;
