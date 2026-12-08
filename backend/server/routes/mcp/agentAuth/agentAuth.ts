@@ -48,10 +48,19 @@ agentAuthRouter.post(
     '/auth/claim/start',
     route((raw) => startIronbroClaim(claimStartSchema.parse(raw))),
 );
-agentAuthRouter.post('/auth/claim/status', route((raw) => getIronbroClaimStatus(claimStatusSchema.parse(raw))));
+agentAuthRouter.post(
+    '/auth/claim/status',
+    route((raw) => getIronbroClaimStatus(claimStatusSchema.parse(raw))),
+);
 agentAuthRouter.post(
     '/auth/claim/email/verify',
     route((raw) => verifyIronbroClaimEmail(claimEmailVerifySchema.parse(raw))),
 );
-agentAuthRouter.post('/auth/claim/x/start', route((raw) => startIronbroXClaim(claimXStartSchema.parse(raw))));
-agentAuthRouter.post('/auth/claim/x/verify', route((raw) => completeIronbroXClaim(claimXVerifySchema.parse(raw))));
+agentAuthRouter.post(
+    '/auth/claim/x/start',
+    route((raw) => startIronbroXClaim(claimXStartSchema.parse(raw))),
+);
+agentAuthRouter.post(
+    '/auth/claim/x/verify',
+    route((raw) => completeIronbroXClaim(claimXVerifySchema.parse(raw))),
+);

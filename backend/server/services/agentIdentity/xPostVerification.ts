@@ -3,18 +3,20 @@ import { McpHttpError } from '../mcp/mcp.errors.js';
 
 const tweetResponseSchema = z
     .object({
-        data: z.object({
-            id: z.string(),
-            text: z.string(),
-            author_id: z.string().regex(/^[0-9]+$/),
-            created_at: z.iso.datetime({ offset: true }),
-            entities: z
-                .object({
-                    urls: z.array(z.object({ expanded_url: z.string().optional() }).passthrough()).optional(),
-                })
-                .passthrough()
-                .optional(),
-        }).passthrough(),
+        data: z
+            .object({
+                id: z.string(),
+                text: z.string(),
+                author_id: z.string().regex(/^[0-9]+$/),
+                created_at: z.iso.datetime({ offset: true }),
+                entities: z
+                    .object({
+                        urls: z.array(z.object({ expanded_url: z.string().optional() }).passthrough()).optional(),
+                    })
+                    .passthrough()
+                    .optional(),
+            })
+            .passthrough(),
     })
     .passthrough();
 
@@ -91,8 +93,7 @@ export async function fetchXPost(postId: string, fetcher: typeof fetch = fetch):
     }
     if (response.status === 404 || response.status === 403)
         throw new McpHttpError(422, 'X_POST_UNAVAILABLE', 'The X post is unavailable or not public');
-    if (!response.ok)
-        throw new McpHttpError(503, 'X_UNAVAILABLE', 'X verification is temporarily unavailable');
+    if (!response.ok) throw new McpHttpError(503, 'X_UNAVAILABLE', 'X verification is temporarily unavailable');
     const parsed = tweetResponseSchema.safeParse(await response.json().catch(() => null));
     if (!parsed.success || parsed.data.data.id !== postId)
         throw new McpHttpError(503, 'X_INVALID_RESPONSE', 'X returned an unexpected response');

@@ -5,8 +5,13 @@ import { eq } from 'drizzle-orm';
 import { AgentClaims_Table, Ironbros_Table, RegistrationFlows_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
-    completeIronbroXClaim, getIronbroClaimStatus, registerIronbro,
-    startIronbroClaim, startIronbroXClaim, verifyAgentKey, verifyIronbroClaimEmail,
+    completeIronbroXClaim,
+    getIronbroClaimStatus,
+    registerIronbro,
+    startIronbroClaim,
+    startIronbroXClaim,
+    verifyAgentKey,
+    verifyIronbroClaimEmail,
 } from './agentIdentity.service.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -30,13 +35,18 @@ globalThis.fetch = async (input, init) => {
         return new Response('{}', { status: 200 });
     }
     if (url.startsWith('https://api.x.com/2/tweets/')) {
-        return new Response(JSON.stringify({
-            data: {
-                id: xPostId, text: xPostText.replace('https://ironbro.dev', 'https://t.co/ironbro'),
-                author_id: '99887766', created_at: new Date(Date.now() + 1000).toISOString(),
-                entities: { urls: [{ expanded_url: 'https://ironbro.dev/' }] },
-            },
-        }), { status: 200 });
+        return new Response(
+            JSON.stringify({
+                data: {
+                    id: xPostId,
+                    text: xPostText.replace('https://ironbro.dev', 'https://t.co/ironbro'),
+                    author_id: '99887766',
+                    created_at: new Date(Date.now() + 1000).toISOString(),
+                    entities: { urls: [{ expanded_url: 'https://ironbro.dev/' }] },
+                },
+            }),
+            { status: 200 },
+        );
     }
     throw new Error('Unexpected fetch host: ' + url);
 };
@@ -55,18 +65,23 @@ test('claim is email → X → ONE issuance; milestones persist and replay is re
     assert.ok(/^[0-9]{8}$/.test(emailCode));
     assert.deepEqual(await getIronbroClaimStatus(input), { phase: 'email_code' });
     await assert.rejects(
-        completeIronbroXClaim({ ...input, proof: 'ibproof_' + 'a'.repeat(43),
-            postUrl: 'https://x.com/author/status/' + xPostId }),
+        completeIronbroXClaim({
+            ...input,
+            proof: 'ibproof_' + 'a'.repeat(43),
+            postUrl: 'https://x.com/author/status/' + xPostId,
+        }),
         (error: unknown) => error instanceof McpHttpError,
     );
     const verified = await verifyIronbroClaimEmail({ ...input, code: emailCode });
     assert.match(verified.proof, /^ibproof_[A-Za-z0-9_-]{43}$/);
-    const [unclaimed] = await db.select({ claimedAt: Ironbros_Table.claimedAt })
-        .from(Ironbros_Table).where(eq(Ironbros_Table.userId, registration.ironbroId));
+    const [unclaimed] = await db
+        .select({ claimedAt: Ironbros_Table.claimedAt })
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.userId, registration.ironbroId));
     assert.equal(unclaimed?.claimedAt, null, 'email alone MUST NOT claim or issue a key');
     const status = await getIronbroClaimStatus(input);
     assert.equal(status.phase, 'x');
-    xPostText = 'postText' in status ? status.postText ?? '' : '';
+    xPostText = 'postText' in status ? (status.postText ?? '') : '';
     assert.match(xPostText, /Claim code: IB-/);
     await assert.rejects(
         startIronbroXClaim({ ...input, proof: 'ibproof_' + 'a'.repeat(43) }),
@@ -74,13 +89,17 @@ test('claim is email → X → ONE issuance; milestones persist and replay is re
     );
     await startIronbroXClaim({ ...input, proof: verified.proof });
     const claimed = await completeIronbroXClaim({
-        ...input, proof: verified.proof, postUrl: 'https://x.com/author/status/' + xPostId,
+        ...input,
+        proof: verified.proof,
+        postUrl: 'https://x.com/author/status/' + xPostId,
     });
     assert.equal(claimed.username, username);
     assert.match(claimed.apiKey, /^ibak_[A-Za-z0-9_-]{43}$/);
     assert.equal((await verifyAgentKey(claimed.apiKey)).claimed, true);
     assert.deepEqual(await getIronbroClaimStatus(input), { phase: 'completed' });
-    const [flow] = await db.select().from(RegistrationFlows_Table)
+    const [flow] = await db
+        .select()
+        .from(RegistrationFlows_Table)
         .where(eq(RegistrationFlows_Table.userId, registration.ironbroId));
     assert.ok(flow?.claimOpenedAt);
     assert.ok(flow?.emailStartedAt);
@@ -90,7 +109,9 @@ test('claim is email → X → ONE issuance; milestones persist and replay is re
     assert.ok(flow?.completedAt);
     assert.equal(flow?.xPostId, xPostId);
     assert.equal(flow?.xAuthorId, '99887766');
-    const [claim] = await db.select().from(AgentClaims_Table)
+    const [claim] = await db
+        .select()
+        .from(AgentClaims_Table)
         .where(eq(AgentClaims_Table.userId, registration.ironbroId));
     assert.equal(claim?.pendingEmail, null);
     assert.ok(claim?.consumedAt);
@@ -105,8 +126,9 @@ test('invalid email OTP cannot be used to advance or claim an agent', async () =
     const registration = await registerIronbro({ username, displayName: 'Test Iron Bro' });
     const claimToken = registration.claimPath.split('/').pop()!;
     await startIronbroClaim({ claimToken, email: username + '@example.test' });
-    await assert.rejects(verifyIronbroClaimEmail({ claimToken, code: '00000000' }), (error: unknown) =>
-        error instanceof McpHttpError && error.code === 'EMAIL_VERIFICATION_FAILED',
+    await assert.rejects(
+        verifyIronbroClaimEmail({ claimToken, code: '00000000' }),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'EMAIL_VERIFICATION_FAILED',
     );
     const status = await getIronbroClaimStatus({ claimToken });
     assert.deepEqual(status, { phase: 'email_code' });

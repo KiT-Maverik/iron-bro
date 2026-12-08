@@ -130,7 +130,6 @@ export const HumanStepups_Table = pgTable(
 );
 export type HumanStepup_Select = typeof HumanStepups_Table.$inferSelect;
 
-
 /**
  * Durable registration-funnel analytics, separate from secret-bearing agent_claims.
  * A null milestone means the step has not completed; expiry is derived from agent_claims.expires_at.

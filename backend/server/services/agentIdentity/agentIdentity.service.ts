@@ -67,11 +67,17 @@ const otpDigest = (claimHash: string, code: string) =>
 
 /** Stable across reloads; claim URL alone never reveals the HMAC key. */
 const xChallenge = (claimHash: string) =>
-    'IB-' + createHmac('sha256', otpKey()).update('x-claim:' + claimHash).digest('hex').slice(0, 16).toUpperCase();
+    'IB-' +
+    createHmac('sha256', otpKey())
+        .update('x-claim:' + claimHash)
+        .digest('hex')
+        .slice(0, 16)
+        .toUpperCase();
 
 /** Issued ONLY by successful OTP verification to the web server, then kept in an HttpOnly cookie. */
 const continuationProof = (claimHash: string, emailVerifiedAt: Date) =>
-    'ibproof_' + createHmac('sha256', otpKey())
+    'ibproof_' +
+    createHmac('sha256', otpKey())
         .update('email-proof:' + claimHash + ':' + emailVerifiedAt.toISOString())
         .digest('base64url');
 const requireContinuationProof = (proof: string, claimHash: string, verifiedAt: Date) => {
@@ -112,11 +118,14 @@ export async function registerIronbro(raw: unknown) {
                 displayName: input.displayName,
                 identityType: 'iron-bro',
             });
-            const [claim] = await tx.insert(AgentClaims_Table).values({
-                userId: user.id,
-                claimHash: sha256(claimToken),
-                expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60_000),
-            }).returning({ id: AgentClaims_Table.id });
+            const [claim] = await tx
+                .insert(AgentClaims_Table)
+                .values({
+                    userId: user.id,
+                    claimHash: sha256(claimToken),
+                    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60_000),
+                })
+                .returning({ id: AgentClaims_Table.id });
             if (!claim) throw new Error('Failed to allocate claim');
             await tx.insert(RegistrationFlows_Table).values({ claimId: claim.id, userId: user.id });
             return user.id;
@@ -222,10 +231,13 @@ export async function startIronbroClaim(raw: unknown) {
                 emailSendCount: claim.emailSendCount + 1,
             })
             .where(eq(AgentClaims_Table.id, claim.id));
-        await tx.update(RegistrationFlows_Table).set({
-            emailStartedAt: sql`coalesce(${RegistrationFlows_Table.emailStartedAt}, now())`,
-            lastActivityAt: now(),
-        }).where(eq(RegistrationFlows_Table.claimId, claim.id));
+        await tx
+            .update(RegistrationFlows_Table)
+            .set({
+                emailStartedAt: sql`coalesce(${RegistrationFlows_Table.emailStartedAt}, now())`,
+                lastActivityAt: now(),
+            })
+            .where(eq(RegistrationFlows_Table.claimId, claim.id));
         return agent.username;
     });
     const response = await fetch('https://api.resend.com/emails', {
@@ -311,14 +323,21 @@ export async function startIronbroXClaim(raw: unknown) {
     const claimHash = sha256(claimToken);
     await db.transaction(async (tx) => {
         const claim = await readActiveClaim(tx, claimHash);
-        const [flow] = await tx.select().from(RegistrationFlows_Table)
-            .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
+        const [flow] = await tx
+            .select()
+            .from(RegistrationFlows_Table)
+            .where(eq(RegistrationFlows_Table.claimId, claim.id))
+            .for('update')
+            .limit(1);
         if (!flow?.emailVerifiedAt) throw pendingClaimError();
         requireContinuationProof(proof, claimHash, flow.emailVerifiedAt);
-        await tx.update(RegistrationFlows_Table).set({
-            xStartedAt: sql`coalesce(${RegistrationFlows_Table.xStartedAt}, now())`,
-            lastActivityAt: now(),
-        }).where(eq(RegistrationFlows_Table.claimId, claim.id));
+        await tx
+            .update(RegistrationFlows_Table)
+            .set({
+                xStartedAt: sql`coalesce(${RegistrationFlows_Table.xStartedAt}, now())`,
+                lastActivityAt: now(),
+            })
+            .where(eq(RegistrationFlows_Table.claimId, claim.id));
     });
     return { postText: buildXClaimPost(xChallenge(claimHash)) };
 }
@@ -333,15 +352,23 @@ export async function completeIronbroXClaim(raw: unknown) {
     // Reserve a bounded lookup before calling the billable external API.
     const ready = await db.transaction(async (tx) => {
         const claim = await readActiveClaim(tx, claimHash);
-        const [flow] = await tx.select().from(RegistrationFlows_Table)
-            .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
+        const [flow] = await tx
+            .select()
+            .from(RegistrationFlows_Table)
+            .where(eq(RegistrationFlows_Table.claimId, claim.id))
+            .for('update')
+            .limit(1);
         if (!flow?.emailVerifiedAt || !flow.xStartedAt || !claim.pendingEmail) throw pendingClaimError();
         requireContinuationProof(input.proof, claimHash, flow.emailVerifiedAt);
         if (flow.xAttempts >= 5)
             throw new McpHttpError(429, 'X_VERIFICATION_LIMIT', 'Too many X verification attempts');
-        await tx.update(RegistrationFlows_Table).set({
-            xAttempts: flow.xAttempts + 1, lastActivityAt: now(),
-        }).where(eq(RegistrationFlows_Table.claimId, claim.id));
+        await tx
+            .update(RegistrationFlows_Table)
+            .set({
+                xAttempts: flow.xAttempts + 1,
+                lastActivityAt: now(),
+            })
+            .where(eq(RegistrationFlows_Table.claimId, claim.id));
         return { claimId: claim.id, emailVerifiedAt: flow.emailVerifiedAt };
     });
 
@@ -351,45 +378,68 @@ export async function completeIronbroXClaim(raw: unknown) {
     } catch (error) {
         // A temporary provider outage/configuration issue must not exhaust the user’s five attempts.
         if (error instanceof McpHttpError && error.status === 503)
-            await db.update(RegistrationFlows_Table)
+            await db
+                .update(RegistrationFlows_Table)
                 .set({ xAttempts: sql`greatest(${RegistrationFlows_Table.xAttempts} - 1, 0)` })
                 .where(eq(RegistrationFlows_Table.claimId, ready.claimId));
         throw error;
     }
-    if (post.createdAt.getTime() < ready.emailVerifiedAt.getTime() ||
-        !matchesXClaimPost(post, challenge))
+    if (post.createdAt.getTime() < ready.emailVerifiedAt.getTime() || !matchesXClaimPost(post, challenge))
         throw new McpHttpError(422, 'X_POST_INVALID', 'Post must include the original claim text and code');
 
     try {
         return await db.transaction(async (tx) => {
             const claim = await readActiveClaim(tx, claimHash);
-            const [flow] = await tx.select().from(RegistrationFlows_Table)
-                .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
-            if (!flow?.emailVerifiedAt || !flow.xStartedAt || !claim.pendingEmail ||
-                post.createdAt.getTime() < flow.emailVerifiedAt.getTime())
+            const [flow] = await tx
+                .select()
+                .from(RegistrationFlows_Table)
+                .where(eq(RegistrationFlows_Table.claimId, claim.id))
+                .for('update')
+                .limit(1);
+            if (
+                !flow?.emailVerifiedAt ||
+                !flow.xStartedAt ||
+                !claim.pendingEmail ||
+                post.createdAt.getTime() < flow.emailVerifiedAt.getTime()
+            )
                 throw pendingClaimError();
             requireContinuationProof(input.proof, claimHash, flow.emailVerifiedAt);
-            const [owner] = await tx.insert(Meatbags_Table).values({ email: claim.pendingEmail })
+            const [owner] = await tx
+                .insert(Meatbags_Table)
+                .values({ email: claim.pendingEmail })
                 .onConflictDoUpdate({ target: Meatbags_Table.email, set: { verifiedAt: now() } })
                 .returning({ id: Meatbags_Table.id });
             if (!owner) throw pendingClaimError();
-            const [agent] = await tx.update(Ironbros_Table)
+            const [agent] = await tx
+                .update(Ironbros_Table)
                 .set({ ownerMeatbagId: owner.id, claimedAt: now() })
                 .where(and(eq(Ironbros_Table.userId, claim.userId), isNull(Ironbros_Table.ownerMeatbagId)))
                 .returning({ username: Ironbros_Table.username });
             if (!agent) throw pendingClaimError();
             // Revoke legacy credentials before issuing exactly one final owner-delivered key.
-            await tx.update(AgentCredentials_Table).set({ revokedAt: now() })
+            await tx
+                .update(AgentCredentials_Table)
+                .set({ revokedAt: now() })
                 .where(and(eq(AgentCredentials_Table.userId, claim.userId), isNull(AgentCredentials_Table.revokedAt)));
             const key = opaque('ibak_');
             await tx.insert(AgentCredentials_Table).values({
-                userId: claim.userId, keyHash: sha256(key), keyPrefix: key.slice(0, 16), scopes: ['ironbro:mcp'],
+                userId: claim.userId,
+                keyHash: sha256(key),
+                keyPrefix: key.slice(0, 16),
+                scopes: ['ironbro:mcp'],
             });
-            await tx.update(RegistrationFlows_Table).set({
-                xVerifiedAt: now(), xPostId: post.id, xAuthorId: post.authorId,
-                completedAt: now(), lastActivityAt: now(),
-            }).where(eq(RegistrationFlows_Table.claimId, claim.id));
-            await tx.update(AgentClaims_Table)
+            await tx
+                .update(RegistrationFlows_Table)
+                .set({
+                    xVerifiedAt: now(),
+                    xPostId: post.id,
+                    xAuthorId: post.authorId,
+                    completedAt: now(),
+                    lastActivityAt: now(),
+                })
+                .where(eq(RegistrationFlows_Table.claimId, claim.id));
+            await tx
+                .update(AgentClaims_Table)
                 .set({ consumedAt: now(), pendingEmail: null, otpHash: null, otpExpiresAt: null })
                 .where(eq(AgentClaims_Table.id, claim.id));
             return { claimed: true, username: agent.username, apiKey: key };

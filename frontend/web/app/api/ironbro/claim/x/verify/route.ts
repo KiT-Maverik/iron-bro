@@ -73,7 +73,8 @@ export async function POST(request: NextRequest) {
                 'x-content-type-options': 'nosniff',
                 'x-frame-options': 'DENY',
                 'x-robots-tag': 'noindex, nofollow, noarchive',
-                'set-cookie': claimProofCookieName(result.data.claimToken) +
+                'set-cookie':
+                    claimProofCookieName(result.data.claimToken) +
                     '=; Path=/api/ironbro/claim; Max-Age=0; HttpOnly; SameSite=Lax' +
                     (request.nextUrl.protocol === 'https:' ? '; Secure' : ''),
             },

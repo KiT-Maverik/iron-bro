@@ -10,10 +10,12 @@ export const metadata: Metadata = {
 };
 
 const claimPattern = /^ibclaim_[A-Za-z0-9_-]{43}$/;
-const statusSchema = z.object({
-    phase: z.enum(['email', 'email_code', 'x', 'expired', 'completed']),
-    postText: z.string().optional(),
-}).strict();
+const statusSchema = z
+    .object({
+        phase: z.enum(['email', 'email_code', 'x', 'expired', 'completed']),
+        postText: z.string().optional(),
+    })
+    .strict();
 
 type Status = z.infer<typeof statusSchema> | { phase: 'unavailable' };
 
@@ -61,20 +63,29 @@ export default async function ClaimIronbro({
             <nav aria-label="Registration progress">
                 <ol style={{ display: 'flex', padding: 0, listStyle: 'none', gap: 12, margin: '28px 0' }}>
                     {['Verify email', 'Post on X', 'Activate'].map((label, index) => (
-                        <li key={label} style={{
-                            flex: 1, padding: 12, borderRadius: 8, textAlign: 'center',
-                            border: index + 1 === active ? '2px solid currentColor' : '1px solid #888',
-                            opacity: index + 1 <= active ? 1 : 0.6,
-                        }}>
+                        <li
+                            key={label}
+                            style={{
+                                flex: 1,
+                                padding: 12,
+                                borderRadius: 8,
+                                textAlign: 'center',
+                                border: index + 1 === active ? '2px solid currentColor' : '1px solid #888',
+                                opacity: index + 1 <= active ? 1 : 0.6,
+                            }}
+                        >
                             {index + 1}. {label}
                         </li>
                     ))}
                 </ol>
             </nav>
-            {error && <p role="alert" style={{ color: '#c43d3d' }}>
-                {error === 'email' ? 'Could not verify this email step. Check your details and try again.'
-                    : 'Could not verify the X post. Check that it is public, new, and contains the original claim text.'}
-            </p>}
+            {error && (
+                <p role="alert" style={{ color: '#c43d3d' }}>
+                    {error === 'email'
+                        ? 'Could not verify this email step. Check your details and try again.'
+                        : 'Could not verify the X post. Check that it is public, new, and contains the original claim text.'}
+                </p>
+            )}
             {phase === 'email' && (
                 <>
                     <h2>1. Verify your email</h2>
@@ -82,9 +93,18 @@ export default async function ClaimIronbro({
                     <form method="post" action="/api/ironbro/claim/start">
                         <input type="hidden" name="claimToken" value={token} />
                         <label htmlFor="claim-email">Email address</label>
-                        <input id="claim-email" style={fieldStyle} type="email" name="email" autoComplete="email"
-                            maxLength={254} required />
-                        <button type="submit" style={buttonStyle}>Send verification code</button>
+                        <input
+                            id="claim-email"
+                            style={fieldStyle}
+                            type="email"
+                            name="email"
+                            autoComplete="email"
+                            maxLength={254}
+                            required
+                        />
+                        <button type="submit" style={buttonStyle}>
+                            Send verification code
+                        </button>
                     </form>
                 </>
             )}
