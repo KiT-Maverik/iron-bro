@@ -1,0 +1,500 @@
+{
+  "schemaVersion": 1,
+  "sourceKey": "sentry",
+  "repository": "getsentry/skills",
+  "analysisSnapshotSha": "a582c51ee29d0f35e6ac321340796f77d43da733",
+  "sourceHeadAtCompletionSha": "a582c51ee29d0f35e6ac321340796f77d43da733",
+  "reviewedAt": "2026-12-06",
+  "originalCandidateCount": 20,
+  "activeCandidateCount": 11,
+  "decisionCounts": {
+    "NEW": 11,
+    "DUPLICATE": 3,
+    "ENRICH": 6,
+    "REJECT": 0,
+    "HOLD": 0
+  },
+  "comparisonScope": "Current PR candidates and PR #160 integrated GitHub candidate HEAD only; unmerged siblings and PostgreSQL excluded",
+  "databaseChecked": false,
+  "DB_CURATOR_CHECK": [],
+  "localQueuePopulated": false,
+  "previewExecuted": false,
+  "databaseApplied": false,
+  "updatedCanonicalTargets": [
+    "github-actions-untrusted-event-data-in-shell-script",
+    "privileged-ai-agent-reviews-untrusted-pr-head",
+    "eas-build-archive-includes-gitignored-secrets",
+    "server-action-mutation-without-object-authorization",
+    "n-plus-one-queries-in-list-rendering",
+    "privileged-ci-executes-untrusted-build-artifacts",
+    "wildcard-ai-action-actor-authorization",
+    "unbounded-list-endpoint"
+  ],
+  "setProposals": [
+    {
+      "slug": "sentry-engineering-skill-signals",
+      "name": "Sentry Engineering Skills — Investigative Signals",
+      "type": "other",
+      "canonicalSlugs": [
+        "agent-skill-grants-unnecessary-high-risk-tools",
+        "github-actions-untrusted-event-data-in-shell-script",
+        "bulk-operation-performs-individual-database-writes",
+        "privileged-ai-agent-reviews-untrusted-pr-head",
+        "eas-build-archive-includes-gitignored-secrets",
+        "credential-bearing-object-serialized-into-telemetry",
+        "error-triage-automation-suppresses-unverified-real-failures",
+        "fork-pr-jobs-share-persistent-self-hosted-runner",
+        "frequent-query-missing-matching-index",
+        "server-action-mutation-without-object-authorization",
+        "openapi-schema-diverges-from-runtime-payload",
+        "n-plus-one-queries-in-list-rendering",
+        "partial-api-schema-migration-drops-existing-http-methods",
+        "privileged-ci-executes-untrusted-build-artifacts",
+        "privileged-workflow-depends-on-mutable-third-party-action",
+        "wildcard-ai-action-actor-authorization",
+        "security-significant-events-absent-from-audit-trail",
+        "tenant-unscoped-list-endpoint-exposes-other-organizations",
+        "unbounded-list-endpoint"
+      ],
+      "approved": false,
+      "queuedSetInsert": false,
+      "queuedMembershipCount": 0,
+      "reason": "Source-specific topical set requires explicit registration approval"
+    },
+    {
+      "slug": "company-sentry",
+      "name": "Sentry",
+      "type": "other",
+      "canonicalSlugs": [
+        "agent-skill-grants-unnecessary-high-risk-tools",
+        "github-actions-untrusted-event-data-in-shell-script",
+        "bulk-operation-performs-individual-database-writes",
+        "privileged-ai-agent-reviews-untrusted-pr-head",
+        "eas-build-archive-includes-gitignored-secrets",
+        "credential-bearing-object-serialized-into-telemetry",
+        "error-triage-automation-suppresses-unverified-real-failures",
+        "fork-pr-jobs-share-persistent-self-hosted-runner",
+        "frequent-query-missing-matching-index",
+        "server-action-mutation-without-object-authorization",
+        "openapi-schema-diverges-from-runtime-payload",
+        "n-plus-one-queries-in-list-rendering",
+        "partial-api-schema-migration-drops-existing-http-methods",
+        "privileged-ci-executes-untrusted-build-artifacts",
+        "privileged-workflow-depends-on-mutable-third-party-action",
+        "wildcard-ai-action-actor-authorization",
+        "security-significant-events-absent-from-audit-trail",
+        "tenant-unscoped-list-endpoint-exposes-other-organizations",
+        "unbounded-list-endpoint"
+      ],
+      "approved": false,
+      "queuedSetInsert": false,
+      "queuedMembershipCount": 0,
+      "reason": "Official Sentry source but no existing company-sentry canonical set; approval required"
+    }
+  ],
+  "candidates": [
+    {
+      "candidateSlug": "agent-skill-grants-unnecessary-high-risk-tools",
+      "decision": "NEW",
+      "canonicalSignalSlug": "agent-skill-grants-unnecessary-high-risk-tools",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-skill-scanner"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/agent-skill-grants-unnecessary-high-risk-tools.json",
+        "signal_publications/insert/agent-skill-grants-unnecessary-high-risk-tools--getsentry-skill-skill-scanner.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "attacker-controlled-github-event-injected-into-shell-script",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "github-actions-untrusted-event-data-in-shell-script",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Same attacker-controlled GitHub event expression embedded in interpreter script before parsing; source citation added to canonical.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/github-actions-untrusted-event-data-in-shell-script--getsentry-skill-gha-security-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "bulk-operation-performs-individual-database-writes",
+      "decision": "NEW",
+      "canonicalSignalSlug": "bulk-operation-performs-individual-database-writes",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-django-perf-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/bulk-operation-performs-individual-database-writes.json",
+        "signal_publications/insert/bulk-operation-performs-individual-database-writes--getsentry-skill-django-perf-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "ci-ai-agent-treats-fork-controlled-instructions-as-trusted",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "privileged-ai-agent-reviews-untrusted-pr-head",
+      "canonicalGroup": "trail-of-bits",
+      "rationale": "Same lower-trust PR instruction content promoted to authority in privileged AI CI analysis; canonical broadened beyond pull_request_target checkout.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-gha-security-review",
+        "getsentry-skill-skill-scanner"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/privileged-ai-agent-reviews-untrusted-pr-head--getsentry-skill-gha-security-review.json",
+        "signal_publications/insert/privileged-ai-agent-reviews-untrusted-pr-head--getsentry-skill-skill-scanner.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "ci-secret-file-included-in-uploaded-artifacts",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "eas-build-archive-includes-gitignored-secrets",
+      "canonicalGroup": "expo",
+      "rationale": "Same private credential file escapes intended boundary through uploaded build/CI artifact; canonical now includes workflow-created files and artifact upload patterns.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/eas-build-archive-includes-gitignored-secrets--getsentry-skill-gha-security-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "credential-bearing-object-serialized-into-telemetry",
+      "decision": "NEW",
+      "canonicalSignalSlug": "credential-bearing-object-serialized-into-telemetry",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-secret-serialization",
+        "getsentry-skill-security-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/credential-bearing-object-serialized-into-telemetry.json",
+        "signal_publications/insert/credential-bearing-object-serialized-into-telemetry--getsentry-skill-secret-serialization.json",
+        "signal_publications/insert/credential-bearing-object-serialized-into-telemetry--getsentry-skill-security-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "error-triage-automation-suppresses-unverified-real-failures",
+      "decision": "NEW",
+      "canonicalSignalSlug": "error-triage-automation-suppresses-unverified-real-failures",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-triage-frontend-issues"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/error-triage-automation-suppresses-unverified-real-failures.json",
+        "signal_publications/insert/error-triage-automation-suppresses-unverified-real-failures--getsentry-skill-triage-frontend-issues.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "fork-pr-jobs-share-persistent-self-hosted-runner",
+      "decision": "NEW",
+      "canonicalSignalSlug": "fork-pr-jobs-share-persistent-self-hosted-runner",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/fork-pr-jobs-share-persistent-self-hosted-runner.json",
+        "signal_publications/insert/fork-pr-jobs-share-persistent-self-hosted-runner--getsentry-skill-gha-security-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "frequent-query-missing-matching-index",
+      "decision": "NEW",
+      "canonicalSignalSlug": "frequent-query-missing-matching-index",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-django-perf-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/frequent-query-missing-matching-index.json",
+        "signal_publications/insert/frequent-query-missing-matching-index--getsentry-skill-django-perf-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "object-identifier-lookup-bypasses-authorization",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "server-action-mutation-without-object-authorization",
+      "canonicalGroup": "vercel",
+      "rationale": "Same missing action-specific object authorization on resolved client-supplied resource ID; canonical now covers DRF detail, read and bulk access alongside Server Actions.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-django-access-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/server-action-mutation-without-object-authorization--getsentry-skill-django-access-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "openapi-schema-diverges-from-runtime-payload",
+      "decision": "NEW",
+      "canonicalSignalSlug": "openapi-schema-diverges-from-runtime-payload",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-document-api-endpoint"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/openapi-schema-diverges-from-runtime-payload.json",
+        "signal_publications/insert/openapi-schema-diverges-from-runtime-payload--getsentry-skill-document-api-endpoint.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "orm-relations-loaded-once-per-result-row",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "n-plus-one-queries-in-list-rendering",
+      "canonicalGroup": "addy-osmani",
+      "rationale": "Same dependent read per result item; canonical now mentions Django lazy ORM relationship loading and request-level query tracing.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-django-perf-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/n-plus-one-queries-in-list-rendering--getsentry-skill-django-perf-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "partial-api-schema-migration-drops-existing-http-methods",
+      "decision": "NEW",
+      "canonicalSignalSlug": "partial-api-schema-migration-drops-existing-http-methods",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-document-api-endpoint"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/partial-api-schema-migration-drops-existing-http-methods.json",
+        "signal_publications/insert/partial-api-schema-migration-drops-existing-http-methods--getsentry-skill-document-api-endpoint.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "privileged-ci-executes-untrusted-pull-request-code",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Same unreviewed executable code crosses into credential-bearing CI; canonical already covers direct source execution and release artifacts.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/privileged-ci-executes-untrusted-build-artifacts--getsentry-skill-gha-security-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "privileged-workflow-depends-on-mutable-third-party-action",
+      "decision": "NEW",
+      "canonicalSignalSlug": "privileged-workflow-depends-on-mutable-third-party-action",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/privileged-workflow-depends-on-mutable-third-party-action.json",
+        "signal_publications/insert/privileged-workflow-depends-on-mutable-third-party-action--getsentry-skill-gha-security-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "public-pr-comment-can-trigger-privileged-ci-command",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "wildcard-ai-action-actor-authorization",
+      "canonicalGroup": "trail-of-bits",
+      "rationale": "Same public commenter reaches sensitive GitHub automation without actor authorization; canonical now includes non-AI slash commands and actor checks.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/wildcard-ai-action-actor-authorization--getsentry-skill-gha-security-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "security-significant-events-absent-from-audit-trail",
+      "decision": "NEW",
+      "canonicalSignalSlug": "security-significant-events-absent-from-audit-trail",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-security-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/security-significant-events-absent-from-audit-trail.json",
+        "signal_publications/insert/security-significant-events-absent-from-audit-trail--getsentry-skill-security-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "tenant-unscoped-list-endpoint-exposes-other-organizations",
+      "decision": "NEW",
+      "canonicalSignalSlug": "tenant-unscoped-list-endpoint-exposes-other-organizations",
+      "canonicalGroup": "sentry",
+      "rationale": "Independent engineering failure mechanism after comparison with integrated GitHub candidates.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-django-access-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signals/insert/tenant-unscoped-list-endpoint-exposes-other-organizations.json",
+        "signal_publications/insert/tenant-unscoped-list-endpoint-exposes-other-organizations--getsentry-skill-django-access-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "unbounded-orm-query-materialized-in-request",
+      "decision": "ENRICH",
+      "canonicalSignalSlug": "unbounded-list-endpoint",
+      "canonicalGroup": "addy-osmani",
+      "rationale": "Same unbounded collection evaluation and response resource consumption; canonical now includes lazy ORM queryset materialization and streaming.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-django-perf-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/unbounded-list-endpoint--getsentry-skill-django-perf-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    },
+    {
+      "candidateSlug": "untrusted-ci-artifact-fed-into-privileged-release",
+      "decision": "DUPLICATE",
+      "canonicalSignalSlug": "privileged-ci-executes-untrusted-build-artifacts",
+      "canonicalGroup": "github-copilot",
+      "rationale": "Same lower-trust artifact enters privileged release/execution path without trusted provenance; publication link already shared with earlier CI duplicate.",
+      "sourcePublicationSlugs": [
+        "getsentry-skill-gha-security-review"
+      ],
+      "proposedSetSlugs": [
+        "sentry-engineering-skill-signals",
+        "company-sentry"
+      ],
+      "approvedSetSlugs": [],
+      "operationPaths": [
+        "signal_publications/insert/privileged-ci-executes-untrusted-build-artifacts--getsentry-skill-gha-security-review.json"
+      ],
+      "sourceCommit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    }
+  ],
+  "operationCounts": {
+    "signalsInsert": 11,
+    "publicationsInsert": 8,
+    "signalPublicationsInsert": 21,
+    "signalSetMembersInsert": 0,
+    "signalSetsInsert": 0,
+    "total": 40
+  }
+}

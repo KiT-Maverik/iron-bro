@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "repository": "getsentry/skills",
+  "url": "https://github.com/getsentry/skills",
+  "defaultBranch": "main",
+  "observedHeadSha": "a582c51ee29d0f35e6ac321340796f77d43da733",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "a582c51ee29d0f35e6ac321340796f77d43da733",
+  "analysisDate": "2026-12-06",
+  "stage": "integration-reviewed-source-handoff-prepared",
+  "status": "integration-reviewed-not-imported-or-published",
+  "skillsDiscovered": 31,
+  "skillsInspected": 31,
+  "skillsCandidateProducing": 8,
+  "skillsContextOnly": 10,
+  "skillsExcluded": 13,
+  "skillsInaccessible": 0,
+  "relevantReferenceFilesInspected": 18,
+  "additionalLicenseFilesInspected": 2,
+  "sourceRootFilesInspected": 3,
+  "candidateCount": 11,
+  "publicationCount": 8,
+  "license": {
+    "root": "Apache-2.0",
+    "djangoPerfReview": "Apache-2.0",
+    "securityReviewReferences": "CC BY-SA 4.0 (OWASP-derived)",
+    "djangoAccessReview": "OWASP CC BY-SA attribution; references missing local LICENSE",
+    "sourceCopyCommitted": false
+  },
+  "validation": {
+    "structural": "passed",
+    "publicationResolution": "passed",
+    "duplicateCandidateSlugs": "none",
+    "duplicatePublicationSlugs": "none",
+    "duplicatePublicationUrls": "none",
+    "typescript": "not-run-no-local-checkout",
+    "runtimeSchema": "not-run-no-local-checkout",
+    "studioCompliance": "audited-all-20-seeds-and-revised-editorial-evidence-facets-and-remediation; not compiler validation",
+    "staticEditorialStructure": "passed-current-reviewed-files",
+    "sourceLocalQueueRelations": "passed-structural-check"
+  },
+  "editorialReview": "completed-for-all-20-source-candidates",
+  "crossSourceDeduplication": "completed-against-current-integration-GitHub-corpus",
+  "importStatus": "not-imported",
+  "notes": "All 31 canonical SKILL.md files screened at pinned SHA; relevant supporting references and file-license notices inspected. Secondary references/scripts not all read; see SOURCE-COVERAGE.md. This status does not imply editorial acceptance. Subsequent integration review completed against PR #160 merged GitHub candidates only; 9 overlaps removed in source, 11 active seeds. Corporate/company set and source topic set remain proposals with no queued set operations. No live PostgreSQL lookup, preview, or apply.",
+  "originalCandidateCount": 20,
+  "integrationReviewDate": "2026-12-06",
+  "completionHeadSha": "a582c51ee29d0f35e6ac321340796f77d43da733",
+  "completionHeadObservedAt": "2026-12-06",
+  "integrationResult": {
+    "NEW": 11,
+    "DUPLICATE": 3,
+    "ENRICH": 6,
+    "REJECT": 0,
+    "HOLD": 0,
+    "removedCandidates": [
+      "attacker-controlled-github-event-injected-into-shell-script",
+      "ci-ai-agent-treats-fork-controlled-instructions-as-trusted",
+      "ci-secret-file-included-in-uploaded-artifacts",
+      "object-identifier-lookup-bypasses-authorization",
+      "orm-relations-loaded-once-per-result-row",
+      "privileged-ci-executes-untrusted-pull-request-code",
+      "public-pr-comment-can-trigger-privileged-ci-command",
+      "unbounded-orm-query-materialized-in-request",
+      "untrusted-ci-artifact-fed-into-privileged-release"
+    ],
+    "canonicalTargets": [
+      "github-actions-untrusted-event-data-in-shell-script",
+      "privileged-ai-agent-reviews-untrusted-pr-head",
+      "eas-build-archive-includes-gitignored-secrets",
+      "server-action-mutation-without-object-authorization",
+      "n-plus-one-queries-in-list-rendering",
+      "privileged-ci-executes-untrusted-build-artifacts",
+      "wildcard-ai-action-actor-authorization",
+      "unbounded-list-endpoint"
+    ],
+    "postgresChecked": false
+  },
+  "proposedSetSlugs": [
+    "sentry-engineering-skill-signals",
+    "company-sentry"
+  ]
+}
