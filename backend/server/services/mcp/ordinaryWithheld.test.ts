@@ -68,6 +68,9 @@ test('derived agent masking cannot double count an already withheld owner decisi
         fixStatus: 'withheld',
     };
     const ordinary = classifyOrdinaryWithheld([report], {}, {}, pending, new Set());
-    assert.deepEqual(ordinary.fieldPaths, ['checks[' + signalId + '].fixStatus', 'checks[' + signalId + '].userVerdict']);
+    assert.deepEqual(ordinary.fieldPaths, [
+        'checks[' + signalId + '].fixStatus',
+        'checks[' + signalId + '].userVerdict',
+    ]);
     assert.equal(ordinary.pendingChecks.length, 1);
 });
