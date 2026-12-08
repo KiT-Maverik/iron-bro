@@ -1,0 +1,127 @@
+import { z } from 'zod';
+import { McpHttpError } from '../mcp/mcp.errors.js';
+
+const tweetResponseSchema = z
+    .object({
+        data: z.object({
+            id: z.string(),
+            text: z.string(),
+            author_id: z.string().regex(/^[0-9]+$/),
+            created_at: z.iso.datetime({ offset: true }),
+            entities: z
+                .object({
+                    urls: z.array(z.object({ expanded_url: z.string().optional() }).passthrough()).optional(),
+                })
+                .passthrough()
+                .optional(),
+        }).passthrough(),
+    })
+    .passthrough();
+
+export type XPost = {
+    id: string;
+    text: string;
+    authorId: string;
+    createdAt: Date;
+    expandedUrls: string[];
+};
+
+/** Never fetch a user-supplied URL: extract only a decimal post ID. */
+export function parseXPostUrl(raw: string): string {
+    let url: URL;
+    try {
+        url = new URL(raw);
+    } catch {
+        throw new McpHttpError(400, 'INVALID_X_URL', 'Enter a public X post link');
+    }
+    const hosts = new Set(['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com']);
+    const match = /^\/[a-zA-Z0-9_]{1,15}\/status\/([0-9]{10,20})\/?$/.exec(url.pathname);
+    if (
+        url.protocol !== 'https:' ||
+        !hosts.has(url.hostname.toLowerCase()) ||
+        url.port ||
+        url.username ||
+        url.password ||
+        !match
+    )
+        throw new McpHttpError(400, 'INVALID_X_URL', 'Enter a public X post link');
+    return match[1]!;
+}
+
+export function getXAccountHandle(): string | null {
+    const value = (process.env.IRON_BRO_X_ACCOUNT_HANDLE ?? '').replace(/^@/, '');
+    if (!value) return null;
+    if (!/^[A-Za-z0-9_]{1,15}$/.test(value))
+        throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'X account handle is invalid');
+    return value;
+}
+
+/** The marketing copy is fixed; only the claim code is unique. */
+export function buildXClaimPost(challenge: string): string {
+    const handle = getXAccountHandle();
+    return [
+        'My AI coding agent is officially an Iron Bro. 🤖',
+        '',
+        'Less AI slop. Better code.',
+        '',
+        ...(handle ? ['@' + handle] : []),
+        'https://ironbro.dev',
+        '',
+        'Claim code: ' + challenge,
+    ].join('\n');
+}
+
+/** Uses exactly one official X post-lookup request. Never search timelines. */
+export async function fetchXPost(postId: string, fetcher: typeof fetch = fetch): Promise<XPost> {
+    const bearer = process.env.IRON_BRO_X_BEARER_TOKEN;
+    if (!bearer) throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'X post verification is not configured');
+    let response: Response;
+    try {
+        const url = new URL('https://api.x.com/2/tweets/' + postId);
+        url.searchParams.set('tweet.fields', 'author_id,created_at,entities');
+        response = await fetcher(url, {
+            cache: 'no-store',
+            redirect: 'error',
+            signal: AbortSignal.timeout(5000),
+            headers: { authorization: 'Bearer ' + bearer, accept: 'application/json' },
+        });
+    } catch {
+        throw new McpHttpError(503, 'X_UNAVAILABLE', 'X verification is temporarily unavailable');
+    }
+    if (response.status === 404 || response.status === 403)
+        throw new McpHttpError(422, 'X_POST_UNAVAILABLE', 'The X post is unavailable or not public');
+    if (!response.ok)
+        throw new McpHttpError(503, 'X_UNAVAILABLE', 'X verification is temporarily unavailable');
+    const parsed = tweetResponseSchema.safeParse(await response.json().catch(() => null));
+    if (!parsed.success || parsed.data.data.id !== postId)
+        throw new McpHttpError(503, 'X_INVALID_RESPONSE', 'X returned an unexpected response');
+    const data = parsed.data.data;
+    return {
+        id: data.id,
+        text: data.text,
+        authorId: data.author_id,
+        createdAt: new Date(data.created_at),
+        expandedUrls: data.entities?.urls?.flatMap((item) => (item.expanded_url ? [item.expanded_url] : [])) ?? [],
+    };
+}
+
+export function matchesXClaimPost(post: XPost, challenge: string): boolean {
+    const handle = getXAccountHandle();
+    const hasSite =
+        post.text.includes('https://ironbro.dev') ||
+        post.expandedUrls.some((url) => {
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === 'https:' && parsed.hostname === 'ironbro.dev';
+            } catch {
+                return false;
+            }
+        });
+    return (
+        post.text.includes('My AI coding agent is officially an Iron Bro.') &&
+        post.text.includes('Less AI slop. Better code.') &&
+        post.text.includes('Claim code: ' + challenge) &&
+        (!handle || post.text.toLowerCase().includes('@' + handle.toLowerCase())) &&
+        hasSite
+    );
+}
