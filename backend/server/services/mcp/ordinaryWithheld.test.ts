@@ -44,13 +44,13 @@ test('independent technology withholding is not exempted by security result', ()
     assert.deepEqual(ordinary.fieldPaths, ['projectContext.languages']);
 });
 
-test('undetermined means insufficient evidence, never an ordinary-withheld disclosure', () => {
+test('documented human deferral is not an ordinary-withheld disclosure', () => {
     const inconclusive = {
         ...withheldResult,
         checkStatus: 'checked',
         finding: 'suspected',
         userVerdict: 'confirmed',
-        agentSuggestedVerdict: 'undetermined',
+        agentSuggestedVerdict: 'deferred-to-human',
         fixStatus: 'deferred',
     };
     const result = classifyOrdinaryWithheld([inconclusive], {}, {}, pending, new Set());
