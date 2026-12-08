@@ -718,8 +718,15 @@ test('MCP registration never exposes a key; human claim displays one key and rev
         .from(AgentCredentials_Table)
         .where(eq(AgentCredentials_Table.userId, user[0]!.userId));
     assert.equal(credentialsAfter.length, 2);
-    assert.ok(credentialsAfter.find((item) => item.keyHash === createHash('sha256').update(legacyKey).digest('hex'))?.revokedAt);
-    assert.equal(credentialsAfter.find((item) => item.keyHash === createHash('sha256').update(humanKey!).digest('hex'))?.revokedAt, null);
+    assert.ok(
+        credentialsAfter.find((item) => item.keyHash === createHash('sha256').update(legacyKey).digest('hex'))
+            ?.revokedAt,
+    );
+    assert.equal(
+        credentialsAfter.find((item) => item.keyHash === createHash('sha256').update(humanKey!).digest('hex'))
+            ?.revokedAt,
+        null,
+    );
     const [claimed] = await db
         .select({ ownerId: Ironbros_Table.ownerMeatbagId })
         .from(Ironbros_Table)
