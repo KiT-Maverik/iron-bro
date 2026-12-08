@@ -252,15 +252,14 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             SELECT 1 FROM pg_catalog.pg_constraint c
             WHERE c.conrelid = to_regclass('review_checks')
               AND c.conname = expected.name AND c.convalidated
-              AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
-              AND pg_get_constraintdef(c.oid) LIKE '%skipped%'
-              AND pg_get_constraintdef(c.oid) LIKE '%not-applicable%'
-              AND pg_get_constraintdef(c.oid) LIKE '%deferred-to-human%'
+              AND pg_get_constraintdef(c.oid) LIKE '%fix-now%'
+          AND pg_get_constraintdef(c.oid) LIKE '%put-in-backlog%'
+          AND pg_get_constraintdef(c.oid) LIKE '%too-expensive-to-fix%'
         )
     `);
     if (agentMaskConstraints.rows.length)
         throw new Error(
-            'Incomplete agent verdict privacy upgrade: ' + agentMaskConstraints.rows.map((row) => row.name).join(', '),
+            'Incomplete agent recommendation schema upgrade: ' + agentMaskConstraints.rows.map((row) => row.name).join(', '),
         );
 
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
