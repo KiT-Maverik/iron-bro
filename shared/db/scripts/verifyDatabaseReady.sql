@@ -102,9 +102,8 @@ BEGIN
         SELECT 1 FROM pg_constraint c
         WHERE c.conrelid = to_regclass('review_checks')
           AND c.conname = 'review_checks_agent_suggested_verdict_checked'
-          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%fix-now%'
-          AND pg_get_constraintdef(c.oid) LIKE '%put-in-backlog%'
-          AND pg_get_constraintdef(c.oid) LIKE '%too-expensive-to-fix%'
+          AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%suspected%'
+          AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
     ) THEN
         RAISE EXCEPTION 'Incomplete agent recommendation schema upgrade; rerun migrateAgentVerdictConsensus.sql';
     END IF;
