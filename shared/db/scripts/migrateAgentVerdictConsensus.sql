@@ -14,12 +14,16 @@ SET agent_suggested_verdict = 'withheld'
 WHERE user_verdict = 'withheld' AND agent_suggested_verdict IS NOT NULL
   AND agent_suggested_verdict <> 'withheld';
 
+-- The former 'undetermined' meant uncertainty, not a verified human handoff.
+-- Preserve such historical reports as unknown (NULL), never fabricate a delegation.
+UPDATE review_checks SET agent_suggested_verdict = NULL WHERE agent_suggested_verdict = 'undetermined';
+
 -- Recreate these constraints on every run: earlier feature-branch databases
 -- may still have the original, narrower accepted vocabulary.
 ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_agent_suggested_verdict_valid;
 ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_valid CHECK (
     agent_suggested_verdict IS NULL
-    OR agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam','undetermined','skipped','not-applicable','withheld')
+    OR agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam','deferred-to-human','skipped','not-applicable','withheld')
 );
 ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_agent_suggested_verdict_checked;
 ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_checked CHECK (
@@ -31,7 +35,7 @@ ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_c
         (agent_suggested_verdict = 'skipped' AND check_status = 'skipped')
         OR (agent_suggested_verdict = 'not-applicable' AND check_status = 'checked'
             AND finding IN ('not-found','not-applicable'))
-        OR (agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam','undetermined')
+        OR (agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam','deferred-to-human')
             AND check_status = 'checked' AND finding = 'suspected')
     ))
 );
