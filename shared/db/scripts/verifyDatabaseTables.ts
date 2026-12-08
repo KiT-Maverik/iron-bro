@@ -252,9 +252,16 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             SELECT 1 FROM pg_catalog.pg_constraint c
             WHERE c.conrelid = to_regclass('review_checks')
               AND c.conname = expected.name AND c.convalidated
-              AND pg_get_constraintdef(c.oid) LIKE '%fix-now%'
-          AND pg_get_constraintdef(c.oid) LIKE '%put-in-backlog%'
-          AND pg_get_constraintdef(c.oid) LIKE '%too-expensive-to-fix%'
+              AND (
+                   (expected.name = 'review_checks_agent_suggested_verdict_valid'
+                       AND pg_get_constraintdef(c.oid) LIKE '%fix-now%'
+                       AND pg_get_constraintdef(c.oid) LIKE '%put-in-backlog%'
+                       AND pg_get_constraintdef(c.oid) LIKE '%too-expensive-to-fix%')
+                   OR
+                   (expected.name = 'review_checks_agent_suggested_verdict_checked'
+                       AND pg_get_constraintdef(c.oid) LIKE '%suspected%'
+                       AND pg_get_constraintdef(c.oid) LIKE '%withheld%')
+               )
         )
     `);
     if (agentMaskConstraints.rows.length)
