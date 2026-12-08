@@ -19,6 +19,7 @@ import {
     technologyFacetKeys,
     SIGNAL_SCORING_LOCK_NAMESPACE,
     SIGNAL_SCORING_LOCK_KEY,
+    normalizeAgentSuggestedVerdict,
 } from '@iron-bro/db/safe';
 import type { AddSignalApi_Response, ReportApi_Response } from '@iron-bro/contracts/api';
 import type { AddSignalApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
@@ -86,7 +87,17 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
 };
 
 export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {
-    const input = Report_Validation_Schema.parse(raw);
+    const parsed = Report_Validation_Schema.parse(raw);
+    // Canonicalize BEFORE fingerprinting, warning/replay checks and any writes.
+    // A withheld owner verdict must never leave a substantive agent opinion in
+    // stored reports or leaked into a durable idempotency fingerprint.
+    const input = {
+        ...parsed,
+        checks: parsed.checks.map((check) => ({
+            ...check,
+            agentSuggestedVerdict: normalizeAgentSuggestedVerdict(check) ?? undefined,
+        })),
+    };
     // Read-only replay fast path. A previously WARNED transport intent must
     // return the same warning even after a separate accepted call finished the
     // delivery or automatically completed the entire review.
