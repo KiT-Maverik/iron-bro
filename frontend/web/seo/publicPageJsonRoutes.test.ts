@@ -21,15 +21,15 @@ test('public page JSON rewrites require the exact opt-in query', () => {
 
 test('public page JSON allowlist never rewrites private routes, MCP or authentication', () => {
     const rewrites = publicPageJsonRewrites();
-    const sources = rewrites.map((rule) => rule.source);
-    assert.equal(new Set(sources).size, sources.length);
+    const sources = new Set<string>(rewrites.map((rule) => rule.source));
+    assert.equal(sources.size, rewrites.length);
     for (const path of ['/reviews', '/reviews/:id', '/api/mcp', '/api/reviews/login', '/reviews/profiles']) {
-        assert.ok(!sources.includes(path));
+        assert.ok(!sources.has(path));
     }
     assert.ok(rewrites.every((rule) => rule.destination.startsWith('/api/page-json/')));
-    assert.ok(sources.includes('/'));
-    assert.ok(sources.includes('/signals/:slug'));
-    assert.ok(sources.includes('/sets/:slug'));
+    assert.ok(sources.has('/'));
+    assert.ok(sources.has('/signals/:slug'));
+    assert.ok(sources.has('/sets/:slug'));
 });
 
 test('agent JSON only adds a representation; ordinary URLs keep existing HTML routes', () => {
