@@ -104,7 +104,8 @@ for migration in \
     migrateFrozenReviewSelection.sql \
     migrateReviewAgentAssignments.sql \
     migrateReviewLifecycleIntents.sql \
-    migrateSources.sql; do
+    migrateSources.sql \
+    migrateAgentIdentity.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
 
@@ -118,6 +119,7 @@ psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
 DO $verify$
 BEGIN
     IF (SELECT count(*) FROM users WHERE auth_issuer='finalization-pre-v2') <> 2
+       OR (SELECT count(*) FROM ironbros i JOIN users u ON u.id=i.user_id WHERE u.auth_issuer='finalization-pre-v2') <> 2
        OR (SELECT count(*) FROM subscriptions WHERE provider_subscription_id='historic-subscription') <> 1
        OR (SELECT count(*) FROM review_profiles WHERE name='historic-saved-review-filter') <> 1
        OR (SELECT count(*) FROM reporter_profiles WHERE linkedin_id='historic-reporter-fixture'

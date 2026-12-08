@@ -47,3 +47,7 @@ export type {
 } from './thresholdPolicy.table';
 
 export type { ContributionRestriction_Select, ContributionRestriction_Insert } from './contributionRestriction.table';
+
+export type { Meatbag_Select, Ironbro_Select, AgentCredential_Select, AgentClaim_Select } from './agentIdentity.table';
+
+export type { HumanStepup_Select } from './agentIdentity.table';
