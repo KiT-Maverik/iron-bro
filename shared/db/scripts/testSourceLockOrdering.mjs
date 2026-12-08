@@ -141,7 +141,7 @@ test('source changes take the scoring advisory lock before set and signal FK row
             ])).rows[0].count,
             '1',
         );
-        await assert.rejects(admin.query('DELETE FROM signal_sets WHERE id=$1', [setId]), 
+        await assert.rejects(admin.query('DELETE FROM signal_sets WHERE id=$1', [setId]),
             /Cannot delete a Signal Set referenced in source affiliations/,
         );
         await admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [
