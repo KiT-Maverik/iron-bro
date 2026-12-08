@@ -173,6 +173,36 @@ describe('ReviewReport_Schema minimization', () => {
         }
     });
 
+    test('agent suggestions are optional, substantive and only valid for checked suspected findings', () => {
+        const suspected = { ...checked, finding: 'suspected', userVerdict: 'confirmed', fixStatus: 'fixed' };
+        for (const suggestion of ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam']) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: suggestion }])).success,
+                true,
+            );
+        }
+        assert.equal(ReviewReport_Schema.safeParse(report([suspected])).success, true);
+        for (const suggestion of ['skipped', 'withheld', 'unknown', null]) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...suspected, agentSuggestedVerdict: suggestion }])).success,
+                false,
+            );
+        }
+        for (const invalid of [checked, skipped, withheld]) {
+            assert.equal(
+                ReviewReport_Schema.safeParse(report([{ ...invalid, agentSuggestedVerdict: 'confirmed' }])).success,
+                false,
+            );
+        }
+        assert.equal(
+            ReviewReport_Schema.safeParse(
+                report([{ ...suspected, userVerdict: 'withheld', fixStatus: 'withheld', agentSuggestedVerdict: 'confirmed' }]),
+            ).success,
+            true,
+            'A real agent proposal may exist without a disclosed owner decision, but is not a comparable pair',
+        );
+    });
+
     test('rejects inconsistent outcomes while permitting omitted notes and preserving human verdicts', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([checked, checked])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, finding: 'withheld' }])).success, false);
