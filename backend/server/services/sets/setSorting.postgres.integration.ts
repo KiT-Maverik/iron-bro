@@ -309,3 +309,43 @@ test('real public HTTP pagination and public response schemas preserve sorting a
     );
     // Catalog page visits must never count as MCP delivery or unlock a suppressed set.
 });
+
+test('Signal Set Consensus sorting ranks observed evidence ahead of unknown or suppressed', async () => {
+    const scores = new Map<number, number>([
+        [0, 75],
+        [1, 25],
+        [2, 75],
+        [3, 0],
+        [6, 100], // Under the public delivery threshold: never rank by private value.
+    ]);
+    for (const [index, value] of scores)
+        await db.update(SignalSets_Table).set({ consensusScore: value }).where(eq(SignalSets_Table.id, fixtureSetIds[index]!));
+
+    const alphabetically = (await directoryPages(filters)).all;
+    const alphabeticalRank = new Map(alphabetically.map((set, index) => [set.id, index]));
+    const indexById = new Map(fixtureSetIds.map((id, index) => [id, index]));
+    for (const sortOrder of ['asc', 'desc'] as const) {
+        const expected = [...alphabetically].sort((a, b) => {
+            const aIndex = indexById.get(a.id);
+            const bIndex = indexById.get(b.id);
+            const aScore = aIndex !== undefined && fixtureScores[aIndex]!.deliveries >= MIN_PUBLIC_STATISTICS_DELIVERIES
+                ? scores.get(aIndex)
+                : undefined;
+            const bScore = bIndex !== undefined && fixtureScores[bIndex]!.deliveries >= MIN_PUBLIC_STATISTICS_DELIVERIES
+                ? scores.get(bIndex)
+                : undefined;
+            if ((aScore === undefined) !== (bScore === undefined)) return aScore === undefined ? 1 : -1;
+            if (aScore !== undefined && bScore !== undefined && aScore !== bScore)
+                return sortOrder === 'asc' ? aScore - bScore : bScore - aScore;
+            return alphabeticalRank.get(a.id)! - alphabeticalRank.get(b.id)!;
+        });
+        const input = { ...filters, sortBy: 'consensusScore' as const, sortOrder, limit: 4 };
+        const actual: string[] = [];
+        for (let page = 1; actual.length < expected.length; page++) {
+            const result = await listSignalSets({ ...input, page });
+            assert.ok(result.sets.length);
+            actual.push(...result.sets.map((entry) => entry.id));
+        }
+        assert.deepEqual(actual, expected.map((entry) => entry.id), sortOrder);
+    }
+});
