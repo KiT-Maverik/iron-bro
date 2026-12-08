@@ -215,3 +215,33 @@ test('retries preserve exactly the original per-check model provenance', () => {
         true,
     );
 });
+
+test('agent proposition and exact agreement add bounded buckets without fabricated owner opinions', () => {
+    const confirmed = { ...checked, agentProposition: 'confirmed' as const };
+    const disagree = { ...confirmed, userVerdict: 'false-positive' as const };
+    const compared = collectStatisticIncrements([confirmed, disagree]);
+    assert.equal(count(compared, 'agentProposition', 'confirmed'), 2);
+    assert.equal(count(compared, 'verdictAgreement', 'agree'), 1);
+    assert.equal(count(compared, 'verdictAgreement', 'disagree'), 1);
+    assert.equal(
+        collectStatisticIncrements([{ ...confirmed, userVerdict: 'withheld' }]).some(
+            (item) => item.parameter === 'verdictAgreement',
+        ),
+        false,
+    );
+    assert.equal(
+        collectStatisticIncrements([{ ...confirmed, agentProposition: null }]).some(
+            (item) => item.parameter === 'verdictAgreement',
+        ),
+        false,
+    );
+    assert.equal(matchesReportedAnswer(confirmed, { ...confirmed, agentProposition: 'false-positive' }), false);
+    assert.equal(matchesReportedAnswer(confirmed, { ...confirmed }), true);
+    assert.equal(matchesReportedAnswer(checked, { ...checked, agentProposition: null }), true);
+});
+
+test('rebuild SQL includes the agent proposition and agreement dimensions', () => {
+    const script = readFileSync(new URL('../../../../shared/db/scripts/rebuildSignalStatistics.sql', import.meta.url), 'utf8');
+    assert.match(script, /\('agentProposition', checks\.agent_proposition\)/);
+    assert.match(script, /\('verdictAgreement', CASE/);
+});
