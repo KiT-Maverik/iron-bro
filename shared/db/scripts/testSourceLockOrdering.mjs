@@ -107,52 +107,42 @@ test('source changes take the scoring advisory lock before set and signal FK row
         // Array affiliations are not protected by a native FK. Check the
         // explicit guard, including failed writes leaving memberships intact.
         await assert.rejects(
-            admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [
-                [setId, setId],
-                secondSourceId,
-            ]),
+            admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [[setId, setId], secondSourceId]),
             /Source affiliations must be unique/,
         );
         await assert.rejects(
-            admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [
-                [randomUUID()],
-                secondSourceId,
-            ]),
+            admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [[randomUUID()], secondSourceId]),
             /Source affiliations must be unique/,
         );
         await assert.rejects(
-            admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [
-                ['not-a-uuid'],
-                secondSourceId,
-            ]),
+            admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [['not-a-uuid'], secondSourceId]),
             { code: '22P02' },
         );
 
         // The existing source link must propagate membership, and removing
         // the affiliation later must not delete the historical membership.
-        await admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [
-            [setId],
-            secondSourceId,
-        ]);
+        await admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [[setId], secondSourceId]);
         assert.equal(
-            (await admin.query('SELECT count(*) FROM signal_set_members WHERE set_id=$1 AND signal_id=$2', [
-                setId,
-                signalId,
-            ])).rows[0].count,
+            (
+                await admin.query('SELECT count(*) FROM signal_set_members WHERE set_id=$1 AND signal_id=$2', [
+                    setId,
+                    signalId,
+                ])
+            ).rows[0].count,
             '1',
         );
-        await assert.rejects(admin.query('DELETE FROM signal_sets WHERE id=$1', [setId]),
+        await assert.rejects(
+            admin.query('DELETE FROM signal_sets WHERE id=$1', [setId]),
             /Cannot delete a Signal Set referenced in source affiliations/,
         );
-        await admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [
-            [],
-            secondSourceId,
-        ]);
+        await admin.query('UPDATE sources SET affiliations=$1::uuid[] WHERE id=$2', [[], secondSourceId]);
         assert.equal(
-            (await admin.query('SELECT count(*) FROM signal_set_members WHERE set_id=$1 AND signal_id=$2', [
-                setId,
-                signalId,
-            ])).rows[0].count,
+            (
+                await admin.query('SELECT count(*) FROM signal_set_members WHERE set_id=$1 AND signal_id=$2', [
+                    setId,
+                    signalId,
+                ])
+            ).rows[0].count,
             '1',
             'unaffiliating a source must never remove an earned membership',
         );
