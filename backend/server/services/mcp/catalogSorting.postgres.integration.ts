@@ -17,7 +17,8 @@ if (!process.env.DATABASE_URL) throw new Error('Catalog sorting integration requ
 const weight = [-6, 0, 3, 3, 10, -1, 0, 7, -9, 1, 3, 2, 999, -999, 50, -50];
 const rating = [-0.5, 2.25, 0, 2.25, -2.5, 1, 0, 8.5, 0.75, -1, 3, 5, -999, 999, 8.5, 0];
 const performanceScore = [0, -7.75, 11.5, 11.5, -0.125, 2, 0, 3, -3, 6, 2, 1, 1000, -1000, 400, -400];
-const scores = { weight, rating, performanceScore };
+const concordance = [75, null, 0, 100, 40, null, 75, 40, 33, 95, 0, 80, 99, 99, 55, 25];
+const scores = { weight, rating, performanceScore, concordance };
 type ScoreName = keyof typeof scores;
 type Fixture = { id: string; index: number; category: 'ALY'; ordinal: number; published: boolean };
 
@@ -52,6 +53,7 @@ before(async () => {
                 weight: value,
                 rating: rating[ordinal]!,
                 performanceScore: performanceScore[ordinal]!,
+                concordance: concordance[ordinal] ?? null,
             })),
         )
         .returning({
@@ -93,10 +95,11 @@ after(async () => {
 });
 
 function expectedIds(sortBy: ScoreName, sortOrder: 'asc' | 'desc') {
+    const eligible = (item: Fixture) => item.published && scores[sortBy][item.ordinal] != null;
     return [...fixtures]
         .sort((a, b) => {
-            if (a.published !== b.published) return a.published ? -1 : 1;
-            if (a.published && b.published) {
+            if (eligible(a) !== eligible(b)) return eligible(a) ? -1 : 1;
+            if (eligible(a) && eligible(b)) {
                 const delta = scores[sortBy][a.ordinal]! - scores[sortBy][b.ordinal]!;
                 if (delta !== 0) return sortOrder === 'asc' ? Math.sign(delta) : -Math.sign(delta);
             }
@@ -105,8 +108,8 @@ function expectedIds(sortBy: ScoreName, sortOrder: 'asc' | 'desc') {
         .map((f) => f.id);
 }
 
-test('SQL-first score sort: 3 persisted metrics, both directions, signed/tied scores and all pages/cursors', async () => {
-    for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
+test('SQL-first score sort: 4 persisted metrics, both directions, signed/tied scores and all pages/cursors', async () => {
+    for (const sortBy of ['weight', 'rating', 'performanceScore', 'concordance'] as const) {
         for (const sortOrder of ['asc', 'desc'] as const) {
             const ordered = expectedIds(sortBy, sortOrder);
             const base = { setId, sortBy, sortOrder, limit: 4 };
