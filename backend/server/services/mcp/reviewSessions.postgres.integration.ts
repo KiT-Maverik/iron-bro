@@ -1466,3 +1466,90 @@ test('exact signalId delivers only the selected published signal for Free, Premi
         .where(eq(ReviewChecks_Table.signalDeliveryId, firstReview.requestId));
     assert.equal(check?.signalId, otherSignalId, 'the review must contain exactly the requested signal');
 });
+
+test('agent proposition is persisted once and Concordance uses only explicit paired final verdicts', async () => {
+    const [owner] = await db
+        .insert(Users_Table)
+        .values({ authIssuer: 'concordance-e2e', authSubject: randomUUID() })
+        .returning({ id: Users_Table.id });
+    assert.ok(owner);
+    await db.insert(Subscriptions_Table).values({
+        userId: owner.id,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
+
+    const reportOne = async (userVerdict: 'confirmed' | 'false-positive') => {
+        const delivered = await deliverSignals({ signalId, idempotencyKey: randomUUID() }, owner.id, true);
+        const check = {
+            signalId,
+            checkStatus: 'checked' as const,
+            finding: 'suspected' as const,
+            agentProposition: 'confirmed' as const,
+            userVerdict,
+            fixStatus: (userVerdict === 'confirmed' ? 'deferred' : 'skipped') as 'deferred' | 'skipped',
+            signalFeedback: 'not-evaluated' as const,
+        };
+        const input = { requestId: delivered.requestId, checks: [check], projectContext: context };
+        const accepted = await saveReport(input, owner.id);
+        assert.equal(accepted.isReported, true);
+        const [saved] = await db
+            .select({
+                agentProposition: ReviewChecks_Table.agentProposition,
+                userVerdict: ReviewChecks_Table.userVerdict,
+            })
+            .from(ReviewChecks_Table)
+            .where(eq(ReviewChecks_Table.signalDeliveryId, delivered.requestId));
+        assert.equal(saved?.agentProposition, 'confirmed');
+        assert.equal(saved?.userVerdict, userVerdict);
+        await saveReport(input, owner.id); // identical retry must not double-count
+        await assert.rejects(
+            saveReport(
+                {
+                    ...input,
+                    checks: [{ ...check, agentProposition: 'spam' }],
+                },
+                owner.id,
+            ),
+            unavailable('REPORT_CONFLICT'),
+        );
+    };
+
+    for (let index = 0; index < 20; index++) {
+        await reportOne(index < 15 ? 'confirmed' : 'false-positive');
+        if (index === 0) {
+            const [initial] = await db
+                .select({ concordance: Signals_Table.concordance })
+                .from(Signals_Table)
+                .where(eq(Signals_Table.id, signalId));
+            assert.equal(initial?.concordance, null, 'a single matching decision must not create a public score');
+        }
+    }
+    const [result] = await db
+        .select({ concordance: Signals_Table.concordance })
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, signalId));
+    assert.equal(result?.concordance, 75);
+    const statistics = await db
+        .select({
+            parameter: SignalStatistics_Table.parameter,
+            value: SignalStatistics_Table.value,
+            count: SignalStatistics_Table.count,
+        })
+        .from(SignalStatistics_Table)
+        .where(eq(SignalStatistics_Table.signalId, signalId));
+    assert.equal(statistics.find((row) => row.parameter === 'verdictAgreement' && row.value === 'agree')?.count, 15);
+    assert.equal(statistics.find((row) => row.parameter === 'verdictAgreement' && row.value === 'disagree')?.count, 5);
+    assert.equal(
+        statistics.find((row) => row.parameter === 'agentProposition' && row.value === 'confirmed')?.count,
+        20,
+    );
+    await rebuildSignalScores(db);
+    const [recalculated] = await db
+        .select({ concordance: Signals_Table.concordance })
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, signalId));
+    assert.equal(recalculated?.concordance, 75, 'rebuild must match report-on-write arithmetic');
+});
