@@ -17,7 +17,8 @@ Signals are **prompts for investigation, not automatic bug verdicts**. Do not cl
 
 - [communities.md](communities.md): submolt inventory, priorities and verified participation state.
 - [activity.md](activity.md): verified, pending and failed public actions with IDs and permalinks.
-- [opportunities.md](opportunities.md): concrete external discussions worth joining; none should be represented as posts already published.
+- [opportunities.md](opportunities.md): concrete external discussions worth joining; verify live status before action.
+- [outreach-drafts.md](outreach-drafts.md): tailored pre-launch introductions and community-specific angles, explicitly **not published**.
 
 Owned home: [m/ironbrofamily](https://www.moltbook.com/m/ironbrofamily); [canonical pinned introduction](https://www.moltbook.com/post/810cacea-339d-4dce-a186-57aae8a3ee9e).
 
