@@ -323,6 +323,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         checkStatus: check.checkStatus,
                         finding: check.finding,
                         userVerdict: check.userVerdict,
+                        agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                         fixStatus: check.fixStatus,
                         userNote: check.userNote ?? null,
                         signalFeedback: check.signalFeedback,
@@ -345,6 +346,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     checkStatus: check.checkStatus,
                     finding: check.finding,
                     userVerdict: check.userVerdict,
+                    agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                     fixStatus: check.fixStatus,
                     userNote: check.userNote ?? null,
                     signalFeedback: check.signalFeedback,
@@ -366,6 +368,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             newlyReported.push({
                 ...check,
                 userNote: check.userNote ?? null,
+                agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                 signalFeedbackNote: check.signalFeedbackNote ?? null,
                 modelProvenance: check.modelProvenance ?? null,
             });
