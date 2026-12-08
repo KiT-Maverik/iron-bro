@@ -6,8 +6,10 @@ export const reportedCheckStatuses = ['checked', 'skipped', 'withheld'] as const
 /** Explicit non-disclosure is distinct from not performing the check. */
 export const reportPlaceholderValues = ['skipped', 'withheld'] as const;
 
-/** Only these five substantive verdicts can be compared for Consensus. */
-export const substantiveReviewVerdicts = ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'] as const;
+/** A finding may be actionable without having been fixed yet. */
+export const positiveReviewVerdicts = ['fix-now', 'put-in-backlog', 'too-expensive-to-fix'] as const;
+export const negativeReviewVerdicts = ['false-positive', 'irrelevant', 'trivial', 'spam', 'not-worth-fixing'] as const;
+export const substantiveReviewVerdicts = [...positiveReviewVerdicts, ...negativeReviewVerdicts] as const;
 
 export const reviewCheckConstraints = {
     signalId: { type: 'string', minLength: 1 },
@@ -20,10 +22,10 @@ export const reviewCheckConstraints = {
         type: 'string',
         enum: [...substantiveReviewVerdicts, ...reportPlaceholderValues] as const,
     },
-    /** Required on every new submitted MCP check; historical/served DB rows may remain NULL. */
+    /** Agent recommends one actionable disposition for suspected findings only; NULL otherwise. */
     agentSuggestedVerdict: {
         type: 'string',
-        enum: [...substantiveReviewVerdicts, 'deferred-to-human', 'skipped', 'not-applicable', 'withheld'] as const,
+        enum: positiveReviewVerdicts,
     },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string', minLength: 1, maxLength: 2000 },
@@ -74,14 +76,13 @@ export const reviewSessionStatisticParameters = [
 ] as const;
 
 /**
- * User withholding also masks the reviewing agent's proposal. Never persist
- * a substantive agent verdict against a withheld owner result, even when the
- * caller submits one. Keep this sentinel for a future disclosure-agreement
- * statistic; it is NOT substantive finding consensus.
+ * User withholding masks the reviewing agent's recommendation to NULL.
+ * NULL also covers skipped/non-suspected checks and historical rows; it is never
+ * comparable Consensus evidence.
  */
 export function normalizeAgentSuggestedVerdict(check: {
     userVerdict: string | null;
     agentSuggestedVerdict?: (typeof reviewCheckConstraints.agentSuggestedVerdict.enum)[number] | null;
 }): (typeof reviewCheckConstraints.agentSuggestedVerdict.enum)[number] | null {
-    return check.userVerdict === 'withheld' ? 'withheld' : (check.agentSuggestedVerdict ?? null);
+    return check.userVerdict === 'withheld' ? null : (check.agentSuggestedVerdict ?? null);
 }
