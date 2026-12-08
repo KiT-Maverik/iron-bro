@@ -5,12 +5,12 @@ BEGIN;
 -- Acquire the shared scoring lock before any signal/set FK or validation row lock.
 -- A later AFTER trigger is too late: reporting/rebuild takes this lock first.
 CREATE OR REPLACE FUNCTION sources_acquire_scoring_lock() RETURNS trigger
-LANGUAGE plpgsql AS $
+LANGUAGE plpgsql AS $source_lock$
 BEGIN
     PERFORM pg_advisory_xact_lock(47653, 1);
     RETURN NEW;
 END
-$;
+$source_lock$;
 DROP TRIGGER IF EXISTS sources_acquire_scoring_lock_before_write ON sources;
 CREATE TRIGGER sources_acquire_scoring_lock_before_write
 BEFORE INSERT OR UPDATE OF affiliations ON sources
