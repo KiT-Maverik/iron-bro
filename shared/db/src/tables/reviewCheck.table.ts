@@ -23,7 +23,9 @@ export const ReviewChecks_Table = pgTable(
         finding: text('finding', { enum: reviewCheckConstraints.finding.enum }),
         userVerdict: text('user_verdict', { enum: reviewCheckConstraints.userVerdict.enum }),
         /** Original independent agent proposal; immutable after the first accepted report. */
-        agentSuggestedVerdict: text('agent_suggested_verdict', { enum: reviewCheckConstraints.agentSuggestedVerdict.enum }),
+        agentSuggestedVerdict: text('agent_suggested_verdict', {
+            enum: reviewCheckConstraints.agentSuggestedVerdict.enum,
+        }),
         fixStatus: text('fix_status', { enum: reviewCheckConstraints.fixStatus.enum }),
         /** Optional human validation of this specific check; not a report-completion requirement. */
         humanValidation: text('human_validation', { enum: reviewCheckConstraints.humanValidation.enum }),
