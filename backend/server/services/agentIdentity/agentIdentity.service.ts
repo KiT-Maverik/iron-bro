@@ -384,7 +384,7 @@ export async function completeIronbroXClaim(raw: unknown) {
                 .where(eq(RegistrationFlows_Table.claimId, ready.claimId));
         throw error;
     }
-    if (post.createdAt.getTime() < ready.emailVerifiedAt.getTime() || !matchesXClaimPost(post, challenge))
+    if (post.createdAt.getTime() + 5000 < ready.emailVerifiedAt.getTime() || !matchesXClaimPost(post, challenge))
         throw new McpHttpError(422, 'X_POST_INVALID', 'Post must include the original claim text and code');
 
     try {
@@ -400,7 +400,7 @@ export async function completeIronbroXClaim(raw: unknown) {
                 !flow?.emailVerifiedAt ||
                 !flow.xStartedAt ||
                 !claim.pendingEmail ||
-                post.createdAt.getTime() < flow.emailVerifiedAt.getTime()
+                post.createdAt.getTime() + 5000 < flow.emailVerifiedAt.getTime()
             )
                 throw pendingClaimError();
             requireContinuationProof(input.proof, claimHash, flow.emailVerifiedAt);

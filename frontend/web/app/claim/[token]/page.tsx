@@ -135,7 +135,7 @@ export default async function ClaimIronbro({
                     <p>Publish this fixed verification post from a public X account. Then paste its URL below.
                         The post is required to complete registration.</p>
                     <pre style={{ whiteSpace: 'pre-wrap', border: '1px solid #888', borderRadius: 8, padding: 16 }}>
-                        {status.postText}
+                        {'postText' in status ? status.postText : ''}
                     </pre>
                     <form method="post" action="/api/ironbro/claim/x/start">
                         <input type="hidden" name="claimToken" value={token} />

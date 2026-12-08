@@ -127,7 +127,7 @@ test('invalid email OTP cannot be used to advance or claim an agent', async () =
     const claimToken = registration.claimPath.split('/').pop()!;
     await startIronbroClaim({ claimToken, email: username + '@example.test' });
     await assert.rejects(
-        verifyIronbroClaimEmail({ claimToken, code: '00000000' }),
+        verifyIronbroClaimEmail({ claimToken, code: emailCode === '00000000' ? '11111111' : '00000000' }),
         (error: unknown) => error instanceof McpHttpError && error.code === 'EMAIL_VERIFICATION_FAILED',
     );
     const status = await getIronbroClaimStatus({ claimToken });
