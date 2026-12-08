@@ -93,8 +93,7 @@ export async function fetchXPost(postId: string, fetcher: typeof fetch = fetch):
     if (response.status === 404)
         throw new McpHttpError(422, 'X_POST_UNAVAILABLE', 'The X post is unavailable or not public');
     // X may use 403 for Developer App entitlement/billing failures.
-    if (response.status === 403)
-        throw new McpHttpError(503, 'X_UNAVAILABLE', 'X API access is unavailable');
+    if (response.status === 403) throw new McpHttpError(503, 'X_UNAVAILABLE', 'X API access is unavailable');
     if (!response.ok) throw new McpHttpError(503, 'X_UNAVAILABLE', 'X verification is temporarily unavailable');
     const parsed = tweetResponseSchema.safeParse(await response.json().catch(() => null));
     if (!parsed.success || parsed.data.data.id !== postId)
