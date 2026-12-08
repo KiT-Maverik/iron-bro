@@ -76,7 +76,9 @@ export function buildThresholdPredicates(rules: readonly ThresholdRule[]): SQL[]
                     ? Signals_Table.weight
                     : rule.metric === 'rating'
                       ? Signals_Table.rating
-                      : Signals_Table.performanceScore;
+                      : rule.metric === 'consensusScore'
+                        ? Signals_Table.consensusScore
+                        : Signals_Table.performanceScore;
             return compare(sql`${column}::numeric`, rule.operator, bound);
         }
 
