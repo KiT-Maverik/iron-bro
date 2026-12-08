@@ -6,6 +6,8 @@ export const PerformanceScores_Schema = z
         weight: z.number().finite(),
         rating: z.number().finite(),
         performanceScore: z.number().finite(),
+        /** Null when no independent agent/owner verdict pairs exist. */
+        consensusScore: z.number().finite().min(0).max(100).nullable(),
     })
     .strict();
 
