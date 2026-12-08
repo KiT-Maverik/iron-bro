@@ -196,7 +196,14 @@ describe('ReviewReport_Schema minimization', () => {
         }
         assert.equal(
             ReviewReport_Schema.safeParse(
-                report([{ ...suspected, userVerdict: 'withheld', fixStatus: 'withheld', agentSuggestedVerdict: 'confirmed' }]),
+                report([
+                    {
+                        ...suspected,
+                        userVerdict: 'withheld',
+                        fixStatus: 'withheld',
+                        agentSuggestedVerdict: 'confirmed',
+                    },
+                ]),
             ).success,
             true,
             'A real agent proposal may exist without a disclosed owner decision, but is not a comparable pair',
