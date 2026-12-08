@@ -1306,7 +1306,6 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
         agentSuggestedVerdict: 'confirmed' as const,
         fixStatus: 'withheld' as const,
         signalFeedback: 'ok' as const,
-        agentSuggestedVerdict: 'confirmed' as const,
     };
     const before = await db
         .select({ consensus: Signals_Table.consensusScore })
