@@ -43,6 +43,10 @@ process.env.IRON_BRO_INTERNAL_API_KEY = secret;
 process.env.IRON_BRO_RESEND_API_KEY = 'ci-fixture-key';
 process.env.IRON_BRO_EMAIL_FROM = 'Iron Bro <no-reply@example.test>';
 process.env.IRON_BRO_CLAIM_OTP_PEPPER = 'ci-only-human-otp-pepper-with-32-characters';
+process.env.IRON_BRO_X_BEARER_TOKEN = 'ci-fixture-x-bearer-token';
+process.env.IRON_BRO_X_ACCOUNT_HANDLE = 'IronBroAI';
+let expectedXPostText = '';
+const expectedXPostId = '1234567890123456789';
 
 const { createApp } = await import('../../backend/server/app.js');
 const { db, closeDatabaseConnection } = await import('../../backend/server/lib/postgres.js');
@@ -58,6 +62,20 @@ globalThis.fetch = async (input, init) => {
         const match = data.text.match(/\b[0-9]{8}\b/g);
         if (match?.length) emailedCodes.set(data.to[0]!, match[match.length - 1]!);
         return Response.json({ id: randomUUID() });
+    }
+    if (url.origin === 'https://api.x.com') {
+        assert.equal(url.pathname, '/2/tweets/' + expectedXPostId);
+        assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer ci-fixture-x-bearer-token');
+        assert.ok(expectedXPostText, 'X lookup may only occur after the user publishes the claim text');
+        return Response.json({
+            data: {
+                id: expectedXPostId,
+                author_id: '9988776655',
+                text: expectedXPostText.replace('https://ironbro.dev', 'https://t.co/ironbro'),
+                created_at: new Date(Date.now() + 1000).toISOString(),
+                entities: { urls: [{ expanded_url: 'https://ironbro.dev/' }] },
+            },
+        });
     }
     if (url.origin !== internalOrigin) return originalFetch(input, init);
     assert.equal(init?.method, 'POST');
@@ -670,7 +688,7 @@ test('MCP registration never exposes a key; human claim displays one key and rev
     assert.equal(blocked.status, 200);
     assert.equal(outcome(blocked).code, 'CLAIM_REQUIRED');
 
-    const claimToken = registered.claimUrl.split('/').pop();
+    const claimToken = registered.claimUrl.split('/').pop()!;
     const email = 'claim-' + randomUUID() + '@example.test';
     const claimStart = await supertest(app)
         .post('/api/mcp/auth/claim/start')
@@ -680,22 +698,91 @@ test('MCP registration never exposes a key; human claim displays one key and rev
     const code = emailedCodes.get(email);
     assert.match(code ?? '', /^[0-9]{8}$/);
     const wrong = await supertest(app)
-        .post('/api/mcp/auth/claim/complete')
+        .post('/api/mcp/auth/claim/email/verify')
         .set('x-ironbro-internal-key', secret)
         .send({ claimToken, code: code === '00000000' ? '00000001' : '00000000' });
     assert.equal(wrong.status, 401);
-    // The real Next.js web route displays the credential only in the direct
-    // one-time human-facing HTML response, never in MCP registration.
+    const retiredClaim = await supertest(app)
+        .post('/api/mcp/auth/claim/complete')
+        .set('x-ironbro-internal-key', secret)
+        .send({ claimToken, code });
+    assert.notEqual(retiredClaim.status, 200, 'email-only claim endpoint must remain retired');
+
+    // Real Next.js email step issues only a per-claim HttpOnly continuation cookie,
+    // never a credential or browser-visible proof.
     const { NextRequest } = await import('next/server');
-    const { POST: completeWebClaim } = await import('../../frontend/web/app/api/ironbro/claim/complete/route.js');
-    const completeResponse = await completeWebClaim(
-        new NextRequest('https://ironbro.mcp-pg-fixture.test/api/ironbro/claim/complete', {
+    const { POST: verifyEmailWeb } = await import('../../frontend/web/app/api/ironbro/claim/email/verify/route.js');
+    const emailResponse = await verifyEmailWeb(
+        new NextRequest('https://ironbro.mcp-pg-fixture.test/api/ironbro/claim/email/verify', {
             method: 'POST',
             headers: {
                 origin: 'https://ironbro.mcp-pg-fixture.test',
                 'content-type': 'application/x-www-form-urlencoded',
             },
-            body: new URLSearchParams({ claimToken: claimToken!, code: code! }),
+            body: new URLSearchParams({ claimToken, code: code! }),
+        }),
+    );
+    assert.equal(emailResponse.status, 303);
+    const cookie = emailResponse.headers.get('set-cookie')?.split(';')[0];
+    assert.match(cookie ?? '', /^ibclaim_proof_[a-f0-9]{24}=ibproof_[A-Za-z0-9_-]{43}$/);
+    assert.equal((await emailResponse.text()).includes('ibak_'), false);
+    const [afterEmail] = await db
+        .select({ ownerId: Ironbros_Table.ownerMeatbagId })
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.userId, user[0]!.userId));
+    assert.equal(afterEmail?.ownerId, null, 'email OTP alone must never claim the Iron Bro');
+    const credentialsAfterEmail = await db.select().from(AgentCredentials_Table)
+        .where(eq(AgentCredentials_Table.userId, user[0]!.userId));
+    assert.equal(credentialsAfterEmail.length, 1, 'email OTP must not issue any new credential');
+    assert.equal((await rpc('tools/list', {}, legacyKey)).status, 200);
+
+    // Real Next.js X intent route records the click and pre-fills our fixed post.
+    const { POST: startXWeb } = await import('../../frontend/web/app/api/ironbro/claim/x/start/route.js');
+    const xStartResponse = await startXWeb(
+        new NextRequest('https://ironbro.mcp-pg-fixture.test/api/ironbro/claim/x/start', {
+            method: 'POST',
+            headers: {
+                origin: 'https://ironbro.mcp-pg-fixture.test',
+                cookie: cookie!,
+                'content-type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({ claimToken }),
+        }),
+    );
+    assert.equal(xStartResponse.status, 303);
+    const intent = new URL(xStartResponse.headers.get('location') ?? '');
+    assert.equal(intent.origin, 'https://x.com');
+    assert.equal(intent.pathname, '/intent/post');
+    expectedXPostText = intent.searchParams.get('text') ?? '';
+    assert.match(expectedXPostText, /Less AI slop\. Better code/);
+    assert.match(expectedXPostText, /@IronBroAI/);
+    assert.match(expectedXPostText, /Claim code: IB-/);
+
+    // Fake exactly the upstream X API response, not our own backend/auth path.
+    // The public X post is submitted manually by the human, then looked up by ID.
+    const { POST: completeXWeb } = await import('../../frontend/web/app/api/ironbro/claim/x/verify/route.js');
+    const postUrl = 'https://x.com/ci_fixture/status/' + expectedXPostId;
+    const badProof = await completeXWeb(
+        new NextRequest('https://ironbro.mcp-pg-fixture.test/api/ironbro/claim/x/verify', {
+            method: 'POST',
+            headers: {
+                origin: 'https://ironbro.mcp-pg-fixture.test',
+                'content-type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({ claimToken, postUrl }),
+        }),
+    );
+    assert.equal(badProof.status, 303, 'without email proof no X claim can be finalized');
+
+    const completeResponse = await completeXWeb(
+        new NextRequest('https://ironbro.mcp-pg-fixture.test/api/ironbro/claim/x/verify', {
+            method: 'POST',
+            headers: {
+                origin: 'https://ironbro.mcp-pg-fixture.test',
+                cookie: cookie!,
+                'content-type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({ claimToken, postUrl }),
         }),
     );
     assert.equal(completeResponse.status, 200);
@@ -704,13 +791,13 @@ test('MCP registration never exposes a key; human claim displays one key and rev
     const html = await completeResponse.text();
     const humanKey = html.match(/<code>(ibak_[A-Za-z0-9_-]{43})<\/code>/)?.[1];
     assert.match(humanKey ?? '', /^ibak_/);
-    assert.equal(html.includes(claimToken!), false, 'human confirmation must not echo the claim token');
+    assert.equal(html.includes(claimToken), false, 'human confirmation must not echo the claim token');
     assert.equal(html.includes(code!), false, 'human confirmation must not echo OTP');
 
     const replay = await supertest(app)
-        .post('/api/mcp/auth/claim/complete')
+        .post('/api/mcp/auth/claim/x/verify')
         .set('x-ironbro-internal-key', secret)
-        .send({ claimToken, code });
+        .send({ claimToken, proof: cookie!.split('=')[1], postUrl });
     assert.notEqual(replay.status, 200);
     assert.equal((await rpc('tools/list', {}, legacyKey)).status, 401);
     const credentialsAfter = await db
