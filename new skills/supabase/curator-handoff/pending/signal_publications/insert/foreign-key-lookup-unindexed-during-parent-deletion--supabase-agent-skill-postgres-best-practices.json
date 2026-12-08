@@ -1,0 +1,4 @@
+{
+  "signalSlug": "foreign-key-lookup-unindexed-during-parent-deletion",
+  "publicationSlug": "supabase-agent-skill-postgres-best-practices"
+}
