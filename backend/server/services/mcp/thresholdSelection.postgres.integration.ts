@@ -61,7 +61,7 @@ const trackDelivery = <T extends { requestId: string; reviewSessionId?: string }
 };
 
 const score = (
-    metric: 'weight' | 'rating' | 'performanceScore',
+    metric: 'weight' | 'rating' | 'performanceScore' | 'consensusScore',
     operator: ThresholdRule['operator'],
     threshold: number,
 ): ThresholdRule => ({ kind: 'score', metric, operator, threshold });
@@ -409,6 +409,21 @@ test('SQL comparisons honor all operators, signed scores and AND ranges', async 
     assert.equal(await matches(id, [score('rating', 'gte', -0.49)]), false);
     assert.equal(await matches(id, [score('weight', 'eq', -1)]), true);
     assert.equal(await matches(id, [score('performanceScore', 'lte', -0.5)]), true);
+    // No independent agent/owner pairs means NULL, not a failed 0% score.
+    for (const operator of ['eq', 'neq', 'lt', 'lte', 'gt', 'gte'] as const)
+        assert.equal(await matches(id, [score('consensusScore', operator, 50)]), false, operator);
+    await db.update(Signals_Table).set({ consensusScore: 75 }).where(eq(Signals_Table.id, id));
+    try {
+        assert.equal(await matches(id, [score('consensusScore', 'gte', 75)]), true);
+        assert.equal(await matches(id, [score('consensusScore', 'lt', 75)]), false);
+        assert.equal(await matches(id, [score('consensusScore', 'neq', 50)]), true);
+        assert.equal(
+            await matches(id, [score('consensusScore', 'gte', 50), score('consensusScore', 'lte', 80)]),
+            true,
+        );
+    } finally {
+        await db.update(Signals_Table).set({ consensusScore: null }).where(eq(Signals_Table.id, id));
+    }
     for (const [op, bound, want] of [
         ['lt', 2, true],
         ['lte', 1, true],
