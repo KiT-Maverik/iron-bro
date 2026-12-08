@@ -417,10 +417,7 @@ test('SQL comparisons honor all operators, signed scores and AND ranges', async 
         assert.equal(await matches(id, [score('consensusScore', 'gte', 75)]), true);
         assert.equal(await matches(id, [score('consensusScore', 'lt', 75)]), false);
         assert.equal(await matches(id, [score('consensusScore', 'neq', 50)]), true);
-        assert.equal(
-            await matches(id, [score('consensusScore', 'gte', 50), score('consensusScore', 'lte', 80)]),
-            true,
-        );
+        assert.equal(await matches(id, [score('consensusScore', 'gte', 50), score('consensusScore', 'lte', 80)]), true);
     } finally {
         await db.update(Signals_Table).set({ consensusScore: null }).where(eq(Signals_Table.id, id));
     }
