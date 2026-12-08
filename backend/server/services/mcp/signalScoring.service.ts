@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import {
     calculateSignalScores,
+    calculateConcordance,
     scoreReportedCheck,
     SIGNAL_SCORING_POINTS,
     SIGNAL_SCORING_LOCK_NAMESPACE,
@@ -81,6 +82,26 @@ export async function updateReportedScores(
                 inArray(SignalStatistics_Table.value, ['checked', 'skipped']),
             ),
         );
+    const pairedBuckets = await tx
+        .select({
+            signalId: SignalStatistics_Table.signalId,
+            value: SignalStatistics_Table.value,
+            count: SignalStatistics_Table.count,
+        })
+        .from(SignalStatistics_Table)
+        .where(
+            and(
+                inArray(SignalStatistics_Table.signalId, locks.signalIds),
+                eq(SignalStatistics_Table.parameter, 'verdictAgreement'),
+            ),
+        );
+    const paired = new Map<string, { agreed: number; total: number }>();
+    for (const row of pairedBuckets) {
+        const current = paired.get(row.signalId) ?? { agreed: 0, total: 0 };
+        current.total += row.count;
+        if (row.value === 'agree') current.agreed += row.count;
+        paired.set(row.signalId, current);
+    }
     const evaluated = new Map<string, number>();
     for (const row of counts) evaluated.set(row.signalId, (evaluated.get(row.signalId) ?? 0) + row.count);
     const before = await tx
@@ -90,9 +111,11 @@ export async function updateReportedScores(
     for (const signal of before) {
         const weight = signal.weight + (deltas.get(signal.id) ?? 0);
         const scores = calculateSignalScores(weight, evaluated.get(signal.id) ?? 0);
+        const counts = paired.get(signal.id) ?? { agreed: 0, total: 0 };
+        const concordance = calculateConcordance(counts.agreed, counts.total);
         await tx
             .update(Signals_Table)
-            .set({ ...scores, updatedAt: sql`${Signals_Table.updatedAt}` })
+            .set({ ...scores, concordance, updatedAt: sql`${Signals_Table.updatedAt}` })
             .where(eq(Signals_Table.id, signal.id));
     }
 
@@ -132,17 +155,29 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
                     sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.checkStatus} IN ('checked','skipped'))::integer`.mapWith(
                         Number,
                     ),
+                paired: sql<number>`COUNT(*) FILTER (WHERE
+                    ${ReviewChecks_Table.checkStatus} = 'checked'
+                    AND ${ReviewChecks_Table.finding} = 'suspected'
+                    AND ${ReviewChecks_Table.agentProposition} IS NOT NULL
+                    AND ${ReviewChecks_Table.userVerdict} IN ('confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam')
+                )::integer`.mapWith(Number),
+                agreed: sql<number>`COUNT(*) FILTER (WHERE
+                    ${ReviewChecks_Table.checkStatus} = 'checked'
+                    AND ${ReviewChecks_Table.finding} = 'suspected'
+                    AND ${ReviewChecks_Table.agentProposition} = ${ReviewChecks_Table.userVerdict}
+                )::integer`.mapWith(Number),
             })
             .from(ReviewChecks_Table)
             .groupBy(ReviewChecks_Table.signalId);
         await tx
             .update(Signals_Table)
-            .set({ weight: 0, rating: 0, performanceScore: 0, updatedAt: sql`${Signals_Table.updatedAt}` });
+            .set({ weight: 0, rating: 0, performanceScore: 0, concordance: null, updatedAt: sql`${Signals_Table.updatedAt}` });
         for (const row of totals) {
             const scores = calculateSignalScores(row.weight, row.evaluated);
+            const concordance = calculateConcordance(row.agreed, row.paired);
             await tx
                 .update(Signals_Table)
-                .set({ ...scores, updatedAt: sql`${Signals_Table.updatedAt}` })
+                .set({ ...scores, concordance, updatedAt: sql`${Signals_Table.updatedAt}` })
                 .where(eq(Signals_Table.id, row.signalId));
         }
         await tx.update(SignalSets_Table).set(signalSetScoreAverages());
