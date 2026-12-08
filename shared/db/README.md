@@ -97,6 +97,37 @@ Use a **disposable PostgreSQL database only** to test the actual SQL:
 The previous minimal Books migration still has its own regression test for
 older deployments; do **not** rerun it against the already simplified local DB.
 
+## Agent verdict proposal and Consensus migration
+
+A reviewing agent may optionally submit `agentSuggestedVerdict` on a checked,
+suspected finding, using the same substantive values as `userVerdict`. This
+is an independent **proposal**, not the review owner's final assessment; the
+first accepted pair is immutable. Skipped, withheld, missing, and non-suspected
+checks never form consensus evidence, and older reports are left unmodified.
+
+`signals.consensus_score` and `signal_sets.consensus_score` are nullable derived
+scores (0–100). A Signal with no comparable pair has NULL, **not 0**.
+Consensus shrinks raw agreement toward a neutral midpoint using the same
+evidence-sensitive prior approach as Rating. Signal Sets average only members
+with comparable verdicts. The existing 10-delivery publication gate still
+controls public performance data. Agreement is **not proof of correctness**.
+
+For a populated database after the Sources migration, back up and rehearse on a
+restored disposable copy, then apply **before starting the new server**:
+
+```sh
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateAgentVerdictConsensus.sql
+npm run app:build:dependencies
+npm exec --workspace=@iron-bro/server -- tsx scripts/rebuildSignalScores.cli.ts
+npm run -w @iron-bro/db db:verify
+```
+
+The additive migration leaves historical findings and UUIDs untouched.
+The score rebuild uses existing transaction-scoped advisory locking; its
+results are reproducible from immutable `review_checks`. Test the actual
+upgrade on an isolated PostgreSQL schema using:
+`CONSENSUS_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" node --test shared/db/scripts/testAgentVerdictConsensusMigration.mjs`.
+
 ## Set-specific review analytics
 
 `signal_deliveries.signal_set_id` is a nullable foreign key to `signal_sets`,
