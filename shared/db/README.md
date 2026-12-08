@@ -103,7 +103,16 @@ A reviewing agent may optionally submit `agentSuggestedVerdict` on a checked,
 suspected finding, using the same substantive values as `userVerdict`. This
 is an independent **proposal**, not the review owner's final assessment; the
 first accepted pair is immutable. Skipped, withheld, missing, and non-suspected
-checks never form consensus evidence, and older reports are left unmodified.
+checks never form substantive consensus evidence. When `userVerdict=withheld`,
+`agentSuggestedVerdict` is **always persisted as `withheld`**, even if the
+agent supplied a different proposal or omitted it. Masking runs before durable
+idempotency fingerprints and reporting writes, and PostgreSQL rejects direct
+attempts to persist an unmasked agent value for a withheld user verdict.
+Those paired `withheld/withheld` rows remain available for a future, separate
+**disclosure-consensus** metric, but never increase the code-verdict Consensus.
+Older NULL agent proposals are preserved as unknown rather than backfilled as
+invented decisions. A repeated masked report remains idempotent regardless of
+the originally submitted agent proposal.
 
 `signals.consensus_score` and `signal_sets.consensus_score` are nullable derived
 scores (0–100). A Signal with no comparable pair has NULL, **not 0**.
