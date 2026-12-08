@@ -82,7 +82,11 @@ export const ReviewReportItem_Schema = z
     })
     .strict()
     .superRefine((item, context) => {
-        if (item.agentSuggestedVerdict && (item.checkStatus !== 'checked' || item.finding !== 'suspected')) {
+        if (
+            item.agentSuggestedVerdict &&
+            item.userVerdict !== 'withheld' &&
+            (item.checkStatus !== 'checked' || item.finding !== 'suspected')
+        ) {
             context.addIssue({
                 code: 'custom',
                 path: ['agentSuggestedVerdict'],
