@@ -42,6 +42,8 @@ test(
         const conflictSetSlug = 'curator-e2e-conflict-' + suffix;
         const conflictSourceSlug = 'curator-e2e-invalid-' + suffix;
         const uniqueUrl = 'https://example.org/curator-e2e/' + suffix;
+        const sharedUrl = 'https://example.org/curator-shared/' + suffix;
+        const batchSetSlug = 'curator-book-ref-' + suffix;
         const paths: string[] = [];
 
         async function pending(table: string, operation: string, key: string, payload: unknown): Promise<string> {
@@ -222,6 +224,42 @@ test(
                 [signalId, sourceId],
             );
             assert.equal(related.rows[0].count, '1');
+            // A URL may be shared across distinct source types. The Curator must
+            // create a book alongside its set and link in the SAME atomic batch.
+            await admin.query('INSERT INTO sources (type,title,url) VALUES ($1,$2,$3)', [
+                'article', 'Article using the same URL', sharedUrl,
+            ]);
+            await pending('sources', 'insert', 'e2e-book-' + suffix, {
+                type: 'book', title: 'Book using shared URL', url: sharedUrl,
+            });
+            await pending('signal_sets', 'insert', batchSetSlug, {
+                slug: batchSetSlug, name: 'Book-linked set', type: 'book', sourceRef: 'book|' + sharedUrl,
+            });
+            await pending('signal_sources', 'insert', 'e2e-book-link-' + suffix, {
+                signalSlug, sourceRef: 'book|' + sharedUrl,
+            });
+            const batchSelection = { tables: ['signal_sets', 'sources', 'signal_sources'] };
+            const batchPreview = await previewChanges(batchSelection);
+            assert.equal(batchPreview.counts.insert, 3);
+            assert.equal((await applyChanges({ ...batchSelection, planId: batchPreview.planId })).applied, true);
+            const batchRows = await admin.query<{ source_id: string; book_id: string }>(
+                `SELECT ss.source_id, s.id AS book_id FROM signal_sets ss
+                 JOIN sources s ON s.id=ss.source_id
+                 WHERE ss.slug=$1 AND s.type='book' AND s.url=$2`,
+                [batchSetSlug, sharedUrl],
+            );
+            assert.equal(batchRows.rows.length, 1, 'new set resolves newly inserted book source');
+            assert.equal(batchRows.rows[0].source_id, batchRows.rows[0].book_id);
+            const sharedSources = await admin.query<{ type: string }>(
+                'SELECT type FROM sources WHERE url=$1 ORDER BY type', [sharedUrl],
+            );
+            assert.deepEqual(sharedSources.rows.map((x) => x.type), ['article', 'book']);
+            const batchLink = await admin.query<{ count: string }>(
+                'SELECT count(*)::text AS count FROM signal_sources WHERE signal_id=$1 AND source_id=$2',
+                [signalId, batchRows.rows[0].book_id],
+            );
+            assert.equal(batchLink.rows[0].count, '1');
+
             // Trigger must propagate source affiliations to another Signal Set.
             await pending('sources', 'update', sourceId, { affiliations: [affiliatedSetId] });
             const sourceSelection = { tables: ['sources'] };
@@ -300,9 +338,10 @@ test(
                 .catch(() => undefined);
             await admin.query('DELETE FROM signals WHERE slug = $1', [signalSlug]).catch(() => undefined);
             if (sourceId) await admin.query('DELETE FROM sources WHERE id = $1', [sourceId]).catch(() => undefined);
+            await admin.query('DELETE FROM sources WHERE url = $1', [sharedUrl]).catch(() => undefined);
             await admin
                 .query('DELETE FROM signal_sets WHERE slug = ANY($1::text[])', [
-                    [setSlug, conflictSetSlug, 'curator-affiliation-' + suffix],
+                    [setSlug, conflictSetSlug, batchSetSlug, 'curator-affiliation-' + suffix],
                 ])
                 .catch(() => undefined);
             if (userId) await admin.query('DELETE FROM users WHERE id = $1', [userId]).catch(() => undefined);
