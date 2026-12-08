@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "repository": "obra/superpowers",
+  "pinnedSha": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "relationshipKind": "individual-owned open-source community project",
+  "license": "MIT",
+  "licenseEvidence": "https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/LICENSE",
+  "licenseCopyrightNotice": "Copyright (c) 2025 Jesse Vincent",
+  "brand": "Superpowers",
+  "companyAssociation": "none verified",
+  "legendStatus": "not-proposed-without-independent-evidence",
+  "setProposal": {
+    "slug": "superpowers-agent-engineering",
+    "type": "community",
+    "status": "unregistered-editorial-proposal",
+    "canonicalSignalSlugs": [
+      "agent-completion-claims-lack-current-verification-evidence",
+      "asynchronous-tests-synchronize-with-arbitrary-delays",
+      "bug-fix-patches-symptom-without-locating-fault-origin",
+      "code-review-suggestions-applied-without-contract-verification",
+      "parallel-agents-mutate-the-same-unisolated-workspace",
+      "test-fixtures-omit-contract-required-fields",
+      "test-scope-mismatch-conceals-regressions-outside-target-file",
+      "agent-skill-changed-without-representative-execution-tests",
+      "lossy-agent-handoff",
+      "vague-agent-completion-criteria",
+      "internal-collaborator-mocking",
+      "non-independent-test-oracle",
+      "destructive-operation-uses-untrusted-target-path"
+    ]
+  },
+  "candidateMembershipProposals": [
+    {
+      "originalSlug": "agent-completion-claims-lack-current-verification-evidence",
+      "canonicalSlug": "agent-completion-claims-lack-current-verification-evidence",
+      "publicationSlugs": [
+        "superpowers-skill-verification-before-completion",
+        "superpowers-skill-test-driven-development"
+      ]
+    },
+    {
+      "originalSlug": "asynchronous-tests-synchronize-with-arbitrary-delays",
+      "canonicalSlug": "asynchronous-tests-synchronize-with-arbitrary-delays",
+      "publicationSlugs": [
+        "superpowers-skill-systematic-debugging"
+      ]
+    },
+    {
+      "originalSlug": "bug-fix-patches-symptom-without-locating-fault-origin",
+      "canonicalSlug": "bug-fix-patches-symptom-without-locating-fault-origin",
+      "publicationSlugs": [
+        "superpowers-skill-systematic-debugging"
+      ]
+    },
+    {
+      "originalSlug": "code-review-suggestions-applied-without-contract-verification",
+      "canonicalSlug": "code-review-suggestions-applied-without-contract-verification",
+      "publicationSlugs": [
+        "superpowers-skill-receiving-code-review",
+        "superpowers-skill-requesting-code-review"
+      ]
+    },
+    {
+      "originalSlug": "parallel-agents-mutate-the-same-unisolated-workspace",
+      "canonicalSlug": "parallel-agents-mutate-the-same-unisolated-workspace",
+      "publicationSlugs": [
+        "superpowers-skill-dispatching-parallel-agents",
+        "superpowers-skill-using-git-worktrees",
+        "superpowers-skill-subagent-driven-development"
+      ]
+    },
+    {
+      "originalSlug": "test-fixtures-omit-contract-required-fields",
+      "canonicalSlug": "test-fixtures-omit-contract-required-fields",
+      "publicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ]
+    },
+    {
+      "originalSlug": "test-scope-mismatch-conceals-regressions-outside-target-file",
+      "canonicalSlug": "test-scope-mismatch-conceals-regressions-outside-target-file",
+      "publicationSlugs": [
+        "superpowers-skill-test-driven-development",
+        "superpowers-skill-verification-before-completion"
+      ]
+    },
+    {
+      "originalSlug": "agent-skills-deployed-without-behavioral-validation",
+      "canonicalSlug": "agent-skill-changed-without-representative-execution-tests",
+      "canonicalSourceGroup": "anthropic",
+      "publicationSlugs": [
+        "superpowers-skill-writing-skills"
+      ],
+      "decision": "DUPLICATE_MERGED_IN_SOURCE_REVIEW"
+    },
+    {
+      "originalSlug": "agent-task-handoff-omits-required-interface-contracts",
+      "canonicalSlug": "lossy-agent-handoff",
+      "canonicalSourceGroup": "metapokok",
+      "publicationSlugs": [
+        "superpowers-skill-writing-plans",
+        "superpowers-skill-subagent-driven-development"
+      ],
+      "decision": "DUPLICATE_MERGED_IN_SOURCE_REVIEW"
+    },
+    {
+      "originalSlug": "agent-work-resumption-lacks-durable-task-checkpoints",
+      "canonicalSlug": "lossy-agent-handoff",
+      "canonicalSourceGroup": "metapokok",
+      "publicationSlugs": [
+        "superpowers-skill-subagent-driven-development",
+        "superpowers-skill-executing-plans"
+      ],
+      "decision": "DUPLICATE_MERGED_IN_SOURCE_REVIEW"
+    },
+    {
+      "originalSlug": "implementation-plans-describe-steps-without-verifiable-results",
+      "canonicalSlug": "vague-agent-completion-criteria",
+      "canonicalSourceGroup": "metapokok",
+      "publicationSlugs": [
+        "superpowers-skill-writing-plans"
+      ],
+      "decision": "DUPLICATE_MERGED_IN_SOURCE_REVIEW"
+    },
+    {
+      "originalSlug": "mocked-dependencies-hide-required-side-effects",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "canonicalSourceGroup": "metapokok",
+      "publicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "decision": "DUPLICATE_MERGED_IN_SOURCE_REVIEW"
+    },
+    {
+      "originalSlug": "test-assertions-observe-mocks-instead-of-system-behavior",
+      "canonicalSlug": "internal-collaborator-mocking",
+      "canonicalSourceGroup": "metapokok",
+      "publicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "decision": "DUPLICATE_MERGED_IN_SOURCE_REVIEW"
+    },
+    {
+      "originalSlug": "test-expected-values-recomputed-from-production-logic",
+      "canonicalSlug": "non-independent-test-oracle",
+      "canonicalSourceGroup": "metapokok",
+      "publicationSlugs": [
+        "superpowers-skill-test-driven-development"
+      ],
+      "decision": "DUPLICATE_MERGED_IN_SOURCE_REVIEW"
+    },
+    {
+      "originalSlug": "unsafe-fallback-path-propagates-to-mutating-command",
+      "canonicalSlug": "destructive-operation-uses-untrusted-target-path",
+      "canonicalSourceGroup": "addy-osmani",
+      "publicationSlugs": [
+        "superpowers-skill-systematic-debugging"
+      ],
+      "decision": "DUPLICATE_MERGED_IN_SOURCE_REVIEW"
+    }
+  ],
+  "reporter": null,
+  "liveDatabaseQueried": false
+}
