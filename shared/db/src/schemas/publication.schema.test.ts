@@ -25,3 +25,19 @@ test('source input rejects old bibliographic metadata, caller IDs, unsafe URLs',
     }
     assert.equal(PublicationSeed_Schema.safeParse({ ...article, slug: 'Bad Slug' }).success, false);
 });
+
+test('Source URLs use the same canonical WHATWG identity as the MCP and Curator', () => {
+    const source = { type: 'repository' as const, title: 'Canonical repository' };
+    assert.equal(
+        PublicationInput_Schema.parse({ ...source, url: 'HTTPS://EXAMPLE.ORG:443' }).url,
+        'https://example.org/',
+    );
+    assert.equal(
+        PublicationInput_Schema.parse({ ...source, url: 'https://example.org' }).url,
+        'https://example.org/',
+    );
+    assert.equal(
+        PublicationInput_Schema.parse({ ...source, url: 'https://example.org/' }).url,
+        'https://example.org/',
+    );
+});
