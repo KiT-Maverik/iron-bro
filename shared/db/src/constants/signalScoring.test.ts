@@ -20,6 +20,11 @@ test('positive owner dispositions reward useful findings, rejection and skipped 
     assert.deepEqual(checked('trivial', 'skipped'), { weight: -1, evaluated: 1 });
     assert.deepEqual(checked('not-worth-fixing', 'skipped'), { weight: -1, evaluated: 1 });
     assert.deepEqual(checked('spam', 'skipped'), { weight: 0, evaluated: 1 });
+    // Historical accepted reports keep their original score; the new report API
+    // no longer exposes confirmed as an authorable owner verdict.
+    assert.deepEqual(checked('confirmed', 'deferred'), { weight: 2, evaluated: 1 });
+    assert.deepEqual(checked('confirmed', 'fixed'), { weight: 5, evaluated: 1 });
+    assert.deepEqual(checked('confirmed', 'wont-fix'), { weight: -1, evaluated: 1 });
     assert.deepEqual(scoreReportedCheck({ checkStatus: 'skipped', userVerdict: 'skipped', fixStatus: 'skipped' }), {
         weight: -1,
         evaluated: 1,
