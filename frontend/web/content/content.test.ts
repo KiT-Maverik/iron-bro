@@ -126,6 +126,7 @@ test('navigation and calls to action resolve to existing human pages', () => {
             href === '/about' ||
             href === '/signals' ||
             href === '/sets' ||
+            href === '/library' ||
             href === '/hall-of-fame'
         )
             continue;
