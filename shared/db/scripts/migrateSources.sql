@@ -4,6 +4,28 @@
 BEGIN;
 LOCK TABLE publications, books, signal_publications, signal_proposal_publications, signal_sets IN ACCESS EXCLUSIVE MODE;
 
+-- Source identity is a (type, URL) key. Refuse ambiguous books rather than
+-- silently discarding distinct titles/editions with DISTINCT ON / LIMIT 1.
+DO $preflight$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM books b JOIN publications p
+          ON p.type = 'book' AND p.url = b.url
+        WHERE p.title IS DISTINCT FROM b.title
+    ) OR EXISTS (
+        SELECT 1 FROM books GROUP BY url HAVING count(DISTINCT title) > 1
+    ) THEN
+        RAISE EXCEPTION 'Ambiguous books sharing a URL have different titles; reconcile them before migrating';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM books b JOIN publications p ON p.id = b.id
+        WHERE p.type <> 'book' OR p.title IS DISTINCT FROM b.title OR p.url IS DISTINCT FROM b.url
+    ) THEN
+        RAISE EXCEPTION 'Book UUID collides with an incompatible publication; reconcile before migrating';
+    END IF;
+END
+$preflight$;
+
 -- Book-only sources keep their existing book UUID. For matching publication URLs,
 -- reuse the canonical publication UUID rather than creating a duplicate source.
 ALTER TABLE publications RENAME TO sources;

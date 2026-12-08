@@ -109,6 +109,32 @@ test('real populated migration preserves cited UUIDs and coalesces book links', 
     });
 });
 
+test('ambiguous old books fail closed without changing any catalog or citation rows', async () => {
+    await withLegacySchema(async (db) => {
+        const setId = randomUUID();
+        await db.query('INSERT INTO signal_sets(id) VALUES($1)', [setId]);
+        await db.query(
+            "INSERT INTO books(id,title,url,signal_set_id) VALUES($1,'Different edition','https://example.org/book',$2)",
+            [randomUUID(), setId],
+        );
+        await assert.rejects(db.query(upgrade), /Ambiguous books sharing a URL/);
+        await db.query('ROLLBACK');
+        assert.equal((await db.query('SELECT count(*) FROM books')).rows[0].count, '3');
+        assert.equal((await db.query('SELECT count(*) FROM publications')).rows[0].count, '2');
+        assert.equal((await db.query('SELECT count(*) FROM signal_publications')).rows[0].count, '1');
+    });
+});
+
+test('conflicting publication and book titles for the same URL are rejected transactionally', async () => {
+    await withLegacySchema(async (db) => {
+        await db.query("UPDATE publications SET title = 'Another edition' WHERE id = $1", [ids.published]);
+        await assert.rejects(db.query(upgrade), /Ambiguous books sharing a URL/);
+        await db.query('ROLLBACK');
+        assert.equal((await db.query('SELECT title FROM publications WHERE id = $1', [ids.published])).rows[0].title, 'Another edition');
+        assert.equal((await db.query('SELECT count(*) FROM books')).rows[0].count, '2');
+    });
+});
+
 test('late destructive DDL failure rolls back renamed tables and UUIDs', async () => {
     await withLegacySchema(async (db) => {
         await db.query('CREATE VIEW depends_on_books AS SELECT id,title FROM books');
