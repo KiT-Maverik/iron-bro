@@ -34,6 +34,8 @@ describe('reusable entity constraints', () => {
             'checkStatus',
             'finding',
             'userVerdict',
+            'agentProposition',
+            'verdictAgreement',
             'fixStatus',
             'userNote',
             'signalFeedback',
