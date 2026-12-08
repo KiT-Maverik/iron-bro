@@ -90,7 +90,10 @@ export async function updateReportedScores(
         .select({
             signalId: ReviewChecks_Table.signalId,
             comparable: sql<number>`COUNT(*)::integer`.mapWith(Number),
-            matched: sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.agentSuggestedVerdict} = ${ReviewChecks_Table.userVerdict})::integer`.mapWith(Number),
+            matched:
+                sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.agentSuggestedVerdict} = ${ReviewChecks_Table.userVerdict})::integer`.mapWith(
+                    Number,
+                ),
         })
         .from(ReviewChecks_Table)
         .where(
@@ -99,11 +102,19 @@ export async function updateReportedScores(
                 eq(ReviewChecks_Table.checkStatus, 'checked'),
                 eq(ReviewChecks_Table.finding, 'suspected'),
                 sql`${ReviewChecks_Table.agentSuggestedVerdict} IS NOT NULL`,
-                inArray(ReviewChecks_Table.userVerdict, ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam']),
+                inArray(ReviewChecks_Table.userVerdict, [
+                    'confirmed',
+                    'false-positive',
+                    'irrelevant',
+                    'trivial',
+                    'spam',
+                ]),
             ),
         )
         .groupBy(ReviewChecks_Table.signalId);
-    const consensus = new Map(comparisons.map((row) => [row.signalId, calculateConsensusScore(row.matched, row.comparable)]));
+    const consensus = new Map(
+        comparisons.map((row) => [row.signalId, calculateConsensusScore(row.matched, row.comparable)]),
+    );
     const before = await tx
         .select({ id: Signals_Table.id, weight: Signals_Table.weight })
         .from(Signals_Table)
@@ -113,7 +124,11 @@ export async function updateReportedScores(
         const scores = calculateSignalScores(weight, evaluated.get(signal.id) ?? 0);
         await tx
             .update(Signals_Table)
-            .set({ ...scores, consensusScore: consensus.get(signal.id) ?? null, updatedAt: sql`${Signals_Table.updatedAt}` })
+            .set({
+                ...scores,
+                consensusScore: consensus.get(signal.id) ?? null,
+                updatedAt: sql`${Signals_Table.updatedAt}`,
+            })
             .where(eq(Signals_Table.id, signal.id));
     }
 
@@ -160,7 +175,10 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
             .select({
                 signalId: ReviewChecks_Table.signalId,
                 comparable: sql<number>`COUNT(*)::integer`.mapWith(Number),
-                matched: sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.agentSuggestedVerdict} = ${ReviewChecks_Table.userVerdict})::integer`.mapWith(Number),
+                matched:
+                    sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.agentSuggestedVerdict} = ${ReviewChecks_Table.userVerdict})::integer`.mapWith(
+                        Number,
+                    ),
             })
             .from(ReviewChecks_Table)
             .where(
@@ -168,7 +186,13 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
                     eq(ReviewChecks_Table.checkStatus, 'checked'),
                     eq(ReviewChecks_Table.finding, 'suspected'),
                     sql`${ReviewChecks_Table.agentSuggestedVerdict} IS NOT NULL`,
-                    inArray(ReviewChecks_Table.userVerdict, ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam']),
+                    inArray(ReviewChecks_Table.userVerdict, [
+                        'confirmed',
+                        'false-positive',
+                        'irrelevant',
+                        'trivial',
+                        'spam',
+                    ]),
                 ),
             )
             .groupBy(ReviewChecks_Table.signalId);
@@ -177,12 +201,22 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
         );
         await tx
             .update(Signals_Table)
-            .set({ weight: 0, rating: 0, performanceScore: 0, consensusScore: null, updatedAt: sql`${Signals_Table.updatedAt}` });
+            .set({
+                weight: 0,
+                rating: 0,
+                performanceScore: 0,
+                consensusScore: null,
+                updatedAt: sql`${Signals_Table.updatedAt}`,
+            });
         for (const row of totals) {
             const scores = calculateSignalScores(row.weight, row.evaluated);
             await tx
                 .update(Signals_Table)
-                .set({ ...scores, consensusScore: comparisonScores.get(row.signalId) ?? null, updatedAt: sql`${Signals_Table.updatedAt}` })
+                .set({
+                    ...scores,
+                    consensusScore: comparisonScores.get(row.signalId) ?? null,
+                    updatedAt: sql`${Signals_Table.updatedAt}`,
+                })
                 .where(eq(Signals_Table.id, row.signalId));
         }
         await tx.update(SignalSets_Table).set(signalSetScoreAverages());
