@@ -129,23 +129,27 @@ export function CardMetrics({
         );
     }
     if (entries.length === 0) return null;
+    const consensusHelp = performanceMetricQuestions.find((question) => question.id === 'metric-consensus')!;
     return (
         <div className={styles.metrics}>
             {entries.map(({ kind, label, value, fullValue }) => (
                 <span
                     className={styles.metric}
                     key={kind}
-                    title={
-                        kind === 'consensus'
-                            ? performanceMetricQuestions.find((question) => question.id === 'metric-consensus')!.answer
-                            : label + ': ' + fullValue
-                    }
+                    title={kind === 'consensus' ? undefined : label + ': ' + fullValue}
                 >
                     <span className={styles.screenReaderOnly}>
                         {label}: {fullValue}
+                        {kind === 'consensus' ? '. ' + consensusHelp.answer : ''}
                     </span>
                     <MetricIcon kind={kind} />
                     <span aria-hidden="true">{value}</span>
+                    {kind === 'consensus' && (
+                        <span className={styles.consensusHelp} aria-hidden="true">
+                            ⓘ
+                            <span className={styles.consensusTooltip}>{consensusHelp.answer}</span>
+                        </span>
+                    )}
                 </span>
             ))}
         </div>
