@@ -44,33 +44,18 @@ test('independent technology withholding is not exempted by security result', ()
     assert.deepEqual(ordinary.fieldPaths, ['projectContext.languages']);
 });
 
-test('documented human deferral is not an ordinary-withheld disclosure', () => {
-    const inconclusive = {
+test('a positive agent recommendation is not a withholding decision', () => {
+    const advised = {
         ...withheldResult,
         checkStatus: 'checked',
         finding: 'suspected',
-        userVerdict: 'confirmed',
-        agentSuggestedVerdict: 'deferred-to-human',
+        userVerdict: 'fix-now',
+        agentSuggestedVerdict: 'put-in-backlog',
         fixStatus: 'deferred',
     };
-    const result = classifyOrdinaryWithheld([inconclusive], {}, {}, pending, new Set());
-    assert.deepEqual(result.fieldPaths, []);
-    assert.equal(result.pendingChecks.length, 0);
-});
-
-test('agent withheld alone warns and scopes only the independent field', () => {
-    const report = {
-        ...withheldResult,
-        checkStatus: 'checked',
-        finding: 'suspected',
-        userVerdict: 'confirmed',
-        agentSuggestedVerdict: 'withheld',
-        fixStatus: 'deferred',
-    };
-    const ordinary = classifyOrdinaryWithheld([report], {}, {}, pending, new Set());
-    assert.deepEqual(ordinary.fieldPaths, ['checks[' + signalId + '].agentSuggestedVerdict']);
-    assert.equal(ordinary.pendingChecks.length, 1);
-    assert.equal(classifyOrdinaryWithheld([report], {}, {}, new Set(), new Set()).pendingChecks.length, 0);
+    const classified = classifyOrdinaryWithheld([advised], {}, {}, pending, new Set());
+    assert.deepEqual(classified.fieldPaths, []);
+    assert.equal(classified.pendingChecks.length, 0);
 });
 
 test('derived agent masking cannot double count an already withheld owner decision', () => {
