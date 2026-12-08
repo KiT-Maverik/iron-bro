@@ -172,6 +172,9 @@ jobs:
               # the parent integration PR and both protected-branch push builds.
               run: bash scripts/ci/test-finalization-populated-upgrade.sh
 
+            - name: Regression-test source affiliation and citation scoring lock ordering
+              run: node shared/db/scripts/testSourceLockOrdering.mjs
+
             - name: Verify real-DB review lifecycle, concurrency and entitlements
               run: npm run -w @iron-bro/server test:postgres
 
