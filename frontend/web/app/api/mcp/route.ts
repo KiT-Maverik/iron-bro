@@ -1,5 +1,5 @@
 import { createMcpHandler, withMcpAuth } from 'mcp-handler';
-import { MCP_REQUIRED_SCOPE, mcpOAuthConfigured, verifyMcpBearerToken } from '../../../mcp/oidcAuth';
+import { MCP_REQUIRED_SCOPE, mcpAgentAuthConfigured, verifyMcpBearerToken } from '../../../mcp/agentAuth';
 
 import {
     registerGetThresholds,
@@ -71,7 +71,6 @@ const handler = createMcpHandler(
 const authenticated = withMcpAuth(handler, verifyMcpBearerToken, {
     required: true,
     requiredScopes: [MCP_REQUIRED_SCOPE],
-    resourceMetadataPath: '/.well-known/oauth-protected-resource',
 });
 
 const unavailable = () =>
@@ -80,8 +79,8 @@ const unavailable = () =>
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
     });
 export function GET(request: Request) {
-    return mcpOAuthConfigured() ? authenticated(request) : unavailable();
+    return mcpAgentAuthConfigured() ? authenticated(request) : unavailable();
 }
 export function POST(request: Request) {
-    return mcpOAuthConfigured() ? authenticated(request) : unavailable();
+    return mcpAgentAuthConfigured() ? authenticated(request) : unavailable();
 }
