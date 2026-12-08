@@ -88,8 +88,9 @@ test('provider outage and private/unavailable posts fail closed', async () => {
         fetchXPost(id, async () => new Response('{}', { status: 404 })),
         (err: unknown) => err instanceof McpHttpError && err.status === 422,
     );
-    await assert.rejects(fetchXPost(id, async () => new Response('{}', { status: 403 })), (err: unknown) =>
-        err instanceof McpHttpError && err.status === 503,
+    await assert.rejects(
+        fetchXPost(id, async () => new Response('{}', { status: 403 })),
+        (err: unknown) => err instanceof McpHttpError && err.status === 503,
     );
     delete process.env.IRON_BRO_X_BEARER_TOKEN;
     await assert.rejects(
