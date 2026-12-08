@@ -62,6 +62,7 @@ export async function getPublicSignalSetStatistics(
                     weight: SignalSets_Table.weight,
                     rating: SignalSets_Table.rating,
                     performanceScore: SignalSets_Table.performanceScore,
+                    concordance: SignalSets_Table.concordance,
                 })
                 .from(SignalSets_Table)
                 .where(eq(SignalSets_Table.id, setId))
