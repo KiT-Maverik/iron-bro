@@ -25,6 +25,7 @@ export async function verifyDatabaseConnection() {
         thresholdPolicies: boolean;
         thresholdRules: boolean;
         reporterUnlinkGuards: boolean;
+        agentPropositionReady: boolean;
     }>(`
         SELECT
             to_regclass('signal_category_counters') IS NOT NULL AS counters,
@@ -56,6 +57,15 @@ export async function verifyDatabaseConnection() {
                   AND c.conname = 'signal_sets_type_valid'
                   AND c.contype = 'c' AND c.convalidated
             ) AS "setTypeCheck",
+            EXISTS (
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = to_regclass('review_checks')
+                  AND a.attname = 'agent_proposition' AND a.attnum > 0 AND NOT a.attisdropped
+            ) AND EXISTS (
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = to_regclass('signals')
+                  AND a.attname = 'concordance' AND a.attnum > 0 AND NOT a.attisdropped
+            ) AS "agentPropositionReady",
             to_regclass('threshold_policies') IS NOT NULL AS "thresholdPolicies",
             to_regclass('threshold_rules') IS NOT NULL AS "thresholdRules",
             (SELECT count(*) = 2 FROM pg_trigger tr
@@ -73,6 +83,9 @@ export async function verifyDatabaseConnection() {
                 'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
                 'before starting the backend.',
         );
+    }
+    if (!state.agentPropositionReady) {
+        throw new Error('Agent proposition/concordance migration missing: apply migrateAgentPropositionConcordance.sql');
     }
     if (!state.reporterUnlinkGuards) {
         throw new Error('Incomplete reporter privacy migration: installReporterAttributionPrivacy.sql is required');
