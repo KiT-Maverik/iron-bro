@@ -97,7 +97,7 @@ Use a **disposable PostgreSQL database only** to test the actual SQL:
 The previous minimal Books migration still has its own regression test for
 older deployments; do **not** rerun it against the already simplified local DB.
 
-## Agent proposition and Concordance (additive upgrade)
+## Agent proposition and Consensus (concordance; additive upgrade)
 
 Each checked suspected finding may include an **optional** `agentProposition`
 using the same five decisive categories as the owner `userVerdict`: confirmed,
@@ -108,7 +108,7 @@ No agent opinion is synthesized for historical checks or omitted/withheld data.
 
 `verdictAgreement` is a bounded derived statistic (`agree` or `disagree`)
 recorded exactly once per accepted check with _both_ explicit verdicts.
-`signals.concordance` is `100 × agree / (agree + disagree)`, or SQL NULL
+Consensus (`signals.concordance`) is `100 × agree / (agree + disagree)`, or SQL NULL
 when fewer than 20 comparable pairs are available. The number is not a model
 accuracy estimate. Signal Sets average eligible member percentages; unreviewed
 members do not become fabricated zeros. The public API applies its existing
