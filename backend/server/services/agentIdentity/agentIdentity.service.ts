@@ -202,7 +202,10 @@ export async function startIronbroClaim(raw: unknown) {
         if (claim.emailSendCount >= 3) throw new McpHttpError(429, 'CLAIM_LIMIT', 'Too many verification requests');
         const [flow] = await tx.select().from(RegistrationFlows_Table)
             .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
-        if (!flow || flow.emailVerifiedAt) throw pendingClaimError();
+        // After OTP completion, the same mailbox may request another code to
+        // restore an HttpOnly continuation cookie on a different browser.
+        if (!flow || (flow.emailVerifiedAt && claim.pendingEmail !== input.email))
+            throw pendingClaimError();
         const [agent] = await tx
             .select({ username: Ironbros_Table.username, ownerId: Ironbros_Table.ownerMeatbagId })
             .from(Ironbros_Table)
@@ -261,6 +264,8 @@ export async function getIronbroClaimStatus(raw: unknown) {
         claimOpenedAt: sql`coalesce(${RegistrationFlows_Table.claimOpenedAt}, now())`,
         lastActivityAt: now(),
     }).where(eq(RegistrationFlows_Table.claimId, claim.id));
+    if (claim.otpHash && claim.otpExpiresAt && claim.otpExpiresAt > now())
+        return { phase: 'email_code' } as const;
     if (flow.emailVerifiedAt)
         return { phase: 'x', postText: buildXClaimPost(xChallenge(claimHash)) } as const;
     return { phase: claim.emailSendCount > 0 ? 'email_code' : 'email' } as const;
@@ -274,8 +279,7 @@ export async function verifyIronbroClaimEmail(raw: unknown) {
         const claim = await readActiveClaim(tx, claimHash);
         const [flow] = await tx.select().from(RegistrationFlows_Table)
             .where(eq(RegistrationFlows_Table.claimId, claim.id)).for('update').limit(1);
-        if (!flow || flow.emailVerifiedAt ||
-            !claim.pendingEmail || !claim.otpHash || !claim.otpExpiresAt ||
+        if (!flow || !claim.pendingEmail || !claim.otpHash || !claim.otpExpiresAt ||
             claim.otpExpiresAt <= now() || claim.otpAttempts >= 5)
             return false;
         const expected = Buffer.from(claim.otpHash, 'hex');
@@ -289,7 +293,7 @@ export async function verifyIronbroClaimEmail(raw: unknown) {
         await tx.update(AgentClaims_Table)
             .set({ otpHash: null, otpExpiresAt: null })
             .where(eq(AgentClaims_Table.id, claim.id));
-        const verifiedAt = now();
+        const verifiedAt = flow.emailVerifiedAt ?? now();
         await tx.update(RegistrationFlows_Table)
             .set({ emailVerifiedAt: verifiedAt, lastActivityAt: verifiedAt })
             .where(eq(RegistrationFlows_Table.claimId, claim.id));

@@ -129,6 +129,17 @@ export default async function ClaimIronbro({
                             autoComplete="off" maxLength={400} required />
                         <button type="submit" style={buttonStyle}>Verify post and activate</button>
                     </form>
+                    <details style={{ marginTop: 24 }}>
+                        <summary>Continue from a different browser?</summary>
+                        <p>To get a secure continuation cookie here, re-verify the same email address.</p>
+                        <form method="post" action="/api/ironbro/claim/start">
+                            <input type="hidden" name="claimToken" value={token} />
+                            <label htmlFor="claim-restore-email">Your previously verified email</label>
+                            <input id="claim-restore-email" style={fieldStyle} type="email" name="email"
+                                autoComplete="email" maxLength={254} required />
+                            <button type="submit" style={buttonStyle}>Send another code</button>
+                        </form>
+                    </details>
                 </>
             )}
             {phase === 'completed' && (

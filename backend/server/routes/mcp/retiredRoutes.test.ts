@@ -16,6 +16,7 @@ test('retired issuance and completion HTTP routes are not registered even with a
         '/api/mcp/get-review-signals',
         '/api/mcp/get-sampled-signals',
         '/api/mcp/reviews/complete',
+        '/api/mcp/auth/claim/complete',
     ];
     for (const path of obsolete) {
         const response = await supertest(app)
