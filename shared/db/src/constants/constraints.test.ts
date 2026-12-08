@@ -84,11 +84,15 @@ describe('reusable entity constraints', () => {
         }
         assert.equal(normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed' }), null);
         assert.equal(
-            normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed', agentSuggestedVerdict: 'undetermined' }),
-            'undetermined',
+            reviewCheckConstraints.agentSuggestedVerdict.enum.includes('undetermined' as never),
+            false,
         );
         assert.equal(
-            normalizeAgentSuggestedVerdict({ userVerdict: 'withheld', agentSuggestedVerdict: 'undetermined' }),
+            normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed', agentSuggestedVerdict: 'deferred-to-human' }),
+            'deferred-to-human',
+        );
+        assert.equal(
+            normalizeAgentSuggestedVerdict({ userVerdict: 'withheld', agentSuggestedVerdict: 'deferred-to-human' }),
             'withheld',
         );
         assert.equal(
