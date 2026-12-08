@@ -64,18 +64,9 @@ export const ReviewChecks_Table = pgTable(
         check(
             'review_checks_agent_suggested_verdict_checked',
             sql`${table.agentSuggestedVerdict} IS NULL
-                OR (${table.agentSuggestedVerdict} = 'withheld' AND (
-                    ${table.userVerdict} = 'withheld'
-                    OR (${table.checkStatus} = 'checked' AND ${table.finding} = 'suspected')
-                ))
-                OR (${table.userVerdict} <> 'withheld' AND (
-                    (${table.agentSuggestedVerdict} = 'skipped' AND ${table.checkStatus} = 'skipped')
-                    OR (${table.agentSuggestedVerdict} = 'not-applicable'
-                        AND ${table.checkStatus} = 'checked'
-                        AND ${table.finding} IN ('not-found', 'not-applicable'))
-                    OR (${table.agentSuggestedVerdict} IN ('confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'deferred-to-human')
-                        AND ${table.checkStatus} = 'checked' AND ${table.finding} = 'suspected')
-                ))`,
+                OR (${table.agentSuggestedVerdict} IN ('fix-now', 'put-in-backlog', 'too-expensive-to-fix')
+                    AND ${table.checkStatus} = 'checked' AND ${table.finding} = 'suspected'
+                    AND ${table.userVerdict} <> 'withheld')`,
         ),
         check(
             'review_checks_fix_status_valid',
@@ -133,7 +124,7 @@ export const ReviewChecks_Table = pgTable(
                 )
                 AND (
                     ${table.fixStatus} IN ('skipped', 'withheld')
-                    OR ${table.userVerdict} IN ('confirmed', 'trivial')
+                    OR ${table.userVerdict} IN ('fix-now', 'put-in-backlog', 'too-expensive-to-fix')
                 )
             )
         ), FALSE)`,
