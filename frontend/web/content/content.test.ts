@@ -4,10 +4,8 @@ import { GetSignal_Output_Schema, ListSignals_Input_Schema, PublicSignalSummary_
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { GET as getHomeJson, dynamic as homeMode } from '../app/api/agents/home/route';
-import { GET as getQaJson, dynamic as qaMode } from '../app/api/agents/qa/route';
-import { GET as getUseCasesJson, dynamic as useCasesMode } from '../app/api/agents/use-cases/route';
-import { GET as getAboutJson, dynamic as aboutMode } from '../app/api/agents/about/route';
+import { loadPublicPageJson } from '../seo/publicPageJson';
+import { GET as getPageJson } from '../app/api/page-json/[...route]/route';
 import { aboutContent } from './about.content';
 import { buildForGoodPageContent } from './buildForGood.content';
 import { homePageContent } from './home.content';
@@ -85,23 +83,27 @@ test('authored page and major section headings do not end in a period', () => {
     }
 });
 
-test('agent routes return the exact source objects as public JSON', async () => {
-    assert.equal(homeMode, 'force-static');
-    assert.equal(qaMode, 'force-static');
-    assert.equal(useCasesMode, 'force-static');
-    assert.equal(aboutMode, 'force-static');
-
-    for (const [getJson, expected] of [
-        [getHomeJson, homePageContent],
-        [getQaJson, qaContent],
-        [getUseCasesJson, useCasesContent],
-        [getAboutJson, aboutContent],
+test('public page JSON serves canonical content without exposing private routes', async () => {
+    for (const [id, expected] of [
+        ['home', homePageContent],
+        ['qa', qaContent],
+        ['use-cases', useCasesContent],
+        ['about', aboutContent],
+        ['build-for-good', buildForGoodPageContent],
     ] as const) {
-        const response = getJson();
+        const request = new Request('https://ironbro.ai/' + id + '?iAmIronBro=true');
+        const response = await getPageJson(request, { params: Promise.resolve({ route: [id] }) });
         assert.equal(response.status, 200);
         assert.match(response.headers.get('content-type') ?? '', /application\/json/);
+        assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/);
         assert.deepEqual(await response.json(), expected);
     }
+    const unknown = await getPageJson(
+        new Request('https://ironbro.ai/reviews?iAmIronBro=true'),
+        { params: Promise.resolve({ route: ['reviews'] }) },
+    );
+    assert.equal(unknown.status, 404);
+    assert.equal(await loadPublicPageJson(['benchmarks', 'unknown'], new URLSearchParams()), undefined);
 });
 
 test('public homepage JSON describes an optional MCP connection without claiming readiness', async () => {
@@ -115,8 +117,7 @@ test('public homepage JSON describes an optional MCP connection without claiming
     assert.equal(integration.requiresUserApproval, true);
     assert.ok(integration.description);
 
-    const response = getHomeJson();
-    const payload = await response.json();
+    const payload = await loadPublicPageJson(['home'], new URLSearchParams()) as typeof homePageContent;
     assert.deepEqual(payload.agentNative.integration, integration);
 });
 
@@ -159,7 +160,7 @@ test('agent homepage discovers both public signal endpoints without inventing a 
     assert.equal(integration.availability.status, 'under-development');
     assert.equal(integration.connection.endpointPath, '/api/mcp');
 
-    const response = await getHomeJson().json();
+    const response = await loadPublicPageJson(['home'], new URLSearchParams()) as typeof homePageContent;
     assert.deepEqual(response.agentNative.publicCatalogApi, catalog);
 });
 
@@ -392,7 +393,10 @@ test('distributed Multi-Agent Review is a prominent, truthful High Ground use ca
         distributed.approach,
         /10 (?:parallel )?Review Sessions|background execution|lease|guaranteed speedup/,
     );
-    const [homeJson, useCasesJson] = await Promise.all([getHomeJson().json(), getUseCasesJson().json()]);
+    const [homeJson, useCasesJson] = await Promise.all([
+        loadPublicPageJson(['home'], new URLSearchParams()) as Promise<typeof homePageContent>,
+        loadPublicPageJson(['use-cases'], new URLSearchParams()) as Promise<typeof useCasesContent>,
+    ]);
     assert.equal(homeJson.highGround.featuredIds[0], id);
     assert.deepEqual(
         useCasesJson.items.find((item: { id: string }) => item.id === id),
