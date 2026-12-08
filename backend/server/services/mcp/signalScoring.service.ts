@@ -3,6 +3,7 @@ import {
     calculateSignalScores,
     calculateConsensusScore,
     substantiveReviewVerdicts,
+    positiveReviewVerdicts,
     scoreReportedCheck,
     SIGNAL_SCORING_POINTS,
     SIGNAL_SCORING_LOCK_NAMESPACE,
@@ -102,7 +103,7 @@ export async function updateReportedScores(
                 inArray(ReviewChecks_Table.signalId, locks.signalIds),
                 eq(ReviewChecks_Table.checkStatus, 'checked'),
                 eq(ReviewChecks_Table.finding, 'suspected'),
-                inArray(ReviewChecks_Table.agentSuggestedVerdict, [...substantiveReviewVerdicts]),
+                inArray(ReviewChecks_Table.agentSuggestedVerdict, [...positiveReviewVerdicts]),
                 inArray(ReviewChecks_Table.userVerdict, [...substantiveReviewVerdicts]),
             ),
         )
@@ -151,9 +152,11 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
             WHEN ${ReviewChecks_Table.userVerdict} = 'false-positive' THEN ${SIGNAL_SCORING_POINTS.falsePositive}
             WHEN ${ReviewChecks_Table.userVerdict} = 'irrelevant' THEN ${SIGNAL_SCORING_POINTS.irrelevant}
             WHEN ${ReviewChecks_Table.userVerdict} = 'trivial' THEN ${SIGNAL_SCORING_POINTS.trivial}
-            WHEN ${ReviewChecks_Table.fixStatus} = 'fixed' THEN ${SIGNAL_SCORING_POINTS.fixed}
-            WHEN ${ReviewChecks_Table.fixStatus} = 'wont-fix' THEN ${SIGNAL_SCORING_POINTS.wontFix}
-            WHEN ${ReviewChecks_Table.userVerdict} = 'confirmed' THEN ${SIGNAL_SCORING_POINTS.confirmed}
+            WHEN ${ReviewChecks_Table.userVerdict} = 'not-worth-fixing' THEN ${SIGNAL_SCORING_POINTS.notWorthFixing}
+            WHEN ${ReviewChecks_Table.userVerdict} IN ('fix-now','put-in-backlog','too-expensive-to-fix')
+                AND ${ReviewChecks_Table.fixStatus} = 'fixed' THEN ${SIGNAL_SCORING_POINTS.fixed}
+            WHEN ${ReviewChecks_Table.userVerdict} IN ('fix-now','put-in-backlog','too-expensive-to-fix')
+                THEN ${SIGNAL_SCORING_POINTS.accepted}
             ELSE 0 END`;
         const totals = await tx
             .select({
@@ -180,7 +183,7 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
                 and(
                     eq(ReviewChecks_Table.checkStatus, 'checked'),
                     eq(ReviewChecks_Table.finding, 'suspected'),
-                    inArray(ReviewChecks_Table.agentSuggestedVerdict, [...substantiveReviewVerdicts]),
+                    inArray(ReviewChecks_Table.agentSuggestedVerdict, [...positiveReviewVerdicts]),
                     inArray(ReviewChecks_Table.userVerdict, [...substantiveReviewVerdicts]),
                 ),
             )
