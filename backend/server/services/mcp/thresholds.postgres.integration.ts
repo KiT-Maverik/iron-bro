@@ -217,10 +217,13 @@ test('PostgreSQL rolls back the complete duplicate rule insert', async () => {
 });
 
 test('persisted MCP threshold policy accepts Consensus without rewriting existing score rules', async () => {
-    const [user] = await db.insert(Users_Table).values({
-        authIssuer: 'threshold-consensus-integration',
-        authSubject: randomUUID(),
-    }).returning({ id: Users_Table.id });
+    const [user] = await db
+        .insert(Users_Table)
+        .values({
+            authIssuer: 'threshold-consensus-integration',
+            authSubject: randomUUID(),
+        })
+        .returning({ id: Users_Table.id });
     assert.ok(user);
     await db.insert(Subscriptions_Table).values({
         userId: user.id,
