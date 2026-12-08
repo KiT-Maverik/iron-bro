@@ -17,6 +17,11 @@ export const reviewCheckConstraints = {
         type: 'string',
         enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', ...reportPlaceholderValues] as const,
     },
+    /** Optional agent proposal, distinct from the review owner's final verdict. */
+    agentSuggestedVerdict: {
+        type: 'string',
+        enum: ['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'] as const,
+    },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
     userNote: { type: 'string', minLength: 1, maxLength: 2000 },
     /** Agent assessment of the signal document itself, independent of the code-review finding. */
