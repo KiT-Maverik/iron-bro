@@ -78,11 +78,16 @@ ALTER TABLE sources
     DROP COLUMN created_at;
 DROP TYPE publication_type;
 
+-- Retire old publication-specific names so upgraded and fresh Source schemas
+-- enforce exactly the same text hygiene constraints.
+ALTER TABLE sources
+    DROP CONSTRAINT IF EXISTS publications_title_valid,
+    DROP CONSTRAINT IF EXISTS publications_url_valid;
 ALTER TABLE sources
     ADD CONSTRAINT sources_type_valid CHECK (type IN ('book', 'article', 'repository')),
     ADD CONSTRAINT sources_repository_url_required CHECK (type <> 'repository' OR url IS NOT NULL),
-    ADD CONSTRAINT sources_title_valid CHECK (length(btrim(title)) BETWEEN 1 AND 300),
-    ADD CONSTRAINT sources_url_valid CHECK (url IS NULL OR (length(url) <= 2048 AND url ~* '^https?://[^/@[:space:]]+([/?#]|$)')),
+    ADD CONSTRAINT sources_title_valid CHECK (length(btrim(title)) BETWEEN 1 AND 300 AND title !~ '[[:cntrl:]]'),
+    ADD CONSTRAINT sources_url_valid CHECK (url IS NULL OR (length(url) <= 2048 AND url ~* '^https?://[^/@[:space:]]+([/?#]|$)' AND url !~ '[[:cntrl:]]')),
     ADD CONSTRAINT sources_commit_repository_only CHECK (
         last_reviewed_commit_sha IS NULL OR
         (type = 'repository' AND last_reviewed_commit_sha ~ '^[0-9a-f]{40}([0-9a-f]{24})?$')
