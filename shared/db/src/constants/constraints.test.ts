@@ -64,7 +64,6 @@ describe('reusable entity constraints', () => {
                     checkStatus: status,
                     finding: status === 'checked' ? 'not-found' : status,
                     userVerdict: status === 'checked' ? 'withheld' : status,
-                    agentSuggestedVerdict: status === 'checked' ? 'withheld' : status,
                     fixStatus: status === 'checked' ? 'withheld' : status,
                     signalFeedback: status === 'withheld' ? 'withheld' : 'not-evaluated',
                 }).success,
@@ -75,33 +74,25 @@ describe('reusable entity constraints', () => {
         assert.deepEqual(reportPlaceholderValues, ['skipped', 'withheld']);
     });
 
-    test('user withholding always masks the proposed agent verdict without inventing historical opinions', () => {
+    test('agent recommendations are exactly three actions and owner withholding masks them to NULL', () => {
+        assert.deepEqual(reviewCheckConstraints.agentSuggestedVerdict.enum, [
+            'fix-now', 'put-in-backlog', 'too-expensive-to-fix',
+        ]);
+        assert.deepEqual(reviewCheckConstraints.userVerdict.enum, [
+            'fix-now', 'put-in-backlog', 'too-expensive-to-fix',
+            'false-positive', 'irrelevant', 'trivial', 'spam', 'not-worth-fixing',
+            'skipped', 'withheld',
+        ]);
         for (const proposal of [...reviewCheckConstraints.agentSuggestedVerdict.enum, null]) {
             assert.equal(
                 normalizeAgentSuggestedVerdict({ userVerdict: 'withheld', agentSuggestedVerdict: proposal }),
-                'withheld',
+                null,
             );
         }
-        assert.equal(normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed' }), null);
+        assert.equal(normalizeAgentSuggestedVerdict({ userVerdict: 'fix-now' }), null);
         assert.equal(
-            reviewCheckConstraints.agentSuggestedVerdict.enum.includes('undetermined' as never),
-            false,
-        );
-        assert.equal(
-            normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed', agentSuggestedVerdict: 'deferred-to-human' }),
-            'deferred-to-human',
-        );
-        assert.equal(
-            normalizeAgentSuggestedVerdict({ userVerdict: 'withheld', agentSuggestedVerdict: 'deferred-to-human' }),
-            'withheld',
-        );
-        assert.equal(
-            normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed', agentSuggestedVerdict: 'false-positive' }),
-            'false-positive',
-        );
-        assert.equal(
-            normalizeAgentSuggestedVerdict({ userVerdict: 'confirmed', agentSuggestedVerdict: 'withheld' }),
-            'withheld',
+            normalizeAgentSuggestedVerdict({ userVerdict: 'false-positive', agentSuggestedVerdict: 'fix-now' }),
+            'fix-now',
         );
     });
 
