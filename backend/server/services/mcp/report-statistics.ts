@@ -5,10 +5,11 @@ import type { ReviewCheck_Select } from '@iron-bro/db/safe';
 
 export type ReportedCheck = Pick<
     ReviewCheck_Select,
-    'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'agentSuggestedVerdict' | 'fixStatus' | 'userNote'
+    'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote'
 > & {
     /** Historical reported rows may have NULL feedback; new reports require a value. */
     signalFeedback?: ReviewCheck_Select['signalFeedback'];
+    agentSuggestedVerdict?: ReviewCheck_Select['agentSuggestedVerdict'];
 };
 
 export type StatisticIncrement = {
@@ -59,8 +60,11 @@ export const collectDeliveryIncrements = (signalIds: ReadonlyArray<string>): Sta
  */
 type PriorAnswer = Pick<
     ReviewCheck_Select,
-    'checkStatus' | 'finding' | 'userVerdict' | 'agentSuggestedVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
-> & { modelProvenance?: ReviewCheck_Select['modelProvenance'] };
+    'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
+> & {
+    modelProvenance?: ReviewCheck_Select['modelProvenance'];
+    agentSuggestedVerdict?: ReviewCheck_Select['agentSuggestedVerdict'];
+};
 
 export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAnswer): boolean {
     return (
