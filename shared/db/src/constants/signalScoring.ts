@@ -17,8 +17,7 @@ export function reportedVerdictAgreement(check: {
     agentProposition?: string | null;
     userVerdict: string | null;
 }): 'agree' | 'disagree' | null {
-    if (check.checkStatus !== 'checked' || check.finding !== 'suspected' || !check.agentProposition)
-        return null;
+    if (check.checkStatus !== 'checked' || check.finding !== 'suspected' || !check.agentProposition) return null;
     if (!['confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam'].includes(check.userVerdict ?? ''))
         return null;
     return check.agentProposition === check.userVerdict ? 'agree' : 'disagree';
