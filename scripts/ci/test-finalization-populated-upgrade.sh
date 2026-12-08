@@ -104,7 +104,8 @@ for migration in \
     migrateFrozenReviewSelection.sql \
     migrateReviewAgentAssignments.sql \
     migrateReviewLifecycleIntents.sql \
-    migrateSources.sql; do
+    migrateSources.sql \
+    migrateAgentPropositionConcordance.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
 
@@ -132,6 +133,9 @@ BEGIN
             AND signal_id=(SELECT id FROM signals WHERE slug='pre-v2-forward-upgrade-fixture')) <> 2
        OR (SELECT count(*) FROM information_schema.columns
             WHERE table_name='signal_deliveries' AND column_name='company') <> 0
+       OR (SELECT count(*) FROM review_checks WHERE agent_proposition IS NOT NULL) <> 0
+       OR (SELECT count(*) FROM signals WHERE concordance IS NOT NULL) <> 0
+       OR (SELECT count(*) FROM signal_sets WHERE concordance IS NOT NULL) <> 0
        OR (SELECT count(*) FROM contribution_restrictions) <> 0
        OR (SELECT count(*) FROM review_agent_assignments) <> 0
     THEN
