@@ -92,7 +92,6 @@ const withheldCheck = (id: string) => ({
     checkStatus: 'withheld' as const,
     finding: 'withheld' as const,
     userVerdict: 'withheld' as const,
-
     fixStatus: 'withheld' as const,
     signalFeedback: 'withheld' as const,
 });
@@ -774,7 +773,6 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
             checkStatus: 'skipped' as const,
             finding: 'skipped' as const,
             userVerdict: 'skipped' as const,
-
             fixStatus: 'skipped' as const,
             signalFeedback: 'not-evaluated' as const,
         },
@@ -1004,7 +1002,6 @@ test('partial reports persist distinct checks and reject conflicting facets or a
                         checkStatus: 'skipped',
                         finding: 'skipped',
                         userVerdict: 'skipped',
-
                         fixStatus: 'skipped',
                     },
                 ],
@@ -1038,7 +1035,6 @@ test('legacy signal feedback NULL remains immutable on a completed context-only 
             checkStatus: 'skipped',
             finding: 'skipped',
             userVerdict: 'skipped',
-
             fixStatus: 'skipped',
             userNote: 'skipped',
             signalFeedback: null,
@@ -1059,7 +1055,6 @@ test('legacy signal feedback NULL remains immutable on a completed context-only 
                         checkStatus: 'skipped',
                         finding: 'skipped',
                         userVerdict: 'skipped',
-
                         fixStatus: 'skipped',
                         signalFeedback: 'not-evaluated',
                     },
@@ -1368,7 +1363,6 @@ test('persisted signal and set scores update on first report and survive histori
                     checkStatus: 'checked',
                     finding: 'not-found',
                     userVerdict: 'skipped',
-
                     fixStatus: 'skipped',
                     signalFeedback: 'ok',
                 },
@@ -1377,7 +1371,6 @@ test('persisted signal and set scores update on first report and survive histori
                     checkStatus: 'skipped',
                     finding: 'skipped',
                     userVerdict: 'skipped',
-
                     fixStatus: 'skipped',
                     signalFeedback: 'not-evaluated',
                 },
