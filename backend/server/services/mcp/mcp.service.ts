@@ -491,7 +491,20 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string): 
     const { attributeToMyAccount, supportingPublications: sources, ...input } = AddSignal_Validation_Schema.parse(raw);
     // Tool JSON Schema is intentionally refinement-free; enforce security rules again
     // at the persistence boundary (e.g. reject URL userinfo, control chars, bad author names).
-    const supportingPublications = sources?.map((source) => SourceInput_Schema.parse(source)) ?? [];
+    // Deduplicate and acquire canonical Source identities in a deterministic order.
+    // Reversed incoming source lists must not produce AB/BA advisory lock cycles.
+    const sourceByIdentity = new Map<string, ReturnType<typeof SourceInput_Schema.parse>>();
+    for (const rawSource of sources ?? []) {
+        const source = SourceInput_Schema.parse(rawSource);
+        const key = JSON.stringify([source.type, source.url ?? source.title]);
+        const earlier = sourceByIdentity.get(key);
+        if (earlier && earlier.title !== source.title)
+            throw new McpHttpError(409, 'PUBLICATION_CONFLICT', 'Source URL already has an incompatible title');
+        sourceByIdentity.set(key, source);
+    }
+    const supportingPublications = [...sourceByIdentity.entries()]
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([, source]) => source);
     await checkIdentityExists(db, userId);
     if (attributeToMyAccount && !(await getReporterProfilePresence(userId))) {
         throw new McpHttpError(
