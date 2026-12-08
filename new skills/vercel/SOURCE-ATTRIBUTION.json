@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "source": "vercel-labs/agent-skills",
+  "pinnedSha": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+  "relationshipKind": "official-company-source",
+  "evidenceUrl": "https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb",
+  "notes": "Vercel Labs repository and Vercel-branded authorship in inspected SKILL.md metadata; this is source provenance only, not an endorsement, employment claim for third-party contributors, or Iron Bro reporter identity.",
+  "existingCompanySet": {
+    "slug": "company-vercel",
+    "type": "big-tech"
+  },
+  "candidateMembershipProposals": [
+    {
+      "candidateSlug": "boolean-prop-combinations-create-ambiguous-ui-modes",
+      "publicationSlugs": [
+        "vercel-agent-skill-composition-patterns"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "browser-storage-data-without-schema-boundary",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "browser-storage-unavailability-crashes-ui",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "publicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "deployment-token-exposed-in-command-arguments",
+      "publicationSlugs": [
+        "vercel-agent-skill-vercel-cli-with-tokens"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "derived-react-value-replicated-in-effect-state",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "duplicate-view-transition-name-mounted-simultaneously",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-view-transitions"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "edge-route-imports-node-only-or-heavy-dependencies",
+      "publicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "full-resolution-images-downloaded-for-small-list-cells",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "function-region-misaligned-with-latency-critical-data",
+      "publicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "high-volume-invalid-routes-invoke-server-functions",
+      "publicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "independent-async-work-executed-sequentially",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "interactive-controls-without-accessible-names",
+      "publicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "interface-animation-ignores-reduced-motion",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-view-transitions",
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "keyboard-focus-indicator-removed-without-replacement",
+      "publicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "keyboard-focus-obscured-by-sticky-ui",
+      "publicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "large-above-fold-images-without-layout-reservation",
+      "publicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "large-barrel-import-pulls-unneeded-modules",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "layout-recalculation-on-every-animation-frame",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "middleware-intercepts-irrelevant-static-requests",
+      "publicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "multiple-native-module-versions-in-one-app-bundle",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "native-dependency-missing-from-app-manifest",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "nested-component-definition-remounts-on-parent-update",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "nonboolean-falsy-expression-leaks-into-jsx",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices",
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "nonvirtualized-large-react-native-feed",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "optional-heavy-ui-loaded-on-first-render",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "raw-text-rendered-outside-react-native-text",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-native-skills"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "repeated-global-listeners-from-reusable-hooks",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "request-scoped-data-held-in-server-module-state",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "sensitive-browser-storage-retains-unneeded-user-data",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "server-action-mutation-without-object-authorization",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "shareable-ui-state-kept-only-in-local-memory",
+      "publicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "sibling-views-maintain-divergent-copies-of-shared-state",
+      "publicationSlugs": [
+        "vercel-agent-skill-composition-patterns"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "unnecessary-dynamic-rendering-of-public-page",
+      "publicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "unneeded-server-data-serialized-to-client",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "unsaved-form-state-lost-on-navigation",
+      "publicationSlugs": [
+        "vercel-agent-skill-web-design-guidelines"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "unused-branch-blocked-by-eager-async-call",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-best-practices"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "user-specific-response-served-through-shared-cache",
+      "publicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "view-transition-update-not-triggered-as-transition",
+      "publicationSlugs": [
+        "vercel-agent-skill-react-view-transitions"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    },
+    {
+      "candidateSlug": "volatile-render-values-amplify-cache-regeneration",
+      "publicationSlugs": [
+        "vercel-agent-skill-vercel-optimize"
+      ],
+      "setSlugs": [
+        "company-vercel"
+      ]
+    }
+  ],
+  "status": "proposed-not-database-verified"
+}
