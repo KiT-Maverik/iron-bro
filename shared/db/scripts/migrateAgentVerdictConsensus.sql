@@ -19,13 +19,21 @@ WHERE user_verdict = 'withheld' AND agent_suggested_verdict IS NOT NULL
 ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_agent_suggested_verdict_valid;
 ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_valid CHECK (
     agent_suggested_verdict IS NULL
-    OR agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam','withheld')
+    OR agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam','skipped','not-applicable','withheld')
 );
 ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_agent_suggested_verdict_checked;
 ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_checked CHECK (
     agent_suggested_verdict IS NULL
-    OR (agent_suggested_verdict = 'withheld' AND user_verdict = 'withheld')
-    OR (check_status = 'checked' AND finding = 'suspected' AND user_verdict <> 'withheld')
+    OR (agent_suggested_verdict = 'withheld' AND (
+        user_verdict = 'withheld' OR (check_status = 'checked' AND finding = 'suspected')
+    ))
+    OR (user_verdict <> 'withheld' AND (
+        (agent_suggested_verdict = 'skipped' AND check_status = 'skipped')
+        OR (agent_suggested_verdict = 'not-applicable' AND check_status = 'checked'
+            AND finding IN ('not-found','not-applicable'))
+        OR (agent_suggested_verdict IN ('confirmed','false-positive','irrelevant','trivial','spam')
+            AND check_status = 'checked' AND finding = 'suspected')
+    ))
 );
 
 DO $migration$
