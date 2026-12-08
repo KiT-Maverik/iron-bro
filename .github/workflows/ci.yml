@@ -86,6 +86,12 @@ jobs:
               if: steps.tier.outputs.value != 'draft'
               run: npm run app:build:dependencies
 
+            - name: Build and verify physically isolated public MCP package
+              if: steps.tier.outputs.value != 'draft'
+              run: |
+                  npm run -w @iron-bro/mcp-public app:build
+                  node scripts/ci/verify-public-mcp-artifact.mjs
+
             - name: Type-check every active workspace
               if: steps.tier.outputs.value != 'draft'
               run: npm run code:check-types
