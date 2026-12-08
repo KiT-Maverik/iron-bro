@@ -1205,6 +1205,7 @@ test('persisted signal and set scores update on first report and survive histori
                 checkStatus: 'checked' as const,
                 finding: 'suspected' as const,
                 userVerdict: 'confirmed' as const,
+                agentSuggestedVerdict: 'false-positive' as const,
                 fixStatus: 'fixed' as const,
                 signalFeedback: 'ok' as const,
             },
@@ -1220,6 +1221,7 @@ test('persisted signal and set scores update on first report and survive histori
                 weight: Signals_Table.weight,
                 rating: Signals_Table.rating,
                 score: Signals_Table.performanceScore,
+                consensus: Signals_Table.consensusScore,
             })
             .from(Signals_Table)
             .where(eq(Signals_Table.id, first.id)),
@@ -1228,6 +1230,7 @@ test('persisted signal and set scores update on first report and survive histori
                 weight: SignalSets_Table.weight,
                 rating: SignalSets_Table.rating,
                 score: SignalSets_Table.performanceScore,
+                consensus: SignalSets_Table.consensusScore,
             })
             .from(SignalSets_Table)
             .where(eq(SignalSets_Table.id, set.id)),
@@ -1239,6 +1242,10 @@ test('persisted signal and set scores update on first report and survive histori
     assert.equal(before.sets[0]?.weight, 2.5);
     assert.equal(before.sets[0]?.rating, 5 / 42);
     assert.equal(before.sets[0]?.score, (5 / 42) * Math.log10(2));
+    assert.equal(before.signals[0]?.consensus, (100 * 10) / 21);
+    assert.equal(before.sets[0]?.consensus, before.signals[0]?.consensus);
+    const unanswered = await db.select({ consensus: Signals_Table.consensusScore }).from(Signals_Table).where(eq(Signals_Table.id, second.id));
+    assert.equal(unanswered[0]?.consensus, null, 'withheld and missing agent opinions must never count as disagreement');
 
     await saveReport(report, account.id);
     assert.deepEqual(await getScores(), before, 'duplicate reports cannot accrue scores');
