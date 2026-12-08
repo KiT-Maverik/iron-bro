@@ -21,16 +21,16 @@ import { listSignalSets } from './set.service.js';
 if (!process.env.DATABASE_URL) throw new Error('Signal Set sort PostgreSQL integration requires DATABASE_URL');
 
 const fixtureScores = [
-    { weight: -5, rating: 10, performanceScore: 0, deliveries: 10 },
-    { weight: 2, rating: -1, performanceScore: 7, deliveries: 10 },
-    { weight: 0, rating: 0, performanceScore: -3, deliveries: 10 },
-    { weight: 2, rating: 0, performanceScore: 7, deliveries: 10 },
-    { weight: 9, rating: 3, performanceScore: 2, deliveries: 10 },
-    { weight: -3, rating: 8, performanceScore: 2, deliveries: 10 },
-    { weight: 1000, rating: -1000, performanceScore: 1000, deliveries: 9 },
-    { weight: -999, rating: 999, performanceScore: -999, deliveries: 0 },
-    { weight: 0, rating: 0, performanceScore: 0, deliveries: 0 },
-    { weight: 9, rating: -10, performanceScore: 900, deliveries: 0 },
+    { weight: -5, rating: 10, performanceScore: 0, deliveries: 10, concordance: 85 },
+    { weight: 2, rating: -1, performanceScore: 7, deliveries: 10, concordance: null },
+    { weight: 0, rating: 0, performanceScore: -3, deliveries: 10, concordance: 0 },
+    { weight: 2, rating: 0, performanceScore: 7, deliveries: 10, concordance: 100 },
+    { weight: 9, rating: 3, performanceScore: 2, deliveries: 10, concordance: 70 },
+    { weight: -3, rating: 8, performanceScore: 2, deliveries: 10, concordance: 85 },
+    { weight: 1000, rating: -1000, performanceScore: 1000, deliveries: 9, concordance: 99 },
+    { weight: -999, rating: 999, performanceScore: -999, deliveries: 0, concordance: 99 },
+    { weight: 0, rating: 0, performanceScore: 0, deliveries: 0, concordance: 0 },
+    { weight: 9, rating: -10, performanceScore: 900, deliveries: 0, concordance: 100 },
 ] as const;
 
 const suffix = randomUUID().replaceAll('-', '');
@@ -69,6 +69,7 @@ before(async () => {
                 weight: score.weight,
                 rating: score.rating,
                 performanceScore: score.performanceScore,
+                concordance: score.concordance,
             })),
         )
         .returning({ id: SignalSets_Table.id });
@@ -209,6 +210,7 @@ test('PostgreSQL sorts all metric/direction combinations before pagination witho
             weight: SignalSets_Table.weight,
             rating: SignalSets_Table.rating,
             performanceScore: SignalSets_Table.performanceScore,
+            concordance: SignalSets_Table.concordance,
         })
         .from(SignalSets_Table)
         .where(inArray(SignalSets_Table.id, ids));
@@ -231,12 +233,13 @@ test('PostgreSQL sorts all metric/direction combinations before pagination witho
         'nine MCP issuances must remain suppressed; ten unlock ranking',
     );
 
-    for (const sortBy of ['weight', 'rating', 'performanceScore'] as const) {
+    for (const sortBy of ['weight', 'rating', 'performanceScore', 'concordance'] as const) {
         for (const sortOrder of ['asc', 'desc'] as const) {
             const expected = [...ids].sort((a, b) => {
-                if (visible(a) !== visible(b)) return visible(a) ? -1 : 1;
-                if (visible(a)) {
-                    const delta = scores.get(a)![sortBy] - scores.get(b)![sortBy];
+                const eligible = (id: string) => visible(id) && scores.get(id)![sortBy] !== null;
+                if (eligible(a) !== eligible(b)) return eligible(a) ? -1 : 1;
+                if (eligible(a)) {
+                    const delta = scores.get(a)![sortBy]! - scores.get(b)![sortBy]!;
                     if (delta !== 0) return sortOrder === 'asc' ? Math.sign(delta) : -Math.sign(delta);
                 }
                 return rank.get(a)! - rank.get(b)!;
