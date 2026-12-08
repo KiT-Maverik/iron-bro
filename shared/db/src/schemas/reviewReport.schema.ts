@@ -100,7 +100,8 @@ export const ReviewReportItem_Schema = z
                 context.addIssue({
                     code: 'custom',
                     path: ['agentSuggestedVerdict'],
-                    message: 'Agent verdict must match the inspected finding: skipped, not-applicable, or a substantive verdict/withheld',
+                    message:
+                        'Agent verdict must match the inspected finding: skipped, not-applicable, or a substantive verdict/withheld',
                 });
             }
         }
