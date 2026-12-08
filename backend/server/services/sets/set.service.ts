@@ -56,7 +56,7 @@ function setFilterPredicates(input: SetFilters): SQL[] {
  * set-statistics counters or catalog page views. Hidden sets are grouped
  * last, in neutral alphabetical order, regardless of their private scores.
  */
-function setDirectoryOrder(sortBy?: 'weight' | 'rating' | 'performanceScore', sortOrder: 'asc' | 'desc' = 'desc') {
+function setDirectoryOrder(sortBy?: 'weight' | 'rating' | 'performanceScore' | 'consensusScore', sortOrder: 'asc' | 'desc' = 'desc') {
     const alphabetical = [asc(SignalSets_Table.name), asc(SignalSets_Table.id)];
     if (!sortBy) return alphabetical;
 
@@ -65,9 +65,11 @@ function setDirectoryOrder(sortBy?: 'weight' | 'rating' | 'performanceScore', so
         FROM ${SignalDeliveries_Table}
         WHERE ${SignalDeliveries_Table.signalSetId} = ${SignalSets_Table.id}
     )`;
-    const publicScore = sql<number>`CASE WHEN ${visible} THEN ${SignalSets_Table[sortBy]} END`;
+    const publicScore = sql<number | null>`CASE WHEN ${visible} THEN ${SignalSets_Table[sortBy]} END`;
+    // Unknown Consensus is not zero and must follow observed values in both directions.
+    const hasScore = sql`(${visible} AND ${SignalSets_Table[sortBy]} IS NOT NULL)`;
     return [
-        asc(sql`CASE WHEN ${visible} THEN 0 ELSE 1 END`),
+        asc(sql`CASE WHEN ${hasScore} THEN 0 ELSE 1 END`),
         sortOrder === 'asc' ? asc(publicScore) : desc(publicScore),
         ...alphabetical,
     ];
