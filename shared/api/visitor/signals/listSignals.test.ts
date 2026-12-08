@@ -158,6 +158,6 @@ test('catalog client retains public card metrics and safely defaults missing sna
             totalCount: 2,
         });
     const result = await listSignals({}, { baseUrl: 'https://api.example.com', fetcher: fake });
-    assert.deepEqual(result.signals[0]?.performance, { served: 45500, scores });
+    assert.deepEqual(result.signals[0]?.performance, { served: 45500, scores: { ...scores, concordance: null } });
     assert.equal(result.signals[1]?.performance, null);
 });
