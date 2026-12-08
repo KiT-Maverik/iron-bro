@@ -74,7 +74,11 @@ BEGIN
             performance_score = COALESCE((
               SELECT avg(s.performance_score) FROM public.signal_set_members m
               JOIN public.signals s ON s.id = m.signal_id WHERE m.set_id = sets.id
-            ), 0)
+            ), 0),
+            consensus_score = (
+              SELECT avg(s.consensus_score) FROM public.signal_set_members m
+              JOIN public.signals s ON s.id = m.signal_id WHERE m.set_id = sets.id
+            )
         WHERE sets.id = ANY(affected);
     END IF;
 END
