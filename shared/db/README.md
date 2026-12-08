@@ -117,6 +117,7 @@ restored disposable copy, then apply **before starting the new server**:
 
 ```sh
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateAgentVerdictConsensus.sql
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
 npm run app:build:dependencies
 npm exec --workspace=@iron-bro/server -- tsx scripts/rebuildSignalScores.cli.ts
 npm run -w @iron-bro/db db:verify
