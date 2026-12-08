@@ -17,6 +17,8 @@ export const SignalSets_Table = pgTable(
         weight: doublePrecision('weight').notNull().default(0),
         rating: doublePrecision('rating').notNull().default(0),
         performanceScore: doublePrecision('performance_score').notNull().default(0),
+        /** Mean of member Signals that have comparable agent and owner verdicts. */
+        consensusScore: doublePrecision('consensus_score'),
     },
     (table) => [
         check('signal_sets_type_valid', inArray(table.type, [...signalSetTypeValues]).inlineParams()),
