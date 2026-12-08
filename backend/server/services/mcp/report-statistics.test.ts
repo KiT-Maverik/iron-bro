@@ -241,7 +241,10 @@ test('agent proposition and exact agreement add bounded buckets without fabricat
 });
 
 test('rebuild SQL includes the agent proposition and agreement dimensions', () => {
-    const script = readFileSync(new URL('../../../../shared/db/scripts/rebuildSignalStatistics.sql', import.meta.url), 'utf8');
+    const script = readFileSync(
+        new URL('../../../../shared/db/scripts/rebuildSignalStatistics.sql', import.meta.url),
+        'utf8',
+    );
     assert.match(script, /\('agentProposition', checks\.agent_proposition\)/);
     assert.match(script, /\('verdictAgreement', CASE/);
 });
