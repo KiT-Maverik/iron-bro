@@ -215,3 +215,30 @@ test('PostgreSQL rolls back the complete duplicate rule insert', async () => {
     );
     assert.deepEqual(await getThresholds({}, owner), { revision: 4, rules: [served] });
 });
+
+test('persisted MCP threshold policy accepts Consensus without rewriting existing score rules', async () => {
+    const [user] = await db.insert(Users_Table).values({
+        authIssuer: 'threshold-consensus-integration',
+        authSubject: randomUUID(),
+    }).returning({ id: Users_Table.id });
+    assert.ok(user);
+    await db.insert(Subscriptions_Table).values({
+        userId: user.id,
+        provider: 'integration',
+        providerSubscriptionId: randomUUID(),
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000),
+    });
+    const rule = { kind: 'score' as const, metric: 'consensusScore' as const, operator: 'gte' as const, threshold: 65 };
+    try {
+        assert.deepEqual(await setThresholds({ expectedRevision: 0, rules: [rule] }, user.id), {
+            revision: 1,
+            rules: [rule],
+        });
+        assert.deepEqual(await getThresholds({}, user.id), { revision: 1, rules: [rule] });
+        const rows = await db.select({ metric: ThresholdRules_Table.metric }).from(ThresholdRules_Table);
+        assert.ok(rows.some((row) => row.metric === 'consensusScore'));
+    } finally {
+        await db.delete(Users_Table).where(eq(Users_Table.id, user.id));
+    }
+});
