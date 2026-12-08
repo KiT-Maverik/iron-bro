@@ -81,9 +81,6 @@ These are candidate offerings, **not** approved features or claims of existing d
 ## Related ideas
 
 - [10. Top-N and rankings](./10-top-n-and-rankings.md)
-- [13. Review sessions and reviewId](./13-review-sessions-and-reviewid.md)
-- [14. Voluntary review report API](./14-voluntary-review-report-api.md)
 - [15. Signal statistics dashboard](./15-signal-statistics-dashboard.md)
 - [16. Exposure bias and duplicate-report safeguards](./16-exposure-bias-and-report-deduplication.md)
 - [17. Consent, privacy and minimization](./17-consent-privacy-and-minimization.md)
-- [23. Public, private and commercial distribution](./23-public-private-and-commercial-distribution.md)

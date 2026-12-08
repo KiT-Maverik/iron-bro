@@ -1,0 +1,15 @@
+.root {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    min-height: 160px;
+    margin: 0;
+    padding: 38px;
+    border: 1px solid rgba(211, 230, 216, 0.16);
+    border-radius: 8px;
+    background: #111a1d;
+    color: #b5c6b9;
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: center;
+}

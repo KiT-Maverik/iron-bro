@@ -1,9 +1,11 @@
 import { z } from 'zod';
 
-import { McpSignalDelivery_Schema, McpSignalQuery_Schema } from './common';
+import { McpSignalDelivery_Schema, McpSignalQuery_Schema, McpIdempotencyKey_Schema } from './common';
 
-export const GetSignals_Input_Schema = McpSignalQuery_Schema.describe(
-    'Get relevant, context-dependent AI-generated-code review signals for a free Iron Bro review. Select a category or a setId from get_sets (or both for their intersection), optional architectureStyles for project architecture, and projectContext for technologies. A match is not an automatic instruction to refactor. Free requests are blocked until the previous delivery is reported. No source code, credentials or repository names are required.',
+export const GetSignals_Input_Schema = McpSignalQuery_Schema.safeExtend({
+    idempotencyKey: McpIdempotencyKey_Schema,
+}).describe(
+    'Get relevant, context-dependent AI-generated-code review signals for a free Iron Bro review. Select a category, an area, or a setId from get_sets (or any intersection), optional architectureStyles for project architecture, and projectContext for technologies. A match is not an automatic instruction to refactor. Free requests are blocked until the previous delivery is reported. No source code, credentials or repository names are required.',
 );
 
 export const GetSignals_Output_Schema = McpSignalDelivery_Schema.safeExtend({

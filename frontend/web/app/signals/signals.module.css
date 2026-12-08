@@ -1,6 +1,6 @@
 .main {
     min-height: 70vh;
-    padding: 78px 0 118px;
+    padding: var(--page-content-top-gap) 0 0;
     background: radial-gradient(ellipse at 90% 0%, rgba(70, 113, 73, 0.13), transparent 44%), #090e12;
 }
 .eyebrow {
@@ -13,8 +13,11 @@
     letter-spacing: 0.14em;
 }
 .intro {
-    max-width: 810px;
-    margin-bottom: 60px;
+    max-width: 100%;
+}
+.intro h1 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
 }
 .intro h1,
 .detailHeader h1 {
@@ -22,7 +25,9 @@
     letter-spacing: -0.075em;
     line-height: 1.04;
     font-weight: 760;
-    margin: 22px 0;
+}
+.intro h1 {
+    font-size: clamp(36px, 5.5vw, 74px);
 }
 .intro h1 span,
 .resultsHeading h2 span {
@@ -42,102 +47,306 @@
     gap: 54px;
 }
 .sidebar {
-    border: 1px solid rgba(211, 230, 216, 0.13);
-    background: #111a1d;
-    border-radius: 9px;
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
 }
-.sidebarHeader {
-    padding: 22px 22px 18px;
-    border-bottom: 1px solid rgba(211, 230, 216, 0.13);
-}
-.sidebarHeader h2 {
-    font-size: 15px;
-    margin: 0 0 8px;
-    letter-spacing: -0.02em;
-}
-.sidebarHeader p {
-    font-size: 12px;
-    color: #9aaca0;
-    line-height: 1.6;
-    margin: 0;
-}
-.categories {
+.filterField {
     display: grid;
-    padding: 9px;
-    gap: 2px;
-    max-height: 700px;
-    overflow-y: auto;
+    gap: 8px;
 }
-.category,
-.categoryActive {
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.sortControls {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
-    padding: 11px 13px;
-    font-size: 12px;
-    text-decoration: none;
-    border-radius: 5px;
-    color: #c4d0c5;
+    min-width: 0;
+}
+.sortField {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.sortDirectionButton {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 11px 12px;
+    border: 1px solid rgba(194, 250, 137, 0.28);
+    border-radius: 7px;
+    color: #e7f2e3;
+    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.035);
+    font:
+        700 12px/1.4 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    white-space: nowrap;
+    cursor: pointer;
     transition:
-        background 0.15s,
-        color 0.15s;
+        border-color 160ms ease,
+        background 160ms ease,
+        box-shadow 160ms ease;
 }
-.category span:last-child,
-.categoryActive span:last-child {
+.sortDirectionLabel {
+    display: grid;
+    place-items: center;
+}
+.sortDirectionLabel > span {
+    grid-area: 1 / 1;
+}
+.sortDirectionHidden {
+    visibility: hidden;
+}
+.sortDirectionButton:hover {
+    border-color: #a3d67f;
+    background: #24382e;
+}
+.sortDirectionButton:focus-visible {
+    border-color: #c2fa89;
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.filterField > span:first-child {
     font-size: 11px;
-    opacity: 0.65;
+    font-weight: 700;
+    color: #bacdbb;
+    text-align: center;
 }
-.category:hover {
-    background: #1a2b27;
-    color: #e8f5e7;
+.selectShell {
+    position: relative;
+    display: block;
 }
-.categoryActive {
+.filterField select {
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 11px 41px 11px 13px;
+    border: 1px solid rgba(194, 250, 137, 0.28);
+    border-radius: 7px;
+    color: #e7f2e3;
+    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.035);
+    font:
+        12px/1.4 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    cursor: pointer;
+    transition:
+        border-color 160ms ease,
+        background 160ms ease,
+        box-shadow 160ms ease;
+}
+.filterField select option {
+    color: #ecf4e9;
+    background: #192623;
+}
+.filterField select:hover {
+    border-color: #a3d67f;
+    background: #24382e;
+}
+.filterField select:focus-visible {
+    border-color: #c2fa89;
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.selectChevron {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 17px;
+    height: 17px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #c2fa89;
+}
+.moreFiltersSection {
+    display: grid;
+    min-width: 0;
+}
+.moreFilters {
+    display: grid;
+    place-items: center;
+    width: calc(100% + 36px);
+    min-height: 46px;
+    margin: 2px -18px 0;
+    padding: 13px 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #c2fa89;
+    text-align: center;
+    font:
+        750 12px/1.5 Arial,
+        Helvetica,
+        sans-serif;
+    cursor: pointer;
+    transition:
+        background-color 260ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        color 260ms ease;
+}
+.moreFilters:hover,
+.moreFilters:focus-visible {
+    background: rgba(194, 250, 137, 0.14);
+    color: #e4ffbd;
+}
+.moreFilters:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.moreFilterLabels {
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+.moreLabelClosed,
+.moreLabelOpen {
+    grid-area: 1 / 1;
+}
+.moreLabelOpen {
+    visibility: hidden;
+}
+.moreFilters[data-expanded='true'] .moreLabelClosed {
+    visibility: hidden;
+}
+.moreFilters[data-expanded='true'] .moreLabelOpen {
+    visibility: visible;
+}
+.extraFilters {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        grid-template-rows 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 220ms ease;
+}
+.extraFilters[data-expanded='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+}
+.extraFiltersInner {
+    display: grid;
+    gap: 17px;
+    min-height: 0;
+    overflow: hidden;
+}
+.extraFiltersInner > :first-child {
+    margin-top: 17px;
+}
+.filterActions {
+    display: grid;
+    gap: 10px;
+}
+.applyFilters {
+    display: block;
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 15px;
+    border: 1px solid #c2fa89;
+    border-radius: 6px;
     background: #c2fa89;
-    color: #15220f;
-    font-weight: 750;
+    color: #142113;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        background 160ms ease,
+        border-color 160ms ease;
+}
+.applyFilters:hover:not(:disabled),
+.applyFilters:focus-visible:not(:disabled) {
+    background: #d9ffb8;
+    border-color: #d9ffb8;
+}
+.applyFilters:focus-visible {
+    outline: 2px solid #e9f7de;
+    outline-offset: 2px;
+}
+.applyFilters:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+.clearFilters {
+    display: block;
+    width: 100%;
+    min-height: 41px;
+    padding: 10px 15px;
+    border: 1px solid rgba(194, 250, 137, 0.45);
+    border-radius: 6px;
+    background: rgba(194, 250, 137, 0.1);
+    color: #c2fa89;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background 160ms ease,
+        border-color 160ms ease;
+}
+.clearFilters:hover:not(:disabled),
+.clearFilters:focus-visible:not(:disabled) {
+    background: rgba(194, 250, 137, 0.2);
+    border-color: #c2fa89;
+}
+.clearFilters:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.clearFilters:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 .results {
     min-width: 0;
-}
-.resultsHeading {
-    display: grid;
-    grid-template-columns: 1fr 230px;
-    align-items: end;
-    gap: 28px;
-    margin: 0 0 24px;
-    padding-bottom: 27px;
-    border-bottom: 1px solid rgba(211, 230, 216, 0.16);
-}
-.resultsHeading h2 {
-    font-size: clamp(26px, 3.1vw, 39px);
-    letter-spacing: -0.06em;
-    line-height: 1.15;
-    margin: 12px 0 0;
-}
-.resultsHeading > p {
-    font-size: 12px;
-    line-height: 1.75;
-    margin: 0;
-    color: #a2b3a4;
 }
 .signalList {
     display: grid;
     gap: 14px;
 }
 .signalCard {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
     padding: 27px 30px 24px;
     background: #121b1e;
     border: 1px solid rgba(211, 230, 216, 0.15);
     border-radius: 9px;
     transition:
-        border-color 0.15s,
-        transform 0.15s;
+        border-color 280ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        background-color 280ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        transform 280ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        box-shadow 280ms cubic-bezier(0.22, 0.7, 0.2, 1);
 }
 .signalCard:hover {
+    background: #16221e;
     border-color: #719466;
-    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    transform: translateY(-2px);
+}
+.signalCard:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+.signalMetaRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 18px;
+    flex-wrap: wrap;
 }
 .signalMeta,
 .detailMeta {
@@ -167,11 +376,10 @@
     line-height: 1.3;
     letter-spacing: -0.035em;
     margin: 14px 0 10px;
+    transition: color 240ms cubic-bezier(0.22, 0.7, 0.2, 1);
 }
-.signalCard h3 a {
-    text-decoration: none;
-}
-.signalCard h3 a:hover {
+.signalCard:hover h3,
+.signalCard:focus-visible h3 {
     color: #c2fa89;
 }
 .signalCard > p {
@@ -187,16 +395,26 @@
     gap: 17px;
     flex-wrap: wrap;
 }
-.cardBottom > a {
+.readSignal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
     font-size: 12px;
     color: #c2fa89;
     font-weight: 750;
-    text-decoration: none;
     white-space: nowrap;
+    transition:
+        background-color 240ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        border-color 240ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        color 240ms ease;
 }
-.cardBottom > a:hover,
-.back:hover {
-    text-decoration: underline;
+.readSignal:hover {
+    background: rgba(194, 250, 137, 0.14);
+    border-color: rgba(194, 250, 137, 0.55);
 }
 .tags {
     display: flex;
@@ -219,9 +437,16 @@
     text-decoration: none;
     overflow-wrap: anywhere;
 }
+.tags > a {
+    transition:
+        color 230ms ease,
+        border-color 230ms ease,
+        background-color 230ms ease;
+}
 .tags > a:hover {
     color: #c2fa89;
     border-color: #c2fa89;
+    background: rgba(194, 250, 137, 0.12);
 }
 .state {
     padding: 38px;
@@ -258,35 +483,265 @@
         monospace;
     cursor: pointer;
 }
+.state button,
+.pagination button {
+    transition:
+        border-color 230ms ease,
+        background-color 230ms ease,
+        color 230ms ease;
+}
 .state button:hover:not(:disabled),
 .pagination button:hover:not(:disabled) {
     border-color: #c2fa89;
+    background: #233528;
 }
+/* Keep the pager's layout footprint even when there are no further pages.
+ * Reserving its height avoids content/footer jumps as data or filters change. */
+.paginationSlot {
+    min-height: 76px;
+    width: 100%;
+}
+
+.paginationSlot[aria-hidden='true'] {
+    visibility: hidden;
+    pointer-events: none;
+}
+
 .pagination {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    column-gap: 12px;
     margin-top: 26px;
+    min-width: 0;
 }
-.pagination > span {
-    color: #a7b9a9;
+
+.paginationLeading,
+.paginationTrailing {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.paginationLeading {
+    grid-column: 1;
+    justify-self: start;
+}
+
+.paginationTrailing {
+    grid-column: 3;
+    justify-self: end;
+}
+
+.paginationPageNumbers {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-self: center;
+    gap: 3px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    font-variant-numeric: tabular-nums;
+}
+
+.paginationEllipsis {
+    display: grid;
+    place-items: center;
+    flex: 0 0 22px;
+    color: #93a898;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.pagination .paginationIconButton,
+.pagination .paginationNumber {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    padding: 0;
+    height: 43px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #b7cdb5;
+    cursor: pointer;
     font:
-        11px ui-monospace,
+        700 16px ui-monospace,
         Menlo,
         Consolas,
         monospace;
+    transition:
+        border-color 200ms ease,
+        background-color 200ms ease,
+        color 200ms ease;
 }
+
+.pagination .paginationIconButton {
+    width: 43px;
+    border-color: rgba(194, 250, 137, 0.45);
+    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
+    color: #d4f8bd;
+}
+
+.paginationIconButton svg {
+    width: 18px;
+    height: 18px;
+}
+
+.pagination .paginationNumber {
+    min-width: 37px;
+    padding: 0 7px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* No active-page marker dot or pseudo-element: the selected button has a contour. */
+.pagination .paginationNumber::before,
+.pagination .paginationNumber::after {
+    content: none;
+    display: none;
+}
+
+.pagination .paginationNumber[aria-current='page'] {
+    border-color: rgba(194, 250, 137, 0.42);
+    background: rgba(194, 250, 137, 0.045);
+    color: #e8f5df;
+    font-weight: 800;
+}
+
+.pagination .paginationNumber:hover:not(:disabled),
+.pagination .paginationIconButton:hover:not(:disabled) {
+    background: rgba(194, 250, 137, 0.13);
+    border-color: #c2fa89;
+    color: #e8f5df;
+}
+
+.pagination .paginationIconButton:focus-visible,
+.pagination .paginationNumber:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+.paginationLimit,
+.paginationLimitSpacer {
+    box-sizing: border-box;
+    display: block;
+    width: 67px;
+    height: 43px;
+    flex: 0 0 67px;
+}
+
+.paginationLimit {
+    position: relative;
+}
+
+.paginationLimitSpacer {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.paginationLimit select {
+    appearance: none;
+    width: 100%;
+    height: 100%;
+    padding: 9px 24px 9px 11px;
+    border: 1px solid rgba(194, 250, 137, 0.45);
+    border-radius: 6px;
+    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
+    color: #d4f8bd;
+    font:
+        700 16px ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    cursor: pointer;
+    transition:
+        border-color 220ms ease,
+        background-color 220ms ease;
+}
+
+.paginationLimit select:hover,
+.paginationLimit select:focus-visible {
+    border-color: #c2fa89;
+    background: #233528;
+}
+
+.paginationLimit select:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+.paginationLimit option {
+    background: #17231d;
+    color: #d4f8bd;
+}
+
+.paginationLimit svg {
+    width: 13px;
+    height: 13px;
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #c2fa89;
+}
+
 .pagination button:disabled {
     cursor: not-allowed;
     opacity: 0.42;
 }
-.footnote {
-    font-size: 12px;
-    line-height: 1.7;
-    color: #809588;
-    margin: 27px 0 0;
+
+@media (max-width: 980px) {
+    .pagination {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        row-gap: 15px;
+    }
+
+    .paginationPageNumbers {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .paginationLeading,
+    .paginationTrailing {
+        grid-row: 2;
+    }
+
+    .paginationTrailing {
+        grid-column: 2;
+    }
 }
+
+@media (max-width: 480px) {
+    .paginationSlot {
+        min-height: 124px;
+    }
+
+    .paginationLeading,
+    .paginationTrailing {
+        gap: 3px;
+    }
+
+    .pagination .paginationIconButton {
+        width: 35px;
+        height: 41px;
+    }
+
+    .paginationLimit,
+    .paginationLimitSpacer {
+        width: 55px;
+        height: 41px;
+        flex-basis: 55px;
+    }
+
+    .paginationLimit select {
+        padding-left: 7px;
+    }
+}
+
 .detailPage {
     max-width: 1120px;
     margin: 0 auto;
@@ -340,6 +795,10 @@
 .detailSection {
     border-top: 1px solid rgba(211, 230, 216, 0.15);
     padding: 26px 0 31px;
+}
+.detailSection:first-child {
+    border-top: 0;
+    padding-top: 0;
 }
 .detailSection h2 {
     color: #eff4ed;
@@ -421,10 +880,6 @@
         gap: 28px;
         grid-template-columns: 215px minmax(0, 1fr);
     }
-    .resultsHeading {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
     .detailLayout {
         gap: 30px;
         grid-template-columns: minmax(0, 1fr) 245px;
@@ -432,28 +887,11 @@
 }
 @media (max-width: 760px) {
     .main {
-        padding: 54px 0 80px;
+        padding: var(--page-content-top-gap) 0 0;
     }
     .catalogLayout,
     .detailLayout {
         grid-template-columns: 1fr;
-    }
-    .intro {
-        margin-bottom: 38px;
-    }
-    .sidebarHeader {
-        padding: 18px 18px 12px;
-    }
-    .categories {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-height: none;
-    }
-    .category,
-    .categoryActive {
-        padding: 10px;
-    }
-    .resultsHeading {
-        margin-top: 20px;
     }
     .applicability {
         order: -1;
@@ -463,14 +901,6 @@
     }
 }
 @media (max-width: 460px) {
-    .categories {
-        grid-template-columns: 1fr 1fr;
-    }
-    .category,
-    .categoryActive {
-        font-size: 11px;
-        gap: 4px;
-    }
     .signalCard {
         padding: 21px 19px;
     }
@@ -478,77 +908,18 @@
         align-items: flex-start;
         flex-direction: column;
     }
-    .pagination {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-    .pagination > span {
-        order: -1;
-        width: 100%;
-        text-align: center;
-    }
     .note {
         padding: 17px;
     }
 }
 
-/* Signal detail statistics — public, aggregated data only. */
+/* Signal performance is a tab, with no introductory heading or divider. */
 .statistics {
-    margin-top: 72px;
-    padding-top: 43px;
-    border-top: 1px solid rgba(211, 230, 216, 0.2);
+    min-width: 0;
 }
-.statisticsHeading {
-    max-width: 690px;
-    margin-bottom: 28px;
-}
-.statisticsEyebrow {
-    font:
-        700 10px/1.5 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    letter-spacing: 0.14em;
-    color: #c2fa89;
-}
-.statisticsHeading h2 {
-    margin: 10px 0 10px;
-    font-size: clamp(31px, 4vw, 45px);
-    letter-spacing: -0.06em;
-}
-.statisticsHeading p {
-    margin: 0;
-    color: #a6baa9;
-    line-height: 1.8;
-    font-size: 13px;
-}
-.statisticsHero {
-    border: 1px solid rgba(194, 250, 137, 0.28);
-    background: radial-gradient(ellipse at top right, rgba(194, 250, 137, 0.12), transparent 65%), #141f1d;
-    border-radius: 9px;
-    padding: 28px 30px;
-    margin-bottom: 18px;
-}
-.statisticsHero > span {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    color: #b5c9b3;
-}
-.statisticsHero > strong {
-    display: block;
-    color: #c2fa89;
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(38px, 5vw, 56px);
-    letter-spacing: -0.06em;
-    line-height: 1.2;
-    margin: 7px 0;
-}
-.statisticsHero p {
-    font-size: 12px;
-    color: #91a792;
-    line-height: 1.7;
-    margin: 0;
+.statisticsStack {
+    display: grid;
+    gap: 32px;
 }
 .statisticsGrid {
     display: grid;
@@ -562,21 +933,11 @@
     background: #121b1e;
     padding: 25px;
 }
-.statisticsCardHeading {
-    min-height: 73px;
-    margin-bottom: 20px;
-}
 .statisticsCard h3 {
     color: #eaf2e8;
     font-size: 17px;
-    margin: 0 0 8px;
+    margin: 0 0 20px;
     letter-spacing: -0.03em;
-}
-.statisticsCardHeading p {
-    color: #8ea394;
-    font-size: 12px;
-    line-height: 1.55;
-    margin: 0;
 }
 .statisticsRows {
     display: grid;
@@ -621,44 +982,193 @@
     line-height: 1.7;
     margin: 0;
 }
-.statisticsPrivacy {
-    color: #8da18f;
-    font-size: 11px;
-    line-height: 1.8;
-    margin: 23px 0 0;
-}
-.statisticsEmpty {
-    border: 1px dashed rgba(211, 230, 216, 0.22);
-    border-radius: 9px;
-    background: #11191a;
-    padding: 30px;
-}
-.statisticsEmpty strong {
-    color: #d8e8d3;
-    font-size: 15px;
-}
-.statisticsEmpty p {
-    color: #9cae9e;
-    font-size: 13px;
-    line-height: 1.75;
-    margin: 9px 0 0;
-}
 @media (max-width: 760px) {
-    .statistics {
-        margin-top: 52px;
-    }
     .statisticsGrid {
         grid-template-columns: 1fr;
-    }
-    .statisticsCardHeading {
-        min-height: 0;
-    }
-    .statisticsHero {
-        padding: 24px;
     }
 }
 @media (prefers-reduced-motion: reduce) {
     .statisticsTrack span {
         transition: none;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .extraFilters,
+    .moreLabelClosed,
+    .moreLabelOpen,
+    .moreFilters,
+    .filterField select,
+    .sortDirectionButton,
+    .clearFilters,
+    .applyFilters,
+    .signalCard,
+    .signalCard h3,
+    .readSignal,
+    .state button,
+    .pagination button,
+    .tags > a,
+    .paginationLimit select {
+        transition: none;
+    }
+    .signalCard:hover {
+        transform: none;
+    }
+}
+
+/* Signal detail: content-first layout. */
+.detailHeader {
+    max-width: none;
+    margin-bottom: 32px;
+}
+.signalTabContent {
+    margin-top: 32px;
+}
+.signalTabContent .statistics {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+.detailHeader h1 {
+    max-width: none;
+    margin: 0 0 20px;
+}
+.detailSummary {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-align: justify;
+    hyphens: auto;
+}
+.detailLayout {
+    gap: clamp(24px, 4vw, 62px);
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
+}
+.detailSection p {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+}
+.detailAside {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    min-width: 0;
+}
+.asideCard {
+    min-width: 0;
+    border: 1px solid rgba(211, 230, 216, 0.16);
+    border-radius: 8px;
+    padding: 22px 18px;
+    background: #121c1e;
+}
+.asideCard > h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 17px;
+    letter-spacing: -0.03em;
+}
+.asideDivider {
+    border-top: 1px solid rgba(211, 230, 216, 0.16);
+    margin: 17px 0 19px;
+}
+.attribute + .attribute {
+    margin-top: 18px;
+}
+.attribute h3,
+.publicationGroup h3 {
+    color: #96ad9d;
+    font:
+        700 10px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    margin: 0 0 10px;
+}
+/* Center only the Books and Articles subgroup headings. */
+.publicationGroup > h3 {
+    text-align: center;
+}
+.reporterLink {
+    font-size: 12px;
+    color: #c2fa89;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+.reporterLink:hover {
+    text-decoration: underline;
+}
+.publicationGroup + .publicationGroup {
+    margin-top: 23px;
+}
+.publicationItems {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 3px;
+}
+.publicationItem {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border-radius: 5px;
+    color: #d4e8d1;
+    text-decoration: none;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+a.publicationItem {
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+a.publicationItem:hover,
+a.publicationItem:focus-visible {
+    color: #c2fa89;
+    background: rgba(194, 250, 137, 0.11);
+}
+@media (max-width: 1000px) {
+    .detailLayout {
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 245px);
+        gap: 30px;
+    }
+}
+@media (max-width: 760px) {
+    .detailLayout {
+        grid-template-columns: 1fr;
+    }
+    .detailHeader {
+        margin-bottom: 24px;
+    }
+    .signalTabContent {
+        margin-top: 24px;
+    }
+    .detailSection p,
+    .detailSummary {
+        text-align: left;
+        hyphens: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    a.publicationItem {
+        transition: none;
+    }
+}
+
+/* Center only the Sourcebook title link, leaving other sidebar navigation unchanged. */
+.publicationItem:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+.sourceBookLink a {
+    justify-content: center;
+    text-align: center;
 }

@@ -1,12 +1,20 @@
+import { sql } from 'drizzle-orm';
 import { Signals_Table } from '@iron-bro/db/restricted';
+import { McpSignal_Schema } from '@iron-bro/contracts/mcp';
+import { supportingPublicationsProjection } from './supportingPublications.projection.js';
+import { consentAwareSignalReporter, consentedSignalReporterPersona } from './reporterAttribution.projection.js';
 
 /** Explicit public columns: never expose raw persistence rows or review sessions. */
 export const signalPublicProjection = {
     id: Signals_Table.id,
+    slug: Signals_Table.slug,
+    index: Signals_Table.index,
+    code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, greatest(length(${Signals_Table.index}::text), 3), '0')`,
     name: Signals_Table.name,
     summary: Signals_Table.summary,
     source: Signals_Table.source,
-    categories: Signals_Table.categories,
+    category: Signals_Table.category,
+    areas: Signals_Table.areas,
     architectureStyles: Signals_Table.architectureStyles,
     languages: Signals_Table.languages,
     frameworks: Signals_Table.frameworks,
@@ -18,19 +26,36 @@ export const signalPublicProjection = {
     problem: Signals_Table.problem,
     consequences: Signals_Table.consequences,
     detection: Signals_Table.detection,
-    remediation: Signals_Table.remediation,
+    recommendations: Signals_Table.recommendations,
     exceptions: Signals_Table.exceptions,
-    supportingPublications: Signals_Table.supportingPublications,
-    reporter: Signals_Table.reporter,
+    supportingPublications: supportingPublicationsProjection,
+    reporter: consentAwareSignalReporter,
+    reporterPersona: consentedSignalReporterPersona,
 } as const;
 
 export const signalSummaryProjection = {
     id: signalPublicProjection.id,
+    slug: signalPublicProjection.slug,
+    index: signalPublicProjection.index,
+    code: signalPublicProjection.code,
     name: signalPublicProjection.name,
     summary: signalPublicProjection.summary,
     source: signalPublicProjection.source,
-    categories: signalPublicProjection.categories,
+    category: signalPublicProjection.category,
+    areas: signalPublicProjection.areas,
     architectureStyles: signalPublicProjection.architectureStyles,
     languages: signalPublicProjection.languages,
     frameworks: signalPublicProjection.frameworks,
 } as const;
+
+/** Validate nested persisted JSONB at the storage boundary, not a fresh response DTO. */
+export function projectSignalNested<
+    T extends { reporter: unknown; reporterPersona?: unknown; supportingPublications: unknown },
+>(signal: T) {
+    return {
+        ...signal,
+        reporter: McpSignal_Schema.shape.reporter.parse(signal.reporter),
+        reporterPersona: McpSignal_Schema.shape.reporterPersona.parse(signal.reporterPersona),
+        supportingPublications: McpSignal_Schema.shape.supportingPublications.parse(signal.supportingPublications),
+    };
+}

@@ -1,10 +1,16 @@
 import type { Metadata } from 'next';
-
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
+import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { PageHeader } from '../_components/PageHeader';
 import { signalsPageContent } from '../../content/signals.content';
+import { browserMocksEnabled, serverCatalogListOptions, serverCatalogOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalCatalog } from './_components/SignalCatalog';
-import { signalCategories, validCategory } from './_utils/categories';
+import { resolveCatalogPagination, resolveCatalogFilters, catalogSearchQuery } from './_utils/catalog';
+import { signalCategories } from './_utils/categories';
+import { categoryLabel, areaLabel } from './_utils/categoryLabel';
 import siteStyles from '../page.module.css';
 import styles from './signals.module.css';
 
@@ -13,42 +19,69 @@ export const metadata: Metadata = {
     ...(getSiteOrigin()
         ? {
               alternates: { canonical: '/signals' },
-              openGraph: {
-                  ...signalsPageContent.catalog.seo,
-                  url: '/signals',
-              },
+              openGraph: { ...signalsPageContent.catalog.seo, url: '/signals' },
           }
         : {}),
 };
 
 type PageProps = {
-    searchParams: Promise<{ category?: string | string[]; setId?: string | string[] }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function SignalsPage({ searchParams }: PageProps) {
     const params = await searchParams;
-    const setId = typeof params.setId === 'string' && params.setId.trim() ? params.setId.trim() : undefined;
-    const category = validCategory(params.category) ?? (setId ? undefined : 'architecture');
+    const filters = resolveCatalogFilters(params);
+    const pagination = resolveCatalogPagination(params);
+    const allCategories = params.category === 'all';
+    const backQuery = catalogSearchQuery(filters, allCategories, pagination);
+    const breadcrumbLocation = filters.category
+        ? categoryLabel(filters.category)
+        : filters.area
+          ? areaLabel(filters.area)
+          : filters.setId
+            ? 'Signal set'
+            : null;
+    let catalog = (
+        <SignalCatalog
+            filters={filters}
+            pagination={pagination}
+            allCategories={allCategories}
+            backQuery={backQuery}
+            categories={signalCategories}
+        />
+    );
+    if (!browserMocksEnabled) {
+        const queryClient = createApiQueryClient();
+        const listInput = { ...filters, limit: pagination.pageSize, page: pagination.page };
+        await queryClient.fetchQuery({
+            ...publicQueryOptions.signals(listInput, serverCatalogListOptions),
+            retry: false,
+        });
+        if (filters.setId) await queryClient.prefetchQuery(publicQueryOptions.set(filters.setId, serverCatalogOptions));
+        catalog = <HydrationBoundary state={dehydrate(queryClient)}>{catalog}</HydrationBoundary>;
+    }
 
     return (
         <div className={siteStyles.site}>
             <SiteHeader />
             <main className={styles.main}>
                 <div className={siteStyles.container}>
-                    <header className={styles.intro}>
-                        <span className={styles.eyebrow}>{signalsPageContent.catalog.eyebrow}</span>
-                        <h1>
-                            {signalsPageContent.catalog.title.primary}{' '}
-                            <span>{signalsPageContent.catalog.title.accent}</span>
-                        </h1>
-                        <p>{signalsPageContent.catalog.intro}</p>
-                    </header>
-                    <SignalCatalog
-                        key={`${category ?? ''}:${setId ?? ''}`}
-                        category={category}
-                        setId={setId}
-                        categories={signalCategories}
+                    <PageHeader
+                        className={styles.intro}
+                        breadcrumbs={[
+                            { text: 'Iron Bro', href: '/' },
+                            { text: 'Signals' },
+                            ...(breadcrumbLocation ? [{ text: breadcrumbLocation }] : []),
+                        ]}
+                        title={
+                            <>
+                                {signalsPageContent.catalog.title.primary}{' '}
+                                <span>{signalsPageContent.catalog.title.accent}</span>
+                            </>
+                        }
+                        description={signalsPageContent.catalog.intro}
                     />
+                    {catalog}
                 </div>
             </main>
             <SiteFooter />

@@ -1,12 +1,18 @@
 import { z } from 'zod';
+import { AppliedThresholds_Schema } from './thresholds';
 
-import { McpSignalDelivery_Schema, McpSignalQuery_Schema } from './common';
+import { McpSignalDelivery_Schema, McpSignalQuery_Schema, McpIdempotencyKey_Schema } from './common';
 
-export const GetSignalsPremium_Input_Schema = McpSignalQuery_Schema.describe(
-    'Request Iron Bro review signals using a category or setId (or both) as the primary signal filter, optional architectureStyles for architectural applicability, and projectContext for technologies, with a valid paid subscription. The server authenticates the user and checks entitlement; never pass subscription status or user ID from the agent.',
+export const GetSignalsPremium_Input_Schema = McpSignalQuery_Schema.safeExtend({
+    idempotencyKey: McpIdempotencyKey_Schema,
+}).describe(
+    'Request Iron Bro review signals using a category, area or setId (or their intersection) as the primary signal filter, optional architectureStyles for architectural applicability, and projectContext for technologies, with a valid paid subscription. The server authenticates the user and checks entitlement; never pass subscription status or user ID from the agent.',
 );
 
 export const GetSignalsPremium_Output_Schema = McpSignalDelivery_Schema.safeExtend({
+    thresholds: AppliedThresholds_Schema.optional().describe(
+        'Effective Premium owner policy; absent only on legacy persisted receipts.',
+    ),
     isPremium: z
         .literal(true)
         .describe(

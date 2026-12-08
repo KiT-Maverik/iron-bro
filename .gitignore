@@ -2,6 +2,10 @@
 /.idea/modules.xml
 /.idea/workspace.xml
 /node_modules/
+**/node_modules/
+/frontend/gallery/
+.DS_Store
+/.idea/*.iml
 /.env
 
 # Testing & Coverage
@@ -10,3 +14,6 @@
 *.lcov
 .coverage/
 /.idea/copilotDiffState.xml
+
+# Database-instance-specific catalog export
+/db-migrations/output/

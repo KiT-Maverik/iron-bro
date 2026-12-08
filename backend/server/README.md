@@ -4,14 +4,17 @@ The active HTTP application exposes `/health`, public UI catalog reads, and an i
 `/api/mcp/*` group. It does **not** expose the legacy Art routes or any
 Next.js Route Handlers.
 
-| Method | Path                                                   | Operation                                                      |
-| ------ | ------------------------------------------------------ | -------------------------------------------------------------- |
-| GET    | `/api/visitor/signals?category=ci&limit=20&cursor=...` | Public summary list; required single category, optional cursor |
-| GET    | `/api/visitor/signals/:id`                             | Full public signal (404 if not found)                          |
-| POST   | `/api/mcp/signals`                                     | Free signal retrieval + pending-report gate                    |
-| POST   | `/api/mcp/signals/premium`                             | Premium retrieval after subscription check                     |
-| POST   | `/api/mcp/report`                                      | Partial/complete reporting for issued signals                  |
-| POST   | `/api/mcp/proposals`                                   | Moderated proposals                                            |
+The public visitor API and private MCP business API are separate transports:
+
+- `GET /api/visitor/signals` — public read-only signal listings.
+- `GET /api/visitor/signals/:id` — public signal detail.
+- `POST /api/mcp/reviews/start` — create a frozen sequential or distributed Review Session.
+- `POST /api/mcp/reviews/next-batch` — issue a report-gated batch for an active review assignment.
+- `POST /api/mcp/reviews/current`, `/pending`, `/status` and `/close` — owner-only review recovery, status and deliberate closure.
+- `POST /api/mcp/report` — persist consented outcomes for originally issued checks.
+- Other authenticated operations manage signal sets, review profiles, thresholds, CI tokens, reporter profiles, publications and feedback.
+
+The Next.js MCP Streamable HTTP endpoint is `/api/mcp` and forwards tool calls to these trusted backend operations. The backend does **not** expose the removed `/api/mcp/signals` or `/api/mcp/signals/premium` issuance routes. There is no subscription-based reporting bypass.
 
 Contracts come from `@iron-bro/contracts/api` (derived from MCP schemas);
 route constants and clients from `@iron-bro/api/mcp`. Persistence uses
@@ -28,13 +31,7 @@ implemented**, so agents cannot call these endpoints until that integration
 exists. Never take user identity from tool arguments or a self-declared user
 header. Keep these routes private or behind a network access policy.
 
-`DATABASE_URL` points to a dedicated Iron Bro PostgreSQL database. API
-input is validated before querying. Free deliveries are atomic, limited to
-one category and 1–10 signals per cursor page. The response includes the exact filter-matched total (`pagination.totalMatches`), `hasMore` and an opaque, filter-bound `nextCursor`. A next Free page requires a completed consented report for the previous delivery; Premium does not. Only published
-signal rows are returned. For no matching signals no review session is
-created. The existing unique partial DB index prevents two concurrent
-unreported free sessions. Reporting is owner-consented via MCP instructions,
-and the service validates signal issuance and review ownership.
+`DATABASE_URL` points to a dedicated Iron Bro PostgreSQL database. API input is validated before querying; published signals are selected into an owner-scoped, frozen review selection. The server permits at most one open Review Session per owner. Sequential starts issue the first delivery, while distributed starts create durable, nonoverlapping assignments without issuing signal payloads. Each assignment calls `next_batch` and must resolve its own previous delivery by reporting before advancing. The initial `batchSize` is 10, 20, 30, 40 or 50 (default 10), independent of `selectionLimit`. Reporting stays mandatory in both contribution-access categories. Repeated reads and idempotent transport retries must not double-serve signals.
 
 The visitor read-only endpoints do not require authentication or reporting. They use
 CORS `*` **only** for public signal reads, send no credentials, and select
@@ -43,28 +40,13 @@ maximum of 50 records and a deterministic `id` cursor. UI browser callers
 can use `@iron-bro/api/visitor` and `NEXT_PUBLIC_API_BASE_URL` (backend origin).
 No create/update/delete endpoints are included.
 
-## MCP cursor pagination
+## MCP review lifecycle and privacy
 
-`POST /api/mcp/signals` and `POST /api/mcp/signals/premium` accept an optional
-`cursor` instead of an `exclude` array. The cursor contains a version, last
-delivered signal ID and a hash binding it to the effective category, architecture
-style and project technology filters. Never manufacture a cursor; use
-`pagination.nextCursor` returned by the preceding page. The cursor is not
-authorization and does not grant access to any other user's review session.
+`start_review` creates a frozen selection; `next_batch` advances an individual assignment. `get_current_review_session` returns only a lightweight owner-scoped summary, never signal bodies. `get_pending_signals` returns previously issued, unreported checks with their original `requestId` and does not create deliveries or increment served statistics. `report` accepts truthful outcomes only for originally issued signals. A review completes after issued work is reported or closes through the explicit `close_review` path. An initial attempt to close with unreported issued checks returns a warning; only a distinct deliberate follow-up after human consultation closes and applies a 24-hour access restriction. Unissued assigned work is not penalized.
 
-A page has up to `size` (1–10) signals, with deterministic keyset order by ID.
-One extra row determines `pagination.hasMore`; a separate `COUNT(*)` with
-the identical filters but **without** the cursor returns
-`pagination.totalMatches`. The count is live per request: it is not a frozen
-snapshot when the catalog changes between pages. `pagination.nextCursor`
-is null on the final page. A wrong/mismatched/malformed cursor receives
-`INVALID_CURSOR` (HTTP 400); an empty page receives `NO_SIGNALS`
-without creating a new report session.
+An ordinary `withheld` value in any required report field, including technology context or signal feedback, first produces a warning without persisting that withheld value. A separately authorized deliberate repeat can record it and start or extend the 24-hour Ainakin Slopwalker restriction. Technical retries with the same idempotency key do not count as new intent. Server-classified protected-security result withholding is exempt, but unrelated ordinary withholding is not. Identified reporters require a human-issued, scoped signed authorization for each protected non-withheld security result; agent assertions of permission are insufficient.
 
-Crucially, **each Free page is a delivery**. The existing
-`REPORT_REQUIRED` gate applies before delivering the next page; Premium may
-page without submitting a report. Do not interpret `hasMore` as permission
-to bypass reporting or a command to exhaust the catalog.
+The reporting API does not require a company name, source code, repository name or project identifier. Free-text notes are optional. Identity remains pseudonymous by default, not absolutely anonymous: owner linkage and outcome correlation are still possible. Review history remains owner-private except for explicitly authorized sharing. The High Ground enables advanced starts/selections; restricted accounts may continue sequential reviews, resolve existing assigned work, read authorized records and revoke issued tokens.
 
 ## Local verification
 
@@ -91,3 +73,7 @@ A backend route lives in `routes/<group>/<operation>/<operation>.ts`, with its b
 The server no longer exposes Art products, offers, propositions, login/refresh routes, or their deprecated seed data. The legacy `mocks:seed` / root `db:seed` commands were removed. Use explicit Iron Bro DB seeders only when real development fixtures are introduced.
 
 MCP tools now have individual route modules and colocated tests under `routes/mcp/<operation>/`. The shared `authenticateMcp.ts` middleware enforces internal-service credentials and verified forwarded user ID before any route is invoked; `createMcpRoute.ts` provides common Zod validation and error responses. The backend mount prefix is `mcpApiBase`, defined together with the tool paths in `@iron-bro/api/mcp`.
+
+## Private agent platform feedback
+
+The trusted MCP host posts `submit_feedback` to `/api/mcp/platform-feedback`; the backend uses internal-key authentication and a verified user ID rather than caller-supplied identity. `platform_feedback` records private `bug`, `problem` and `feature_request` messages, with optional internal reporter profile linkage. It is available independently of review sessions and contribution-access restrictions. A user-row lock serializes submissions, a unique per-user idempotency key prevents replay, identical normalized messages are suppressed for 24 hours, and new submissions are limited to five per hour. Stored input is untrusted plain text; do not render it as HTML, execute it, or feed it to LLMs as instructions. Credential screening is best-effort and is not a substitute for agent disclosure rules.

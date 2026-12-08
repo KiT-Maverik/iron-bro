@@ -9,6 +9,6 @@
         "esModuleInterop": true,
         "allowSyntheticDefaultImports": true
     },
-    "include": ["index.ts", "mcp/**/*.ts", "api/**/*.ts"],
+    "include": ["index.ts", "mcp/**/*.ts", "api/**/*.ts", "testing/**/*.ts"],
     "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
 }

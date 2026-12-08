@@ -1,12 +1,17 @@
 export {
     signalConstraints,
+    signalCategoryCodeValues,
+    signalCategoryLabels,
+    formatSignalCode,
+    signalAreaValues,
+    SignalCategoryCode,
     technologyFacetKeys,
     supportingPublicationConstraints,
     signalReporterConstraints,
 } from './signal.constraints.js';
-export { signalBookRelationships } from './book.constraints.js';
-export type { SignalBookRelationship } from './book.constraints.js';
 export type {
+    SignalCategory,
+    SignalArea,
     TechnologyFacetKey,
     KnownTechnologyFacetValue,
     TechnologyFacetValue,
@@ -20,6 +25,8 @@ export type {
     ArchitectureStyle,
     ArchitectureStyleArray,
 } from './signal.constraints.js';
+export { signalSetTypeValues } from './signalSet.constraints.js';
+export type { SignalSetType } from './signalSet.constraints.js';
 export { signalProposalConstraints } from './signalProposal.constraints.js';
 export { userConstraints } from './user.constraints.js';
 export { reviewSessionConstraints, reportDisclosureValue } from './reviewSession.constraints.js';
@@ -29,6 +36,18 @@ export {
     reportPlaceholderValues,
     reviewStatisticParameters,
     signalStatisticParameters,
+    reviewSessionStatisticParameters,
 } from './reviewCheck.constraints.js';
 export { subscriptionConstraints } from './subscription.constraints.js';
 export { reporterProfileConstraints } from './reporterProfile.constraints.js';
+
+export { platformFeedbackConstraints } from './platformFeedback.constraints.js';
+export {
+    SIGNAL_SCORING_VERSION,
+    SIGNAL_SCORING_LOCK_NAMESPACE,
+    SIGNAL_SCORING_LOCK_KEY,
+    SIGNAL_SCORING_PRIOR,
+    SIGNAL_SCORING_POINTS,
+    scoreReportedCheck,
+    calculateSignalScores,
+} from './signalScoring.js';

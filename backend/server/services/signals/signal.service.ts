@@ -1,89 +1,223 @@
-import { and, asc, eq, gt, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { catalogFacetKeys } from '@iron-bro/contracts/api';
 import {
+    type SignalDatabase,
     Signals_Table,
     SignalStatistics_Table,
-    SignalSets_Table,
-    SignalSetStatistics_Table,
+    SignalSetMembers_Table,
 } from '@iron-bro/db/restricted';
 import {
     GetSignal_Input_Schema,
-    GetSignal_Output_Schema,
+    SignalId_Input_Schema,
     ListSignals_Input_Schema,
-    ListSignals_Output_Schema,
-    GetSignalStatistics_Output_Schema,
+    makeListCursor,
+    parseListCursor,
 } from '@iron-bro/contracts/api';
-import type { GetSignal_Input, ListSignals_Input } from '@iron-bro/contracts/api';
+import type {
+    GetSignal_Input,
+    GetSignal_Output,
+    GetSignalStatistics_Output,
+    ListSignals_Input,
+    PublicCatalogListSignals_Output,
+} from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
-import { signalPublicProjection, signalSummaryProjection } from './signal.projection.js';
+import {
+    MIN_PUBLIC_STATISTICS_DELIVERIES,
+    MIN_PUBLIC_STATISTICS_BUCKET_COUNT,
+} from '../../constants/statistics.constants.js';
+import { signalPublicProjection, signalSummaryProjection, projectSignalNested } from './signal.projection.js';
 import { organizeSignalStatistics } from './signalStatistics.projection.js';
 
-export async function listPublishedSignals(raw: ListSignals_Input) {
+/**
+ * Read-only public catalog. SQL orders the full result before LIMIT/OFFSET.
+ * Suppressed scores always follow publishable scores, sorted by natural identity.
+ */
+export async function listPublishedSignals(
+    raw: ListSignals_Input,
+    database: SignalDatabase = db,
+): Promise<PublicCatalogListSignals_Output> {
     const input = ListSignals_Input_Schema.parse(raw);
     const predicates: SQL[] = [];
-    if (input.category) predicates.push(sql`${input.category} = ANY(${Signals_Table.categories})`);
+    if (input.category) predicates.push(eq(Signals_Table.category, input.category));
+    if (input.area) predicates.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
+    for (const key of catalogFacetKeys) {
+        const selected = input[key];
+        if (!selected) continue;
+        const column = Signals_Table[key];
+        const match = sql`${selected} = ANY(${column})`;
+        predicates.push(
+            (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') && selected !== 'agnostic'
+                ? sql`(${match} OR 'agnostic' = ANY(${column}))`
+                : match,
+        );
+    }
     if (input.setId)
-        predicates.push(sql`${Signals_Table.id} IN (
-    SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
-    WHERE ${SignalSets_Table.id} = ${input.setId}
+        predicates.push(sql`EXISTS (
+    SELECT 1 FROM ${SignalSetMembers_Table}
+    WHERE ${SignalSetMembers_Table.signalId} = ${Signals_Table.id}
+    AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
   )`);
-    if (input.cursor) predicates.push(gt(Signals_Table.id, input.cursor));
 
-    // Keep the page read and optional per-set counter update atomic.
-    return db.transaction(async (tx) => {
-        // Fetch one extra row for a stable, deterministic cursor without COUNT(*).
-        const rows = await tx
-            .select(signalSummaryProjection)
-            .from(Signals_Table)
-            .where(and(...predicates))
-            .orderBy(asc(Signals_Table.id))
-            .limit(input.limit + 1);
-        const more = rows.length > input.limit;
-        const signals = rows.slice(0, input.limit);
-        const result = ListSignals_Output_Schema.parse({
-            signals,
-            nextCursor: more ? (signals[signals.length - 1]?.id ?? null) : null,
-        });
-        if (input.setId) {
-            // Unknown public set IDs still return an empty list, not an FK error.
-            const [set] = await tx
-                .select({ id: SignalSets_Table.id })
-                .from(SignalSets_Table)
-                .where(eq(SignalSets_Table.id, input.setId))
-                .limit(1);
-            if (set) {
-                // Every page request counts independently, even an empty final page.
-                await tx
-                    .insert(SignalSetStatistics_Table)
-                    .values({ setId: input.setId, deliveryCount: 1 })
-                    .onConflictDoUpdate({
-                        target: SignalSetStatistics_Table.setId,
-                        set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
-                    });
-            }
-        }
-        return result;
+    const scoreColumn =
+        input.sortBy === 'weight'
+            ? Signals_Table.weight
+            : input.sortBy === 'rating'
+              ? Signals_Table.rating
+              : Signals_Table.performanceScore;
+    // Match the detail endpoint's delivery gate, not the hidden raw score.
+    const published = sql`EXISTS (
+        SELECT 1 FROM ${SignalStatistics_Table}
+        WHERE ${SignalStatistics_Table.signalId} = ${Signals_Table.id}
+          AND ${SignalStatistics_Table.parameter} = 'delivery'
+          AND ${SignalStatistics_Table.value} = 'served'
+          AND ${SignalStatistics_Table.count} >= ${MIN_PUBLIC_STATISTICS_DELIVERIES}
+    )`;
+    // Apply the existing public delivery gate to cards, not just score sorting.
+    const publicServed = sql<number | null>`(
+        SELECT CASE WHEN stats.count >= ${MIN_PUBLIC_STATISTICS_DELIVERIES}
+            THEN stats.count ELSE NULL END
+        FROM ${SignalStatistics_Table} AS stats
+        WHERE stats.signal_id = signals.id
+          AND stats.parameter = 'delivery'
+          AND stats.value = 'served'
+    )`.mapWith({
+        mapFromDriverValue: (value: unknown) => (value === null ? null : Number(value)),
     });
+    const rank = input.sortBy ? sql<number>`CASE WHEN ${published} THEN 0 ELSE 1 END` : sql<number>`0`;
+    const score = input.sortBy
+        ? sql<number | null>`CASE WHEN ${published} THEN ${scoreColumn} ELSE NULL END`
+        : sql<number | null>`NULL::double precision`;
+    const tieAfter = (after: { category: string; index: number; id: string }) =>
+        sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+            > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`;
+
+    const cursorPredicates: SQL[] = [];
+    if (input.cursor) {
+        const after = parseListCursor(input.cursor, input);
+        if (!input.sortBy) {
+            cursorPredicates.push(tieAfter(after));
+        } else if (after.rank === 1) {
+            cursorPredicates.push(sql`${rank} = 1 AND ${tieAfter(after)}`);
+        } else {
+            const scoreAfter =
+                input.sortOrder === 'desc' ? sql`${score} < ${after.score}` : sql`${score} > ${after.score}`;
+            cursorPredicates.push(sql`(
+                ${rank} > ${after.rank}
+                OR (${rank} = ${after.rank} AND (
+                    ${scoreAfter}
+                    OR (${score} = ${after.score} AND ${tieAfter(after)})
+                ))
+            )`);
+        }
+    }
+
+    const ordering: SQL[] = input.sortBy
+        ? [
+              asc(rank),
+              input.sortOrder === 'desc' ? desc(score) : asc(score),
+              asc(Signals_Table.category),
+              asc(Signals_Table.index),
+              asc(Signals_Table.id),
+          ]
+        : [asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id)];
+
+    // Count and page use one repeatable-read snapshot; future HTTP requests may
+    // observe changed scores as feedback is ingested (live pagination limitation).
+    return database.transaction(
+        async (tx) => {
+            const [countRow] = await tx
+                .select({ totalCount: count() })
+                .from(Signals_Table)
+                .where(and(...predicates));
+            const rows = await tx
+                .select({
+                    ...signalSummaryProjection,
+                    sortRank: rank,
+                    sortScore: score,
+                    publicServed,
+                    scoreWeight: Signals_Table.weight,
+                    scoreRating: Signals_Table.rating,
+                    scorePerformance: Signals_Table.performanceScore,
+                })
+                .from(Signals_Table)
+                .where(and(...predicates, ...cursorPredicates))
+                .orderBy(...ordering)
+                .limit(input.limit + 1)
+                .offset(input.page ? (input.page - 1) * input.limit : 0);
+            const hasMore = rows.length > input.limit;
+            const pageRows = rows.slice(0, input.limit);
+            const signals = pageRows.map(
+                ({
+                    sortRank: _rank,
+                    sortScore: _score,
+                    publicServed: served,
+                    scoreWeight,
+                    scoreRating,
+                    scorePerformance,
+                    ...signal
+                }) => ({
+                    ...signal,
+                    performance:
+                        served === null
+                            ? null
+                            : {
+                                  served,
+                                  scores: {
+                                      weight: scoreWeight,
+                                      rating: scoreRating,
+                                      performanceScore: scorePerformance,
+                                  },
+                              },
+                }),
+            );
+            return {
+                signals,
+                totalCount: countRow?.totalCount ?? 0,
+                nextCursor: hasMore && pageRows.length ? makeListCursor(pageRows[pageRows.length - 1]!, input) : null,
+            } satisfies PublicCatalogListSignals_Output;
+        },
+        { isolationLevel: 'repeatable read', accessMode: 'read only' },
+    );
 }
 
-export async function getPublishedSignal(raw: GetSignal_Input) {
+export async function getPublishedSignal(
+    raw: GetSignal_Input,
+    database: SignalDatabase = db,
+): Promise<GetSignal_Output | null> {
     const { id } = GetSignal_Input_Schema.parse(raw);
-    const [signal] = await db
-        .select(signalPublicProjection)
+    const identifier = SignalId_Input_Schema.safeParse({ id });
+    const condition = identifier.success ? eq(Signals_Table.id, identifier.data.id) : eq(Signals_Table.slug, id);
+    const [signal] = await database
+        .select({
+            ...signalPublicProjection,
+            scoreWeight: Signals_Table.weight,
+            scoreRating: Signals_Table.rating,
+            scorePerformance: Signals_Table.performanceScore,
+        })
         .from(Signals_Table)
-        .where(eq(Signals_Table.id, id))
+        .where(condition)
         .limit(1);
     if (!signal) return null;
-    const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(id));
-    return GetSignal_Output_Schema.parse({ ...signal, statistics });
+    const { scoreWeight, scoreRating, scorePerformance, ...publicSignal } = signal;
+    const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id, database));
+    return {
+        ...projectSignalNested(publicSignal),
+        // Scores share the existing public statistics gate.
+        statistics: statistics
+            ? {
+                  ...statistics,
+                  scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance },
+              }
+            : null,
+    } satisfies GetSignal_Output;
 }
 
-// Minimum global reporting volume and bucket frequency for public read access.
-// Suppressed buckets are *unknown*, not zeros; no per-user data is exposed.
-const MIN_PUBLIC_DELIVERIES = 10;
-const MIN_PUBLIC_BUCKET_COUNT = 5;
-
-async function loadPublicSignalStatisticBuckets(id: string) {
-    const rows = await db
+// Suppressed buckets are unknown, not zeros; no per-user data is exposed.
+async function loadPublicSignalStatisticBuckets(
+    id: string,
+    database: SignalDatabase = db,
+): Promise<GetSignalStatistics_Output> {
+    const rows = await database
         .select({
             parameter: SignalStatistics_Table.parameter,
             value: SignalStatistics_Table.value,
@@ -95,11 +229,13 @@ async function loadPublicSignalStatisticBuckets(id: string) {
     const total = rows
         .filter((row) => row.parameter === 'delivery' && row.value === 'served')
         .reduce((count, row) => count + row.count, 0);
-    return GetSignalStatistics_Output_Schema.parse({
+    return {
         signalId: id,
-        available: total >= MIN_PUBLIC_DELIVERIES,
-        buckets: total >= MIN_PUBLIC_DELIVERIES ? rows.filter((row) => row.count >= MIN_PUBLIC_BUCKET_COUNT) : [],
-    });
+        buckets:
+            total >= MIN_PUBLIC_STATISTICS_DELIVERIES
+                ? rows.filter((row) => row.count >= MIN_PUBLIC_STATISTICS_BUCKET_COUNT)
+                : null,
+    } satisfies GetSignalStatistics_Output;
 }
 
 export async function getPublishedSignalStatistics(raw: { id: string }) {

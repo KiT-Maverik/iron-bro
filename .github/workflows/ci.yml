@@ -4,7 +4,8 @@ on:
     push:
         branches: [develop, master]
     pull_request:
-        branches: [develop, master]
+        branches:
+            [develop, master, integration/issue-121-premium-thresholds, integration/iron-bro-2-professional-network]
         types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
 
 permissions:
@@ -33,11 +34,15 @@ jobs:
               env:
                   EVENT_NAME: ${{ github.event_name }}
                   IS_DRAFT: ${{ github.event.pull_request.draft }}
+                  FORCE_PRODUCTION: ${{ contains(github.event.pull_request.body, '<!-- ci:production-quality -->') }}
                   BASE_BRANCH: ${{ github.base_ref }}
                   REF_NAME: ${{ github.ref_name }}
               shell: bash
               run: |
-                  if [[ "$EVENT_NAME" == "pull_request" && "$IS_DRAFT" == "true" ]]; then
+                  if [[ "$EVENT_NAME" == "pull_request" && "$FORCE_PRODUCTION" == "true" ]]; then
+                    echo "value=production" >> "$GITHUB_OUTPUT"
+                    echo "Explicit PR Production Quality request (Draft permitted)"
+                  elif [[ "$EVENT_NAME" == "pull_request" && "$IS_DRAFT" == "true" ]]; then
                     echo "value=draft" >> "$GITHUB_OUTPUT"
                     echo "Draft FastGate"
                   elif [[ "$BASE_BRANCH" == "master" || "$REF_NAME" == "master" ]]; then
@@ -102,3 +107,122 @@ jobs:
               env:
                   CI_PREVIOUS_SHA: ${{ github.event.before }}
               run: npm run ci:format:check
+
+    postgres-integration:
+        name: Review DB integration
+        # Full-quality PRs, ALL master-bound release PRs and post-merge
+        # develop/master pushes: disposable PostgreSQL only, never production.
+        # The populated pre-v2 gate must survive #154 -> #132 -> develop/master.
+        if: >-
+            (github.event_name == 'pull_request' &&
+             (github.base_ref == 'master' ||
+              contains(github.event.pull_request.body, '<!-- ci:production-quality -->'))) ||
+            (github.event_name == 'push' &&
+             (github.ref_name == 'develop' || github.ref_name == 'master'))
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: iron_bro_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d iron_bro_test"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            CI: 'true'
+            DATABASE_URL: postgres://postgres:postgres@localhost:5432/iron_bro_test
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Install dependencies
+              run: npm ci --no-audit --no-fund
+            - name: Build shared dependencies
+              run: npm run app:build:dependencies
+            - name: Initialize the fresh Drizzle schema in ephemeral PostgreSQL
+              run: npm run -w @iron-bro/db db:push -- --force
+            - name: Install fresh-database signal index allocation triggers
+              run: |
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
+            - name: Verify complete Drizzle schema and custom triggers
+              run: npm run -w @iron-bro/db db:verify
+            - name: Regression-test actual minimal Books migration against UUID relationships
+              run: BOOK_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:books
+            - name: Regression-test populated Sources migration
+              run: SOURCES_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:sources
+            - name: Forward-upgrade populated pre-v2 Iron Bro data to v2 (disposable database)
+              # Always when this production-quality PostgreSQL job runs, including
+              # the parent integration PR and both protected-branch push builds.
+              run: bash scripts/ci/test-finalization-populated-upgrade.sh
+
+            - name: Regression-test source affiliation and citation scoring lock ordering
+              run: node shared/db/scripts/testSourceLockOrdering.mjs
+
+            - name: Verify real-DB review lifecycle, concurrency and entitlements
+              run: npm run -w @iron-bro/server test:postgres
+
+            - name: Signed OAuth MCP-to-Express-to-PostgreSQL integration
+              working-directory: frontend/web
+              run: npm exec -- tsx --test ../../scripts/ci/mcp-transport.postgres.integration.ts
+
+            - name: Provision restricted DB Curator roles on disposable PostgreSQL
+              run: |
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/grants.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/access-admin-grants.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE iron_bro_curator WITH PASSWORD 'ephemeral-curator-ci'"
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE iron_bro_access_admin WITH PASSWORD 'ephemeral-admin-ci'"
+
+            - name: Regression-test curator grant reconciliation after populated upgrade
+              run: |
+                  # Simulate the legacy curator role: old identity UPDATE grants exist,
+                  # while newly added Source/Signal Set columns have no grants yet.
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "GRANT UPDATE (type, url) ON sources TO iron_bro_curator; REVOKE UPDATE (affiliations, last_reviewed_commit_sha) ON sources FROM iron_bro_curator; REVOKE UPDATE (source_id) ON signal_sets FROM iron_bro_curator;"
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/grants.sql
+
+            - name: Test actual DB Curator mutations, atomicity and permissions
+              env:
+                  DB_CURATOR_E2E: '1'
+                  DB_CURATOR_DATABASE_URL: postgres://iron_bro_curator:ephemeral-curator-ci@127.0.0.1:5432/iron_bro_test
+                  DB_CURATOR_ACCESS_ADMIN_URL: postgres://iron_bro_access_admin:ephemeral-admin-ci@127.0.0.1:5432/iron_bro_test
+              run: npm run -w @iron-bro/db-curator test:postgres
+
+            - name: Smoke-test model provenance upgrade on populated database
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-d-model-context-taxonomy'
+              run: bash scripts/ci/test-model-provenance-upgrade.sh
+
+            - name: Smoke-test populated assignment upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-l-distributed-review-assignments'
+              run: bash scripts/ci/test-review-assignment-upgrade.sh
+
+            - name: Smoke-test populated contribution restriction upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-c-contribution-entitlement-policy'
+              run: bash scripts/ci/test-contribution-upgrade.sh
+
+            - name: Smoke-test populated report data minimization upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-a-report-data-minimization'
+              run: bash scripts/ci/test-report-minimization-upgrade.sh
+
+            - name: Smoke-test additive threshold migration from populated legacy database
+              if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
+              run: bash scripts/ci/test-thresholds-upgrade.sh
+
+            - name: Smoke-test additive reporter identity migration from populated legacy database
+              if: contains(github.event.pull_request.body, '<!-- ci:reporter-identity-migration-smoke -->')
+              run: bash scripts/ci/test-reporter-identity-upgrade.sh

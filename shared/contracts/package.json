@@ -10,14 +10,14 @@
         "app:build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json -f",
         "code:check-types": "tsc --noEmit -p tsconfig.build.json",
         "code:clean-artifacts": "rm -rf dist",
-        "code:lint": "eslint index.ts mcp api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/books.ts api/sets.ts api/signals --ext ts --report-unused-disable-directives",
-        "code:format": "prettier --write --log-level warn index.ts mcp api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/books.ts api/sets.ts api/signals package.json tsconfig.json tsconfig.build.json",
-        "code:format:check": "prettier --check --log-level warn index.ts mcp api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/books.ts api/sets.ts api/signals package.json tsconfig.json tsconfig.build.json",
+        "code:lint": "eslint index.ts mcp testing api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/sets.ts api/signals --ext ts --report-unused-disable-directives",
+        "code:format": "prettier --write --log-level warn index.ts mcp testing api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/sets.ts api/signals package.json tsconfig.json tsconfig.build.json",
+        "code:format:check": "prettier --check --log-level warn index.ts mcp testing api/index.ts api/mcp.ts api/reporterProfile.ts api/reporters.ts api/sets.ts api/signals package.json tsconfig.json tsconfig.build.json",
         "modules:install": "npm install",
         "modules:reinstall": "rm -rf node_modules && npm install",
         "modules:uninstall": "npm uninstall",
         "modules:update": "npm update",
-        "test": "tsx --test mcp/*.test.ts api/reporters.test.ts api/books.test.ts"
+        "test": "tsx --test mcp/*.test.ts api/reporters.test.ts api/webReviews.test.ts api/signals/*.test.ts"
     },
     "dependencies": {
         "@iron-bro/db": "^0.1.0",
@@ -40,6 +40,10 @@
         "./api": {
             "types": "./dist/api/index.d.ts",
             "import": "./dist/api/index.js"
+        },
+        "./testing/legacy": {
+            "types": "./dist/testing/legacy.d.ts",
+            "import": "./dist/testing/legacy.js"
         }
     }
 }

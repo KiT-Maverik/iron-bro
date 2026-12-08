@@ -1,28 +1,9 @@
 import { inArray, sql } from 'drizzle-orm';
-import { boolean, check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
-
-import { reporterProfileConstraints } from '../constants/reporterProfile.constraints.js';
-import { reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
-import type { reportDisclosureValue } from '../constants/reviewSession.constraints.js';
-
-import type { TechnologyFacetArray, TechnologyFacetKey } from '../constants/signal.constraints.js';
-
+import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table';
-import { SignalSets_Table } from './signalSet.table';
+import { ReviewProfiles_Table } from './reviewProfile.table';
 
-/** Each technology facet accepts suggested values and arbitrary new strings. */
-export type ReviewProjectFacet<K extends TechnologyFacetKey = TechnologyFacetKey> =
-    TechnologyFacetArray<K> | typeof reportDisclosureValue;
-
-export type ReviewProjectContext = Partial<{
-    [K in TechnologyFacetKey]: ReviewProjectFacet<K>;
-}>;
-
-/**
- * One signal-delivery request, not a multi-batch review orchestrator.
- * isReported reflects complete reporting of all issued checks and all context facets.
- * The MCP report handler must reconcile it in the SAME transaction as the partial report.
- */
+/** A durable multi-delivery, owner-scoped logical review. */
 export const ReviewSessions_Table = pgTable(
     'review_sessions',
     {
@@ -30,99 +11,81 @@ export const ReviewSessions_Table = pgTable(
         userId: uuid('user_id')
             .notNull()
             .references(() => Users_Table.id, { onDelete: 'restrict' }),
-        /** The set used to issue this review, when explicitly selected. */
-        signalSetId: text('signal_set_id').references(() => SignalSets_Table.id, { onDelete: 'set null' }),
-        /** Snapshot of premium entitlement when this request was served. */
-        isPremium: boolean('is_premium').notNull().default(false),
-        /** True only after every served check and context field has been reported. */
-        isReported: boolean('is_reported').notNull().default(false),
-        /** Incrementally filled as reports arrive; withheld is a valid final facet value. */
-        projectContext: jsonb('project_context')
-            .$type<ReviewProjectContext>()
+        reviewProfileId: uuid('review_profile_id').references(() => ReviewProfiles_Table.id, { onDelete: 'set null' }),
+        profileSnapshot: jsonb('profile_snapshot').$type<Record<string, unknown>>(),
+        /** Immutable selection plan captured at creation. Null for pre-migration reviews. */
+        selectionSnapshot: jsonb('selection_snapshot').$type<Record<string, unknown>>(),
+        /** Strict per-delivery size, separate from the total population cap. */
+        batchSize: integer('batch_size').notNull().default(10),
+        /** Creation idempotency is separate from per-delivery idempotency. */
+        creationKey: uuid('creation_key'),
+        creationFingerprint: text('creation_fingerprint'),
+        selectionLimit: integer('selection_limit'),
+        selectionCount: integer('selection_count').notNull().default(0),
+        /** Sequential issuance position; distributed assignments will own their own cursors. */
+        nextPosition: integer('next_position').notNull().default(0),
+        name: text('name'),
+        description: text('description'),
+        createdTier: text('created_tier', { enum: ['free', 'premium'] })
             .notNull()
-            .default(sql`'{}'::jsonb`),
-        /** Self-reported organization name, 'withheld', or null until supplied. Never verified. */
-        company: text('company'),
-        agent: text('agent'),
-        executionPlatform: text('execution_platform'),
-        provider: text('provider'),
-        model: text('model'),
-        modelVersion: text('model_version'),
-        modelIdentitySource: text('model_identity_source', {
-            enum: reviewSessionConstraints.modelIdentitySource.enum,
-        }),
-        /** Optional consented snapshot at reporting time; never infer from authentication or a public profile. */
-        professionalBackground: text('professional_background', {
-            enum: reporterProfileConstraints.professionalBackground.enum,
-        }),
-        engineeringExperience: text('engineering_experience', {
-            enum: reporterProfileConstraints.engineeringExperience.enum,
-        }),
-        aiCodingExperience: text('ai_coding_experience', { enum: reporterProfileConstraints.aiCodingExperience.enum }),
-        aiCodingAdoption: text('ai_coding_adoption', { enum: reporterProfileConstraints.aiCodingAdoption.enum }),
-        /** Optional context about the reviewed repository, not the reporter's permanent identity. */
-        repositoryType: text('repository_type', { enum: reviewSessionConstraints.repositoryType.enum }),
-        repositoryMaturity: text('repository_maturity', { enum: reviewSessionConstraints.repositoryMaturity.enum }),
-        codeOrigin: text('code_origin', { enum: reviewSessionConstraints.codeOrigin.enum }),
-        repositoryRelationship: text('repository_relationship', {
-            enum: reviewSessionConstraints.repositoryRelationship.enum,
-        }),
+            .default('free'),
+        status: text('status', { enum: ['open', 'completed', 'cancelled'] })
+            .notNull()
+            .default('open'),
+        visibility: text('visibility', { enum: ['private', 'unlisted'] })
+            .notNull()
+            .default('private'),
+        shareTokenHash: text('share_token_hash'),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-        /** Timestamp of completed reporting; partial reports leave it null. */
-        reportedAt: timestamp('reported_at', { withTimezone: true }),
+        updatedAt: timestamp('updated_at', { withTimezone: true })
+            .notNull()
+            .defaultNow()
+            .$onUpdate(() => new Date()),
+        completedAt: timestamp('completed_at', { withTimezone: true }),
     },
     (table) => [
-        index('review_sessions_created_at_idx').on(table.createdAt),
-        index('review_sessions_user_id_idx').on(table.userId),
-        index('review_sessions_signal_set_id_idx').on(table.signalSetId),
-        /** A free account may hold only one pending delivery; premium deliveries do not block. */
-        uniqueIndex('review_sessions_user_pending_free_uq')
+        index('logical_reviews_user_created_idx').on(table.userId, table.createdAt),
+        uniqueIndex('logical_reviews_creation_key_uq').on(table.userId, table.creationKey),
+        // New frozen reviews share one open owner-level session. Legacy session writers
+        // are handed off to #138 for full unification without breaking old flows.
+        uniqueIndex('logical_reviews_one_open_frozen_uq')
             .on(table.userId)
-            .where(sql`${table.isPremium} = false AND ${table.isReported} = false`),
-        check('review_sessions_reported_at_consistent', sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`),
+            .where(sql`${table.status} = 'open' AND ${table.selectionSnapshot} IS NOT NULL`),
         check(
-            'review_sessions_company_valid',
-            sql`${table.company} IS NULL OR (length(btrim(${table.company})) BETWEEN 1 AND 200)`,
+            'logical_reviews_creation_fingerprint_valid',
+            sql`(${table.creationKey} IS NULL AND ${table.creationFingerprint} IS NULL) OR (${table.creationKey} IS NOT NULL AND ${table.creationFingerprint} ~ '^[a-f0-9]{64}$')`,
         ),
-        check('review_sessions_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
+        check('logical_reviews_batch_size_valid', sql`${table.batchSize} IN (10,20,30,40,50)`),
         check(
-            'review_sessions_professional_background_valid',
-            sql`${table.professionalBackground} IS NULL OR ${inArray(table.professionalBackground, [...reporterProfileConstraints.professionalBackground.enum]).inlineParams()}`,
-        ),
-        check(
-            'review_sessions_engineering_experience_valid',
-            sql`${table.engineeringExperience} IS NULL OR ${inArray(table.engineeringExperience, [...reporterProfileConstraints.engineeringExperience.enum]).inlineParams()}`,
+            'logical_reviews_selection_limit_valid',
+            sql`${table.selectionLimit} IS NULL OR ${table.selectionLimit} > 0`,
         ),
         check(
-            'review_sessions_ai_coding_experience_valid',
-            sql`${table.aiCodingExperience} IS NULL OR ${inArray(table.aiCodingExperience, [...reporterProfileConstraints.aiCodingExperience.enum]).inlineParams()}`,
+            'logical_reviews_selection_progress_valid',
+            sql`${table.selectionCount} >= 0 AND ${table.nextPosition} >= 0 AND ${table.nextPosition} <= ${table.selectionCount}`,
         ),
         check(
-            'review_sessions_ai_coding_adoption_valid',
-            sql`${table.aiCodingAdoption} IS NULL OR ${inArray(table.aiCodingAdoption, [...reporterProfileConstraints.aiCodingAdoption.enum]).inlineParams()}`,
+            'logical_reviews_selection_snapshot_object',
+            sql`${table.selectionSnapshot} IS NULL OR jsonb_typeof(${table.selectionSnapshot}) = 'object'`,
+        ),
+        index('logical_reviews_profile_id_idx').on(table.reviewProfileId),
+        uniqueIndex('logical_reviews_share_token_hash_uq').on(table.shareTokenHash),
+        check('logical_reviews_created_tier_valid', inArray(table.createdTier, ['free', 'premium']).inlineParams()),
+        check('logical_reviews_status_valid', inArray(table.status, ['open', 'completed', 'cancelled']).inlineParams()),
+        check('logical_reviews_visibility_valid', inArray(table.visibility, ['private', 'unlisted']).inlineParams()),
+        check(
+            'logical_reviews_share_token_format',
+            sql`${table.shareTokenHash} IS NULL OR ${table.shareTokenHash} ~ '^[a-f0-9]{64}$'`,
         ),
         check(
-            'review_sessions_repository_type_valid',
-            sql`${table.repositoryType} IS NULL OR ${inArray(table.repositoryType, [...reviewSessionConstraints.repositoryType.enum]).inlineParams()}`,
+            'logical_reviews_name_valid',
+            sql`${table.name} IS NULL OR length(btrim(${table.name})) BETWEEN 1 AND 120`,
         ),
         check(
-            'review_sessions_repository_maturity_valid',
-            sql`${table.repositoryMaturity} IS NULL OR ${inArray(table.repositoryMaturity, [...reviewSessionConstraints.repositoryMaturity.enum]).inlineParams()}`,
-        ),
-        check(
-            'review_sessions_code_origin_valid',
-            sql`${table.codeOrigin} IS NULL OR ${inArray(table.codeOrigin, [...reviewSessionConstraints.codeOrigin.enum]).inlineParams()}`,
-        ),
-        check(
-            'review_sessions_repository_relationship_valid',
-            sql`${table.repositoryRelationship} IS NULL OR ${inArray(table.repositoryRelationship, [...reviewSessionConstraints.repositoryRelationship.enum]).inlineParams()}`,
-        ),
-        check(
-            'review_sessions_identity_source_valid',
-            sql`${table.modelIdentitySource} IS NULL OR ${inArray(table.modelIdentitySource, [...reviewSessionConstraints.modelIdentitySource.enum]).inlineParams()}`,
+            'logical_reviews_completed_at_consistent',
+            sql`(${table.status} = 'completed') = (${table.completedAt} IS NOT NULL)`,
         ),
     ],
 );
-
 export type ReviewSession_Select = typeof ReviewSessions_Table.$inferSelect;
 export type ReviewSession_Insert = typeof ReviewSessions_Table.$inferInsert;

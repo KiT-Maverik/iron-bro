@@ -4,7 +4,7 @@ import { getRestrictedImportsConfig } from '../../eslint-rules.mjs';
 
 export default tseslint.config(
     {
-        ignores: ['dist/**', 'node_modules/**'],
+        ignores: ['dist/**', 'node_modules/**', '**/docs/testing/coverage/**', '**/docs/testing/generated/**'],
     },
     {
         files: ['**/*.ts', '**/*.tsx'],

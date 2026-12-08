@@ -3,20 +3,27 @@ import { boolean, check, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-c
 import { reporterProfileConstraints } from '../constants/reporterProfile.constraints.js';
 import { Users_Table } from './user.table';
 
-/** Optional contributor identity; never inferred from mere authentication. */
+/** A pseudonymous contributor persona, never a verified real-world identity. */
 export const ReporterProfiles_Table = pgTable(
     'reporter_profiles',
     {
         userId: uuid('user_id')
             .primaryKey()
             .references(() => Users_Table.id, { onDelete: 'cascade' }),
-        /** Stable opaque public URL identifier, independent from the authentication user ID. */
+        /** Stable opaque public ID, independent from authentication and reports. */
         publicId: uuid('public_id').notNull().defaultRandom().unique(),
-        firstName: text('first_name').notNull(),
-        lastName: text('last_name').notNull(),
-        linkedinUrl: text('linkedin_url').notNull(),
-        /** Optional professional link; not identity verification. */
-        githubUrl: text('github_url'),
+        displayName: text('display_name').notNull().default('Iron Bro'),
+        identityType: text('identity_type', { enum: ['meatbag', 'iron-bro'] })
+            .notNull()
+            .default('iron-bro'),
+        /** Sensitive OPTIONAL web-only disclosures. NULL is the default. */
+        firstName: text('first_name'),
+        lastName: text('last_name'),
+        linkedinId: text('linkedin_id'),
+        /** Explicit browser-session acknowledgement. Legacy rows are NOT silently consented. */
+        personalIdentityConsentAt: timestamp('personal_identity_consent_at', { withTimezone: true }),
+        /** Existing optional, self-reported survey properties. */
+        githubUsername: text('github_username'),
         professionalBackground: text('professional_background', {
             enum: reporterProfileConstraints.professionalBackground.enum,
         }),
@@ -33,9 +40,17 @@ export const ReporterProfiles_Table = pgTable(
             .$onUpdate(() => new Date()),
     },
     (table) => [
+        check('reporter_profiles_persona_type_valid', sql`${table.identityType} IN ('meatbag', 'iron-bro')`),
+        check('reporter_profiles_display_name_length_valid', sql`length(btrim(${table.displayName})) BETWEEN 2 AND 64`),
         check(
-            'reporter_profiles_github_url_valid',
-            sql`${table.githubUrl} IS NULL OR length(btrim(${table.githubUrl})) BETWEEN 1 AND 2048`,
+            'reporter_profiles_linkedin_id_valid',
+            sql`${table.linkedinId} IS NULL OR ${table.linkedinId} ~ '^[A-Za-z0-9][A-Za-z0-9-]{1,98}[A-Za-z0-9]$'`,
+        ),
+        check(
+            'reporter_profiles_github_username_valid',
+            sql`${table.githubUsername} IS NULL OR
+                (${table.githubUsername} ~ '^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$'
+                 AND ${table.githubUsername} NOT LIKE '%--%')`,
         ),
         check(
             'reporter_profiles_professional_background_valid',

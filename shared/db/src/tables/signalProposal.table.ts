@@ -1,12 +1,12 @@
 import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/signal.constraints.js';
-import type { SignalReporter, SignalSupportingPublication } from '../schemas/signalAttribution.schema.js';
+import type { SignalReporter } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm/pg-core';
 
 import { signalProposalConstraints } from '../constants/signalProposal.constraints.js';
 
-import { SignalCategory_Enum, Signals_Table } from './signal.table';
+import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from './signal.table';
 import { ReporterProfiles_Table } from './reporterProfile.table';
 
 /** Editorial inbox; proposals never become published signals without approval. */
@@ -15,14 +15,12 @@ export const SignalProposals_Table = pgTable(
     {
         id: uuid('id').defaultRandom().primaryKey(),
         status: text('status', { enum: signalProposalConstraints.status.enum }).notNull().default('pending'),
-        approvedSignalId: text('approved_signal_id').references(() => Signals_Table.id, { onDelete: 'restrict' }),
+        approvedSignalId: uuid('approved_signal_id').references(() => Signals_Table.id, { onDelete: 'restrict' }),
         name: text('name').notNull(),
         summary: text('summary').notNull(),
         source: text('source', { enum: signalProposalConstraints.source.enum }).notNull(),
-        categories: SignalCategory_Enum('categories')
-            .array()
-            .notNull()
-            .default(sql`ARRAY[]::signal_category[]`),
+        category: SignalCategory_Enum('category').notNull(),
+        areas: SignalArea_Enum('areas').array().notNull(),
         architectureStyles: text('architecture_styles')
             .array()
             .$type<ArchitectureStyleArray>()
@@ -62,10 +60,8 @@ export const SignalProposals_Table = pgTable(
         problem: text('problem').notNull(),
         consequences: text('consequences').notNull(),
         detection: text('detection').notNull(),
-        remediation: text('remediation').notNull(),
+        recommendations: text('recommendations').notNull(),
         exceptions: text('exceptions').notNull(),
-        /** Nullable SQL column; authoring must explicitly supply publications or null. */
-        supportingPublications: jsonb('supporting_publications').$type<SignalSupportingPublication[]>(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
         /** Historical attribution snapshots are preserved; new submissions use the profile link. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
@@ -78,13 +74,14 @@ export const SignalProposals_Table = pgTable(
     (table) => [
         index('signal_proposals_status_created_idx').on(table.status, table.createdAt),
         index('signal_proposals_reporter_user_idx').on(table.reporterUserId),
+        check('signal_proposals_areas_nonempty', sql`cardinality(${table.areas}) > 0`),
+        check(
+            'signal_proposals_cross_cutting_exclusive',
+            sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`,
+        ),
         check(
             'signal_proposals_status_valid',
             inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams(),
-        ),
-        check(
-            'signal_proposals_supporting_publications_array',
-            sql`${table.supportingPublications} IS NULL OR jsonb_typeof(${table.supportingPublications}) = 'array'`,
         ),
         check(
             'signal_proposals_reporter_object',

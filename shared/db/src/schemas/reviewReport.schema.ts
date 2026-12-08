@@ -1,15 +1,23 @@
 import { z } from 'zod';
 
-import { reportDisclosureValue, reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
+import { reportDisclosureValue } from '../constants/reviewSession.constraints.js';
 import { reviewCheckConstraints, reportedCheckStatuses } from '../constants/reviewCheck.constraints.js';
 import { technologyFacetKeys } from '../constants/signal.constraints.js';
+import { containsLikelyPrivateContent } from './disclosureSafety.js';
+import { CheckModelProvenance_Schema } from './modelProvenance.schema.js';
 
 /**
- * An MCP report may update a subset of signal checks and project-context facets.
- * Every submitted check object has all required fields, including explicit
- * 'withheld' where the user does not disclose outcomes.
+ * MCP reports may submit subsets of the issued signal checks. Every call must
+ * disclose ALL six technology facets (or explicitly 'withheld');
+ * every submitted check must disclose its own outcome and signal feedback.
  */
-export const ReviewReportFacet_Schema = z.union([z.array(z.string().min(1)), z.literal(reportDisclosureValue)]);
+/** Bound free-text facets to prevent oversized report and signal-filter payloads. */
+export const ReviewReportFacet_Schema = z.union([
+    // This shared facet schema is also serialized by the DB safe-schema
+    // generator for review profiles. Runtime-only privacy checks belong below.
+    z.array(z.string().min(1).max(128)).max(32),
+    z.literal(reportDisclosureValue),
+]);
 
 export const ReviewProjectContextPatch_Schema = z
     .object(
@@ -20,23 +28,78 @@ export const ReviewProjectContextPatch_Schema = z
     )
     .strict();
 
+/** Report-level context is mandatory on every call and screened at ingestion. */
+export const ReviewProjectContextReport_Schema = ReviewProjectContextPatch_Schema.required().superRefine(
+    (projectContext, context) => {
+        for (const key of technologyFacetKeys) {
+            const values = projectContext[key];
+            if (!Array.isArray(values)) continue;
+            for (const [index, name] of values.entries()) {
+                if (name.trim().length === 0 || containsLikelyPrivateContent(name, 'technology')) {
+                    context.addIssue({
+                        code: 'custom',
+                        path: [key, index],
+                        message: 'Use public technology names only, no code or private identifiers',
+                    });
+                }
+            }
+        }
+    },
+);
+
 export const ReviewReportItem_Schema = z
     .object({
-        signalId: z.string().min(reviewCheckConstraints.signalId.minLength),
+        signalId: z.uuid(),
         checkStatus: z.enum(reportedCheckStatuses),
         finding: z.enum(reviewCheckConstraints.finding.enum),
         userVerdict: z.enum(reviewCheckConstraints.userVerdict.enum),
         fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
-        userNote: z.string().min(1),
+        userNote: z
+            .string()
+            .trim()
+            .min(reviewCheckConstraints.userNote.minLength)
+            .max(reviewCheckConstraints.userNote.maxLength)
+            .refine(
+                (value) => !containsLikelyPrivateContent(value) && !/^(skipped|withheld)$/i.test(value),
+                'Omit the optional note instead of disclosing private content or placeholders',
+            )
+            .optional(),
+        /** Explicit signal-document assessment independent of code findings. */
+        signalFeedback: z.enum(reviewCheckConstraints.signalFeedback.enum),
+        modelProvenance: CheckModelProvenance_Schema.optional(),
+        signalFeedbackNote: z
+            .string()
+            .trim()
+            .min(reviewCheckConstraints.signalFeedbackNote.minLength)
+            .max(reviewCheckConstraints.signalFeedbackNote.maxLength)
+            .refine(
+                (value) => !containsLikelyPrivateContent(value) && !/^(skipped|withheld)$/i.test(value),
+                'Omit the optional explanation instead of disclosing private content',
+            )
+            .optional(),
     })
     .strict()
     .superRefine((item, context) => {
+        if (item.modelProvenance?.reviewingModel && item.checkStatus !== 'checked') {
+            context.addIssue({
+                code: 'custom',
+                path: ['modelProvenance', 'reviewingModel'],
+                message: 'A reviewing model can only be attributed to a check actually performed',
+            });
+        }
+        if (item.modelProvenance?.fixingModel && item.fixStatus !== 'fixed') {
+            context.addIssue({
+                code: 'custom',
+                path: ['modelProvenance', 'fixingModel'],
+                message: 'A fixing model requires an explicitly completed fix',
+            });
+        }
         if (item.checkStatus === 'withheld') {
             if (
                 item.finding !== 'withheld' ||
                 item.userVerdict !== 'withheld' ||
                 item.fixStatus !== 'withheld' ||
-                item.userNote !== 'withheld'
+                item.userNote !== undefined
             ) {
                 context.addIssue({
                     code: 'custom',
@@ -52,7 +115,7 @@ export const ReviewReportItem_Schema = z
                 item.finding !== 'skipped' ||
                 item.userVerdict !== 'skipped' ||
                 item.fixStatus !== 'skipped' ||
-                item.userNote !== 'skipped'
+                item.userNote !== undefined
             ) {
                 context.addIssue({
                     code: 'custom',
@@ -75,7 +138,7 @@ export const ReviewReportItem_Schema = z
             item.finding !== 'suspected' &&
             (!['skipped', 'withheld'].includes(item.userVerdict) ||
                 !['skipped', 'withheld'].includes(item.fixStatus) ||
-                !['skipped', 'withheld'].includes(item.userNote))
+                item.userNote !== undefined)
         ) {
             context.addIssue({
                 code: 'custom',
@@ -100,15 +163,10 @@ export const ReviewReportItem_Schema = z
 export const ReviewReport_Schema = z
     .object({
         requestId: z.uuid(),
-        /** Optional per call; required (or withheld) before the complete free report. */
-        company: z
-            .string()
-            .trim()
-            .min(reviewSessionConstraints.company.minLength)
-            .max(reviewSessionConstraints.company.maxLength)
-            .optional(),
         checks: z.array(ReviewReportItem_Schema),
-        projectContext: ReviewProjectContextPatch_Schema,
+        projectContext: ReviewProjectContextReport_Schema,
+        /** Opaque stateless capability; never persisted in a report row. */
+        securityAuthorizationToken: z.string().min(1).max(4096).optional(),
     })
     .strict()
     .superRefine((report, context) => {
@@ -122,18 +180,6 @@ export const ReviewReport_Schema = z
                 });
             }
             seen.add(check.signalId);
-        }
-
-        if (
-            report.checks.length === 0 &&
-            Object.keys(report.projectContext).length === 0 &&
-            report.company === undefined
-        ) {
-            context.addIssue({
-                code: 'custom',
-                path: ['checks'],
-                message: 'Report must contain at least one result, project-context field, or company',
-            });
         }
     });
 

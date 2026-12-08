@@ -9,12 +9,13 @@ import {
 
 const publication = {
     title: 'A published software-engineering study',
-    link: 'https://example.org/publication',
+    type: 'article' as const,
+    url: 'https://example.org/publication',
 };
 const reporter = {
     firstName: 'Ada',
     lastName: 'Lovelace',
-    linkedinUrl: 'https://www.linkedin.com/in/ada-lovelace',
+    linkedinId: 'ada-lovelace',
 };
 
 describe('signal attribution schemas', () => {
@@ -58,44 +59,64 @@ describe('signal attribution schemas', () => {
 
     test('requires publication titles and valid web links', () => {
         assert.equal(SignalSupportingPublication_Schema.safeParse(publication).success, true);
-        assert.equal(
-            SignalSupportingPublication_Schema.safeParse({ title: ' ', link: publication.link }).success,
-            false,
-        );
+        assert.equal(SignalSupportingPublication_Schema.safeParse({ title: ' ', url: publication.url }).success, false);
         assert.equal(SignalSupportingPublication_Schema.safeParse({ title: publication.title }).success, false);
+        assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, url: 'not a url' }).success, false);
         assert.equal(
-            SignalSupportingPublication_Schema.safeParse({ ...publication, link: 'not a url' }).success,
-            false,
-        );
-        assert.equal(
-            SignalSupportingPublication_Schema.safeParse({ ...publication, link: 'javascript:alert(1)' }).success,
+            SignalSupportingPublication_Schema.safeParse({ ...publication, url: 'javascript:alert(1)' }).success,
             false,
         );
         assert.equal(
             SignalSupportingPublication_Schema.safeParse({ ...publication, unexpected: 'value' }).success,
             false,
         );
+        for (const link of [
+            'https://user:password@example.org/post',
+            'https://example.org@evil.example/post',
+            'data:text/html,<script>alert(1)</script>',
+            'https://example.org/' + 'x'.repeat(2100),
+        ]) {
+            assert.equal(SignalSupportingPublication_Schema.safeParse({ ...publication, url: link }).success, false);
+        }
+        assert.equal(
+            SignalSupportingPublication_Schema.safeParse({
+                ...publication,
+                title: `Bad${String.fromCharCode(0x202e)}title`,
+            }).success,
+            false,
+        );
     });
 
-    test('requires a personal LinkedIn URL for a named reporter', () => {
+    test('requires a safe personal LinkedIn identifier, not an externally supplied URL', () => {
         assert.equal(SignalReporter_Schema.safeParse(reporter).success, true);
+        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinId: 'john-smith-123' }).success, true);
+        for (const badId of [
+            '',
+            'ab',
+            '-leading-hyphen',
+            'trailing-hyphen-',
+            'https://linkedin.com/in/person',
+            'https://linkedin.com.evil.example/in/person',
+            'javascript:alert(1)',
+            '../evil',
+            'joe?redirect=https://evil.example',
+            'a'.repeat(101),
+        ]) {
+            assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinId: badId }).success, false);
+        }
+        assert.equal(
+            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/in/person' }).success,
+            false,
+        );
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, firstName: '' }).success, false);
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, lastName: ' ' }).success, false);
         assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/in/person' }).success,
-            true,
-        );
-        assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/company/a' }).success,
-            false,
-        );
-        assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com.evil.example/in/person' })
+            SignalReporter_Schema.safeParse({ ...reporter, firstName: `Ada${String.fromCharCode(0x202e)}.exe` })
                 .success,
             false,
         );
         assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'http://linkedin.com/in/person' }).success,
+            SignalReporter_Schema.safeParse({ ...reporter, lastName: `Bob${String.fromCharCode(10)}Evil` }).success,
             false,
         );
         assert.equal(SignalReporter_Schema.safeParse({ ...reporter, unknown: true }).success, false);
@@ -103,11 +124,13 @@ describe('signal attribution schemas', () => {
 
     test('normalizes surrounding whitespace without changing metadata semantics', () => {
         const result = SignalAttribution_Schema.parse({
-            supportingPublications: [{ title: '  Research paper  ', link: '  https://example.org/paper  ' }],
+            supportingPublications: [
+                { type: 'article', title: '  Research paper  ', url: '  https://example.org/paper  ' },
+            ],
             reporter: { ...reporter, firstName: '  Ada  ' },
         });
         assert.equal(result.supportingPublications?.[0].title, 'Research paper');
-        assert.equal(result.supportingPublications?.[0].link, 'https://example.org/paper');
+        assert.equal(result.supportingPublications?.[0].url, 'https://example.org/paper');
         assert.equal(result.reporter?.firstName, 'Ada');
     });
 });

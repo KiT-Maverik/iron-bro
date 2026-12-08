@@ -16,8 +16,7 @@ type SqlExecutor = {
  *
  * A request is fully reported iff it has issued checks, every issued check has
  * an answer (including skipped/withheld), and all six project context facets
- * are present (including values of 'withheld'), and company is disclosed
- * or explicitly 'withheld'.
+ * are present (including values of 'withheld'). Optional notes are not required.
  */
 const projectContextKeysSql = sql.join(
     technologyFacetKeys.map((key) => sql`${key}`),
@@ -32,21 +31,20 @@ export const syncReviewReportedState = (executor: SqlExecutor, requestId: string
                 (
                     EXISTS (
                         SELECT 1 FROM review_checks AS checks
-                        WHERE checks.review_session_id = sessions.id
+                        WHERE checks.signal_delivery_id = sessions.id
                     )
                     AND NOT EXISTS (
                         SELECT 1 FROM review_checks AS checks
-                        WHERE checks.review_session_id = sessions.id
+                        WHERE checks.signal_delivery_id = sessions.id
                           AND checks.check_status = 'served'
                     )
                     AND sessions.project_context ?& ARRAY[${projectContextKeysSql}]::text[]
-                    AND sessions.company IS NOT NULL
                 ) AS complete
-            FROM review_sessions AS sessions
+            FROM signal_deliveries AS sessions
             WHERE sessions.id = ${requestId}::uuid
             FOR UPDATE
         )
-        UPDATE review_sessions AS sessions
+        UPDATE signal_deliveries AS sessions
         SET
             is_reported = completion.complete,
             reported_at = CASE

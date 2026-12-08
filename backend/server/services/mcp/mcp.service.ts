@@ -1,39 +1,64 @@
-import { and, asc, count, eq, gt, sql, type SQL } from 'drizzle-orm';
+import { and, count, eq, sql } from 'drizzle-orm';
+import { supportingPublicationsProjection } from '../signals/supportingPublications.projection.js';
+import { retryReportTransaction } from './selectionSnapshot.js';
 import {
-    createReportRequiredError,
     ReviewChecks_Table,
+    SignalDeliveries_Table,
     ReviewSessions_Table,
+    ReviewLifecycleIntents_Table,
     SignalProposals_Table,
+    SignalProposalSources_Table,
     Signals_Table,
     SignalStatistics_Table,
-    Subscriptions_Table,
     Users_Table,
     ReporterProfiles_Table,
-    SignalSets_Table,
-    SignalSetStatistics_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
-import { technologyFacetKeys } from '@iron-bro/db/safe';
 import {
-    AddSignalApi_Response_Schema,
-    GetSignalsApi_Response_Schema,
-    GetSignalsPremiumApi_Response_Schema,
-    ReportApi_Response_Schema,
-} from '@iron-bro/contracts/api';
-import type { AddSignalApi_Request, GetSignalsApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
+    SourceInput_Schema,
+    technologyFacetKeys,
+    SIGNAL_SCORING_LOCK_NAMESPACE,
+    SIGNAL_SCORING_LOCK_KEY,
+} from '@iron-bro/db/safe';
+import type { AddSignalApi_Response, ReportApi_Response } from '@iron-bro/contracts/api';
+import type { AddSignalApi_Request, ReportApi_Request } from '@iron-bro/contracts/api';
 import { AddSignal_Validation_Schema, Report_Validation_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
-import { collectDeliveryIncrements, collectStatisticIncrements, selectUnreportedChecks } from './report-statistics.js';
-import { createSignalPage, readSignalCursor } from './signalCursor.js';
+import { collectStatisticIncrements, matchesReportFacet, matchesReportedAnswer } from './report-statistics.js';
+import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
+import { recordReviewReport } from './reviewSessionStatistics.service.js';
+import { verifySecurityGrant } from '../security/securityReportJwt.js';
+import {
+    hasPersonalIdentity,
+    isSafeProtectedSecurityWithheld,
+    securityAuthorizationPath,
+    protectedSecurityWithheldCheckIds,
+    SECURITY_SIGNAL_CATEGORY,
+} from '../security/securityReportPolicy.js';
+import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
+import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
+import { autoCompleteFrozenReview } from './reviewSession.service.js';
+import { findOrCreateSource } from './sourceCatalog.service.js';
+import {
+    getContributionEntitlementInTransaction,
+    applyAcceptedReportContribution,
+} from '../contribution/contribution.service.js';
+import {
+    consentAwareSignalReporter,
+    consentedSignalReporterPersona,
+} from '../signals/reporterAttribution.projection.js';
 
-const projection = {
+export const projection = {
     id: Signals_Table.id,
+    index: Signals_Table.index,
+    code: sql<string>`${Signals_Table.category} || '-' || lpad(${Signals_Table.index}::text, greatest(length(${Signals_Table.index}::text), 3), '0')`,
     name: Signals_Table.name,
     summary: Signals_Table.summary,
     source: Signals_Table.source,
-    categories: Signals_Table.categories,
+    category: Signals_Table.category,
+    areas: Signals_Table.areas,
     architectureStyles: Signals_Table.architectureStyles,
     languages: Signals_Table.languages,
     frameworks: Signals_Table.frameworks,
@@ -44,39 +69,12 @@ const projection = {
     problem: Signals_Table.problem,
     consequences: Signals_Table.consequences,
     detection: Signals_Table.detection,
-    remediation: Signals_Table.remediation,
+    recommendations: Signals_Table.recommendations,
     exceptions: Signals_Table.exceptions,
-    supportingPublications: Signals_Table.supportingPublications,
-    reporter: Signals_Table.reporter,
+    supportingPublications: supportingPublicationsProjection,
+    reporter: consentAwareSignalReporter,
+    reporterPersona: consentedSignalReporterPersona,
 } as const;
-
-/** DB filters are parameterized. Category and set membership can be intersected. */
-const buildPredicates = (input: GetSignalsApi_Request): SQL[] => {
-    const result: SQL[] = [];
-    if (input.category) result.push(sql`${input.category} = ANY(${Signals_Table.categories})`);
-    if (input.setId)
-        result.push(sql`${Signals_Table.id} IN (
-    SELECT unnest(${SignalSets_Table.signalIds}) FROM ${SignalSets_Table}
-    WHERE ${SignalSets_Table.id} = ${input.setId}
-  )`);
-    if (input.architectureStyles?.length) {
-        result.push(sql`(${Signals_Table.architectureStyles} && ${input.architectureStyles}::text[]
-      OR 'agnostic' = ANY(${Signals_Table.architectureStyles}))`);
-    }
-    const facets = input.projectContext;
-    if (facets) {
-        for (const key of technologyFacetKeys) {
-            const values = facets[key];
-            if (values === undefined || values === 'withheld' || values.length === 0) continue;
-            const column = Signals_Table[key];
-            const match = sql`${column} && ${values}::text[]`;
-            result.push(
-                key === 'languages' || key === 'frameworks' ? sql`(${match} OR 'agnostic' = ANY(${column}))` : match,
-            );
-        }
-    }
-    return result;
-};
 
 const checkIdentityExists = async (executor: typeof db, userId: string) => {
     const [user] = await executor
@@ -87,162 +85,112 @@ const checkIdentityExists = async (executor: typeof db, userId: string) => {
     if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
 };
 
-export async function deliverSignals(input: GetSignalsApi_Request, userId: string, isPremium: boolean) {
-    if (!input.category && !input.setId) {
-        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Provide category, setId, or both');
-    }
-    // Validate the opaque cursor and its filter binding before touching the database.
-    const after = readSignalCursor(input);
-    // The check and delivery are one transaction; the partial unique index also guards racing free requests.
-    return db.transaction(async (tx) => {
-        const [user] = await tx
-            .select({ id: Users_Table.id })
-            .from(Users_Table)
-            .where(eq(Users_Table.id, userId))
-            .limit(1);
-        if (!user) throw new McpHttpError(403, 'UNKNOWN_USER', 'MCP account is not provisioned');
-        const [profile] = await tx
-            .select({ userId: ReporterProfiles_Table.userId })
-            .from(ReporterProfiles_Table)
-            .where(eq(ReporterProfiles_Table.userId, userId))
-            .limit(1);
-        const hasReporterProfile = Boolean(profile);
-        if (isPremium) {
-            const [subscription] = await tx
-                .select({ id: Subscriptions_Table.id })
-                .from(Subscriptions_Table)
-                .where(
-                    and(
-                        eq(Subscriptions_Table.userId, userId),
-                        eq(Subscriptions_Table.status, 'active'),
-                        gt(Subscriptions_Table.currentPeriodEnd, new Date()),
-                    ),
-                )
-                .limit(1);
-            if (!subscription)
-                throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified premium subscription required');
-        } else {
-            const [pending] = await tx
-                .select()
-                .from(ReviewSessions_Table)
-                .where(
-                    and(
-                        eq(ReviewSessions_Table.userId, userId),
-                        eq(ReviewSessions_Table.isPremium, false),
-                        eq(ReviewSessions_Table.isReported, false),
-                    ),
-                )
-                .limit(1);
-            if (pending) {
-                const checks = await tx
-                    .select({
-                        signalId: ReviewChecks_Table.signalId,
-                        checkStatus: ReviewChecks_Table.checkStatus,
-                        name: Signals_Table.name,
-                        summary: Signals_Table.summary,
-                    })
-                    .from(ReviewChecks_Table)
-                    .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-                    .where(eq(ReviewChecks_Table.reviewSessionId, pending.id));
-                const pendingChecks = checks.filter((c) => c.checkStatus === 'served');
-                const details = createReportRequiredError({
-                    requestId: pending.id,
-                    totalChecks: checks.length,
-                    pendingChecks: pendingChecks.map((c) => ({
-                        signalId: c.signalId,
-                        name: c.name,
-                        summary: c.summary,
-                    })),
-                    missingProjectContext: technologyFacetKeys.filter((k) => !(k in pending.projectContext)),
-                    missingCompany: pending.company === null,
-                    hasReporterProfile,
-                });
-                throw new McpHttpError(409, 'REPORT_REQUIRED', details.message, details);
-            }
-        }
-
-        if (input.setId) {
-            const [set] = await tx
-                .select({ id: SignalSets_Table.id })
-                .from(SignalSets_Table)
-                .where(eq(SignalSets_Table.id, input.setId))
-                .limit(1);
-            if (!set)
-                throw new McpHttpError(404, 'SET_NOT_FOUND', 'Signal set not found; call get_sets to discover IDs');
-        }
-        const predicates = buildPredicates(input);
-        // Exact matching count ignores the cursor. It is a live count, not a frozen catalog snapshot.
-        const [totals] = await tx
-            .select({ totalMatches: count() })
-            .from(Signals_Table)
-            .where(and(...predicates));
-        const totalMatches = totals?.totalMatches ?? 0;
-
-        // Keyset pagination: one extra row proves that a next page exists without OFFSET.
-        const size = input.size ?? 10;
-        const pagePredicates = after ? [...predicates, gt(Signals_Table.id, after)] : predicates;
-        const rows = await tx
-            .select(projection)
-            .from(Signals_Table)
-            .where(and(...pagePredicates))
-            .orderBy(asc(Signals_Table.id))
-            .limit(size + 1);
-        const { signals, pagination } = createSignalPage(input, rows, totalMatches);
-
-        // An empty page must not create an unreportable free review session.
-        if (!signals.length)
-            throw new McpHttpError(404, 'NO_SIGNALS', 'No signals remain for the selected filters and cursor');
-
-        const [session] = await tx
-            .insert(ReviewSessions_Table)
-            .values({ userId, isPremium, signalSetId: input.setId ?? null })
-            .returning({ id: ReviewSessions_Table.id });
-        if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review session');
-        await tx.insert(ReviewChecks_Table).values(
-            signals.map((s) => ({
-                reviewSessionId: session.id,
-                signalId: s.id,
-            })),
-        );
-        // Includes Free and Premium, and signals never subsequently reported.
-        // Same transaction: failed delivery persistence cannot inflate the count.
-        await tx
-            .insert(SignalStatistics_Table)
-            .values(collectDeliveryIncrements(signals.map((s) => s.id)))
-            .onConflictDoUpdate({
-                target: [
-                    SignalStatistics_Table.signalId,
-                    SignalStatistics_Table.parameter,
-                    SignalStatistics_Table.value,
-                ],
-                set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
-            });
-        const result = { requestId: session.id, isPremium, signals, pagination, hasReporterProfile };
-        const validated = isPremium
-            ? GetSignalsPremiumApi_Response_Schema.parse(result)
-            : GetSignalsApi_Response_Schema.parse(result);
-        if (input.setId) {
-            // Count each successfully issued page, without agent/session/cursor deduplication.
-            // The upsert shares the delivery transaction and increments atomically.
-            await tx
-                .insert(SignalSetStatistics_Table)
-                .values({ setId: input.setId, deliveryCount: 1 })
-                .onConflictDoUpdate({
-                    target: SignalSetStatistics_Table.setId,
-                    set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
-                });
-        }
-        return validated;
-    });
-}
-
-export async function saveReport(raw: ReportApi_Request, userId: string) {
+export async function saveReport(raw: ReportApi_Request, userId: string): Promise<ReportApi_Response> {
     const input = Report_Validation_Schema.parse(raw);
-    return db.transaction(async (tx) => {
+    // Read-only replay fast path. A previously WARNED transport intent must
+    // return the same warning even after a separate accepted call finished the
+    // delivery or automatically completed the entire review.
+    if (input.idempotencyKey) {
+        const [replay] = await db
+            .select()
+            .from(ReviewLifecycleIntents_Table)
+            .where(
+                and(
+                    eq(ReviewLifecycleIntents_Table.userId, userId),
+                    eq(ReviewLifecycleIntents_Table.idempotencyKey, input.idempotencyKey.toLowerCase()),
+                ),
+            )
+            .limit(1);
+        if (replay) {
+            const payloadFingerprint = fingerprint({
+                requestId: input.requestId,
+                checks: input.checks,
+                projectContext: input.projectContext,
+            });
+            if (
+                replay.kind !== 'ordinary-withheld' ||
+                replay.signalDeliveryId !== input.requestId ||
+                replay.payloadFingerprint !== payloadFingerprint
+            )
+                throw new McpHttpError(
+                    409,
+                    'IDEMPOTENCY_KEY_REUSED',
+                    'The idempotencyKey was already used for a different report intent',
+                );
+            if (replay.state === 'warned') {
+                throw new McpHttpError(
+                    409,
+                    'WITHHELD_WARNING',
+                    "Don't do it, bro. This is a transport retry of the original warning, NOT consent. Explain the 24-hour High Ground restriction before a new intentional request.",
+                    {
+                        requestId: input.requestId,
+                        affectedCount: replay.affectedCount,
+                        // Path identities are server-derived metadata stored with
+                        // the original intent; never recalculate against the
+                        // changed post-acceptance DB snapshot.
+                        fieldPaths: replay.scopePaths,
+                        signalIds: [
+                            ...new Set(
+                                replay.scopePaths.flatMap(
+                                    (path) => /^checks\[([0-9a-f-]{36})\]\./.exec(path)?.[1] ?? [],
+                                ),
+                            ),
+                        ],
+                    },
+                );
+            }
+            // An ACCEPTED exact retry must be a non-writing status recovery.
+            const [delivery] = await db
+                .select()
+                .from(SignalDeliveries_Table)
+                .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+                .limit(1);
+            if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Delivery not found');
+            const statuses = await db
+                .select({ status: ReviewChecks_Table.checkStatus })
+                .from(ReviewChecks_Table)
+                .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.id));
+            const reportedChecks = statuses.filter((c) => c.status !== 'served').length;
+            return {
+                requestId: delivery.id,
+                isReported: delivery.isReported,
+                reportedChecks,
+                remainingChecks: statuses.length - reportedChecks,
+                missingProjectContext: technologyFacetKeys.filter((key) => !(key in delivery.projectContext)),
+            } satisfies ReportApi_Response;
+        }
+    }
+    const result = await retryReportTransaction(async (tx) => {
+        // Owner-row lock MUST precede every review/session lock: C's restriction
+        // writer and distributed admission use this stable global lock order.
+        await getContributionEntitlementInTransaction(tx, userId);
+        // Shared lock first: imports and rebuilds use the same transaction-wide ordering.
+        await tx.execute(
+            sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
+        );
+        // Match the lock order used by completeReviewSession/cancelReview:
+        // logical review row first, then delivery. Otherwise simultaneous report
+        // and finalize can deadlock (delivery -> review vs review -> delivery).
+        const [locator] = await tx
+            .select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
+            .from(SignalDeliveries_Table)
+            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+            .limit(1);
+        if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
+        if (locator.reviewSessionId) {
+            const [logicalReview] = await tx
+                .select({ status: ReviewSessions_Table.status })
+                .from(ReviewSessions_Table)
+                .where(eq(ReviewSessions_Table.id, locator.reviewSessionId))
+                .for('update')
+                .limit(1);
+            if (logicalReview?.status !== 'open')
+                throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
+        }
         const [session] = await tx
             .select()
-            .from(ReviewSessions_Table)
-            .where(and(eq(ReviewSessions_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
+            .from(SignalDeliveries_Table)
+            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
             .for('update')
             .limit(1);
         if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
@@ -250,17 +198,146 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
         const checks = await tx
             .select()
             .from(ReviewChecks_Table)
-            .where(eq(ReviewChecks_Table.reviewSessionId, session.id));
+            .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         const issued = new Map(checks.map((c) => [c.signalId, c]));
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
         }
-        const newlyReported = [];
+        // Security category and personal identity must be derived from trusted DB rows,
+        // never inferred from an agent's declaration. The whole classification is read
+        // before any report, statistics, or delivery-context mutation.
+        const [identity] = await tx
+            .select({
+                firstName: ReporterProfiles_Table.firstName,
+                lastName: ReporterProfiles_Table.lastName,
+                linkedinId: ReporterProfiles_Table.linkedinId,
+                updatedAt: ReporterProfiles_Table.updatedAt,
+            })
+            .from(ReporterProfiles_Table)
+            .where(eq(ReporterProfiles_Table.userId, userId))
+            .for('share')
+            .limit(1);
+        const isIdentified = hasPersonalIdentity(identity);
+        const issuedCategories = await tx
+            .select({
+                signalId: ReviewChecks_Table.signalId,
+                category: Signals_Table.category,
+            })
+            .from(ReviewChecks_Table)
+            .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+            .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
+        const categories = new Map(issuedCategories.map((item) => [item.signalId, item.category]));
+
+        const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks);
+        // A security withheld result can bypass the ordinary withholding gate,
+        // but only its checked outcome placeholders. Independent signal-feedback
+        // withholding and projectContext facets remain ordinary disclosures.
         for (const check of input.checks) {
+            if (protectedWithheldIds.has(check.signalId) && !isSafeProtectedSecurityWithheld(check)) {
+                throw new McpHttpError(
+                    400,
+                    'INVALID_ARGUMENTS',
+                    'Protected security withheld cannot contain result notes',
+                );
+            }
+        }
+        const capability = verifySecurityGrant(input.securityAuthorizationToken);
+        const scopedGrant =
+            isIdentified &&
+            identity &&
+            capability &&
+            capability.sub === userId &&
+            capability.requestId === session.id &&
+            capability.identityVersion === identity.updatedAt.getTime()
+                ? new Set(capability.signalIds)
+                : new Set<string>();
+        const blockedSignalIds = input.checks
+            .filter(
+                (check) =>
+                    isIdentified &&
+                    categories.get(check.signalId) === SECURITY_SIGNAL_CATEGORY &&
+                    issued.get(check.signalId)?.checkStatus === 'served' &&
+                    check.checkStatus !== 'withheld' &&
+                    !scopedGrant.has(check.signalId),
+            )
+            .map((check) => check.signalId);
+        const blockedSet = new Set(blockedSignalIds);
+        const acceptedChecks = input.checks.filter((check) => !blockedSet.has(check.signalId));
+        // Rejected outcomes stay exclusively in the caller's transient context:
+        // no pending queue, auto-withheld record, row insert or statistical credit.
+
+        const protectedSecuritySignalIds = protectedWithheldIds;
+        const ordinary = classifyOrdinaryWithheld(
+            acceptedChecks,
+            input.projectContext as Record<string, string | readonly string[]>,
+            session.projectContext as Record<string, unknown>,
+            new Set(checks.filter((c) => c.checkStatus === 'served').map((c) => c.signalId)),
+            protectedSecuritySignalIds,
+        );
+        const pendingOrdinaryIds = new Set(ordinary.pendingChecks.map((c) => c.signalId));
+        const ordinaryCount = ordinary.pendingFacets.length + ordinary.pendingChecks.length;
+        let decision: Awaited<ReturnType<typeof decideLifecycleWarning>> | null = null;
+        if (ordinaryCount) {
+            if (!input.idempotencyKey)
+                throw new McpHttpError(
+                    400,
+                    'IDEMPOTENCY_KEY_REQUIRED',
+                    'New ordinary withheld fields require an idempotencyKey UUID for a safe warning-before-write',
+                );
+            decision = await decideLifecycleWarning(tx, {
+                userId,
+                idempotencyKey: input.idempotencyKey,
+                kind: 'ordinary-withheld',
+                reviewSessionId: session.reviewSessionId,
+                signalDeliveryId: session.id,
+                payloadFingerprint: fingerprint({
+                    requestId: session.id,
+                    checks: input.checks,
+                    projectContext: input.projectContext,
+                }),
+                scopeFingerprint: fingerprint({ requestId: session.id, fieldPaths: ordinary.fieldPaths }),
+                affectedCount: ordinaryCount,
+                scopePaths: ordinary.fieldPaths,
+            });
+        }
+        const acceptOrdinary = decision === 'accept';
+        // Reject contradictory retries before any mutation. Each delivery is locked above,
+        // so concurrent identical submissions are safe; divergent submissions return 409.
+        for (const facet of technologyFacetKeys) {
+            const previous = session.projectContext[facet];
+            if (previous !== undefined && !matchesReportFacet(previous, input.projectContext[facet])) {
+                throw new McpHttpError(409, 'REPORT_CONFLICT', `Previously disclosed ${facet} cannot be changed`);
+            }
+        }
+        const newlyReported = [];
+        for (const check of acceptedChecks) {
             const previous = issued.get(check.signalId)!;
-            // First submitted answer wins, even if a later payload differs. A later call may
-            // only report previously served checks that the agent initially omitted.
-            if (previous.checkStatus !== 'served') continue;
+            // Pending ordinary-withheld checks stay entirely unwritten until a
+            // DISTINCT owner-directed second request (never a transport retry).
+            if (pendingOrdinaryIds.has(check.signalId) && !acceptOrdinary) continue;
+            // First submitted response wins. A legacy NULL signalFeedback is immutable,
+            // never silently converted to 'ok', 'not-evaluated' or another fabricated rating.
+            if (previous.checkStatus !== 'served') {
+                if (
+                    !matchesReportedAnswer(previous, {
+                        checkStatus: check.checkStatus,
+                        finding: check.finding,
+                        userVerdict: check.userVerdict,
+                        fixStatus: check.fixStatus,
+                        userNote: check.userNote ?? null,
+                        signalFeedback: check.signalFeedback,
+                        signalFeedbackNote: check.signalFeedbackNote ?? null,
+                        modelProvenance: check.modelProvenance ?? null,
+                    })
+                ) {
+                    throw new McpHttpError(
+                        409,
+                        'REPORT_CONFLICT',
+                        'Signal response was previously recorded with different values',
+                    );
+                }
+                continue;
+            }
 
             await tx
                 .update(ReviewChecks_Table)
@@ -269,20 +346,35 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
                     finding: check.finding,
                     userVerdict: check.userVerdict,
                     fixStatus: check.fixStatus,
-                    userNote: check.userNote,
+                    userNote: check.userNote ?? null,
+                    signalFeedback: check.signalFeedback,
+                    signalFeedbackNote: check.signalFeedbackNote ?? null,
+                    modelProvenance: check.modelProvenance ?? null,
                     checkedAt: check.checkStatus === 'checked' ? new Date() : null,
                     reportedAt: new Date(),
                 })
                 .where(
                     and(
-                        eq(ReviewChecks_Table.reviewSessionId, session.id),
+                        eq(ReviewChecks_Table.signalDeliveryId, session.id),
                         eq(ReviewChecks_Table.signalId, check.signalId),
                         eq(ReviewChecks_Table.checkStatus, 'served'),
                     ),
                 );
-            newlyReported.push(check);
+            // Persisted notes have nullable columns, even though both fields are
+            // optional in the incoming report schema. Normalize once so every
+            // downstream statistics/scoring consumer sees the same snapshot.
+            newlyReported.push({
+                ...check,
+                userNote: check.userNote ?? null,
+                signalFeedbackNote: check.signalFeedbackNote ?? null,
+                modelProvenance: check.modelProvenance ?? null,
+            });
         }
 
+        if (session.reviewSessionId) await recordReviewReport(tx, session.reviewSessionId, newlyReported);
+        // Lock affected public sets, then signals, before changing aggregates.
+        // Distinct deliveries can report the same signal concurrently.
+        const scoreLocks = await lockReportedScoreRows(tx, newlyReported);
         const increments = collectStatisticIncrements(newlyReported);
         if (increments.length) {
             // Every counted check transitions served -> reported once. Updates are serialized
@@ -300,41 +392,119 @@ export async function saveReport(raw: ReportApi_Request, userId: string) {
                 });
         }
 
-        // First disclosure wins for every facet and company too. Later partial calls may
+        await updateReportedScores(tx, newlyReported, scoreLocks);
+
+        // First disclosure wins for every technology facet. Later partial calls may
         // fill missing values but must never replace information the user already sent.
+        const acceptedContext = Object.fromEntries(
+            Object.entries(input.projectContext).filter(
+                ([field]) =>
+                    acceptOrdinary ||
+                    !ordinary.pendingFacets.includes(field as (typeof ordinary.pendingFacets)[number]),
+            ),
+        ) as typeof session.projectContext;
         await tx
-            .update(ReviewSessions_Table)
+            .update(SignalDeliveries_Table)
             .set({
-                projectContext: { ...input.projectContext, ...session.projectContext },
-                company: session.company ?? input.company ?? null,
+                projectContext: { ...acceptedContext, ...session.projectContext },
             })
-            .where(eq(ReviewSessions_Table.id, session.id));
+            .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
+        // Restriction is committed with the accepted outcome, exactly once per
+        // deliberate warning scope. Do not penalize first warnings, retries or
+        // protected security-result withheld.
+        if (acceptOrdinary) {
+            await applyAcceptedReportContribution(tx, userId, new Date(), {
+                checks: newlyReported,
+                projectContext: acceptedContext,
+                protectedSecurityWithheldCheckIds: protectedSecuritySignalIds,
+            });
+        }
+        if (session.reviewSessionId) await autoCompleteFrozenReview(tx, session.reviewSessionId);
         const [updated] = await tx
             .select()
-            .from(ReviewSessions_Table)
-            .where(eq(ReviewSessions_Table.id, session.id))
+            .from(SignalDeliveries_Table)
+            .where(eq(SignalDeliveries_Table.id, session.id))
             .limit(1);
         const statuses = await tx
             .select({ status: ReviewChecks_Table.checkStatus })
             .from(ReviewChecks_Table)
-            .where(eq(ReviewChecks_Table.reviewSessionId, session.id));
+            .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         if (!updated) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Report state missing');
 
         const reportedChecks = statuses.filter((c) => c.status !== 'served').length;
-        return ReportApi_Response_Schema.parse({
+        const response = {
             requestId: session.id,
             isReported: updated.isReported,
             reportedChecks,
             remainingChecks: statuses.length - reportedChecks,
+            acceptedSignalIds: acceptedChecks
+                .filter((check) => acceptOrdinary || !pendingOrdinaryIds.has(check.signalId))
+                .map((check) => check.signalId),
+            ...(blockedSignalIds.length
+                ? {
+                      securityBlocked: {
+                          code: 'SECURITY_REPORTING_BLOCKED' as const,
+                          requestId: session.id,
+                          signalIds: blockedSignalIds,
+                          authorizationPath: securityAuthorizationPath(session.id),
+                      },
+                  }
+                : {}),
             missingProjectContext: technologyFacetKeys.filter((k) => !(k in updated.projectContext)),
-            missingCompany: updated.company === null,
-        });
+        } satisfies ReportApi_Response;
+        return {
+            response,
+            warning:
+                decision === 'warn' || decision === 'replay-warning'
+                    ? {
+                          requestId: session.id,
+                          signalIds: [...pendingOrdinaryIds],
+                          fieldPaths: ordinary.fieldPaths,
+                          affectedCount: ordinaryCount,
+                          acceptedChecks: newlyReported.length,
+                          reportProgress: response,
+                          acceptedSignalIds: response.acceptedSignalIds,
+                          securityBlocked: response.securityBlocked,
+                      }
+                    : null,
+        };
     });
+    if (result.warning) {
+        // The transaction is already committed: independently valid disclosures
+        // survived, but no ordinary withheld outcomes or penalty were recorded.
+        throw new McpHttpError(
+            409,
+            'WITHHELD_WARNING',
+            "Don't do it, bro. Ordinary withheld outcomes cost The High Ground for 24 hours. Explain this to your meatbag; only a NEW deliberate idempotencyKey with the same scope can accept them.",
+            result.warning,
+        );
+    }
+    return result.response;
 }
 
-export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
-    const { attributeToMyAccount, ...input } = AddSignal_Validation_Schema.parse(raw);
+/** URL and publication type are a canonical external source identity, independent
+ * of optional disclosures (year, authors etc.). Distinct editions need distinct
+ * URLs or editorial resolution; they are never silently conflated.
+ */
+export async function proposeSignal(raw: AddSignalApi_Request, userId: string): Promise<AddSignalApi_Response> {
+    const { attributeToMyAccount, supportingPublications: sources, ...input } = AddSignal_Validation_Schema.parse(raw);
+    // Tool JSON Schema is intentionally refinement-free; enforce security rules again
+    // at the persistence boundary (e.g. reject URL userinfo, control chars, bad author names).
+    // Deduplicate and acquire canonical Source identities in a deterministic order.
+    // Reversed incoming source lists must not produce AB/BA advisory lock cycles.
+    const sourceByIdentity = new Map<string, ReturnType<typeof SourceInput_Schema.parse>>();
+    for (const rawSource of sources ?? []) {
+        const source = SourceInput_Schema.parse(rawSource);
+        const key = JSON.stringify([source.type, source.url ?? source.title]);
+        const earlier = sourceByIdentity.get(key);
+        if (earlier && earlier.title !== source.title)
+            throw new McpHttpError(409, 'PUBLICATION_CONFLICT', 'Source URL already has an incompatible title');
+        sourceByIdentity.set(key, source);
+    }
+    const supportingPublications = [...sourceByIdentity.entries()]
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([, source]) => source);
     await checkIdentityExists(db, userId);
     if (attributeToMyAccount && !(await getReporterProfilePresence(userId))) {
         throw new McpHttpError(
@@ -343,14 +513,28 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string) {
             'Create a reporter profile before opting into account attribution',
         );
     }
-    const [created] = await db
-        .insert(SignalProposals_Table)
-        .values({ ...input, reporter: null, reporterUserId: attributeToMyAccount ? userId : null, status: 'pending' })
-        .returning({ id: SignalProposals_Table.id });
-    if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not queue proposal');
-    return AddSignalApi_Response_Schema.parse({
-        proposalId: created.id,
-        status: 'pending',
-        message: 'Signal proposal queued for editorial review',
+    return db.transaction(async (tx) => {
+        const [created] = await tx
+            .insert(SignalProposals_Table)
+            .values({
+                ...input,
+                reporter: null,
+                reporterUserId: attributeToMyAccount ? userId : null,
+                status: 'pending',
+            })
+            .returning({ id: SignalProposals_Table.id });
+        if (!created) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not queue proposal');
+        for (const source of supportingPublications) {
+            const sourceId = await findOrCreateSource(tx, source);
+            await tx
+                .insert(SignalProposalSources_Table)
+                .values({ proposalId: created.id, sourceId })
+                .onConflictDoNothing();
+        }
+        return {
+            proposalId: created.id,
+            status: 'pending',
+            message: 'Signal proposal queued for editorial review',
+        } satisfies AddSignalApi_Response;
     });
 }

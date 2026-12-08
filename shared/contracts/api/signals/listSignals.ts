@@ -1,25 +1,242 @@
 import { z } from 'zod';
-import { signalConstraints } from '@iron-bro/db/safe';
+import { signalConstraints, signalCategoryCodeValues } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
+import { AppliedThresholds_Schema, McpSignalQuery_Schema } from '../../mcp';
+import { PagePaginationQuery_Schema, PAGINATION_PAGE_SIZES } from '../pagination';
+import { PublicCardPerformance_Schema } from '../performanceScores';
+
+/** Public catalog facets use one selection per dropdown, independently of category/area. */
+export const catalogFacetKeys = [
+    'architectureStyles',
+    'languages',
+    'frameworks',
+    'runtimes',
+    'ecosystems',
+    'tools',
+    'agentEnvironments',
+] as const;
+
+export type CatalogFacetKey = (typeof catalogFacetKeys)[number];
+
+/** Canonical suggestions; the underlying signal taxonomy permits other values. */
+export const catalogFacetOptions = {
+    architectureStyles: signalConstraints.architectureStyles.items.suggestedValues,
+    languages: signalConstraints.languages.items.suggestedValues,
+    frameworks: signalConstraints.frameworks.items.suggestedValues,
+    runtimes: signalConstraints.runtimes.items.suggestedValues,
+    ecosystems: signalConstraints.ecosystems.items.suggestedValues,
+    tools: signalConstraints.tools.items.suggestedValues,
+    agentEnvironments: signalConstraints.agentEnvironments.items.suggestedValues,
+} as const;
+
+/** Public score sorting is independent of Premium thresholds. */
+export const catalogSortFields = ['weight', 'rating', 'performanceScore'] as const;
+export const catalogSortOrders = ['asc', 'desc'] as const;
+export type CatalogSortBy = (typeof catalogSortFields)[number];
+export type CatalogSortOrder = (typeof catalogSortOrders)[number];
+
+type CursorFilters = Partial<Record<CatalogFacetKey, string>> & {
+    category?: (typeof signalCategoryCodeValues)[number];
+    area?: (typeof signalConstraints.areas.items.enum)[number];
+    setId?: string;
+    sortBy?: CatalogSortBy;
+    sortOrder?: CatalogSortOrder;
+};
+
+const CursorPosition_Schema = z
+    .object({
+        category: z.enum(signalCategoryCodeValues),
+        index: z.number().int().min(1).max(2147483647),
+        id: z.uuid(),
+        /** Zero means public score, one means suppressed and ordered only by identity. */
+        rank: z.number().int().min(0).max(1),
+        score: z.number().finite().nullable(),
+    })
+    .strict();
+
+const CursorPayload_Schema = z
+    .object({
+        v: z.literal(2),
+        after: CursorPosition_Schema,
+        sortBy: z.enum(catalogSortFields).nullable(),
+        sortOrder: z.enum(catalogSortOrders),
+        filters: z
+            .object({
+                category: z.enum(signalCategoryCodeValues).nullable(),
+                area: z.enum(signalConstraints.areas.items.enum).nullable(),
+                setId: z.uuid().nullable(),
+                architectureStyles: z.string().nullable(),
+                languages: z.string().nullable(),
+                frameworks: z.string().nullable(),
+                runtimes: z.string().nullable(),
+                ecosystems: z.string().nullable(),
+                tools: z.string().nullable(),
+                agentEnvironments: z.string().nullable(),
+            })
+            .strict(),
+    })
+    .strict();
+
+function readCursorPayload(cursor: string) {
+    // v1 carried only natural positions and cannot safely resume a scored query.
+    if (!cursor.startsWith('v2.')) throw new Error('Unsupported signal cursor version');
+    return CursorPayload_Schema.parse(JSON.parse(decodeURIComponent(cursor.slice(3))));
+}
+
+/** Opaque token binds every public facet, sort mode and last visible position. */
+export const SignalListCursor_Schema = z
+    .string()
+    .min(4)
+    .max(4096)
+    .refine(
+        (cursor) => {
+            try {
+                readCursorPayload(cursor);
+                return true;
+            } catch {
+                return false;
+            }
+        },
+        { message: 'Invalid signal cursor' },
+    );
+
+export function makeListCursor(
+    row: {
+        category: (typeof signalCategoryCodeValues)[number];
+        index: number;
+        id: string;
+        sortRank?: number;
+        sortScore?: number | null;
+    },
+    filters: CursorFilters,
+): string {
+    const sortBy = filters.sortBy ?? null;
+    const rank = sortBy ? row.sortRank : 0;
+    const score = sortBy && rank === 0 ? row.sortScore : null;
+    const payload = CursorPayload_Schema.parse({
+        v: 2,
+        after: { category: row.category, index: row.index, id: row.id, rank, score },
+        sortBy,
+        sortOrder: filters.sortOrder ?? 'asc',
+        filters: {
+            category: filters.category ?? null,
+            area: filters.area ?? null,
+            setId: filters.setId ?? null,
+            architectureStyles: filters.architectureStyles ?? null,
+            languages: filters.languages ?? null,
+            frameworks: filters.frameworks ?? null,
+            runtimes: filters.runtimes ?? null,
+            ecosystems: filters.ecosystems ?? null,
+            tools: filters.tools ?? null,
+            agentEnvironments: filters.agentEnvironments ?? null,
+        },
+    });
+    if (sortBy && (payload.after.rank === 0) !== (payload.after.score !== null)) {
+        throw new Error('Invalid score cursor position');
+    }
+    return 'v2.' + encodeURIComponent(JSON.stringify(payload));
+}
+
+export function parseListCursor(cursor: string, filters: CursorFilters) {
+    const { after, filters: original, sortBy, sortOrder } = readCursorPayload(SignalListCursor_Schema.parse(cursor));
+    if (
+        sortBy !== (filters.sortBy ?? null) ||
+        sortOrder !== (filters.sortOrder ?? 'asc') ||
+        original.category !== (filters.category ?? null) ||
+        original.area !== (filters.area ?? null) ||
+        original.setId !== (filters.setId ?? null) ||
+        catalogFacetKeys.some((key) => original[key] !== (filters[key] ?? null))
+    ) {
+        throw new Error('Signal cursor filters or sorting do not match this request');
+    }
+    if (
+        (sortBy && (after.rank === 0) !== (after.score !== null)) ||
+        (!sortBy && (after.rank !== 0 || after.score !== null))
+    ) {
+        throw new Error('Invalid signal cursor sort position');
+    }
+    return after;
+}
 
 export const ListSignals_Input_Schema = z
     .object({
-        category: z.enum(signalConstraints.categories.items.enum).optional(),
-        setId: z.string().trim().min(1).max(128).optional(),
-        limit: z.coerce.number<string | number>().int().min(1).max(50).default(20),
-        cursor: z.string().trim().min(1).max(128).optional(),
+        category: z.enum(signalConstraints.category.enum).optional(),
+        area: z.enum(signalConstraints.areas.items.enum).optional(),
+        setId: z.uuid().optional(),
+        architectureStyles: z.string().trim().min(1).max(128).optional(),
+        languages: z.string().trim().min(1).max(128).optional(),
+        frameworks: z.string().trim().min(1).max(128).optional(),
+        runtimes: z.string().trim().min(1).max(128).optional(),
+        ecosystems: z.string().trim().min(1).max(128).optional(),
+        tools: z.string().trim().min(1).max(128).optional(),
+        agentEnvironments: z.string().trim().min(1).max(128).optional(),
+        sortBy: z.enum(catalogSortFields).optional(),
+        sortOrder: z.enum(catalogSortOrders).default('asc'),
+        ...PagePaginationQuery_Schema.shape,
+        cursor: SignalListCursor_Schema.optional(),
     })
     .strict()
-    .refine((value) => Boolean(value.category || value.setId), {
-        message: 'Provide category, setId, or both',
+    .superRefine((value, ctx) => {
+        if (!value.sortBy && value.sortOrder !== 'asc') {
+            ctx.addIssue({ code: 'custom', message: 'Sort order requires a sort field', path: ['sortOrder'] });
+        }
+        if (value.cursor && value.page !== undefined) {
+            ctx.addIssue({ code: 'custom', message: 'Page and cursor cannot be combined', path: ['page'] });
+        }
+        if (value.cursor) {
+            try {
+                parseListCursor(value.cursor, value);
+            } catch {
+                ctx.addIssue({
+                    code: 'custom',
+                    message: 'Cursor belongs to different filters or is invalid',
+                    path: ['cursor'],
+                });
+            }
+        }
     });
 
 export const ListSignals_Output_Schema = z
     .object({
-        signals: z.array(PublicSignalSummary_Schema).max(50),
+        signals: z.array(PublicSignalSummary_Schema).max(Math.max(...PAGINATION_PAGE_SIZES)),
         nextCursor: z.string().nullable(),
+        // Optional here for compatibility with authenticated review-profile searches.
+        totalCount: z.number().int().min(0).optional(),
     })
     .strict();
 
+/** The public visitor catalog always supplies an exact count of the current filtered set. */
+/** Public HTTP client accepts older deployed pages while retaining new card metrics. */
+export const VisitorListSignals_Output_Schema = ListSignals_Output_Schema.safeExtend({
+    signals: z
+        .array(
+            PublicSignalSummary_Schema.safeExtend({
+                performance: PublicCardPerformance_Schema.nullable().default(null),
+            }),
+        )
+        .max(Math.max(...PAGINATION_PAGE_SIZES)),
+});
+
+export type VisitorListSignals_Output = z.output<typeof VisitorListSignals_Output_Schema>;
+
+export const PublicCatalogListSignals_Output_Schema = VisitorListSignals_Output_Schema.safeExtend({
+    totalCount: z.number().int().min(0),
+});
+
+export type PublicCatalogListSignals_Output = z.output<typeof PublicCatalogListSignals_Output_Schema>;
+
 export type ListSignals_Input = z.input<typeof ListSignals_Input_Schema>;
 export type ListSignals_Output = z.output<typeof ListSignals_Output_Schema>;
+
+/** Protected HTTP JSON-body catalog search; not an issuance API or public visitor listing. */
+export const SearchReviewProfileSignals_Input_Schema = McpSignalQuery_Schema.describe(
+    'Authenticated owner-only profile-aware signal catalog query. The backend verifies Premium entitlement before using saved profiles or private sets.',
+);
+export const SearchReviewProfileSignals_Output_Schema = ListSignals_Output_Schema.safeExtend({
+    thresholds: AppliedThresholds_Schema.optional().describe(
+        'Effective policy for an authenticated Premium search only.',
+    ),
+    effectiveFilters: McpSignalQuery_Schema.omit({ reviewProfileId: true, cursor: true }).optional(),
+}).describe('Read-only catalog selection; no delivery, report obligation or issuance statistics.');
+export type SearchReviewProfileSignals_Input = z.input<typeof SearchReviewProfileSignals_Input_Schema>;
+export type SearchReviewProfileSignals_Output = z.output<typeof SearchReviewProfileSignals_Output_Schema>;

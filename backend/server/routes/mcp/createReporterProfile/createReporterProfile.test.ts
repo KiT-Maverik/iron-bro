@@ -14,16 +14,18 @@ test('create_reporter_profile refuses unauthenticated creation', async () => {
     const res = await supertest(createApp()).post(mcpApiRoutes.createReporterProfile).send({});
     assert.equal(res.status, 401);
 });
-test('create_reporter_profile rejects missing consent preference and caller account IDs', async () => {
+test('create_reporter_profile rejects injected human identity fields and caller account IDs', async () => {
     const app = createApp();
     const headers = {
         'x-ironbro-internal-key': 'a'.repeat(64),
         'x-ironbro-user-id': '11111111-1111-4111-8111-111111111111',
     };
-    const profile = { firstName: 'Ada', lastName: 'Lovelace', linkedinUrl: 'https://linkedin.com/in/ada-lovelace' };
+    const profile = { firstName: 'Ada', lastName: 'Lovelace', linkedinId: 'ada-lovelace' };
     for (const invalid of [
         profile,
         { ...profile, showOnLeaderboard: false, userId: '22222222-2222-4222-8222-222222222222' },
+        { ...profile, linkedinId: 'https://evil.example/in/user', showOnLeaderboard: false },
+        { ...profile, linkedinUrl: 'https://linkedin.com/in/ada-lovelace', showOnLeaderboard: false },
     ]) {
         const res = await supertest(app).post(mcpApiRoutes.createReporterProfile).set(headers).send(invalid);
         assert.equal(res.status, 400);

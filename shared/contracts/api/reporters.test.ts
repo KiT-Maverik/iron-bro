@@ -9,29 +9,58 @@ import {
 } from './reporters';
 
 const id = '11111111-1111-4111-8111-111111111111';
-const reporter = {
+const pseudonymous = {
     id,
-    firstName: 'Ada',
-    lastName: 'Lovelace',
-    linkedinUrl: 'https://linkedin.com/in/ada-lovelace',
+    displayName: 'Iron Bro Alpha',
+    identityType: 'iron-bro',
+    firstName: null,
+    lastName: null,
+    linkedinId: null,
     publishedSignalCount: 12,
 };
-
-test('public reporter contract exposes only public profile fields', () => {
-    assert.equal(PublicReporter_Schema.safeParse(reporter).success, true);
-    for (const field of ['userId', 'authSubject', 'submittedByUserId', 'reporterUserId']) {
-        assert.equal(PublicReporter_Schema.safeParse({ ...reporter, [field]: id }).success, false);
-    }
+test('public reporter contract allows a pseudonym with no real-world identifiers', () => {
+    assert.equal(PublicReporter_Schema.safeParse(pseudonymous).success, true);
     assert.equal(
-        ListReporters_Output_Schema.safeParse({ reporters: [reporter], total: 1, hasMore: false }).success,
+        PublicReporter_Schema.safeParse({
+            ...pseudonymous,
+            firstName: 'Ada',
+            lastName: 'Lovelace',
+            linkedinId: 'ada-lovelace',
+        }).success,
         true,
     );
-    assert.equal(GetReporter_Output_Schema.safeParse({ reporter, signals: [], hasMore: false }).success, true);
+    for (const field of [
+        'userId',
+        'authSubject',
+        'submittedByUserId',
+        'reporterUserId',
+        'personalIdentityConsentAt',
+        'reviewSessionId',
+    ]) {
+        assert.equal(PublicReporter_Schema.safeParse({ ...pseudonymous, [field]: id }).success, false);
+    }
+    assert.equal(
+        ListReporters_Output_Schema.safeParse({
+            reporters: [pseudonymous],
+            total: 1,
+            hasMore: false,
+        }).success,
+        true,
+    );
+    assert.equal(
+        GetReporter_Output_Schema.safeParse({
+            reporter: pseudonymous,
+            signals: [],
+            hasMore: false,
+        }).success,
+        true,
+    );
 });
-
-test('public reporter endpoints enforce bounded pagination and UUIDs', () => {
-    assert.deepEqual(ListReporters_Input_Schema.parse({}), { limit: 20, offset: 0 });
-    assert.equal(ListReporters_Input_Schema.safeParse({ limit: 51 }).success, false);
+test('public reporter endpoints enforce bounded pagination and opaque UUIDs', () => {
+    assert.deepEqual(ListReporters_Input_Schema.parse({}), { limit: 8, offset: 0 });
+    for (const limit of [51, 'invalid', 10])
+        assert.deepEqual(ListReporters_Input_Schema.parse({ limit }), { limit: 8, offset: 0 });
+    assert.deepEqual(ListReporters_Input_Schema.parse({ limit: 24 }), { limit: 24, offset: 0 });
     assert.equal(ListReporters_Input_Schema.safeParse({ offset: -1 }).success, false);
     assert.equal(ListReporters_Input_Schema.safeParse({ userId: id }).success, false);
     assert.equal(GetReporter_Input_Schema.safeParse({ id }).success, true);

@@ -4,7 +4,8 @@
     "workspaces": [
         "frontend/*",
         "backend/*",
-        "shared/*"
+        "shared/*",
+        "tools/*"
     ],
     "scripts": {
         "app:build": "npm run app:build:dependencies && npm run -w @iron-bro/server app:build && npm run -w @iron-bro/web app:build",
@@ -17,14 +18,14 @@
         "db:reset": "docker compose down --volumes --remove-orphans",
         "db:schema:generate": "npm run -w @iron-bro/db db:generate",
         "db:schema:push": "npm run -w @iron-bro/db db:push",
-        "db:start": "./scripts/db/start-local-postgres.sh",
-        "db:stop": "./scripts/db/stop-local-postgres.sh",
+        "db:start": "zsh ./scripts/db/start-local-postgres.sh",
+        "db:stop": "zsh ./scripts/db/stop-local-postgres.sh",
         "modules:install": "npm run modules:install --workspaces --if-present",
         "modules:reinstall": "npm run modules:reinstall --workspaces --if-present",
         "modules:uninstall": "npm run modules:uninstall --workspaces --if-present",
         "modules:update": "npm run modules:update --workspaces --if-present",
         "start:app": "npm run start:backend & npm run start:frontend",
-        "start:app:dev": "npm run start:backend:dev & npm run start:frontend:dev",
+        "start:app:dev": "npm run app:build:dependencies && (npm run start:backend:dev & npm exec --workspace=@iron-bro/web -- next dev)",
         "start:backend": "npm run -w @iron-bro/server app:start",
         "start:backend:dev": "npm run -w @iron-bro/server app:start:dev",
         "start:frontend": "npm run -w @iron-bro/web app:start",
@@ -32,7 +33,8 @@
         "app:build:dependencies": "npm run -w @iron-bro/db app:build && npm run -w @iron-bro/contracts app:build && npm run -w @iron-bro/api app:build && npm run -w @iron-bro/api-hooks app:build",
         "test": "node scripts/ci/run-tests.mjs",
         "ci:validate": "node scripts/ci/validate-workspaces.mjs",
-        "ci:format:check": "node scripts/ci/check-format.mjs"
+        "ci:format:check": "node scripts/ci/check-format.mjs",
+        "db:curator": "npm run -w @iron-bro/db-curator start"
     },
     "devDependencies": {
         "eslint-plugin-import": "^2.32.0",

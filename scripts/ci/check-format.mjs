@@ -53,4 +53,17 @@ for (let index = 0; index < changed.length; index += 100) {
         failures += 1;
     }
 }
+if (failures && !write) {
+    // Show the precise expected formatting changes for actionable CI feedback.
+    // This runs only after a failed check, on the disposable CI checkout.
+    for (let index = 0; index < changed.length; index += 100) {
+        const files = changed.slice(index, index + 100);
+        spawnSync(prettier, ['--write', '--log-level', 'silent', '--ignore-unknown', ...files], {
+            cwd: root,
+            stdio: 'pipe',
+        });
+    }
+    console.error('Prettier formatting diff (apply these changes locally):');
+    spawnSync('git', ['diff', '--no-ext-diff', '--', ...changed], { cwd: root, stdio: 'inherit' });
+}
 if (failures) process.exitCode = 1;

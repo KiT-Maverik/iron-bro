@@ -19,20 +19,33 @@ describe('Scripts', () => {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 20 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 10 generated schema files to/);
+            assert.match(stdout, /Generated 46 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 23 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
                 ['signalSet.schema.ts', 'SignalSet'],
-                ['book.schema.ts', 'Book'],
-                ['signalBook.schema.ts', 'SignalBook'],
+                ['source.schema.ts', 'Source'],
+                ['reviewSessionStatistic.schema.ts', 'ReviewSessionStatistic'],
                 ['reporterProfile.schema.ts', 'ReporterProfile'],
                 ['reviewSession.schema.ts', 'ReviewSession'],
+                ['reviewSessionSignal.schema.ts', 'ReviewSessionSignal'],
+                ['reviewAgentAssignment.schema.ts', 'ReviewAgentAssignment'],
+                ['signalDelivery.schema.ts', 'SignalDelivery'],
+                ['reviewProfile.schema.ts', 'ReviewProfile'],
+                ['thresholdPolicy.schema.ts', 'ThresholdPolicy'],
+                ['contributionRestriction.schema.ts', 'ContributionRestriction'],
+                ['thresholdRule.schema.ts', 'ThresholdRule'],
                 ['reviewCheck.schema.ts', 'ReviewCheck'],
+                ['privateSignalSet.schema.ts', 'PrivateSignalSet'],
+                ['privateSignalSetMember.schema.ts', 'PrivateSignalSetMember'],
+                ['reviewCiToken.schema.ts', 'ReviewCiToken'],
+                ['reviewWebLoginCode.schema.ts', 'ReviewWebLoginCode'],
+                ['reviewWebSession.schema.ts', 'ReviewWebSession'],
                 ['user.schema.ts', 'User'],
                 ['signalProposal.schema.ts', 'SignalProposal'],
                 ['subscription.schema.ts', 'Subscription'],
+                ['platformFeedback.schema.ts', 'PlatformFeedback'],
             ] as const) {
                 const content = await readFile(path.join(packageRoot, 'src/schemas/generated', fileName), 'utf8');
 
@@ -42,13 +55,17 @@ describe('Scripts', () => {
                 assert.match(content, /\.strict\(\);/);
 
                 if (entityName === 'Signal' || entityName === 'SignalProposal') {
-                    for (const field of ['architectureStyles', 'supportingPublications', 'reporter']) {
+                    for (const field of ['category', 'areas', 'architectureStyles', 'reporter']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
                     }
                 }
 
+                if (entityName === 'Signal' || entityName === 'SignalProposal') {
+                    assert.ok(!content.includes('supportingPublications'), 'Publications must be relational');
+                }
+
                 if (entityName === 'Signal') {
-                    for (const category of signalConstraints.categories.items.enum) {
+                    for (const category of signalConstraints.category.enum) {
                         assert.ok(
                             content.includes(category),
                             `Missing category ${category} from generated signal schema`,
@@ -64,11 +81,45 @@ describe('Scripts', () => {
                         !content.includes('catalogVersion'),
                         'Obsolete catalogVersion field in review-session schema',
                     );
-                    for (const field of ['userId', 'isPremium', 'isReported', 'projectContext', 'reportedAt']) {
+                    for (const field of ['userId', 'createdTier', 'status', 'visibility']) {
                         assert.ok(content.includes(field), `Missing ${field} from review-session schema`);
                     }
+                    assert.ok(!content.includes('resultsSnapshot'), 'No results snapshot');
                 }
 
+                if (entityName === 'Source') {
+                    for (const field of ['title', 'type', 'url', 'affiliations', 'lastReviewedCommitSha']) {
+                        assert.ok(content.includes(field), `Missing ${field} from source schema`);
+                    }
+                    for (const removed of ['slug', 'year', 'authors', 'publisher']) {
+                        assert.ok(
+                            !content.includes(removed),
+                            `Old bibliographic metadata ${removed} should not persist`,
+                        );
+                    }
+                }
+                if (entityName === 'ReviewSessionStatistic') {
+                    for (const field of ['reviewSessionId', 'parameter', 'value', 'count']) {
+                        assert.ok(content.includes(field), `Missing ${field} from review-session-statistics schema`);
+                    }
+                }
+                if (entityName === 'SignalDelivery') {
+                    for (const field of [
+                        'idempotencyKey',
+                        'issuanceFingerprint',
+                        'isPremium',
+                        'isReported',
+                        'projectContext',
+                        'reportedAt',
+                    ]) {
+                        assert.ok(content.includes(field), `Missing ${field} from signal delivery schema`);
+                    }
+                }
+                if (entityName === 'ReviewProfile') {
+                    for (const field of ['userId', 'revision', 'config']) {
+                        assert.ok(content.includes(field), `Missing ${field} from review profile schema`);
+                    }
+                }
                 if (entityName === 'ReviewCheck') {
                     for (const field of [
                         'reportedAt',
@@ -103,11 +154,26 @@ describe('Scripts', () => {
                         'status',
                         'approvedSignalId',
                         'name',
-                        'categories',
+                        'category',
+                        'areas',
                         'problem',
                         'detection',
                     ]) {
                         assert.ok(content.includes(field), `Missing ${field} from signal-proposal schema`);
+                    }
+                }
+
+                if (entityName === 'PlatformFeedback') {
+                    for (const field of [
+                        'userId',
+                        'reporterProfileUserId',
+                        'type',
+                        'status',
+                        'message',
+                        'messageHash',
+                        'idempotencyKey',
+                    ]) {
+                        assert.ok(content.includes(field), `Missing ${field} from platform feedback schema`);
                     }
                 }
 

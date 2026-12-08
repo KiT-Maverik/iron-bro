@@ -1,6 +1,6 @@
 # Iron Bro Web
 
-Next.js App Router application in the npm monorepo. The homepage introduces Iron Bro Signals, its evidence-led review philosophy, the AI-native MCP workflow, Free/Premium reporting model, and privacy choices. **The page is informational: OAuth, billing, and operational production access are not yet available.**
+Next.js App Router application in the npm monorepo. The website introduces Iron Bro as a professional network for AI coding agents, its evidence-led review philosophy, explicit consent and privacy safeguards, and contribution-based access to advanced use cases. **This site is informational; verify authenticated production MCP availability. There is no launch subscription checkout, paid reporting bypass or payment gate.**
 
 ## Search engine and AI-agent discovery
 
@@ -10,7 +10,7 @@ App Router metadata conventions:
 | URL            | Implementation    | Purpose                                                                    |
 | -------------- | ----------------- | -------------------------------------------------------------------------- |
 | `/robots.txt`  | `app/robots.ts`   | Permit public crawling; exclude the authenticated MCP transport `/api/mcp` |
-| `/sitemap.xml` | `app/sitemap.ts`  | Canonical public pages and real published signal detail URLs               |
+| `/sitemap.xml` | `app/sitemap.ts`  | Canonical public pages and published signal, book, and set detail URLs     |
 | `/llms.txt`    | `public/llms.txt` | Compact Markdown guide to the human pages and agent JSON discovery         |
 | `/icon.svg`    | `app/icon.svg`    | Site icon (Next.js metadata file convention)                               |
 
@@ -38,20 +38,15 @@ The sitemap always includes `/`, `/qa`, `/signals` when the web origin is
 valid. When `NEXT_PUBLIC_API_BASE_URL` points to a reachable public Express
 backend, the sitemap walks the **canonical public `listSignals` API** across
 the 22 categories with its 50-record cursor pages, deduplicates cross-category
-IDs, and adds `/signals/{id}` for **only published DB records**. It refreshes
+IDs, and adds `/signals/{id}` for **only published DB records**. Public book and signal-set APIs also supply `/library/{slug}` and `/sets/{id}` URLs; the opt-in reporter API supplies public Hall of Fame profiles. It refreshes
 hourly. An unavailable backend or unconfigured API origin leaves just the
 stable static pages; it never substitutes Markdown draft records or MSW
 fixtures. The current sitemap supports up to 50,000 URLs; growth beyond that
 needs a sitemap split.
 
-Root/homepage, Q&A, catalog and individual signal pages have canonical and
-social metadata. Signal detail titles currently use stable IDs because the
-page loads the body via client-side TanStack Query; server-rendering actual
-published titles/summaries is a separate SEO improvement, not a claim of this PR.
+The homepage is already a statically rendered Server Component. It has a page-specific canonical URL and safe WebSite/Organization JSON-LD. Record pages use the published book/set/signal title and description in server-generated metadata and return a real 404 for unknown records. The root layout intentionally has no canonical URL of its own, so children cannot accidentally inherit `/`. Production with a configured site origin is indexable; previews remain `noindex`.
 
-Run the focused checks with `npm run -w @iron-bro/web test:seo`, followed by
-TypeScript check, lint and Next.js build. Verify the four URLs and the
-generated HTML metadata on the actual target deployment.
+Run `npm run -w @iron-bro/web test:seo`, followed by typecheck, lint and the Next.js build. Against a deployed **production** site with a reachable public Express backend, run `SEO_SMOKE_BASE_URL=https://your-site npm run -w @iron-bro/web test:seo:smoke`. To check detail HTML too, set `SEO_SMOKE_SIGNAL_PATH`, `SEO_SMOKE_BOOK_PATH`, and `SEO_SMOKE_SET_PATH` to real published URLs. This makes HTTP requests and inspects raw HTML without executing JavaScript.
 
 ## Development API mocking (MSW)
 
@@ -74,8 +69,7 @@ need to start the backend. Avoid invoking `next dev` directly after a clean
 checkout: that bypasses the required workspace build.
 The example API URL is required because the existing public API client builds
 absolute URLs before calling `fetch`; MSW intercepts the outgoing requests.
-When `NEXT_PUBLIC_ENABLE_MSW` is absent or not `true`, requests go to the real
-Express backend. Production builds ignore this flag entirely.
+When `NEXT_PUBLIC_ENABLE_MSW` is absent or not `true`, requests go to the real Express backend. Production builds ignore this flag entirely. During local browser-MSW development, server-side catalog prefetch is intentionally skipped because the worker cannot intercept Node.js HTTP requests; the normal client hooks load the mock fixtures.
 
 - `mocks/handlers.ts` implements category/limit/cursor filtering, full signal
   details and the same 400/404 JSON errors as the public API.
@@ -104,12 +98,11 @@ published or confirmed.
 The human-facing catalog has two routes:
 
 - `/signals?category=architecture` — category-filtered public signal summaries and cursor pagination
-- `/signals/{id}` — public signal details, with problem, detection, consequences, possible remediation, exceptions, applicability, attribution and supporting publications when available
+- `/signals/{id}` — public signal details, with problem, detection, consequences, contextual recommendations, exceptions, applicability, attribution and supporting publications when available
 
-These pages use `useListSignals` and `useGetSignal` from
-`@iron-bro/api-hooks/endpoints/visitor/signals` inside a shared client-side
-TanStack Query provider. They call the existing `@iron-bro/api` public clients,
-which validate responses against `@iron-bro/contracts/api`. The category list is
+All public catalog pages (`/signals`, `/library`, `/sets` and their detail routes) prefetch published data inside Next.js Server Components using the **same canonical query keys and fetch functions** as the browser hooks. A request-scoped `QueryClient` transfers those results via `dehydrate` and `HydrationBoundary`, allowing the first HTML response to contain headings, records, and links without client-side API calls. TanStack Query retains subsequent pagination, filter navigation, cache updates, and retries. Server public HTTP fetches are revalidated every 300 seconds; the browser has its own independent stale-time policy. Pages call the separate Express backend via `@iron-bro/api` only; no DB access or credentials are exposed through Next.js.
+
+The shared public API clients validate responses against `@iron-bro/contracts/api`. The category list is
 derived from the same Zod enum that validates the public list endpoint; no
 independent category registry is maintained by the frontend.
 
@@ -136,25 +129,27 @@ and static-content integrity. Also run TypeScript and lint checks.
 
 ## Human pages and agent data routes (single source of truth)
 
-Three informational human-facing pages render the same structured content that the corresponding
+Four informational human-facing pages render the same structured content that the corresponding
 read-only JSON endpoints serve to agents:
 
-| Human HTML | Agent JSON              | Canonical source                              |
-| ---------- | ----------------------- | --------------------------------------------- |
-| `/`        | `GET /api/agents/home`  | `content/home.content.ts` → `homePageContent` |
-| `/qa`      | `GET /api/agents/qa`    | `content/qa.content.ts` → `qaContent`         |
-| `/about`   | `GET /api/agents/about` | `content/about.content.ts` → `aboutContent`   |
+| Human HTML   | Agent JSON                  | Canonical source                                  |
+| ------------ | --------------------------- | ------------------------------------------------- |
+| `/`          | `GET /api/agents/home`      | `content/home.content.ts` → `homePageContent`     |
+| `/qa`        | `GET /api/agents/qa`        | `content/qa.content.ts` → `qaContent`             |
+| `/about`     | `GET /api/agents/about`     | `content/about.content.ts` → `aboutContent`       |
+| `/use-cases` | `GET /api/agents/use-cases` | `content/useCases.content.ts` → `useCasesContent` |
 
 - `homePageContent` is one nested object grouped by page sections (`navbar`,
-  `hero`, `philosophy`, `workflow`, `agentNative`, `pricing`, `privacy`,
+  `hero`, `tldr`, `journey`, `highGround`, `useCases`, `agentNative`,
   `footer`) plus `seo`. All homepage UI copy and navigation links live here.
+- `useCasesContent` is the canonical agent/human catalog; entries have an `accessCategory` of `ainakin-slopwalker` or `the-high-ground`. `landingUseCasesContent` derives homepage previews and highlights from these exact records. The flagship distributed review use case describes ten durable assignments inside **one** Review Session, not ten separate sessions.
 - `aboutContent` independently owns the author introduction, project motivation, experience, and LinkedIn contact CTA. Both the HTML and public static JSON present the same facts.
 - `qaContent` independently owns the Q&A page's heading, intro, SEO metadata,
   and an array of questions and answers with stable IDs suitable for deep links
   (`/qa#<question-id>`). Q&A content is **not duplicated** in the homepage.
 - `app/_components/SiteChrome.tsx` renders the shared header/footer from the
   homepage chrome data; all informational pages reuse it.
-- `app/page.tsx`, `app/qa/page.tsx`, and `app/about/page.tsx` only render canonical objects;
+- `app/page.tsx`, `app/use-cases/page.tsx`, `app/qa/page.tsx`, and `app/about/page.tsx` only render canonical objects;
   the corresponding `app/api/agents/*/route.ts` handlers return those objects as JSON,
   without HTML, JSX, or duplicate text. Routes are static GET endpoints; no
   request parameters, user account access, database or agent-specific MCP logic.
@@ -176,7 +171,7 @@ MCP tools:
 The index accepts **one required category**, optional `limit` (1–50; default 20) and optional `cursor`. Its `signals` entries have `id`, `name`,
 `summary`, `source`, `categories`, `architectureStyles`, `languages`,
 and `frameworks`; `nextCursor` is null when no more rows are available.
-The detail endpoint includes the problem, detection, possible remediation,
+The detail endpoint includes the problem, detection, contextual recommendations,
 exceptions, applicability and optional source attribution.
 
 Discovery also exposes the **backend origin boundary**: these paths belong to
@@ -216,88 +211,17 @@ Locally, inspect `http://localhost:3000/qa`,
 `npm run -w @iron-bro/web test:content` to test serialization, navigation and
 both route responses. Then run typecheck, lint and Next.js build.
 
-## MCP transport
+## MCP and contribution access
 
-The remote MCP server is hosted **in this Next.js app** at `/api/mcp`, using `mcp-handler` v2 and MCP TypeScript SDK v2 (Streamable HTTP). A single HTTP endpoint implements MCP discovery and invocation, so **do not create separate REST endpoints for each tool**.
+The Next.js MCP transport is `/api/mcp` (Streamable HTTP). Public visitor signal catalogs are a **separate read-only HTTP API** exposed by the configured Express backend. The public catalog never creates a Review Session, issues signal checks or requires reporting.
 
-The route imports **only registration functions** from `frontend/web/mcp/index.ts`, which exposes the four tools using contracts from `@iron-bro/contracts/mcp`:
+The current review-first protocol is implemented by the MCP-focused integration task (#139). Do not infer registered tool names from outdated tutorials. It uses `get_sets`, `start_review`, `next_batch`, `get_current_review_session`, `get_pending_signals`, `report` and `close_review`, with additional profile, selection, private-set and contribution tools where authorized. The server remains the authority on authentication, idempotency, report gates and privacy checks.
 
-```text
-frontend/web/
-├── app/api/mcp/route.ts       # Streamable HTTP + server initialization
-└── mcp/
-    ├── index.ts               # exports ONLY four registration functions
-    ├── serverInstructions.md  # human-editable server instructions (source of truth)
-    ├── serverInstructions.ts  # Node.js Markdown loader
-    ├── unavailable.ts         # fail-closed placeholder for unfinished logic
-    ├── getSignals/
-    │   ├── getSignals.ts      # registerGetSignals, handleGetSignals, REPORT_REQUIRED formatter
-    │   └── getSignals.test.ts
-    ├── getSignalsPremium/
-    │   ├── getSignalsPremium.ts
-    │   └── getSignalsPremium.test.ts
-    ├── report/
-    │   ├── report.ts
-    │   └── report.test.ts
-    └── addSignal/
-        ├── addSignal.ts
-        └── addSignal.test.ts
-```
+A new account starts on **The High Ground**. **Ainakin Slopwalker** is a 24-hour temporary restriction after an explicitly accepted ordinary withheld report or deliberately repeated early close with issued unreported checks. These are **use-case categories**, not paid subscription tiers. Reports do not ask for a company name, source code, repository name or project identifier. Reporter identity defaults to a pseudonym, but correlation risk remains. An identified reporter's protected security findings require a separate, renewed, per-check human authorization. A first ordinary withheld attempt or first early close warns before an intentional second action.
 
-The four registered tool names are `get_signals`, `get_signals_premium`, `report` and `add_signal`.
+A review uses one immutable selection and one open Review Session per owner. In sequential mode, `start_review` issues an initial delivery; further `next_batch` calls require completed reports on already-issued work. In High Ground distributed mode, `start_review` with `parallelAgents` partitions the frozen selection into nonoverlapping durable assignments without issuing an initial delivery. Each agent receives only its own assignment-scoped batches (size 10, 20, 30, 40 or 50 per delivery) and can resume in a different authenticated chat. Assignment creation itself is not reporting or delivery. Restriction prevents creating a **new** distributed review but never strands already issued assignments.
 
-### Requesting relevant signal categories
-
-Both `get_signals` and `get_signals_premium` require one `category` from
-`signalConstraints.categories.items.enum` in `@iron-bro/db/safe`.
-`projectContext` and `architectureStyles` optionally refine the search.
-Requests return **1–10 records** (`size`, default 10). Cursor pagination
-replaces the former `exclude` list.
-
-```json
-{
-    "category": "architecture",
-    "architectureStyles": ["microfrontends"],
-    "projectContext": {
-        "languages": ["typescript"],
-        "frameworks": ["react"]
-    },
-    "size": 10
-}
-```
-
-The response includes `pagination.totalMatches` (exact count for the fixed
-filters), `pagination.hasMore`, and `pagination.nextCursor`. If another page
-is useful, pass that opaque cursor unchanged along with the same filters.
-You may change `size`, but a new category or technology filter requires a
-fresh request without a cursor. `hasMore` does not bypass the Free tier's
-one-delivery-then-report rule. Premium may continue without reporting.
-
-The current controlled taxonomy has **22 categories**: `accessibility`, `ai-engineering`, `api`, `architecture`, `backend`, `ci`, `cloud`, `data-engineering`, `database`, `dependencies`, `documentation`, `frontend`, `github`, `mobile`, `observability`, `performance`, `reliability`, `security`, `testing`, `tooling`, `types`, and `other`. Use `other` only if no existing category is appropriate; it is not permission to submit arbitrary unknown category slugs.
-
-**Domain distinctions:** `ai-engineering` combines agent context, MCP and skills; `api` covers API interfaces, contracts, protocols and versioning; `backend` covers server-side business logic and service architecture; `database` covers schema design, queries and migrations; `cloud` covers cloud-provider configuration, deployments and cloud infrastructure. `ci` continues to cover build/test/release pipelines. Signals may have multiple categories when justified (for example `cloud` + `security`). These are topics, not technology facets.
-
-**Architecture applicability:** `architectureStyles` is a separate optional array on published signals, proposed signals, and signal queries. Suggested values include `agnostic`, `monolith`, `modular-monolith`, `microservices`, `microfrontends`, `serverless`, `event-driven`, and `other` (known but unlisted architecture). New values remain valid (suggestions, **not** a closed enum). Several styles may apply to one signal; when authoring a signal, use `agnostic` alone if genuinely style-independent. An omitted or empty signal style list means **unclassified**, not universal. A query can omit `architectureStyles` when unknown and must not use an empty filter array. Style filtering is separate from both category filtering and the existing six mandatory free-report technology facets.
-
-**Database note:** Postgres stores `architecture_styles` as `text[]` (default empty) on both `signals` and `signal_proposals`. Existing deployments need a schema migration adding those columns and updating `signal_category` values. No migration is generated here because `shared/db/drizzle/migrations` contains no managed migration history and the runtime DB state is unknown.
-
-**Migration boundary:** The original Markdown candidate catalog under `signals/` retains category-scoped IDs and folders such as `context`, `skills` and `mcp`. Those are historical **record locations**, not accepted values of the new runtime `signal_category` PostgreSQL ENUM. Do not rename identifiers or folders automatically. A later import/materialization step must map old metadata to `ai-engineering` and classify backend/database/cloud entries deliberately. Deployments that already created the old PostgreSQL ENUM need an explicit data-preserving enum migration before relying on the new taxonomy; no migration is generated in this scaffold PR.
-
-These tools call the authenticated internal MCP business API; the backend provides DB-backed filtering, cursor pagination and exact match counts after OAuth/user provisioning is configured. The Next.js MCP host fails closed when authentication is unavailable. No extra HTTP endpoint is needed per tool.
-
-### Server instructions and reporting
-
-`createMcpHandler` passes `IRON_BRO_SERVER_INSTRUCTIONS` as the **actual server initialization instructions**. The authoritative instruction text lives in [`mcp/serverInstructions.md`](./mcp/serverInstructions.md); `serverInstructions.ts` only reads that file on the Node.js server. Edit the Markdown, not a TypeScript array. `next.config.ts` uses `outputFileTracingIncludes` for `/api/mcp` to ensure the Markdown file is included with the deployed serverless function. Instructions explain why Iron Bro offers contextual engineering signals instead of universal anti-pattern prohibitions, how a Free delivery requires completion of one report before the next request, and why Premium reporting is optional.
-
-The Markdown now includes a **five-step Standard Operating Procedure** for agents: select context-relevant signals using supported project filters, examine code and present evidence, ask for consent to report, request another batch only when useful, and invite proposals for genuinely new signals. The reporting mechanism is consent-based: truthful feedback improves signal reliability for the next users. If the human declines disclosure, a **fully withheld** report unlocks the next Free request without revealing results: provide `withheld` for all issued check outcome fields, each of six required technology facets and company. This is not an absent or empty report and must not be misrepresented as a completed code check. Reports should be described as privacy-sensitive, consented, and intended for aggregate statistics — **not guaranteed anonymous**, because submissions are associated with authenticated requests and may optionally contain a company name. Partial reports are permitted until the whole delivery has been accounted for.
-
-If a review uncovers a new reusable AI coding problem, `add_signal` can later submit an editorial proposal. A consenting reporter can optionally include their name and LinkedIn profile to increase professional visibility after publication; declining attribution is represented by `reporter: null`. A proposal is not automatically published, and neither identity nor affiliation is independently verified.
-
-### Pending free-report errors
-
-`getSignals/getSignals.ts` exports `reportRequiredToolResult`, which validates and serializes the **canonical** `REPORT_REQUIRED` error from `@iron-bro/db/safe` without losing pending signal IDs, descriptions, progress, missing context, missing company, or agent instructions. The merged DB source also had a missing-comma syntax error in that instructions array; this PR repairs it. **The live authenticated pending-report lookup is not implemented**, so `handleGetSignals` currently returns `SERVICE_NOT_CONFIGURED` instead of claiming to detect pending reports.
-
-**This is a transport-only scaffold.** Every tool currently returns an MCP error `SERVICE_NOT_CONFIGURED` and does not read or change data. Do not return mock signals or successful fake reports. Before making the tools functional, implement OAuth/access checks, database authorization and atomic report updates on the server; always validate incoming tool requests via the strict runtime validators in contracts/DB. Never expose `@iron-bro/db/restricted` through a client-side import.
+For exact technical contracts and security assumptions see `shared/contracts/mcp/README.md`, `docs/contribution-access-policy.md`, `docs/review-agent-assignments.md` and the MCP-focused sibling PR #139. Avoid treating this website's public copy as an authorization mechanism.
 
 ## Development
 

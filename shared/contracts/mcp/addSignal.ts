@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
 import { SignalProposalAuthoring_Schema, SignalProposal_Select_Schema, signalConstraints } from '@iron-bro/db/safe';
-import type { SignalProposal_Insert } from '@iron-bro/db/safe';
 
-import { McpPublication_Schema } from './common';
+import { McpPublicationInput_Schema } from './common';
 
 /** The service owns identity, moderation status, timestamps and approval state. */
 const authoring = SignalProposalAuthoring_Schema.omit({
@@ -14,7 +13,7 @@ const authoring = SignalProposalAuthoring_Schema.omit({
     approvedSignalId: true,
     createdAt: true,
     reviewedAt: true,
-});
+}).strict();
 
 const attributionConsent = z
     .boolean()
@@ -34,8 +33,11 @@ export const AddSignal_Input_Schema = authoring
         source: authoring.shape.source.describe(
             'Use human only when genuinely raised or confirmed by a human; otherwise use ai. Do not fabricate provenance.',
         ),
-        categories: authoring.shape.categories.describe(
-            'Controlled domain categories. Select applicable values from the catalog taxonomy.',
+        category: authoring.shape.category.describe(
+            'One primary problem category. If no category fits, explain the taxonomy gap and propose a new one to the human before submitting; never force a poor match.',
+        ),
+        areas: authoring.shape.areas.describe(
+            'Required non-empty set of review surfaces. Use cross-cutting alone only when not limited to a specific area. If no area fits, recommend a new area to the human before submitting.',
         ),
         architectureStyles: authoring.shape.architectureStyles.describe(
             'Optional architectural applicability. Suggested values: monolith, modular-monolith, microservices, microfrontends, serverless, event-driven, other (for known but unlisted styles), and agnostic. Empty or omitted means not classified, NOT universal. Use agnostic alone when the signal truly applies across architectural styles.',
@@ -66,31 +68,30 @@ export const AddSignal_Input_Schema = authoring
         detection: authoring.shape.detection.describe(
             'How another agent or engineer can verify the pattern in their own code.',
         ),
-        remediation: authoring.shape.remediation.describe(
-            'Actionable ways to fix the underlying problem when applicable.',
+        recommendations: authoring.shape.recommendations.describe(
+            'Contextual options, tradeoffs and references to consider after verifying the signal; not an instruction to fix code.',
         ),
         exceptions: authoring.shape.exceptions.describe(
             'Legitimate situations where the practice is acceptable; avoid rigid prohibitions.',
         ),
         supportingPublications: z
-            .array(McpPublication_Schema)
+            .array(McpPublicationInput_Schema)
             .min(signalConstraints.supportingPublications.minItems)
             .nullable()
             .describe(
-                'Required decision: at least one {title, link} source, or explicit null if none are available. Never omit or invent references.',
+                'Required decision: typed source metadata (book/article, title and optional URL/year/publisher/authors), or explicit null. Never invent sources.',
             ),
     })
+    .refine(
+        (value) =>
+            value.areas.length > 0 &&
+            new Set(value.areas).size === value.areas.length &&
+            (!value.areas.includes('cross-cutting') || value.areas.length === 1),
+        { path: ['areas'], message: 'Areas must be non-empty and unique; cross-cutting must be used alone' },
+    )
     .describe(
-        'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates, support it with evidence when possible, and explicitly decide on supporting publications and whether to link this proposal to the authenticated reporter account.',
+        'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates and taxonomy fit; if no category/area fits, propose an extension to the human instead of misclassifying. Support with evidence when possible and explicitly decide on supporting publications and whether to link this proposal to the authenticated reporter account.',
     );
-
-// Enforce compatibility with the table-inferred insert data; server-only keys excluded.
-type PublicProposalFields = Omit<
-    SignalProposal_Insert,
-    'id' | 'reporterUserId' | 'reporter' | 'status' | 'approvedSignalId' | 'createdAt' | 'reviewedAt'
->;
-export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields & { attributeToMyAccount: boolean }> =
-    AddSignal_Input_Schema;
 
 /**
  * Enforce the full DB authoring contract again at the server boundary.
@@ -98,7 +99,15 @@ export const AddSignalDatabaseProjection: z.ZodType<PublicProposalFields & { att
  * boundary. Reporter identity and account IDs are not accepted through MCP;
  * only the authenticated server can associate the submitted proposal.
  */
-export const AddSignal_Validation_Schema = authoring.safeExtend({ attributeToMyAccount: attributionConsent });
+export const AddSignal_Validation_Schema = authoring
+    .safeExtend({ attributeToMyAccount: attributionConsent })
+    .refine(
+        (value) =>
+            value.areas.length > 0 &&
+            new Set(value.areas).size === value.areas.length &&
+            (!value.areas.includes('cross-cutting') || value.areas.length === 1),
+        { path: ['areas'], message: 'Areas must be unique; cross-cutting must be used alone' },
+    );
 
 export const AddSignal_Output_Schema = z
     .object({

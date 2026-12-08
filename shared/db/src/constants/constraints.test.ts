@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { ReviewChecks_Table } from '../tables/reviewCheck.table.js';
-import { ReviewSessions_Table } from '../tables/reviewSession.table.js';
+import { SignalDeliveries_Table } from '../tables/signalDelivery.table.js';
 import { SignalStatistics_Table } from '../tables/signalStatistics.table.js';
 import { SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
 import { SignalProposals_Table } from '../tables/signalProposal.table.js';
@@ -22,7 +22,7 @@ import { subscriptionConstraints } from './subscription.constraints.js';
 
 describe('reusable entity constraints', () => {
     test('catalog enums drive PostgreSQL columns without duplicate hardcoded lists', () => {
-        assert.deepEqual(SignalCategory_Enum.enumValues, signalConstraints.categories.items.enum);
+        assert.deepEqual(SignalCategory_Enum.enumValues, signalConstraints.category.enum);
         assert.deepEqual(Signals_Table.source.enumValues, signalConstraints.source.enum);
         assert.deepEqual(SignalProposals_Table.source.enumValues, signalConstraints.source.enum);
         assert.deepEqual(SignalProposals_Table.status.enumValues, signalProposalConstraints.status.enum);
@@ -36,6 +36,7 @@ describe('reusable entity constraints', () => {
             'userVerdict',
             'fixStatus',
             'userNote',
+            'signalFeedback',
             'delivery',
         ]);
     });
@@ -45,22 +46,21 @@ describe('reusable entity constraints', () => {
         assert.deepEqual(ReviewChecks_Table.finding.enumValues, reviewCheckConstraints.finding.enum);
         assert.deepEqual(ReviewChecks_Table.userVerdict.enumValues, reviewCheckConstraints.userVerdict.enum);
         assert.deepEqual(ReviewChecks_Table.fixStatus.enumValues, reviewCheckConstraints.fixStatus.enum);
+        assert.deepEqual(ReviewChecks_Table.signalFeedback.enumValues, reviewCheckConstraints.signalFeedback.enum);
         assert.deepEqual(
-            ReviewSessions_Table.modelIdentitySource.enumValues,
+            SignalDeliveries_Table.modelIdentitySource.enumValues,
             reviewSessionConstraints.modelIdentitySource.enum,
         );
-        assert.equal(reviewSessionConstraints.company.type, 'string');
-        assert.equal(reviewSessionConstraints.company.maxLength, 200);
 
         for (const status of reportedCheckStatuses) {
             assert.equal(
                 ReviewReportItem_Schema.safeParse({
-                    signalId: 'CI-001',
+                    signalId: '00000000-0000-4000-8000-000000000001',
                     checkStatus: status,
                     finding: status === 'checked' ? 'not-found' : status,
                     userVerdict: status === 'checked' ? 'withheld' : status,
                     fixStatus: status === 'checked' ? 'withheld' : status,
-                    userNote: status === 'checked' ? 'withheld' : status,
+                    signalFeedback: status === 'withheld' ? 'withheld' : 'not-evaluated',
                 }).success,
                 true,
             );
@@ -76,7 +76,9 @@ describe('reusable entity constraints', () => {
         assert.equal(signalProposalConstraints.supportingPublications, signalConstraints.supportingPublications);
         assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
         assert.equal(supportingPublicationConstraints.link.format, 'url');
-        assert.equal(signalReporterConstraints.linkedinUrl.format, 'url');
+        assert.equal(signalReporterConstraints.linkedinId.minLength, 3);
+        assert.equal(signalReporterConstraints.linkedinId.maxLength, 100);
+        assert.equal(signalReporterConstraints.linkedinId.regex.test('john-smith-123'), true);
     });
 
     test('architecture styles are separate from the six required reporting facets', () => {

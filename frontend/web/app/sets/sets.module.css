@@ -1,0 +1,105 @@
+/* Directory-only card detail; base layout and pagination reuse Signals catalog styles. */
+.card {
+    min-width: 0;
+    text-decoration: none;
+}
+
+.heroUpdate {
+    display: block;
+}
+
+.cardHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 12px;
+    min-width: 0;
+}
+
+.cardHeader h3 {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    color: #edf3ec;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.cardHeader > :not(h3) {
+    flex: 0 0 auto;
+    max-width: 65%;
+    justify-content: flex-end;
+    margin-left: auto;
+}
+
+.card:hover h3,
+.card:focus-visible h3 {
+    color: #c2fa89;
+}
+
+.card > p {
+    margin: 12px 0 0;
+}
+
+.count {
+    display: inline-block;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding-top: 4px;
+    font:
+        750 12px/1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    color: #c2fa89;
+}
+
+.coverage {
+    display: grid;
+    margin: 18px 0 0;
+    min-width: 0;
+}
+
+.facet {
+    min-width: 0;
+}
+
+.facet + .facet {
+    border-top: 1px solid rgba(211, 230, 216, 0.15);
+    margin-top: 15px;
+    padding-top: 15px;
+}
+
+/* Wrap category and area chips onto additional lines without horizontal scrolling. */
+.facetTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 1 auto;
+    max-width: 100%;
+    padding: 5px 8px;
+    border: 1px solid rgba(194, 250, 137, 0.23);
+    border-radius: 4px;
+    background: rgba(194, 250, 137, 0.06);
+    color: #c3d9bb;
+    font:
+        600 11px/1.4 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    overflow-wrap: anywhere;
+}
+
+/* Sidebar type controls share the selected-state visual language of SidebarCard links. */
+.verticalOptions {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
