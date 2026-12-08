@@ -2,8 +2,9 @@
 -- Only links to existing public Signal Sets are allowed; links are additive only.
 BEGIN;
 
--- Acquire the shared scoring lock before any signal/set FK or validation row lock.
--- A later AFTER trigger is too late: reporting/rebuild takes this lock first.
+-- Acquire the shared scoring lock before ANY row is locked by the writer.
+-- A BEFORE ROW UPDATE trigger runs after the target tuple is locked, so it can
+-- still deadlock with reporting. Statement-level BEFORE triggers avoid that.
 CREATE OR REPLACE FUNCTION sources_acquire_scoring_lock() RETURNS trigger
 LANGUAGE plpgsql AS $source_lock$
 BEGIN
@@ -14,11 +15,11 @@ $source_lock$;
 DROP TRIGGER IF EXISTS sources_acquire_scoring_lock_before_write ON sources;
 CREATE TRIGGER sources_acquire_scoring_lock_before_write
 BEFORE INSERT OR UPDATE OF affiliations ON sources
-FOR EACH ROW EXECUTE FUNCTION sources_acquire_scoring_lock();
+FOR EACH STATEMENT EXECUTE FUNCTION sources_acquire_scoring_lock();
 DROP TRIGGER IF EXISTS signal_sources_acquire_scoring_lock_before_write ON signal_sources;
 CREATE TRIGGER signal_sources_acquire_scoring_lock_before_write
 BEFORE INSERT OR UPDATE OF source_id, signal_id ON signal_sources
-FOR EACH ROW EXECUTE FUNCTION sources_acquire_scoring_lock();
+FOR EACH STATEMENT EXECUTE FUNCTION sources_acquire_scoring_lock();
 
 CREATE OR REPLACE FUNCTION sources_validate_affiliations() RETURNS trigger
 LANGUAGE plpgsql AS $$
