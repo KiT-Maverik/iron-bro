@@ -1470,7 +1470,7 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
     const changedProposal = {
         ...input,
         idempotencyKey: acceptedKey,
-        checks: [{ ...verdict, agentSuggestedVerdict: 'spam' as const }],
+        checks: [{ ...verdict, agentSuggestedVerdict: 'put-in-backlog' as const }],
     };
     const replay = await persistReport(changedProposal, account.id);
     assert.equal(replay.requestId, result.requestId);
