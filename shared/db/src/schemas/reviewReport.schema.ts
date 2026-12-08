@@ -101,7 +101,7 @@ export const ReviewReportItem_Schema = z
                     code: 'custom',
                     path: ['agentSuggestedVerdict'],
                     message:
-                        'Agent verdict must match the inspected finding: skipped, not-applicable, or a substantive verdict/undetermined/withheld',
+                        'Agent verdict must match the inspected finding: skipped, not-applicable, or a substantive verdict/deferred-to-human/withheld',
                 });
             }
         }
