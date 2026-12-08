@@ -39,3 +39,23 @@ set averages after replacing membership. All three write paths take the same
 transaction-scoped PostgreSQL advisory lock first, so membership edits cannot
 race score calculations or invert table-lock order. Changing point coefficients requires
 bumping `SIGNAL_SCORING_VERSION` and rerunning the rebuild.
+
+## Agent/owner Consensus
+
+`consensus_score` is a fourth persisted analytic dimension on each Signal
+and an aggregate across Signal Set members. It does **not** modify Weight,
+Rating or Performance Score coefficients. It compares only explicit
+`review_checks.agent_suggested_verdict` with the owner's final substantive
+`user_verdict` where the finding was checked and suspected. Skipped, withheld,
+missing and unconfirmed comparisons do not count.
+
+For (m) matching verdict pairs and (n) comparable pairs, Consensus =
+`100 * (m + 10) / (n + 20)`. If `n = 0` the value is NULL. The prior is a
+neutral 50% midpoint, dampening scores derived from very few evaluations.
+For sets, average member scores where defined (never turn unavailable into
+zero). Rebuilds derive all counts from original `review_checks` and preserve
+immutability of previously accepted reports.
+
+Populated upgrades must run `migrateAgentVerdictConsensus.sql` **before**
+starting any application using the new columns, then execute the same
+`rebuildSignalScores.cli.ts` repair command shown above.
