@@ -554,6 +554,7 @@ test('agent-only withheld requires warning, deliberate acceptance and one 24-hou
         .values({ authIssuer: 'agent-only-withheld-test', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(owner);
+    users.push(owner.id); // Include this scenario in the shared post-suite FK cleanup.
     const delivery = await deliverSignals({ signalId: ordinaryId, idempotencyKey: randomUUID() }, owner.id, false);
     const check = {
         signalId: ordinaryId,
