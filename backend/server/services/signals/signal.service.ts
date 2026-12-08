@@ -168,7 +168,7 @@ export async function listPublishedSignals(
                                       weight: scoreWeight,
                                       rating: scoreRating,
                                       performanceScore: scorePerformance,
-                                       concordance: scoreConcordance,
+                                      concordance: scoreConcordance,
                                   },
                               },
                 }),
@@ -196,7 +196,7 @@ export async function getPublishedSignal(
             scoreWeight: Signals_Table.weight,
             scoreRating: Signals_Table.rating,
             scorePerformance: Signals_Table.performanceScore,
-                    scoreConcordance: Signals_Table.concordance,
+            scoreConcordance: Signals_Table.concordance,
         })
         .from(Signals_Table)
         .where(condition)
@@ -211,11 +211,11 @@ export async function getPublishedSignal(
             ? {
                   ...statistics,
                   scores: {
-                       weight: scoreWeight,
-                       rating: scoreRating,
-                       performanceScore: scorePerformance,
-                       concordance: scoreConcordance,
-                   },
+                      weight: scoreWeight,
+                      rating: scoreRating,
+                      performanceScore: scorePerformance,
+                      concordance: scoreConcordance,
+                  },
               }
             : null,
     } satisfies GetSignal_Output;
