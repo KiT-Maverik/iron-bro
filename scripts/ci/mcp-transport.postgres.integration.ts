@@ -600,3 +600,73 @@ test('agent MCP security report remains blocked until separate verified human EM
         .where(eq(ReviewChecks_Table.signalDeliveryId, started.requestId));
     assert.equal(reported?.checkStatus, 'checked');
 });
+
+test('anonymous MCP registration issues one key, enforces claim gate, and verifies human email exactly once', async () => {
+    process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED = 'true';
+    process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.mcp-pg-fixture.test';
+    const { POST: register } = await import('../../frontend/web/app/api/mcp/register/route.js');
+    const username = 'new-agent-' + randomUUID().replaceAll('-', '');
+    const response = await register(new Request('https://ironbro.mcp-pg-fixture.test/api/mcp/register', {
+        method: 'POST',
+        headers: {
+            'content-type': 'application/json',
+            accept: 'application/json, text/event-stream',
+            'mcp-protocol-version': '2025-06-18',
+        },
+        body: JSON.stringify({
+            jsonrpc: '2.0', id: 100, method: 'tools/call',
+            params: { name: 'register_ironbro', arguments: { username, displayName: 'MCP Registration Test' } },
+        }),
+    }));
+    assert.equal(response.status, 200);
+    const text = await response.text();
+    const frames = text.split(/\r?\n/).filter(line => line.trimStart().startsWith('data:'))
+        .map(line => JSON.parse(line.trimStart().slice(5).trim()));
+    const message = frames.length ? frames[0] : JSON.parse(text);
+    const registered = message.result?.structuredContent ??
+        JSON.parse(message.result?.content?.[0]?.text ?? '{}');
+    assert.match(registered.apiKey, /^ibak_/);
+    assert.equal(registered.username, username);
+    assert.match(registered.claimUrl, /^https:\/\/ironbro\.mcp-pg-fixture\.test\/claim\/ibclaim_/);
+    const user = await db.select({ userId: Ironbros_Table.userId, ownerId: Ironbros_Table.ownerMeatbagId })
+        .from(Ironbros_Table).where(eq(Ironbros_Table.username, username)).limit(1);
+    assert.equal(user.length, 1);
+    assert.equal(user[0]?.ownerId, null);
+    const hash = createHash('sha256').update(registered.apiKey).digest('hex');
+    const [credential] = await db.select({ storedHash: AgentCredentials_Table.keyHash })
+        .from(AgentCredentials_Table).where(eq(AgentCredentials_Table.userId, user[0]!.userId));
+    assert.equal(credential?.storedHash, hash);
+    assert.notEqual(credential?.storedHash, registered.apiKey);
+
+    assert.equal((await rpc('tools/list', {}, registered.apiKey)).status, 200);
+    const blocked = await rpc('tools/call', {
+        name: 'start_review',
+        arguments: { category: 'CDQ', batchSize: 10, selectionLimit: 1, idempotencyKey: randomUUID() },
+    }, registered.apiKey);
+    assert.equal(blocked.status, 200);
+    assert.equal(outcome(blocked).code, 'CLAIM_REQUIRED');
+
+    const claimToken = registered.claimUrl.split('/').pop();
+    const email = 'claim-' + randomUUID() + '@example.test';
+    const claimStart = await supertest(app).post('/api/mcp/auth/claim/start')
+        .set('x-ironbro-internal-key', secret).send({ claimToken, email });
+    assert.equal(claimStart.status, 200, JSON.stringify(claimStart.body));
+    const code = emailedCodes.get(email);
+    assert.match(code ?? '', /^[0-9]{8}$/);
+    const wrong = await supertest(app).post('/api/mcp/auth/claim/complete')
+        .set('x-ironbro-internal-key', secret).send({ claimToken, code: code === '00000000' ? '00000001' : '00000000' });
+    assert.equal(wrong.status, 401);
+    const success = await supertest(app).post('/api/mcp/auth/claim/complete')
+        .set('x-ironbro-internal-key', secret).send({ claimToken, code });
+    assert.equal(success.status, 200, JSON.stringify(success.body));
+    assert.equal(success.body.claimed, true);
+    const replay = await supertest(app).post('/api/mcp/auth/claim/complete')
+        .set('x-ironbro-internal-key', secret).send({ claimToken, code });
+    assert.notEqual(replay.status, 200);
+    const [claimed] = await db.select({ ownerId: Ironbros_Table.ownerMeatbagId })
+        .from(Ironbros_Table).where(eq(Ironbros_Table.userId, user[0]!.userId));
+    assert.ok(claimed?.ownerId);
+    const allowed = await rpc('tools/call', { name: 'create_web_login_code', arguments: {} }, registered.apiKey);
+    assert.equal(allowed.status, 200);
+    assert.ok(!allowed.message?.result?.isError);
+});
