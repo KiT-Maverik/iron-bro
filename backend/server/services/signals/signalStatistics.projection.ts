@@ -8,13 +8,23 @@ import {
 export function organizeSignalStatistics(source: Pick<GetSignalStatistics_Output, 'buckets'>): SignalStatistics | null {
     if (source.buckets === null) return null;
     const metrics: Record<
-        'delivery' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback',
+        | 'delivery'
+        | 'checkStatus'
+        | 'finding'
+        | 'userVerdict'
+        | 'agentProposition'
+        | 'verdictAgreement'
+        | 'fixStatus'
+        | 'userNote'
+        | 'signalFeedback',
         Record<string, number>
     > = {
         delivery: {},
         checkStatus: {},
         finding: {},
         userVerdict: {},
+        agentProposition: {},
+        verdictAgreement: {},
         fixStatus: {},
         userNote: {},
         signalFeedback: {},
