@@ -579,7 +579,7 @@ test('concurrent Free reporting and review completion never deadlock or finalize
 test('canonical source proposals deduplicate concurrent and trusted matching URLs', async () => {
     const url = 'https://example.org/integration-canonical-source';
     const article = { type: 'article' as const, title: 'Canonical integration publication', url };
-    const input = (source: typeof article) =>
+    const input = (source: typeof article | (typeof article)[]) =>
         AddSignal_Validation_Schema.parse({
             name: 'Reviewed bibliography proposal',
             summary: 'A submitted signal with an independent source',
@@ -599,7 +599,7 @@ test('canonical source proposals deduplicate concurrent and trusted matching URL
             detection: 'Inspect normalized source links',
             recommendations: 'Reuse canonical source identity',
             exceptions: 'Distinct sources need evidence of a different edition',
-            supportingPublications: [source],
+            supportingPublications: Array.isArray(source) ? source : [source],
             attributeToMyAccount: false,
         });
     const [first, second] = await Promise.all([
@@ -633,6 +633,37 @@ test('canonical source proposals deduplicate concurrent and trusted matching URL
     assert.equal(trustedLinks.length, 1);
     assert.equal(trustedLinks[0]!.sourceId, trusted.id);
     assert.equal((await db.select().from(Sources_Table).where(eq(Sources_Table.url, trustedUrl))).length, 1);
+
+    // Two simultaneous proposals with reversed, already-existing Source lists
+    // used to acquire per-Source advisory locks in opposite orders (AB/BA).
+    const sourceA = { ...article, title: 'First lock identity', url: 'https://example.org/source-lock-a' };
+    const sourceB = { ...article, title: 'Second lock identity', url: 'https://example.org/source-lock-b' };
+    const existingSources = await db.insert(Sources_Table).values([sourceA, sourceB]).returning({ id: Sources_Table.id });
+    assert.equal(existingSources.length, 2);
+    const [orderAB, orderBA] = await Promise.all([
+        proposeSignal(input([sourceA, sourceB]), freeUser),
+        proposeSignal(input([sourceB, sourceA]), freeUser),
+    ]);
+    for (const proposalId of [orderAB.proposalId, orderBA.proposalId]) {
+        const linked = await db
+            .select()
+            .from(SignalProposalSources_Table)
+            .where(eq(SignalProposalSources_Table.proposalId, proposalId));
+        assert.equal(linked.length, 2, 'both canonical Sources must link without deadlock');
+    }
+
+    const root = 'https://source-canonical.example.org';
+    const rootId = await db
+        .insert(Sources_Table)
+        .values({ ...article, url: root + '/' })
+        .returning({ id: Sources_Table.id });
+    const normalized = await proposeSignal(input({ ...article, url: root }), freeUser);
+    const normalizedLinks = await db
+        .select()
+        .from(SignalProposalSources_Table)
+        .where(eq(SignalProposalSources_Table.proposalId, normalized.proposalId));
+    assert.equal(normalizedLinks[0]?.sourceId, rootId[0]?.id);
+    assert.equal((await db.select().from(Sources_Table).where(eq(Sources_Table.url, root + '/'))).length, 1);
 });
 
 test('multi-delivery review aggregates match canonical checks, rebuild and shared/finalized metrics', async () => {
