@@ -149,7 +149,10 @@ test('first-write-wins retains independent agent suggestions and rejects changed
     assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: 'confirmed' }), false);
     assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: null }), false);
     assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: undefined }), false);
-    assert.equal(matchesReportedAnswer({ ...first, agentSuggestedVerdict: null }, { ...first, agentSuggestedVerdict: null }), true);
+    assert.equal(
+        matchesReportedAnswer({ ...first, agentSuggestedVerdict: null }, { ...first, agentSuggestedVerdict: null }),
+        true,
+    );
     assert.deepEqual(collectStatisticIncrements([first]), collectStatisticIncrements([checked]));
 });
 
