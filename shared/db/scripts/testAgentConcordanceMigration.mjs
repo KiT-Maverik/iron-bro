@@ -30,6 +30,16 @@ test('additive Concordance upgrade preserves historical rows and prevents invali
         );
         await client.query('CREATE TABLE signals (id uuid PRIMARY KEY)');
         await client.query('CREATE TABLE signal_sets (id uuid PRIMARY KEY)');
+        await client.query(`CREATE TABLE threshold_rules (
+            id uuid PRIMARY KEY, kind text NOT NULL, parameter text, value text,
+            unit text, metric text, threshold double precision NOT NULL
+        )`);
+        await client.query(
+            "ALTER TABLE threshold_rules ADD CONSTRAINT threshold_rules_dimensions_valid CHECK (kind = 'score' AND metric IN ('weight', 'rating', 'performanceScore'))",
+        );
+        await client.query(
+            "ALTER TABLE threshold_rules ADD CONSTRAINT threshold_rules_numeric_valid CHECK (threshold >= -1000)",
+        );
         await client.query(
             'CREATE TABLE signal_statistics (signal_id uuid NOT NULL, parameter text NOT NULL, value text NOT NULL, count bigint NOT NULL)',
         );
@@ -41,6 +51,8 @@ test('additive Concordance upgrade preserves historical rows and prevents invali
         );
         await client.query('INSERT INTO signals (id) VALUES ($1)', [oldSignal]);
         await client.query('INSERT INTO signal_sets (id) VALUES ($1)', [oldSet]);
+        const oldRule = randomUUID();
+        await client.query("INSERT INTO threshold_rules (id, kind, metric, threshold) VALUES ($1, 'score', 'rating', 2)", [oldRule]);
         await client.query(
             "INSERT INTO review_checks (id, check_status, finding) VALUES ($1, 'checked', 'suspected')",
             [randomUUID()],
@@ -66,6 +78,27 @@ test('additive Concordance upgrade preserves historical rows and prevents invali
             (await client.query("SELECT count FROM signal_statistics WHERE parameter = 'delivery'")).rows[0].count,
             '12',
         );
+        assert.equal(
+            (await client.query('SELECT metric, threshold FROM threshold_rules WHERE id=$1', [oldRule])).rows[0].metric,
+            'rating',
+        );
+        await client.query(
+            "INSERT INTO threshold_rules (id, kind, metric, threshold) VALUES ($1, 'score', 'concordance', 75)",
+            [randomUUID()],
+        );
+        await client.query(
+            "INSERT INTO threshold_rules (id, kind, parameter, value, unit, threshold) VALUES ($1, 'statistic', 'verdictAgreement', 'agree', 'count', 20)",
+            [randomUUID()],
+        );
+        for (const invalid of [-1, 101]) {
+            await assert.rejects(
+                client.query(
+                    "INSERT INTO threshold_rules (id, kind, metric, threshold) VALUES ($1, 'score', 'concordance', $2)",
+                    [randomUUID(), invalid],
+                ),
+                { code: '23514' },
+            );
+        }
         await client.query(
             "UPDATE review_checks SET agent_proposition = 'confirmed' WHERE check_status = 'checked' AND finding = 'suspected'",
         );
