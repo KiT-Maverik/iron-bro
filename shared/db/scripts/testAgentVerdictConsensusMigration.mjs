@@ -46,6 +46,10 @@ test('populated additive Consensus migration preserves reviews and rejects inval
             "INSERT INTO review_checks(id,check_status,finding,user_verdict) VALUES($1,'checked','suspected','confirmed')",
             [checkId],
         );
+        // A temporary feature-branch database may already contain the old
+        // uncertainty sentinel, which must not become a fabricated human handoff.
+        await db.query('ALTER TABLE review_checks ADD COLUMN agent_suggested_verdict text');
+        await db.query("UPDATE review_checks SET agent_suggested_verdict='undetermined' WHERE id=$1", [checkId]);
 
         await db.query(migration);
         await db.query(migration); // Safe repeat after a partially interrupted operator workflow.
