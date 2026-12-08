@@ -56,14 +56,25 @@ const signalFields = Signal_Insert_Schema.omit({
     .strict();
 
 const sourceUrl = z
+    .string()
+    .trim()
     .url()
     .max(2048)
     .refine((value) => {
-        if (!/^https?:\\/\\/[^/?#\\s@]+([/?#][^\\s]*)?$/i.test(value) || !URL.canParse(value)) return false;
+        if (!URL.canParse(value) || !value.toLowerCase().startsWith('http')) return false;
         const parsed = new URL(value);
-        return !parsed.username && !parsed.password;
+        const authority = value.slice(value.indexOf('://') + 3).split(/[/?#]/, 1)[0];
+        return (
+            ['http:', 'https:'].includes(parsed.protocol) &&
+            authority.length > 0 &&
+            !authority.includes('@') &&
+            !Array.from(value).some((character) => character.charCodeAt(0) <= 32) &&
+            !parsed.username &&
+            !parsed.password
+        );
     })
     .transform((value) => new URL(value).href);
+
 /** Typed URL reference: unlike a bare URL, this uniquely identifies a Source. */
 const sourceRef = z.string().refine((value) => {
     const delimiter = value.indexOf('|');
