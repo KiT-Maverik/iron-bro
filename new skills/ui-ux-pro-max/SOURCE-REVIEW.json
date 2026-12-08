@@ -1,0 +1,61 @@
+{
+  "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "defaultBranch": "main",
+  "observedHeadSha": "10c940056cce709c05df020b40e7113d62b3a30e",
+  "observedAt": "2026-12-06",
+  "analysisSnapshotSha": "10c940056cce709c05df020b40e7113d62b3a30e",
+  "analysisBranch": "main",
+  "analysisDate": "2026-12-06",
+  "stage": "integration-editorial-reviewed",
+  "editorialReview": "completed-GitHub-integration-corpus",
+  "crossSourceDeduplication": "complete-GitHub-only",
+  "treeEntries": 923,
+  "treeFileCount": 787,
+  "distinctSkillFiles": 7,
+  "mirroredSkillFiles": 6,
+  "skillPathsInventoried": 13,
+  "upstreamDocumentsRead": 18,
+  "sourcePrimary": ".claude/skills/ui-ux-pro-max/SKILL.md",
+  "coverageNotes": "Read seven distinct bundled SKILL.md files and selected supporting rules, CSV rows, instructions and licenses. Inspected all 923 tree paths for inventory, not all 787 file contents. Six CLI SKILL.md are bundled mirrors and were enumerated, not separately reread. See SOURCE-COVERAGE.md.",
+  "candidateCount": 18,
+  "publicationCount": 2,
+  "license": {
+    "root": "MIT (root LICENSE)",
+    "exceptions": [
+      ".claude/skills/ui-styling/LICENSE.txt contains Apache License 2.0 despite its SKILL.md declaring MIT; license scope/attribution requires publisher verification if redistributing",
+      "Bundled font assets carry separate OFL files; external data/assets may have their own conditions"
+    ],
+    "redistribution": "No upstream source text, skills, scripts, fonts or data files vendored into this PR; candidates are independently written with pinned source URLs"
+  },
+  "tests": {
+    "tsc": "NOT RUN: connected GitHub API provided no checkout/installed dependencies; neither local TypeScript compiler nor Zod parse available. Candidate-specific tsconfig.json committed for local execution.",
+    "structural": "PASS by static review of 24 original candidate objects; 18 active after source-level dedup, source publications/provenance checked.",
+    "semanticDedup": "completed-GitHub-corpus",
+    "repositoryCI": "No check runs reported by GitHub for commit 836ac1b3a6721ef924f2d1896ca09822bb7fa735 at inspection"
+  },
+  "notes": "24 extracted; 18 source-unique and six enriched earlier canonicals. No PostgreSQL check, local queue/DB writes, TypeScript/format/Zod runtime checks.",
+  "authoringContractAudit": {
+    "contract": "studio/skills/writing-signal/SKILL.md",
+    "integrationPR": 160,
+    "auditedOn": "2026-12-06",
+    "candidatesAudited": 24,
+    "status": "source-scope-conformance-reviewed-not-editorially-accepted",
+    "changes": [
+      "Corrected reduced-motion problem slug and registry import",
+      "Removed unrelated cognitive-authentication problem from password paste/autofill finding",
+      "Restricted form-error signal to error-field association",
+      "Removed unnecessary cross-skill reference in chip signal",
+      "Clarified browser IME handling and web/native dialog focus",
+      "Included API inspection surface for duplicate-submit endpoint",
+      "Refined ambiguous problem names and source-publication title"
+    ],
+    "caveat": "Runtime TypeScript/Zod checks require a dependency-installed checkout; semantic dedup and acceptance belong exclusively to integration reviewer."
+  },
+  "originalCandidateCount": 24,
+  "enrichedCanonicalCount": 6,
+  "acceptedCandidateCount": 24,
+  "completionObservedHeadSha": "10c940056cce709c05df020b40e7113d62b3a30e",
+  "completionObservedAt": "2026-12-06",
+  "integrationParentHeadSha": "5cee6b35df840006568000d77c907ed4279a9834"
+}
