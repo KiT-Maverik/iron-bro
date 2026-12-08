@@ -255,7 +255,7 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
               AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
               AND pg_get_constraintdef(c.oid) LIKE '%skipped%'
               AND pg_get_constraintdef(c.oid) LIKE '%not-applicable%'
-              AND pg_get_constraintdef(c.oid) LIKE '%undetermined%'
+              AND pg_get_constraintdef(c.oid) LIKE '%deferred-to-human%'
         )
     `);
     if (agentMaskConstraints.rows.length)
