@@ -73,7 +73,7 @@ export const ReviewChecks_Table = pgTable(
                     OR (${table.agentSuggestedVerdict} = 'not-applicable'
                         AND ${table.checkStatus} = 'checked'
                         AND ${table.finding} IN ('not-found', 'not-applicable'))
-                    OR (${table.agentSuggestedVerdict} IN ('confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam')
+                    OR (${table.agentSuggestedVerdict} IN ('confirmed', 'false-positive', 'irrelevant', 'trivial', 'spam', 'undetermined')
                         AND ${table.checkStatus} = 'checked' AND ${table.finding} = 'suspected')
                 ))`,
         ),
