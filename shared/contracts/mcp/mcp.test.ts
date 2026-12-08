@@ -356,6 +356,7 @@ describe('MCP contract tools', () => {
             checkStatus: 'checked',
             finding: 'not-found',
             userVerdict: 'withheld',
+            agentSuggestedVerdict: 'withheld',
             fixStatus: 'withheld',
             signalFeedback: 'not-evaluated',
         };
@@ -366,9 +367,11 @@ describe('MCP contract tools', () => {
             assert.equal(schema.safeParse({ ...base, company: 'ACME' }).success, false);
             assert.equal(schema.safeParse({ ...base, projectContext: null }).success, false);
             const { projectContext: _context, ...withoutContext } = base;
-            const { signalFeedback: _feedback, ...withoutFeedback } = check;
+            const { signalFeedback: _feedback, agentSuggestedVerdict: _proposition, ...withoutAgent } = check;
+            const { agentSuggestedVerdict: _ignored, ...withoutFeedback } = { ...check, signalFeedback: undefined };
             assert.equal(schema.safeParse(withoutContext).success, false);
             assert.equal(schema.safeParse({ ...base, checks: [withoutFeedback] }).success, false);
+            assert.equal(schema.safeParse({ ...base, checks: [withoutAgent] }).success, false);
             for (const key of Object.keys(context)) {
                 const incomplete = { ...context } as Record<string, unknown>;
                 delete incomplete[key];
@@ -403,7 +406,7 @@ describe('MCP contract tools', () => {
         const item = z.toJSONSchema(Report_Input_Schema.shape.checks.element, { io: 'input' });
         assert.deepEqual(
             new Set(item.required),
-            new Set(['signalId', 'checkStatus', 'finding', 'userVerdict', 'fixStatus', 'signalFeedback']),
+            new Set(['signalId', 'checkStatus', 'finding', 'userVerdict', 'agentSuggestedVerdict', 'fixStatus', 'signalFeedback']),
         );
         const properties = item.properties as Record<string, { enum?: string[] }>;
         assert.deepEqual(properties.signalFeedback.enum, [
@@ -427,6 +430,7 @@ describe('MCP contract tools', () => {
                     checkStatus: 'skipped',
                     finding: 'skipped',
                     userVerdict: 'skipped',
+                    agentSuggestedVerdict: 'skipped',
                     fixStatus: 'skipped',
                     signalFeedback: 'withheld',
                     signalFeedbackNote: 'No signal-document assessment authorized',
