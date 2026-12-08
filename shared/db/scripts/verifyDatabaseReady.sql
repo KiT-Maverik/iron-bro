@@ -96,11 +96,15 @@ BEGIN
         WHERE c.conrelid = to_regclass('review_checks')
           AND c.conname = 'review_checks_agent_suggested_verdict_valid'
           AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
+          AND pg_get_constraintdef(c.oid) LIKE '%skipped%'
+          AND pg_get_constraintdef(c.oid) LIKE '%not-applicable%'
     ) OR NOT EXISTS (
         SELECT 1 FROM pg_constraint c
         WHERE c.conrelid = to_regclass('review_checks')
           AND c.conname = 'review_checks_agent_suggested_verdict_checked'
           AND c.convalidated AND pg_get_constraintdef(c.oid) LIKE '%withheld%'
+          AND pg_get_constraintdef(c.oid) LIKE '%skipped%'
+          AND pg_get_constraintdef(c.oid) LIKE '%not-applicable%'
     ) THEN
         RAISE EXCEPTION 'Incomplete agent verdict privacy upgrade; rerun migrateAgentVerdictConsensus.sql';
     END IF;
