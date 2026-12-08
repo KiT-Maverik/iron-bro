@@ -319,7 +319,10 @@ test('Signal Set Consensus sorting ranks observed evidence ahead of unknown or s
         [6, 100], // Under the public delivery threshold: never rank by private value.
     ]);
     for (const [index, value] of scores)
-        await db.update(SignalSets_Table).set({ consensusScore: value }).where(eq(SignalSets_Table.id, fixtureSetIds[index]!));
+        await db
+            .update(SignalSets_Table)
+            .set({ consensusScore: value })
+            .where(eq(SignalSets_Table.id, fixtureSetIds[index]!));
 
     const alphabetically = (await directoryPages(filters)).all;
     const alphabeticalRank = new Map(alphabetically.map((set, index) => [set.id, index]));
@@ -328,12 +331,14 @@ test('Signal Set Consensus sorting ranks observed evidence ahead of unknown or s
         const expected = [...alphabetically].sort((a, b) => {
             const aIndex = indexById.get(a.id);
             const bIndex = indexById.get(b.id);
-            const aScore = aIndex !== undefined && fixtureScores[aIndex]!.deliveries >= MIN_PUBLIC_STATISTICS_DELIVERIES
-                ? scores.get(aIndex)
-                : undefined;
-            const bScore = bIndex !== undefined && fixtureScores[bIndex]!.deliveries >= MIN_PUBLIC_STATISTICS_DELIVERIES
-                ? scores.get(bIndex)
-                : undefined;
+            const aScore =
+                aIndex !== undefined && fixtureScores[aIndex]!.deliveries >= MIN_PUBLIC_STATISTICS_DELIVERIES
+                    ? scores.get(aIndex)
+                    : undefined;
+            const bScore =
+                bIndex !== undefined && fixtureScores[bIndex]!.deliveries >= MIN_PUBLIC_STATISTICS_DELIVERIES
+                    ? scores.get(bIndex)
+                    : undefined;
             if ((aScore === undefined) !== (bScore === undefined)) return aScore === undefined ? 1 : -1;
             if (aScore !== undefined && bScore !== undefined && aScore !== bScore)
                 return sortOrder === 'asc' ? aScore - bScore : bScore - aScore;
@@ -346,6 +351,10 @@ test('Signal Set Consensus sorting ranks observed evidence ahead of unknown or s
             assert.ok(result.sets.length);
             actual.push(...result.sets.map((entry) => entry.id));
         }
-        assert.deepEqual(actual, expected.map((entry) => entry.id), sortOrder);
+        assert.deepEqual(
+            actual,
+            expected.map((entry) => entry.id),
+            sortOrder,
+        );
     }
 });
