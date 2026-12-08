@@ -14,11 +14,11 @@ SET agent_suggested_verdict = 'withheld'
 WHERE user_verdict = 'withheld' AND agent_suggested_verdict IS NOT NULL
   AND agent_suggested_verdict <> 'withheld';
 
--- The former 'undetermined' meant uncertainty, not a verified human handoff.
+-- The former 'deferred-to-human' meant uncertainty, not a verified human handoff.
 -- Preserve such historical reports as unknown (NULL), never fabricate a delegation.
-UPDATE review_checks SET agent_suggested_verdict = NULL WHERE agent_suggested_verdict = 'undetermined';
+UPDATE review_checks SET agent_suggested_verdict = NULL WHERE agent_suggested_verdict = 'deferred-to-human';
 
--- Recreate these constraints on every run: earlier feature-branch databases
+-- Legacy 'undetermined' meant uncertainty, not a real human handoff.\n-- Preserve those prior proposals as unknown rather than inventing a delegation.\nUPDATE review_checks SET agent_suggested_verdict = NULL WHERE agent_suggested_verdict = 'undetermined';\n\n-- Recreate these constraints on every run: earlier feature-branch databases
 -- may still have the original, narrower accepted vocabulary.
 ALTER TABLE review_checks DROP CONSTRAINT IF EXISTS review_checks_agent_suggested_verdict_valid;
 ALTER TABLE review_checks ADD CONSTRAINT review_checks_agent_suggested_verdict_valid CHECK (
