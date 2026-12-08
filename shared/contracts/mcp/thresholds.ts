@@ -8,7 +8,7 @@ import {
 
 export const ThresholdComparison_Schema = z.enum(['lt', 'lte', 'eq', 'neq', 'gte', 'gt']);
 export const SignalStatisticParameter_Schema = z.enum(signalStatisticParameters);
-export const ThresholdScoreMetric_Schema = z.enum(['weight', 'rating', 'performanceScore']);
+export const ThresholdScoreMetric_Schema = z.enum(['weight', 'rating', 'performanceScore', 'consensusScore']);
 export const StatisticThresholdRule_Schema = z
     .object({
         kind: z.literal('statistic').describe('Use actual signal_statistics parameter/value buckets.'),
@@ -33,7 +33,7 @@ export const StatisticThresholdRule_Schema = z
 export const ScoreThresholdRule_Schema = z
     .object({
         kind: z.literal('score').describe('Compare a persisted signal score, not an aggregate bucket.'),
-        metric: ThresholdScoreMetric_Schema.describe('Persisted weight, rating or performanceScore.'),
+        metric: ThresholdScoreMetric_Schema.describe('Persisted weight, rating, performanceScore or consensusScore (0–100; unavailable scores never match).'),
         operator: ThresholdComparison_Schema.describe('Numeric comparison: lt, lte, eq, neq, gte, gt.'),
         threshold: z.number().finite().describe('Finite signed decimal, including negative and fractional values.'),
     })
