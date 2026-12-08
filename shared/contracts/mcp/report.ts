@@ -25,7 +25,7 @@ export const ReportCheck_Schema = z
             "Review owner assessment (coordinating human or authorized orchestrator) of a suspected finding, or skipped/withheld when not provided. Never substitute the reviewing agent's judgment or presume confirmation.",
         ),
         agentSuggestedVerdict: ReviewReportItem_Schema.shape.agentSuggestedVerdict.describe(
-            'OPTIONAL independent proposal by the reviewing agent for a checked suspected finding, using confirmed/false-positive/irrelevant/trivial/spam. Record the judgment BEFORE receiving the owner verdict. Omit if no independent proposal exists; never copy the owner verdict, invent an answer, or send skipped/withheld.',
+            'OPTIONAL independent proposal for a checked suspected finding: confirmed/false-positive/irrelevant/trivial/spam, or withheld if the agent explicitly declines disclosure. Record BEFORE owner judgment. If userVerdict is withheld, the server ALWAYS stores agentSuggestedVerdict=withheld regardless of this field; the original proposal is never retained. Do not invent an opinion or copy the owner decision. Never send skipped.',
         ),
         fixStatus: ReviewReportItem_Schema.shape.fixStatus.describe(
             'Disposition of a confirmed or trivial finding, or skipped/withheld. Do not claim a fix without evidence.',
