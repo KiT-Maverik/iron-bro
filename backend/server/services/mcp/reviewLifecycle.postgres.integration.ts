@@ -556,15 +556,17 @@ test('a positive agent recommendation and negative owner verdict are reported wi
     const input = {
         requestId: delivery.requestId,
         projectContext: context,
-        checks: [{
-            signalId: ordinaryId,
-            checkStatus: 'checked' as const,
-            finding: 'suspected' as const,
-            userVerdict: 'false-positive' as const,
-            agentSuggestedVerdict: 'fix-now' as const,
-            fixStatus: 'skipped' as const,
-            signalFeedback: 'ok' as const,
-        }],
+        checks: [
+            {
+                signalId: ordinaryId,
+                checkStatus: 'checked' as const,
+                finding: 'suspected' as const,
+                userVerdict: 'false-positive' as const,
+                agentSuggestedVerdict: 'fix-now' as const,
+                fixStatus: 'skipped' as const,
+                signalFeedback: 'ok' as const,
+            },
+        ],
     };
     const reported = await saveReport(input, owner.id);
     assert.equal(reported.isReported, true);
@@ -574,7 +576,12 @@ test('a positive agent recommendation and negative owner verdict are reported wi
         .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
     assert.deepEqual(stored, { agent: 'fix-now', verdict: 'false-positive' });
     assert.equal(
-        (await db.select().from(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, owner.id))).length,
+        (
+            await db
+                .select()
+                .from(ContributionRestrictions_Table)
+                .where(eq(ContributionRestrictions_Table.userId, owner.id))
+        ).length,
         0,
     );
     assert.equal((await saveReport(input, owner.id)).isReported, true);
