@@ -1,0 +1,885 @@
+{
+  "schemaVersion": 1,
+  "status": "SOURCE_LEVEL_DEDUP_DONE_DB_MATCHING_DELEGATED",
+  "sourceRepository": "trailofbits/skills",
+  "pinnedSourceSha": "149d7b21f4067765b82e67029730b42d228ef4b4",
+  "sourcePr": 166,
+  "integrationPr": 160,
+  "comparedIntegrationHead": "63744346dde025f6b6b2af356f475a7489ff8dc8",
+  "comparedExistingCandidateCount": 134,
+  "comparedExistingCandidateIndex": [
+    {
+      "slug": "agent-executes-instructions-from-untrusted-observations",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "alerts-ignore-user-visible-service-failures",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "breaking-api-change-without-consumer-migration",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "ci-quality-gates-silenced-by-test-skips",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "critical-images-oversized-for-display",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "destructive-operation-uses-untrusted-target-path",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "dynamic-ui-status-not-announced",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "framework-api-incompatible-with-installed-version",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "inconsistent-api-error-shapes",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "missing-empty-and-error-state-feedback",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "n-plus-one-queries-in-list-rendering",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "non-atomic-idempotency-key-claim",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "production-deployment-has-no-workable-rollback",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "production-requests-lack-cross-service-correlation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "react-updates-rerender-unrelated-subtrees",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "refactor-leaves-unreachable-implementation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "third-party-response-bypasses-runtime-validation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "unbounded-list-endpoint",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "user-controlled-server-fetch-accepts-internal-addresses",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "agent-evaluation-assertions-do-not-discriminate-failure",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "agent-loop-treats-interrupted-generation-as-success",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "agent-privileged-actions-bypass-trusted-approval-hooks",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "agent-prompt-prefix-changes-on-every-turn",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "agent-skill-benchmark-lacks-comparable-baseline",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "agent-skill-changed-without-representative-execution-tests",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "agent-skill-references-required-but-not-discoverable",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "browser-test-selectors-invented-without-rendered-state-check",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "mcp-collection-tool-has-no-bounded-continuation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "mcp-http-handler-reuses-stateful-server-across-requests",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "mcp-response-truncation-breaks-page-boundaries",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "mcp-structured-output-disagrees-with-declared-schema",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "mcp-tool-annotations-conflict-with-side-effects",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "mcp-tool-description-misrepresents-contract",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "mcp-tool-forwards-unvalidated-external-arguments",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "streamed-agent-tool-input-executes-before-complete-validation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "technical-document-assumes-undocumented-reader-context",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "agent-documentation-sprawl",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "caller-owned-module-complexity",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "domain-documentation-implementation-drift",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "duplicated-agent-instructions",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "excessive-always-loaded-context",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "excessive-module-fragmentation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "hidden-interface-preconditions",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "hidden-mandatory-agent-instructions",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "horizontal-slice-test-suite",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "hypothetical-extension-point",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "implementation-coupled-test",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "implementation-polluted-domain-glossary",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "implicit-invocation-order",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "inconsistent-domain-vocabulary",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "internal-collaborator-mocking",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "internally-constructed-dependencies",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "leaky-module-boundary",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "lossy-agent-handoff",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "mismatched-skill-invocation-mode",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "missing-architectural-decision-rationale",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "missing-automated-quality-guardrails",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "negative-only-agent-steering",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "no-op-agent-instructions",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "non-exhaustive-agent-completion-criteria",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "non-independent-test-oracle",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "orphaned-agent-context-pointer",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "overloaded-domain-terminology",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "partial-requirement-implementation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "pass-through-abstraction",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "private-implementation-testing",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "project-convention-violation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "redundant-environment-documentation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "scattered-agent-instructions",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "shallow-module",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "specification-implementation-mismatch",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "stale-agent-instructions",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "tautological-test",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "test-verification-side-channel",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "testability-only-extraction",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "unenforced-package-boundaries",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "unreproduced-regression-fix",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "unrequested-functionality",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "untested-module-composition",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "unversioned-agent-knowledge",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "vague-agent-completion-criteria",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "weak-skill-invocation-trigger",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "agent-platform-migration-silently-drops-behavior",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "browser-agent-acts-on-stale-element-snapshot",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "browser-qa-signoff-skips-visible-state-coverage",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "ci-fix-proposed-without-failing-job-evidence",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "cli-exposes-credentials-in-arguments-logs-or-fixtures",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "cli-json-contract-breaks-on-error-paths",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "critical-widget-state-exists-only-in-client-memory",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "deployment-binds-loopback-instead-of-platform-interface",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "installed-cli-depends-on-source-repository-directory",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "overbroad-skill-trigger-routes-unrelated-tasks",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "security-threat-model-omits-runtime-trust-boundary",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "sensitive-code-has-no-current-knowledgeable-owner",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "side-effecting-agent-tools-are-not-retry-safe",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "boolean-prop-combinations-create-ambiguous-ui-modes",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "browser-storage-data-without-schema-boundary",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "browser-storage-unavailability-crashes-ui",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "clickable-nonsemantic-element-without-keyboard-operation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "derived-react-value-replicated-in-effect-state",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "duplicate-view-transition-name-mounted-simultaneously",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "edge-route-imports-node-only-or-heavy-dependencies",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "full-resolution-images-downloaded-for-small-list-cells",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "function-region-misaligned-with-latency-critical-data",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "high-volume-invalid-routes-invoke-server-functions",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "independent-async-work-executed-sequentially",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "interactive-controls-without-accessible-names",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "interface-animation-ignores-reduced-motion",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "keyboard-focus-indicator-removed-without-replacement",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "keyboard-focus-obscured-by-sticky-ui",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "large-above-fold-images-without-layout-reservation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "large-barrel-import-pulls-unneeded-modules",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "layout-recalculation-on-every-animation-frame",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "middleware-intercepts-irrelevant-static-requests",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "multiple-native-module-versions-in-one-app-bundle",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "native-dependency-missing-from-app-manifest",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "nested-component-definition-remounts-on-parent-update",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "nonboolean-falsy-expression-leaks-into-jsx",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "nonvirtualized-large-react-native-feed",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "optional-heavy-ui-loaded-on-first-render",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "raw-text-rendered-outside-react-native-text",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "repeated-global-listeners-from-reusable-hooks",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "request-scoped-data-held-in-server-module-state",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "sensitive-browser-storage-retains-unneeded-user-data",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "server-action-mutation-without-object-authorization",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "shareable-ui-state-kept-only-in-local-memory",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "sibling-views-maintain-divergent-copies-of-shared-state",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "unnecessary-dynamic-rendering-of-public-page",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "unneeded-server-data-serialized-to-client",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "unsaved-form-state-lost-on-navigation",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "unused-branch-blocked-by-eager-async-call",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "user-specific-response-served-through-shared-cache",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "view-transition-update-not-triggered-as-transition",
+      "sourceGroup": "candidates"
+    },
+    {
+      "slug": "volatile-render-values-amplify-cache-regeneration",
+      "sourceGroup": "candidates"
+    }
+  ],
+  "extractedCount": 22,
+  "newSourceCandidateCount": 21,
+  "sourceDuplicatesRemoved": 1,
+  "integrationAliases": [
+    {
+      "sourceGroup": "trail-of-bits",
+      "removedSlug": "untrusted-issue-content-controls-privileged-ai-task",
+      "canonicalGroup": "addy-osmani",
+      "canonicalSlug": "agent-executes-instructions-from-untrusted-observations",
+      "mergedPublicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "retainedSetMembership": "company-trail-of-bits",
+      "status": "DUPLICATE_REMOVED_AND_SOURCES_RELINKED"
+    }
+  ],
+  "newProposedCompanySet": {
+    "slug": "company-trail-of-bits",
+    "type": "other",
+    "registered": false,
+    "approved": false
+  },
+  "counts": {
+    "signals_insert": 21,
+    "publications_insert": 14,
+    "signal_publications_insert": 22,
+    "signal_set_members_insert": 0,
+    "signal_sets_insert": 0,
+    "total": 57
+  },
+  "decisions": [
+    {
+      "candidateSlug": "ai-output-passed-to-shell-evaluation",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "ai-output-passed-to-shell-evaluation",
+      "publicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/ai-output-passed-to-shell-evaluation.json",
+      "possibleMatches": [
+        {
+          "other": "mcp-tool-forwards-unvalidated-external-arguments",
+          "confidence": "low",
+          "decision": "KEEP_DISTINCT",
+          "reason": "AI-generated data flowing to shell evaluation is a concrete code execution sink, not equivalent to an MCP handler forwarding arbitrary unvalidated arguments."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "algorand-logic-signature-allows-unexpected-rekey",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "algorand-logic-signature-allows-unexpected-rekey",
+      "publicationSlugs": [
+        "trail-of-bits-skill-algo"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/algorand-logic-signature-allows-unexpected-rekey.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "algorand-payment-unchecked-close-remainder",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "algorand-payment-unchecked-close-remainder",
+      "publicationSlugs": [
+        "trail-of-bits-skill-algo"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/algorand-payment-unchecked-close-remainder.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "compiler-removes-sensitive-memory-wipe",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "compiler-removes-sensitive-memory-wipe",
+      "publicationSlugs": [
+        "trail-of-bits-skill-zeroize"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/compiler-removes-sensitive-memory-wipe.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "cosmos-consensus-logic-has-nondeterministic-iteration",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "cosmos-consensus-logic-has-nondeterministic-iteration",
+      "publicationSlugs": [
+        "trail-of-bits-skill-cosmos"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/cosmos-consensus-logic-has-nondeterministic-iteration.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "cryptographic-timing-depends-on-secret",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "cryptographic-timing-depends-on-secret",
+      "publicationSlugs": [
+        "trail-of-bits-skill-timing"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/cryptographic-timing-depends-on-secret.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "dependency-install-hooks-run-with-excess-build-privilege",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "dependency-install-hooks-run-with-excess-build-privilege",
+      "publicationSlugs": [
+        "trail-of-bits-skill-supply"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/dependency-install-hooks-run-with-excess-build-privilege.json",
+      "possibleMatches": [
+        {
+          "other": "security-threat-model-omits-runtime-trust-boundary",
+          "confidence": "low",
+          "decision": "KEEP_DISTINCT",
+          "reason": "Excessive installation-time privileges are a direct supply-chain trust boundary, not a defect in threat-model coverage by itself."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "fee-charging-token-credited-at-nominal-amount",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "fee-charging-token-credited-at-nominal-amount",
+      "publicationSlugs": [
+        "trail-of-bits-skill-token"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/fee-charging-token-credited-at-nominal-amount.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "fuzz-harness-does-not-reach-deeper-parser",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "fuzz-harness-does-not-reach-deeper-parser",
+      "publicationSlugs": [
+        "trail-of-bits-skill-fuzz"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/fuzz-harness-does-not-reach-deeper-parser.json",
+      "possibleMatches": [
+        {
+          "other": "unreproduced-regression-fix",
+          "confidence": "low",
+          "decision": "KEEP_DISTINCT",
+          "reason": "Coverage of deeper parser state in fuzzing differs from no initial reproducer for a reported bug."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "privileged-ai-agent-reviews-untrusted-pr-head",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "privileged-ai-agent-reviews-untrusted-pr-head",
+      "publicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/privileged-ai-agent-reviews-untrusted-pr-head.json",
+      "possibleMatches": [
+        {
+          "other": "agent-executes-instructions-from-untrusted-observations",
+          "confidence": "low",
+          "decision": "KEEP_DISTINCT",
+          "reason": "Privileged pull_request_target runner checkout and leaked secrets require specific workflow trust boundary; generic prompt injection does not capture the event/ref/permission combination."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "secret-copies-bypass-zeroization-lifecycle",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "secret-copies-bypass-zeroization-lifecycle",
+      "publicationSlugs": [
+        "trail-of-bits-skill-zeroize"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/secret-copies-bypass-zeroization-lifecycle.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "security-config-invalid-value-disables-protection",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "security-config-invalid-value-disables-protection",
+      "publicationSlugs": [
+        "trail-of-bits-skill-sharp"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/security-config-invalid-value-disables-protection.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "security-fix-tested-only-against-original-payload",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "security-fix-tested-only-against-original-payload",
+      "publicationSlugs": [
+        "trail-of-bits-skill-patch"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/security-fix-tested-only-against-original-payload.json",
+      "possibleMatches": [
+        {
+          "other": "unreproduced-regression-fix",
+          "confidence": "low",
+          "decision": "KEEP_DISTINCT",
+          "reason": "A repro exists but covers only one payload; distinct from accepting a bug fix with no reproducer of the original symptom."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "solana-cpi-target-is-not-authenticated",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "solana-cpi-target-is-not-authenticated",
+      "publicationSlugs": [
+        "trail-of-bits-skill-solana"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/solana-cpi-target-is-not-authenticated.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "solana-role-pda-accepts-unverified-bump",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "solana-role-pda-accepts-unverified-bump",
+      "publicationSlugs": [
+        "trail-of-bits-skill-solana"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/solana-role-pda-accepts-unverified-bump.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "starknet-l1-handler-does-not-validate-origin",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "starknet-l1-handler-does-not-validate-origin",
+      "publicationSlugs": [
+        "trail-of-bits-skill-cairo"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/starknet-l1-handler-does-not-validate-origin.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "substrate-variable-work-is-undercharged",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "substrate-variable-work-is-undercharged",
+      "publicationSlugs": [
+        "trail-of-bits-skill-substrate"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/substrate-variable-work-is-undercharged.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "token-verifier-trusts-attacker-selected-algorithm",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "token-verifier-trusts-attacker-selected-algorithm",
+      "publicationSlugs": [
+        "trail-of-bits-skill-sharp"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/token-verifier-trusts-attacker-selected-algorithm.json",
+      "possibleMatches": [
+        {
+          "other": "third-party-response-bypasses-runtime-validation",
+          "confidence": "low",
+          "decision": "KEEP_DISTINCT",
+          "reason": "Unsafe signature verifier accepts token-selected cryptographic algorithm, not generic deserialization/schema validation of a third-party JSON response."
+        }
+      ]
+    },
+    {
+      "candidateSlug": "ton-forwarded-value-not-covered-by-message",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "ton-forwarded-value-not-covered-by-message",
+      "publicationSlugs": [
+        "trail-of-bits-skill-ton"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/ton-forwarded-value-not-covered-by-message.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "ton-jetton-notification-accepts-fake-wallet",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "ton-jetton-notification-accepts-fake-wallet",
+      "publicationSlugs": [
+        "trail-of-bits-skill-ton"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/ton-jetton-notification-accepts-fake-wallet.json",
+      "possibleMatches": []
+    },
+    {
+      "candidateSlug": "wildcard-ai-action-actor-authorization",
+      "decision": "NEW_RELATIVE_TO_INTEGRATION_NOT_DATABASE",
+      "canonicalSlug": "wildcard-ai-action-actor-authorization",
+      "publicationSlugs": [
+        "trail-of-bits-skill-agentic"
+      ],
+      "sourceSetSlug": "company-trail-of-bits",
+      "setStatus": "UNREGISTERED_PROPOSAL_ONLY",
+      "provisionalSignalInsert": "tools/db-curator/handoffs/trail-of-bits/pending/signals/insert/wildcard-ai-action-actor-authorization.json",
+      "possibleMatches": [
+        {
+          "other": "agent-privileged-actions-bypass-trusted-approval-hooks",
+          "confidence": "low",
+          "decision": "KEEP_DISTINCT",
+          "reason": "Invoking a privileged workflow from untrusted actor differs from bypassing a host's action-level permission and approval hooks."
+        }
+      ]
+    }
+  ],
+  "liveDatabaseQueried": false,
+  "activeMcpQueuePopulated": false,
+  "approvedOperations": 0,
+  "appliedOperations": 0
+}
