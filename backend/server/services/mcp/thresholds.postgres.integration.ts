@@ -5,6 +5,7 @@ import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
 import { GetThresholdsApi_Response_Schema, SetThresholdsApi_Response_Schema } from '@iron-bro/contracts/api';
 import { getThresholdsRouter, setThresholdsRouter } from '../../routes/mcp/thresholds/thresholds.js';
 import { randomUUID } from 'node:crypto';
+import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
 import { before, after, test } from 'node:test';
 import { eq } from 'drizzle-orm';
 import { Users_Table, Subscriptions_Table, ThresholdRules_Table } from '@iron-bro/db/restricted';
@@ -39,6 +40,7 @@ before(async () => {
         .returning({ id: Users_Table.id });
     owner = users[0]!.id;
     free = users[1]!.id;
+    await Promise.all(users.map(({ id }) => seedClaimedTestIronbro(id)));
     await db.insert(Subscriptions_Table).values({
         userId: owner,
         provider: 'integration',
@@ -139,6 +141,7 @@ test('authenticated HTTP adapter preserves High Ground authorization, restrictio
         .values({ authIssuer: 'threshold-http-integration', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(user);
+    await seedClaimedTestIronbro(user.id);
     await db.insert(Subscriptions_Table).values({
         userId: user.id,
         provider: 'integration',

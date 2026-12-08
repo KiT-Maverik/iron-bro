@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
+import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
 import { asc, eq } from 'drizzle-orm';
 import { mcpApiBase, mcpApiRoutes } from '@iron-bro/api/mcp';
 import {
@@ -116,6 +117,7 @@ before(async () => {
         ])
         .returning({ id: Users_Table.id });
     [freeUser, paidUser] = users.map(({ id }) => id);
+    await Promise.all(users.map(({ id }) => seedClaimedTestIronbro(id)));
     await db.insert(Subscriptions_Table).values({
         userId: paidUser,
         provider: 'review-first-integration',
