@@ -66,6 +66,21 @@ relationships. It intentionally drops discarded bibliographic metadata after
 backup. Check for conflicts, repeated URLs or invalid title/URL values **before**
 running on an irreplaceable database.
 
+**Conflicting books must be reconciled before migration.** On a restored
+**disposable copy** of the original database, inspect books sharing a URL but
+having different titles, and book/publication pairs with the same URL but
+different titles. The migration rejects either condition and rolls back.
+For one genuinely identical book, agree on a single canonical title and
+normalize the old records on the disposable copy before rerunning the
+migration. For genuinely different editions/works, first assign each a
+distinct, verified canonical URL and update any corresponding publication
+record consistently; do not replace or reassign published citation UUIDs.
+Run the conflict queries again, then compare source UUIDs, citations and
+Signal Set associations against the pre-upgrade snapshot. If a verified
+distinct URL or identity mapping cannot be established, **stop and resolve
+the records manually**. Never bypass the preflight or use `CASCADE` to force
+the migration through.
+
 Use a **disposable PostgreSQL database only** to test the actual SQL:
 `SOURCES_MIGRATION_TEST_DATABASE_URL=postgres://... npm run -w @iron-bro/db test:migration:sources`.
 The previous minimal Books migration still has its own regression test for
