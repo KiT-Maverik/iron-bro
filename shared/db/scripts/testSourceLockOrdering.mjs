@@ -154,8 +154,7 @@ test('source changes take the scoring advisory lock before set and signal FK row
             '1',
         );
         assert.equal(
-            (await admin.query('SELECT consensus_score FROM signal_sets WHERE id=$1', [setId])).rows[0]
-                .consensus_score,
+            (await admin.query('SELECT consensus_score FROM signal_sets WHERE id=$1', [setId])).rows[0].consensus_score,
             75,
             'Source affiliation must refresh the member Consensus average',
         );
