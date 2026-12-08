@@ -114,6 +114,11 @@ test('explicit agent withholding is a restriction; forced owner withholding is n
         false,
     );
     assert.equal(hasOrdinaryWithheld({ checks: [{ ...observed, userVerdict: 'withheld' }], ...context }), true);
+    assert.equal(
+        hasOrdinaryWithheld({ checks: [{ ...observed, agentSuggestedVerdict: 'undetermined' }], ...context }),
+        false,
+        'undetermined is inconclusive assessment, not a refusal to disclose',
+    );
 });
 
 test('a trusted protected security result alone does not restrict; unrelated facet or feedback does', () => {
