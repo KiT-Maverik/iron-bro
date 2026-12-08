@@ -237,7 +237,10 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         )
     `);
     if (missingAgentAnalytics.rows.length)
-        throw new Error('Missing agent proposition/concordance columns: ' + missingAgentAnalytics.rows.map((r) => r.name).join(', '));
+        throw new Error(
+            'Missing agent proposition/concordance columns: ' +
+                missingAgentAnalytics.rows.map((r) => r.name).join(', '),
+        );
 
     const invalidScores = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name, type_name) AS (
