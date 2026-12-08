@@ -33,6 +33,8 @@ export { reviewSessionConstraints, reportDisclosureValue } from './reviewSession
 export {
     reviewCheckConstraints,
     substantiveReviewVerdicts,
+    positiveReviewVerdicts,
+    negativeReviewVerdicts,
     normalizeAgentSuggestedVerdict,
     reportedCheckStatuses,
     reportPlaceholderValues,
