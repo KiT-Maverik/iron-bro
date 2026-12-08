@@ -138,6 +138,8 @@ export async function listPublishedSignals(
                     scoreWeight: Signals_Table.weight,
                     scoreRating: Signals_Table.rating,
                     scorePerformance: Signals_Table.performanceScore,
+            scoreConsensus: Signals_Table.consensusScore,
+                    scoreConsensus: Signals_Table.consensusScore,
                 })
                 .from(Signals_Table)
                 .where(and(...predicates, ...cursorPredicates))
@@ -154,6 +156,7 @@ export async function listPublishedSignals(
                     scoreWeight,
                     scoreRating,
                     scorePerformance,
+                    scoreConsensus,
                     ...signal
                 }) => ({
                     ...signal,
@@ -166,6 +169,7 @@ export async function listPublishedSignals(
                                       weight: scoreWeight,
                                       rating: scoreRating,
                                       performanceScore: scorePerformance,
+                                      consensusScore: scoreConsensus,
                                   },
                               },
                 }),
@@ -198,7 +202,7 @@ export async function getPublishedSignal(
         .where(condition)
         .limit(1);
     if (!signal) return null;
-    const { scoreWeight, scoreRating, scorePerformance, ...publicSignal } = signal;
+    const { scoreWeight, scoreRating, scorePerformance, scoreConsensus, ...publicSignal } = signal;
     const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id, database));
     return {
         ...projectSignalNested(publicSignal),
@@ -206,7 +210,7 @@ export async function getPublishedSignal(
         statistics: statistics
             ? {
                   ...statistics,
-                  scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance },
+                  scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance, consensusScore: scoreConsensus },
               }
             : null,
     } satisfies GetSignal_Output;
