@@ -31,7 +31,7 @@ export const ListSignalSets_Input_Schema = z
         languages: z.string().trim().min(1).max(128).optional().describe('Optional programming language.'),
         frameworks: z.string().trim().min(1).max(128).optional().describe('Optional framework.'),
         sortBy: z
-            .enum(['weight', 'rating', 'performanceScore'])
+            .enum(['weight', 'rating', 'performanceScore', 'concordance'])
             .optional()
             .describe('Public sort by a materialized member-average score; omitted means alphabetical by name.'),
         sortOrder: z.enum(['asc', 'desc']).optional().describe('Direction for score sorting; ignored without sortBy.'),
