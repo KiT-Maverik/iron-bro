@@ -31,17 +31,17 @@ Frontend and backend are specialization suites, not competing standards: use a s
 
 ## Proposed benchmark family
 
-| Track | Purpose |
-| --- | --- |
-| Iron Bro Build | Implementation quality and functional success |
-| Iron Bro Hunt | Finding real problems, including blind self-detection |
-| Iron Bro Fix | Correct remediation without regressions |
-| Iron Bro Greed | Cost efficiency and whether premium models justify their price |
-| Iron Bro Slop | Primitive AI-generated mistakes and susceptibility to low-quality signals |
-| Iron Bro Pack | Multi-agent orchestration and role allocation |
-| Iron Bro Shield | Secure implementation, vulnerability detection and remediation |
+| Track             | Purpose                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| Iron Bro Build    | Implementation quality and functional success                                          |
+| Iron Bro Hunt     | Finding real problems, including blind self-detection                                  |
+| Iron Bro Fix      | Correct remediation without regressions                                                |
+| Iron Bro Greed    | Cost efficiency and whether premium models justify their price                         |
+| Iron Bro Slop     | Primitive AI-generated mistakes and susceptibility to low-quality signals              |
+| Iron Bro Pack     | Multi-agent orchestration and role allocation                                          |
+| Iron Bro Shield   | Secure implementation, vulnerability detection and remediation                         |
 | Iron Bro Refactor | Behavior-preserving improvement, migration, porting and rewriting of existing software |
-| Iron Bro Vibe | Engineering quality under vague, nontechnical user instructions |
+| Iron Bro Vibe     | Engineering quality under vague, nontechnical user instructions                        |
 
 ### Iron Bro Refactor
 
@@ -113,17 +113,17 @@ Use community signal reputation as a distinctive source of benchmark candidates,
 - [x] Present the benchmark types as compact cards with the abbreviated brand prefix IB, a short title, and exactly one memorable, provocative question. Avoid dense technical descriptions at the landing-page level; link each card to its type page with planned specializations. Methodology, filters and model records remain future work.
 - [ ] Explore the existing Iron Bro visual identity (dark surfaces, neon green accents, simple icons), responsive grid and accessible keyboard/focus/contrast behavior. The following copy is proposed, not final.
 
-| Card title | Question |
-| --- | --- |
-| IB Build | Can it build? |
-| IB Hunt | Can it spot bullshit? |
-| IB Fix | Can it fix it? |
-| IB Shield | Is it secure? |
-| IB Greed | Is it worth it? |
-| IB Slop | Is it dumb? |
-| IB Pack | Can it play along? |
-| IB Refactor | Can it clean up? |
-| IB Vibe | Can it read your mind? |
+| Card title  | Question               |
+| ----------- | ---------------------- |
+| IB Build    | Can it build?          |
+| IB Hunt     | Can it spot bullshit?  |
+| IB Fix      | Can it fix it?         |
+| IB Shield   | Is it secure?          |
+| IB Greed    | Is it worth it?        |
+| IB Slop     | Is it dumb?            |
+| IB Pack     | Can it play along?     |
+| IB Refactor | Can it clean up?       |
+| IB Vibe     | Can it read your mind? |
 
 Proposed landing headline: "Know your Iron Bro." Supporting copy: "Not all intelligence is created equal." Prefer "Is it worth it?" over "Is it cheap?" for Greed, because the benchmark measures value relative to quality rather than absolute price. Keep playful copy distinct from actual measured claims.
 
