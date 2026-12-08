@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
 import { asc, eq } from 'drizzle-orm';
 import supertest from 'supertest';
+import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
 import { mcpApiRoutes } from '@iron-bro/api/mcp';
 import {
     Users_Table,
@@ -35,7 +36,6 @@ const skipped = (signalId: string) => ({
     checkStatus: 'skipped',
     finding: 'skipped',
     userVerdict: 'skipped',
-    agentSuggestedVerdict: 'skipped',
     fixStatus: 'skipped',
     signalFeedback: 'not-evaluated',
 });
@@ -53,6 +53,7 @@ test('192/3 freeze with batchSize 20: one 64-signal agent gets 20+20+20+4; other
         })
         .returning({ id: Users_Table.id });
     assert.ok(owner);
+    await seedClaimedTestIronbro(owner.id);
     const signals = await db
         .insert(Signals_Table)
         .values(
@@ -191,6 +192,7 @@ test('100 frozen signals / 10 independent agents: concurrent delivery, isolation
         })
         .returning({ id: Users_Table.id });
     assert.ok(owner);
+    await seedClaimedTestIronbro(owner.id);
     const descendingIds = Array.from({ length: 100 }, () => randomUUID())
         .sort()
         .reverse();
