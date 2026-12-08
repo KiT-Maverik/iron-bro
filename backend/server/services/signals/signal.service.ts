@@ -138,6 +138,7 @@ export async function listPublishedSignals(
                     scoreWeight: Signals_Table.weight,
                     scoreRating: Signals_Table.rating,
                     scorePerformance: Signals_Table.performanceScore,
+                    scoreConcordance: Signals_Table.concordance,
                 })
                 .from(Signals_Table)
                 .where(and(...predicates, ...cursorPredicates))
@@ -154,6 +155,7 @@ export async function listPublishedSignals(
                     scoreWeight,
                     scoreRating,
                     scorePerformance,
+                    scoreConcordance,
                     ...signal
                 }) => ({
                     ...signal,
@@ -166,6 +168,7 @@ export async function listPublishedSignals(
                                       weight: scoreWeight,
                                       rating: scoreRating,
                                       performanceScore: scorePerformance,
+                                       concordance: scoreConcordance,
                                   },
                               },
                 }),
@@ -193,12 +196,13 @@ export async function getPublishedSignal(
             scoreWeight: Signals_Table.weight,
             scoreRating: Signals_Table.rating,
             scorePerformance: Signals_Table.performanceScore,
+                    scoreConcordance: Signals_Table.concordance,
         })
         .from(Signals_Table)
         .where(condition)
         .limit(1);
     if (!signal) return null;
-    const { scoreWeight, scoreRating, scorePerformance, ...publicSignal } = signal;
+    const { scoreWeight, scoreRating, scorePerformance, scoreConcordance, ...publicSignal } = signal;
     const statistics = organizeSignalStatistics(await loadPublicSignalStatisticBuckets(signal.id, database));
     return {
         ...projectSignalNested(publicSignal),
@@ -206,7 +210,12 @@ export async function getPublishedSignal(
         statistics: statistics
             ? {
                   ...statistics,
-                  scores: { weight: scoreWeight, rating: scoreRating, performanceScore: scorePerformance },
+                  scores: {
+                       weight: scoreWeight,
+                       rating: scoreRating,
+                       performanceScore: scorePerformance,
+                       concordance: scoreConcordance,
+                   },
               }
             : null,
     } satisfies GetSignal_Output;
