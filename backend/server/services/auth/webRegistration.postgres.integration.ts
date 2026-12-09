@@ -241,10 +241,23 @@ test('real Web activation owns existing verified Meatbag, stores password, repla
         .where(eq(AgentCredentials_Table.userId, first.body.ironbroId));
     assert.equal(credentials.length, 1, 'Replay must not create another agent/key');
     assert.equal((await post('status', access)).status, 404, 'Completed status is concealed even before cleanup');
+    assert.equal((await post('status', { ...access, proof })).status, 404, 'Proof does not change ordinary status');
+    const recovery = await post('recovery/status', { ...access, proof });
+    assert.equal(recovery.status, 200, JSON.stringify(recovery.body));
+    assert.equal(recovery.body.step, 'activation');
+    assert.equal(recovery.body.recovery, true);
+    assert.equal(recovery.body.verifiedEmail, email);
+    assert.equal((await post('recovery/status', access)).status, 400, 'Recovery requires OTP proof');
+    assert.equal(
+        (await post('recovery/status', { ...access, proof: 'ibproof_' + 'x'.repeat(43) })).status,
+        404,
+        'Wrong proof cannot disclose the completed registration',
+    );
     const acknowledged = await post('ack', { ...access, proof });
     assert.equal(acknowledged.status, 200);
     assert.equal(acknowledged.body.acknowledged, true);
     assert.equal((await post('activate', { ...access, proof })).status, 404);
+    assert.equal((await post('recovery/status', { ...access, proof })).status, 404);
     assert.equal((await post('ack', { ...access, proof })).status, 404);
     assert.equal(
         (await db.select().from(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, access.registrationId)))
