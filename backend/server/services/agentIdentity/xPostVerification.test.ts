@@ -123,15 +123,38 @@ test('exact X claim text rejects mention spoofing, partial text and malicious UR
     }
     const shortened = canonical.replace('https://ironbro.dev', 'https://t.co/ABC12');
     assert.equal(matchesXClaimPost({ ...base, text: shortened, expandedUrls: [] }, challenge), false);
-    assert.equal(matchesXClaimPost({
-        ...base, text: shortened, expandedUrls: ['https://ironbro.dev.evil.test/'],
-    }, challenge), false);
-    assert.ok(matchesXClaimPost({
-        ...base, text: shortened, expandedUrls: ['https://ironbro.dev/'],
-    }, challenge));
-    assert.equal(matchesXClaimPost({
-        ...base, text: shortened, expandedUrls: ['http://ironbro.dev/'],
-    }, challenge), false);
+    assert.equal(
+        matchesXClaimPost(
+            {
+                ...base,
+                text: shortened,
+                expandedUrls: ['https://ironbro.dev.evil.test/'],
+            },
+            challenge,
+        ),
+        false,
+    );
+    assert.ok(
+        matchesXClaimPost(
+            {
+                ...base,
+                text: shortened,
+                expandedUrls: ['https://ironbro.dev/'],
+            },
+            challenge,
+        ),
+    );
+    assert.equal(
+        matchesXClaimPost(
+            {
+                ...base,
+                text: shortened,
+                expandedUrls: ['http://ironbro.dev/'],
+            },
+            challenge,
+        ),
+        false,
+    );
 });
 
 test('direct post-ID lookup rejects unsupported IDs before network access', async () => {
