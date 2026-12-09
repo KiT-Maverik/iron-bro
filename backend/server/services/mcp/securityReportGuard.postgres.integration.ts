@@ -21,7 +21,10 @@ import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
 import { saveReport } from './mcp.service.js';
 import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
-import { createSecurityGrant as issueGrantForOwner, getEligibleSecurityGrantSignals } from '../security/securityGrant.service.js';
+import {
+    createSecurityGrant as issueGrantForOwner,
+    getEligibleSecurityGrantSignals,
+} from '../security/securityGrant.service.js';
 import { currentVerifiedHumanOwnerId } from '../security/humanStepUp.service.js';
 import {
     listSafeguardPolicies,
@@ -1057,16 +1060,22 @@ test('session-owned grant and report paths reject foreign IDs and preserve owner
     assert.deepEqual(partial.acceptedSignalIds, [ordinary]);
     assert.equal(partial.isReported, false);
     const candidates = await getEligibleSecurityGrantSignals(delivery, subject.id);
-    assert.deepEqual(candidates.signals.map((item) => item.signalId), [securityBlocked]);
+    assert.deepEqual(
+        candidates.signals.map((item) => item.signalId),
+        [securityBlocked],
+    );
     const humanOwnerId = await currentVerifiedHumanOwnerId(subject.id);
     const { token } = await issueGrantForOwner(delivery, [securityBlocked], subject.id, humanOwnerId);
-    const complete = await saveReport({
-        requestId: delivery,
-        idempotencyKey: randomUUID(),
-        checks: [checked(securityBlocked)],
-        projectContext: context,
-        securityAuthorizationToken: token,
-    }, subject.id);
+    const complete = await saveReport(
+        {
+            requestId: delivery,
+            idempotencyKey: randomUUID(),
+            checks: [checked(securityBlocked)],
+            projectContext: context,
+            securityAuthorizationToken: token,
+        },
+        subject.id,
+    );
     assert.equal(complete.isReported, true);
     const repeated = await saveReport(report, subject.id);
     assert.equal(repeated.isReported, true);
