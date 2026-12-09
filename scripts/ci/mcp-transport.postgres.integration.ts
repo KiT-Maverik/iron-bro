@@ -80,11 +80,12 @@ globalThis.fetch = async (input, init) => {
         });
     }
     if (url.origin !== internalOrigin) return originalFetch(input, init);
-    assert.ok(init?.method === 'POST' || init?.method === 'GET');
-    let call = init.method === 'GET' ? supertest(app).get(url.pathname) : supertest(app).post(url.pathname);
-    for (const [name, value] of new Headers(init.headers)) call = call.set(name, value);
-    const body = typeof init.body === 'string' ? JSON.parse(init.body) : {};
-    const result = init.method === 'GET' ? await call : await call.send(body);
+    const method = init?.method ?? 'GET'; // fetch defaults to GET when the caller omits method.
+    assert.ok(method === 'POST' || method === 'GET');
+    let call = method === 'GET' ? supertest(app).get(url.pathname) : supertest(app).post(url.pathname);
+    for (const [name, value] of new Headers(init?.headers)) call = call.set(name, value);
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
+    const result = method === 'GET' ? await call : await call.send(body);
     return new Response(JSON.stringify(result.body), {
         status: result.status,
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
