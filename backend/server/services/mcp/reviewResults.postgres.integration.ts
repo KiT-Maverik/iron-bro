@@ -80,26 +80,29 @@ before(async () => {
     // Deferred owner-key integrity guards require the delivery AND its derived
     // ledger entry in the SAME transaction, exactly like real issuance.
     await db.transaction(async (tx) => {
-        const deliveries = await tx.insert(SignalDeliveries_Table).values([
-            {
-                reviewSessionId: closedId,
-                idempotencyKey: randomUUID(),
-                issuanceFingerprint: 'a'.repeat(64),
-                isReported: true,
-                reportedAt: now,
-                createdAt: new Date(now.getTime() - 3000),
-            },
-            {
-                reviewSessionId: closedId,
-                idempotencyKey: randomUUID(),
-                issuanceFingerprint: 'b'.repeat(64),
-                isReported: false,
-                createdAt: new Date(now.getTime() - 1000),
-            },
-        ]).returning({
-            id: SignalDeliveries_Table.id,
-            idempotencyKey: SignalDeliveries_Table.idempotencyKey,
-        });
+        const deliveries = await tx
+            .insert(SignalDeliveries_Table)
+            .values([
+                {
+                    reviewSessionId: closedId,
+                    idempotencyKey: randomUUID(),
+                    issuanceFingerprint: 'a'.repeat(64),
+                    isReported: true,
+                    reportedAt: now,
+                    createdAt: new Date(now.getTime() - 3000),
+                },
+                {
+                    reviewSessionId: closedId,
+                    idempotencyKey: randomUUID(),
+                    issuanceFingerprint: 'b'.repeat(64),
+                    isReported: false,
+                    createdAt: new Date(now.getTime() - 1000),
+                },
+            ])
+            .returning({
+                id: SignalDeliveries_Table.id,
+                idempotencyKey: SignalDeliveries_Table.idempotencyKey,
+            });
         await tx.insert(SignalDeliveryOwnerKeys_Table).values([
             {
                 userId: ownerId,
