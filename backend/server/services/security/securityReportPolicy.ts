@@ -52,12 +52,10 @@ export function securityAuthorizationPath(requestId: string): string {
 export function protectedSecurityWithheldCheckIds(
     categories: ReadonlyMap<string, string>,
     checks: ReadonlyArray<SecurityReportShape & { signalId: string }>,
-    overrides: ReadonlyMap<string, boolean> = new Map(),
 ): ReadonlySet<string> {
     return new Set(
         checks
-            .filter((check) => isProtectedSecurityWithheld(categories.get(check.signalId) ?? '', check) &&
-                effectiveRequiresHumanApproval(categories.get(check.signalId) ?? '', overrides))
+            .filter((check) => isProtectedSecurityWithheld(categories.get(check.signalId) ?? '', check))
             .map((check) => check.signalId),
     );
 }
