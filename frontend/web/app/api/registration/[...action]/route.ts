@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { boundedJson } from '../../auth/modal-otp/_lib/handler';
@@ -86,6 +87,14 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
             if (target.origin !== expected ||
                 target.pathname !== '/register/' + output.registrationId + '/' + output.accessToken ||
                 target.search || target.hash) throw new Error('Unexpected registration URL');
+            // The first code is sent in the same action so manual sign-up does not
+            // require a second email entry. A send outage still leaves a resumable draft.
+            await registrationBackend('email/send', {
+                registrationId: output.registrationId,
+                accessToken: output.accessToken,
+                email: String(input.email),
+                idempotencyKey: randomUUID(),
+            }, authClientHeaders(request)).catch(() => null);
             return secureJson({ activationUrl: target.pathname, expiresAt: output.expiresAt });
         }
         if (action === 'status') return secureJson(registrationStatus.parse(data));

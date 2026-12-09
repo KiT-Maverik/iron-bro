@@ -2,22 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import styles from '../../registration.module.css';
+import { parseXPostId } from '../../_utils/xPostUrl';
 
 type Access = { registrationId: string; accessToken: string };
 type Phase = 'email' | 'email_code' | 'x' | 'activation';
 type Status = { step: Phase; username: string; displayName: string; expiresAt: string; verifiedEmail?: string };
 const steps = ['Email', 'Public X post', 'Activation'];
-const postHosts = new Set(['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com']);
-
-/** Query/fragment never leave this component. Only a decimal post ID reaches the API. */
-export function parseXPostId(raw: string): string {
-    if (raw.includes('\\') || raw.trim() !== raw) throw new Error('Invalid link');
-    const url = new URL(raw);
-    const match = /^\/[A-Za-z0-9_]{1,15}\/status\/([0-9]{10,20})\/?$/.exec(url.pathname);
-    if (url.protocol !== 'https:' || !postHosts.has(url.hostname.toLowerCase()) ||
-        url.username || url.password || url.port || !match) throw new Error('Invalid link');
-    return match[1];
-}
 const errors: Record<string, string> = {
     REGISTRATION_NOT_FOUND: 'This registration is no longer available. Start a new registration.',
     REGISTRATION_DISABLED: 'Registration is not available at the moment.',
@@ -62,6 +52,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     const [passwordAdded, setPasswordAdded] = useState(false);
     const [busy, setBusy] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [confirmedSaved, setConfirmedSaved] = useState(false);
     const [error, setError] = useState('');
     const [requestedCode, setRequestedCode] = useState(false);
     const mutationId = useRef(crypto.randomUUID());
@@ -160,10 +151,11 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
             })} disabled={busy}>{copied ? 'Copied' : 'Copy API key'}</button>
             <p className={styles.hint}>Configure your MCP client to send this key as its Bearer credential for /api/mcp. Save it securely. Reloading before acknowledgement can recover delivery briefly, but after acknowledgement the old key cannot be retrieved.</p>
             {passwordAdded && <p>Initial password configured. You can also sign in via email OTP.</p>}
-            <button type="button" className={styles.secondary} onClick={acknowledge} disabled={busy || !copied}>
-                I saved my key — Go to My Account
+            <label><input type="checkbox" checked={confirmedSaved} onChange={e => setConfirmedSaved(e.target.checked)} /> I have safely saved my API key.</label>
+            <button type="button" className={styles.secondary} onClick={acknowledge} disabled={busy || !confirmedSaved}>
+                Go to My Account
             </button>
-            {!copied && <p className={styles.hint}>Copy your key before finishing registration.</p>}
+            <p className={styles.hint}>You can also select and manually copy the key if clipboard permission is unavailable.</p>
         </section> :
         mustRecover ? <section className={styles.form}>
             <h2>Confirm email on this browser</h2>
