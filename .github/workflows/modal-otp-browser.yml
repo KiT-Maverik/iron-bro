@@ -2,6 +2,7 @@ name: Authentication and account browser contracts
 
 on:
     pull_request:
+        types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
         branches:
             - develop
             - master
@@ -29,6 +30,8 @@ concurrency:
 
 jobs:
     modal-otp-browser:
+        # Draft PRs use the minimal gate, even when auth files change.
+        if: github.event.pull_request.draft == false
         runs-on: ubuntu-24.04
         timeout-minutes: 20
         steps:
