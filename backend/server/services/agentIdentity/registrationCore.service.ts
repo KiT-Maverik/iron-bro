@@ -418,6 +418,11 @@ export async function verifyRegistrationEmailOtp(raw: unknown) {
     return db
         .transaction(async (tx) => {
             const row = await readDraft(tx, input);
+            const replay = await claimReplay(tx, 'email/verify', input.idempotencyKey, {
+                registrationId: input.registrationId, accessToken: input.accessToken, code: input.code,
+            }, row.id);
+            const restored = cachedResult<{ verified: true; proof: string }>(replay);
+            if (restored) return { error: false as const, proof: restored.proof };
             const at = new Date();
             if (!row.otpHash || !row.otpExpiresAt || row.otpExpiresAt <= at || row.otpAttempts >= 5)
                 throw new McpHttpError(401, 'EMAIL_VERIFICATION_FAILED', 'Invalid or expired verification code');
@@ -428,7 +433,10 @@ export async function verifyRegistrationEmailOtp(raw: unknown) {
                     .update(RegistrationDrafts_Table)
                     .set({ otpAttempts: row.otpAttempts + 1 })
                     .where(eq(RegistrationDrafts_Table.id, row.id));
-                // Throw *after* committing the consumed attempt.
+                // Replayed wrong code never consumes another attempt.
+                if (replay?.kind === 'new') await tx.update(RegistrationActions_Table).set({
+                    state: 'completed', resultErrorStatus: 401, resultErrorCode: 'EMAIL_VERIFICATION_FAILED',
+                }).where(eq(RegistrationActions_Table.keyHash, replay.keyHash));
                 return { error: true as const };
             }
             const verifiedAt = row.emailVerifiedAt ?? at;
@@ -441,6 +449,7 @@ export async function verifyRegistrationEmailOtp(raw: unknown) {
                 })
                 .where(eq(RegistrationDrafts_Table.id, row.id));
             if (!row.emailVerifiedAt) await countStep(tx, row.source, 'emailVerified', at);
+            await saveReplay(tx, replay, { verified: true, proof: continuationProof(row.id, verifiedAt) });
             return { error: false as const, proof: continuationProof(row.id, verifiedAt) };
         })
         .then((result) => {
