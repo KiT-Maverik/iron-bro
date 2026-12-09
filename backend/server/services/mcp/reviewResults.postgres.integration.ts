@@ -164,7 +164,7 @@ test('closed owner reads deterministic pages and offline export without mutating
     assert.equal(first.hasNextPage, true);
     assert.equal(first.checks[0]!.deliveryOrdinal, 0);
     assert.equal(first.checks[0]!.signalRevisionId, issuedRevisionId);
-    assert.equal(first.checks[0]!.analyticsDate, first.checks[0]!.reportedAt?.slice(0, 10));
+    assert.equal(first.checks[0]!.reportedOn, first.checks[0]!.servedOn);
 
     const second = await getReviewSessionResults({ reviewSessionId: closedId, page: 2, pageSize: 1 }, ownerId);
     assert.equal(second.hasNextPage, false);

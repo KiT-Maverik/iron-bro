@@ -73,7 +73,7 @@ test('cancelled export preserves pending/skipped/withheld and observed score', (
             }),
         /totals/,
     );
-    assert.throws(() => readPortableReview({ ...exportFile, version: 2 }), /Unsupported review file version/);
+    assert.throws(() => readPortableReview({ ...exportFile, version: 3 }), /Unsupported review file version/);
     assert.throws(() => readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], finding: '<img>' }] }));
     assert.throws(() =>
         readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], signalRevisionId: uuid }] }),
@@ -104,7 +104,7 @@ test('committed v1 golden fixture remains readable independently of changing MCP
         }),
     );
     assert.throws(() => readPortableReview({ ...parsed, format: 'another.product' }));
-    assert.throws(() => readPortableReview({ ...parsed, version: 2 }), /Unsupported review file version/);
+    assert.throws(() => readPortableReview({ ...parsed, version: 3 }), /Unsupported review file version/);
     assert.throws(() =>
         readPortableReview({
             ...parsed,
@@ -119,4 +119,36 @@ test('committed v1 golden fixture remains readable independently of changing MCP
             }),
         /totals/,
     );
+});
+
+test('v2 carries UTC days without inventing occurrence times; archived v1 remains readable', () => {
+    const archived = readPortableReview(JSON.parse(
+        readFileSync(new URL('./fixtures/ironbro-review-v1.json', import.meta.url), 'utf8'),
+    ));
+    assert.equal(archived.version, 1);
+    if (archived.version !== 1) throw new Error('Expected archived v1');
+    const current = {
+        ...archived,
+        version: 2,
+        checks: archived.checks.map((check) => {
+            const { servedAt, checkedAt, reportedAt, analyticsDate: _legacyDate, ...outcome } = check;
+            return {
+                ...outcome,
+                servedOn: servedAt.slice(0, 10),
+                checkedOn: checkedAt?.slice(0, 10) ?? null,
+                reportedOn: reportedAt?.slice(0, 10) ?? null,
+            };
+        }),
+    };
+    const parsed = readPortableReview(current);
+    assert.equal(parsed.version, 2);
+    if (parsed.version !== 2) throw new Error('Expected current v2');
+    assert.equal(parsed.checks[0]?.reportedOn, '2026-12-09');
+    assert.equal(parsed.review.score, archived.review.score);
+    assert.equal('servedAt' in parsed.checks[0]!, false);
+    assert.throws(() => readPortableReview({
+        ...current,
+        checks: current.checks.map((row, index) => index === 0 ? { ...row, servedOn: '2026-12-10' } : row),
+    }));
+    assert.equal(readPortableReview(archived).version, 1);
 });

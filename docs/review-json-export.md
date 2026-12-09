@@ -90,3 +90,9 @@ The **complete** `ironbro.review` v1 export intentionally retains its 20,000
 checks and 8 MiB limits. Reviews above this limit remain readable through
 MCP pages, but require a future explicitly versioned streaming export to
 download the full archive. The two operations must never share the export cap.
+
+## DATE-only UTC facts after #241
+
+New exports use `ironbro.review` **version 2**. Check rows contain `servedOn`, `checkedOn`, and `reportedOn` as `YYYY-MM-DD` UTC dates (null when not applicable); they do **not** contain precise occurrence times. The paginated MCP results endpoint has the same day-only fields. Do not turn these into artificial midnight event timestamps.
+
+The immutable v1 schema and committed `ironbro-review-v1.json` remain supported for historical files. The offline viewer validates both versions, recomputes statistics locally and sends no export contents to the backend. All newly generated downloads use v2.

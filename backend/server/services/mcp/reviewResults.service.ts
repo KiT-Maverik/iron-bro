@@ -8,8 +8,8 @@ import {
 import {
     REVIEW_EXPORT_MAX_BYTES,
     REVIEW_EXPORT_MAX_CHECKS,
-    validatePortableReview,
-    type ReviewExportV1,
+    validatePortableReviewV2,
+    type ReviewExportV2,
     type ReviewResultCheck,
 } from '@iron-bro/contracts/api';
 import type { GetReviewSessionResults_Output } from '@iron-bro/contracts/mcp';
@@ -98,10 +98,9 @@ function toPortableCheck(row: Awaited<ReturnType<typeof readOrderedReviewChecks>
         fixStatus: row.fixStatus,
         humanValidation: row.humanValidation,
         signalFeedback: row.signalFeedback,
-        servedAt: row.servedAt.toISOString(),
-        checkedAt: row.checkedAt?.toISOString() ?? null,
-        reportedAt: row.reportedAt?.toISOString() ?? null,
-        analyticsDate: row.reportedAt?.toISOString().slice(0, 10) ?? null,
+        servedOn: row.servedAt.toISOString().slice(0, 10),
+        checkedOn: row.checkedAt?.toISOString().slice(0, 10) ?? null,
+        reportedOn: row.reportedAt?.toISOString().slice(0, 10) ?? null,
     };
 }
 
@@ -124,11 +123,11 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
             'REVIEW_NOT_CLOSED',
             'Review changed state; finish the existing close protocol before requesting results.',
         );
-    let result: ReviewExportV1;
+    let result: ReviewExportV2;
     try {
-        result = validatePortableReview({
+        result = validatePortableReviewV2({
             format: 'ironbro.review',
-            version: 1,
+            version: 2,
             generatedAt: new Date().toISOString(),
             scorePolicyVersion: 'observed-v1',
             review: { ...review, status: review.status },

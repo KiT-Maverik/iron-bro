@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type ChangeEvent } from 'react';
-import { readPortableReview, REVIEW_EXPORT_MAX_BYTES, type ReviewExportV1 } from '@iron-bro/contracts/api';
+import { readPortableReview, REVIEW_EXPORT_MAX_BYTES, type PortableReviewExport } from '@iron-bro/contracts/api';
 import { ReviewStats } from '../_components/ReviewStats';
 import styles from '../reviews.module.css';
 
@@ -12,7 +12,7 @@ const PAGE_SIZE = 50;
  * Untrusted JSON is parsed and scored exclusively in this browser component.
  */
 export function OfflineReviewViewer() {
-    const [reviewFile, setReviewFile] = useState<ReviewExportV1 | null>(null);
+    const [reviewFile, setReviewFile] = useState<PortableReviewExport | null>(null);
     const [message, setMessage] = useState<string | null>(null);
     const pasteRef = useRef<HTMLTextAreaElement>(null);
     const [page, setPage] = useState(1);
@@ -192,7 +192,7 @@ export function OfflineReviewViewer() {
                                                     <td>{check.userVerdict ?? '—'}</td>
                                                     <td>{check.agentSuggestedVerdict ?? '—'}</td>
                                                     <td>{check.signalFeedback ?? '—'}</td>
-                                                    <td>{check.analyticsDate ?? '—'}</td>
+                                                    <td>{'reportedOn' in check ? (check.reportedOn ?? '—') : (check.analyticsDate ?? '—')}</td>
                                                 </tr>
                                             ))}
                                         </tbody>

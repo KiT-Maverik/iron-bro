@@ -100,7 +100,6 @@ export const ReviewResultCheck_Schema = z
         )
             ctx.addIssue({ code: 'custom', message: 'Agent proposal must be an eligible suspected finding' });
     });
-export type ReviewResultCheck = z.output<typeof ReviewResultCheck_Schema>;
 
 /**
  * Immutable on-disk v1 summary contract (December 2026).
@@ -146,10 +145,74 @@ export const ReviewExport_V1_Schema = z
     .strict();
 export type ReviewExportV1 = z.output<typeof ReviewExport_V1_Schema>;
 
+/** The current results/export contract deliberately holds UTC days, not timestamps. */
+const oldCheckShape = ReviewResultCheck_Schema.shape;
+export const ReviewResultCheck_V2_Schema = z.object({
+    signalId: oldCheckShape.signalId,
+    signalRevisionId: oldCheckShape.signalRevisionId,
+    signalRevisionNumber: oldCheckShape.signalRevisionNumber,
+    deliveryOrdinal: oldCheckShape.deliveryOrdinal,
+    checkStatus: oldCheckShape.checkStatus,
+    finding: oldCheckShape.finding,
+    userVerdict: oldCheckShape.userVerdict,
+    agentSuggestedVerdict: oldCheckShape.agentSuggestedVerdict,
+    fixStatus: oldCheckShape.fixStatus,
+    humanValidation: oldCheckShape.humanValidation,
+    signalFeedback: oldCheckShape.signalFeedback,
+    servedOn: z.iso.date(),
+    checkedOn: z.iso.date().nullable(),
+    reportedOn: z.iso.date().nullable(),
+}).strict().superRefine((row,ctx) => {
+    if ((row.signalRevisionId === null) !== (row.signalRevisionNumber === null))
+        ctx.addIssue({ code: 'custom', path: ['signalRevisionId'], message: 'Revision identity is incomplete' });
+    if (row.checkedOn !== null && row.checkedOn < row.servedOn)
+        ctx.addIssue({ code: 'custom', path: ['checkedOn'], message: 'Check day precedes issuance day' });
+    if (row.reportedOn !== null && row.reportedOn < row.servedOn)
+        ctx.addIssue({ code: 'custom', path: ['reportedOn'], message: 'Report day precedes issuance day' });
+    if (row.checkStatus === 'served') {
+        if (row.finding !== null || row.userVerdict !== null || row.fixStatus !== null ||
+            row.signalFeedback !== null || row.checkedOn !== null || row.reportedOn !== null ||
+            row.agentSuggestedVerdict !== null || row.humanValidation !== null)
+            ctx.addIssue({ code: 'custom', message: 'Pending result must not claim an outcome' });
+    } else {
+        if (row.reportedOn === null)
+            ctx.addIssue({ code: 'custom', path: ['reportedOn'], message: 'Reported check requires UTC day' });
+        if (row.checkStatus === 'checked' &&
+            (row.checkedOn === null ||
+             !['not-found','suspected','not-applicable'].includes(row.finding ?? '') ||
+             row.userVerdict === null || row.fixStatus === null))
+            ctx.addIssue({ code: 'custom', message: 'Checked result is incomplete' });
+        if (row.checkStatus === 'checked' && row.finding !== 'suspected' &&
+            (!['skipped','withheld'].includes(row.userVerdict ?? '') ||
+             !['skipped','withheld'].includes(row.fixStatus ?? '')))
+            ctx.addIssue({ code: 'custom', message: 'Non-suspected check must not claim acceptance' });
+        if ((row.checkStatus === 'skipped' || row.checkStatus === 'withheld') &&
+            (row.checkedOn !== null || row.finding !== row.checkStatus ||
+             row.userVerdict !== row.checkStatus || row.fixStatus !== row.checkStatus))
+            ctx.addIssue({ code: 'custom', message: 'Disclosure outcome mismatch' });
+    }
+    if (row.agentSuggestedVerdict !== null &&
+        (row.checkStatus !== 'checked' || row.finding !== 'suspected' || row.userVerdict === 'withheld'))
+        ctx.addIssue({ code: 'custom', message: 'Agent proposal must be an eligible suspected finding' });
+});
+export type ReviewResultCheckV1 = z.output<typeof ReviewResultCheck_Schema>;
+export type ReviewResultCheck = z.output<typeof ReviewResultCheck_V2_Schema>;
+export const REVIEW_EXPORT_CURRENT_VERSION = 2;
+export const ReviewExport_V2_Schema = z.object({
+    format: z.literal(REVIEW_EXPORT_FORMAT),
+    version: z.literal(2),
+    generatedAt: z.iso.datetime(),
+    scorePolicyVersion: z.literal('observed-v1'),
+    review: ReviewExport_V1_Review_Schema,
+    checks: z.array(ReviewResultCheck_V2_Schema).max(REVIEW_EXPORT_MAX_CHECKS),
+}).strict();
+export type ReviewExportV2 = z.output<typeof ReviewExport_V2_Schema>;
+export type PortableReviewExport = ReviewExportV1 | ReviewExportV2;
+
 const positive = new Set(['confirmed', 'fix-now', 'put-in-backlog', 'too-expensive-to-fix']);
 
 /** One policy for backend export validation and browser offline recomputation. */
-export function calculatePortableReviewMetrics(checks: readonly ReviewResultCheck[]) {
+export function calculatePortableReviewMetrics(checks: readonly (ReviewResultCheck | ReviewResultCheckV1)[]) {
     const count = (status: ReviewResultCheck['checkStatus']) =>
         checks.filter((check) => check.checkStatus === status).length;
     const findingCount = (finding: string) =>
@@ -187,7 +250,14 @@ export function calculatePortableReviewMetrics(checks: readonly ReviewResultChec
 
 /** Reject forged totals rather than displaying an export-provided percentage as authoritative. */
 export function validatePortableReview(input: unknown): ReviewExportV1 {
-    const result = ReviewExport_V1_Schema.parse(input);
+    return assertPortableReviewMetrics(ReviewExport_V1_Schema.parse(input));
+}
+
+export function validatePortableReviewV2(input: unknown): ReviewExportV2 {
+    return assertPortableReviewMetrics(ReviewExport_V2_Schema.parse(input));
+}
+
+function assertPortableReviewMetrics<T extends PortableReviewExport>(result: T): T {
     if (result.scorePolicyVersion !== result.review.scoreVersion) throw new Error('Unsupported score policy');
     if ((result.review.status === 'completed') !== (result.review.completedAt !== null))
         throw new Error('Closed review lifecycle is inconsistent');
@@ -205,10 +275,10 @@ export function validatePortableReview(input: unknown): ReviewExportV1 {
 }
 
 /** Version dispatch is intentionally explicit; future versions get adapters, never silent reinterpretation. */
-export function readPortableReview(input: unknown): ReviewExportV1 {
+export function readPortableReview(input: unknown): PortableReviewExport {
     if (typeof input !== 'object' || input === null || !('format' in input) || input.format !== REVIEW_EXPORT_FORMAT)
         throw new Error('Not an Iron Bro review file');
-    if (!('version' in input) || input.version !== REVIEW_EXPORT_VERSION)
-        throw new Error('Unsupported review file version. Use a viewer that supports this version.');
-    return validatePortableReview(input);
+    if ('version' in input && input.version === REVIEW_EXPORT_VERSION) return validatePortableReview(input);
+    if ('version' in input && input.version === REVIEW_EXPORT_CURRENT_VERSION) return validatePortableReviewV2(input);
+    throw new Error('Unsupported review file version. Use a viewer that supports this version.');
 }

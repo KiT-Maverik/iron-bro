@@ -22,6 +22,16 @@ const golden = JSON.parse(
     readFileSync(resolve(repoRoot, 'shared/contracts/api/fixtures/ironbro-review-v1.json'), 'utf8'),
 );
 const json = JSON.stringify(golden);
+const current = {
+    ...golden,
+    version: 2,
+    checks: golden.checks.map(({ servedAt, checkedAt, reportedAt, analyticsDate: _legacyDate, ...check }) => ({
+        ...check,
+        servedOn: servedAt.slice(0, 10),
+        checkedOn: checkedAt?.slice(0, 10) ?? null,
+        reportedOn: reportedAt?.slice(0, 10) ?? null,
+    })),
+};
 const marker = golden.checks[0].signalId;
 let authCalls = 0;
 let next;
@@ -242,6 +252,10 @@ try {
     assert.match(await page.locator('body').innerText(), /50%/);
     assert.match(await page.locator('body').innerText(), /Pending[\s\n]+1/);
     spy.assertNoLeak('pasting canonical offline fixture');
+    await pasteFile(page, JSON.stringify(current));
+    await page.getByRole('heading', { name: 'Offline review summary' }).waitFor();
+    assert.match(await page.locator('body').innerText(), /format ironbro.review v2/);
+    spy.assertNoLeak('parsing current v2 with date-only UTC facts');
     backend.closeAllConnections();
     await new Promise((yes) => backend.close(yes));
     backend = null;
