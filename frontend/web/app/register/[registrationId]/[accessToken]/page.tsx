@@ -41,6 +41,22 @@ export default async function ContinuationPage({
             </main>
         );
     }
+    if (response.status === 404 && proof) {
+        // Normal status must conceal completed drafts. Only a still-sealed
+        // activation with this registration's OTP proof may reopen recovery.
+        try {
+            response = await registrationBackend('recovery/status', { registrationId, accessToken, proof });
+        } catch {
+            return (
+                <main className={styles.page}>
+                    <div className={styles.panel} role="alert">
+                        <h1>Registration temporarily unavailable</h1>
+                        <p>Refresh the page to retry secure key recovery.</p>
+                    </div>
+                </main>
+            );
+        }
+    }
     if (response.status === 404) notFound();
     if (!response.ok)
         return (
