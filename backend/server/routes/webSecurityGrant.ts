@@ -239,7 +239,7 @@ webSecurityGrantRouter.post(
         const context = await securityStepUpContext(req, 'review-anonymize', payload);
         await requireHumanStepUp(stepUpToken(req), context);
         return ReviewAnonymizationConsent_Response_Schema.parse(
-            await issueReviewAnonymizationConsent(payload.reviewSessionId, req.webUserId!),
+            await issueReviewAnonymizationConsent(payload.reviewSessionId, req.webUserId!, context.humanOwnerId!),
         );
     }),
 );

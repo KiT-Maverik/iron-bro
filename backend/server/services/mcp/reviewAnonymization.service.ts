@@ -71,7 +71,11 @@ async function durableTombstone(reviewSessionId: string) {
 }
 
 /** Create a capability only AFTER a verified human one-time OTP in a web session. */
-export async function issueReviewAnonymizationConsent(reviewSessionId: string, userId: string): Promise<ConsentResult> {
+export async function issueReviewAnonymizationConsent(
+    reviewSessionId: string,
+    userId: string,
+    verifiedHumanOwnerId: string,
+): Promise<ConsentResult> {
     const [row] = (
         await postgres.pool.query<{ status: string; human_owner_id: string | null }>(
             `SELECT r.status, i.owner_meatbag_id AS human_owner_id FROM review_sessions r
@@ -80,11 +84,11 @@ export async function issueReviewAnonymizationConsent(reviewSessionId: string, u
         )
     ).rows;
     if (!row) throw denied();
-    if (!row.human_owner_id)
+    if (!row.human_owner_id || row.human_owner_id !== verifiedHumanOwnerId)
         throw new McpHttpError(
             403,
-            'VERIFIED_OWNER_REQUIRED',
-            'An independently verified human owner is required to authorize permanent anonymization.',
+            'HUMAN_OWNER_CHANGED',
+            'Verified owner changed before irreversible consent was issued. Authenticate and confirm again.',
         );
     if (row.status === 'open')
         throw new McpHttpError(
@@ -98,7 +102,7 @@ export async function issueReviewAnonymizationConsent(reviewSessionId: string, u
     const expiresAt = new Date(Date.now() + 5 * 60_000);
     await postgres.pool.query(
         'INSERT INTO review_anonymization_consents(token_hash,user_id,review_session_id,expires_at,human_owner_id) VALUES ($1,$2,$3,$4,$5)',
-        [hash(authorizationToken), userId, reviewSessionId, expiresAt, row.human_owner_id],
+        [hash(authorizationToken), userId, reviewSessionId, expiresAt, verifiedHumanOwnerId],
     );
     return { authorizationToken, expiresAt: expiresAt.toISOString() };
 }

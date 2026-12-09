@@ -222,7 +222,12 @@ test('consented manual transfer is atomic, idempotent and global/revision counts
             [owner],
         )
     ).rows[0]!.id;
-    const consent = await issueReviewAnonymizationConsent(review, owner);
+    await assert.rejects(
+        issueReviewAnonymizationConsent(review, owner, randomUUID()),
+        h('HUMAN_OWNER_CHANGED'),
+        'An OTP confirmed for a different owner must never mint an irreversible consent capability',
+    );
+    const consent = await issueReviewAnonymizationConsent(review, owner, ownerHumanId);
     const key = randomUUID();
     const action = { reviewSessionId: review, idempotencyKey: key, authorizationToken: consent.authorizationToken };
     assert.deepEqual(await anonymizeReviewSession(action, owner), { status: 'anonymized' });
@@ -289,7 +294,7 @@ test('delay is captured on cancellation and cannot be changed retroactively', as
         await query<{ anonymize_at: Date }>('SELECT anonymize_at FROM review_sessions WHERE id=$1', [reviewSessionId])
     ).rows[0]!;
     assert.deepEqual(after.anonymize_at, snapshot.anonymize_at);
-    const consent = await issueReviewAnonymizationConsent(reviewSessionId, owner);
+    const consent = await issueReviewAnonymizationConsent(reviewSessionId, owner, ownerHumanId);
     await query(
         "UPDATE review_sessions SET closed_at=now()-interval '2 hours',anonymize_at=now()-interval '1 hour' WHERE id=$1",
         [reviewSessionId],
@@ -323,7 +328,7 @@ test('delay is captured on cancellation and cannot be changed retroactively', as
 test('restore replay deletes restored originals when a tombstone exists after rollback', async () => {
     const { reviewSessionId } = await fixtureReview('off');
     await closeReview(reviewSessionId);
-    const consent = await issueReviewAnonymizationConsent(reviewSessionId, owner);
+    const consent = await issueReviewAnonymizationConsent(reviewSessionId, owner, ownerHumanId);
     // Deliberate failure AFTER copying anonymous facts but BEFORE transaction commit.
     await query(`CREATE OR REPLACE FUNCTION anon_regression_fail_delete()
         RETURNS trigger LANGUAGE plpgsql AS $$
@@ -384,7 +389,7 @@ test('score/consensus rebuild includes mixed anonymous and live facts without dr
         );
     }
     await closeReview(closed.reviewSessionId);
-    const token = await issueReviewAnonymizationConsent(closed.reviewSessionId, owner);
+    const token = await issueReviewAnonymizationConsent(closed.reviewSessionId, owner, ownerHumanId);
     await anonymizeReviewSession(
         {
             reviewSessionId: closed.reviewSessionId,
