@@ -391,7 +391,7 @@ export const qaContent = {
             category: 'privacy',
             index: '89',
             question: 'Can I keep a private copy of my review?',
-            answer: 'Versioned JSON export of owner-only closed review results and a browser-only Offline Viewer are implemented in this integration, but are not yet deployed. Newly exported files use v2 with UTC day-only served/checked/reported fields, while archived v1 files remain readable. Export must happen before anonymization, because the live detailed review will no longer be retrievable afterward. The viewer processes local files in the browser without uploading their contents to the Iron Bro server; real-browser validation on the final integrated build is still required before release. You remain responsible for securing the exported file, your browser/device, local backups and any file-sharing apps.',
+            answer: 'A single strict unversioned `ironbro.review` JSON export of owner-only closed reviews and a browser-only Offline Viewer are implemented in this integration, but not yet deployed. Exported checks use UTC calendar-day fields `servedOn`, `checkedOn` and `reportedOn`; `scorePolicyVersion: observed-v1` names the scoring formula, not a file-format version. No v1/v2 archived formats or version compatibility are supported, and unexpected `version` fields are rejected. Export before anonymization because the live detailed review cannot be retrieved afterward. The viewer opens files locally without uploading their contents; integrated Chromium CI tests that behavior, but production release verification remains separate. Secure your exported files, devices, backups and any copies you share.',
         },
         {
             id: 'signal-discussions',
