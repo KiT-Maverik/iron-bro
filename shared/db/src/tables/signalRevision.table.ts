@@ -4,7 +4,7 @@ import { Signals_Table } from './signal.table.js';
 
 /**
  * Published, immutable agent-facing text. The database publication triggers
- * own the revision counter and current pointer; application writers must not
+ * own the revision counter, current pointer and composite FK installation; app writers must not
  * insert, update, or delete these rows directly.
  *
  * Content deliberately contains no reporter identity, account IDs, or scores.
