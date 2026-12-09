@@ -454,8 +454,9 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                           requestId: session.id,
                           signalIds: blockedSignalIds,
                           authorizationPath: securityAuthorizationPath(session.id),
-                          agentInstructions:
-                              'Ask the verified human owner to open authorizationPath, approve only the listed signals, copy the grant, and retry those checks with securityAuthorizationToken. Never put grants in URLs, logs, or files.',
+                          agentInstructions: humanOwnerId
+                              ? 'Ask the verified human owner to open authorizationPath, approve only the listed signals, copy the grant, and retry those checks with securityAuthorizationToken. Never put grants in URLs, logs, or files.'
+                              : 'This Iron Bro has no verified human owner, so protected findings cannot be submitted. The human must claim and verify ownership before requesting authorization. Do not bypass the safeguard or include sensitive results in the report.',
                       },
                   }
                 : {}),
