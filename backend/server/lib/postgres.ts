@@ -25,6 +25,7 @@ export async function verifyDatabaseConnection() {
         thresholdPolicies: boolean;
         thresholdRules: boolean;
         reporterUnlinkGuards: boolean;
+        registrationDrafts: boolean;
     }>(`
         SELECT
             to_regclass('signal_category_counters') IS NOT NULL AS counters,
@@ -58,6 +59,9 @@ export async function verifyDatabaseConnection() {
             ) AS "setTypeCheck",
             to_regclass('threshold_policies') IS NOT NULL AS "thresholdPolicies",
             to_regclass('threshold_rules') IS NOT NULL AS "thresholdRules",
+            (to_regclass('registration_drafts') IS NOT NULL AND
+             to_regclass('registration_used_x_posts') IS NOT NULL AND
+             to_regclass('registration_funnel_daily') IS NOT NULL) AS "registrationDrafts",
             (SELECT count(*) = 2 FROM pg_trigger tr
               JOIN pg_class tbl ON tbl.oid = tr.tgrelid
               WHERE tbl.relname IN ('signals', 'signal_proposals')
@@ -67,7 +71,10 @@ export async function verifyDatabaseConnection() {
                 AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal) AS "reporterUnlinkGuards"
     `);
     const state = rows[0];
-    if (!state?.counters || !state.allocate || !state.immutable) {
+    if (!state?.registrationDrafts) {
+        throw new Error('Registration V2 schema missing: explicitly apply migrateRegistrationDrafts.sql');
+    }
+    if (!state.counters || !state.allocate || !state.immutable) {
         throw new Error(
             'Incomplete signal schema: the category counter and both signal index triggers must be installed. ' +
                 'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
