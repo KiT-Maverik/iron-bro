@@ -42,8 +42,19 @@ export async function POST(request: NextRequest) {
         Number(request.headers.get('content-length') ?? 0) > 4096
     )
         return new Response('Forbidden', { status: 403 });
-    const fail = () => NextResponse.redirect(new URL('/reviews/reporter?error=unavailable', request.url), 303);
     const flow = openFlow(request.cookies.get(FLOW_COOKIE)?.value);
+    const fail = () =>
+        NextResponse.redirect(
+            new URL(
+                flow?.action === 'security-grant'
+                    ? '/reviews/security-authorization?requestId=' +
+                          encodeURIComponent(String(flow.payload.requestId)) +
+                          '&error=unavailable'
+                    : '/reviews/reporter?error=unavailable',
+                request.url,
+            ),
+            303,
+        );
     if (!flow) return fail();
     const form = await request.formData().catch(() => null);
     const code = form?.get('code');
@@ -82,15 +93,16 @@ export async function POST(request: NextRequest) {
             )
                 return fail();
             const prompt = [
-                'The human owner verified this specific security-report disclosure via email.',
+                'The human owner independently approved submitting these safeguarded signal results via email.',
                 'requestId: ' + result.requestId,
                 'Authorized signalIds: ' + result.signalIds.join(', '),
                 'securityAuthorizationToken: ' + result.token,
-                'Other security findings remain withheld. Expires: ' + result.expiresAt,
+                'Other safeguarded findings are NOT approved; they remain pending, not automatically withheld.',
+                'Expires: ' + result.expiresAt,
             ].join('\n');
             return finish(
                 page(
-                    'Security scope approved',
+                    'Safeguarded signal scope approved',
                     '<p>Copy this prompt once into your agent chat. Do not share or store it.</p>' +
                         '<textarea readonly rows="12" cols="78">' +
                         escape(prompt) +

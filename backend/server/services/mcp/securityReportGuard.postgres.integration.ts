@@ -12,15 +12,26 @@ import {
     ReviewSessions_Table,
     ReviewChecks_Table,
     SignalStatistics_Table,
+    IronbroSafeguardPolicies_Table,
+    Ironbros_Table,
+    Meatbags_Table,
 } from '@iron-bro/db/restricted';
 import { Report_Input_Schema } from '@iron-bro/contracts/mcp';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
 import { saveReport } from './mcp.service.js';
 import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
-import { createSecurityGrant } from '../security/securityGrant.service.js';
+import {
+    createSecurityGrant as issueGrantForOwner,
+    getEligibleSecurityGrantSignals,
+} from '../security/securityGrant.service.js';
+import { currentVerifiedHumanOwnerId } from '../security/humanStepUp.service.js';
+import {
+    listSafeguardPolicies,
+    updateSafeguardPolicy as setPolicyForOwner,
+} from '../security/safeguardPolicy.service.js';
 import { issueWebLoginCode, exchangeWebLoginCode } from '../webReviewAuth.service.js';
-import { issueSecurityGrant, verifySecurityGrant } from '../security/securityReportJwt.js';
+import { issueSecurityGrant, verifySecurityGrant, securityOwnerBinding } from '../security/securityReportJwt.js';
 import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres required for security report integration');
@@ -53,17 +64,24 @@ const withheld = (signalId: string) => ({
     fixStatus: 'withheld' as const,
     signalFeedback: 'not-evaluated' as const,
 });
-const addDelivery = async (userId: string, signalIds: string[]) => {
-    return db.transaction(async (tx) => {
-        // Retired standalone test path: every delivery is now owned by a
-        // real, private session even when no frozen selection is present.
+const createSecurityGrant = async (requestId: string, signalIds: string[], userId: string) =>
+    issueGrantForOwner(requestId, signalIds, userId, await currentVerifiedHumanOwnerId(userId));
+const updateSafeguardPolicy = async (
+    userId: string,
+    input: { category: 'SEC' | 'CDQ'; requireHumanApproval: boolean; expectedRequireHumanApproval: boolean },
+) => setPolicyForOwner(userId, input, await currentVerifiedHumanOwnerId(userId));
+
+const addDelivery = async (userId: string, signalIds: string[]) =>
+    db.transaction(async (tx) => {
+        // Every issued delivery belongs to an actual owner-scoped review session;
+        // per-user idempotency now lives in the separate owner-key ledger.
         const [review] = await tx
             .insert(ReviewSessions_Table)
             .values({ userId, createdTier: 'premium', visibility: 'private' })
             .returning({ id: ReviewSessions_Table.id });
         assert.ok(review);
         const key = randomUUID();
-        const [d] = await tx
+        const [delivery] = await tx
             .insert(SignalDeliveries_Table)
             .values({
                 reviewSessionId: review.id,
@@ -72,17 +90,18 @@ const addDelivery = async (userId: string, signalIds: string[]) => {
                 issuanceFingerprint: randomBytes(32).toString('hex'),
             })
             .returning({ id: SignalDeliveries_Table.id });
-        assert.ok(d);
+        assert.ok(delivery);
         await tx.insert(SignalDeliveryOwnerKeys_Table).values({
             userId,
             idempotencyKey: key,
-            signalDeliveryId: d.id,
+            signalDeliveryId: delivery.id,
         });
-        await tx.insert(ReviewChecks_Table).values(signalIds.map((signalId) => ({ signalDeliveryId: d.id, signalId })));
+        await tx
+            .insert(ReviewChecks_Table)
+            .values(signalIds.map((signalId) => ({ signalDeliveryId: delivery.id, signalId })));
         await recordReviewIssuance(tx, review.id, signalIds);
-        return d.id;
+        return delivery.id;
     });
-};
 before(async () => {
     process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({ integration: key });
     process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
@@ -148,7 +167,7 @@ after(async () => {
 async function verifiedStepUp(
     app: ReturnType<typeof createApp>,
     bearer: string,
-    action: 'security-grant' | 'identity-update' | 'identity-read',
+    action: 'security-grant' | 'identity-update' | 'identity-read' | 'safeguard-update',
     payload: Record<string, unknown>,
     email: string,
 ): Promise<string> {
@@ -168,7 +187,7 @@ async function verifiedStepUp(
     return proof.body.stepUpToken as string;
 }
 
-test('identified mixed report records allowed ordinary and protected-withheld, blocks security finding without auto-withholding', async () => {
+test('default SEC policy records ordinary and protected-withheld but blocks unapproved findings', async () => {
     const result = await saveReport(
         {
             requestId,
@@ -411,7 +430,7 @@ test('human reauthentication permits precise personal identity edit; MCP-only lo
     assert.equal(staleProof.status, 403, 'completed identity edit changes the revision and invalidates proof replay');
 });
 
-test('forged/wrong request/wrong user scopes are rejected without writes; changed identity revokes outstanding token', async () => {
+test('forged/wrong request/wrong user scopes rejected; grants do not depend on personal identity', async () => {
     const token = (await createSecurityGrant(requestId, [securityBlocked], owner)).token;
     const parts = token.split('.');
     const signature = parts[2]!;
@@ -442,7 +461,7 @@ test('forged/wrong request/wrong user scopes are rejected without writes; change
         userId: stranger,
         requestId,
         signalIds: [securityBlocked],
-        identityVersion: Date.now(),
+        ownerBinding: securityOwnerBinding(stranger, await currentVerifiedHumanOwnerId(stranger)),
     }).token;
     const ownerMismatch = await saveReport(
         {
@@ -454,34 +473,22 @@ test('forged/wrong request/wrong user scopes are rejected without writes; change
         owner,
     );
     assert.deepEqual(ownerMismatch.securityBlocked?.signalIds, [securityBlocked]);
+    // A profile edit is irrelevant to safeguard authorization and must not
+    // invalidate an already-issued grant. Avoid writing statistics in this fixture.
+    const postIdentityRequest = await addDelivery(owner, [securityBlocked]);
+    const postIdentityToken = (await createSecurityGrant(postIdentityRequest, [securityBlocked], owner)).token;
     await db
         .update(ReporterProfiles_Table)
         .set({ lastName: 'Changed' })
         .where(eq(ReporterProfiles_Table.userId, owner));
-    const revoked = await saveReport(
-        {
-            requestId,
-            checks: [checked(securityBlocked)],
-            projectContext: context,
-            securityAuthorizationToken: token,
-        },
-        owner,
-    );
-    assert.deepEqual(revoked.securityBlocked?.signalIds, [securityBlocked]);
-    assert.equal(
-        (
-            await db
-                .select()
-                .from(ReviewChecks_Table)
-                .where(
-                    and(
-                        eq(ReviewChecks_Table.signalDeliveryId, requestId),
-                        eq(ReviewChecks_Table.signalId, securityBlocked),
-                    ),
-                )
-        )[0]?.checkStatus,
-        'served',
-    );
+    assert.ok(verifySecurityGrant(postIdentityToken));
+    const [stillPending] = await db
+        .select()
+        .from(ReviewChecks_Table)
+        .where(
+            and(eq(ReviewChecks_Table.signalDeliveryId, requestId), eq(ReviewChecks_Table.signalId, securityBlocked)),
+        );
+    assert.equal(stillPending?.checkStatus, 'served');
 });
 
 test('new valid scoped token commits only once under parallel replay; subsequent grants cannot reauthorize reported checks', async () => {
@@ -506,7 +513,7 @@ test('new valid scoped token commits only once under parallel replay; subsequent
             ),
         );
     assert.equal(rows.find((row) => row.value === 'checked')?.count, 1);
-    await assert.rejects(() => createSecurityGrant(requestId, [securityBlocked], owner), /pending security checks/);
+    await assert.rejects(() => createSecurityGrant(requestId, [securityBlocked], owner), /pending safeguarded checks/);
     const second = await saveReport(payload, owner);
     assert.equal(second.isReported, true);
     const afterRetry = await db
@@ -521,8 +528,18 @@ test('new valid scoped token commits only once under parallel replay; subsequent
     assert.equal(afterRetry.find((row) => row.value === 'checked')?.count, 1);
 });
 
-test('unidentified users can report SEC checks; retired feedback notes fail closed', async () => {
+test('default SEC blocks even pseudonymous Iron Bros; explicit override enables reporting; retired notes fail closed', async () => {
     const request = await addDelivery(anonymous, [securityBlocked]);
+    const initiallyBlocked = await saveReport(
+        { requestId: request, checks: [checked(securityBlocked)], projectContext: context },
+        anonymous,
+    );
+    assert.deepEqual(initiallyBlocked.securityBlocked?.signalIds, [securityBlocked]);
+    await updateSafeguardPolicy(anonymous, {
+        category: 'SEC',
+        requireHumanApproval: false,
+        expectedRequireHumanApproval: true,
+    });
     const success = await saveReport(
         { requestId: request, checks: [checked(securityBlocked)], projectContext: context },
         anonymous,
@@ -584,4 +601,484 @@ test('mixed protected security result is reported while ordinary context withhel
     const [after] = await db.select().from(SignalDeliveries_Table).where(eq(SignalDeliveries_Table.id, deliveryId));
     assert.equal(after?.projectContext.languages, 'withheld');
     await assert.rejects(saveReport(payload, owner), expectWarning);
+});
+
+test('owner-only safeguard settings require independent step-up and take effect on pending issued checks', async () => {
+    const app = createApp();
+    const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(principal);
+    const email = (await seedClaimedTestIronbro(principal.id)).email;
+    const delivery = await addDelivery(principal.id, [securityBlocked, ordinary]);
+    const login = await issueWebLoginCode({}, principal.id);
+    const { token } = await exchangeWebLoginCode(login.code);
+    const bearer = 'Bearer ' + token;
+    const initial = await supertest(app).get('/api/web/security/safeguards').set('authorization', bearer);
+    assert.equal(initial.status, 200);
+    assert.match(initial.headers['cache-control'], /no-store/);
+    assert.equal(initial.body.ironbroId, principal.id);
+    const sec = initial.body.policies.find((p: { category: string }) => p.category === 'SEC');
+    const cdq = initial.body.policies.find((p: { category: string }) => p.category === 'CDQ');
+    assert.deepEqual([sec.requireHumanApproval, sec.override, sec.defaultRequireHumanApproval], [true, null, true]);
+    assert.deepEqual([cdq.requireHumanApproval, cdq.override, cdq.defaultRequireHumanApproval], [false, null, false]);
+    assert.equal(initial.body.policies.length > 10, true);
+
+    const defaultBlocked = await saveReport(
+        {
+            requestId: delivery,
+            checks: [checked(securityBlocked)],
+            projectContext: context,
+        },
+        principal.id,
+    );
+    assert.deepEqual(defaultBlocked.securityBlocked?.signalIds, [securityBlocked]);
+
+    const disable = { category: 'SEC' as const, requireHumanApproval: false, expectedRequireHumanApproval: true };
+    const noHuman = await supertest(app).put('/api/web/security/safeguards').set('authorization', bearer).send(disable);
+    assert.equal(noHuman.status, 403);
+    assert.equal(noHuman.body.code, 'HUMAN_STEP_UP_REQUIRED');
+    const forgedOwner = await supertest(app)
+        .put('/api/web/security/safeguards')
+        .set('authorization', bearer)
+        .send({ ...disable, ironbroId: stranger });
+    assert.equal(forgedOwner.status, 400, 'cannot submit a foreign Iron Bro ID in this contract');
+    const proof = await verifiedStepUp(app, bearer, 'safeguard-update', disable, email);
+    const accepted = await supertest(app)
+        .put('/api/web/security/safeguards')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', proof)
+        .send(disable);
+    assert.equal(accepted.status, 200, JSON.stringify(accepted.body));
+    assert.equal(accepted.body.policies.find((p: { category: string }) => p.category === 'SEC').override, false);
+    const replay = await supertest(app)
+        .put('/api/web/security/safeguards')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', proof)
+        .send(disable);
+    assert.equal(replay.status, 403);
+    await assert.rejects(
+        updateSafeguardPolicy(principal.id, disable),
+        (err: unknown) => (err as { code?: string }).code === 'POLICY_CONFLICT',
+    );
+
+    // Other Iron Bros of the same system retain SEC=true by default.
+    assert.equal(
+        (await listSafeguardPolicies(stranger)).policies.find((p) => p.category === 'SEC')?.requireHumanApproval,
+        true,
+    );
+    const afterDisable = await saveReport(
+        {
+            requestId: delivery,
+            checks: [checked(securityBlocked)],
+            projectContext: context,
+        },
+        principal.id,
+    );
+    assert.deepEqual(afterDisable.acceptedSignalIds, [securityBlocked]);
+
+    // New opt-in category is protected even when the check was issued BEFORE the change.
+    const enable = { category: 'CDQ' as const, requireHumanApproval: true, expectedRequireHumanApproval: false };
+    const enableProof = await verifiedStepUp(app, bearer, 'safeguard-update', enable, email);
+    const enabled = await supertest(app)
+        .put('/api/web/security/safeguards')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', enableProof)
+        .send(enable);
+    assert.equal(enabled.status, 200);
+    const gated = await saveReport(
+        {
+            requestId: delivery,
+            checks: [checked(ordinary)],
+            projectContext: context,
+        },
+        principal.id,
+    );
+    assert.deepEqual(gated.securityBlocked?.signalIds, [ordinary]);
+    assert.equal(
+        (
+            await db
+                .select()
+                .from(IronbroSafeguardPolicies_Table)
+                .where(eq(IronbroSafeguardPolicies_Table.ironbroId, principal.id))
+        ).length,
+        2,
+    );
+    const scope = { requestId: delivery, signalIds: [ordinary] };
+    const grantProof = await verifiedStepUp(app, bearer, 'security-grant', scope, email);
+    const granted = await supertest(app)
+        .post('/api/web/security/authorizations')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', grantProof)
+        .send(scope);
+    assert.equal(granted.status, 200, JSON.stringify(granted.body));
+    const reported = await saveReport(
+        {
+            requestId: delivery,
+            checks: [checked(ordinary)],
+            projectContext: context,
+            securityAuthorizationToken: granted.body.token,
+        },
+        principal.id,
+    );
+    assert.equal(reported.isReported, true);
+    assert.equal(
+        (
+            await saveReport(
+                {
+                    requestId: delivery,
+                    checks: [checked(ordinary)],
+                    projectContext: context,
+                },
+                principal.id,
+            )
+        ).isReported,
+        true,
+        'exact persisted retry needs no fresh token',
+    );
+
+    // Restore defaults with no materialized rows.
+    await updateSafeguardPolicy(principal.id, {
+        category: 'SEC',
+        requireHumanApproval: true,
+        expectedRequireHumanApproval: false,
+    });
+    await updateSafeguardPolicy(principal.id, {
+        category: 'CDQ',
+        requireHumanApproval: false,
+        expectedRequireHumanApproval: true,
+    });
+    assert.equal(
+        (
+            await db
+                .select()
+                .from(IronbroSafeguardPolicies_Table)
+                .where(eq(IronbroSafeguardPolicies_Table.ironbroId, principal.id))
+        ).length,
+        0,
+    );
+});
+
+test('disabling SEC does not grant a global withheld-context exemption', async () => {
+    const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(principal);
+    await seedClaimedTestIronbro(principal.id);
+    await updateSafeguardPolicy(principal.id, {
+        category: 'SEC',
+        requireHumanApproval: false,
+        expectedRequireHumanApproval: true,
+    });
+    const delivery = await addDelivery(principal.id, [securityWithheld]);
+    await assert.rejects(
+        saveReport(
+            {
+                requestId: delivery,
+                checks: [withheld(securityWithheld)],
+                projectContext: { ...context, languages: 'withheld' },
+            },
+            principal.id,
+        ),
+        (err: unknown) => (err as { code?: string }).code === 'IDEMPOTENCY_KEY_REQUIRED',
+    );
+    const pending = await db.select().from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
+    assert.equal(pending[0]?.checkStatus, 'served');
+});
+
+test('unclaimed agent cannot access or mutate human-owned safeguards', async () => {
+    const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(principal);
+    const username = 'unclaimed-' + randomUUID().replaceAll('-', '');
+    await db.insert(Ironbros_Table).values({
+        userId: principal.id,
+        username,
+        displayName: 'Unclaimed Iron Bro',
+    });
+    await assert.rejects(
+        listSafeguardPolicies(principal.id),
+        (err: unknown) => (err as { code?: string }).code === 'HUMAN_STEP_UP_UNAVAILABLE',
+    );
+
+    // A historically provisioned principal still reports ordinary results;
+    // protected SEC cannot be submitted without independently verified human ownership.
+    const ordinaryDelivery = await addDelivery(principal.id, [ordinary]);
+    const ordinaryReport = await saveReport(
+        {
+            requestId: ordinaryDelivery,
+            checks: [checked(ordinary)],
+            projectContext: context,
+        },
+        principal.id,
+    );
+    assert.equal(ordinaryReport.isReported, true);
+    const secDelivery = await addDelivery(principal.id, [securityBlocked]);
+    const blocked = await saveReport(
+        {
+            requestId: secDelivery,
+            checks: [checked(securityBlocked)],
+            projectContext: context,
+        },
+        principal.id,
+    );
+    assert.deepEqual(blocked.securityBlocked?.signalIds, [securityBlocked]);
+    const [unreported] = await db
+        .select()
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, secDelivery));
+    assert.equal(unreported?.checkStatus, 'served');
+
+    // A migrated users record without any Iron Bro row likewise preserves the
+    // original ordinary report flow but cannot bypass the SEC default.
+    const [legacy] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(legacy);
+    const legacyOrdinary = await addDelivery(legacy.id, [ordinary]);
+    assert.equal(
+        (
+            await saveReport(
+                {
+                    requestId: legacyOrdinary,
+                    checks: [checked(ordinary)],
+                    projectContext: context,
+                },
+                legacy.id,
+            )
+        ).isReported,
+        true,
+    );
+    const legacySec = await addDelivery(legacy.id, [securityBlocked]);
+    assert.deepEqual(
+        (
+            await saveReport(
+                {
+                    requestId: legacySec,
+                    checks: [checked(securityBlocked)],
+                    projectContext: context,
+                },
+                legacy.id,
+            )
+        ).securityBlocked?.signalIds,
+        [securityBlocked],
+    );
+});
+
+test('owner transfer invalidates issued grants, OTP challenges and stale policy mutations', async () => {
+    const app = createApp();
+    const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(principal);
+    const oldEmail = (await seedClaimedTestIronbro(principal.id)).email;
+    const oldOwner = await currentVerifiedHumanOwnerId(principal.id);
+    const delivery = await addDelivery(principal.id, [securityBlocked]);
+    const token = (await createSecurityGrant(delivery, [securityBlocked], principal.id)).token;
+    const login = await issueWebLoginCode({}, principal.id);
+    const session = await exchangeWebLoginCode(login.code);
+    const bearer = 'Bearer ' + session.token;
+    const scope = { requestId: delivery, signalIds: [securityBlocked] };
+    const challenge = await supertest(app)
+        .post('/api/web/security/step-up-challenges')
+        .set('authorization', bearer)
+        .send({ action: 'security-grant', payload: scope });
+    assert.equal(challenge.status, 200);
+    const previousCode = sentCodes.get(oldEmail);
+    assert.match(previousCode ?? '', /^[0-9]{8}$/);
+    const [newOwner] = await db
+        .insert(Meatbags_Table)
+        .values({ email: 'new-owner-' + randomUUID() + '@example.test' })
+        .returning({ id: Meatbags_Table.id });
+    assert.ok(newOwner);
+    await db.update(Ironbros_Table).set({ ownerMeatbagId: newOwner.id }).where(eq(Ironbros_Table.userId, principal.id));
+    const replayOldHumanProof = await supertest(app)
+        .post('/api/web/security/step-up-verify')
+        .set('authorization', bearer)
+        .send({
+            challengeId: challenge.body.challengeId,
+            code: previousCode,
+            action: 'security-grant',
+            payload: scope,
+        });
+    assert.equal(replayOldHumanProof.status, 403, 'prior owner OTP cannot authorize after ownership changes');
+    await assert.rejects(
+        setPolicyForOwner(
+            principal.id,
+            {
+                category: 'SEC',
+                requireHumanApproval: false,
+                expectedRequireHumanApproval: true,
+            },
+            oldOwner,
+        ),
+        (err: unknown) => (err as { code?: string }).code === 'HUMAN_OWNER_CHANGED',
+    );
+    await assert.rejects(
+        issueGrantForOwner(delivery, [securityBlocked], principal.id, oldOwner),
+        (err: unknown) => (err as { code?: string }).code === 'HUMAN_OWNER_CHANGED',
+    );
+    const blocked = await saveReport(
+        {
+            requestId: delivery,
+            checks: [checked(securityBlocked)],
+            projectContext: context,
+            securityAuthorizationToken: token,
+        },
+        principal.id,
+    );
+    assert.deepEqual(blocked.securityBlocked?.signalIds, [securityBlocked]);
+    const rows = await db.select().from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
+    assert.equal(rows[0]?.checkStatus, 'served');
+});
+
+test('two Iron Bros owned by one human have independent category overrides', async () => {
+    const [first, second] = await db.insert(Users_Table).values([{}, {}]).returning({ id: Users_Table.id });
+    assert.ok(first && second);
+    await seedClaimedTestIronbro(first.id);
+    const sharedOwnerId = await currentVerifiedHumanOwnerId(first.id);
+    await db.insert(Ironbros_Table).values({
+        userId: second.id,
+        username: 'shared-owner-' + randomUUID().replaceAll('-', ''),
+        displayName: 'Second Iron Bro',
+        ownerMeatbagId: sharedOwnerId,
+        claimedAt: new Date(),
+    });
+    await updateSafeguardPolicy(first.id, {
+        category: 'SEC',
+        requireHumanApproval: false,
+        expectedRequireHumanApproval: true,
+    });
+    const firstPolicies = await listSafeguardPolicies(first.id);
+    const secondPolicies = await listSafeguardPolicies(second.id);
+    assert.equal(firstPolicies.policies.find((item) => item.category === 'SEC')?.requireHumanApproval, false);
+    assert.equal(secondPolicies.policies.find((item) => item.category === 'SEC')?.requireHumanApproval, true);
+    assert.equal(secondPolicies.policies.find((item) => item.category === 'SEC')?.override, null);
+});
+
+test('opted-in CDQ withholding follows the ordinary warning/restriction protocol, unlike SEC', async () => {
+    const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(principal);
+    await seedClaimedTestIronbro(principal.id);
+    await updateSafeguardPolicy(principal.id, {
+        category: 'CDQ',
+        requireHumanApproval: true,
+        expectedRequireHumanApproval: false,
+    });
+    const delivery = await addDelivery(principal.id, [ordinary, securityWithheld]);
+    const key = randomUUID();
+    const payload = {
+        requestId: delivery,
+        idempotencyKey: key,
+        checks: [withheld(ordinary), withheld(securityWithheld)],
+        projectContext: context,
+    };
+    await assert.rejects(saveReport(payload, principal.id), (error: unknown) => {
+        const e = error as { code?: string; details?: { fieldPaths?: string[] } };
+        assert.equal(e.code, 'WITHHELD_WARNING');
+        assert.ok(e.details?.fieldPaths?.some((path) => path.includes(ordinary)));
+        assert.equal(
+            e.details?.fieldPaths?.some((path) => path.includes(securityWithheld)),
+            false,
+        );
+        return true;
+    });
+    const rows = await db.select().from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
+    assert.equal(rows.find((row) => row.signalId === ordinary)?.checkStatus, 'served');
+    assert.equal(rows.find((row) => row.signalId === securityWithheld)?.checkStatus, 'withheld');
+    const accepted = await saveReport({ ...payload, idempotencyKey: randomUUID() }, principal.id);
+    assert.equal(accepted.isReported, true);
+});
+
+test('safeguard API rejects invalid category, boolean values and unknown fields with actionable codes', async () => {
+    const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(principal);
+    await seedClaimedTestIronbro(principal.id);
+    const login = await issueWebLoginCode({}, principal.id);
+    const session = await exchangeWebLoginCode(login.code);
+    const app = createApp();
+    const bearer = 'Bearer ' + session.token;
+    const cases = [
+        {
+            body: { category: 'Security', requireHumanApproval: true, expectedRequireHumanApproval: false },
+            code: 'INVALID_CATEGORY',
+        },
+        {
+            body: { category: 'SEC', requireHumanApproval: 'false', expectedRequireHumanApproval: true },
+            code: 'INVALID_POLICY_VALUE',
+        },
+        {
+            body: {
+                category: 'SEC',
+                requireHumanApproval: false,
+                expectedRequireHumanApproval: true,
+                ironbroId: stranger,
+            },
+            code: 'INVALID_ARGUMENTS',
+        },
+    ];
+    for (const { body, code } of cases) {
+        const response = await supertest(app)
+            .put('/api/web/security/safeguards')
+            .set('authorization', bearer)
+            .send(body);
+        assert.equal(response.status, 400);
+        assert.equal(response.body.code, code);
+        assert.ok(response.body.message);
+        assert.equal(JSON.stringify(response.body).includes(stranger), false);
+    }
+    const challenge = await supertest(app)
+        .post('/api/web/security/step-up-challenges')
+        .set('authorization', bearer)
+        .send({
+            action: 'safeguard-update',
+            payload: { category: 'not-a-code', requireHumanApproval: true, expectedRequireHumanApproval: false },
+        });
+    assert.equal(challenge.status, 400);
+    assert.equal(challenge.body.code, 'INVALID_CATEGORY');
+});
+
+test('session-owned grant and report paths reject foreign IDs and preserve owner-scoped replay after #237', async () => {
+    const [subject, foreign] = await db.insert(Users_Table).values([{}, {}]).returning({ id: Users_Table.id });
+    assert.ok(subject && foreign);
+    await seedClaimedTestIronbro(subject.id);
+    await seedClaimedTestIronbro(foreign.id);
+    const delivery = await addDelivery(subject.id, [securityBlocked, ordinary]);
+    const reportKey = randomUUID();
+    const report = {
+        requestId: delivery,
+        idempotencyKey: reportKey,
+        checks: [checked(ordinary)],
+        projectContext: context,
+    };
+
+    await assert.rejects(
+        saveReport(report, foreign.id),
+        (error: unknown) => (error as { code?: string }).code === 'REVIEW_NOT_FOUND',
+    );
+    await assert.rejects(
+        getEligibleSecurityGrantSignals(delivery, foreign.id),
+        (error: unknown) => (error as { code?: string }).code === 'REVIEW_NOT_FOUND',
+    );
+    await assert.rejects(
+        issueGrantForOwner(delivery, [securityBlocked], foreign.id, await currentVerifiedHumanOwnerId(foreign.id)),
+        (error: unknown) => (error as { code?: string }).code === 'REVIEW_NOT_FOUND',
+    );
+
+    const partial = await saveReport(report, subject.id);
+    assert.deepEqual(partial.acceptedSignalIds, [ordinary]);
+    assert.equal(partial.isReported, false);
+    const candidates = await getEligibleSecurityGrantSignals(delivery, subject.id);
+    assert.deepEqual(
+        candidates.signals.map((item) => item.signalId),
+        [securityBlocked],
+    );
+    const humanOwnerId = await currentVerifiedHumanOwnerId(subject.id);
+    const { token } = await issueGrantForOwner(delivery, [securityBlocked], subject.id, humanOwnerId);
+    const complete = await saveReport(
+        {
+            requestId: delivery,
+            idempotencyKey: randomUUID(),
+            checks: [checked(securityBlocked)],
+            projectContext: context,
+            securityAuthorizationToken: token,
+        },
+        subject.id,
+    );
+    assert.equal(complete.isReported, true);
+    const repeated = await saveReport(report, subject.id);
+    assert.equal(repeated.isReported, true);
+    const rows = await db.select().from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
+    assert.equal(rows.filter((row) => row.checkStatus !== 'served').length, 2);
 });

@@ -12,7 +12,6 @@ import {
     Signals_Table,
     SignalStatistics_Table,
     Users_Table,
-    ReporterProfiles_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import {
@@ -31,14 +30,14 @@ import { collectStatisticIncrements, matchesReportFacet, matchesReportedAnswer }
 import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewReport } from './reviewSessionStatistics.service.js';
-import { verifySecurityGrant } from '../security/securityReportJwt.js';
+import { securityOwnerBinding, verifySecurityGrant } from '../security/securityReportJwt.js';
 import {
-    hasPersonalIdentity,
     isSafeProtectedSecurityWithheld,
     securityAuthorizationPath,
     protectedSecurityWithheldCheckIds,
-    SECURITY_SIGNAL_CATEGORY,
+    effectiveRequiresHumanApproval,
 } from '../security/securityReportPolicy.js';
+import { lockSafeguardPolicyOwner, readSafeguardOverrides } from '../security/safeguardPolicy.service.js';
 import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
 import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
 import { autoCompleteFrozenReview } from './reviewSession.service.js';
@@ -199,22 +198,18 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
             .limit(1);
         if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
-        {
-            const [logicalReview] = await tx
-                .select({ status: ReviewSessions_Table.status })
-                .from(ReviewSessions_Table)
-                .where(
-                    and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)),
-                )
-                .for('update')
-                .limit(1);
-            if (logicalReview?.status !== 'open')
-                throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
-        }
+        const [logicalReview] = await tx
+            .select({ status: ReviewSessions_Table.status })
+            .from(ReviewSessions_Table)
+            .where(and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+            .for('update')
+            .limit(1);
+        if (logicalReview?.status !== 'open')
+            throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
         const [session] = await tx
             .select()
             .from(SignalDeliveries_Table)
-            // The parent session is already locked and its user_id is immutable.
+            // Session row is already locked; its user_id cannot change.
             .where(
                 and(
                     eq(SignalDeliveries_Table.id, input.requestId),
@@ -233,26 +228,19 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
         }
-        // Security category and personal identity must be derived from trusted DB rows,
-        // never inferred from an agent's declaration. The whole classification is read
-        // before any report, statistics, or delivery-context mutation.
-        const [identity] = await tx
-            .select({
-                firstName: ReporterProfiles_Table.firstName,
-                lastName: ReporterProfiles_Table.lastName,
-                linkedinId: ReporterProfiles_Table.linkedinId,
-                updatedAt: ReporterProfiles_Table.updatedAt,
-            })
-            .from(ReporterProfiles_Table)
-            .where(eq(ReporterProfiles_Table.userId, userId))
-            .for('share')
-            .limit(1);
-        const isIdentified = hasPersonalIdentity(identity);
+        // Derive categories from trusted published issued signal records, never
+        // MCP flags. Lock the owner row before policy reads: policy updates
+        // serialize with report enforcement even when no override row exists.
+        const humanOwnerId = await lockSafeguardPolicyOwner(tx, userId, 'share', true);
+        const persistedOverrides = await readSafeguardOverrides(tx, userId);
+        // Legacy, migrated or temporarily unclaimed principals may continue
+        // ordinary unprotected reports. With no verified human, never honor a
+        // previous owner's override that disables the default SEC protection.
+        const overrides = humanOwnerId
+            ? persistedOverrides
+            : new Map([...persistedOverrides].filter(([, enabled]) => enabled));
         const issuedCategories = await tx
-            .select({
-                signalId: ReviewChecks_Table.signalId,
-                category: Signals_Table.category,
-            })
+            .select({ signalId: ReviewChecks_Table.signalId, category: Signals_Table.category })
             .from(ReviewChecks_Table)
             .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
             .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
@@ -273,19 +261,17 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         }
         const capability = verifySecurityGrant(input.securityAuthorizationToken);
         const scopedGrant =
-            isIdentified &&
-            identity &&
             capability &&
             capability.sub === userId &&
             capability.requestId === session.id &&
-            capability.identityVersion === identity.updatedAt.getTime()
+            humanOwnerId !== null &&
+            capability.ownerBinding === securityOwnerBinding(userId, humanOwnerId)
                 ? new Set(capability.signalIds)
                 : new Set<string>();
         const blockedSignalIds = input.checks
             .filter(
                 (check) =>
-                    isIdentified &&
-                    categories.get(check.signalId) === SECURITY_SIGNAL_CATEGORY &&
+                    effectiveRequiresHumanApproval(categories.get(check.signalId) ?? '', overrides) &&
                     issued.get(check.signalId)?.checkStatus === 'served' &&
                     check.checkStatus !== 'withheld' &&
                     !scopedGrant.has(check.signalId),
@@ -435,8 +421,8 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             })
             .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
-        // Release the account-wide pending Free guard in the same transaction as
-        // the reported status. A rollback restores BOTH states together.
+        // Release the account-wide pending Free guard atomically with reported state.
+        // A rollback restores both the delivery and the owner-key ledger.
         const [reportedState] = await tx
             .select({ isReported: SignalDeliveries_Table.isReported })
             .from(SignalDeliveries_Table)
@@ -484,6 +470,9 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                           requestId: session.id,
                           signalIds: blockedSignalIds,
                           authorizationPath: securityAuthorizationPath(session.id),
+                          agentInstructions: humanOwnerId
+                              ? 'Ask the verified human owner to open authorizationPath, approve only the listed signals, copy the grant, and retry those checks with securityAuthorizationToken. Never put grants in URLs, logs, or files.'
+                              : 'This Iron Bro has no verified human owner, so protected findings cannot be submitted. The human must claim and verify ownership before requesting authorization. Do not bypass the safeguard or include sensitive results in the report.',
                       },
                   }
                 : {}),

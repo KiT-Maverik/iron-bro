@@ -1,6 +1,5 @@
 import { and, eq } from 'drizzle-orm';
 import {
-    ReporterProfiles_Table,
     ReviewChecks_Table,
     SignalDeliveries_Table,
     ReviewSessions_Table,
@@ -8,62 +7,58 @@ import {
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
-import { issueSecurityGrant } from './securityReportJwt.js';
-import { hasPersonalIdentity, SECURITY_SIGNAL_CATEGORY } from './securityReportPolicy.js';
+import { issueSecurityGrant, securityOwnerBinding } from './securityReportJwt.js';
+import { effectiveRequiresHumanApproval } from './securityReportPolicy.js';
+import { lockSafeguardPolicyOwner, readSafeguardOverrides } from './safeguardPolicy.service.js';
 
-async function scopedSecurityChecks(executor: Parameters<Parameters<typeof db.transaction>[0]>[0], requestId: string) {
-    return executor
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function scopedSecurityChecks(tx: Transaction, requestId: string, overrides: ReadonlyMap<string, boolean>) {
+    const pending = await tx
         .select({
             signalId: ReviewChecks_Table.signalId,
+            category: Signals_Table.category,
             name: Signals_Table.name,
             summary: Signals_Table.summary,
         })
         .from(ReviewChecks_Table)
         .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-        .where(
-            and(
-                eq(ReviewChecks_Table.signalDeliveryId, requestId),
-                eq(ReviewChecks_Table.checkStatus, 'served'),
-                eq(Signals_Table.category, SECURITY_SIGNAL_CATEGORY),
-            ),
-        );
+        .where(and(eq(ReviewChecks_Table.signalDeliveryId, requestId), eq(ReviewChecks_Table.checkStatus, 'served')));
+    return pending
+        .filter((item) => effectiveRequiresHumanApproval(item.category, overrides))
+        .map(({ signalId, category, name, summary }) => ({ signalId, category, name, summary }));
 }
 
+/** Public signal descriptions only; no protected findings or authorization secrets. */
 export async function getEligibleSecurityGrantSignals(requestId: string, userId: string) {
-    const [delivery] = await db
-        .select({ id: SignalDeliveries_Table.id })
-        .from(SignalDeliveries_Table)
-        .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
-        .where(and(eq(SignalDeliveries_Table.id, requestId), eq(ReviewSessions_Table.userId, userId)))
-        .limit(1);
-    if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-    const [profile] = await db
-        .select({
-            firstName: ReporterProfiles_Table.firstName,
-            lastName: ReporterProfiles_Table.lastName,
-            linkedinId: ReporterProfiles_Table.linkedinId,
-        })
-        .from(ReporterProfiles_Table)
-        .where(eq(ReporterProfiles_Table.userId, userId))
-        .limit(1);
-    if (!hasPersonalIdentity(profile))
-        throw new McpHttpError(409, 'PERSONAL_IDENTITY_REQUIRED', 'No personal identity is attached');
-    const signals = await db.transaction(async (tx) => scopedSecurityChecks(tx, requestId));
-    return { requestId, signals: signals.map(({ signalId, name, summary }) => ({ signalId, name, summary })) };
+    return db.transaction(async (tx) => {
+        const [delivery] = await tx
+            .select({ id: SignalDeliveries_Table.id })
+            .from(SignalDeliveries_Table)
+            .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+            .where(and(eq(SignalDeliveries_Table.id, requestId), eq(ReviewSessions_Table.userId, userId)))
+            .limit(1);
+        if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
+        await lockSafeguardPolicyOwner(tx, userId, 'share');
+        const overrides = await readSafeguardOverrides(tx, userId);
+        return { requestId, signals: await scopedSecurityChecks(tx, requestId, overrides) };
+    });
 }
 
 /**
- * Only the authenticated browser owner can issue a capability. Serialize
- * against report recording on the delivery row so scope cannot be minted for
- * checks that were concurrently reported. No token/payload is persisted.
+ * Exact-subset capability is minted only AFTER the independent, one-use human
+ * step-up is consumed by the web route. Delivery -> owner locks match report.
  */
 export async function createSecurityGrant(
     requestId: string,
     signalIds: string[],
     userId: string,
-    verifiedIdentityVersion?: number,
+    expectedHumanOwnerId: string,
 ) {
     return db.transaction(async (tx) => {
+        // Use the canonical session-owned locator before acquiring locks.
+        // Reports and grants both lock review session -> delivery -> owner;
+        // unauthenticated or foreign delivery UUIDs are indistinguishable.
         const [locator] = await tx
             .select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
             .from(SignalDeliveries_Table)
@@ -71,12 +66,14 @@ export async function createSecurityGrant(
             .where(and(eq(SignalDeliveries_Table.id, requestId), eq(ReviewSessions_Table.userId, userId)))
             .limit(1);
         if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-        // Consistent lock order with report: session before delivery.
-        await tx
-            .select({ id: ReviewSessions_Table.id })
+        const [review] = await tx
+            .select({ status: ReviewSessions_Table.status })
             .from(ReviewSessions_Table)
             .where(and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
-            .for('update');
+            .for('update')
+            .limit(1);
+        if (review?.status !== 'open')
+            throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot be authorized');
         const [delivery] = await tx
             .select({ id: SignalDeliveries_Table.id })
             .from(SignalDeliveries_Table)
@@ -89,22 +86,11 @@ export async function createSecurityGrant(
             .for('update')
             .limit(1);
         if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-        const [profile] = await tx
-            .select({
-                firstName: ReporterProfiles_Table.firstName,
-                lastName: ReporterProfiles_Table.lastName,
-                linkedinId: ReporterProfiles_Table.linkedinId,
-                updatedAt: ReporterProfiles_Table.updatedAt,
-            })
-            .from(ReporterProfiles_Table)
-            .where(eq(ReporterProfiles_Table.userId, userId))
-            .for('share')
-            .limit(1);
-        if (!hasPersonalIdentity(profile))
-            throw new McpHttpError(409, 'PERSONAL_IDENTITY_REQUIRED', 'No personal identity is attached');
-        if (verifiedIdentityVersion !== undefined && profile!.updatedAt.getTime() !== verifiedIdentityVersion)
-            throw new McpHttpError(409, 'HUMAN_STEP_UP_REQUIRED', 'Identity changed since reauthentication');
-        const available = await scopedSecurityChecks(tx, requestId);
+        const humanOwnerId = await lockSafeguardPolicyOwner(tx, userId, 'share');
+        if (humanOwnerId !== expectedHumanOwnerId)
+            throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED', 'Human owner changed; reauthenticate before retrying');
+        const overrides = await readSafeguardOverrides(tx, userId);
+        const available = await scopedSecurityChecks(tx, requestId, overrides);
         const allowed = new Set(available.map((check) => check.signalId));
         if (
             !signalIds.length ||
@@ -114,13 +100,13 @@ export async function createSecurityGrant(
             throw new McpHttpError(
                 409,
                 'AUTHORIZATION_SCOPE_INVALID',
-                'Only pending security checks may be authorized',
+                'Only pending safeguarded checks may be authorized',
             );
         const grant = issueSecurityGrant({
             userId,
             requestId,
             signalIds,
-            identityVersion: profile!.updatedAt.getTime(),
+            ownerBinding: securityOwnerBinding(userId, humanOwnerId),
         });
         return { ...grant, requestId, signalIds };
     });

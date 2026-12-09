@@ -64,7 +64,7 @@ export const Report_Input_Schema = z
             .max(4096)
             .optional()
             .describe(
-                'Optional one-hour JWT explicitly copied by the human from the authenticated security authorization page. Never include it in URLs or persist it in project files.',
+                'Optional one-hour JWT explicitly copied by the human from the authenticated category safeguard authorization page. Never include it in URLs or persist it in project files.',
             ),
         projectContext: McpProjectContext_Schema.required().describe(
             'REQUIRED on every report call: all six technology facets. Each must be a disclosed array or explicitly "withheld"; never infer undisclosed technology.',
@@ -106,11 +106,12 @@ export const Report_Output_Schema = z
                 requestId: z.uuid(),
                 signalIds: z.array(z.uuid()),
                 authorizationPath: z.string(),
+                agentInstructions: z.string().optional(),
             })
             .strict()
             .optional()
             .describe(
-                'Identified security checks blocked without a valid scoped web-issued grant. No protected results were stored.',
+                'Safeguarded category checks blocked without a valid scoped owner-issued grant. No protected results were stored.',
             ),
         missingProjectContext: z
             .array(McpTechnologyFacet_Schema)

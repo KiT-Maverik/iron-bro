@@ -3,18 +3,23 @@ import { z } from 'zod';
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
+import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
+import {
+    WebSafeguardPolicy_UpdateRequest_Schema,
+    WebSafeguardPolicies_Response_Schema,
+    WebReporterProfile_CreateRequest_Schema,
+    WebReporterProfile_UpdateRequest_Schema,
+} from '@iron-bro/contracts/api';
 import {
     currentIdentityVersion,
+    currentVerifiedHumanOwnerId,
+    type StepUpAction,
+    type StepUpContext,
     ensureStepUpSupported,
     completeHumanStepUp,
     issueHumanStepUpChallenge,
     requireHumanStepUp,
 } from '../services/security/humanStepUp.service.js';
-import {
-    WebReporterProfile_CreateRequest_Schema,
-    WebReporterProfile_UpdateRequest_Schema,
-} from '@iron-bro/contracts/api';
-
 export const webSecurityGrantRouter = Router();
 /**
  * Authorization bearer is obtained exclusively from the HttpOnly web session
@@ -35,6 +40,12 @@ const stepUpChallengeRequest = z.discriminatedUnion('action', [
         .object({
             action: z.literal('security-grant'),
             payload: grantRequest,
+        })
+        .strict(),
+    z
+        .object({
+            action: z.literal('safeguard-update'),
+            payload: WebSafeguardPolicy_UpdateRequest_Schema,
         })
         .strict(),
     z
@@ -61,6 +72,27 @@ const webSessionBearer = (req: WebAuthenticatedRequest): string =>
 const stepUpToken = (req: WebAuthenticatedRequest): string | undefined =>
     req.get('x-ironbro-human-stepup') || undefined;
 
+async function securityStepUpContext(
+    req: WebAuthenticatedRequest,
+    action: StepUpAction,
+    payload: unknown,
+): Promise<StepUpContext> {
+    const humanOwnerId =
+        action === 'security-grant' || action === 'safeguard-update'
+            ? await currentVerifiedHumanOwnerId(req.webUserId!)
+            : undefined;
+    return {
+        userId: req.webUserId!,
+        sessionBearer: webSessionBearer(req),
+        action,
+        payload,
+        // Sensitive safeguard actions are bound to the current verified human,
+        // not to deprecated reporter-profile identity fields.
+        identityVersion: humanOwnerId ? 0 : await currentIdentityVersion(req.webUserId!),
+        humanOwnerId,
+    };
+}
+
 const endpoint =
     (operation: (req: WebAuthenticatedRequest) => Promise<unknown>) =>
     async (req: WebAuthenticatedRequest, res: Response) => {
@@ -72,9 +104,29 @@ const endpoint =
         try {
             res.json(await operation(req));
         } catch (error) {
-            if (error instanceof z.ZodError)
-                res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid authorization scope' });
-            else if (error instanceof McpHttpError)
+            if (error instanceof z.ZodError) {
+                // Field-specific, stable codes without echoing rejected values,
+                // keys, tokens or arbitrary payload paths.
+                const invalidField = (field: string) =>
+                    error.issues.some((issue) => issue.path[issue.path.length - 1] === field);
+                const policyInput = req.path === '/api/web/security/safeguards' || req.path.includes('/step-up-');
+                const code =
+                    policyInput && invalidField('category')
+                        ? 'INVALID_CATEGORY'
+                        : policyInput &&
+                            (invalidField('requireHumanApproval') || invalidField('expectedRequireHumanApproval'))
+                          ? 'INVALID_POLICY_VALUE'
+                          : 'INVALID_ARGUMENTS';
+                const message =
+                    code === 'INVALID_CATEGORY'
+                        ? 'Use a valid three-letter signal catalog category, such as SEC or CDQ.'
+                        : code === 'INVALID_POLICY_VALUE'
+                          ? 'Set requireHumanApproval and expectedRequireHumanApproval to booleans from the current policy.'
+                          : policyInput
+                            ? 'Invalid safeguard action or payload; check required fields and remove unknown fields.'
+                            : 'Invalid authorization scope; supply a pending requestId and nonempty unique signalIds.';
+                res.status(400).json({ code, message });
+            } else if (error instanceof McpHttpError)
                 res.status(error.status).json({ code: error.code, message: error.message });
             else {
                 // Never log request headers, body, JWTs, SQL parameters or error objects.
@@ -89,6 +141,10 @@ webSecurityGrantRouter.post(
     endpoint(async (req) => {
         const { action, payload } = stepUpChallengeRequest.parse(req.body);
         await ensureStepUpSupported(req.webUserId!);
+        if (action === 'safeguard-update') {
+            // Validate the verified human owns this Iron Bro before issuing the OTP.
+            await listSafeguardPolicies(req.webUserId!);
+        }
         if (action === 'security-grant') {
             const { signals } = await getEligibleSecurityGrantSignals(payload.requestId, req.webUserId!);
             const available = new Set(signals.map((item) => item.signalId));
@@ -96,16 +152,10 @@ webSecurityGrantRouter.post(
                 throw new McpHttpError(
                     409,
                     'AUTHORIZATION_SCOPE_INVALID',
-                    'Only pending security checks may be authorized',
+                    'Only pending safeguarded checks may be authorized',
                 );
         }
-        return issueHumanStepUpChallenge({
-            userId: req.webUserId!,
-            sessionBearer: webSessionBearer(req),
-            action,
-            payload,
-            identityVersion: await currentIdentityVersion(req.webUserId!),
-        });
+        return issueHumanStepUpChallenge(await securityStepUpContext(req, action, payload));
     }),
 );
 
@@ -124,13 +174,7 @@ webSecurityGrantRouter.post(
             payload: req.body?.payload,
         });
         await ensureStepUpSupported(req.webUserId!);
-        return completeHumanStepUp(challengeId, code, {
-            userId: req.webUserId!,
-            sessionBearer: webSessionBearer(req),
-            action,
-            payload,
-            identityVersion: await currentIdentityVersion(req.webUserId!),
-        });
+        return completeHumanStepUp(challengeId, code, await securityStepUpContext(req, action, payload));
     }),
 );
 
@@ -142,14 +186,26 @@ webSecurityGrantRouter.post(
     '/api/web/security/authorizations',
     endpoint(async (req) => {
         const payload = grantRequest.parse(req.body);
-        const version = await currentIdentityVersion(req.webUserId!);
-        await requireHumanStepUp(stepUpToken(req), {
-            userId: req.webUserId!,
-            sessionBearer: webSessionBearer(req),
-            action: 'security-grant',
-            payload,
-            identityVersion: version,
-        });
-        return createSecurityGrant(payload.requestId, payload.signalIds, req.webUserId!, version);
+        const context = await securityStepUpContext(req, 'security-grant', payload);
+        await requireHumanStepUp(stepUpToken(req), context);
+        return createSecurityGrant(payload.requestId, payload.signalIds, req.webUserId!, context.humanOwnerId!);
+    }),
+);
+
+/** Stable contract for #242. A web/MCP-derived bearer alone cannot change settings. */
+webSecurityGrantRouter.get(
+    '/api/web/security/safeguards',
+    endpoint(async (req) => WebSafeguardPolicies_Response_Schema.parse(await listSafeguardPolicies(req.webUserId!))),
+);
+webSecurityGrantRouter.put(
+    '/api/web/security/safeguards',
+    endpoint(async (req) => {
+        const payload = WebSafeguardPolicy_UpdateRequest_Schema.parse(req.body);
+        await ensureStepUpSupported(req.webUserId!);
+        const context = await securityStepUpContext(req, 'safeguard-update', payload);
+        await requireHumanStepUp(stepUpToken(req), context);
+        return WebSafeguardPolicies_Response_Schema.parse(
+            await updateSafeguardPolicy(req.webUserId!, payload, context.humanOwnerId!),
+        );
     }),
 );

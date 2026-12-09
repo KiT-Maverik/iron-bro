@@ -32,6 +32,8 @@ import {
     SignalProposalSources_Table,
 } from '@iron-bro/db/restricted';
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
+import { IronbroSafeguardPolicies_Table } from '@iron-bro/db/restricted';
+import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import { proposeSignal, saveReport as persistReport } from './mcp.service.js';
 import { findOrCreateSource } from './sourceCatalog.service.js';
@@ -51,7 +53,10 @@ import { rebuildSignalScores } from './signalScoring.service.js';
 import { McpHttpError } from './mcp.errors.js';
 import { reviewCiResultsRouter } from '../../routes/visitor/reviews/ciResults.js';
 
-/** Legacy behavior assertions intentionally complete the server's two-intent
+/** This suite exercises legacy review/scoring behavior with an explicit
+ * owner opt-out of SEC safeguards. Default SEC enforcement has dedicated
+ * integration coverage in securityReportGuard.
+ * Legacy behavior assertions intentionally complete the server's two-intent
  * protocol; the dedicated lifecycle tests assert the initial warning explicitly. */
 async function saveReport(input: Parameters<typeof persistReport>[0], userId: string) {
     const first = { ...input, idempotencyKey: input.idempotencyKey ?? randomUUID() };
@@ -78,6 +83,17 @@ let signalId: string;
 let otherSignalId: string;
 let privateSetId: string;
 const unavailable = (code: string) => (error: unknown) => error instanceof McpHttpError && error.code === code;
+/** These are generic lifecycle fixtures, not tests of the default SEC safeguard.
+ * Explicit human ownership and an owner opt-out preserve deterministic SEC-only
+ * sampling without weakening the actual default for any production account. */
+async function enableLegacySecReportFixture(userId: string) {
+    await seedClaimedTestIronbro(userId);
+    await db.insert(IronbroSafeguardPolicies_Table).values({
+        ironbroId: userId,
+        category: 'SEC',
+        requireHumanApproval: false,
+    });
+}
 
 const context = {
     languages: 'withheld',
@@ -103,6 +119,7 @@ before(async () => {
         .returning({ id: Users_Table.id });
     if (users.length !== 4) throw new Error('Could not seed integration user identities');
     [freeUser, paidUser, stranger, racingUser] = users.map((user) => user.id);
+    await Promise.all([freeUser, paidUser, stranger, racingUser].map(enableLegacySecReportFixture));
     const [firstSignal] = await db
         .insert(Signals_Table)
         .values({
@@ -1155,6 +1172,7 @@ test('persisted signal and set scores update on first report and survive histori
         .values({ authIssuer: 'iron-bro-db-integration', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(account);
+    await enableLegacySecReportFixture(account.id);
     await db.insert(Subscriptions_Table).values({
         userId: account.id,
         provider: 'integration',
@@ -1419,6 +1437,7 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
         .values({ authIssuer: 'agent-withholding-mask', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(account);
+    await enableLegacySecReportFixture(account.id);
     await db.insert(Subscriptions_Table).values({
         userId: account.id,
         provider: 'integration',
@@ -1506,6 +1525,7 @@ test('concurrent set membership changes, report and score rebuild preserve curre
         .values({ authIssuer: 'iron-bro-scoring-concurrency', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(account);
+    await enableLegacySecReportFixture(account.id);
     await db.insert(Subscriptions_Table).values({
         userId: account.id,
         provider: 'integration',
