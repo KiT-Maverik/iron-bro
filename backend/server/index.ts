@@ -24,8 +24,8 @@ const cleanDrafts = () => {
         console.error('Registration draft cleanup failed');
     });
 };
-const cleanupTimer = process.env.IRON_BRO_REGISTRATION_V2_ENABLED === 'true'
-    ? setInterval(cleanDrafts, 5 * 60_000) : null;
+const cleanupTimer =
+    process.env.IRON_BRO_REGISTRATION_V2_ENABLED === 'true' ? setInterval(cleanDrafts, 5 * 60_000) : null;
 cleanupTimer?.unref();
 if (cleanupTimer) cleanDrafts();
 
