@@ -27,6 +27,29 @@ export function createMcpRoute<S extends z.ZodType, O extends z.ZodType>(
             res.json(await operation(payload, req.mcpUserId!));
         } catch (error) {
             if (error instanceof z.ZodError) {
+                // Never echo submitted values; only stable, explicitly recognized removed field names.
+                if (fullPath === mcpApiRoutes.report) {
+                    const obsolete = error.issues.flatMap((issue) =>
+                        issue.code === 'unrecognized_keys' && issue.path[0] === 'checks'
+                            ? issue.keys
+                                  .filter((key) => key === 'userNote' || key === 'signalFeedbackNote')
+                                  .map((key) => `checks[${String(issue.path[1])}].${key}`)
+                            : [],
+                    );
+                    if (obsolete.length) {
+                        res.status(400).json({
+                            code: 'REPORT_FIELDS_REMOVED',
+                            message:
+                                'Report notes were retired. Remove the named fields and retry with structured verdicts and signalFeedback.',
+                            details: {
+                                fields: obsolete,
+                                nextStep:
+                                    'Omit userNote and signalFeedbackNote; use Signal Discussions separately for discussion.',
+                            },
+                        });
+                        return;
+                    }
+                }
                 // The shared MCP contract rejects mutually exclusive selectors;
                 // preserve the review protocol's documented typed 400 error on
                 // the internal HTTP boundary instead of a generic parse error.

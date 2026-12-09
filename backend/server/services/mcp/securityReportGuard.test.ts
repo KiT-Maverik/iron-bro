@@ -94,8 +94,8 @@ test('trusted per-result security withholding cannot exempt unrelated ordinary w
     assert.equal(isProtectedSecurityWithheld('SEC', protectedCheck), true);
     assert.equal(isProtectedSecurityWithheld('ALY', protectedCheck), false);
     assert.equal(isSafeProtectedSecurityWithheld(protectedCheck), true);
-    assert.equal(isSafeProtectedSecurityWithheld({ ...protectedCheck, userNote: 'secret' }), false);
-    assert.equal(isSafeProtectedSecurityWithheld({ ...protectedCheck, signalFeedbackNote: 'secret' }), false);
+    assert.equal(isSafeProtectedSecurityWithheld({ ...protectedCheck, finding: 'suspected' }), false);
+    assert.equal(isSafeProtectedSecurityWithheld({ ...protectedCheck, fixStatus: 'fixed' }), false);
     const exempt = new Set([signalId]);
     assert.equal(
         hasOrdinaryWithheld({

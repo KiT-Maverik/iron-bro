@@ -11,7 +11,6 @@ import {
     uuid,
 } from 'drizzle-orm/pg-core';
 import {
-    reportPlaceholderValues,
     reportedCheckStatuses,
     reviewCheckConstraints,
     signalStatisticParameters,
@@ -87,8 +86,6 @@ export const ThresholdRules_Table = pgTable(
                             AND ${inArray(table.value, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()})
                         OR (${table.parameter} = 'fixStatus'
                             AND ${inArray(table.value, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()})
-                        OR (${table.parameter} = 'userNote'
-                            AND ${inArray(table.value, ['provided', ...reportPlaceholderValues]).inlineParams()})
                         OR (${table.parameter} = 'signalFeedback'
                             AND ${inArray(table.value, [...reviewCheckConstraints.signalFeedback.enum]).inlineParams()})
                     )

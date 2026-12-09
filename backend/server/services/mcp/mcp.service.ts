@@ -250,7 +250,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 throw new McpHttpError(
                     400,
                     'INVALID_ARGUMENTS',
-                    'Protected security withheld cannot contain result notes',
+                    'Protected security withheld requires checkStatus, finding, userVerdict and fixStatus all withheld',
                 );
             }
         }
@@ -338,9 +338,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         userVerdict: check.userVerdict,
                         agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                         fixStatus: check.fixStatus,
-                        userNote: check.userNote ?? null,
                         signalFeedback: check.signalFeedback,
-                        signalFeedbackNote: check.signalFeedbackNote ?? null,
                         modelProvenance: check.modelProvenance ?? null,
                     })
                 ) {
@@ -361,9 +359,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     userVerdict: check.userVerdict,
                     agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                     fixStatus: check.fixStatus,
-                    userNote: check.userNote ?? null,
                     signalFeedback: check.signalFeedback,
-                    signalFeedbackNote: check.signalFeedbackNote ?? null,
                     modelProvenance: check.modelProvenance ?? null,
                     checkedAt: check.checkStatus === 'checked' ? new Date() : null,
                     reportedAt: new Date(),
@@ -375,14 +371,10 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         eq(ReviewChecks_Table.checkStatus, 'served'),
                     ),
                 );
-            // Persisted notes have nullable columns, even though both fields are
-            // optional in the incoming report schema. Normalize once so every
-            // downstream statistics/scoring consumer sees the same snapshot.
+            // Keep the immutable agent proposal and model provenance for retries and scoring.
             newlyReported.push({
                 ...check,
-                userNote: check.userNote ?? null,
                 agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
-                signalFeedbackNote: check.signalFeedbackNote ?? null,
                 modelProvenance: check.modelProvenance ?? null,
             });
         }

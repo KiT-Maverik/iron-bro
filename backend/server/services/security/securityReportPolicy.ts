@@ -23,8 +23,6 @@ export type SecurityReportShape = {
     finding: string;
     userVerdict: string;
     fixStatus: string;
-    userNote?: string | null;
-    signalFeedbackNote?: string | null;
 };
 
 /**
@@ -42,9 +40,7 @@ export function isSafeProtectedSecurityWithheld(check: SecurityReportShape): boo
         check.checkStatus === 'withheld' &&
         check.finding === 'withheld' &&
         check.userVerdict === 'withheld' &&
-        check.fixStatus === 'withheld' &&
-        check.userNote == null &&
-        check.signalFeedbackNote == null
+        check.fixStatus === 'withheld'
     );
 }
 

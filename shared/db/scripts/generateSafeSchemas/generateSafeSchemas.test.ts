@@ -128,7 +128,6 @@ describe('Scripts', () => {
                         'skipped',
                         'userVerdict',
                         'fixStatus',
-                        'userNote',
                         'deferred',
                         'wont-fix',
                         'fixed',
@@ -140,7 +139,7 @@ describe('Scripts', () => {
                     ]) {
                         assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
                     }
-                    assert.doesNotMatch(content, /userDecision|resolution|'pending'/);
+                    assert.doesNotMatch(content, /userDecision|resolution|'pending'|userNote|signalFeedbackNote/);
                 }
                 if (entityName === 'User') {
                     for (const field of ['authIssuer', 'authSubject']) {
