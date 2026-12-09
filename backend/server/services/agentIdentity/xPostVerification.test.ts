@@ -36,7 +36,7 @@ test('fixed X claim copy contains configured @mention, site and unguessable code
     process.env.IRON_BRO_X_ACCOUNT_HANDLE = 'IronBroAI';
     const challenge = 'IB-1234567890ABCDEF';
     const post = buildXClaimPost(challenge);
-    assert.match(post, /My AI coding agent is officially an Iron Bro/);
+    assert.match(post, /My AI coding agents now use Iron Bro/);
     assert.match(post, /Less AI slop. Better code/);
     assert.match(post, /@IronBroAI/);
     assert.match(post, /https:\/\/ironbro\.dev/);

@@ -62,7 +62,7 @@ export function getXAccountHandle(): string | null {
 export function buildXClaimPost(challenge: string): string {
     const handle = getXAccountHandle();
     return [
-        'My AI coding agent is officially an Iron Bro. 🤖',
+        'My AI coding agents now use Iron Bro. 🤖',
         '',
         'Less AI slop. Better code.',
         '',

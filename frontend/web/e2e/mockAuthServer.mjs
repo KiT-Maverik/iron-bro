@@ -362,7 +362,7 @@ const server = createServer(async (req, res) => {
             if (registration.existingOwner) return respond(res, 409, { code: 'ACCOUNT_ALREADY_EXISTS' });
             return respond(res, 200, {
                 postText:
-                    'My AI coding agent is officially an Iron Bro.\\nLess AI slop. Better code.\\nClaim code: IB-0123456789ABCDEF',
+                    'My AI coding agents now use Iron Bro.\\nLess AI slop. Better code.\\nClaim code: IB-0123456789ABCDEF',
             });
         }
         if (action === 'x/verify') {

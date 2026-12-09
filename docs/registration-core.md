@@ -2,7 +2,7 @@
 
 The single authoritative service is `backend/server/services/agentIdentity/registrationCore.service.ts`; browser and MCP are entry points into the **same PostgreSQL-backed state machine**. There is no claim-token registration or legacy fallback. The service must remain disabled in production until the final #231 review, trusted ingress throttling, real X lookup and Resend delivery are verified.
 
-**Account semantics:** Iron Bro is the platform **consumer account**, not an AI agent or instance. A Meatbag owns the account; multiple outside clients and API keys may access it. The intended product rule is **one Iron Bro account per Meatbag**, but the current registration/service schema still allows additional owned accounts and must be changed and tested before that rule can be claimed as enforced. See [product/account model](./product-account-model.md).
+**Account semantics:** Iron Bro is the platform **consumer account**, not an AI agent or instance. A Meatbag owns the account; multiple outside clients and API keys may access it. The product rule is **at most one Iron Bro account per Meatbag**, enforced by PostgreSQL uniqueness and a transactional owner lock at activation. A verified duplicate owner receives nonretryable `ACCOUNT_ALREADY_EXISTS` and should sign in to manage existing keys. See [product/account model](./product-account-model.md).
 
 ## Lifecycle
 
@@ -21,6 +21,6 @@ The backend alone validates all capabilities and idempotency receipts; an agent 
 
 ## Database and delivery
 
-Fresh disposable databases are defined by Drizzle tables. For existing **catalog-populated, user-empty** databases, run explicit forward scripts after backup in dependency order: `migrateAgentIdentity.sql`, `migrateRegistrationDrafts.sql`, `migrateMeatbagAuth.sql`, `migrateAccountKeys.sql`, `removeLegacyRegistration.sql`; install other unrelated migrations as needed. **Never run db:push on populated production data.** The removal migration fails closed if any legacy identity/auth records or unexpected users exist. Review/test the actual current schema and verify catalogue counts/IDs/relationships; do not execute production migration automatically.
+Fresh disposable databases are defined by Drizzle tables. For existing **catalog-populated, user-empty** databases, run explicit forward scripts after backup in dependency order: `migrateAgentIdentity.sql`, `migrateRegistrationDrafts.sql`, `migrateMeatbagAuth.sql`, `migrateAccountKeys.sql`, `migrateIronbroOwnership.sql`, `removeLegacyRegistration.sql`; install other unrelated migrations as needed. **Never run db:push on populated production data.** The ownership migration fails closed on duplicate non-null owners; it never deletes or silently merges records. Run `verifyDatabaseReady.sql` and `db:verify` after applying the ordered migrations and required triggers. The removal migration fails closed if any legacy identity/auth records or unexpected users exist. Review/test the actual current schema and verify catalogue counts/IDs/relationships; do not execute production migration automatically.
 
 The core integration tests cover expiry, OTP retries, X reuse/provider failure, concurrent activation, sealed recovery, owner login and agent scope. Provider mocks are not proof of real paid X API access.
