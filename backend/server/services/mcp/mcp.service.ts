@@ -11,6 +11,7 @@ import {
     Signals_Table,
     SignalStatistics_Table,
     Users_Table,
+    Ironbros_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import {
@@ -461,6 +462,14 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string): 
         .map(([, source]) => source);
     await checkIdentityExists(db, userId);
     return db.transaction(async (tx) => {
+        if (attributeToMyAccount) {
+            const [agent] = await tx.select({ userId: Ironbros_Table.userId })
+                .from(Ironbros_Table).where(eq(Ironbros_Table.userId, userId)).limit(1);
+            if (!agent) throw new McpHttpError(
+                409, 'IRONBRO_IDENTITY_REQUIRED',
+                'Public agent credit requires a registered Iron Bro. Complete agent registration, or use attributeToMyAccount=false.',
+            );
+        }
         const [created] = await tx
             .insert(SignalProposals_Table)
             .values({

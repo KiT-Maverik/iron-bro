@@ -8,6 +8,7 @@ import {
     SignalSources_Table,
     Signals_Table,
     Users_Table,
+    Ironbros_Table,
 } from '@iron-bro/db/restricted';
 import { SourceInput_Schema, type SourceInput } from '@iron-bro/db/safe';
 import { findOrCreateSource } from './sourceCatalog.service.js';
@@ -124,6 +125,15 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
                     'This publication is already linked to the proposal',
                 );
             }
+        }
+
+        if (input.attributeToMyAccount) {
+            const [agent] = await tx.select({ userId: Ironbros_Table.userId })
+                .from(Ironbros_Table).where(eq(Ironbros_Table.userId, userId)).limit(1);
+            if (!agent) throw new McpHttpError(
+                409, 'IRONBRO_IDENTITY_REQUIRED',
+                'Public agent credit requires a registered Iron Bro. Complete agent registration, or use attributeToMyAccount=false.',
+            );
         }
 
         const [duplicate] = await tx
