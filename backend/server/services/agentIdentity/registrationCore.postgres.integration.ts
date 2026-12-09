@@ -197,7 +197,6 @@ test('fixed one-hour expiry and idempotent cleanup preserve only aggregates', as
     assert.ok(stats.some((row) => row.source === 'mcp' && row.expired >= 1));
 });
 
-
 test('durable create, send and OTP proof replay across concurrent retries', async () => {
     const key = randomUUID();
     const username = uniqueUsername();
@@ -205,7 +204,11 @@ test('durable create, send and OTP proof replay across concurrent retries', asyn
     const [first, second] = await Promise.all([createRegistration(input), createRegistration(input)]);
     assert.deepEqual(first, second);
     const access = { registrationId: first.registrationId, accessToken: first.accessToken };
-    assert.equal((await db.select().from(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, first.registrationId))).length, 1);
+    assert.equal(
+        (await db.select().from(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, first.registrationId)))
+            .length,
+        1,
+    );
     await assert.rejects(
         createRegistration({ ...input, displayName: 'Different name' }),
         (e: unknown) => e instanceof McpHttpError && e.code === 'IDEMPOTENCY_CONFLICT',
@@ -248,8 +251,10 @@ test('known used post is rejected before any paid X API call', async () => {
     const verified = await verifyRegistrationEmailOtp({ ...access, code: lastOtp });
     postText = (await startRegistrationX({ ...access, proof: verified.proof })).postText;
     const before = lookups;
-    await assert.rejects(verifyRegistrationX({ ...access, proof: verified.proof, postId }), (e: unknown) =>
-        e instanceof McpHttpError && e.code === 'X_POST_REUSED');
+    await assert.rejects(
+        verifyRegistrationX({ ...access, proof: verified.proof, postId }),
+        (e: unknown) => e instanceof McpHttpError && e.code === 'X_POST_REUSED',
+    );
     assert.equal(lookups, before, 'known reused post must be rejected without billable lookup');
 });
 
@@ -266,15 +271,20 @@ test('wrong OTP idempotency consumes only one attempt; new keys are not a bypass
             (e: unknown) => e instanceof McpHttpError && e.code === 'EMAIL_VERIFICATION_FAILED',
         );
     }
-    const [one] = await db.select({ attempts: RegistrationDrafts_Table.otpAttempts })
-        .from(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, access.registrationId));
+    const [one] = await db
+        .select({ attempts: RegistrationDrafts_Table.otpAttempts })
+        .from(RegistrationDrafts_Table)
+        .where(eq(RegistrationDrafts_Table.id, access.registrationId));
     assert.equal(one?.attempts, 1);
-    for (let i = 0; i < 4; i++) await assert.rejects(
-        verifyRegistrationEmailOtp({ ...access, code: wrong, idempotencyKey: randomUUID() }),
+    for (let i = 0; i < 4; i++)
+        await assert.rejects(
+            verifyRegistrationEmailOtp({ ...access, code: wrong, idempotencyKey: randomUUID() }),
+            (e: unknown) => e instanceof McpHttpError && e.code === 'EMAIL_VERIFICATION_FAILED',
+        );
+    await assert.rejects(
+        verifyRegistrationEmailOtp({ ...access, code: lastOtp }),
         (e: unknown) => e instanceof McpHttpError && e.code === 'EMAIL_VERIFICATION_FAILED',
     );
-    await assert.rejects(verifyRegistrationEmailOtp({ ...access, code: lastOtp }), (e: unknown) =>
-        e instanceof McpHttpError && e.code === 'EMAIL_VERIFICATION_FAILED');
 });
 
 test('private MCP bootstrap HTTP uses service key and never trusts supplied source', async () => {
@@ -294,11 +304,14 @@ test('private MCP bootstrap HTTP uses service key and never trusts supplied sour
     const response = await supertest(app).post('/api/mcp/auth/registration/create').set(trusted).send(input);
     assert.equal(response.status, 200, JSON.stringify(response.body));
     assert.equal(response.body.step, 'email');
-    assert.equal(response.body.activationUrl,
-        'https://ironbro.dev/register/' + response.body.registrationId + '/' + response.body.accessToken);
+    assert.equal(
+        response.body.activationUrl,
+        'https://ironbro.dev/register/' + response.body.registrationId + '/' + response.body.accessToken,
+    );
     assert.ok(!('apiKey' in response.body));
     const status = await supertest(app).post('/api/mcp/auth/registration/status').set(trusted).send({
-        registrationId: response.body.registrationId, accessToken: response.body.accessToken,
+        registrationId: response.body.registrationId,
+        accessToken: response.body.accessToken,
     });
     assert.equal(status.status, 200);
     assert.equal(status.body.step, 'email');
