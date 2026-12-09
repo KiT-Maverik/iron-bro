@@ -28,6 +28,18 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
     END IF;
+    -- Single-account ownership is mandatory. PostgreSQL UNIQUE allows multiple NULL owners.
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_index i
+        JOIN pg_attribute a ON a.attrelid = i.indrelid
+        WHERE i.indexrelid = to_regclass('ironbros_owner_meatbag_uq')
+          AND i.indrelid = to_regclass('ironbros')
+          AND i.indisunique AND i.indisvalid AND i.indisready
+          AND i.indnkeyatts = 1 AND i.indnatts = 1 AND i.indpred IS NULL
+          AND a.attnum = i.indkey[0] AND a.attname = 'owner_meatbag_id'
+    ) THEN
+        RAISE EXCEPTION 'Iron Bro owner uniqueness missing; apply migrateIronbroOwnership.sql';
+    END IF;
     -- No fallback schema: the dedicated forward cleanup must run on existing installations.
     FOREACH required IN ARRAY ARRAY[
         'agent_claims','registration_flows','review_web_login_codes','review_web_sessions'

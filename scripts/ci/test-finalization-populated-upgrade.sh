@@ -110,6 +110,7 @@ for migration in \
     migrateRegistrationDrafts.sql \
     migrateMeatbagAuth.sql \
     migrateAccountKeys.sql \
+    migrateIronbroOwnership.sql \
     migrateAgentVerdictConsensus.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
