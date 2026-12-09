@@ -165,6 +165,7 @@ test('historical SQL statistic rebuild includes signal-feedback buckets and excl
     assert.match(sql, /dims\.value IS NOT NULL/);
     assert.match(sql, /checks\.check_status <> 'served'/);
     assert.match(sql, /\('delivery', 'served'\)/);
+    assert.doesNotMatch(sql, /userNote|user_note/);
 });
 
 test('retries preserve exactly the original per-check model provenance', () => {
