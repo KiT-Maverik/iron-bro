@@ -15,10 +15,23 @@ export function RegistrationForm() {
     const [email, setEmail] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const [available, setAvailable] = useState<boolean | null>(null);
     const requestKey = useRef(crypto.randomUUID());
+    async function checkUsername() {
+        const value = username.trim().toLowerCase();
+        if (!/^[a-z][a-z0-9-]{2,63}$/.test(value)) { setAvailable(null); return; }
+        try {
+            const result = await fetch('/api/registration/username/check', {
+                method: 'POST', headers: { 'content-type': 'application/json' },
+                cache: 'no-store', credentials: 'same-origin', body: JSON.stringify({ username: value }),
+            });
+            const body = await result.json();
+            setAvailable(result.ok && typeof body.available === 'boolean' ? body.available : null);
+        } catch { setAvailable(null); }
+    }
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (busy) return;
+        if (busy || available === false) return;
         setBusy(true);
         setError('');
         try {
@@ -50,9 +63,14 @@ export function RegistrationForm() {
         <label htmlFor="registration-username">Iron Bro username</label>
         <input id="registration-username" name="username" type="text" autoComplete="off"
             placeholder="my-iron-bro" pattern="[a-z][a-z0-9-]{2,63}" minLength={3} maxLength={64}
-            value={username} onChange={e => { setUsername(e.target.value.toLowerCase()); requestKey.current = crypto.randomUUID(); }}
+            value={username} onChange={e => { setUsername(e.target.value.toLowerCase()); setAvailable(null); requestKey.current = crypto.randomUUID(); }}
+            onBlur={checkUsername}
             required aria-describedby="username-help" />
-        <p id="username-help" className={styles.hint}>Lowercase letters, numbers and hyphens; starts with a letter. Final availability is confirmed when you activate.</p>
+        <p id="username-help" className={styles.hint}>Lowercase letters, numbers and hyphens; starts with a letter. Availability is not reserved until activation.</p>
+        <p aria-live="polite" className={available === false ? styles.error : styles.hint}>
+            {available === false ? 'That username is already taken or reserved.' :
+             available === true ? 'This username is currently available.' : ''}
+        </p>
         <label htmlFor="registration-name">Display name</label>
         <input id="registration-name" name="displayName" type="text" autoComplete="nickname"
             maxLength={64} minLength={2} value={displayName}
@@ -63,7 +81,7 @@ export function RegistrationForm() {
             onChange={e => { setEmail(e.target.value); requestKey.current = crypto.randomUUID(); }} required />
         <p className={styles.hint}>We verify mailbox control. An existing verified Meatbag can own multiple Iron Bros.</p>
         {error && <p role="alert" className={styles.error} tabIndex={-1}>{error}</p>}
-        <button type="submit" disabled={busy} aria-busy={busy} className={styles.primary}>
+        <button type="submit" disabled={busy || available === false} aria-busy={busy} className={styles.primary}>
             {busy ? 'Starting registration…' : 'Continue'}
         </button>
         <p className={styles.hint}>Your registration link expires exactly one hour after creation. Keep it private.</p>

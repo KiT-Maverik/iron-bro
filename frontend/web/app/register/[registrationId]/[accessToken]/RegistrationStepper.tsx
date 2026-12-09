@@ -150,7 +150,8 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                 await navigator.clipboard.writeText(apiKey); setCopied(true);
             })} disabled={busy}>{copied ? 'Copied' : 'Copy API key'}</button>
             <p className={styles.hint}>Configure your MCP client to send this key as its Bearer credential for /api/mcp. Save it securely. Reloading before acknowledgement can recover delivery briefly, but after acknowledgement the old key cannot be retrieved.</p>
-            {passwordAdded && <p>Initial password configured. You can also sign in via email OTP.</p>}
+            <p>{passwordAdded ? 'Initial password configured. You can also sign in via email OTP.' :
+                'Email OTP sign-in is available. If this is an existing account, its password was not changed.'}</p>
             <label><input type="checkbox" checked={confirmedSaved} onChange={e => setConfirmedSaved(e.target.checked)} /> I have safely saved my API key.</label>
             <button type="button" className={styles.secondary} onClick={acknowledge} disabled={busy || !confirmedSaved}>
                 Go to My Account

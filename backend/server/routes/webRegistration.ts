@@ -1,5 +1,8 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { eq } from 'drizzle-orm';
+import { Ironbros_Table } from '@iron-bro/db/restricted';
+import { db } from '../lib/postgres.js';
 import { authenticateMcpService } from './mcp/authenticateMcp.js';
 import { requireAuthClientBudget } from './authClientBudget.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
@@ -32,6 +35,7 @@ const create = z.object({
     email: z.email().max(254),
     idempotencyKey: z.uuid(),
 }).strict();
+const usernameCheck = z.object({ username: create.shape.username }).strict();
 const send = access.extend({ email: z.email().max(254), idempotencyKey: z.uuid() });
 const verifyEmail = access.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid() });
 const status = access.extend({ proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/).optional() });
@@ -99,6 +103,16 @@ webRegistrationRouter.post('/api/web/registration/status', endpoint(status, asyn
         expiresAt: state.expiresAt, ...(verifiedEmail ? { verifiedEmail } : {}) };
 }));
 
+webRegistrationRouter.post('/api/web/registration/username/check',
+    endpoint(usernameCheck, async raw => {
+        const { username } = usernameCheck.parse(raw);
+        if (['admin', 'api', 'system', 'support', 'ironbro'].includes(username))
+            return { available: false };
+        const existing = await db.select({ username: Ironbros_Table.username }).from(Ironbros_Table)
+            .where(eq(Ironbros_Table.username, username)).limit(1);
+        // This is a hint, not a reservation; atomic conflict check remains at activation.
+        return { available: existing.length === 0 };
+    }, 'verify'));
 webRegistrationRouter.post('/api/web/registration/email/send',
     endpoint(send, raw => sendRegistrationEmailOtp(raw), 'otp'));
 webRegistrationRouter.post('/api/web/registration/email/verify',

@@ -1,7 +1,7 @@
 /** Strict X post URL extraction. Never fetch user-provided URLs or forward tracking parameters. */
 const hosts = new Set(['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com']);
 export function parseXPostId(raw: string): string {
-    if (raw.includes('\\') || raw.trim() !== raw) throw new Error('Invalid X link');
+    if (raw.includes('\\') || /[\r\n\t]/.test(raw) || raw.trim() !== raw || /^https:\/\/[^/?#]*:\d+(?:[/?#]|$)/i.test(raw)) throw new Error('Invalid X link');
     let url: URL;
     try { url = new URL(raw); }
     catch { throw new Error('Invalid X link'); }

@@ -23,3 +23,5 @@
 .secret { display: block; overflow-wrap: anywhere; border: 1px solid #bbfb7c; background: #080f11; color: #bbfb7c; border-radius: 9px; padding: 18px; font-size: .9rem; user-select: all; }
 .copyText { white-space: pre-wrap; overflow-wrap: anywhere; background: #091013; border: 1px solid #50635e; border-radius: 8px; padding: 18px; line-height: 1.6; }
 @media (max-width: 480px) { .progress li { font-size: .75rem; } .progress span { display: block; margin: 0 auto 6px; } .panel { padding: 18px; } }
+
+.form input[type="checkbox"] { width: 20px; min-height: 20px; margin-right: 9px; vertical-align: middle; }

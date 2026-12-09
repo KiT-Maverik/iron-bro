@@ -24,7 +24,8 @@ const activate = registrationAccess.extend({
     email: z.email().max(254).optional(),
 });
 const schemas: Record<string, z.ZodType> = {
-    create: registrationCreate, status: registrationAccess, 'email/send': send,
+    create: registrationCreate, 'username/check': registrationCreate.pick({ username: true }),
+    status: registrationAccess, 'email/send': send,
     'email/verify': emailVerify, 'x/post': registrationAccess,
     'x/verify': xVerify, activate, ack: registrationAccess,
 };
@@ -98,6 +99,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
             return secureJson({ activationUrl: target.pathname, expiresAt: output.expiresAt });
         }
         if (action === 'status') return secureJson(registrationStatus.parse(data));
+        if (action === 'username/check')
+            return secureJson(z.object({ available: z.boolean() }).strict().parse(data));
         if (action === 'email/verify') {
             const output = z.object({ verified: z.literal(true), proof: registrationProof }).strict().parse(data);
             const next = secureJson({ verified: true });

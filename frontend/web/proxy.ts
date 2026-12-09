@@ -3,9 +3,10 @@ import { NextRequest, NextResponse } from 'next/server';
 /** Per-request strict nonce CSP for secret-bearing registration pages. */
 export function proxy(request: NextRequest) {
     const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+    const isDev = process.env.NODE_ENV === 'development';
     const csp = [
         "default-src 'self'",
-        "script-src 'self' 'nonce-" + nonce + "' 'strict-dynamic'",
+        "script-src 'self' 'nonce-" + nonce + "' 'strict-dynamic'" + (isDev ? " 'unsafe-eval'" : ''),
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data:",
         "font-src 'self'",
@@ -14,7 +15,7 @@ export function proxy(request: NextRequest) {
         "base-uri 'none'",
         "object-src 'none'",
         "frame-ancestors 'none'",
-        "upgrade-insecure-requests",
+        ...(isDev ? [] : ['upgrade-insecure-requests']),
     ].join('; ');
     const headers = new Headers(request.headers);
     // Next server-side rendering reads this request CSP to nonce its own inline scripts.
