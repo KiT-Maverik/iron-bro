@@ -56,6 +56,15 @@ test('rate limit and email provider outage are announced accessibly', async ({ p
     await expect(page.getByRole('button', { name: /Request code in/ })).toBeDisabled();
 });
 
+test('email provider outages appear as an accessible error without navigation', async ({ page }) => {
+    await openLogin(page);
+    await page.getByLabel('Email', { exact: true }).fill('outage@example.com');
+    await page.getByRole('button', { name: 'Send one-time code' }).click();
+    await expect(page.getByRole('alert')).toContainText('authentication service is unavailable');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page).toHaveURL('/');
+});
+
 test('busy submit prevents duplicate sends and Escape dismissal', async ({ page, request }) => {
     await openLogin(page);
     await page.getByLabel('Email', { exact: true }).fill('slow@example.com');
