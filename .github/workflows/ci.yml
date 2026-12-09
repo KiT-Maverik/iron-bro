@@ -114,9 +114,13 @@ jobs:
         name: Review DB integration
         # Full-quality PRs, ALL master-bound release PRs and post-merge
         # develop/master pushes: disposable PostgreSQL only, never production.
-        # The populated pre-v2 gate must survive #154 -> #132 -> develop/master.
+        # Child registration PRs can run frontend production checks, but the
+        # populated-upgrade script explicitly rejects this interim base ref.
+        # The full populated migration gate still runs on integration #231
+        # when it targets develop, rather than on incomplete child branches.
         if: >-
             (github.event_name == 'pull_request' &&
+             github.base_ref != 'feat/claim-email-x-registration-funnel' &&
              (github.base_ref == 'master' ||
               contains(github.event.pull_request.body, '<!-- ci:production-quality -->'))) ||
             (github.event_name == 'push' &&
