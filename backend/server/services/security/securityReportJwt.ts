@@ -19,14 +19,12 @@ const headerSchema = z
     .strict();
 const claimSchema = z
     .object({
-        v: z.literal(1),
+        v: z.literal(2),
         iss: z.literal(ISSUER),
         aud: z.literal(AUDIENCE),
         sub: z.uuid(),
         requestId: z.uuid(),
         signalIds: z.array(z.uuid()).min(1).max(100),
-        /** Profile revision prevents grants surviving a change of identity settings. */
-        identityVersion: z.number().int().nonnegative(),
         iat: z.number().int().positive(),
         exp: z.number().int().positive(),
     })
@@ -63,7 +61,6 @@ export function issueSecurityGrant(
         userId: string;
         requestId: string;
         signalIds: string[];
-        identityVersion: number;
     },
     now = Date.now(),
 ): { token: string; expiresAt: string } {
@@ -72,13 +69,12 @@ export function issueSecurityGrant(
     if (!key) throw new Error('Security grant signing is unavailable');
     const iat = Math.floor(now / 1000);
     const claims = claimSchema.parse({
-        v: 1,
+        v: 2,
         iss: ISSUER,
         aud: AUDIENCE,
         sub: scope.userId,
         requestId: scope.requestId,
         signalIds: [...new Set(scope.signalIds)].sort(),
-        identityVersion: scope.identityVersion,
         iat,
         exp: iat + SECURITY_GRANT_TTL_SECONDS,
     });

@@ -2,20 +2,16 @@
 export const SECURITY_SIGNAL_CATEGORY = 'SEC' as const;
 export const SECURITY_AUTHORIZATION_PATH = '/reviews/security-authorization';
 
-/** Identity is attached if ANY human-controlled real-name/LinkedIn field is set. */
-export function hasPersonalIdentity(
-    profile:
-        | {
-              firstName: string | null;
-              lastName: string | null;
-              linkedinId: string | null;
-          }
-        | null
-        | undefined,
+/** Defaults never depend on names, profiles, authentication claims or the agent. */
+export function defaultRequiresHumanApproval(category: string): boolean {
+    return category === SECURITY_SIGNAL_CATEGORY;
+}
+
+export function effectiveRequiresHumanApproval(
+    category: string,
+    overrides: ReadonlyMap<string, boolean>,
 ): boolean {
-    return Boolean(
-        profile && [profile.firstName, profile.lastName, profile.linkedinId].some((value) => Boolean(value?.trim())),
-    );
+    return overrides.get(category) ?? defaultRequiresHumanApproval(category);
 }
 
 export type SecurityReportShape = {
@@ -56,10 +52,12 @@ export function securityAuthorizationPath(requestId: string): string {
 export function protectedSecurityWithheldCheckIds(
     categories: ReadonlyMap<string, string>,
     checks: ReadonlyArray<SecurityReportShape & { signalId: string }>,
+    overrides: ReadonlyMap<string, boolean> = new Map(),
 ): ReadonlySet<string> {
     return new Set(
         checks
-            .filter((check) => isProtectedSecurityWithheld(categories.get(check.signalId) ?? '', check))
+            .filter((check) => isProtectedSecurityWithheld(categories.get(check.signalId) ?? '', check) &&
+                effectiveRequiresHumanApproval(categories.get(check.signalId) ?? '', overrides))
             .map((check) => check.signalId),
     );
 }
