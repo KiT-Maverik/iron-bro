@@ -223,7 +223,7 @@ export async function getRegistrationStatus(raw: unknown) {
         username: draft.username,
         displayName: draft.displayName,
         expiresAt: draft.expiresAt.toISOString(),
-        ...(draft.emailVerifiedAt ? { postText: buildXClaimPost(codeChallenge(draft.id)) } : {}),
+        // Canonical public copy comes only from startRegistrationX, which records X start.
     };
 }
 
@@ -385,6 +385,11 @@ export async function verifyRegistrationX(raw: unknown) {
             if (row.xPostId === input.postId) return { alreadyVerified: true as const };
             throw new McpHttpError(409, 'X_ALREADY_VERIFIED', 'This registration has a verified post');
         }
+        const [priorUse] = await tx.select({ postId: RegistrationUsedXPosts_Table.postId })
+            .from(RegistrationUsedXPosts_Table)
+            .where(eq(RegistrationUsedXPosts_Table.postId, input.postId))
+            .limit(1);
+        if (priorUse) throw new McpHttpError(409, 'X_POST_REUSED', 'This X post was already used');
         if (row.xAttempts >= 5) throw new McpHttpError(429, 'X_VERIFICATION_LIMIT', 'Too many X verification attempts');
         if (row.xReservedUntil && row.xReservedUntil > at)
             throw new McpHttpError(409, 'X_VERIFICATION_IN_PROGRESS', 'A post verification is already in progress');
