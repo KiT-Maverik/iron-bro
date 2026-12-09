@@ -19,15 +19,13 @@ import { reportRouter } from './report/report.js';
 import { addSignalRouter } from './addSignal/addSignal.js';
 import { proposeSignalPublicationRouter } from './proposeSignalPublication/proposeSignalPublication.js';
 import { submitFeedbackRouter } from './submitFeedback/submitFeedback.js';
-import { getReporterProfileRouter } from './getReporterProfile/getReporterProfile.js';
-import { createReporterProfileRouter } from './createReporterProfile/createReporterProfile.js';
 
 /** Business routes are private to the trusted MCP service. */
 export const mcpRouter = Router();
 // Provision only through the private-key boundary, before UUID-scoped business routes.
 mcpRouter.use(agentAuthRouter);
 mcpRouter.use(authenticateMcp);
-mcpRouter.use(getSetsRouter, getReporterProfileRouter);
+mcpRouter.use(getSetsRouter);
 mcpRouter.use(
     createReviewCiTokenRouter,
     revokeReviewCiTokenRouter,
@@ -49,5 +47,4 @@ mcpRouter.use(
     addSignalRouter,
     proposeSignalPublicationRouter,
     submitFeedbackRouter,
-    createReporterProfileRouter,
 );
