@@ -22,6 +22,15 @@ export const webSecurityGrantRouter = Router();
  * GET mutation: cross-site form submissions cannot mint a token.
  */
 webSecurityGrantRouter.use('/api/web/security', requireWebSession);
+// Human security approval and OTP challenges require the verified owner.
+// A restricted agent browser session must never authorize protected reports.
+webSecurityGrantRouter.use('/api/web/security', (req, res, next) => {
+    if ((req as WebAuthenticatedRequest).webPrincipalType !== 'human') {
+        res.status(403).json({ code: 'HUMAN_OWNER_REQUIRED', message: 'Verified owner sign-in required' });
+        return;
+    }
+    next();
+});
 const grantRequest = z
     .object({
         requestId: z.uuid(),

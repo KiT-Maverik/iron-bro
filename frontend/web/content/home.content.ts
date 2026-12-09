@@ -369,13 +369,12 @@ export const homePageContent = {
         tagline: 'Better questions. Better evidence. Better code.',
         copyrightPrefix: '©',
         copyrightName: 'Iron Bro',
-        // The first three links form the left column; the last three form the right.
         links: [
             { label: 'Hall of Fame', href: '/hall-of-fame' },
-            { label: 'My Reviews', href: '/reviews' },
             { label: 'Q&A', href: '/qa' },
             { label: 'Report', href: '/report' },
             { label: 'About', href: '/about' },
+            { label: 'Donate', href: '/donate' },
         ],
         socialLinks: [
             { label: 'Reddit', href: null },

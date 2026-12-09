@@ -17,7 +17,7 @@ export const Meatbags_Table = pgTable(
     ],
 );
 
-/** Public agent identity; user_id is the unchanged UUID principal for all existing review FKs. */
+/** Iron Bro service account; user_id remains the UUID principal for review FKs. */
 export const Ironbros_Table = pgTable(
     'ironbros',
     {
@@ -33,7 +33,7 @@ export const Ironbros_Table = pgTable(
     },
     (t) => [
         uniqueIndex('ironbros_username_uq').on(t.username),
-        index('ironbros_owner_idx').on(t.ownerMeatbagId),
+        uniqueIndex('ironbros_owner_meatbag_uq').on(t.ownerMeatbagId),
         check('ironbros_username_valid', sql`${t.username} ~ '^[a-z][a-z0-9-]{2,63}$'`),
         check('ironbros_display_name_valid', sql`length(btrim(${t.displayName})) BETWEEN 2 AND 64`),
         check('ironbros_claimed_consistent', sql`(${t.ownerMeatbagId} IS NULL) = (${t.claimedAt} IS NULL)`),
@@ -69,38 +69,9 @@ export const AgentCredentials_Table = pgTable(
     ],
 );
 
-/** One-time claiming capability; emailed OTPs and claim secrets are never stored in cleartext. */
-export const AgentClaims_Table = pgTable(
-    'agent_claims',
-    {
-        id: uuid('id').primaryKey().defaultRandom(),
-        userId: uuid('user_id')
-            .notNull()
-            .references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
-        claimHash: text('claim_hash').notNull(),
-        expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-        consumedAt: timestamp('consumed_at', { withTimezone: true }),
-        pendingEmail: text('pending_email'),
-        otpHash: text('otp_hash'),
-        otpExpiresAt: timestamp('otp_expires_at', { withTimezone: true }),
-        emailSendCount: integer('email_send_count').notNull().default(0),
-        otpAttempts: integer('otp_attempts').notNull().default(0),
-        createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    },
-    (t) => [
-        uniqueIndex('agent_claims_hash_uq').on(t.claimHash),
-        index('agent_claims_user_idx').on(t.userId),
-        check('agent_claims_hash_valid', sql`${t.claimHash} ~ '^[a-f0-9]{64}$'`),
-        check('agent_claims_otp_hash_valid', sql`${t.otpHash} IS NULL OR ${t.otpHash} ~ '^[a-f0-9]{64}$'`),
-        check('agent_claims_send_count_valid', sql`${t.emailSendCount} BETWEEN 0 AND 3`),
-        check('agent_claims_otp_attempts_valid', sql`${t.otpAttempts} BETWEEN 0 AND 5`),
-    ],
-);
-
 export type Meatbag_Select = typeof Meatbags_Table.$inferSelect;
 export type Ironbro_Select = typeof Ironbros_Table.$inferSelect;
 export type AgentCredential_Select = typeof AgentCredentials_Table.$inferSelect;
-export type AgentClaim_Select = typeof AgentClaims_Table.$inferSelect;
 
 /** Email-verified, session- and action-bound human confirmation (never an OAuth assertion). */
 export const HumanStepups_Table = pgTable(

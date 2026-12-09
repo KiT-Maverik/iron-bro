@@ -29,7 +29,11 @@
         "routes/webAuth.ts",
         "routes/webReviews.ts",
         "routes/requireWebAuth.ts",
-        "routes/user/**/*.ts"
+        "routes/user/**/*.ts",
+        "routes/meatbagAuth.ts",
+        "routes/agentWeb.ts",
+        "routes/requireOwnerAuth.ts",
+        "services/auth/**/*.ts"
     ],
     "exclude": ["node_modules", "dist", "testing", "**/*.test.ts", "**/*.integration.ts"]
 }

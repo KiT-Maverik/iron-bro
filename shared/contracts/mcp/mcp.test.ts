@@ -61,7 +61,6 @@ describe('MCP contract tools', () => {
             'close_review',
             'create_reporter_profile',
             'create_review_ci_token',
-            'create_web_login_code',
             'delete_private_set',
             'get_current_review_session',
             'get_pending_signals',

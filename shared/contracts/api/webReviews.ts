@@ -83,15 +83,6 @@ export const ReviewCiResults_Output_Schema = z
     })
     .strict();
 
-/** Successful browser code exchange and logout, without including account identity. */
-export const WebLoginExchange_Output_Schema = z
-    .object({
-        token: z.string().regex(/^ibweb_[a-f0-9]{64}$/),
-        expiresAt: z.iso.datetime(),
-    })
-    .strict();
-export const WebLogout_Output_Schema = z.object({ loggedOut: z.literal(true) }).strict();
-
 export type WebReview = z.output<typeof WebReview_Schema>;
 export type WebReviewHistory_Output = z.output<typeof WebReviewHistory_Output_Schema>;
 export type WebReviewDetail_Output = z.output<typeof WebReviewDetail_Output_Schema>;
@@ -100,5 +91,3 @@ export type WebReviewSharing_Output = z.output<typeof WebReviewSharing_Output_Sc
 export type WebMe_Output = z.output<typeof WebMe_Output_Schema>;
 export type PublicReviewSummary_Output = z.output<typeof PublicReviewSummary_Output_Schema>;
 export type ReviewCiResults_Output = z.output<typeof ReviewCiResults_Output_Schema>;
-export type WebLoginExchange_Output = z.output<typeof WebLoginExchange_Output_Schema>;
-export type WebLogout_Output = z.output<typeof WebLogout_Output_Schema>;

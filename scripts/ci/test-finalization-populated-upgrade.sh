@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CI-only pre-v2 -> v2 populated forward-upgrade acceptance, NEVER production.
+# CI-only historical catalog/reviews forward-upgrade acceptance, NEVER production.
 set -euo pipefail
 
 # Only GitHub's own disposable CI PostgreSQL service is permitted. This
@@ -13,6 +13,7 @@ fi
 case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
     pull_request:integration/iron-bro-2-professional-network:* | \
     pull_request:develop:* | \
+    pull_request:feat/claim-email-x-registration-funnel:* | \
     pull_request:master:* | \
     push::develop | \
     push::master) ;;
@@ -106,12 +107,44 @@ for migration in \
     migrateReviewLifecycleIntents.sql \
     migrateSources.sql \
     migrateAgentIdentity.sql \
+    migrateRegistrationDrafts.sql \
+    migrateMeatbagAuth.sql \
+    migrateAccountKeys.sql \
+    migrateIronbroOwnership.sql \
     migrateAgentVerdictConsensus.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
 
 # Install current source affiliation guards after the forward-only consolidation.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
+
+# This separate CI fixture deliberately retains historical paid/review user records
+# to regression-test UNRELATED data migrations. It is not a supported production
+# legacy-user registration migration. Never run removeLegacyRegistration.sql on
+# it: that operator script correctly aborts while users still exist.
+# Retire only proven-empty V1 browser credential tables in THIS disposable CI DB;
+# reject any credentials rather than invent a cross-version login migration.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+DO $obsolete$
+DECLARE relation text; present boolean;
+BEGIN
+    FOREACH relation IN ARRAY ARRAY[
+        'agent_claims','registration_flows','review_web_login_codes','review_web_sessions'
+    ] LOOP
+        IF to_regclass(relation) IS NOT NULL THEN
+            EXECUTE format('SELECT EXISTS (SELECT 1 FROM %I LIMIT 1)', relation) INTO present;
+            IF present THEN
+                RAISE EXCEPTION 'Historical CI fixture cannot discard populated obsolete auth table %', relation;
+            END IF;
+        END IF;
+    END LOOP;
+END;
+$obsolete$;
+DROP TABLE IF EXISTS registration_flows;
+DROP TABLE IF EXISTS agent_claims;
+DROP TABLE IF EXISTS review_web_sessions;
+DROP TABLE IF EXISTS review_web_login_codes;
+SQL
 
 # Strict canonical readiness and persisted data invariants after the upgrade.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
@@ -120,7 +153,6 @@ psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
 DO $verify$
 BEGIN
     IF (SELECT count(*) FROM users WHERE auth_issuer='finalization-pre-v2') <> 2
-       OR (SELECT count(*) FROM ironbros i JOIN users u ON u.id=i.user_id WHERE u.auth_issuer='finalization-pre-v2') <> 2
        OR (SELECT count(*) FROM subscriptions WHERE provider_subscription_id='historic-subscription') <> 1
        OR (SELECT count(*) FROM review_profiles WHERE name='historic-saved-review-filter') <> 1
        OR (SELECT count(*) FROM reporter_profiles WHERE linkedin_id='historic-reporter-fixture'
@@ -143,4 +175,4 @@ BEGIN
 END
 $verify$;
 SQL
-echo "PASS: immutable pre-v2 fixture safely upgraded; owners, paid history, report and counters preserved"
+echo "PASS: historical report, subscription, catalog and counter records preserved"

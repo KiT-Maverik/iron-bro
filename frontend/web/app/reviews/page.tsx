@@ -22,7 +22,7 @@ export default async function ReviewHistoryPage() {
         reviewWebFetch('/api/web/reviews/current/progress'),
     ]);
     if ([accessResponse, historyResponse, currentResponse].some((response) => response.status === 401))
-        redirect('/reviews/login');
+        redirect('/login');
 
     const access = accessResponse.ok ? await parseReviewWebResponse(accessResponse, WebAccess_Output_Schema) : null;
     const history = historyResponse.ok

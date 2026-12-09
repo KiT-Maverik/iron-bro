@@ -35,7 +35,7 @@ export default async function ReviewPage({
         reviewWebFetch('/api/web/access'),
         reviewWebFetch(`/api/web/reviews/${id}/progress`),
     ]);
-    if ([response, accessResponse, progressResponse].some((r) => r.status === 401)) redirect('/reviews/login');
+    if ([response, accessResponse, progressResponse].some((r) => r.status === 401)) redirect('/login');
     if (response.status === 404 || progressResponse.status === 404) notFound();
     if (!response.ok)
         return (

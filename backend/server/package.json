@@ -16,20 +16,21 @@
         "modules:reinstall": "rm -rf node_modules && npm install",
         "modules:uninstall": "npm uninstall",
         "modules:update": "npm update",
-        "test": "tsx --test routes/mcp/*.test.ts routes/mcp/*/*.test.ts routes/user/*.test.ts routes/visitor/signals/*/*.test.ts routes/visitor/reporters/*.test.ts services/mcp/*.test.ts services/signals/*.test.ts",
+        "test": "tsx --test routes/mcp/*.test.ts routes/mcp/*/*.test.ts routes/user/*.test.ts routes/visitor/signals/*/*.test.ts routes/visitor/reporters/*.test.ts services/mcp/*.test.ts services/signals/*.test.ts services/agentIdentity/*.test.ts services/auth/*.test.ts",
         "test:smoke": "tsx scripts/smoke.ts",
-        "test:postgres": "tsx --test --test-concurrency=1 services/mcp/*.postgres.integration.ts services/sets/*.postgres.integration.ts services/contribution/*.postgres.integration.ts services/reporterProfile/*.postgres.integration.ts",
+        "test:postgres": "tsx --test --test-concurrency=1 services/mcp/*.postgres.integration.ts services/agentIdentity/*.postgres.integration.ts services/sets/*.postgres.integration.ts services/contribution/*.postgres.integration.ts services/reporterProfile/*.postgres.integration.ts services/auth/*.postgres.integration.ts",
         "test:signal-routes": "tsx --test routes/visitor/signals/*/*.test.ts"
     },
     "dependencies": {
         "@iron-bro/api": "^0.1.0",
-        "@iron-bro/db": "^0.1.0",
         "@iron-bro/contracts": "^0.1.0",
+        "@iron-bro/db": "^0.1.0",
+        "@noble/hashes": "^1.8.0",
         "cors": "^2.8.5",
         "dotenv": "^18.0.0",
+        "drizzle-orm": "^0.45.2",
         "express": "^4.21.2",
-        "zod": "^4.5.4",
-        "drizzle-orm": "^0.45.2"
+        "zod": "^4.5.4"
     },
     "devDependencies": {
         "@types/cors": "^2.8.17",

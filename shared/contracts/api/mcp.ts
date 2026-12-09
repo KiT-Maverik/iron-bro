@@ -44,8 +44,6 @@ import {
     CreateReviewCiToken_Output_Schema,
     RevokeReviewCiToken_Input_Schema,
     RevokeReviewCiToken_Output_Schema,
-    CreateWebLoginCode_Input_Schema,
-    CreateWebLoginCode_Output_Schema,
 } from '../mcp';
 // Historical issuance HTTP contracts are only consumed by the test-only
 // compatibility adapter, never by the public API/MCP package barrels.
@@ -140,10 +138,6 @@ export const RevokeReviewCiTokenApi_Request_Schema = RevokeReviewCiToken_Input_S
 export const RevokeReviewCiTokenApi_Response_Schema = RevokeReviewCiToken_Output_Schema;
 export type CreateReviewCiTokenApi_Request = z.input<typeof CreateReviewCiTokenApi_Request_Schema>;
 export type RevokeReviewCiTokenApi_Request = z.input<typeof RevokeReviewCiTokenApi_Request_Schema>;
-
-export const CreateWebLoginCodeApi_Request_Schema = CreateWebLoginCode_Input_Schema;
-export const CreateWebLoginCodeApi_Response_Schema = CreateWebLoginCode_Output_Schema;
-export type CreateWebLoginCodeApi_Request = z.input<typeof CreateWebLoginCodeApi_Request_Schema>;
 
 export const StartReviewApi_Request_Schema = StartReview_Input_Schema;
 export const StartReviewApi_Response_Schema = StartReview_Output_Schema;

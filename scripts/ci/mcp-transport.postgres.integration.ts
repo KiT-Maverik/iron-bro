@@ -7,7 +7,7 @@
  * CI requires a disposable DATABASE_URL and the production-quality marker.
  */
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
@@ -43,6 +43,12 @@ process.env.IRON_BRO_INTERNAL_API_KEY = secret;
 process.env.IRON_BRO_RESEND_API_KEY = 'ci-fixture-key';
 process.env.IRON_BRO_EMAIL_FROM = 'Iron Bro <no-reply@example.test>';
 process.env.IRON_BRO_CLAIM_OTP_PEPPER = 'ci-only-human-otp-pepper-with-32-characters';
+process.env.IRON_BRO_AUTH_MAIL_KEY = randomBytes(32).toString('base64url');
+process.env.IRON_BRO_X_BEARER_TOKEN = 'ci-fixture-x-bearer-token';
+process.env.IRON_BRO_X_ACCOUNT_HANDLE = 'IronBroAI';
+let expectedXPostText = '';
+// Distinct per CI run: another integration suite also consumes a public post ID.
+let expectedXPostId = '1' + (BigInt('0x' + randomBytes(8).toString('hex')) % 10n ** 18n).toString().padStart(18, '0');
 
 const { createApp } = await import('../../backend/server/app.js');
 const { db, closeDatabaseConnection } = await import('../../backend/server/lib/postgres.js');
@@ -59,12 +65,27 @@ globalThis.fetch = async (input, init) => {
         if (match?.length) emailedCodes.set(data.to[0]!, match[match.length - 1]!);
         return Response.json({ id: randomUUID() });
     }
+    if (url.origin === 'https://api.x.com') {
+        assert.equal(url.pathname, '/2/tweets/' + expectedXPostId);
+        assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer ci-fixture-x-bearer-token');
+        assert.ok(expectedXPostText, 'X lookup may only occur after the user publishes the claim text');
+        return Response.json({
+            data: {
+                id: expectedXPostId,
+                author_id: '9988776655',
+                text: expectedXPostText.replace('https://ironbro.dev', 'https://t.co/ironbro'),
+                created_at: new Date(Date.now() + 1000).toISOString(),
+                entities: { urls: [{ expanded_url: 'https://ironbro.dev/' }] },
+            },
+        });
+    }
     if (url.origin !== internalOrigin) return originalFetch(input, init);
-    assert.equal(init?.method, 'POST');
-    let call = supertest(app).post(url.pathname);
+    const method = init?.method ?? 'GET'; // fetch defaults to GET when the caller omits method.
+    assert.ok(method === 'POST' || method === 'GET');
+    let call = method === 'GET' ? supertest(app).get(url.pathname) : supertest(app).post(url.pathname);
     for (const [name, value] of new Headers(init?.headers)) call = call.set(name, value);
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
-    const result = await call.send(body);
+    const result = method === 'GET' ? await call : await call.send(body);
     return new Response(JSON.stringify(result.body), {
         status: result.status,
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
@@ -499,18 +520,26 @@ test('agent MCP security report remains blocked until separate verified human EM
         .where(eq(ReviewChecks_Table.signalDeliveryId, started.requestId));
     assert.equal(stillPending?.checkStatus, 'served', 'protected result is not auto-stored or withheld');
 
-    // An MCP key or MCP-derived browser session never proves human consent.
+    // The agent's ibak_ credential or ibagent_ browser session cannot prove
+    // human ownership. A separate ibh_ owner session and fresh email OTP are
+    // both necessary to authorize disclosure for this exact request.
     process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({
         integration: randomBytes(32).toString('base64url'),
     });
     process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
-    const { issueWebLoginCode, exchangeWebLoginCode } =
-        await import('../../backend/server/services/webReviewAuth.service.js');
+    const { issueTestOwnerWebSession, issueTestAgentWebSession } =
+        await import('../../backend/server/services/mcp/ownerWebSession.fixture.js');
     const { issueSecurityGrant } = await import('../../backend/server/services/security/securityReportJwt.js');
-    const loginCode = await issueWebLoginCode({}, identity.id);
-    const session = await exchangeWebLoginCode(loginCode.code);
-    const webBearer = 'Bearer ' + session.token;
     const scope = { requestId: started.requestId, signalIds: [securitySignal.id] };
+    const agentSession = await issueTestAgentWebSession(identity.id);
+    const agentDenied = await supertest(app)
+        .post('/api/web/security/authorizations')
+        .set('authorization', 'Bearer ' + agentSession.token)
+        .send(scope);
+    assert.equal(agentDenied.status, 403);
+    assert.equal(agentDenied.body.code, 'HUMAN_OWNER_REQUIRED');
+    const ownerSession = await issueTestOwnerWebSession(identity.id);
+    const webBearer = 'Bearer ' + ownerSession.token;
     const missingStepUp = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', webBearer)
@@ -603,136 +632,359 @@ test('agent MCP security report remains blocked until separate verified human EM
     assert.equal(reported?.checkStatus, 'checked');
 });
 
-test('MCP registration never exposes a key; human claim displays one key and revokes pre-claim credentials', async () => {
-    process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED = 'true';
+test('Canonical registration: anonymous MCP JSON-RPC → Next proxy → private Express → PostgreSQL', async () => {
+    process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
+    process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
+    process.env.IRON_BRO_REGISTRATION_SECRET = randomBytes(32).toString('hex');
+    process.env.IRON_BRO_X_DAILY_LOOKUP_BUDGET = '1000';
     process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.mcp-pg-fixture.test';
+    expectedXPostId = '1' + (BigInt('0x' + randomBytes(8).toString('hex')) % 10n ** 18n).toString().padStart(18, '0');
+    expectedXPostText = '';
+
     const { POST: register } = await import('../../frontend/web/app/api/mcp/register/route.js');
-    const username = 'new-agent-' + randomUUID().replaceAll('-', '');
-    const response = await register(
-        new Request('https://ironbro.mcp-pg-fixture.test/api/mcp/register', {
-            method: 'POST',
-            headers: {
-                'content-type': 'application/json',
-                accept: 'application/json, text/event-stream',
-                'mcp-protocol-version': '2025-06-18',
-            },
-            body: JSON.stringify({
-                jsonrpc: '2.0',
-                id: 100,
-                method: 'tools/call',
-                params: { name: 'register_ironbro', arguments: { username, displayName: 'MCP Registration Test' } },
+    async function registrationRpc(method: string, params: unknown) {
+        const response = await register(
+            new Request('https://ironbro.mcp-pg-fixture.test/api/mcp/register', {
+                method: 'POST',
+                headers: {
+                    'content-type': 'application/json',
+                    accept: 'application/json, text/event-stream',
+                    'mcp-protocol-version': '2025-06-18',
+                },
+                body: JSON.stringify({ jsonrpc: '2.0', id: 231, method, params }),
             }),
+        );
+        const body = await response.text();
+        const frames = body
+            .split(/\r?\n/)
+            .filter((line) => line.trimStart().startsWith('data:'))
+            .map((line) => JSON.parse(line.trimStart().slice(5).trim()));
+        const message = frames.find((frame) => frame.result || frame.error) ?? JSON.parse(body);
+        return { status: response.status, body, result: message.result };
+    }
+    function registrationResult(response: Awaited<ReturnType<typeof registrationRpc>>) {
+        assert.equal(response.status, 200, response.body);
+        assert.ok(response.result, 'Expected MCP tools/call result');
+        return response.result.structuredContent ?? JSON.parse(response.result.content[0].text);
+    }
+
+    const listed = await registrationRpc('tools/list', {});
+    assert.equal(listed.status, 200);
+    const tools = listed.result.tools.map((tool: { name: string }) => tool.name);
+    assert.deepEqual(tools.sort(), [
+        'get_registration_status',
+        'get_registration_x_post',
+        'register_ironbro',
+        'send_registration_email_otp',
+        'verify_registration_email_otp',
+        'verify_registration_x_post',
+    ]);
+    assert.ok(!tools.includes('activate_registration'), 'MCP must not expose Web activation');
+
+    const username = 'v2-' + randomUUID().replaceAll('-', '');
+    const idempotencyKey = randomUUID();
+    const createInput = { username, displayName: 'Integrated V2 Agent', idempotencyKey };
+    const first = registrationResult(
+        await registrationRpc('tools/call', { name: 'register_ironbro', arguments: createInput }),
+    );
+    assert.match(first.registrationId, /^[0-9a-f-]{36}$/);
+    assert.match(first.accessToken, /^ibr_[A-Za-z0-9_-]{43}$/);
+    assert.equal(
+        first.activationUrl,
+        'https://ironbro.mcp-pg-fixture.test/register/' + first.registrationId + '/' + first.accessToken,
+    );
+    assert.equal(first.apiKey, undefined);
+    assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0);
+    const repeated = registrationResult(
+        await registrationRpc('tools/call', { name: 'register_ironbro', arguments: createInput }),
+    );
+    assert.deepEqual(repeated, first, 'MCP → Express create must use the durable replay receipt');
+
+    const access = { registrationId: first.registrationId, accessToken: first.accessToken };
+    const foreign = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'get_registration_status',
+            arguments: { ...access, accessToken: 'ibr_' + 'a'.repeat(43) },
         }),
     );
-    assert.equal(response.status, 200);
-    const text = await response.text();
-    const frames = text
-        .split(/\r?\n/)
-        .filter((line) => line.trimStart().startsWith('data:'))
-        .map((line) => JSON.parse(line.trimStart().slice(5).trim()));
-    const message = frames.length ? frames[0] : JSON.parse(text);
-    const registered = message.result?.structuredContent ?? JSON.parse(message.result?.content?.[0]?.text ?? '{}');
-    assert.equal(registered.apiKey, undefined, 'the model must never receive a credential');
-    assert.equal(text.includes('ibak_'), false, 'neither text nor structured MCP results may contain an API key');
-    assert.equal(registered.username, username);
-    assert.match(registered.claimUrl, /^https:\/\/ironbro\.mcp-pg-fixture\.test\/claim\/ibclaim_/);
-    const user = await db
-        .select({ userId: Ironbros_Table.userId, ownerId: Ironbros_Table.ownerMeatbagId })
-        .from(Ironbros_Table)
-        .where(eq(Ironbros_Table.username, username))
-        .limit(1);
-    assert.equal(user.length, 1);
-    assert.equal(user[0]?.ownerId, null);
-    const credentialsBefore = await db
-        .select({ keyHash: AgentCredentials_Table.keyHash })
-        .from(AgentCredentials_Table)
-        .where(eq(AgentCredentials_Table.userId, user[0]!.userId));
-    assert.equal(credentialsBefore.length, 0, 'registration must not create a bearer key');
-
-    // Simulate a credential issued by the previous flow, which may have leaked
-    // into an LLM transcript. Successful owner claiming must revoke it.
-    const legacyKey = 'ibak_' + randomBytes(32).toString('base64url');
-    await db.insert(AgentCredentials_Table).values({
-        userId: user[0]!.userId,
-        keyHash: createHash('sha256').update(legacyKey).digest('hex'),
-        keyPrefix: legacyKey.slice(0, 16),
-        scopes: ['ironbro:mcp'],
-    });
-    assert.equal((await rpc('tools/list', {}, legacyKey)).status, 200);
-    const blocked = await rpc(
-        'tools/call',
-        {
-            name: 'start_review',
-            arguments: { category: 'CDQ', batchSize: 10, selectionLimit: 1, idempotencyKey: randomUUID() },
-        },
-        legacyKey,
-    );
-    assert.equal(blocked.status, 200);
-    assert.equal(outcome(blocked).code, 'CLAIM_REQUIRED');
-
-    const claimToken = registered.claimUrl.split('/').pop();
-    const email = 'claim-' + randomUUID() + '@example.test';
-    const claimStart = await supertest(app)
-        .post('/api/mcp/auth/claim/start')
-        .set('x-ironbro-internal-key', secret)
-        .send({ claimToken, email });
-    assert.equal(claimStart.status, 200, JSON.stringify(claimStart.body));
-    const code = emailedCodes.get(email);
-    assert.match(code ?? '', /^[0-9]{8}$/);
-    const wrong = await supertest(app)
-        .post('/api/mcp/auth/claim/complete')
-        .set('x-ironbro-internal-key', secret)
-        .send({ claimToken, code: code === '00000000' ? '00000001' : '00000000' });
-    assert.equal(wrong.status, 401);
-    // The real Next.js web route displays the credential only in the direct
-    // one-time human-facing HTML response, never in MCP registration.
-    const { NextRequest } = await import('next/server');
-    const { POST: completeWebClaim } = await import('../../frontend/web/app/api/ironbro/claim/complete/route.js');
-    const completeResponse = await completeWebClaim(
-        new NextRequest('https://ironbro.mcp-pg-fixture.test/api/ironbro/claim/complete', {
-            method: 'POST',
-            headers: {
-                origin: 'https://ironbro.mcp-pg-fixture.test',
-                'content-type': 'application/x-www-form-urlencoded',
-            },
-            body: new URLSearchParams({ claimToken: claimToken!, code: code! }),
-        }),
-    );
-    assert.equal(completeResponse.status, 200);
-    assert.match(completeResponse.headers.get('cache-control') ?? '', /no-store/);
-    assert.equal(completeResponse.headers.get('referrer-policy'), 'no-referrer');
-    const html = await completeResponse.text();
-    const humanKey = html.match(/<code>(ibak_[A-Za-z0-9_-]{43})<\/code>/)?.[1];
-    assert.match(humanKey ?? '', /^ibak_/);
-    assert.equal(html.includes(claimToken!), false, 'human confirmation must not echo the claim token');
-    assert.equal(html.includes(code!), false, 'human confirmation must not echo OTP');
-
-    const replay = await supertest(app)
-        .post('/api/mcp/auth/claim/complete')
-        .set('x-ironbro-internal-key', secret)
-        .send({ claimToken, code });
-    assert.notEqual(replay.status, 200);
-    assert.equal((await rpc('tools/list', {}, legacyKey)).status, 401);
-    const credentialsAfter = await db
-        .select({ keyHash: AgentCredentials_Table.keyHash, revokedAt: AgentCredentials_Table.revokedAt })
-        .from(AgentCredentials_Table)
-        .where(eq(AgentCredentials_Table.userId, user[0]!.userId));
-    assert.equal(credentialsAfter.length, 2);
-    assert.ok(
-        credentialsAfter.find((item) => item.keyHash === createHash('sha256').update(legacyKey).digest('hex'))
-            ?.revokedAt,
+    assert.equal(foreign.code, 'REGISTRATION_NOT_FOUND');
+    const email = 'v2-' + randomUUID() + '@example.test';
+    const sendInput = { ...access, email, idempotencyKey: randomUUID() };
+    assert.equal(
+        registrationResult(
+            await registrationRpc('tools/call', {
+                name: 'send_registration_email_otp',
+                arguments: sendInput,
+            }),
+        ).sent,
+        true,
     );
     assert.equal(
-        credentialsAfter.find((item) => item.keyHash === createHash('sha256').update(humanKey!).digest('hex'))
-            ?.revokedAt,
-        null,
+        registrationResult(
+            await registrationRpc('tools/call', {
+                name: 'send_registration_email_otp',
+                arguments: sendInput,
+            }),
+        ).sent,
+        true,
     );
-    const [claimed] = await db
-        .select({ ownerId: Ironbros_Table.ownerMeatbagId })
+    const code = emailedCodes.get(email);
+    assert.match(code ?? '', /^[0-9]{8}$/);
+    const verified = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'verify_registration_email_otp',
+            arguments: { ...access, code, idempotencyKey: randomUUID() },
+        }),
+    );
+    assert.match(verified.proof, /^ibproof_[A-Za-z0-9_-]{43}$/);
+    const proof = verified.proof as string;
+
+    const post = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'get_registration_x_post',
+            arguments: { ...access, proof },
+        }),
+    );
+    expectedXPostText = post.postText;
+    assert.match(expectedXPostText, /Claim code: IB-/);
+    const verifiedPost = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'verify_registration_x_post',
+            arguments: { ...access, proof, postId: expectedXPostId, idempotencyKey: randomUUID() },
+        }),
+    );
+    assert.deepEqual(verifiedPost, { verified: true });
+    const status = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'get_registration_status',
+            arguments: access,
+        }),
+    );
+    assert.equal(status.step, 'activation');
+    assert.equal(status.activationUrl, first.activationUrl);
+    assert.ok(!JSON.stringify(status).includes(email), 'MCP status must not return the verified mailbox');
+    assert.ok(!JSON.stringify({ first, repeated, foreign, verified, post, verifiedPost, status }).includes('ibak_'));
+    assert.equal(
+        (await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length,
+        0,
+        'MCP must not activate an agent or issue any credential',
+    );
+
+    // Continue the SAME MCP draft across the real private Web activation
+    // adapter; only the controlled external email/X providers are mocked.
+    const clientId = createHmac('sha256', secret)
+        .update('auth-client:' + randomUUID())
+        .digest('hex');
+    const clientSig = createHmac('sha256', secret)
+        .update('auth-client-proof:' + clientId)
+        .digest('hex');
+    const activated = await supertest(app)
+        .post('/api/web/registration/activate')
+        .set({
+            'x-ironbro-internal-key': secret,
+            'x-ironbro-auth-client': clientId,
+            'x-ironbro-auth-client-sig': clientSig,
+        })
+        .send({ ...access, proof });
+    assert.equal(activated.status, 200, JSON.stringify(activated.body));
+    const firstKey = activated.body.apiKey as string;
+    const firstSession = activated.body.session.token as string;
+    const ironbroId = activated.body.ironbroId as string;
+    assert.match(firstKey, /^ibak_[A-Za-z0-9_-]{43}$/);
+    assert.match(firstSession, /^ibh_[A-Za-z0-9_-]{43}$/);
+    const [account] = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username));
+    assert.equal(account.userId, ironbroId);
+    assert.ok(account.ownerMeatbagId);
+    const overview = await supertest(app)
+        .get('/api/web/owner/me')
+        .set('authorization', 'Bearer ' + firstSession);
+    assert.equal(overview.status, 200, JSON.stringify(overview.body));
+    assert.equal(overview.body.email, email);
+    assert.equal(overview.body.ironbros.length, 1, 'Registration creates one service account, not an agent instance');
+    assert.equal((await rpc('tools/list', {}, firstKey)).status, 200, 'Web-issued key authorizes real MCP');
+    assert.equal(
+        (
+            await supertest(app)
+                .get('/api/web/owner/keys')
+                .set('authorization', 'Bearer ' + firstKey)
+        ).status,
+        401,
+        'MCP credentials cannot administer human-owned keys',
+    );
+
+    // Verify the human owner through real queued OTP and generate a second key
+    // through the actual owner API, then exercise independent MCP clients.
+    const startStepup = await supertest(app)
+        .post('/api/web/owner/stepup/start')
+        .set('authorization', 'Bearer ' + firstSession)
+        .send({});
+    assert.equal(startStepup.status, 200, JSON.stringify(startStepup.body));
+    const { dispatchPendingAuthMail } = await import('../../backend/server/services/auth/mailOutbox.js');
+    assert.ok((await dispatchPendingAuthMail()) >= 1);
+    const ownerOtp = emailedCodes.get(email);
+    assert.match(ownerOtp ?? '', /^[0-9]{8}$/);
+    const completeStepup = await supertest(app)
+        .post('/api/web/owner/stepup/complete')
+        .set('authorization', 'Bearer ' + firstSession)
+        .send({ challengeId: startStepup.body.challengeId, code: ownerOtp });
+    assert.equal(completeStepup.status, 200, JSON.stringify(completeStepup.body));
+    const humanSession = completeStepup.body.token as string;
+    const listedKeys = await supertest(app)
+        .get('/api/web/owner/keys')
+        .set('authorization', 'Bearer ' + humanSession);
+    assert.equal(listedKeys.status, 200);
+    assert.equal(listedKeys.body.keys.length, 1);
+    const originalCredentialId = listedKeys.body.keys[0].id as string;
+    const generateInput = { ironbroId, idempotencyKey: randomUUID() };
+    const second = await supertest(app)
+        .post('/api/web/owner/keys/generate')
+        .set('authorization', 'Bearer ' + humanSession)
+        .send(generateInput);
+    assert.equal(second.status, 200, JSON.stringify(second.body));
+    const secondKey = second.body.apiKey as string;
+    assert.match(secondKey, /^ibak_[A-Za-z0-9_-]{43}$/);
+    assert.notEqual(secondKey, firstKey);
+    const repeatedKey = await supertest(app)
+        .post('/api/web/owner/keys/generate')
+        .set('authorization', 'Bearer ' + humanSession)
+        .send(generateInput);
+    assert.equal(repeatedKey.body.apiKey, secondKey, 'A retry must not create a third key');
+    const activeClients = await Promise.all([
+        rpc('tools/list', {}, firstKey),
+        rpc('tools/list', {}, secondKey),
+        rpc('tools/list', {}, secondKey),
+    ]);
+    assert.deepEqual(
+        activeClients.map((result) => result.status),
+        [200, 200, 200],
+    );
+    const ownedAccounts = await db
+        .select()
         .from(Ironbros_Table)
-        .where(eq(Ironbros_Table.userId, user[0]!.userId));
-    assert.ok(claimed?.ownerId);
-    const allowed = await rpc('tools/call', { name: 'create_web_login_code', arguments: {} }, humanKey);
-    assert.equal(allowed.status, 200);
-    assert.ok(!allowed.message?.result?.isError);
+        .where(eq(Ironbros_Table.ownerMeatbagId, account.ownerMeatbagId));
+    assert.equal(ownedAccounts.length, 1, 'Parallel MCP clients and multiple keys share one Iron Bro account');
+
+    const rotated = await supertest(app)
+        .post('/api/web/owner/keys/rotate')
+        .set('authorization', 'Bearer ' + humanSession)
+        .send({ ironbroId, credentialId: originalCredentialId, idempotencyKey: randomUUID() });
+    assert.equal(rotated.status, 200, JSON.stringify(rotated.body));
+    assert.equal((await rpc('tools/list', {}, firstKey)).status, 401, 'Rotated key loses MCP authorization');
+    assert.equal((await rpc('tools/list', {}, rotated.body.apiKey)).status, 200);
+    assert.equal((await rpc('tools/list', {}, secondKey)).status, 200, 'Independent key stays valid');
+    const logout = await supertest(app)
+        .post('/api/web/owner/logout')
+        .set('authorization', 'Bearer ' + humanSession)
+        .send({});
+    assert.equal(logout.status, 200);
+    assert.equal(
+        (
+            await supertest(app)
+                .get('/api/web/owner/me')
+                .set('authorization', 'Bearer ' + humanSession)
+        ).status,
+        401,
+        'Logout invalidates the actual PostgreSQL-backed owner session',
+    );
+    const acknowledged = await supertest(app)
+        .post('/api/web/registration/ack')
+        .set({
+            'x-ironbro-internal-key': secret,
+            'x-ironbro-auth-client': clientId,
+            'x-ironbro-auth-client-sig': clientSig,
+        })
+        .send({ ...access, proof });
+    assert.equal(acknowledged.status, 200);
+    assert.equal((await rpc('tools/list', {}, secondKey)).status, 200);
+});
+
+test('merged modal OTP handler → canonical signed client → real Express/PostgreSQL → SSR and logout', async () => {
+    const key = await bearer('modal-owner');
+    const email = ownerEmails.get(key)!;
+    const { NextRequest } = await import('next/server');
+    // Test Next's actual shared handler against Express; importing the Next route
+    // itself under plain node:test would require Next's server-only bundler hook.
+    const { handleModalOtp } = await import('../../frontend/web/app/api/auth/modal-otp/_lib/handler.js');
+    const { authClientHeaders } = await import('../../frontend/web/app/api/auth/_lib/authClientHeaders.js');
+    const OWNER_COOKIE = 'ironbro_meatbag_session';
+    const AGENT_COOKIE = 'ironbro_agent_session';
+    const modal = (request: InstanceType<typeof NextRequest>, context: { params: Promise<{ action: string }> }) =>
+        handleModalOtp(request, context, {
+            post: (path, body, token, clientHeaders) =>
+                fetch(new URL(path, internalOrigin), {
+                    method: 'POST',
+                    headers: {
+                        'content-type': 'application/json',
+                        ...(token ? { authorization: 'Bearer ' + token } : {}),
+                        ...(clientHeaders ?? {}),
+                    },
+                    body: JSON.stringify(body),
+                    redirect: 'error',
+                    cache: 'no-store',
+                }),
+            clientHeaders: authClientHeaders,
+            ownerCookie: OWNER_COOKIE,
+            agentCookie: AGENT_COOKIE,
+            secureCookie: false,
+        });
+    const { verifyNavigationSession } =
+        await import('../../frontend/web/app/_components/navigationSessionTransport.js');
+    const { authenticateHuman } = await import('../../backend/server/services/auth/meatbagAuth.service.js');
+    const { dispatchPendingAuthMail } = await import('../../backend/server/services/auth/mailOutbox.js');
+
+    const origin = 'https://ironbro.mcp-pg-fixture.test';
+    const loginHeaders = {
+        host: 'ironbro.mcp-pg-fixture.test',
+        origin,
+        'content-type': 'application/json',
+        'sec-fetch-site': 'same-origin',
+    };
+    const direct = await supertest(app).post('/api/web/owner/login/email/start').send({ email });
+    assert.equal(direct.status, 403, 'Backend rejects sign-in without signed trusted-client budget');
+
+    const start = await modal(
+        new NextRequest(origin + '/api/auth/modal-otp/start', {
+            method: 'POST',
+            headers: loginHeaders,
+            body: JSON.stringify({ email }),
+        }),
+        { params: Promise.resolve({ action: 'start' }) },
+    );
+    assert.equal(start.status, 200, await start.clone().text());
+    const data = await start.json();
+    assert.match(data.challengeId, /^[0-9a-f-]{36}$/);
+    assert.ok((await dispatchPendingAuthMail()) >= 1);
+    const code = emailedCodes.get(email);
+    assert.match(code ?? '', /^[0-9]{8}$/);
+
+    const complete = await modal(
+        new NextRequest(origin + '/api/auth/modal-otp/complete', {
+            method: 'POST',
+            headers: loginHeaders,
+            body: JSON.stringify({ challengeId: data.challengeId, code }),
+        }),
+        { params: Promise.resolve({ action: 'complete' }) },
+    );
+    assert.equal(complete.status, 200, await complete.clone().text());
+    assert.deepEqual(await complete.json(), { authenticated: true });
+    assert.match(complete.headers.get('cache-control') ?? '', /no-store/);
+    const session = complete.cookies.get(OWNER_COOKIE);
+    assert.ok(session, 'Next issued an HttpOnly owner cookie');
+    assert.ok(session.httpOnly);
+    assert.equal(session.sameSite, 'lax');
+    assert.match(session.value, /^ibh_[A-Za-z0-9_-]{43}$/);
+    assert.equal((await authenticateHuman(session.value)).type, 'human');
+    assert.equal(await verifyNavigationSession('human', session.value, internalOrigin), true);
+    assert.equal(await verifyNavigationSession('agent', session.value, internalOrigin), false);
+
+    // The actual Next /api/auth/logout route is exercised separately by its
+    // browser acceptance suite; here revoke the persisted backend session.
+    const logout = await fetch(new URL('/api/web/owner/logout', internalOrigin), {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + session.value, 'content-type': 'application/json' },
+        body: '{}',
+    });
+    assert.equal(logout.status, 200);
+    await assert.rejects(authenticateHuman(session.value), 'Real backend session is revoked on sign-out');
+    assert.equal(await verifyNavigationSession('human', session.value, internalOrigin), false);
 });

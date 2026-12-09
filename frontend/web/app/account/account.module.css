@@ -1,0 +1,217 @@
+.main {
+    flex: 1;
+    min-height: 75vh;
+    min-width: 0;
+    padding: var(--page-content-top-gap) 0 var(--page-footer-content-gap);
+    background: #090e12;
+}
+.layout {
+    display: grid;
+    grid-template-columns: minmax(205px, 260px) minmax(0, 1fr);
+    gap: clamp(18px, 3vw, 34px);
+    align-items: start;
+}
+.sidebar {
+    min-width: 0;
+}
+.links {
+    display: grid;
+    gap: 2px;
+}
+.signout {
+    width: 100%;
+    padding: 12px;
+    text-align: left;
+    color: #ffcfbd;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+}
+.signout:hover,
+.signout:focus-visible {
+    border-color: #a56f5d;
+}
+.content {
+    min-width: 0;
+}
+.heading {
+    margin: 0 0 24px;
+}
+.heading h1 {
+    margin: 10px 0;
+    font-size: clamp(30px, 4vw, 48px);
+    letter-spacing: -0.055em;
+    color: #edf3ec;
+}
+.heading p,
+.muted {
+    color: #b5c8b8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.panel {
+    min-width: 0;
+    margin-bottom: 16px;
+    padding: clamp(16px, 3vw, 24px);
+    background: #11191e;
+    border: 1px solid #37463e;
+    border-radius: 10px;
+    color: #edf3ec;
+    overflow-wrap: anywhere;
+}
+.panel h2 {
+    font-size: 20px;
+    margin: 0 0 14px;
+}
+.panel h3 {
+    font-size: 16px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 16px;
+}
+.link {
+    color: #c2fa89;
+    text-underline-offset: 3px;
+}
+.link:focus-visible,
+.button:focus-visible,
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.signout:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 14px;
+    border: 1px solid #c2fa89;
+    border-radius: 6px;
+    background: #c2fa89;
+    color: #10210e;
+    text-decoration: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.buttonSecondary {
+    background: transparent;
+    color: #e1ebdf;
+    border-color: #58745b;
+}
+.buttonDanger {
+    background: transparent;
+    border-color: #d68d7e;
+    color: #ffd3ca;
+}
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+.field {
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+}
+.field input,
+.field select,
+.field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 600px;
+    padding: 10px;
+    border: 1px solid #4c6252;
+    background: #0a1215;
+    color: #edf3ec;
+    border-radius: 5px;
+    font: inherit;
+}
+.field input[readonly] {
+    color: #bed1c0;
+    background: #182323;
+    cursor: default;
+}
+.form {
+    display: grid;
+    gap: 16px;
+    max-width: 700px;
+}
+.list {
+    display: grid;
+    padding: 0;
+    margin: 12px 0;
+    gap: 14px;
+    list-style: none;
+}
+.listItem {
+    padding: 16px;
+    background: #0c1419;
+    border: 1px solid #34483b;
+    border-radius: 8px;
+}
+.listItem strong {
+    color: #eff6eb;
+}
+.listItem p {
+    margin: 7px 0;
+}
+.itemMeta {
+    font-size: 12px;
+    color: #a9b9ae;
+    line-height: 1.6;
+}
+.small {
+    color: #b5c8b8;
+    font-size: 12px;
+}
+.error {
+    color: #ffbca8;
+}
+.success {
+    color: #c2fa89;
+}
+.secret {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: #09100d;
+    border: 1px solid #9ed976;
+    color: #e4ffbf;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+    user-select: all;
+    font-size: 13px;
+}
+@media (max-width: 760px) {
+    .main {
+        padding-top: 28px;
+    }
+    .layout {
+        grid-template-columns: 1fr;
+    }
+    .links {
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .button,
+    .signout {
+        transition: none;
+    }
+}
