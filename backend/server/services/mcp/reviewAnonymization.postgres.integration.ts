@@ -82,7 +82,8 @@ after(async () => {
     await query('DELETE FROM review_sessions WHERE user_id=$1', [owner]);
     await query('DELETE FROM signal_statistics WHERE signal_id=$1', [signal]);
     await query('UPDATE signals SET published_revision_id=NULL WHERE id=$1', [signal]);
-    await query('DELETE FROM signal_revisions WHERE signal_id=$1', [signal]);
+    // Published revisions are immutable: deleting the signal parent is the only
+    // legal way to cascade an unreferenced test revision.
     await query('DELETE FROM signals WHERE id=$1', [signal]);
     await query('DELETE FROM ironbros WHERE user_id=$1', [owner]);
     await query('DELETE FROM meatbags WHERE id=$1', [ownerHumanId]);
