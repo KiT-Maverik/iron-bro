@@ -251,9 +251,9 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
     assert.equal(sharing.status, 200);
     const shared = WebReviewSharing_Output_Schema.parse(sharing.body);
     assert.ok(shared.sharePath?.startsWith('/reviews/share/'));
-    const token = shared.sharePath!.split('/').at(-1)!;
+    const shareToken = shared.sharePath!.split('/').at(-1)!;
 
-    const publicResponse = await supertest(app).get(`/api/reviews/share/${token}`);
+    const publicResponse = await supertest(app).get(`/api/reviews/share/${shareToken}`);
     assert.equal(publicResponse.status, 200);
     const publicReview = PublicReviewSummary_Output_Schema.parse(publicResponse.body);
     assert.equal(publicReview.status, 'open');
