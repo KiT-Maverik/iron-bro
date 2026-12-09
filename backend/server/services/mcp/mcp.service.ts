@@ -248,17 +248,20 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         }
         const capability = verifySecurityGrant(input.securityAuthorizationToken);
         const scopedGrant =
-            capability && capability.sub === userId && capability.requestId === session.id &&
+            capability &&
+            capability.sub === userId &&
+            capability.requestId === session.id &&
             humanOwnerId !== null &&
             capability.ownerBinding === securityOwnerBinding(userId, humanOwnerId)
                 ? new Set(capability.signalIds)
                 : new Set<string>();
         const blockedSignalIds = input.checks
-            .filter((check) =>
-                effectiveRequiresHumanApproval(categories.get(check.signalId) ?? '', overrides) &&
-                issued.get(check.signalId)?.checkStatus === 'served' &&
-                check.checkStatus !== 'withheld' &&
-                !scopedGrant.has(check.signalId),
+            .filter(
+                (check) =>
+                    effectiveRequiresHumanApproval(categories.get(check.signalId) ?? '', overrides) &&
+                    issued.get(check.signalId)?.checkStatus === 'served' &&
+                    check.checkStatus !== 'withheld' &&
+                    !scopedGrant.has(check.signalId),
             )
             .map((check) => check.signalId);
         const blockedSet = new Set(blockedSignalIds);
@@ -451,7 +454,8 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                           requestId: session.id,
                           signalIds: blockedSignalIds,
                           authorizationPath: securityAuthorizationPath(session.id),
-                          agentInstructions: 'Ask the verified human owner to open authorizationPath, approve only the listed signals, copy the grant, and retry those checks with securityAuthorizationToken. Never put grants in URLs, logs, or files.',
+                          agentInstructions:
+                              'Ask the verified human owner to open authorizationPath, approve only the listed signals, copy the grant, and retry those checks with securityAuthorizationToken. Never put grants in URLs, logs, or files.',
                       },
                   }
                 : {}),
