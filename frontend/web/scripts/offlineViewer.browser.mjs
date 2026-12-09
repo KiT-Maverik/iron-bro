@@ -19,19 +19,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_ENTRY || 'playwright');
 const webRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const repoRoot = resolve(webRoot, '../..');
 const golden = JSON.parse(
-    readFileSync(resolve(repoRoot, 'shared/contracts/api/fixtures/ironbro-review-v1.json'), 'utf8'),
+    readFileSync(resolve(repoRoot, 'shared/contracts/api/fixtures/ironbro-review.json'), 'utf8'),
 );
 const json = JSON.stringify(golden);
-const current = {
-    ...golden,
-    version: 2,
-    checks: golden.checks.map(({ servedAt, checkedAt, reportedAt, analyticsDate: _legacyDate, ...check }) => ({
-        ...check,
-        servedOn: servedAt.slice(0, 10),
-        checkedOn: checkedAt?.slice(0, 10) ?? null,
-        reportedOn: reportedAt?.slice(0, 10) ?? null,
-    })),
-};
 const marker = golden.checks[0].signalId;
 let authCalls = 0;
 let next;
@@ -252,10 +242,7 @@ try {
     assert.match(await page.locator('body').innerText(), /50%/);
     assert.match(await page.locator('body').innerText(), /Pending[\s\n]+1/);
     spy.assertNoLeak('pasting canonical offline fixture');
-    await pasteFile(page, JSON.stringify(current));
-    await page.getByRole('heading', { name: 'Offline review summary' }).waitFor();
-    assert.match(await page.locator('body').innerText(), /format ironbro.review v2/);
-    spy.assertNoLeak('parsing current v2 with date-only UTC facts');
+    assert.match(await page.locator('body').innerText(), /format ironbro.review/);
     backend.closeAllConnections();
     await new Promise((yes) => backend.close(yes));
     backend = null;
@@ -264,7 +251,7 @@ try {
     // The real file picker takes the same client-only parsing route.
     const picker = page.getByLabel('Select Iron Bro review JSON (up to 8 MiB)');
     await picker.setInputFiles({
-        name: 'archived-review.json',
+        name: 'review.json',
         mimeType: 'application/json',
         buffer: Buffer.from(json),
     });
@@ -272,13 +259,13 @@ try {
     spy.assertNoLeak('reading local file without backend');
 
     await pasteFile(page, JSON.stringify({ ...golden, version: 2030 }));
-    await expectAlert(page, 'Unsupported review file version');
+    await expectAlert(page, 'Invalid or incompatible review JSON');
     assert.equal(
         (await page.locator('body').innerText()).includes(marker),
         false,
         'invalid file contents must not be reflected',
     );
-    spy.assertNoLeak('rejecting unsupported version');
+    spy.assertNoLeak('rejecting unsupported legacy version field');
 
     const poison = '<img src=x onerror="window.__ironbro_xss=1">';
     await pasteFile(
@@ -322,7 +309,7 @@ try {
     spy.assertNoLeak('keyboard pagination without backend');
 
     console.log(
-        'Offline viewer real Chromium acceptance: PASS (network privacy, file/paste, XSS, version, size, keyboard and accessibility basics)',
+        'Offline viewer real Chromium acceptance: PASS (network privacy, strict schema, XSS, size, keyboard and accessibility basics)',
     );
 } catch (error) {
     console.error('Offline viewer browser acceptance failed:', error);

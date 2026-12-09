@@ -216,7 +216,7 @@ test('completed empty review has null score and a valid finite offline format', 
 });
 
 test('SQL pagination reads an oversized closed review without applying the complete-export cap', async () => {
-    // 20,001 checks exceeds v1 export's 20k limit. Reuse 50 signals across
+    // 20,001 checks exceeds export's 20k limit. Reuse 50 signals across
     // 401 distinct deliveries to exercise real SQL paging rather than mock arrays.
     const extraSignals = await db
         .insert(Signals_Table)
