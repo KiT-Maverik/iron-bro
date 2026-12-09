@@ -44,7 +44,9 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
 
     const [first, second] = await db
         .insert(ReviewSessions_Table)
-        .values([0, 1].map(() => ({ userId: owner.id, createdTier: 'premium' as const, visibility: 'private' as const })))
+        .values(
+            [0, 1].map(() => ({ userId: owner.id, createdTier: 'premium' as const, visibility: 'private' as const })),
+        )
         .returning({ id: ReviewSessions_Table.id });
     assert.ok(first && second);
 
@@ -145,6 +147,11 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
     } finally {
         await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.userId, owner.id));
         await db.delete(Signals_Table).where(eq(Signals_Table.id, signal.id));
-        await db.delete(Users_Table).where(inArray(Users_Table.id, users.map(({ id }) => id)));
+        await db.delete(Users_Table).where(
+            inArray(
+                Users_Table.id,
+                users.map(({ id }) => id),
+            ),
+        );
     }
 });

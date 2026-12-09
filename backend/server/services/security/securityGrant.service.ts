@@ -80,7 +80,12 @@ export async function createSecurityGrant(
         const [delivery] = await tx
             .select({ id: SignalDeliveries_Table.id })
             .from(SignalDeliveries_Table)
-            .where(and(eq(SignalDeliveries_Table.id, requestId), eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId)))
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.id, requestId),
+                    eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
+                ),
+            )
             .for('update')
             .limit(1);
         if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
