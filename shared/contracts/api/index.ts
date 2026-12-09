@@ -80,6 +80,7 @@ export * from './performanceScores';
 export * from './webReviews';
 
 export * from './safeguardPolicies';
+export * from './anonymizationPreference';
 
 export {
     CreateSignalCommentApi_Request_Schema,

@@ -3,14 +3,12 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { loadOwnerSettingsResponse } from './settingsResponse';
 
 export const REVIEW_SESSION_COOKIE = 'ironbro_review_session';
 
-/** Only Next server code may read the HttpOnly bearer. No internal service key is used. */
-export async function reviewWebFetch(path: string, init?: RequestInit): Promise<Response> {
-    if (!path.startsWith('/api/web/')) throw new Error('Invalid review API path');
-    const token = (await cookies()).get(REVIEW_SESSION_COOKIE)?.value;
-    if (!token) redirect('/reviews/login');
+/** Shared first-party backend fetch with an explicit bearer, never a URL token. */
+function fetchReviewWithBearer(path: string, token: string, init?: RequestInit): Promise<Response> {
     const host = process.env.IRON_BRO_BACKEND_URL;
     if (!host) throw new Error('Review backend is not configured');
     return fetch(new URL(path, host), {
@@ -23,6 +21,24 @@ export async function reviewWebFetch(path: string, init?: RequestInit): Promise<
         cache: 'no-store',
         redirect: 'error',
     });
+}
+
+/** Only Next server code may read the HttpOnly bearer. No internal service key is used. */
+export async function reviewWebFetch(path: string, init?: RequestInit): Promise<Response> {
+    if (!path.startsWith('/api/web/')) throw new Error('Invalid review API path');
+    const token = (await cookies()).get(REVIEW_SESSION_COOKIE)?.value;
+    if (!token) redirect('/reviews/login');
+    return fetchReviewWithBearer(path, token, init);
+}
+
+/** Settings: login redirect/401 is OUTSIDE the catch for true network failures. */
+export async function reviewWebSettingsFetch(path: string): Promise<Response | null> {
+    if (!path.startsWith('/api/web/')) throw new Error('Invalid review API path');
+    return loadOwnerSettingsResponse(
+        async () => (await cookies()).get(REVIEW_SESSION_COOKIE)?.value,
+        (token) => fetchReviewWithBearer(path, token),
+        () => redirect('/reviews/login'),
+    );
 }
 
 /** The backend is a remote trust boundary; a TS cast is never JSON validation. */
