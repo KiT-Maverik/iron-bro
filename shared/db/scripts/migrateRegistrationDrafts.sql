@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS registration_drafts (
     CONSTRAINT registration_drafts_username_valid CHECK (username ~ '^[a-z][a-z0-9-]{2,63}$'),
     CONSTRAINT registration_drafts_display_valid CHECK (length(btrim(display_name)) BETWEEN 2 AND 64),
     CONSTRAINT registration_drafts_access_hash_valid CHECK (access_hash ~ '^[a-f0-9]{64}$'),
-    CONSTRAINT registration_drafts_email_attempts_valid CHECK (otp_attempts BETWEEN 0 AND 5 AND email_send_count BETWEEN 0 AND 5),
+    CONSTRAINT registration_drafts_email_attempts_valid CHECK (otp_attempts BETWEEN 0 AND 5 AND email_send_count BETWEEN 0 AND 7),
     CONSTRAINT registration_drafts_x_attempts_valid CHECK (x_attempts BETWEEN 0 AND 5),
     CONSTRAINT registration_drafts_x_requires_email CHECK (x_verified_at IS NULL OR email_verified_at IS NOT NULL),
     CONSTRAINT registration_drafts_completed_requires_x CHECK (completed_at IS NULL OR x_verified_at IS NOT NULL),
@@ -63,9 +63,10 @@ CREATE TABLE IF NOT EXISTS registration_funnel_daily (
     email_verified integer NOT NULL DEFAULT 0,
     x_verified integer NOT NULL DEFAULT 0,
     completed integer NOT NULL DEFAULT 0,
+    x_lookups integer NOT NULL DEFAULT 0,
     expired integer NOT NULL DEFAULT 0,
     CONSTRAINT registration_funnel_daily_pk PRIMARY KEY (day, source),
     CONSTRAINT registration_funnel_daily_source_valid CHECK (source IN ('web', 'mcp')),
-    CONSTRAINT registration_funnel_daily_nonnegative CHECK (started >= 0 AND email_verified >= 0 AND x_verified >= 0 AND completed >= 0 AND expired >= 0)
+    CONSTRAINT registration_funnel_daily_nonnegative CHECK (started >= 0 AND email_verified >= 0 AND x_verified >= 0 AND completed >= 0 AND expired >= 0 AND x_lookups >= 0)
 );
 COMMIT;
