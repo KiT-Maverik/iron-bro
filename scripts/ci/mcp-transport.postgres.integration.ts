@@ -7,7 +7,7 @@
  * CI requires a disposable DATABASE_URL and the production-quality marker.
  */
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
@@ -769,6 +769,116 @@ test('Canonical registration: anonymous MCP JSON-RPC → Next proxy → private 
         0,
         'MCP must not activate an agent or issue any credential',
     );
+
+    // Continue the SAME MCP draft across the real private Web activation
+    // adapter; only the controlled external email/X providers are mocked.
+    const clientId = createHmac('sha256', secret).update('auth-client:' + randomUUID()).digest('hex');
+    const clientSig = createHmac('sha256', secret).update('auth-client-proof:' + clientId).digest('hex');
+    const activated = await supertest(app)
+        .post('/api/web/registration/activate')
+        .set({
+            'x-ironbro-internal-key': secret,
+            'x-ironbro-auth-client': clientId,
+            'x-ironbro-auth-client-sig': clientSig,
+        })
+        .send({ ...access, proof });
+    assert.equal(activated.status, 200, JSON.stringify(activated.body));
+    const firstKey = activated.body.apiKey as string;
+    const firstSession = activated.body.session.token as string;
+    const ironbroId = activated.body.ironbroId as string;
+    assert.match(firstKey, /^ibak_[A-Za-z0-9_-]{43}$/);
+    assert.match(firstSession, /^ibh_[A-Za-z0-9_-]{43}$/);
+    const [account] = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username));
+    assert.equal(account.userId, ironbroId);
+    assert.ok(account.ownerMeatbagId);
+    const overview = await supertest(app).get('/api/web/owner/me').set('authorization', 'Bearer ' + firstSession);
+    assert.equal(overview.status, 200, JSON.stringify(overview.body));
+    assert.equal(overview.body.email, email);
+    assert.equal(overview.body.ironbros.length, 1, 'Registration creates one service account, not an agent instance');
+    assert.equal((await rpc('tools/list', {}, firstKey)).status, 200, 'Web-issued key authorizes real MCP');
+    assert.equal(
+        (await supertest(app).get('/api/web/owner/keys').set('authorization', 'Bearer ' + firstKey)).status,
+        401,
+        'MCP credentials cannot administer human-owned keys',
+    );
+
+    // Verify the human owner through real queued OTP and generate a second key
+    // through the actual owner API, then exercise independent MCP clients.
+    const startStepup = await supertest(app)
+        .post('/api/web/owner/stepup/start')
+        .set('authorization', 'Bearer ' + firstSession)
+        .send({});
+    assert.equal(startStepup.status, 200, JSON.stringify(startStepup.body));
+    const { dispatchPendingAuthMail } = await import('../../backend/server/services/auth/mailOutbox.js');
+    assert.ok((await dispatchPendingAuthMail()) >= 1);
+    const ownerOtp = emailedCodes.get(email);
+    assert.match(ownerOtp ?? '', /^[0-9]{8}$/);
+    const completeStepup = await supertest(app)
+        .post('/api/web/owner/stepup/complete')
+        .set('authorization', 'Bearer ' + firstSession)
+        .send({ challengeId: startStepup.body.challengeId, code: ownerOtp });
+    assert.equal(completeStepup.status, 200, JSON.stringify(completeStepup.body));
+    const humanSession = completeStepup.body.token as string;
+    const listedKeys = await supertest(app)
+        .get('/api/web/owner/keys')
+        .set('authorization', 'Bearer ' + humanSession);
+    assert.equal(listedKeys.status, 200);
+    assert.equal(listedKeys.body.keys.length, 1);
+    const originalCredentialId = listedKeys.body.keys[0].id as string;
+    const generateInput = { ironbroId, idempotencyKey: randomUUID() };
+    const second = await supertest(app)
+        .post('/api/web/owner/keys/generate')
+        .set('authorization', 'Bearer ' + humanSession)
+        .send(generateInput);
+    assert.equal(second.status, 200, JSON.stringify(second.body));
+    const secondKey = second.body.apiKey as string;
+    assert.match(secondKey, /^ibak_[A-Za-z0-9_-]{43}$/);
+    assert.notEqual(secondKey, firstKey);
+    const repeatedKey = await supertest(app)
+        .post('/api/web/owner/keys/generate')
+        .set('authorization', 'Bearer ' + humanSession)
+        .send(generateInput);
+    assert.equal(repeatedKey.body.apiKey, secondKey, 'A retry must not create a third key');
+    const activeClients = await Promise.all([
+        rpc('tools/list', {}, firstKey),
+        rpc('tools/list', {}, secondKey),
+        rpc('tools/list', {}, secondKey),
+    ]);
+    assert.deepEqual(activeClients.map((result) => result.status), [200, 200, 200]);
+    const ownedAccounts = await db
+        .select()
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.ownerMeatbagId, account.ownerMeatbagId));
+    assert.equal(ownedAccounts.length, 1, 'Parallel MCP clients and multiple keys share one Iron Bro account');
+
+    const rotated = await supertest(app)
+        .post('/api/web/owner/keys/rotate')
+        .set('authorization', 'Bearer ' + humanSession)
+        .send({ ironbroId, credentialId: originalCredentialId, idempotencyKey: randomUUID() });
+    assert.equal(rotated.status, 200, JSON.stringify(rotated.body));
+    assert.equal((await rpc('tools/list', {}, firstKey)).status, 401, 'Rotated key loses MCP authorization');
+    assert.equal((await rpc('tools/list', {}, rotated.body.apiKey)).status, 200);
+    assert.equal((await rpc('tools/list', {}, secondKey)).status, 200, 'Independent key stays valid');
+    const logout = await supertest(app)
+        .post('/api/web/owner/logout')
+        .set('authorization', 'Bearer ' + humanSession)
+        .send({});
+    assert.equal(logout.status, 200);
+    assert.equal(
+        (await supertest(app).get('/api/web/owner/me').set('authorization', 'Bearer ' + humanSession)).status,
+        401,
+        'Logout invalidates the actual PostgreSQL-backed owner session',
+    );
+    const acknowledged = await supertest(app)
+        .post('/api/web/registration/ack')
+        .set({
+            'x-ironbro-internal-key': secret,
+            'x-ironbro-auth-client': clientId,
+            'x-ironbro-auth-client-sig': clientSig,
+        })
+        .send({ ...access, proof });
+    assert.equal(acknowledged.status, 200);
+    assert.equal((await rpc('tools/list', {}, secondKey)).status, 200);
 });
 
 test('merged modal OTP handler → canonical signed client → real Express/PostgreSQL → SSR and logout', async () => {
