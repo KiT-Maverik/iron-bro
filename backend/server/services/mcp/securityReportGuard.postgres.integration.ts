@@ -102,7 +102,10 @@ const addDelivery = async (userId: string, signalIds: string[]) =>
             .where(inArray(Signals_Table.id, signalIds));
         const revisions = new Map(published.map((item) => [item.id, item.revisionId]));
         assert.equal(published.length, signalIds.length);
-        assert.ok(signalIds.every((signalId) => revisions.get(signalId)), 'fixture needs a published revision');
+        assert.ok(
+            signalIds.every((signalId) => revisions.get(signalId)),
+            'fixture needs a published revision',
+        );
         await tx.insert(ReviewChecks_Table).values(
             signalIds.map((signalId) => ({
                 signalDeliveryId: delivery.id,
@@ -1033,12 +1036,14 @@ test('issued snapshot, not live catalog, determines grant display, mixed report 
     // Live ordinary=CDQ, issued ordinary=SEC. Live securityBlocked=SEC,
     // issued securityBlocked=CDQ. Both paths MUST follow the issued snapshot.
     const eligible = await getEligibleSecurityGrantSignals(delivery, principal.id);
-    assert.deepEqual(eligible.signals, [{
-        signalId: ordinary,
-        category: 'SEC',
-        name: 'Historical SEC name',
-        summary: 'Published historical safeguard classification',
-    }]);
+    assert.deepEqual(eligible.signals, [
+        {
+            signalId: ordinary,
+            category: 'SEC',
+            name: 'Historical SEC name',
+            summary: 'Published historical safeguard classification',
+        },
+    ]);
     await assert.rejects(
         getEligibleSecurityGrantSignals(delivery, foreign.id),
         (error: unknown) => (error as { code?: string }).code === 'REVIEW_NOT_FOUND',
@@ -1056,7 +1061,12 @@ test('issued snapshot, not live catalog, determines grant display, mixed report 
     assert.equal(mixed.isReported, false);
     const { token } = await createSecurityGrant(delivery, [ordinary], principal.id);
     const completed = await saveReport(
-        { requestId: delivery, checks: [checked(ordinary)], projectContext: context, securityAuthorizationToken: token },
+        {
+            requestId: delivery,
+            checks: [checked(ordinary)],
+            projectContext: context,
+            securityAuthorizationToken: token,
+        },
         principal.id,
     );
     assert.equal(completed.isReported, true);
@@ -1065,7 +1075,9 @@ test('issued snapshot, not live catalog, determines grant display, mixed report 
     assert.equal(saved.filter((row) => row.checkStatus === 'checked').length, 2);
 
     // Ordinary public catalog editing publishes a later immutable revision.
-    await db.update(Signals_Table).set({ summary: 'Later public catalog description' })
+    await db
+        .update(Signals_Table)
+        .set({ summary: 'Later public catalog description' })
         .where(eq(Signals_Table.id, ordinary));
     const afterEdit = await getEligibleSecurityGrantSignals(await addDelivery(principal.id, [ordinary]), principal.id);
     assert.deepEqual(afterEdit.signals, [], 'fresh CDQ issuance must not inherit an unrelated historical SEC snapshot');
@@ -1076,7 +1088,9 @@ test('NULL issued revision is unverified, requires a grant and never displays li
     assert.ok(principal);
     await seedClaimedTestIronbro(principal.id);
     const delivery = await addDelivery(principal.id, [ordinary]);
-    await db.update(ReviewChecks_Table).set({ signalRevisionId: null })
+    await db
+        .update(ReviewChecks_Table)
+        .set({ signalRevisionId: null })
         .where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
     const eligible = await getEligibleSecurityGrantSignals(delivery, principal.id);
     assert.equal(eligible.signals.length, 1);
@@ -1090,7 +1104,12 @@ test('NULL issued revision is unverified, requires a grant and never displays li
     assert.deepEqual(blocked.securityBlocked?.signalIds, [ordinary]);
     const { token } = await createSecurityGrant(delivery, [ordinary], principal.id);
     const approved = await saveReport(
-        { requestId: delivery, checks: [checked(ordinary)], projectContext: context, securityAuthorizationToken: token },
+        {
+            requestId: delivery,
+            checks: [checked(ordinary)],
+            projectContext: context,
+            securityAuthorizationToken: token,
+        },
         principal.id,
     );
     assert.equal(approved.isReported, true);
@@ -1101,14 +1120,19 @@ test('NULL revision never receives the trusted SEC withholding exemption', async
     assert.ok(principal);
     await seedClaimedTestIronbro(principal.id);
     const delivery = await addDelivery(principal.id, [securityWithheld]);
-    await db.update(ReviewChecks_Table).set({ signalRevisionId: null })
+    await db
+        .update(ReviewChecks_Table)
+        .set({ signalRevisionId: null })
         .where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
     await assert.rejects(
-        saveReport({
-            requestId: delivery,
-            checks: [withheld(securityWithheld)],
-            projectContext: context,
-        }, principal.id),
+        saveReport(
+            {
+                requestId: delivery,
+                checks: [withheld(securityWithheld)],
+                projectContext: context,
+            },
+            principal.id,
+        ),
         (error: unknown) => (error as { code?: string }).code === 'IDEMPOTENCY_KEY_REQUIRED',
     );
     const rows = await db.select().from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
