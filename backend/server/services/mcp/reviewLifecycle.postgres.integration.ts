@@ -116,7 +116,7 @@ before(async () => {
 after(async () => {
     // Do not leak catalog fixture signals into other suites' candidate counts.
     await db.delete(ReviewLifecycleIntents_Table).where(inArray(ReviewLifecycleIntents_Table.userId, users));
-    await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.userId, users));
+    // Session cascade removes deliveries, checks, issuance guards and their intents.
     await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, users));
     await db.delete(ContributionRestrictions_Table).where(inArray(ContributionRestrictions_Table.userId, users));
     await db.delete(Subscriptions_Table).where(inArray(Subscriptions_Table.userId, users));

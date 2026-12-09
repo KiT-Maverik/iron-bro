@@ -88,14 +88,14 @@ CREATE TRIGGER review_profiles_immutable_owner_before_update
 BEFORE UPDATE OF user_id ON review_profiles
 FOR EACH ROW EXECUTE FUNCTION review_prevent_owner_reassignment();
 
--- Explicit owner comparison is required because independent nullable FKs
--- cannot express ON DELETE SET NULL (only review_session_id or profile_id)
--- with a composite FK through the current Drizzle schema.
+-- Direct delivery ownership now follows mandatory review sessions; the
+-- session-only profile relationship is checked by delivery ownership guards.
+-- Identity/profile and CI-token owner FKs still need relational validation.
 CREATE OR REPLACE FUNCTION review_assert_child_owner() RETURNS trigger
 LANGUAGE plpgsql AS $owner$
 DECLARE actual_owner uuid;
 BEGIN
-    IF TG_TABLE_NAME = 'signal_deliveries' OR TG_TABLE_NAME = 'review_sessions' THEN
+    IF TG_TABLE_NAME = 'review_sessions' THEN
         IF NEW.review_profile_id IS NOT NULL THEN
             SELECT user_id INTO actual_owner FROM review_profiles
             WHERE id = NEW.review_profile_id FOR KEY SHARE;
@@ -104,7 +104,7 @@ BEGIN
             END IF;
         END IF;
     END IF;
-    IF TG_TABLE_NAME = 'signal_deliveries' OR TG_TABLE_NAME = 'review_ci_tokens' THEN
+    IF TG_TABLE_NAME = 'review_ci_tokens' THEN
         IF NEW.review_session_id IS NOT NULL THEN
             SELECT user_id INTO actual_owner FROM review_sessions
             WHERE id = NEW.review_session_id FOR KEY SHARE;
@@ -119,10 +119,6 @@ $owner$;
 
 CREATE TRIGGER review_sessions_profile_owner_before_write
 BEFORE INSERT OR UPDATE OF user_id, review_profile_id ON review_sessions
-FOR EACH ROW EXECUTE FUNCTION review_assert_child_owner();
-
-CREATE TRIGGER signal_deliveries_owner_before_write
-BEFORE INSERT OR UPDATE OF user_id, review_session_id, review_profile_id ON signal_deliveries
 FOR EACH ROW EXECUTE FUNCTION review_assert_child_owner();
 
 CREATE TRIGGER review_ci_tokens_owner_before_write

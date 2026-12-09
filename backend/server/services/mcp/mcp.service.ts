@@ -4,6 +4,7 @@ import { retryReportTransaction } from './selectionSnapshot.js';
 import {
     ReviewChecks_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     ReviewSessions_Table,
     ReviewLifecycleIntents_Table,
     SignalProposals_Table,
@@ -153,12 +154,19 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 );
             }
             // An ACCEPTED exact retry must be a non-writing status recovery.
-            const [delivery] = await db
-                .select()
+            const [owned] = await db
+                .select({ delivery: SignalDeliveries_Table })
                 .from(SignalDeliveries_Table)
-                .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+                .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+                .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
                 .limit(1);
-            if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Delivery not found');
+            if (!owned)
+                throw new McpHttpError(
+                    404,
+                    'REVIEW_NOT_FOUND',
+                    'Delivery not found for this account; verify requestId',
+                );
+            const delivery = owned.delivery;
             const statuses = await db
                 .select({ status: ReviewChecks_Table.checkStatus })
                 .from(ReviewChecks_Table)
@@ -187,14 +195,17 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         const [locator] = await tx
             .select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
             .from(SignalDeliveries_Table)
-            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+            .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
             .limit(1);
         if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
-        if (locator.reviewSessionId) {
+        {
             const [logicalReview] = await tx
                 .select({ status: ReviewSessions_Table.status })
                 .from(ReviewSessions_Table)
-                .where(eq(ReviewSessions_Table.id, locator.reviewSessionId))
+                .where(
+                    and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)),
+                )
                 .for('update')
                 .limit(1);
             if (logicalReview?.status !== 'open')
@@ -203,7 +214,13 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         const [session] = await tx
             .select()
             .from(SignalDeliveries_Table)
-            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+            // The parent session is already locked and its user_id is immutable.
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.id, input.requestId),
+                    eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
+                ),
+            )
             .for('update')
             .limit(1);
         if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
@@ -379,7 +396,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             });
         }
 
-        if (session.reviewSessionId) await recordReviewReport(tx, session.reviewSessionId, newlyReported);
+        await recordReviewReport(tx, session.reviewSessionId, newlyReported);
         // Lock affected public sets, then signals, before changing aggregates.
         // Distinct deliveries can report the same signal concurrently.
         const scoreLocks = await lockReportedScoreRows(tx, newlyReported);
@@ -418,6 +435,17 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             })
             .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
+        // Release the account-wide pending Free guard in the same transaction as
+        // the reported status. A rollback restores BOTH states together.
+        const [reportedState] = await tx
+            .select({ isReported: SignalDeliveries_Table.isReported })
+            .from(SignalDeliveries_Table)
+            .where(eq(SignalDeliveries_Table.id, session.id));
+        if (reportedState?.isReported)
+            await tx
+                .update(SignalDeliveryOwnerKeys_Table)
+                .set({ isPendingFree: false })
+                .where(eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, session.id));
         // Restriction is committed with the accepted outcome, exactly once per
         // deliberate warning scope. Do not penalize first warnings, retries or
         // protected security-result withheld.
@@ -428,7 +456,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 protectedSecurityWithheldCheckIds: protectedSecuritySignalIds,
             });
         }
-        if (session.reviewSessionId) await autoCompleteFrozenReview(tx, session.reviewSessionId);
+        await autoCompleteFrozenReview(tx, session.reviewSessionId);
         const [updated] = await tx
             .select()
             .from(SignalDeliveries_Table)

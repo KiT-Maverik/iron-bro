@@ -8,6 +8,7 @@ export { ReviewSessions_Table } from './reviewSession.table';
 export { ReviewSessionSignals_Table } from './reviewSessionSignal.table';
 export { ReviewAgentAssignments_Table } from './reviewAgentAssignment.table';
 export { SignalDeliveries_Table } from './signalDelivery.table';
+export { SignalDeliveryOwnerKeys_Table } from './signalDeliveryOwnerKey.table';
 export { ReviewProfiles_Table } from './reviewProfile.table';
 export { ReviewChecks_Table } from './reviewCheck.table';
 export { TechnologyAliases_Table } from './technologyAlias.table';
