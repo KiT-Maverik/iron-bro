@@ -118,8 +118,8 @@ for migration in \
     migrateFrozenReviewSelection.sql \
     migrateReviewAgentAssignments.sql \
     migrateReviewLifecycleIntents.sql \
-    migrateSources.sql \
     migrateSignalSetType.sql \
+    migrateSources.sql \
     migrateThresholdPolicies.sql \
     migrateAgentIdentity.sql \
     migrateSignalPublicationProposals.sql \
