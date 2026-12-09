@@ -1,7 +1,6 @@
 import { z } from 'zod';
 /** Durable offline format: intentionally independent of the current MCP request/response wire. */
 export const REVIEW_EXPORT_FORMAT = 'ironbro.review';
-export const REVIEW_EXPORT_VERSION = 1;
 export const REVIEW_EXPORT_MAX_BYTES = 8 * 1024 * 1024;
 export const REVIEW_EXPORT_MAX_CHECKS = 20000;
 export const REVIEW_RESULTS_MAX_PAGE_SIZE = 200;
@@ -45,121 +44,6 @@ export const ReviewResultCheck_Schema = z
                 'withheld',
             ])
             .nullable(),
-        servedAt: z.iso.datetime(),
-        checkedAt: z.iso.datetime().nullable(),
-        reportedAt: z.iso.datetime().nullable(),
-        /** Explicit UTC day for the check's reported outcome; null until reported. */
-        analyticsDate: z.iso.date().nullable(),
-    })
-    .strict()
-    .superRefine((row, ctx) => {
-        if ((row.signalRevisionId === null) !== (row.signalRevisionNumber === null))
-            ctx.addIssue({ code: 'custom', path: ['signalRevisionId'], message: 'Revision identity is incomplete' });
-        if (row.checkStatus === 'served') {
-            if (
-                row.finding !== null ||
-                row.userVerdict !== null ||
-                row.fixStatus !== null ||
-                row.signalFeedback !== null ||
-                row.reportedAt !== null ||
-                row.checkedAt !== null ||
-                row.analyticsDate !== null ||
-                row.agentSuggestedVerdict !== null
-            )
-                ctx.addIssue({ code: 'custom', message: 'Pending result must not claim an outcome' });
-        } else {
-            if (row.reportedAt === null || row.analyticsDate !== row.reportedAt.slice(0, 10))
-                ctx.addIssue({ code: 'custom', path: ['analyticsDate'], message: 'UTC reporting date mismatch' });
-            if (
-                row.checkStatus === 'checked' &&
-                (row.checkedAt === null ||
-                    !['not-found', 'suspected', 'not-applicable'].includes(row.finding ?? '') ||
-                    row.userVerdict === null ||
-                    row.fixStatus === null)
-            )
-                ctx.addIssue({ code: 'custom', message: 'Checked result is incomplete' });
-            if (
-                row.checkStatus === 'checked' &&
-                row.finding !== 'suspected' &&
-                (!['skipped', 'withheld'].includes(row.userVerdict ?? '') ||
-                    !['skipped', 'withheld'].includes(row.fixStatus ?? ''))
-            )
-                ctx.addIssue({ code: 'custom', message: 'Non-suspected check must not claim acceptance' });
-            if (
-                (row.checkStatus === 'skipped' || row.checkStatus === 'withheld') &&
-                (row.checkedAt !== null ||
-                    row.finding !== row.checkStatus ||
-                    row.userVerdict !== row.checkStatus ||
-                    row.fixStatus !== row.checkStatus)
-            )
-                ctx.addIssue({ code: 'custom', message: 'Disclosure outcome mismatch' });
-        }
-        if (
-            row.agentSuggestedVerdict &&
-            (row.checkStatus !== 'checked' || row.finding !== 'suspected' || row.userVerdict === 'withheld')
-        )
-            ctx.addIssue({ code: 'custom', message: 'Agent proposal must be an eligible suspected finding' });
-    });
-
-/**
- * Immutable on-disk v1 summary contract (December 2026).
- * DO NOT import, extend or infer this shape from the current MCP/DB schema.
- * Future server schema/policy changes require a new export version and adapter.
- */
-export const ReviewExport_V1_Review_Schema = z
-    .object({
-        reviewSessionId: z.uuid(),
-        status: z.enum(['completed', 'cancelled']),
-        visibility: z.enum(['private', 'unlisted']),
-        createdAt: z.iso.datetime(),
-        completedAt: z.iso.datetime().nullable(),
-        issuedDeliveries: z.number().int().nonnegative(),
-        issuedChecks: z.number().int().nonnegative(),
-        uniqueSignals: z.number().int().nonnegative(),
-        checked: z.number().int().nonnegative(),
-        skipped: z.number().int().nonnegative(),
-        withheld: z.number().int().nonnegative(),
-        pending: z.number().int().nonnegative(),
-        notFound: z.number().int().nonnegative(),
-        suspected: z.number().int().nonnegative(),
-        notApplicable: z.number().int().nonnegative(),
-        acceptedFindings: z.number().int().nonnegative(),
-        coverage: z.number().min(0).max(1).nullable(),
-        disclosureCompletion: z.number().min(0).max(1).nullable(),
-        score: z.number().min(0).max(100).nullable(),
-        scoreVersion: z.literal('observed-v1'),
-        scoreNumerator: z.number().int().nonnegative(),
-        scoreDenominator: z.number().int().nonnegative(),
-    })
-    .strict();
-
-export const ReviewExport_V1_Schema = z
-    .object({
-        format: z.literal(REVIEW_EXPORT_FORMAT),
-        version: z.literal(REVIEW_EXPORT_VERSION),
-        generatedAt: z.iso.datetime(),
-        scorePolicyVersion: z.literal('observed-v1'),
-        review: ReviewExport_V1_Review_Schema,
-        checks: z.array(ReviewResultCheck_Schema).max(REVIEW_EXPORT_MAX_CHECKS),
-    })
-    .strict();
-export type ReviewExportV1 = z.output<typeof ReviewExport_V1_Schema>;
-
-/** The current results/export contract deliberately holds UTC days, not timestamps. */
-const oldCheckShape = ReviewResultCheck_Schema.shape;
-export const ReviewResultCheck_V2_Schema = z
-    .object({
-        signalId: oldCheckShape.signalId,
-        signalRevisionId: oldCheckShape.signalRevisionId,
-        signalRevisionNumber: oldCheckShape.signalRevisionNumber,
-        deliveryOrdinal: oldCheckShape.deliveryOrdinal,
-        checkStatus: oldCheckShape.checkStatus,
-        finding: oldCheckShape.finding,
-        userVerdict: oldCheckShape.userVerdict,
-        agentSuggestedVerdict: oldCheckShape.agentSuggestedVerdict,
-        fixStatus: oldCheckShape.fixStatus,
-        humanValidation: oldCheckShape.humanValidation,
-        signalFeedback: oldCheckShape.signalFeedback,
         servedOn: z.iso.date(),
         checkedOn: z.iso.date().nullable(),
         reportedOn: z.iso.date().nullable(),
@@ -217,26 +101,51 @@ export const ReviewResultCheck_V2_Schema = z
         )
             ctx.addIssue({ code: 'custom', message: 'Agent proposal must be an eligible suspected finding' });
     });
-export type ReviewResultCheckV1 = z.output<typeof ReviewResultCheck_Schema>;
-export type ReviewResultCheck = z.output<typeof ReviewResultCheck_V2_Schema>;
-export const REVIEW_EXPORT_CURRENT_VERSION = 2;
-export const ReviewExport_V2_Schema = z
+
+export type ReviewResultCheck = z.output<typeof ReviewResultCheck_Schema>;
+
+export const ReviewExportSummary_Schema = z
     .object({
-        format: z.literal(REVIEW_EXPORT_FORMAT),
-        version: z.literal(2),
-        generatedAt: z.iso.datetime(),
-        scorePolicyVersion: z.literal('observed-v1'),
-        review: ReviewExport_V1_Review_Schema,
-        checks: z.array(ReviewResultCheck_V2_Schema).max(REVIEW_EXPORT_MAX_CHECKS),
+        reviewSessionId: z.uuid(),
+        status: z.enum(['completed', 'cancelled']),
+        visibility: z.enum(['private', 'unlisted']),
+        createdAt: z.iso.datetime(),
+        completedAt: z.iso.datetime().nullable(),
+        issuedDeliveries: z.number().int().nonnegative(),
+        issuedChecks: z.number().int().nonnegative(),
+        uniqueSignals: z.number().int().nonnegative(),
+        checked: z.number().int().nonnegative(),
+        skipped: z.number().int().nonnegative(),
+        withheld: z.number().int().nonnegative(),
+        pending: z.number().int().nonnegative(),
+        notFound: z.number().int().nonnegative(),
+        suspected: z.number().int().nonnegative(),
+        notApplicable: z.number().int().nonnegative(),
+        acceptedFindings: z.number().int().nonnegative(),
+        coverage: z.number().min(0).max(1).nullable(),
+        disclosureCompletion: z.number().min(0).max(1).nullable(),
+        score: z.number().min(0).max(100).nullable(),
+        scoreVersion: z.literal('observed-v1'),
+        scoreNumerator: z.number().int().nonnegative(),
+        scoreDenominator: z.number().int().nonnegative(),
     })
     .strict();
-export type ReviewExportV2 = z.output<typeof ReviewExport_V2_Schema>;
-export type PortableReviewExport = ReviewExportV1 | ReviewExportV2;
+
+export const ReviewExport_Schema = z
+    .object({
+        format: z.literal(REVIEW_EXPORT_FORMAT),
+        generatedAt: z.iso.datetime(),
+        scorePolicyVersion: z.literal('observed-v1'),
+        review: ReviewExportSummary_Schema,
+        checks: z.array(ReviewResultCheck_Schema).max(REVIEW_EXPORT_MAX_CHECKS),
+    })
+    .strict();
+export type PortableReviewExport = z.output<typeof ReviewExport_Schema>;
 
 const positive = new Set(['confirmed', 'fix-now', 'put-in-backlog', 'too-expensive-to-fix']);
 
 /** One policy for backend export validation and browser offline recomputation. */
-export function calculatePortableReviewMetrics(checks: readonly (ReviewResultCheck | ReviewResultCheckV1)[]) {
+export function calculatePortableReviewMetrics(checks: readonly ReviewResultCheck[]) {
     const count = (status: ReviewResultCheck['checkStatus']) =>
         checks.filter((check) => check.checkStatus === status).length;
     const findingCount = (finding: string) =>
@@ -273,12 +182,8 @@ export function calculatePortableReviewMetrics(checks: readonly (ReviewResultChe
 }
 
 /** Reject forged totals rather than displaying an export-provided percentage as authoritative. */
-export function validatePortableReview(input: unknown): ReviewExportV1 {
-    return assertPortableReviewMetrics(ReviewExport_V1_Schema.parse(input));
-}
-
-export function validatePortableReviewV2(input: unknown): ReviewExportV2 {
-    return assertPortableReviewMetrics(ReviewExport_V2_Schema.parse(input));
+export function validatePortableReview(input: unknown): PortableReviewExport {
+    return assertPortableReviewMetrics(ReviewExport_Schema.parse(input));
 }
 
 function assertPortableReviewMetrics<T extends PortableReviewExport>(result: T): T {
@@ -298,11 +203,9 @@ function assertPortableReviewMetrics<T extends PortableReviewExport>(result: T):
     return result;
 }
 
-/** Version dispatch is intentionally explicit; future versions get adapters, never silent reinterpretation. */
+/** Single strict on-disk format. Reject obsolete version fields rather than interpreting them. */
 export function readPortableReview(input: unknown): PortableReviewExport {
     if (typeof input !== 'object' || input === null || !('format' in input) || input.format !== REVIEW_EXPORT_FORMAT)
         throw new Error('Not an Iron Bro review file');
-    if ('version' in input && input.version === REVIEW_EXPORT_VERSION) return validatePortableReview(input);
-    if ('version' in input && input.version === REVIEW_EXPORT_CURRENT_VERSION) return validatePortableReviewV2(input);
-    throw new Error('Unsupported review file version. Use a viewer that supports this version.');
+    return validatePortableReview(input);
 }

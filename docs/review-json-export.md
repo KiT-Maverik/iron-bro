@@ -1,98 +1,24 @@
-# Closed review JSON export (format v1)
+# Closed review JSON export
 
-Scope: child PR #240. No database migration or schema changes are required; all data is
-projected read-only from the existing review session, check, delivery, statistics,
-and immutable issued revision tables. No prior migration may be skipped: apply
-the already-integrated #234–#238 migrations in their documented order before deploying.
+The offline export uses one strict unversioned `ironbro.review` JSON contract. No prelaunch v1/v2 archives are supported or produced; no version adapters, fallback timestamps, or migration aliases exist.
 
-## Surfaces
+## Contract
 
-- MCP: `get_review_session_results({reviewSessionId,page?,pageSize?})`. Only the
-  authenticated owner's **completed** or **cancelled** review is readable. Pages
-  are 1-indexed (default 1); pageSize defaults to 50, maximum 200. No
-  issuance/report/statistics mutations.
-- Browser: a closed review's **Export JSON** link downloads from the authenticated
-  owner-only API. The proxy forwards the payload without parsing it. Headers
-  disable caching, indexing and MIME sniffing, with a UUID-only attachment name.
-- `/reviews/viewer`: sign-in is required for page delivery; selected/pasted JSON
-  is then parsed and validated entirely in the browser, with no file-content
-  requests, storage, server-side parsing or content telemetry. The backend may be
-  unavailable after initial load. The viewer reuses `ReviewStats`.
+- `format: "ironbro.review"`, `generatedAt`, `scorePolicyVersion`, one closed review summary, and complete per-check outcomes.
+- Check dates are UTC calendar days (`servedOn`, `checkedOn`, `reportedOn`), not fabricated event timestamps.
+- No account identifiers, source code, free-form notes, repository metadata, secrets, or private project context.
+- Strict schema validation rejects unknown fields, including the former `version` property, and recomputes all declared summary metrics from individual checks.
+- `scorePolicyVersion: "observed-v1"` is the name of the scoring formula, **not** an export-format version.
 
-## Contract and semantics
+## Surfaces and limits
 
-`format: "ironbro.review", version: 1` is independent of current MCP schemas.
-It includes `generatedAt`, `scorePolicyVersion`, closed lifecycle summary
-and complete check rows (issued signal/revision IDs and version, delivery ordinal,
-statuses, findings, verdicts, proposal, fix status, signal feedback,
-human validation, and UTC outcome dates). No owner IDs, source-code snippets,
-free-form notes, project/repository metadata, tokens or authorization material.
+- MCP `get_review_session_results({reviewSessionId,page?,pageSize?})` returns read-only owner-scoped paginated results for completed or cancelled reviews. Default page size 50, maximum 200.
+- The owner-only browser export downloads the complete JSON with no-store and secure attachment headers. Limit: 20,000 check rows and 8 MiB; larger reviews remain pageable through the MCP endpoint.
+- `/reviews/viewer` validates locally in the browser after initial authenticated page delivery. The JSON file is never transmitted or saved by the viewer, and the viewer can continue working if the backend goes offline.
+- The offline viewer performs no HTML rendering from user data and uses 50-row keyboard-accessible pagination. Real Chromium CI tests network isolation, XSS rejection, validation, file size, and pagination.
 
-An issued revision must resolve to an immutable snapshot. Legacy null revision
-means **unknown historical source** and is never silently replaced with revision
-1 or the latest catalog text. Cancelled checks may remain pending; skipped and
-withheld always remain separate from inspected no-issue findings. The existing
-observed-v1 score/coverage calculation is reproduced from all check rows; exports
-whose claimed summary disagrees with the rows are rejected, not trusted.
+## Privacy and lifecycle
 
-The v1 parser explicitly rejects unknown versions. Future version support must
-supply an isolated, tested compatibility adapter rather than silently changing
-v1 meaning. The maximum is 20,000 issued check rows and 8 MiB of encoded JSON.
-Oversized reviews fail with an explicit 413; do not silently truncate exports.
-The maximum also bounds one server-side results projection (pagination slices it
-after owner authorization). The current implementation is not intended for
-larger-than-limit sessions; a future cursor/streaming format will be needed.
+Export is available only once a review is closed. Download before anonymization; after anonymization the backend must reject owner access without reconstructing historical data. Published revision metadata is always the actual issued revision. Never substitute a later mutable catalog revision for unavailable historical text.
 
-## Risks and verification
-
-- Users must download before the future #241 anonymization action; the backend
-  must return non-enumerating 404 after removal, and retained offline files remain
-  the owner's responsibility. Server backups/PITR may retain deleted data until
-  their independent retention windows end. Never claim instant purge of backups.
-- The viewer never embeds URLs or HTML from JSON. Use React text escaping, no
-  dynamic remote assets, and a 50-row table page for accessible large reviews.
-- Verify against a populated PostgreSQL fixture with repeated signals, completed
-  and cancelled reviews, owner/foreign access, legacy null revisions and pending
-  checks. Check that no query modifies counters and that offline totals match.
-- Integration PR #233 must reconcile export-before-delete with #241 and run
-  both fresh and populated migration/DB suites on its final integrated HEAD.
-
-## Permanent v1 schema + browser acceptance
-
-The v1 on-disk summary is defined explicitly by `ReviewExport_V1_Review_Schema`.
-Never extend it from `ReviewSessionSummary_Schema` or current MCP/DB types.
-The committed `shared/contracts/api/fixtures/ironbro-review-v1.json` is a
-golden archived document: future code must keep it readable unchanged.
-A new score policy or export field shape requires an explicit v2 schema and
-version dispatch/adapter while keeping v1 validation intact.
-
-CI's Production Quality Gate also launches the actual authenticated Next.js
-`/reviews/viewer` page in headless Chromium. A disposable mock backend is
-used only to authorize the initial server-side page request, and is then
-shut down. The test spies on browser requests and asserts that pasted/file
-JSON never leaves the browser; it tests XSS rejection, unsupported version,
-invalid payload, 8 MiB file/paste limits, labels, table semantics and keyboard
-pagination. Playwright is installed at an exact version in a disposable
-runner directory and launches the GitHub runner's preinstalled Chrome; no
-bundled browser installation is attempted. The application lockfile and deployed
-packages remain unchanged.
-
-## Results API pagination versus v1 export
-
-`get_review_session_results` is not capped at 20,000 checks. It executes an
-independent SQL `COUNT(*)` on issued checks and a bounded `LIMIT/OFFSET` page
-query. The delivery ordinal is a stable SQL `dense_rank` of
-`(delivery.created_at, delivery.id)`, preserving the exact export ordering
-across page boundaries, even when a delivery spans more than one page.
-Page size is 1–200 checks; no results read increments served or review counts.
-
-The **complete** `ironbro.review` v1 export intentionally retains its 20,000
-checks and 8 MiB limits. Reviews above this limit remain readable through
-MCP pages, but require a future explicitly versioned streaming export to
-download the full archive. The two operations must never share the export cap.
-
-## DATE-only UTC facts after #241
-
-New exports use `ironbro.review` **version 2**. Check rows contain `servedOn`, `checkedOn`, and `reportedOn` as `YYYY-MM-DD` UTC dates (null when not applicable); they do **not** contain precise occurrence times. The paginated MCP results endpoint has the same day-only fields. Do not turn these into artificial midnight event timestamps.
-
-The immutable v1 schema and committed `ironbro-review-v1.json` remain supported for historical files. The offline viewer validates both versions, recomputes statistics locally and sends no export contents to the backend. All newly generated downloads use v2.
+The source of truth for this contract is `shared/contracts/api/reviewExport.ts`. The golden test archive is `shared/contracts/api/fixtures/ironbro-review.json`.
