@@ -46,7 +46,11 @@ const signupInput = z
         displayName: z.string().trim().min(2).max(64),
         bio: z.string().trim().max(500).optional(),
         source: z.enum(['web', 'mcp']),
-        email: z.email().max(254).transform((value) => value.trim().toLowerCase()).optional(),
+        email: z
+            .email()
+            .max(254)
+            .transform((value) => value.trim().toLowerCase())
+            .optional(),
         idempotencyKey: z.uuid().optional(),
     })
     .strict();
@@ -59,7 +63,10 @@ const emailInput = draftInput.extend({
 });
 const codeInput = draftInput.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid().optional() });
 const proofInput = draftInput.extend({ proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/) });
-const postInput = proofInput.extend({ postId: z.string().regex(/^[0-9]{10,20}$/), idempotencyKey: z.uuid().optional() });
+const postInput = proofInput.extend({
+    postId: z.string().regex(/^[0-9]{10,20}$/),
+    idempotencyKey: z.uuid().optional(),
+});
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DraftAccess = z.infer<typeof draftInput>;
@@ -115,9 +122,11 @@ type ReplayOperation = 'create' | 'email/send' | 'email/verify' | 'x/verify';
 type ReplayClaim = { kind: 'new'; keyHash: string } | { kind: 'cached'; value: unknown };
 type ReplayPayload = Record<string, string | null | undefined>;
 function fingerprint(operation: ReplayOperation, input: ReplayPayload): string {
-    const stable = JSON.stringify(Object.entries(input)
-        .filter(([, value]) => value !== undefined)
-        .sort(([a], [b]) => a.localeCompare(b)));
+    const stable = JSON.stringify(
+        Object.entries(input)
+            .filter(([, value]) => value !== undefined)
+            .sort(([a], [b]) => a.localeCompare(b)),
+    );
     return mac('replay-payload', operation + ':' + stable);
 }
 async function claimReplay(
@@ -130,44 +139,62 @@ async function claimReplay(
     if (!key) return null; // Web may perform deliberately non-idempotent actions.
     const keyHash = mac('replay-key', operation + ':' + key);
     const payloadHash = fingerprint(operation, payload);
-    const [inserted] = await tx.insert(RegistrationActions_Table).values({
-        keyHash, operation, payloadHash, draftId: draftId ?? null,
-        state: 'pending',
-        expiresAt: new Date(Date.now() + 60 * 60_000),
-    }).onConflictDoNothing().returning({ keyHash: RegistrationActions_Table.keyHash });
+    const [inserted] = await tx
+        .insert(RegistrationActions_Table)
+        .values({
+            keyHash,
+            operation,
+            payloadHash,
+            draftId: draftId ?? null,
+            state: 'pending',
+            expiresAt: new Date(Date.now() + 60 * 60_000),
+        })
+        .onConflictDoNothing()
+        .returning({ keyHash: RegistrationActions_Table.keyHash });
     if (inserted) return { kind: 'new', keyHash };
-    const [existing] = await tx.select().from(RegistrationActions_Table)
-        .where(eq(RegistrationActions_Table.keyHash, keyHash)).for('update').limit(1);
+    const [existing] = await tx
+        .select()
+        .from(RegistrationActions_Table)
+        .where(eq(RegistrationActions_Table.keyHash, keyHash))
+        .for('update')
+        .limit(1);
     if (!existing || existing.operation !== operation || existing.payloadHash !== payloadHash)
         throw new McpHttpError(409, 'IDEMPOTENCY_CONFLICT', 'The same action ID was used with different input');
     if (existing.state === 'pending')
-        throw new McpHttpError(409, 'IDEMPOTENCY_PENDING', 'Original request is still processing or its outcome is unknown');
+        throw new McpHttpError(
+            409,
+            'IDEMPOTENCY_PENDING',
+            'Original request is still processing or its outcome is unknown',
+        );
     if (existing.resultErrorCode)
-        throw new McpHttpError(existing.resultErrorStatus ?? 409, existing.resultErrorCode, 'The original operation failed');
+        throw new McpHttpError(
+            existing.resultErrorStatus ?? 409,
+            existing.resultErrorCode,
+            'The original operation failed',
+        );
     if (!existing.resultCiphertext) throw new Error('Completed operation is missing its sealed receipt');
     return { kind: 'cached', value: JSON.parse(unseal(existing.resultCiphertext, 'replay-result')) as unknown };
 }
-async function saveReplay(
-    tx: Tx,
-    claim: ReplayClaim | null,
-    result: unknown,
-): Promise<void> {
+async function saveReplay(tx: Tx, claim: ReplayClaim | null, result: unknown): Promise<void> {
     if (!claim || claim.kind !== 'new') return;
-    await tx.update(RegistrationActions_Table)
+    await tx
+        .update(RegistrationActions_Table)
         .set({ state: 'completed', resultCiphertext: seal(JSON.stringify(result), 'replay-result') })
         .where(eq(RegistrationActions_Table.keyHash, claim.keyHash));
 }
-async function failReplay(
-    claim: ReplayClaim | null,
-    error: McpHttpError,
-): Promise<void> {
+async function failReplay(claim: ReplayClaim | null, error: McpHttpError): Promise<void> {
     if (!claim || claim.kind !== 'new') return;
-    await db.update(RegistrationActions_Table).set({
-        state: 'completed', resultErrorCode: error.code, resultErrorStatus: error.status,
-    }).where(eq(RegistrationActions_Table.keyHash, claim.keyHash));
+    await db
+        .update(RegistrationActions_Table)
+        .set({
+            state: 'completed',
+            resultErrorCode: error.code,
+            resultErrorStatus: error.status,
+        })
+        .where(eq(RegistrationActions_Table.keyHash, claim.keyHash));
 }
 function cachedResult<T>(claim: ReplayClaim | null): T | null {
-    return claim?.kind === 'cached' ? claim.value as T : null;
+    return claim?.kind === 'cached' ? (claim.value as T) : null;
 }
 
 const codeHash = (id: string, code: string) => mac('otp', id + ':' + code);
@@ -228,11 +255,17 @@ export async function createRegistration(raw: unknown) {
         throw new McpHttpError(400, 'RESERVED_USERNAME', 'Username is reserved');
     return db.transaction(async (tx) => {
         const replay = await claimReplay(tx, 'create', input.idempotencyKey, {
-            username: input.username, displayName: input.displayName,
-            bio: input.bio ?? null, email: input.email, source: input.source,
+            username: input.username,
+            displayName: input.displayName,
+            bio: input.bio ?? null,
+            email: input.email,
+            source: input.source,
         });
         const restored = cachedResult<{
-            registrationId: string; accessToken: string; registrationPath: string; expiresAt: string
+            registrationId: string;
+            accessToken: string;
+            registrationPath: string;
+            expiresAt: string;
         }>(replay);
         if (restored) return restored;
         const createdAt = new Date();
@@ -255,19 +288,24 @@ export async function createRegistration(raw: unknown) {
                 emailCiphertext: input.email ? seal(input.email, 'email') : null,
                 emailLookupHash: input.email ? mac('email-lookup', input.email) : null,
                 accessHash: sha256(accessToken),
-                createdAt, expiresAt,
-            }).returning({ id: RegistrationDrafts_Table.id });
+                createdAt,
+                expiresAt,
+            })
+            .returning({ id: RegistrationDrafts_Table.id });
         if (!draft) throw new Error('Failed to create registration draft');
         await countStep(tx, input.source, 'started', createdAt);
         const result = {
-            registrationId: draft.id, accessToken,
+            registrationId: draft.id,
+            accessToken,
             registrationPath: '/register/' + draft.id + '/' + accessToken,
             expiresAt: expiresAt.toISOString(),
         };
         await saveReplay(tx, replay, result);
-        if (replay?.kind === 'new') await tx.update(RegistrationActions_Table)
-            .set({ draftId: draft.id, expiresAt })
-            .where(eq(RegistrationActions_Table.keyHash, replay.keyHash));
+        if (replay?.kind === 'new')
+            await tx
+                .update(RegistrationActions_Table)
+                .set({ draftId: draft.id, expiresAt })
+                .where(eq(RegistrationActions_Table.keyHash, replay.keyHash));
         return result;
     });
 }
@@ -325,9 +363,17 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
     const at = new Date();
     const draft = await db.transaction(async (tx) => {
         const row = await readDraft(tx, input);
-        const replay = await claimReplay(tx, 'email/send', input.idempotencyKey, {
-            registrationId: input.registrationId, accessToken: input.accessToken, email: input.email,
-        }, row.id);
+        const replay = await claimReplay(
+            tx,
+            'email/send',
+            input.idempotencyKey,
+            {
+                registrationId: input.registrationId,
+                accessToken: input.accessToken,
+                email: input.email,
+            },
+            row.id,
+        );
         if (cachedResult(replay)) return { kind: 'cached' as const };
         if (row.emailVerifiedAt && row.emailLookupHash !== mac('email-lookup', input.email)) throw unavailable();
         // Two extra recovery emails after OTP verification cover lost cookies/devices.
@@ -418,9 +464,17 @@ export async function verifyRegistrationEmailOtp(raw: unknown) {
     return db
         .transaction(async (tx) => {
             const row = await readDraft(tx, input);
-            const replay = await claimReplay(tx, 'email/verify', input.idempotencyKey, {
-                registrationId: input.registrationId, accessToken: input.accessToken, code: input.code,
-            }, row.id);
+            const replay = await claimReplay(
+                tx,
+                'email/verify',
+                input.idempotencyKey,
+                {
+                    registrationId: input.registrationId,
+                    accessToken: input.accessToken,
+                    code: input.code,
+                },
+                row.id,
+            );
             const restored = cachedResult<{ verified: true; proof: string }>(replay);
             if (restored) return { error: false as const, proof: restored.proof };
             const at = new Date();
@@ -434,9 +488,15 @@ export async function verifyRegistrationEmailOtp(raw: unknown) {
                     .set({ otpAttempts: row.otpAttempts + 1 })
                     .where(eq(RegistrationDrafts_Table.id, row.id));
                 // Replayed wrong code never consumes another attempt.
-                if (replay?.kind === 'new') await tx.update(RegistrationActions_Table).set({
-                    state: 'completed', resultErrorStatus: 401, resultErrorCode: 'EMAIL_VERIFICATION_FAILED',
-                }).where(eq(RegistrationActions_Table.keyHash, replay.keyHash));
+                if (replay?.kind === 'new')
+                    await tx
+                        .update(RegistrationActions_Table)
+                        .set({
+                            state: 'completed',
+                            resultErrorStatus: 401,
+                            resultErrorCode: 'EMAIL_VERIFICATION_FAILED',
+                        })
+                        .where(eq(RegistrationActions_Table.keyHash, replay.keyHash));
                 return { error: true as const };
             }
             const verifiedAt = row.emailVerifiedAt ?? at;
@@ -484,10 +544,18 @@ export async function verifyRegistrationX(raw: unknown) {
     const ready = await db.transaction(async (tx) => {
         const row = await readDraft(tx, input);
         verifyProof(input.proof, row.id, row.emailVerifiedAt);
-        const replay = await claimReplay(tx, 'x/verify', input.idempotencyKey, {
-            registrationId: input.registrationId, accessToken: input.accessToken,
-            proof: input.proof, postId: input.postId,
-        }, row.id);
+        const replay = await claimReplay(
+            tx,
+            'x/verify',
+            input.idempotencyKey,
+            {
+                registrationId: input.registrationId,
+                accessToken: input.accessToken,
+                proof: input.proof,
+                postId: input.postId,
+            },
+            row.id,
+        );
         if (cachedResult(replay)) return { alreadyVerified: true as const, replay };
         if (!row.xStartedAt) throw unavailable();
         if (row.xVerifiedAt) {
@@ -497,7 +565,8 @@ export async function verifyRegistrationX(raw: unknown) {
             }
             throw new McpHttpError(409, 'X_ALREADY_VERIFIED', 'This registration has a verified post');
         }
-        const [priorUse] = await tx.select({ postId: RegistrationUsedXPosts_Table.postId })
+        const [priorUse] = await tx
+            .select({ postId: RegistrationUsedXPosts_Table.postId })
             .from(RegistrationUsedXPosts_Table)
             .where(eq(RegistrationUsedXPosts_Table.postId, input.postId))
             .limit(1);
