@@ -12,6 +12,7 @@ if [[ "${CI:-}" != "true" || "${GITHUB_ACTIONS:-}" != "true" ||
 fi
 case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
     pull_request:integration/iron-bro-2-professional-network:* | \
+    pull_request:integration/privacy-network-redesign:* | \
     pull_request:develop:* | \
     pull_request:master:* | \
     push::develop | \
@@ -98,24 +99,32 @@ test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_deliveries WHERE 
 # against the POPULATED database: it can silently drop production data.
 for migration in \
     migrateReportDataMinimization.sql \
-    migrateReporterIdentity.sql \
     migrateContributionRestrictions.sql \
     migrateCheckModelProvenance.sql \
     migrateFrozenReviewSelection.sql \
     migrateReviewAgentAssignments.sql \
     migrateReviewLifecycleIntents.sql \
     migrateSources.sql \
+    migrateSignalSetType.sql \
+    migrateThresholdPolicies.sql \
     migrateAgentIdentity.sql \
-    migrateAgentVerdictConsensus.sql; do
+    migrateSignalPublicationProposals.sql \
+    migratePlatformFeedback.sql \
+    migrateAgentVerdictConsensus.sql \
+    migrateReviewNotesRemoval.sql \
+    migrateRemoveReporterProfilesExpand.sql \
+    migrateRemoveReporterProfilesContract.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
 
-# Install current source affiliation guards after the forward-only consolidation.
+# Install current source affiliation and review-assignment guards after the forward-only consolidation.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
 
 # Strict canonical readiness and persisted data invariants after the upgrade.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
 DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
+DATABASE_URL="$upgrade_url" npm exec -- tsx backend/server/scripts/verifyDbStartup.ts
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
 DO $verify$
 BEGIN
@@ -123,8 +132,15 @@ BEGIN
        OR (SELECT count(*) FROM ironbros i JOIN users u ON u.id=i.user_id WHERE u.auth_issuer='finalization-pre-v2') <> 2
        OR (SELECT count(*) FROM subscriptions WHERE provider_subscription_id='historic-subscription') <> 1
        OR (SELECT count(*) FROM review_profiles WHERE name='historic-saved-review-filter') <> 1
-       OR (SELECT count(*) FROM reporter_profiles WHERE linkedin_id='historic-reporter-fixture'
-            AND first_name='Historical' AND display_name LIKE 'Meatbag-%') <> 1
+       OR to_regclass('reporter_profiles') IS NOT NULL
+       OR (SELECT count(*) FROM information_schema.columns
+            WHERE table_name='review_checks' AND column_name IN ('user_note','signal_feedback_note')) <> 0
+       OR (SELECT count(*) FROM information_schema.columns
+            WHERE table_name='platform_feedback' AND column_name='reporter_profile_user_id') <> 0
+       OR (SELECT count(*) FROM pg_constraint
+            WHERE conname IN ('signals_reporter_null', 'signal_proposals_reporter_null')
+              AND convalidated) <> 2
+       OR (SELECT count(*) FROM signal_statistics WHERE parameter='userNote') <> 0
        OR (SELECT count(*) FROM review_sessions WHERE name='historic-paid-open-review'
             AND status='open' AND selection_snapshot IS NULL AND created_tier='premium') <> 1
        OR (SELECT count(*) FROM signal_deliveries WHERE is_premium AND is_reported
