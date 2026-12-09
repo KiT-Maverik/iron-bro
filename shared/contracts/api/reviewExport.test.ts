@@ -82,7 +82,9 @@ test('cancelled export preserves pending/skipped/withheld and observed score', (
 
 test('committed v1 golden fixture remains readable independently of changing MCP schemas', () => {
     // This fixture is a literal archived JSON document, NOT generated from current MCP wire schemas.
-    const file: unknown = JSON.parse(readFileSync(new URL('./fixtures/ironbro-review-v1.json', import.meta.url), 'utf8'));
+    const file: unknown = JSON.parse(
+        readFileSync(new URL('./fixtures/ironbro-review-v1.json', import.meta.url), 'utf8'),
+    );
     const parsed = readPortableReview(file);
     assert.equal(parsed.format, 'ironbro.review');
     assert.equal(parsed.version, 1);
@@ -95,16 +97,26 @@ test('committed v1 golden fixture remains readable independently of changing MCP
     assert.equal(parsed.checks[3]?.userVerdict, 'withheld');
     const frozenKeys = Object.keys(ReviewExport_V1_Review_Schema.shape).sort();
     assert.deepEqual(Object.keys(parsed.review).sort(), frozenKeys);
-    assert.throws(() => readPortableReview({
-        ...parsed, review: { ...parsed.review, aFutureMcpOnlyRequiredField: 'value' },
-    }));
+    assert.throws(() =>
+        readPortableReview({
+            ...parsed,
+            review: { ...parsed.review, aFutureMcpOnlyRequiredField: 'value' },
+        }),
+    );
     assert.throws(() => readPortableReview({ ...parsed, format: 'another.product' }));
     assert.throws(() => readPortableReview({ ...parsed, version: 2 }), /Unsupported review file version/);
-    assert.throws(() => readPortableReview({
-        ...parsed,
-        checks: [{ ...parsed.checks[0], signalId: '<script>alert(1)</script>' }, ...parsed.checks.slice(1)],
-    }));
-    assert.throws(() => readPortableReview({
-        ...parsed, review: { ...parsed.review, checked: 99 },
-    }), /totals/);
+    assert.throws(() =>
+        readPortableReview({
+            ...parsed,
+            checks: [{ ...parsed.checks[0], signalId: '<script>alert(1)</script>' }, ...parsed.checks.slice(1)],
+        }),
+    );
+    assert.throws(
+        () =>
+            readPortableReview({
+                ...parsed,
+                review: { ...parsed.review, checked: 99 },
+            }),
+        /totals/,
+    );
 });

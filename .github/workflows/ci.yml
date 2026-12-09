@@ -126,7 +126,6 @@ jobs:
                   "$TEST_RUNNER/node_modules/.bin/playwright" install --with-deps chromium
                   PLAYWRIGHT_ENTRY="$TEST_RUNNER/node_modules/playwright/index.js" node frontend/web/scripts/offlineViewer.browser.mjs
 
-
     postgres-integration:
         name: Review DB integration
         # Full-quality PRs, ALL master-bound release PRs and post-merge

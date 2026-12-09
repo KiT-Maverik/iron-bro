@@ -18,7 +18,9 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_ENTRY || 'playwright');
 const webRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const repoRoot = resolve(webRoot, '../..');
-const golden = JSON.parse(readFileSync(resolve(repoRoot, 'shared/contracts/api/fixtures/ironbro-review-v1.json'), 'utf8'));
+const golden = JSON.parse(
+    readFileSync(resolve(repoRoot, 'shared/contracts/api/fixtures/ironbro-review-v1.json'), 'utf8'),
+);
 const json = JSON.stringify(golden);
 const marker = golden.checks[0].signalId;
 let authCalls = 0;
@@ -40,15 +42,20 @@ async function waitFor(url, ms = 70000) {
         try {
             const response = await fetch(url, { signal: AbortSignal.timeout(1800) });
             if (response.status < 500) return;
-        } catch { /* Next production startup has not completed yet. */ }
+        } catch {
+            /* Next production startup has not completed yet. */
+        }
         await delay(350);
     }
     throw new Error('Next production server did not become ready');
 }
 async function openBackend() {
     backend = createServer((request, response) => {
-        if (request.url !== '/api/web/me' || request.method !== 'GET' ||
-            !request.headers.authorization?.startsWith('Bearer ibweb_')) {
+        if (
+            request.url !== '/api/web/me' ||
+            request.method !== 'GET' ||
+            !request.headers.authorization?.startsWith('Bearer ibweb_')
+        ) {
             response.writeHead(403, { 'Content-Type': 'application/json' });
             response.end('{"code":"UNAUTHORIZED"}');
             return;
@@ -62,21 +69,34 @@ async function openBackend() {
 }
 function browserChecks(page) {
     const outgoing = [];
-    page.on('request', (request) => outgoing.push({
-        url: request.url(),
-        method: request.method(),
-        body: request.postData(),
-    }));
+    page.on('request', (request) =>
+        outgoing.push({
+            url: request.url(),
+            method: request.method(),
+            body: request.postData(),
+        }),
+    );
     return {
-        reset: () => { outgoing.length = 0; },
+        reset: () => {
+            outgoing.length = 0;
+        },
         assertNoLeak(label) {
-            const leaks = outgoing.filter(({ url, body }) =>
-                url.includes(marker) || Boolean(body && (body.includes(marker) ||
-                    body.includes('"format":"ironbro.review"') || body.includes('aFutureMcpOnlyRequiredField')))
+            const leaks = outgoing.filter(
+                ({ url, body }) =>
+                    url.includes(marker) ||
+                    Boolean(
+                        body &&
+                        (body.includes(marker) ||
+                            body.includes('"format":"ironbro.review"') ||
+                            body.includes('aFutureMcpOnlyRequiredField')),
+                    ),
             );
             assert.deepEqual(leaks, [], label + ': export data must never enter network requests');
-            assert.equal(outgoing.filter(({ method }) => !['GET', 'HEAD'].includes(method)).length, 0,
-                label + ': client file interactions cannot initiate write requests');
+            assert.equal(
+                outgoing.filter(({ method }) => !['GET', 'HEAD'].includes(method)).length,
+                0,
+                label + ': client file interactions cannot initiate write requests',
+            );
         },
     };
 }
@@ -103,11 +123,22 @@ function fiftyOneRows() {
             ...golden.review,
             status: 'completed',
             completedAt: '2026-12-09T12:00:00.000Z',
-            issuedDeliveries: 1, issuedChecks: 51, uniqueSignals: 51,
-            checked: 51, skipped: 0, withheld: 0, pending: 0,
-            notFound: 51, suspected: 0, notApplicable: 0, acceptedFindings: 0,
-            coverage: 1, disclosureCompletion: 1, score: 100,
-            scoreNumerator: 51, scoreDenominator: 51,
+            issuedDeliveries: 1,
+            issuedChecks: 51,
+            uniqueSignals: 51,
+            checked: 51,
+            skipped: 0,
+            withheld: 0,
+            pending: 0,
+            notFound: 51,
+            suspected: 0,
+            notApplicable: 0,
+            acceptedFindings: 0,
+            coverage: 1,
+            disclosureCompletion: 1,
+            score: 100,
+            scoreNumerator: 51,
+            scoreDenominator: 51,
         },
         checks: rows,
     };
@@ -129,18 +160,24 @@ try {
         },
         stdio: ['ignore', 'pipe', 'pipe'],
     });
-    next.stdout.on('data', (chunk) => { output.push(String(chunk).slice(0, 1000)); });
-    next.stderr.on('data', (chunk) => { output.push(String(chunk).slice(0, 1000)); });
+    next.stdout.on('data', (chunk) => {
+        output.push(String(chunk).slice(0, 1000));
+    });
+    next.stderr.on('data', (chunk) => {
+        output.push(String(chunk).slice(0, 1000));
+    });
     await waitFor(url);
     browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
     context = await browser.newContext();
-    await context.addCookies([{
-        name: 'ironbro_review_session',
-        value: 'ibweb_' + 'a'.repeat(64),
-        url,
-        httpOnly: true,
-        sameSite: 'Lax',
-    }]);
+    await context.addCookies([
+        {
+            name: 'ironbro_review_session',
+            value: 'ibweb_' + 'a'.repeat(64),
+            url,
+            httpOnly: true,
+            sameSite: 'Lax',
+        },
+    ]);
     const page = await context.newPage();
     const spy = browserChecks(page);
     const response = await page.goto(url + '/reviews/viewer', { waitUntil: 'networkidle' });
@@ -162,21 +199,30 @@ try {
     // The real file picker takes the same client-only parsing route.
     const picker = page.getByLabel('Select Iron Bro review JSON (up to 8 MiB)');
     await picker.setInputFiles({
-        name: 'archived-review.json', mimeType: 'application/json', buffer: Buffer.from(json),
+        name: 'archived-review.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(json),
     });
     await page.getByRole('heading', { name: 'Offline review summary' }).waitFor();
     spy.assertNoLeak('reading local file without backend');
 
     await pasteFile(page, JSON.stringify({ ...golden, version: 2030 }));
     await expectAlert(page, 'Unsupported review file version');
-    assert.equal((await page.locator('body').innerText()).includes(marker), false,
-        'invalid file contents must not be reflected');
+    assert.equal(
+        (await page.locator('body').innerText()).includes(marker),
+        false,
+        'invalid file contents must not be reflected',
+    );
     spy.assertNoLeak('rejecting unsupported version');
 
     const poison = '<img src=x onerror="window.__ironbro_xss=1">';
-    await pasteFile(page, JSON.stringify({
-        ...golden, checks: [{ ...golden.checks[0], signalId: poison }, ...golden.checks.slice(1)],
-    }));
+    await pasteFile(
+        page,
+        JSON.stringify({
+            ...golden,
+            checks: [{ ...golden.checks[0], signalId: poison }, ...golden.checks.slice(1)],
+        }),
+    );
     await expectAlert(page, 'Invalid or incompatible review JSON');
     assert.equal(await page.evaluate(() => window.__ironbro_xss), undefined);
     assert.equal(await page.locator('img[src="x"]').count(), 0);
@@ -189,7 +235,8 @@ try {
     spy.assertNoLeak('oversize paste');
 
     await picker.setInputFiles({
-        name: 'too-large.json', mimeType: 'application/json',
+        name: 'too-large.json',
+        mimeType: 'application/json',
         buffer: Buffer.alloc(8 * 1024 * 1024 + 1, 0x78),
     });
     await expectAlert(page, 'File is too large');
@@ -197,7 +244,7 @@ try {
 
     await pasteFile(page, JSON.stringify(fiftyOneRows()));
     await page.getByRole('heading', { name: 'Individual checks' }).waitFor();
-    assert.equal(await page.getByRole('row').count() >= 50, true);
+    assert.equal((await page.getByRole('row').count()) >= 50, true);
     const nextPage = page.getByRole('button', { name: 'Next', exact: true });
     await nextPage.focus();
     await page.keyboard.press('Enter');
@@ -209,13 +256,20 @@ try {
     assert.equal(await page.getByLabel('Or paste review JSON').count(), 1, 'file input is explicitly labelled');
     spy.assertNoLeak('keyboard pagination without backend');
 
-    console.log('Offline viewer real Chromium acceptance: PASS (network privacy, file/paste, XSS, version, size, keyboard and accessibility basics)');
+    console.log(
+        'Offline viewer real Chromium acceptance: PASS (network privacy, file/paste, XSS, version, size, keyboard and accessibility basics)',
+    );
 } catch (error) {
     console.error('Offline viewer browser acceptance failed:', error);
     process.exitCode = 1;
 } finally {
     await context?.close().catch(() => {});
     await browser?.close().catch(() => {});
-    if (next) { next.kill('SIGTERM'); }
-    if (backend) { backend.closeAllConnections(); backend.close(); }
+    if (next) {
+        next.kill('SIGTERM');
+    }
+    if (backend) {
+        backend.closeAllConnections();
+        backend.close();
+    }
 }
