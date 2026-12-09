@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { agentSchema, keySchema } from '../_lib/server';
 import styles from '../account.module.css';
@@ -29,25 +29,33 @@ export function KeyManager({ agents, keys, initialAgent }: { agents: Agent[]; ke
         agents.find((v) => v.ironbroId === initialAgent)?.ironbroId ?? agents[0]?.ironbroId ?? '',
     );
     const [pending, setPending] = useState<Pending | null>(null);
+    // State updates are asynchronous; this ref serializes same-tick DOM activations.
+    const inFlight = useRef(false);
+    const pendingRef = useRef<Pending | null>(null);
+    const secretRef = useRef<Secret | null>(null);
     const [secret, setSecret] = useState<Secret | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
     const active = keys.filter((key) => key.ironbroId === selected);
     async function perform(action: Mutation, credentialId?: string) {
-        if (!selected || busy || secret) return;
+        if (!selected || inFlight.current || secretRef.current) return;
+        inFlight.current = true;
         if (
             action === 'revoke' &&
             !window.confirm(
                 'Revoke this API key? Existing MCP connections and sessions using this key will stop working immediately.',
             )
-        )
+        ) {
+            inFlight.current = false;
             return;
+        }
         const idempotencyKey =
-            pending?.action === action && pending.ironbroId === selected && pending.credentialId === credentialId
-                ? pending.idempotencyKey
+            pendingRef.current?.action === action && pendingRef.current.ironbroId === selected && pendingRef.current.credentialId === credentialId
+                ? pendingRef.current.idempotencyKey
                 : crypto.randomUUID();
         const attempt = { action, credentialId, ironbroId: selected, idempotencyKey };
+        pendingRef.current = attempt;
         setPending(attempt);
         setBusy(true);
         setError(null);
@@ -75,21 +83,26 @@ export function KeyManager({ agents, keys, initialAgent }: { agents: Agent[]; ke
                     typeof data.data.credentialId !== 'string'
                 )
                     throw new Error('Invalid key response');
-                setSecret({ apiKey: data.data.apiKey, credentialId: data.data.credentialId, idempotencyKey });
+                const delivered = { apiKey: data.data.apiKey, credentialId: data.data.credentialId, idempotencyKey };
+                secretRef.current = delivered;
+                setSecret(delivered);
                 setMessage('Copy and store this key now. It will never appear in your key list.');
             } else {
                 setMessage('Credential revoked. Existing clients must be reconfigured.');
+                pendingRef.current = null;
                 setPending(null);
             }
             router.refresh();
         } catch {
             setError('Network response lost. Retry this same action to recover its result (up to 15 minutes).');
         } finally {
+            inFlight.current = false;
             setBusy(false);
         }
     }
     async function acknowledge() {
-        if (!secret || busy) return;
+        if (!secretRef.current || inFlight.current) return;
+        inFlight.current = true;
         setBusy(true);
         setError(null);
         try {
@@ -101,12 +114,15 @@ export function KeyManager({ agents, keys, initialAgent }: { agents: Agent[]; ke
                 setError('Acknowledgement failed. Keep the key saved and retry.');
                 return;
             }
+            secretRef.current = null;
+            pendingRef.current = null;
             setSecret(null);
             setPending(null);
             setMessage('Key acknowledged. Its temporary recoverable copy has been deleted.');
         } catch {
             setError('Could not acknowledge. Keep the key saved and retry.');
         } finally {
+            inFlight.current = false;
             setBusy(false);
         }
     }
@@ -124,6 +140,7 @@ export function KeyManager({ agents, keys, initialAgent }: { agents: Agent[]; ke
                             disabled={busy || Boolean(secret)}
                             onChange={(event) => {
                                 setSelected(event.target.value);
+                                pendingRef.current = null;
                                 setPending(null);
                                 setError(null);
                                 setMessage(null);

@@ -1,8 +1,12 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import styles from '../account.module.css';
 
 export function PasswordSettings({ email, hasPassword }: { email: string; hasPassword: boolean }) {
+    const router = useRouter();
+    const [passwordEnabled, setPasswordEnabled] = useState(hasPassword);
+    useEffect(() => { setPasswordEnabled(hasPassword); }, [hasPassword]);
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
     const [busy, setBusy] = useState(false);
@@ -30,6 +34,8 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
             }
             setPassword('');
             setConfirmation('');
+            setPasswordEnabled(!remove);
+            router.refresh();
             setMessage(
                 remove
                     ? 'Password removed. Email OTP remains available.'
@@ -43,7 +49,7 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
     }
     return (
         <section className={styles.panel}>
-            <h2>{hasPassword ? 'Change password' : 'Set optional password'}</h2>
+            <h2>{passwordEnabled ? 'Change password' : 'Set optional password'}</h2>
             <p className={styles.muted}>
                 Email-code login always remains available. Changing a password invalidates all other Meatbag sessions.
                 This account email is verified and cannot be edited here.
@@ -90,7 +96,7 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
                     Save password
                 </button>
             </form>
-            {hasPassword && (
+            {passwordEnabled && (
                 <div className={styles.actions}>
                     <button
                         type="button"
