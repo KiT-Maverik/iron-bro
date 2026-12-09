@@ -2,14 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import supertest from 'supertest';
 import { createApp } from '../../app.js';
-import { WebAnonymizationPreference_Response_Schema } from '@iron-bro/contracts/api';
+import { WebAnonymizationPreference_Response_Schema, readPortableReview } from '@iron-bro/contracts/api';
 import { after, before, test } from 'node:test';
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_POINTS, calculateConsensusScore } from '@iron-bro/db/safe';
 import { rebuildSignalScores } from './signalScoring.service.js';
 import { rebuildReviewSessionStatistics } from './reviewSessionStatistics.service.js';
 import { getReviewSessionResults, exportClosedReviewJson } from './reviewResults.service.js';
-import { readPortableReview } from '@iron-bro/contracts/api';
 import {
     anonymizeDueClosedReviews,
     anonymizeReviewSession,
