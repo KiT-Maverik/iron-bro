@@ -57,7 +57,8 @@ test('modal OTP: invalid/expired code, success cookie and authenticated header w
     await expect(page.getByRole('dialog')).toBeVisible();
     const otp = page.getByLabel('Eight-digit email code');
     await expect(otp).toBeVisible();
-    await expect(otp).toBeFocused();
+    await expect(otp).not.toBeFocused();
+    await expect(page.getByRole('button', { name: 'Close login dialog' })).toBeFocused();
 
     await otp.fill('00000000');
     await page.getByRole('button', { name: 'Verify and sign in' }).click();
@@ -117,7 +118,7 @@ test('busy submit prevents duplicate sends and Escape dismissal', async ({ page,
     expect(stats.start).toBe(1);
 });
 
-test('resend cooldown, change email, and focused return to OTP are kept inside dialog', async ({ page, request }) => {
+test('resend cooldown and change email do not automatically focus input fields', async ({ page, request }) => {
     await page.clock.install();
     await openLogin(page);
     await page.getByLabel('Email', { exact: true }).fill('verified@example.com');
@@ -125,9 +126,11 @@ test('resend cooldown, change email, and focused return to OTP are kept inside d
     await expect(page.getByRole('button', { name: /Resend code in/ })).toBeDisabled();
     await page.clock.fastForward(61_000);
     await page.getByRole('button', { name: 'Resend code', exact: true }).click();
-    await expect(page.getByLabel('Eight-digit email code')).toBeFocused();
+    await expect(page.getByText('A new code has been requested. Check your email.')).toBeVisible();
+    await expect(page.getByLabel('Eight-digit email code')).not.toBeFocused();
     await page.getByRole('button', { name: 'Change email' }).click();
     await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Email', { exact: true })).not.toBeFocused();
     const stats = await (await request.get(authOrigin + '/_stats')).json();
     expect(stats.start).toBe(2);
 });
@@ -144,6 +147,10 @@ test('Escape/Close restores trigger focus; Tab and Shift+Tab stay within the mod
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Close login dialog' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('tab', { name: 'Email code' })).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(page.getByLabel('Email', { exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Close login dialog' }).click();
     await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeFocused();
@@ -171,6 +178,7 @@ test('login modal tabs and secret visibility controls', async ({ page }) => {
 
     await expect(emailTab).toHaveAttribute('aria-selected', 'true');
     await passwordTab.click();
+    await expect(passwordTab).toBeFocused();
     const password = dialog.getByLabel('Password', { exact: true });
     await password.fill('sample-password');
     await dialog.getByRole('button', { name: 'Show Password' }).click();
@@ -182,7 +190,9 @@ test('login modal tabs and secret visibility controls', async ({ page }) => {
     await agentTab.focus();
     await agentTab.press('ArrowRight');
     await expect(emailTab).toHaveAttribute('aria-selected', 'true');
+    await expect(emailTab).toBeFocused();
     await agentTab.click();
+    await expect(agentTab).toBeFocused();
     const agentKey = dialog.getByLabel('Iron Bro API key', { exact: true });
     await agentKey.fill('example-credential');
     await dialog.getByRole('button', { name: 'Show Iron Bro API key' }).click();
