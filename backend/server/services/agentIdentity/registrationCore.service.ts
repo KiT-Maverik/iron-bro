@@ -14,6 +14,7 @@ import {
     Ironbros_Table,
     Meatbags_Table,
     RegistrationDrafts_Table,
+    RegistrationActions_Table,
     RegistrationFunnelDaily_Table,
     RegistrationUsedXPosts_Table,
     Users_Table,
@@ -45,6 +46,8 @@ const signupInput = z
         displayName: z.string().trim().min(2).max(64),
         bio: z.string().trim().max(500).optional(),
         source: z.enum(['web', 'mcp']),
+        email: z.email().max(254).transform((value) => value.trim().toLowerCase()).optional(),
+        idempotencyKey: z.uuid().optional(),
     })
     .strict();
 const emailInput = draftInput.extend({
@@ -52,10 +55,11 @@ const emailInput = draftInput.extend({
         .email()
         .max(254)
         .transform((value) => value.trim().toLowerCase()),
+    idempotencyKey: z.uuid().optional(),
 });
-const codeInput = draftInput.extend({ code: z.string().regex(/^[0-9]{8}$/) });
+const codeInput = draftInput.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid().optional() });
 const proofInput = draftInput.extend({ proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/) });
-const postInput = proofInput.extend({ postId: z.string().regex(/^[0-9]{10,20}$/) });
+const postInput = proofInput.extend({ postId: z.string().regex(/^[0-9]{10,20}$/), idempotencyKey: z.uuid().optional() });
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DraftAccess = z.infer<typeof draftInput>;
@@ -96,6 +100,76 @@ function unseal(envelope: string, purpose: string): string {
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(Buffer.from(rawData, 'base64url')), decipher.final()]).toString('utf8');
 }
+
+/**
+ * Durable idempotency is scoped to a random client UUID plus operation. A
+ * stored receipt includes only a keyed digest of the canonical request and a
+ * purpose-sealed response. The only raw capability/proof persisted is AEAD
+ * ciphertext, which is deleted with the one-hour draft.
+ *
+ * External provider effects use a committed pending receipt first, then
+ * transition to completed. On an indeterminate provider crash, the pending
+ * receipt fails closed: it is NEVER safe to charge/send twice with that key.
+ */
+type ReplayOperation = 'create' | 'email/send' | 'email/verify' | 'x/verify';
+type ReplayClaim = { kind: 'new'; keyHash: string } | { kind: 'cached'; value: unknown };
+type ReplayPayload = Record<string, string | null | undefined>;
+function fingerprint(operation: ReplayOperation, input: ReplayPayload): string {
+    const stable = JSON.stringify(Object.entries(input)
+        .filter(([, value]) => value !== undefined)
+        .sort(([a], [b]) => a.localeCompare(b)));
+    return mac('replay-payload', operation + ':' + stable);
+}
+async function claimReplay(
+    tx: Tx,
+    operation: ReplayOperation,
+    key: string | undefined,
+    payload: ReplayPayload,
+    draftId?: string,
+): Promise<ReplayClaim | null> {
+    if (!key) return null; // Web may perform deliberately non-idempotent actions.
+    const keyHash = mac('replay-key', operation + ':' + key);
+    const payloadHash = fingerprint(operation, payload);
+    const [inserted] = await tx.insert(RegistrationActions_Table).values({
+        keyHash, operation, payloadHash, draftId: draftId ?? null,
+        state: 'pending',
+        expiresAt: new Date(Date.now() + 60 * 60_000),
+    }).onConflictDoNothing().returning({ keyHash: RegistrationActions_Table.keyHash });
+    if (inserted) return { kind: 'new', keyHash };
+    const [existing] = await tx.select().from(RegistrationActions_Table)
+        .where(eq(RegistrationActions_Table.keyHash, keyHash)).for('update').limit(1);
+    if (!existing || existing.operation !== operation || existing.payloadHash !== payloadHash)
+        throw new McpHttpError(409, 'IDEMPOTENCY_CONFLICT', 'The same action ID was used with different input');
+    if (existing.state === 'pending')
+        throw new McpHttpError(409, 'IDEMPOTENCY_PENDING', 'Original request is still processing or its outcome is unknown');
+    if (existing.resultErrorCode)
+        throw new McpHttpError(existing.resultErrorStatus ?? 409, existing.resultErrorCode, 'The original operation failed');
+    if (!existing.resultCiphertext) throw new Error('Completed operation is missing its sealed receipt');
+    return { kind: 'cached', value: JSON.parse(unseal(existing.resultCiphertext, 'replay-result')) as unknown };
+}
+async function saveReplay(
+    tx: Tx,
+    claim: ReplayClaim | null,
+    result: unknown,
+): Promise<void> {
+    if (!claim || claim.kind !== 'new') return;
+    await tx.update(RegistrationActions_Table)
+        .set({ state: 'completed', resultCiphertext: seal(JSON.stringify(result), 'replay-result') })
+        .where(eq(RegistrationActions_Table.keyHash, claim.keyHash));
+}
+async function failReplay(
+    claim: ReplayClaim | null,
+    error: McpHttpError,
+): Promise<void> {
+    if (!claim || claim.kind !== 'new') return;
+    await db.update(RegistrationActions_Table).set({
+        state: 'completed', resultErrorCode: error.code, resultErrorStatus: error.status,
+    }).where(eq(RegistrationActions_Table.keyHash, claim.keyHash));
+}
+function cachedResult<T>(claim: ReplayClaim | null): T | null {
+    return claim?.kind === 'cached' ? claim.value as T : null;
+}
+
 const codeHash = (id: string, code: string) => mac('otp', id + ':' + code);
 const codeChallenge = (id: string) => 'IB-' + mac('x-challenge', id).slice(0, 16).toUpperCase();
 const continuationProof = (id: string, at: Date) =>
