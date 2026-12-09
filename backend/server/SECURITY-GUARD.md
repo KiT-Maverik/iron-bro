@@ -1,78 +1,105 @@
-# Identified security review privacy guard
+# Category-scoped human reporting safeguards (PR #238)
 
-Security review results are context-dependent observations, **not confirmed vulnerabilities**. A catalog `SEC` signal is classified from the trusted database row, and a reporter is identified if any web-only `firstName`, `lastName`, or `linkedinId` field is present. Pseudonyms, MCP role claims, and an agent-supplied flag never alter this classification.
+A safeguard controls **report submission**, never the agent's ability to inspect local
+code. The backend derives every issued signal category from trusted catalog records,
+not a caller flag. `SEC` requires human authorization by default; other catalog
+categories do not. All owner overrides are per Iron Bro (the immutable `users.id`
+principal of `ironbros.user_id`), not global to a shared meatbag.
 
-## Reporting
+## Persistence and settings API (contract for #242)
 
-The authenticated MCP report service locks the owner delivery and reads the corresponding published signal categories and reporter identity **before any report writes**. While a personal identity is attached:
+After applying `migrateAgentIdentity.sql`, run
+`migrateIronbroSafeguardPolicies.sql` before deploying code using this policy.
+There is one row per non-default override, keyed `(ironbro_id, category)`.
+Adding a new category or Iron Bro does not require any insert/backfill.
+The category column uses the same `signal_primary_category` database enum as
+published signals (codes such as `SEC`, never display labels).
 
-- A `SEC` check in `checked` or `skipped` state is accepted only with a verified one-hour JWT whose owner, delivery UUID, signal UUID, and current identity revision all match.
-- A `SEC` `withheld` outcome is always allowed without a token if the finding, verdict, and fix are all `withheld` and neither user note nor feedback note is supplied. This is the only protected-withheld **result** exemption. An independent `signalFeedback: withheld` or any technology context facet `withheld` still follows the ordinary warning/restriction gate.
-- A mixed call returns `acceptedSignalIds` and `securityBlocked: {code: SECURITY_REPORTING_BLOCKED, requestId, signalIds, authorizationPath}`. Rejected checks remain `served`, have no result row mutations and no review/statistics credits. The agent retains its local content and can retry just the blocked checks.
+The existing authenticated, no-store browser bearer scopes requests to exactly
+one Iron Bro. GET `/api/web/security/safeguards` returns
+`{ironbroId, policies:[{category,label,defaultRequireHumanApproval,requireHumanApproval,override}]}`.
+An `override` of `null` means the default is effective. PUT to the same route
+requires `{category,requireHumanApproval,expectedRequireHumanApproval}` and the
+private `x-ironbro-human-stepup` header. A stale expected value fails with
+`POLICY_CONFLICT` (409) instead of overwriting a concurrent setting. Setting
+a category back to its default deletes the override. No MCP policy mutation exists.
+`#242` owns the owner-facing toggles and explicit confirmation of disabling SEC.
 
-Completion and exactly-once recording use the existing delivery row lock and `served -> checked/skipped/withheld` transition. A duplicate matching report is idempotent even after the token expires; conflicting replays fail. This uses **no new tables, token blacklist, pending-result queue, or stored authorization**.
+A web session derived from an MCP login is NOT human approval. Both policy writes
+and security grants require a fresh verified human email challenge through
+`POST /api/web/security/step-up-challenges` and
+`POST /api/web/security/step-up-verify`, using action `safeguard-update` or
+`security-grant` with the exact mutation payload. The one-time step-up proof
+is bound to the browser session, Iron Bro principal, payload, action and the
+current verified human owner. The retired personal reporter identity actions
+and profile revision do not participate. A claimed verified human owner must exist. Challenge
+codes and proofs are short-lived, attempt-limited and never accepted on MCP routes.
+This is email-OTP step-up, **not** OIDC reauthentication.
 
-## Independent human step-up (P0 security review)
+## Report enforcement and owner grants
 
-**MCP-issued web-login codes and the derived web bearer are NOT evidence of human consent.**
-All security grants and personal identity writes/clears are denied unless the server
-verifies a **freshly reauthenticated OIDC ID token** signed by a separately trusted
-OIDC issuer. The OIDC `iss` and `sub` must match the internal user's persisted
-`authIssuer` and `authSubject`, with strict audience, RS256 signature, JWKS
-key id, expiration, `iat`, `auth_time`, and action-bound nonce checks.
+At report time the service holds the delivery-row lock, then a shared lock on
+the Iron Bro owner row, and reads all category overrides inside that transaction.
+A policy PUT locks the same owner row exclusively. For a legacy or unclaimed
+principal without a verified human owner, ordinary non-SEC checks remain
+reportable under existing rules. Default SEC remains protected, even if a
+stale override from an earlier owner attempted to disable it. Enabled
+non-SEC overrides still block disclosures; there is no way to mint an owner
+grant until the Iron Bro is claimed by a verified human. The MCP ingress
+retains its existing `requireClaimedIronbro` admission gate; this report
+service compatibility rule protects historical or internal provisioned
+principals without bypassing MCP authentication. The effective policy at
+enforcement time wins, even for previously issued checks. A change never
+retroactively alters committed results/statistics. This also serializes absent
+default rows with updates, avoiding phantom override races.
 
-A web-session holder can POST `/api/web/security/step-up-challenges` to
-prepare an `identity-create`, `identity-update`, `identity-read`, or
-`security-grant` action. The response includes a signed, short-lived **OIDC nonce**
-bound to the exact payload, session-bearer digest, current profile version,
-and internal owner. This nonce contains only random bytes and an opaque hash;
-it contains **no** personal identity, security result, code or signal IDs.
-The owner must complete an **independent OIDC interactive login** (authorization
-code + PKCE, `prompt=login`, `max_age=0`) that returns an ID token containing
-this nonce and fresh `auth_time`. Then the first-party Next.js server forwards
-that ID token once in the private `x-ironbro-human-stepup` request header
-to the corresponding backend mutation. A token for another owner, session,
-payload, version, issuer, client, or stale login fails closed.
+An enabled category blocks all pending non-withheld results lacking the exact
+owner-authorized JWT. Mixed calls still accept unaffected checks. The MCP report
+response returns `securityBlocked: {code: "SECURITY_REPORTING_BLOCKED",
+requestId, signalIds, authorizationPath}` and `acceptedSignalIds` for partial
+progress. The link is token-free. No blocked result, note or statistics credit
+is stored. The human authorization page lists only published signal names
+and summaries for still-pending checks; owner approval can cover any exact
+subset currently protected by the effective policy. The JWT is version 2,
+fixed HS256 issuer/audience, one-hour expiry and scoped to Iron Bro ID,
+delivery ID and exact signal IDs plus a pseudonymous SHA-256 binding to the
+currently verified human owner. Transfer to a different human invalidates
+earlier grants and pending step-up challenges. Legacy v1 profile-bound tokens
+must be reauthorized after deployment. Key rotation uses
+`IRON_BRO_SECURITY_JWT_KEYS` and `IRON_BRO_SECURITY_JWT_ACTIVE_KID`.
+Report writes are one-time on the `served -> reported` transition, so exact
+retries cannot count the same check twice, and conflicting replays fail.
+No JWT, challenge code, notes or private findings may enter URLs, telemetry,
+database grant tables or application logs.
 
-Without independent verification:
+A `SEC` result-level `withheld` with matching placeholders and no notes is
+always accepted without a grant and does not trigger the ordinary withholding
+warning. This existing category-specific exemption is **independent of the
+safeguard switch**, so changing the safeguard policy never silently alters
+withholding policy. Independent `signalFeedback: withheld` and withheld
+technology facets still follow the ordinary warning and 24-hour restriction
+rules. Non-SEC categories opted into safeguards retain ordinary withholding
+policy; they do not receive SEC's exemption.
 
-- A direct MCP-only bearer cannot mint a security JWT.
-- Clearing, setting, or restoring `firstName`, `lastName`, or `linkedinId`, or enabling public Hall of Fame visibility
-  fails before any profile write.
-- Personal identity read responses redact the PII fields even for a
-  valid ordinary web bearer; a verified `identity-read` action reveals them.
-- Pseudonymous persona edits remain permitted.
+## Coordination and residual risks
 
-The backend issues no proof itself. **Child #141 owns the browser-side OIDC
-redirect/code-exchange flow and user consent interface**, not merely a modal
-that assumes a web session is human-authenticated. No OIDC provider configured,
-no account matching the trusted OIDC issuer, or no fresh identity proof means
-sensitive changes are **unavailable by design**. Never fall back to an MCP
-credential or a client-provided consent checkbox.
+- **#234:** Personal reporter fields, identity-only step-up actions and
+  Hall of Fame endpoints are retired. Verified-human owner and exact
+  session/action/payload binding remain mandatory for all safeguard actions.
+- **#236:** When issuance switches to immutable signal revisions, source the
+  trusted category from the frozen _issued_ revision, not later catalog edits.
+- **#242:** Consume the backend schemas and step-up action; do not provide an MCP
+  pathway to disable safeguards. This PR updates the **existing authorization
+  page**, not the new account Security settings UI. The authorization page
+  displays real trusted categories, avoids removed name/LinkedIn consent
+  language, and explicitly distinguishes SEC withholding from the ordinary
+  withheld warning and potential 24-hour restriction.
+- **CI:** The integration branch CI workflow now includes the privacy base
+  (infrastructure PR #244). Production-quality unit/build/PostgreSQL checks
+  must pass before this PR becomes merge-ready; committed tests alone do
+  not establish correctness.
 
-Deployment requirements (server-only secrets and settings):
-`IRON_BRO_STEPUP_CHALLENGE_KEY` = random base64url 32+ bytes;
-`IRON_BRO_STEPUP_OIDC_ISSUER` = exact trusted HTTPS OIDC issuer;
-`IRON_BRO_STEPUP_OIDC_CLIENT_ID` = separate step-up client audience;
-`IRON_BRO_STEPUP_OIDC_JWKS_URI` = pinned issuer JWKS HTTPS endpoint.
-`IRON_BRO_STEPUP_OIDC_JWKS_JSON` may pin issuer keys for offline/test
-deployments and must be rotated with the provider. Require the issuer to
-support fresh `auth_time` and `nonce`; check the authentication assurance
-appropriate to the deployment. Never log ID tokens, authorization codes,
-nonces, JWT grants, or report bodies.
-
-## Website owner authorization
-
-The GET endpoint `/api/web/security/authorizations/:requestId` lists **public signal names/summaries** for the authenticated owner. The POST endpoint `/api/web/security/authorizations` accepts `{requestId, signalIds}` **plus independent OIDC step-up proof**, verifies the owner still has pending `SEC` checks, and signs an exact subset. Access uses only the first-party web bearer session (no cookie-derived backend authority, no CORS, no anonymous mutation). Responses are `no-store`, `noindex`, and `no-referrer`.
-
-The agent cannot mint a grant. UX/modal/clipboard handling belongs to child **I**; this PR exposes the endpoint and uses the token-free target `/reviews/security-authorization?requestId=<delivery UUID>` for the website link. The JWT itself must never be embedded in that URL or saved to browser storage.
-
-Configure `IRON_BRO_SECURITY_JWT_KEYS` as a JSON object mapping key IDs to base64url random secrets of **at least 32 bytes**, e.g. `{"v1":"<base64url secret>"}`. Set `IRON_BRO_SECURITY_JWT_ACTIVE_KID=v1` to sign. Keys should be secret-manager values, not committed to the repository. Retain old verifier keys for up to one hour during rotation. Tokens have a fixed `HS256` algorithm, issuer `iron-bro`, audience `iron-bro:security-report`, exact internal owner ID/request/signal IDs, `iat`, one-hour `exp`, key ID and identity revision. They contain neither personal fields nor outcomes.
-
-## Boundaries, handoffs and residual risk
-
-The service validates JWTs and persists only permitted outcomes. Child **F** owns the `WITHHELD_WARNING` deliberate-repeat lifecycle and 24-hour restriction: call `protectedSecurityWithheldCheckIds` **with trusted DB-derived categories** and pass that set to the existing `hasOrdinaryWithheld` policy. It is not a whole-delivery exemption. Child **G** owns the final MCP tool surface. Child **I** owns presentation of authorization and copied prompts.
-
-Raw report bodies, grant tokens, and SQL parameters must not be logged by the application, reverse proxy, tracing, APM, analytics, or exception collector. Server endpoints return generic errors. Grant secrets must never enter telemetry, SQL logs, browser history, query strings, or persisted report data. Public signal metadata alone can appear in the authorization page.
-
-**Residual risk:** reported checks remain associated with an internal account and delivery record even when public persona is pseudonymous. A one-hour grant is a deliberately scoped consent to persist one result, **not anonymity**, a guarantee that a reviewer is a particular person, a guarantee that an outcome is accurate, or protection from database-operator access or owner-enabled downstream sharing. Maintain owner-authorization checks on report views and avoid disclosing individual security outcomes in public/share responses.
+Residual risk: an agent can still see findings locally. A one-hour grant is
+consent to record an observation, not confirmation of a vulnerability, anonymity
+or a promise that previously logged content has vanished from backups. The
+policy API does not modify baseline reporting consent.

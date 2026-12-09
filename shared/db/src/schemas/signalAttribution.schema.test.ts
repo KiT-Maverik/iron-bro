@@ -41,10 +41,10 @@ describe('signal attribution schemas', () => {
             SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter: null }).success,
             true,
         );
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter }).success, true);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter }).success, false);
         assert.equal(
             SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter }).success,
-            true,
+            false,
         );
 
         const missing = SignalAttribution_Schema.safeParse({});
@@ -87,39 +87,23 @@ describe('signal attribution schemas', () => {
         );
     });
 
-    test('requires a safe personal LinkedIn identifier, not an externally supplied URL', () => {
-        assert.equal(SignalReporter_Schema.safeParse(reporter).success, true);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinId: 'john-smith-123' }).success, true);
-        for (const badId of [
-            '',
-            'ab',
-            '-leading-hyphen',
-            'trailing-hyphen-',
-            'https://linkedin.com/in/person',
-            'https://linkedin.com.evil.example/in/person',
-            'javascript:alert(1)',
-            '../evil',
-            'joe?redirect=https://evil.example',
-            'a'.repeat(101),
+    test('refuses legacy named reporter identity, contact details and account IDs', () => {
+        assert.equal(SignalReporter_Schema.safeParse(null).success, true);
+        for (const identity of [
+            reporter,
+            { firstName: 'Ada', lastName: 'Lovelace' },
+            { linkedinId: 'ada-lovelace' },
+            { displayName: 'Hidden human', userId: '00000000-0000-4000-8000-000000000001' },
+            {},
+            [],
         ]) {
-            assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinId: badId }).success, false);
+            assert.equal(SignalReporter_Schema.safeParse(identity).success, false);
+            assert.equal(
+                SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter: identity })
+                    .success,
+                false,
+            );
         }
-        assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/in/person' }).success,
-            false,
-        );
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, firstName: '' }).success, false);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, lastName: ' ' }).success, false);
-        assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, firstName: `Ada${String.fromCharCode(0x202e)}.exe` })
-                .success,
-            false,
-        );
-        assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, lastName: `Bob${String.fromCharCode(10)}Evil` }).success,
-            false,
-        );
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, unknown: true }).success, false);
     });
 
     test('normalizes surrounding whitespace without changing metadata semantics', () => {
@@ -127,10 +111,10 @@ describe('signal attribution schemas', () => {
             supportingPublications: [
                 { type: 'article', title: '  Research paper  ', url: '  https://example.org/paper  ' },
             ],
-            reporter: { ...reporter, firstName: '  Ada  ' },
+            reporter: null,
         });
         assert.equal(result.supportingPublications?.[0].title, 'Research paper');
         assert.equal(result.supportingPublications?.[0].url, 'https://example.org/paper');
-        assert.equal(result.reporter?.firstName, 'Ada');
+        assert.equal(result.reporter, null);
     });
 });

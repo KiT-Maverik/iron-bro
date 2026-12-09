@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { and, eq } from 'drizzle-orm';
-import { PlatformFeedback_Table, ReporterProfiles_Table, Users_Table } from '@iron-bro/db/restricted';
+import { PlatformFeedback_Table, Users_Table } from '@iron-bro/db/restricted';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { submitPlatformFeedback } from './platformFeedback.service.js';
@@ -39,7 +39,7 @@ test('feedback stores account-owned private text without publishing or requiring
 
     const [row] = await db.select().from(PlatformFeedback_Table).where(eq(PlatformFeedback_Table.id, first.feedbackId));
     assert.equal(row.userId, userId);
-    assert.equal(row.reporterProfileUserId, null);
+    assert.equal(Object.hasOwn(row, 'reporterProfileUserId'), false);
     assert.equal(row.message, input.message);
     assert.equal(row.type, 'bug');
     assert.equal(row.status, 'new');
@@ -61,25 +61,6 @@ test('feedback stores account-owned private text without publishing or requiring
         ),
         isError('IDEMPOTENCY_KEY_REUSED'),
     );
-});
-
-test('existing contributor profile is linked only to the same authenticated account', async () => {
-    await db.insert(ReporterProfiles_Table).values({
-        userId,
-        firstName: 'Integration',
-        lastName: 'Reporter',
-        linkedinId: 'integration-feedback',
-        showOnLeaderboard: false,
-    });
-    const result = await submitPlatformFeedback(
-        { ...payload('The platform documentation has a confusing sentence.'), type: 'problem' as const },
-        userId,
-    );
-    const [row] = await db
-        .select()
-        .from(PlatformFeedback_Table)
-        .where(eq(PlatformFeedback_Table.id, result.feedbackId));
-    assert.equal(row.reporterProfileUserId, userId);
 });
 
 test('concurrent submissions are serialized and limited to five new reports per hour', async () => {

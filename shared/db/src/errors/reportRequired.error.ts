@@ -18,7 +18,6 @@ export const REPORT_REQUIRED_AGENT_MESSAGE = [
     'Never infer your exact model or harness from a generic ChatGPT/Claude/Gemini label, a user-agent string or an unverified assumption. Distinguish verified platform metadata from self-reported identity.',
     'If the human cannot confirm a value, or does not want to disclose it, use "withheld" wherever the reporting schema supports it. Otherwise leave optional metadata unspecified. Never invent values to complete the report.',
     'Use the pending request ID, missing context fields and pending signal IDs supplied with this error to resume reporting, even if the original agent context is no longer available.',
-    'hasReporterProfile tells you whether the authenticated human already has a contributor profile even while a free request is blocked. Do not call get_reporter_profile merely to test existence; never create a profile or link a proposal without separate consent.',
 ].join('\n');
 
 export type ReportRequiredPendingCheck = {
@@ -36,8 +35,6 @@ export type ReportRequiredError = {
     pendingRequestId: string;
     progress: { total: number; reported: number; remaining: number };
     missingProjectContext: readonly ReportRequiredMissingFacet[];
-    /** Presence of a reporter profile on the authenticated account. */
-    hasReporterProfile: boolean;
     pendingChecks: readonly ReportRequiredPendingCheck[];
     nextAction: { tool: 'report'; requestId: string };
 };
@@ -48,7 +45,6 @@ export function createReportRequiredError(input: {
     totalChecks: number;
     pendingChecks: readonly ReportRequiredPendingCheck[];
     missingProjectContext: readonly ReportRequiredMissingFacet[];
-    hasReporterProfile: boolean;
 }): ReportRequiredError {
     return {
         code: REPORT_REQUIRED_CODE,
@@ -61,7 +57,6 @@ export function createReportRequiredError(input: {
             remaining: input.pendingChecks.length,
         },
         missingProjectContext: input.missingProjectContext,
-        hasReporterProfile: input.hasReporterProfile,
         pendingChecks: input.pendingChecks,
         nextAction: { tool: 'report', requestId: input.requestId },
     };

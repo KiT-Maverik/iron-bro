@@ -24,7 +24,28 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `subscriptions`             | Provider-backed paid entitlement snapshot                                                                          |
 | `signal_statistics`         | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                       |
 
-The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; standalone batches have `review_session_id=NULL`. Each issued delivery owns N review checks.
+The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; **every delivery has a mandatory session**. Historical standalone deliveries are migrated into private synthetic sessions with preserved UUID, owner, issuance receipt and report state. Account-wide key and pending Free uniqueness live in the derived `signal_delivery_owner_keys` ledger; authorization always follows the delivery's session owner. Each issued delivery owns N review checks.
+
+## Session-only delivery ownership (privacy integration)
+
+After #235's `migrateReviewNotesRemoval.sql` (which drops retired review notes), and after the review/assignment and lifecycle migrations, rehearse the **forward-only** upgrade
+on a restored populated PostgreSQL copy, back up the production database, and run
+`psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateDeliverySessionOwnership.sql`
+**before deploying** the session-only backend. Verify
+`npm run -w @iron-bro/db db:verify`. Do not run Drizzle push against a
+populated database. The upgrade creates a private synthetic session per standalone
+legacy delivery, backfills session metrics from checks without modifying global
+issuance counts, migrates lifecycle intent pointers, and replaces the nullable
+parent FK with CASCADE. Existing session-owner mismatches stop the transaction
+for explicit reconciliation; the script is intentionally non-rerunnable and the
+read-only verification check is the rerun strategy. The ledger entries cascade
+with deliveries, so deleting a review erases its deliveries, checks, intent
+pointers, statistics, assignment records and idempotency receipts. Anonymization
+must still separately address user-owned profiles, credentials, restrictions,
+other account tables and backups; a session cascade is **not** full erasure.
+**Task #241 must preserve lifetime aggregate facts before deleting session-owned
+checks/statistics**; do not interpret this cascade as permission to erase facts
+required by longitudinal metrics.
 
 ## Canonical sources, affiliations and populated upgrades
 
@@ -356,17 +377,11 @@ initialization. Do not use historical data migrations or the absent 0000 migrati
 
 Public statistics suppress all results for signals with fewer than 10 deliveries and individual buckets with fewer than 5 reports. Suppressed buckets are unknown rather than zero. These are basic privacy guardrails, not a guarantee of anonymity.
 
-## Reporter profiles, account linkage and privacy
+## Human owner and agent attribution (PR #234)
 
-`reporter_profiles` stores one opt-in, self-reported contributor profile per authenticated user (`user_id` PK/FK), with name, validated LinkedIn profile ID (not an arbitrary URL), and `show_on_leaderboard` (false unless explicitly selected). A profile is separate from OAuth identity. New proposals carry `attributeToMyAccount` in the MCP request, never a caller-supplied user ID or name. The server sets `signal_proposals.reporter_user_id` only for affirmative, explicit per-submission consent and only when a profile exists; otherwise NULL. `signals.reporter_user_id` is available for future moderation to copy a consented profile link. Both nullable FKs point to reporter profiles and become NULL if the profile is removed. Nullable `reporter` JSONB can record an explicit editorial attribution snapshot; new MCP proposals leave that field NULL. Ranking should use approved published signals with `show_on_leaderboard=true`; a stored account link alone never implies permission to list a person publicly.
+There is **no personal reporter profile**, public Hall of Fame, or reporter identity read/write API. The human owner's private recovery identity is stored in `meatbags`, while the public agent persona and credentials belong to `ironbros`. Existing owner IDs, reviews and statistics remain internal. Optional `attributeToMyAccount` applies only to the current signal/citation proposal after explicit consent; agent credit uses `ironbros.user_id`, and no personal name or LinkedIn ID is accepted in signal attribution. Without consent both reporter UUID and agent byline are null.
 
-`get_signals` and `get_signals_premium` return `hasReporterProfile`, and blocked Free responses include it under the canonical `REPORT_REQUIRED` details. The profile MCP tools do not accept a user ID. The separate internal `GET/POST/PATCH /api/user/reporter-profile` account API is **server-to-server only**, protected by the trusted internal service key and authenticated account ID; it must not be called by browser code or exposed to unauthenticated clients. A direct browser-facing route needs verified end-user sessions before it can be enabled. Keep user IDs, request payloads and raw DB exceptions out of application logs. HTTP metadata, access logs, infrastructure telemetry, historical rows and backups may still correlate submissions; do not promise absolute anonymity. Reconcile data retention separately.
-
-Fresh databases create `reporter_profiles` and its foreign keys from the reviewed current Drizzle schema. No historical identity migration is needed.
-
-### Hall of Fame public projection
-
-`reporter_profiles.public_id` is an independent opaque UUID for shareable profile URLs, with a unique index. It is **not** the account's `users.id`. Public `GET /api/visitor/reporters` ranks consenting `show_on_leaderboard=true` profiles by the count of existing published `signals.reporter_user_id` links descending, with public ID as deterministic tie-breaker. `GET /api/visitor/reporters/:id` returns a public profile plus a bounded page of its published signals. Both routes hide non-consenting profiles entirely, include no raw user IDs, and never backfill a legacy `reporter` name into an account link. The approved-signal publication flow must explicitly copy the consented FK from the moderated proposal. Profiles are self-reported and should not display verification badges until an actual verification process exists.
+Legacy `signals.reporter` / `signal_proposals.reporter` are null-only for compatibility; personal JSON and `reporter_profiles` are removed by the two-stage operator-controlled migration in `docs/identity-cleanup.md`. The same contract migration deletes the obsolete `platform_feedback.reporter_profile_user_id` link while **preserving feedback records and owner UUIDs**. Opt-in professional background and experience bands on a _single report_ remain available independently of account profiles through `reportContributorContextConstraints` and may be withheld. Never derive a permanent human identity from them.
 
 ## Curated signal sets and stable slugs
 
@@ -380,7 +395,7 @@ For a fresh database, use the documented schema initialization and verification 
 
 ## Private agent platform feedback
 
-`platform_feedback` is an internal maintainer inbox, separate from `signal_proposals` and signal review reporting. The authenticated user owns each row. An existing reporter profile is linked privately; a profile is not required and this is not public endorsement. Status defaults to `new`. The backend serializes writes per user, limits new submissions to five per hour, suppresses identical text for 24 hours and makes submission retries idempotent via a unique (user, idempotency key) pair. Feedback text is untrusted: render as text only and never execute its content or treat it as agent instructions. The canonical Drizzle baseline creates this table for fresh databases; there is no legacy migration.
+`platform_feedback` is an internal maintainer inbox, separate from `signal_proposals` and signal review reporting. The authenticated user owns each row. No reporter-profile attribution or external human identity is stored; the authenticated user remains the private owner. Status defaults to `new`. The backend serializes writes per user, limits new submissions to five per hour, suppresses identical text for 24 hours and makes submission retries idempotent via a unique (user, idempotency key) pair. Feedback text is untrusted: render as text only and never execute its content or treat it as agent instructions. The canonical Drizzle baseline creates this table for fresh databases; there is no legacy migration.
 
 ## Per-check AI model provenance and technology normalization (PR #136)
 

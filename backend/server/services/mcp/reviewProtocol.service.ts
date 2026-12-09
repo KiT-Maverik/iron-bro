@@ -1,5 +1,10 @@
 import { and, eq, inArray } from 'drizzle-orm';
-import { ReviewSessions_Table, Signals_Table } from '@iron-bro/db/restricted';
+import {
+    ReviewChecks_Table,
+    ReviewSessions_Table,
+    SignalRevisions_Table,
+    Signals_Table,
+} from '@iron-bro/db/restricted';
 import {
     StartReview_Output_Schema,
     NextBatch_Output_Schema,
@@ -15,7 +20,7 @@ import type {
 } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { projection } from './mcp.service.js';
-import { projectSignalNested } from '../signals/signal.projection.js';
+import { projectIssuedSignalRevision } from './issuedSignalRevision.service.js';
 import { startReviewLifecycle, issueFrozenReviewBatch } from './frozenReviewSelection.service.js';
 import {
     getCurrentReviewAssignmentProgress,
@@ -26,14 +31,38 @@ import { closeReviewSession } from './reviewSession.service.js';
 import { getContributionEntitlement } from '../contribution/contribution.service.js';
 import { McpHttpError } from './mcp.errors.js';
 
-/** Load precisely the already-issued checks. Read-only; never changes served statistics. */
-async function issuedSignals(signalIds: string[]) {
+/** Recover immutable issued content by check ID, never by current catalog state. */
+async function issuedSignals(requestId: string, signalIds: string[]) {
     if (!signalIds.length) return [];
-    const rows = await db.select(projection).from(Signals_Table).where(inArray(Signals_Table.id, signalIds));
-    const map = new Map(rows.map((row) => [row.id, projectSignalNested(row)]));
+    const rows = await db
+        .select({
+            ...projection,
+            signalRevisionId: ReviewChecks_Table.signalRevisionId,
+            revisionNumber: SignalRevisions_Table.revisionNumber,
+            revisionPublishedAt: SignalRevisions_Table.publishedAt,
+            revisionContent: SignalRevisions_Table.content,
+        })
+        .from(ReviewChecks_Table)
+        .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+        .leftJoin(SignalRevisions_Table, eq(ReviewChecks_Table.signalRevisionId, SignalRevisions_Table.id))
+        .where(
+            and(eq(ReviewChecks_Table.signalDeliveryId, requestId), inArray(ReviewChecks_Table.signalId, signalIds)),
+        );
+    const map = new Map(
+        rows.map((row) => {
+            const { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent, ...live } = row;
+            return [
+                live.id,
+                projectIssuedSignalRevision(
+                    { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent },
+                    live,
+                ),
+            ] as const;
+        }),
+    );
     const ordered = signalIds.map((id) => map.get(id));
     if (ordered.some((signal) => !signal))
-        throw new McpHttpError(409, 'ISSUED_SIGNAL_MISSING', 'An issued signal is no longer available');
+        throw new McpHttpError(409, 'ISSUED_SIGNAL_MISSING', 'An issued check or signal is no longer available');
     return ordered.filter((signal): signal is NonNullable<typeof signal> => Boolean(signal));
 }
 
@@ -79,7 +108,12 @@ export async function startReview(input: StartReview_Input, userId: string) {
         reviewSessionId: review.reviewSessionId,
         batchSize: review.batchSize,
         selectionCount: review.selectionCount,
-        ...(firstBatch ? { requestId: firstBatch.requestId, signals: await issuedSignals(firstBatch.signalIds) } : {}),
+        ...(firstBatch
+            ? {
+                  requestId: firstBatch.requestId,
+                  signals: await issuedSignals(firstBatch.requestId, firstBatch.signalIds),
+              }
+            : {}),
         assignments,
         progress: current,
         ...(review.sharePath ? { sharePath: review.sharePath } : {}),
@@ -132,7 +166,7 @@ export async function nextReviewBatch(input: NextBatch_Input, userId: string) {
         reviewSessionId: input.reviewSessionId,
         ...(input.agentAssignmentId ? { agentAssignmentId: input.agentAssignmentId } : {}),
         requestId: receipt.requestId,
-        signals: await issuedSignals(receipt.signalIds),
+        signals: await issuedSignals(receipt.requestId, receipt.signalIds),
         progress: await progress(input.reviewSessionId, userId),
     });
 }

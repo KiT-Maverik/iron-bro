@@ -22,7 +22,6 @@ import {
     SignalProposals_Table,
     Subscriptions_Table,
     Users_Table,
-    ReporterProfiles_Table,
     PlatformFeedback_Table,
     Sources_Table,
     ReviewSessionStatistics_Table,
@@ -33,13 +32,12 @@ import { fromTable } from './utils/fromTable';
 // Drizzle's generic JSONB schema accepts arbitrary JSON values. Override JSONB columns
 // with structural schemas so the generated contracts match the persisted domain types.
 // Stronger authoring-time attribution validation remains in SignalAttribution_Schema.
-const reporterStructure = z.object({ firstName: z.string(), lastName: z.string(), linkedinId: z.string() }).strict();
 const attributionOverrides = {
     insert: {
-        reporter: reporterStructure.nullable().optional(),
+        reporter: z.null().optional(),
     },
     select: {
-        reporter: reporterStructure.nullable(),
+        reporter: z.null(),
     },
 };
 
@@ -107,8 +105,6 @@ export const ReviewCheck_Schemas = fromTable('ReviewCheck', ReviewChecks_Table, 
 export const User_Schemas = fromTable('User', Users_Table);
 export const SignalProposal_Schemas = fromTable('SignalProposal', SignalProposals_Table, attributionOverrides);
 export const Subscription_Schemas = fromTable('Subscription', Subscriptions_Table);
-
-export const ReporterProfile_Schemas = fromTable('ReporterProfile', ReporterProfiles_Table);
 
 export const PrivateSignalSet_Schemas = fromTable('PrivateSignalSet', PrivateSignalSets_Table);
 export const PrivateSignalSetMember_Schemas = fromTable('PrivateSignalSetMember', PrivateSignalSetMembers_Table);

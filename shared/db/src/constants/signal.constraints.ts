@@ -18,27 +18,6 @@ export const supportingPublicationConstraints = {
 
 /** Avoid invisible control and bidi-override characters while permitting normal Unicode names. */
 export const safeDisplayNamePattern = /^[^\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]+$/;
-/** The only permitted path segment in a generated LinkedIn profile link. */
-export const linkedinIdPattern = /^[A-Za-z0-9][A-Za-z0-9-]{1,98}[A-Za-z0-9]$/;
-
-export const signalReporterConstraints = {
-    firstName: {
-        type: 'string',
-        minLength: 1,
-        maxLength: 100,
-        regex: safeDisplayNamePattern,
-        normalize: { trim: true },
-    },
-    lastName: {
-        type: 'string',
-        minLength: 1,
-        maxLength: 100,
-        regex: safeDisplayNamePattern,
-        normalize: { trim: true },
-    },
-    linkedinId: { type: 'string', minLength: 3, maxLength: 100, regex: linkedinIdPattern, normalize: { trim: true } },
-} as const satisfies RefinementConfig;
-
 /** Immutable, three-letter category codes; public numbers are assigned by PostgreSQL. */
 export enum SignalCategoryCode {
     AIE = 'AIE',
@@ -285,7 +264,6 @@ export const signalConstraints = {
     recommendations: { type: 'string' },
     exceptions: { type: 'string' },
     supportingPublications: { type: 'array', minItems: 1, items: { type: 'object' } },
-    reporter: { type: 'object' },
 } as const satisfies RefinementConfig;
 
 /** Recommended choices drive IDE completion and UI suggestions, not acceptance. */

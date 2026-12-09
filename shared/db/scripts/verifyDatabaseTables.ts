@@ -44,6 +44,93 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error('Legacy company column is not allowed; apply migrateReportDataMinimization.sql');
     }
 
+    const legacyReviewNotes = await client.query<{ name: string }>(`
+        SELECT a.attname AS name
+        FROM pg_catalog.pg_attribute a
+        WHERE a.attrelid = 'review_checks'::regclass
+          AND a.attname IN ('user_note', 'signal_feedback_note')
+          AND a.attnum > 0 AND NOT a.attisdropped
+    `);
+    if (legacyReviewNotes.rows.length) {
+        throw new Error('Retired review text columns remain; apply migrateReviewNotesRemoval.sql');
+    }
+
+    const deliveryOwnership = await client.query<{
+        direct_owner_removed: boolean;
+        synthetic_marker: boolean;
+        mandatory_session: boolean;
+        cascade_session: boolean;
+        cascade_checks: boolean;
+        indexes_present: boolean;
+        triggers_present: boolean;
+        rows_consistent: boolean;
+    }>(`
+        SELECT
+            EXISTS (
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = 'review_sessions'::regclass AND a.attname = 'is_synthetic_legacy'
+                  AND a.atttypid = 'boolean'::regtype AND a.attnotnull
+                  AND a.attnum > 0 AND NOT a.attisdropped
+            ) AND EXISTS (
+                SELECT 1 FROM pg_constraint c
+                WHERE c.conrelid = 'review_sessions'::regclass
+                  AND c.conname = 'logical_reviews_synthetic_legacy_valid'
+                  AND c.contype = 'c' AND c.convalidated
+            ) AS synthetic_marker,
+            NOT EXISTS (
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = 'signal_deliveries'::regclass AND a.attname = 'user_id'
+                  AND a.attnum > 0 AND NOT a.attisdropped
+            ) AS direct_owner_removed,
+            EXISTS (
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = 'signal_deliveries'::regclass AND a.attname = 'review_session_id'
+                  AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+            ) AS mandatory_session,
+            EXISTS (
+                SELECT 1 FROM pg_constraint c
+                WHERE c.conrelid = 'signal_deliveries'::regclass
+                  AND c.confrelid = 'review_sessions'::regclass
+                  AND c.contype = 'f' AND c.confdeltype = 'c' AND c.convalidated
+            ) AS cascade_session,
+            EXISTS (
+                SELECT 1 FROM pg_constraint c
+                WHERE c.conrelid = 'review_checks'::regclass
+                  AND c.confrelid = 'signal_deliveries'::regclass
+                  AND c.contype = 'f' AND c.confdeltype = 'c' AND c.convalidated
+            ) AS cascade_checks,
+            (SELECT count(*) = 4 FROM pg_indexes WHERE schemaname = current_schema()
+              AND indexname IN (
+                'signal_delivery_owner_keys_user_key_uq',
+                'signal_delivery_owner_keys_delivery_uq',
+                'signal_delivery_owner_keys_pending_free_uq',
+                'signal_deliveries_session_idempotency_uq'
+              )) AS indexes_present,
+            (SELECT count(*) = 4 FROM pg_trigger tr
+              WHERE tr.tgenabled <> 'D' AND NOT tr.tgisinternal
+                AND tr.tgname IN (
+                  'signal_deliveries_owner_key_check',
+                  'signal_deliveries_profile_owner_before_write',
+                  'signal_delivery_owner_keys_integrity_check',
+                  'signal_delivery_owner_keys_delete_check'
+                )
+                AND tr.tgrelid IN ('signal_deliveries'::regclass, 'signal_delivery_owner_keys'::regclass)
+            ) AS triggers_present,
+            NOT EXISTS (
+                SELECT 1 FROM signal_deliveries d
+                LEFT JOIN review_sessions r ON r.id = d.review_session_id
+                LEFT JOIN signal_delivery_owner_keys k ON k.signal_delivery_id = d.id
+                WHERE r.id IS NULL OR k.signal_delivery_id IS NULL OR k.user_id <> r.user_id
+                   OR k.idempotency_key <> d.idempotency_key
+                   OR k.is_pending_free IS DISTINCT FROM
+                      (NOT d.is_premium AND NOT d.is_reported AND d.agent_assignment_id IS NULL)
+            ) AS rows_consistent
+    `);
+    if (!Object.values(deliveryOwnership.rows[0] ?? {}).every(Boolean))
+        throw new Error(
+            'Incomplete session-only delivery ownership: run/reconcile migrateDeliverySessionOwnership.sql',
+        );
+
     const affiliationTriggers = await client.query<{ name: string }>(`
         SELECT required.name FROM (VALUES
             ('sources', 'sources_acquire_scoring_lock_before_write'),
@@ -68,6 +155,27 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error(
             'Missing source affiliation triggers: ' + affiliationTriggers.rows.map((row) => row.name).join(', '),
         );
+
+    const revisionReadiness = await client.query<{ ok: boolean }>(`
+        SELECT
+            to_regclass('signal_revisions') IS NOT NULL
+            AND to_regclass('signal_revision_check_counts') IS NOT NULL
+            AND NOT EXISTS (SELECT 1 FROM signals WHERE published_revision_id IS NULL)
+            AND (SELECT count(*) = 4 FROM pg_trigger tr
+                WHERE (tr.tgrelid, tr.tgname) IN (
+                    (to_regclass('signals'), 'signals_publish_revision_after_write'),
+                    (to_regclass('signal_revisions'), 'signal_revisions_immutable_before_write'),
+                    (to_regclass('signal_sources'), 'signal_sources_publish_revision_after_write'),
+                    (to_regclass('sources'), 'sources_publish_revision_after_write')
+                ) AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal)
+            AND (SELECT count(*) = 2 FROM pg_constraint c
+                WHERE (c.conrelid, c.conname) IN (
+                    (to_regclass('signals'), 'signals_published_revision_fk'),
+                    (to_regclass('review_checks'), 'review_checks_revision_signal_fk')
+                ) AND c.convalidated) AS ok
+    `);
+    if (!revisionReadiness.rows[0]?.ok)
+        throw new Error('Incomplete signal revisions. Apply shared/db/scripts/migrateSignalRevisions.sql');
 
     const signalSetType = await client.query<{ valid_column: boolean; valid_check: boolean }>(`
         SELECT
@@ -175,52 +283,51 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
-    const personaReadiness = await client.query<{ valid_columns: boolean; valid_constraints: boolean }>(`
+    const identityPrivacy = await client.query<{
+        has_legacy_table: boolean;
+        has_agent_credit: boolean;
+        has_personal_json: boolean;
+    }>(`
         SELECT
-            (SELECT count(*) = 7 FROM pg_catalog.pg_attribute a
-              JOIN pg_catalog.pg_class t ON t.oid = a.attrelid
-              WHERE t.relnamespace = current_schema()::regnamespace
-                AND t.relname = 'reporter_profiles' AND a.attnum > 0 AND NOT a.attisdropped
-                AND (
-                    (a.attname IN ('display_name', 'identity_type') AND a.attnotnull)
-                    OR (a.attname IN ('first_name', 'last_name', 'linkedin_id', 'personal_identity_consent_at', 'public_id')
-                        AND a.attnotnull = (a.attname = 'public_id'))
-                )) AS valid_columns,
-            (SELECT count(*) = 2 FROM pg_catalog.pg_constraint c
-              JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
-              WHERE t.relnamespace = current_schema()::regnamespace
-                AND t.relname = 'reporter_profiles'
-                AND c.conname IN ('reporter_profiles_persona_type_valid',
-                    'reporter_profiles_display_name_length_valid')
-                AND c.contype = 'c' AND c.convalidated) AS valid_constraints
+            to_regclass(format('%I.reporter_profiles', current_schema())) IS NOT NULL AS has_legacy_table,
+            EXISTS (
+                SELECT 1 FROM pg_attribute a JOIN pg_class t ON t.oid=a.attrelid
+                WHERE t.relnamespace=current_schema()::regnamespace
+                  AND t.relname='signal_publication_proposals'
+                  AND a.attname='credited_ironbro_user_id' AND a.attnum>0 AND NOT a.attisdropped
+            ) AS has_agent_credit,
+            EXISTS(SELECT 1 FROM signals WHERE reporter IS NOT NULL)
+               OR EXISTS(SELECT 1 FROM signal_proposals WHERE reporter IS NOT NULL) AS has_personal_json
     `);
-    if (!personaReadiness.rows[0]?.valid_columns || !personaReadiness.rows[0]?.valid_constraints) {
+    if (
+        identityPrivacy.rows[0]?.has_legacy_table ||
+        !identityPrivacy.rows[0]?.has_agent_credit ||
+        identityPrivacy.rows[0]?.has_personal_json
+    )
         throw new Error(
-            'Incomplete reporter identity migration. Apply shared/db/scripts/migrateReporterIdentity.sql ' +
-                'to existing databases; real names must be nullable and pseudonymous columns required.',
+            'Incomplete identity privacy migration. Apply migrateRemoveReporterProfilesExpand.sql then migrateRemoveReporterProfilesContract.sql after rollout; no personal reporter JSON may remain.',
         );
-    }
-
-    const missingAttributionGuards = await client.query<{ name: string }>(`
-        SELECT required.name FROM (VALUES
-            ('signals', 'signals_scrub_reporter_on_unlink'),
-            ('signal_proposals', 'signal_proposals_scrub_reporter_on_unlink')
-        ) AS required(table_name, name)
-        WHERE NOT EXISTS (
-            SELECT 1 FROM pg_catalog.pg_trigger tr
-            JOIN pg_catalog.pg_class tbl ON tbl.oid = tr.tgrelid
-            WHERE tbl.relnamespace = current_schema()::regnamespace
-              AND tbl.relname = required.table_name
-              AND tr.tgname = required.name
-              AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal
-        )
+    const feedbackPrivacy = await client.query<{ legacy_feedback_identity: boolean }>(`
+        SELECT EXISTS(SELECT 1 FROM information_schema.columns
+          WHERE table_schema=current_schema() AND table_name='platform_feedback'
+          AND column_name='reporter_profile_user_id') AS legacy_feedback_identity
     `);
-    if (missingAttributionGuards.rows.length) {
+    if (feedbackPrivacy.rows[0]?.legacy_feedback_identity)
         throw new Error(
-            'Incomplete reporter attribution unlink safeguards: ' +
-                missingAttributionGuards.rows.map(({ name }) => name).join(', '),
+            'Legacy personal identity FK remains in platform_feedback; complete identity privacy contract migration.',
         );
-    }
+    const privacyConstraints = await client.query<{ present: string }>(`
+        SELECT c.conname AS present FROM pg_constraint c
+        JOIN pg_class t ON t.oid = c.conrelid
+        WHERE t.relnamespace = current_schema()::regnamespace
+          AND ((t.relname='signals' AND c.conname='signals_reporter_null')
+            OR (t.relname='signal_proposals' AND c.conname='signal_proposals_reporter_null'))
+          AND c.contype='c' AND c.convalidated
+    `);
+    if (new Set(privacyConstraints.rows.map((row) => row.present)).size !== 2)
+        throw new Error(
+            'Missing immutable null-only signal reporter constraints; finish migrateRemoveReporterProfilesContract.sql.',
+        );
 
     const consensusColumns = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name) AS (

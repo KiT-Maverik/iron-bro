@@ -9,7 +9,6 @@ import { GET as getPageJson } from '../app/api/page-json/[...route]/route';
 import { aboutContent } from './about.content';
 import { buildForGoodPageContent } from './buildForGood.content';
 import { homePageContent } from './home.content';
-import { hallOfFameContent } from './hallOfFame.content';
 import { donatePageContent } from './donate.content';
 import { reportContent } from './report.content';
 import { signalsPageContent } from './signals.content';
@@ -23,19 +22,11 @@ test('each human page has an independent, JSON-serializable canonical data sourc
     assert.ok(!Object.hasOwn(homePageContent, 'faq'), 'Q&A must not be embedded in home');
     assert.ok(qaContent.seo.title);
     assert.ok(homePageContent.seo.title);
-    assert.ok(hallOfFameContent.seo.title);
 
     assert.ok(aboutContent.seo.title);
     assert.ok(buildForGoodPageContent.seo.title);
 
-    for (const content of [
-        homePageContent,
-        qaContent,
-        useCasesContent,
-        aboutContent,
-        hallOfFameContent,
-        buildForGoodPageContent,
-    ]) {
+    for (const content of [homePageContent, qaContent, useCasesContent, aboutContent, buildForGoodPageContent]) {
         assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
     }
 });
@@ -62,8 +53,6 @@ test('authored page and major section headings do not end in a period', () => {
         aboutContent.contact.title.accent,
         donatePageContent.title.first,
         donatePageContent.title.second,
-        hallOfFameContent.hero.title,
-        hallOfFameContent.hero.highlight,
         qaContent.title.primary,
         qaContent.title.accent,
         reportContent.title.primary,
@@ -74,8 +63,6 @@ test('authored page and major section headings do not end in a period', () => {
         useCasesContent.title.accent,
         signalsPageContent.detail.error,
         signalsPageContent.detail.notFound,
-        hallOfFameContent.profile.notFound,
-        hallOfFameContent.profile.error,
     ];
     for (const heading of headings) {
         assert.ok(heading.trim(), 'Headings must not be empty');
@@ -211,7 +198,6 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/benchmarks',
                 '/reviews',
                 '/report',
-                '/hall-of-fame',
                 '/reviews/login',
             ].includes(href) ||
             href.startsWith('/use-cases#')
@@ -228,7 +214,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
-        ['/hall-of-fame', '/reviews', '/qa', '/report', '/about'],
+        ['/reviews', '/qa', '/report', '/about'],
     );
     assert.equal(
         new Set([...homePageContent.navbar.links, ...homePageContent.footer.links].map(({ href }) => href)).size,
@@ -237,7 +223,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ label }) => label),
-        ['Hall of Fame', 'My Reviews', 'Q&A', 'Report', 'About'],
+        ['My Reviews', 'Q&A', 'Report', 'About'],
     );
     assert.equal(Object.hasOwn(homePageContent.footer, 'backToTop'), false);
     assert.deepEqual(
@@ -322,8 +308,8 @@ test('Iron Bro Story uses independent unnumbered sentences and explicit non-blan
     assert.ok(story.lines.every((line) => line.trim() && !/^0[1-9][ .]/.test(line)));
     assert.match(story.lines.join(' '), /collect no company name, source code, repository name or project identifier/);
     assert.match(story.lines.join(' '), /not absolute anonymity/);
-    assert.match(story.lines.join(' '), /warned again before each permitted protected check/);
-    assert.match(story.lines.join(' '), /standing blanket approval is not enough/);
+    assert.match(story.lines.join(' '), /Security-classified findings follow their own protective reporting policy/);
+    assert.match(story.lines.join(' '), /The human approves appropriate sharing/);
     assert.match(story.lines.join(' '), /24 hours/);
     assert.match(story.lines.join(' '), /reports only outcomes actually observed/);
     assert.match(story.punchline, /UNLIMITED POWER/);
@@ -545,12 +531,6 @@ test('Build for Good Q&A has 24 unique, stable entries and is available to agent
         json.items.filter((item: { category: string }) => item.category === 'build-for-good'),
         buildForGoodQuestions,
     );
-});
-
-test('Hall of Fame copy and public API discovery keep contributor privacy explicit', () => {
-    const { reporters } = homePageContent.agentNative.publicCatalogApi.endpoints;
-    assert.equal(reporters.list.path, `${apiModule.visitor}${visitorRoute.reporter.index}`);
-    assert.equal(reporters.detail.pathTemplate, `${apiModule.visitor}${visitorRoute.reporter.getById('{id}')}`);
 });
 
 test('About page narrates the real creator through Iron Bro while preserving the professional network and human consent', async () => {

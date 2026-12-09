@@ -4,7 +4,7 @@ import { describe, test } from 'node:test';
 import { SignalAuthoring_Schema, SignalProposalAuthoring_Schema } from './signalAuthoring.schema.js';
 
 describe('signal and proposal creation contracts', () => {
-    test('both attribution keys are mandatory, even when no references or reporter exist', () => {
+    test('both attribution decisions are mandatory; named human reporter details are rejected', () => {
         for (const schema of [SignalAuthoring_Schema, SignalProposalAuthoring_Schema]) {
             for (const name of ['supportingPublications', 'reporter'] as const) {
                 const field = schema.shape[name];
@@ -26,7 +26,7 @@ describe('signal and proposal creation contracts', () => {
                     lastName: 'Lovelace',
                     linkedinId: 'ada-lovelace',
                 }).success,
-                true,
+                false,
             );
         }
     });

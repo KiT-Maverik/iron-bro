@@ -2,7 +2,7 @@
  * Legacy callers below have NO registered MCP/HTTP entrypoints. Migrate these
  * assertions to review-first endpoints before removing this test fixture.
  */
-import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { supportingPublicationsProjection } from '../signals/supportingPublications.projection.js';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
@@ -15,6 +15,7 @@ import {
     createReportRequiredError,
     ReviewChecks_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     ReviewProfiles_Table,
     ReviewSessions_Table,
     PrivateSignalSets_Table,
@@ -22,7 +23,6 @@ import {
     SignalStatistics_Table,
     Subscriptions_Table,
     Users_Table,
-    ReporterProfiles_Table,
     SignalSets_Table,
     SignalSetStatistics_Table,
 } from '@iron-bro/db/restricted';
@@ -184,16 +184,25 @@ async function issueSignals(
                 await tx.execute(
                     sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${userId}:${idempotencyKey}`}, 0))`,
                 );
+                // Acquire the account-wide Free gate BEFORE the first MVCC read.
+                // REPEATABLE READ would otherwise retain a snapshot captured
+                // before waiting on another Free issuance's lock.
+                if (!isPremium)
+                    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`free:${userId}`}, 0))`);
                 const [prior] = await tx
                     .select({
                         issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
                         issuanceResponse: SignalDeliveries_Table.issuanceResponse,
                     })
-                    .from(SignalDeliveries_Table)
+                    .from(SignalDeliveryOwnerKeys_Table)
+                    .innerJoin(
+                        SignalDeliveries_Table,
+                        eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                    )
                     .where(
                         and(
-                            eq(SignalDeliveries_Table.userId, userId),
-                            eq(SignalDeliveries_Table.idempotencyKey, idempotencyKey),
+                            eq(SignalDeliveryOwnerKeys_Table.userId, userId),
+                            eq(SignalDeliveryOwnerKeys_Table.idempotencyKey, idempotencyKey),
                         ),
                     )
                     .limit(1);
@@ -207,13 +216,6 @@ async function issueSignals(
                     if (!prior.issuanceResponse)
                         throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Original delivery receipt unavailable');
                     return parseReplayResponse(prior.issuanceResponse, kind);
-                }
-                // Serialize *different* keys for Free deliveries by account as well.
-                // Without this lock both requests may observe no pending delivery, and
-                // the loser crashes with a database unique-constraint error instead of
-                // an actionable REPORT_REQUIRED response.
-                if (!isPremium) {
-                    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`free:${userId}`}, 0))`);
                 }
                 const [user] = await tx
                     .select({ id: Users_Table.id })
@@ -237,12 +239,6 @@ async function issueSignals(
                     if (logicalReview.visibility === 'private' && !isPremium)
                         throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'A private review requires verified Premium');
                 }
-                const [profile] = await tx
-                    .select({ userId: ReporterProfiles_Table.userId })
-                    .from(ReporterProfiles_Table)
-                    .where(eq(ReporterProfiles_Table.userId, userId))
-                    .limit(1);
-                const hasReporterProfile = Boolean(profile);
                 if (isPremium) {
                     const [subscription] = await tx
                         .select({ id: Subscriptions_Table.id })
@@ -259,13 +255,19 @@ async function issueSignals(
                         throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified premium subscription required');
                 } else {
                     const [pending] = await tx
-                        .select()
-                        .from(SignalDeliveries_Table)
+                        .select({
+                            id: SignalDeliveries_Table.id,
+                            projectContext: SignalDeliveries_Table.projectContext,
+                        })
+                        .from(SignalDeliveryOwnerKeys_Table)
+                        .innerJoin(
+                            SignalDeliveries_Table,
+                            eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                        )
                         .where(
                             and(
-                                eq(SignalDeliveries_Table.userId, userId),
-                                eq(SignalDeliveries_Table.isPremium, false),
-                                eq(SignalDeliveries_Table.isReported, false),
+                                eq(SignalDeliveryOwnerKeys_Table.userId, userId),
+                                eq(SignalDeliveryOwnerKeys_Table.isPendingFree, true),
                             ),
                         )
                         .limit(1);
@@ -290,7 +292,6 @@ async function issueSignals(
                                 summary: c.summary,
                             })),
                             missingProjectContext: technologyFacetKeys.filter((k) => !(k in pending.projectContext)),
-                            hasReporterProfile,
                         });
                         throw new McpHttpError(409, 'REPORT_REQUIRED', details.message, details);
                     }
@@ -457,9 +458,13 @@ async function issueSignals(
                             eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
                         )
                         .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                        .innerJoin(
+                            ReviewSessions_Table,
+                            eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id),
+                        )
                         .where(
                             and(
-                                eq(SignalDeliveries_Table.userId, userId),
+                                eq(ReviewSessions_Table.userId, userId),
                                 ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
                                 ...predicates,
                             ),
@@ -507,8 +512,10 @@ async function issueSignals(
                     );
 
                 let sharePath: string | undefined;
-                if (reviewSessionId === 'new') {
-                    const token = isPremium ? null : randomBytes(32).toString('hex');
+                if (reviewSessionId === 'new' || !logicalReview) {
+                    // Retired standalone test issuers now create an internal legacy
+                    // session: every issued delivery must have a durable owner.
+                    const token = reviewSessionId === 'new' && !isPremium ? randomBytes(32).toString('hex') : null;
                     const [created] = await tx
                         .insert(ReviewSessions_Table)
                         .values({
@@ -530,12 +537,11 @@ async function issueSignals(
                 const [session] = await tx
                     .insert(SignalDeliveries_Table)
                     .values({
-                        userId,
                         isPremium,
                         idempotencyKey,
                         issuanceFingerprint: fingerprint,
                         signalSetId: privateSetId ? null : (effective.setId ?? null),
-                        reviewSessionId: logicalReview?.id ?? null,
+                        reviewSessionId: logicalReview!.id,
                         reviewProfileId: savedProfile?.id ?? null,
                         selectionSnapshot: {
                             filters: effective,
@@ -545,11 +551,35 @@ async function issueSignals(
                         },
                     })
                     .returning({ id: SignalDeliveries_Table.id });
-                if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review session');
+                if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create delivery');
+                await tx.insert(SignalDeliveryOwnerKeys_Table).values({
+                    userId,
+                    idempotencyKey,
+                    signalDeliveryId: session.id,
+                    isPendingFree: !isPremium,
+                });
+                // Test-only historical issuance helper: a NEW check is not legacy.
+                // Persist the actual current published revision rather than NULL,
+                // which now correctly means an unknowable pre-migration issuance.
+                const published = await tx
+                    .select({ id: Signals_Table.id, revisionId: Signals_Table.publishedRevisionId })
+                    .from(Signals_Table)
+                    .where(
+                        inArray(
+                            Signals_Table.id,
+                            signals.map((signal) => signal.id),
+                        ),
+                    )
+                    .for('share');
+                const revisionIds = new Map(published.map((row) => [row.id, row.revisionId]));
+                if (signals.some((signal) => !revisionIds.get(signal.id))) {
+                    throw new Error('Legacy integration fixture must persist issued signal revisions');
+                }
                 await tx.insert(ReviewChecks_Table).values(
                     signals.map((s) => ({
                         signalDeliveryId: session.id,
                         signalId: s.id,
+                        signalRevisionId: revisionIds.get(s.id)!,
                     })),
                 );
                 // Logical review aggregates share this issuance transaction; standalone batches are excluded.
@@ -577,14 +607,13 @@ async function issueSignals(
                     requestId: session.id,
                     signals: signals.map(projectSignalNested),
                     pagination,
-                    hasReporterProfile,
                     ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
                 };
                 // Carry the correlated contract tag through both fresh issuance and persisted replay.
                 const outbound = createDeliveryResult(kind, common, {
                     isPremium,
                     thresholds,
-                    reviewSessionId: logicalReview?.id,
+                    reviewSessionId: reviewSessionId ? logicalReview?.id : undefined,
                     sharePath,
                     ...(samplingMetadata
                         ? {

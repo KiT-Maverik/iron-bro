@@ -12,12 +12,6 @@ import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals'
 import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Validation_Schema } from './report';
 import { ReportRequired_Error_Schema } from './reportRequired';
-import {
-    CreateReporterProfile_Input_Schema,
-    GetReporterProfile_Input_Schema,
-    GetReporterProfile_Output_Schema,
-    UpdateReporterProfile_Input_Schema,
-} from './reporterProfile';
 import { IRON_BRO_MCP_INSTRUCTIONS, MCP_TOOL_DEFINITIONS } from './tools';
 import {
     GetReviewSignals_Input_Schema,
@@ -59,14 +53,12 @@ describe('MCP contract tools', () => {
         assert.deepEqual(Object.keys(MCP_TOOL_DEFINITIONS).sort(), [
             'add_signal',
             'close_review',
-            'create_reporter_profile',
             'create_review_ci_token',
             'create_web_login_code',
             'delete_private_set',
             'get_current_review_session',
             'get_pending_signals',
             'get_private_sets',
-            'get_reporter_profile',
             'get_review_profiles',
             'get_review_session',
             'get_sets',
@@ -275,71 +267,28 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'engineering-efficiency' }).success, false);
     });
 
-    test('reporter MCP permits pseudonyms only and never accepts personal identity or account IDs', () => {
+    test('public agent byline is optional; neither free nor premium delivery advertises reporter profiles', () => {
         const persona = { displayName: 'Iron Bro Alpha', identityType: 'iron-bro' };
-        assert.equal(GetReporterProfile_Input_Schema.safeParse({}).success, true);
-        assert.equal(GetReporterProfile_Input_Schema.safeParse({ userId: pendingId }).success, false);
-        assert.equal(CreateReporterProfile_Input_Schema.safeParse({}).success, true);
-        assert.equal(CreateReporterProfile_Input_Schema.safeParse(persona).success, true);
-        assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: true, profile: persona }).success, true);
-        assert.equal(GetReporterProfile_Output_Schema.safeParse({ exists: false, profile: null }).success, true);
-        for (const forbidden of [
-            'firstName',
-            'lastName',
-            'linkedinId',
-            'linkedinUrl',
-            'showOnLeaderboard',
-            'userId',
-            'reporterUserId',
-            'personalIdentityConsentAt',
-        ]) {
+        assert.equal(McpSignal_Schema.shape.reporterPersona.safeParse(persona).success, true);
+        assert.equal(McpSignal_Schema.shape.reporter.safeParse(null).success, true);
+        assert.equal(McpSignal_Schema.shape.reporter.safeParse({ firstName: 'Private' }).success, false);
+        for (const forbidden of ['firstName', 'lastName', 'linkedinId', 'userId', 'hasPublicProfile']) {
             assert.equal(
-                CreateReporterProfile_Input_Schema.safeParse({ ...persona, [forbidden]: 'private' }).success,
+                McpSignal_Schema.shape.reporterPersona.safeParse({ ...persona, [forbidden]: 'private' }).success,
                 false,
-                forbidden,
-            );
-            assert.equal(
-                GetReporterProfile_Output_Schema.safeParse({
-                    exists: true,
-                    profile: { ...persona, [forbidden]: 'private' },
-                }).success,
-                false,
-                forbidden,
-            );
-            assert.equal(
-                UpdateReporterProfile_Input_Schema.safeParse({ [forbidden]: 'private' }).success,
-                false,
-                forbidden,
             );
         }
-        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({}).success, false);
-        assert.equal(UpdateReporterProfile_Input_Schema.safeParse({ displayName: 'Meatbag Two' }).success, true);
-        assert.equal(
-            UpdateReporterProfile_Input_Schema.safeParse({ identityType: 'real-human-verified' }).success,
-            false,
-        );
-    });
-
-    test('get_signals always reports profile presence on both successful tiers', () => {
         const base = {
             requestId: pendingId,
             signals: [],
             pagination: { totalMatches: 0, hasMore: false, nextCursor: null },
         };
-        assert.equal(GetSignals_Output_Schema.safeParse({ ...base, isPremium: false }).success, false);
-        assert.equal(
-            GetSignals_Output_Schema.safeParse({ ...base, isPremium: false, hasReporterProfile: false }).success,
-            true,
-        );
-        assert.equal(
-            GetSignals_Output_Schema.safeParse({ ...base, isPremium: false, hasReporterProfile: true }).success,
-            true,
-        );
-        assert.equal(GetSignalsPremium_Output_Schema.safeParse({ ...base, isPremium: true }).success, false);
-        assert.equal(
-            GetSignalsPremium_Output_Schema.safeParse({ ...base, isPremium: true, hasReporterProfile: true }).success,
-            true,
-        );
+        assert.equal(GetSignals_Output_Schema.safeParse({ ...base, isPremium: false }).success, true);
+        assert.equal(GetSignalsPremium_Output_Schema.safeParse({ ...base, isPremium: true }).success, true);
+        assert.equal(Object.hasOwn(GetSignals_Output_Schema.shape, 'hasReporterProfile'), false);
+        assert.equal(Object.hasOwn(GetSignalsPremium_Output_Schema.shape, 'hasReporterProfile'), false);
+        assert.equal(Object.hasOwn(MCP_TOOL_DEFINITIONS, 'get_reporter_profile'), false);
+        assert.equal(Object.hasOwn(MCP_TOOL_DEFINITIONS, 'create_reporter_profile'), false);
     });
 
     test('report requires every disclosure even for partial/zero-check calls', () => {
@@ -435,8 +384,8 @@ describe('MCP contract tools', () => {
             'not-evaluated',
             'withheld',
         ]);
-        assert.equal(item.required?.includes('signalFeedbackNote'), false);
-        assert.equal(item.required?.includes('userNote'), false);
+        assert.equal('signalFeedbackNote' in properties, false);
+        assert.equal('userNote' in properties, false);
         const allRequired = {
             requestId: pendingId,
             checks: [
@@ -447,7 +396,6 @@ describe('MCP contract tools', () => {
                     userVerdict: 'skipped',
                     fixStatus: 'skipped',
                     signalFeedback: 'withheld',
-                    signalFeedbackNote: 'No signal-document assessment authorized',
                 },
             ],
             projectContext: Object.fromEntries(
@@ -459,6 +407,11 @@ describe('MCP contract tools', () => {
         };
         assert.equal(Report_Input_Schema.safeParse(allRequired).success, true);
         assert.equal(Report_Validation_Schema.safeParse(allRequired).success, true);
+        for (const field of ['userNote', 'signalFeedbackNote']) {
+            const obsolete = { ...allRequired, checks: [{ ...allRequired.checks[0], [field]: 'old note' }] };
+            assert.equal(Report_Input_Schema.safeParse(obsolete).success, false);
+            assert.equal(Report_Validation_Schema.safeParse(obsolete).success, false);
+        }
         assert.equal(ReportApi_Request_Schema, Report_Input_Schema);
     });
 
@@ -470,12 +423,10 @@ describe('MCP contract tools', () => {
                 { signalId: '00000000-0000-4000-8000-000000000001', name: 'Noisy CI', summary: 'Check oversized logs' },
             ],
             missingProjectContext: ['languages', 'agentEnvironments'],
-            hasReporterProfile: false,
         });
         assert.equal(ReportRequired_Error_Schema.safeParse(error).success, true);
-        assert.equal(error.hasReporterProfile, false);
-        const { hasReporterProfile: _status, ...withoutStatus } = error;
-        assert.equal(ReportRequired_Error_Schema.safeParse(withoutStatus).success, false);
+        assert.equal(Object.hasOwn(error, 'hasReporterProfile'), false);
+        assert.equal(ReportRequired_Error_Schema.safeParse({ ...error, hasReporterProfile: false }).success, false);
         assert.equal(error.nextAction.tool, 'report');
     });
 });

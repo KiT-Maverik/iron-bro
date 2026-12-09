@@ -123,15 +123,10 @@ describe('ReviewReport_Schema minimization', () => {
                 false,
                 candidate,
             );
-            assert.equal(
-                ReviewReport_Schema.safeParse(report([{ ...checked, userNote: candidate }])).success,
-                false,
-                candidate,
-            );
         }
     });
 
-    test('feedback remains independent from code findings and notes remain optional', () => {
+    test('feedback remains independent from code findings and obsolete notes are rejected', () => {
         for (const feedback of [
             'ok',
             'incorrect',
@@ -150,27 +145,22 @@ describe('ReviewReport_Schema minimization', () => {
         }
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, signalFeedback: 'unclear' }])).success, true);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedback: 'unknown' }])).success, false);
-        const withNotes = {
+        const suspected = {
             ...checked,
             finding: 'suspected',
             userVerdict: 'fix-now',
             fixStatus: 'fixed',
             agentSuggestedVerdict: 'fix-now',
-            userNote: 'Owner accepted the finding',
-            signalFeedbackNote: 'Signal document omits a valid exception',
         };
-        assert.equal(ReviewReport_Schema.safeParse(report([withNotes])).success, true);
-        assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedbackNote: ' ' }])).success, false);
-        assert.equal(
-            ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedbackNote: 'x'.repeat(2001) }])).success,
-            false,
-        );
-        for (const placeholder of ['withheld', 'skipped']) {
-            assert.equal(ReviewReport_Schema.safeParse(report([{ ...checked, userNote: placeholder }])).success, false);
-            assert.equal(
-                ReviewReport_Schema.safeParse(report([{ ...checked, signalFeedbackNote: placeholder }])).success,
-                false,
-            );
+        assert.equal(ReviewReport_Schema.safeParse(report([suspected])).success, true);
+        for (const removed of ['userNote', 'signalFeedbackNote']) {
+            for (const value of ['A private explanation', 'withheld', 'skipped', '', null]) {
+                assert.equal(
+                    ReviewReport_Schema.safeParse(report([{ ...suspected, [removed]: value }])).success,
+                    false,
+                    removed,
+                );
+            }
         }
     });
 
@@ -266,7 +256,7 @@ describe('ReviewReport_Schema minimization', () => {
         }
     });
 
-    test('rejects inconsistent outcomes while permitting omitted notes and preserving human verdicts', () => {
+    test('rejects inconsistent outcomes while preserving human verdicts', () => {
         assert.equal(ReviewReport_Schema.safeParse(report([checked, checked])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...skipped, finding: 'withheld' }])).success, false);
         assert.equal(ReviewReport_Schema.safeParse(report([{ ...withheld, finding: 'skipped' }])).success, false);

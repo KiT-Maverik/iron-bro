@@ -1,10 +1,5 @@
-import { getReporter, getSignal, getSignalSet, listReporters, listSignalSets, listSignals } from '@iron-bro/api';
-import {
-    DEFAULT_PAGE_SIZE,
-    ListSignalSets_Input_Schema,
-    PaginationPage_Schema,
-    PaginationPageSize_Schema,
-} from '@iron-bro/contracts/api';
+import { getSignal, getSignalSet, listSignalSets, listSignals } from '@iron-bro/api';
+import { ListSignalSets_Input_Schema, PaginationPage_Schema, PaginationPageSize_Schema } from '@iron-bro/contracts/api';
 import { aboutContent } from '../content/about.content';
 import {
     benchmarkAreas,
@@ -16,7 +11,6 @@ import {
 } from '../content/benchmarks.content';
 import { buildForGoodPageContent } from '../content/buildForGood.content';
 import { donatePageContent } from '../content/donate.content';
-import { hallOfFameContent } from '../content/hallOfFame.content';
 import { homePageContent } from '../content/home.content';
 import { qaContent } from '../content/qa.content';
 import { reportContent } from '../content/report.content';
@@ -44,12 +38,6 @@ export async function loadPublicPageJson(segments: string[], query: URLSearchPar
                 return reportContent;
             case 'benchmarks':
                 return { benchmarks, areas: benchmarkAreas, publishedReports: benchmarkReports };
-            case 'hall-of-fame': {
-                const rawOffset = query.get('offset');
-                const offset = rawOffset !== null && /^(0|[1-9]\d*)$/.test(rawOffset) ? Number(rawOffset) : 0;
-                if (!Number.isSafeInteger(offset) || offset > 10000) return undefined;
-                return listReporters({ limit: DEFAULT_PAGE_SIZE, offset }, serverCatalogListOptions);
-            }
             case 'signals': {
                 const params = Object.fromEntries(query.entries());
                 const filters = resolveCatalogFilters(params);
@@ -89,8 +77,6 @@ export async function loadPublicPageJson(segments: string[], query: URLSearchPar
         switch (kind) {
             case 'signals':
                 return getSignal({ id }, serverCatalogOptions);
-            case 'hall-of-fame':
-                return getReporter({ id }, serverCatalogListOptions);
             case 'sets': {
                 const set = await getSignalSet({ id }, serverCatalogOptions);
                 const params = Object.fromEntries(query.entries());

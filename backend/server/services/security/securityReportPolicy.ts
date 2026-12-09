@@ -1,21 +1,14 @@
-/** Trusted only when category is loaded from the published signal row. */
+/** Trusted only when category comes from the persisted revision issued for this check. */
 export const SECURITY_SIGNAL_CATEGORY = 'SEC' as const;
 export const SECURITY_AUTHORIZATION_PATH = '/reviews/security-authorization';
 
-/** Identity is attached if ANY human-controlled real-name/LinkedIn field is set. */
-export function hasPersonalIdentity(
-    profile:
-        | {
-              firstName: string | null;
-              lastName: string | null;
-              linkedinId: string | null;
-          }
-        | null
-        | undefined,
-): boolean {
-    return Boolean(
-        profile && [profile.firstName, profile.lastName, profile.linkedinId].some((value) => Boolean(value?.trim())),
-    );
+/** Defaults never depend on names, profiles, authentication claims or the agent. */
+export function defaultRequiresHumanApproval(category: string): boolean {
+    return category === SECURITY_SIGNAL_CATEGORY;
+}
+
+export function effectiveRequiresHumanApproval(category: string, overrides: ReadonlyMap<string, boolean>): boolean {
+    return overrides.get(category) ?? defaultRequiresHumanApproval(category);
 }
 
 export type SecurityReportShape = {
@@ -23,8 +16,6 @@ export type SecurityReportShape = {
     finding: string;
     userVerdict: string;
     fixStatus: string;
-    userNote?: string | null;
-    signalFeedbackNote?: string | null;
 };
 
 /**
@@ -42,9 +33,7 @@ export function isSafeProtectedSecurityWithheld(check: SecurityReportShape): boo
         check.checkStatus === 'withheld' &&
         check.finding === 'withheld' &&
         check.userVerdict === 'withheld' &&
-        check.fixStatus === 'withheld' &&
-        check.userNote == null &&
-        check.signalFeedbackNote == null
+        check.fixStatus === 'withheld'
     );
 }
 

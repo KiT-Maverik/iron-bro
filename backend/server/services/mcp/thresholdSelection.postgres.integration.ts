@@ -205,7 +205,12 @@ after(async () => {
                 await tx.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, publicSetIds));
             if (fixtures.subscriptions.length)
                 await tx.delete(Subscriptions_Table).where(inArray(Subscriptions_Table.id, fixtures.subscriptions));
-            if (userIds.length) await tx.delete(Users_Table).where(inArray(Users_Table.id, userIds));
+            // Old standalone test batches now create internal review sessions.
+            // Clean up their sessions as well as explicitly tracked frozen reviews.
+            if (userIds.length) {
+                await tx.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, userIds));
+                await tx.delete(Users_Table).where(inArray(Users_Table.id, userIds));
+            }
 
             // The teardown is itself a real-Postgres regression assertion.
             // Every check is ID-scoped; no existing catalog or account is touched.

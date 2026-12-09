@@ -1,4 +1,5 @@
 export type { Signal_Select, Signal_Insert } from './signal.table';
+export type { SignalRevision_Select, SignalRevision_Insert } from './signalRevision.table.js';
 export type { SignalSet_Select, SignalSet_Insert } from './signalSet.table';
 export type { SignalSetMember_Select, SignalSetMember_Insert } from './signalSetMember.table';
 export type { SignalSetStatistic_Select, SignalSetStatistic_Insert } from './signalSetStatistics.table';
@@ -23,8 +24,6 @@ export type { Source_Select, Source_Insert } from './source.table';
 export type { SignalSource_Select, SignalSource_Insert } from './signalSource.table';
 export type { SignalPublicationProposal_Select } from './signalPublicationProposal.table';
 export type { SignalProposalSource_Select, SignalProposalSource_Insert } from './signalProposalSource.table';
-
-export type { ReporterProfile_Select, ReporterProfile_Insert } from './reporterProfile.table';
 
 export type { PrivateSignalSet_Select, PrivateSignalSet_Insert } from './privateSignalSet.table';
 
@@ -51,3 +50,5 @@ export type { ContributionRestriction_Select, ContributionRestriction_Insert } f
 export type { Meatbag_Select, Ironbro_Select, AgentCredential_Select, AgentClaim_Select } from './agentIdentity.table';
 
 export type { HumanStepup_Select } from './agentIdentity.table';
+
+export type { IronbroSafeguardPolicy_Select, IronbroSafeguardPolicy_Insert } from './ironbroSafeguardPolicy.table';

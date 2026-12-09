@@ -1,16 +1,18 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { and, count, eq, gt, isNull, sql } from 'drizzle-orm';
-import { HumanStepups_Table, Ironbros_Table, Meatbags_Table, ReporterProfiles_Table } from '@iron-bro/db/restricted';
+import { HumanStepups_Table, Ironbros_Table, Meatbags_Table } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
-export type StepUpAction = 'security-grant' | 'identity-create' | 'identity-update' | 'identity-read';
+export type StepUpAction = 'security-grant' | 'safeguard-update';
 export interface StepUpContext {
     userId: string;
     sessionBearer: string;
     action: StepUpAction;
     payload: unknown;
     identityVersion: number;
+    /** Current verified human owner; only bound into security action challenges. */
+    humanOwnerId?: string;
 }
 const denied = () => new McpHttpError(403, 'HUMAN_STEP_UP_REQUIRED', 'Fresh verified human confirmation required');
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -46,31 +48,28 @@ function contextHash(context: StepUpContext): string {
             action: context.action,
             payload: context.payload,
             identityVersion: context.identityVersion,
+            humanOwnerId: context.humanOwnerId,
         }),
     );
 }
-export async function currentIdentityVersion(userId: string): Promise<number> {
+/** A browser session alone is not human proof. Resolve the verified owner in the DB. */
+export async function currentVerifiedHumanOwnerId(userId: string): Promise<string> {
     const [row] = await db
-        .select({ updatedAt: ReporterProfiles_Table.updatedAt })
-        .from(ReporterProfiles_Table)
-        .where(eq(ReporterProfiles_Table.userId, userId))
-        .limit(1);
-    return row?.updatedAt.getTime() ?? 0;
-}
-
-/** An MCP-generated web login is not human authentication: a claimed email must be verified separately. */
-export async function ensureStepUpSupported(userId: string): Promise<void> {
-    const [row] = await db
-        .select({ verifiedAt: Meatbags_Table.verifiedAt })
+        .select({ verifiedAt: Meatbags_Table.verifiedAt, humanOwnerId: Ironbros_Table.ownerMeatbagId })
         .from(Ironbros_Table)
         .innerJoin(Meatbags_Table, eq(Ironbros_Table.ownerMeatbagId, Meatbags_Table.id))
         .where(eq(Ironbros_Table.userId, userId))
         .limit(1);
-    if (!row?.verifiedAt)
+    if (!row?.verifiedAt || !row.humanOwnerId)
         throw new McpHttpError(403, 'HUMAN_STEP_UP_UNAVAILABLE', 'Claimed human email verification required');
+    return row.humanOwnerId;
 }
 
-/** Issue a 5-minute code, bound to the exact web session + action + payload + identity revision. */
+export async function ensureStepUpSupported(userId: string): Promise<void> {
+    await currentVerifiedHumanOwnerId(userId);
+}
+
+/** Issue a 5-minute code bound to the exact web session, action, payload and verified human owner. */
 export async function issueHumanStepUpChallenge(context: StepUpContext) {
     const apiKey = process.env.IRON_BRO_RESEND_API_KEY,
         sender = process.env.IRON_BRO_EMAIL_FROM;

@@ -10,10 +10,6 @@ export {
     AddSignalApi_Response_Schema,
     ProposeSignalPublicationApi_Request_Schema,
     ProposeSignalPublicationApi_Response_Schema,
-    GetReporterProfileApi_Request_Schema,
-    GetReporterProfileApi_Response_Schema,
-    CreateReporterProfileApi_Request_Schema,
-    CreateReporterProfileApi_Response_Schema,
     GetThresholdsApi_Request_Schema,
     GetThresholdsApi_Response_Schema,
     SetThresholdsApi_Request_Schema,
@@ -58,8 +54,6 @@ export type {
     AddSignalApi_Response,
     ProposeSignalPublicationApi_Request,
     ProposeSignalPublicationApi_Response,
-    GetReporterProfileApi_Request,
-    CreateReporterProfileApi_Request,
     GetThresholdsApi_Request,
     SetThresholdsApi_Request,
     GetReviewProfilesApi_Request,
@@ -83,7 +77,6 @@ export * from './sets';
 export * from './setAnalytics';
 export * from './performanceScores';
 
-export * from './reporterProfile';
-export * from './reporters';
-
 export * from './webReviews';
+
+export * from './safeguardPolicies';

@@ -6,12 +6,15 @@ import { shareReviewRouter } from './routes/visitor/reviews/shareReview.js';
 import { reviewCiResultsRouter } from './routes/visitor/reviews/ciResults.js';
 import { apiModule } from '@iron-bro/api';
 import { mcpApiBase } from '@iron-bro/api/mcp';
-import { listSignalsRouter, getSignalRouter, statisticsRouter } from './routes/visitor/signals/index.js';
+import {
+    listSignalsRouter,
+    getSignalRouter,
+    getSignalRevisionRouter,
+    statisticsRouter,
+} from './routes/visitor/signals/index.js';
 import { mcpRouter } from './routes/mcp/index.js';
 import { listSetsRouter } from './routes/visitor/sets/listSets.js';
 import { getSetRouter } from './routes/visitor/sets/getSet.js';
-import { listReportersRouter, getReporterRouter } from './routes/visitor/reporters/index.js';
-import { reporterProfileRouter } from './routes/user/reporterProfile.js';
 
 /** Backend/server hosts public catalog reads and protected MCP business endpoints. */
 export const createApp = () => {
@@ -24,9 +27,8 @@ export const createApp = () => {
         apiModule.visitor,
         listSignalsRouter,
         getSignalRouter,
+        getSignalRevisionRouter,
         statisticsRouter,
-        listReportersRouter,
-        getReporterRouter,
         listSetsRouter,
         getSetRouter,
     );
@@ -36,6 +38,5 @@ export const createApp = () => {
     app.use(webSecurityGrantRouter);
     app.use(reviewCiResultsRouter);
     app.use(mcpApiBase, mcpRouter);
-    app.use(apiModule.user, reporterProfileRouter);
     return app;
 };

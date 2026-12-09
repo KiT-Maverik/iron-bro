@@ -7,7 +7,7 @@ export {
     SignalCategoryCode,
     technologyFacetKeys,
     supportingPublicationConstraints,
-    signalReporterConstraints,
+    safeDisplayNamePattern,
 } from './signal.constraints.js';
 export type {
     SignalCategory,
@@ -30,6 +30,7 @@ export type { SignalSetType } from './signalSet.constraints.js';
 export { signalProposalConstraints } from './signalProposal.constraints.js';
 export { userConstraints } from './user.constraints.js';
 export { reviewSessionConstraints, reportDisclosureValue } from './reviewSession.constraints.js';
+export { reportContributorContextConstraints } from './reportContributorContext.constraints.js';
 export {
     reviewCheckConstraints,
     substantiveReviewVerdicts,
@@ -43,7 +44,6 @@ export {
     reviewSessionStatisticParameters,
 } from './reviewCheck.constraints.js';
 export { subscriptionConstraints } from './subscription.constraints.js';
-export { reporterProfileConstraints } from './reporterProfile.constraints.js';
 
 export { platformFeedbackConstraints } from './platformFeedback.constraints.js';
 export {

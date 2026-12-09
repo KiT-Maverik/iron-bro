@@ -10,7 +10,6 @@ type Reported = {
     finding: string | null;
     userVerdict: string | null;
     fixStatus: string | null;
-    userNote: string | null;
     signalFeedback?: string | null;
     humanValidation?: string | null;
 };
@@ -35,12 +34,6 @@ export function collectReportedReviewBuckets(reported: ReadonlyArray<Reported>):
                 const value = item[parameter];
                 if (value != null) result.push({ parameter, value, count: 1 });
             }
-            if (item.userNote != null)
-                result.push({
-                    parameter: 'userNote',
-                    value: item.userNote === 'skipped' || item.userNote === 'withheld' ? item.userNote : 'provided',
-                    count: 1,
-                });
         }
         if (item.signalFeedback != null)
             result.push({ parameter: 'signalFeedback', value: item.signalFeedback, count: 1 });
@@ -133,7 +126,6 @@ export async function rebuildReviewSessionStatistics(tx: Tx, reviewId: string) {
             finding: ReviewChecks_Table.finding,
             userVerdict: ReviewChecks_Table.userVerdict,
             fixStatus: ReviewChecks_Table.fixStatus,
-            userNote: ReviewChecks_Table.userNote,
             signalFeedback: ReviewChecks_Table.signalFeedback,
             humanValidation: ReviewChecks_Table.humanValidation,
         })

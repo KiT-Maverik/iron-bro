@@ -23,6 +23,17 @@ export const signalPublicProjection = {
     tools: Signals_Table.tools,
     agentEnvironments: Signals_Table.agentEnvironments,
     description: Signals_Table.description,
+    // Current public revision metadata belongs to the catalog detail DTO,
+    // not to the frozen review-membership selection or lifetime score.
+    signalRevisionId: Signals_Table.publishedRevisionId,
+    signalRevisionNumber: sql<number | null>`(
+        SELECT sr.revision_number FROM signal_revisions sr
+        WHERE sr.id = ${Signals_Table.publishedRevisionId}
+    )`,
+    signalRevisionPublishedAt: sql<string | null>`(
+        SELECT to_char(sr.published_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
+        FROM signal_revisions sr WHERE sr.id = ${Signals_Table.publishedRevisionId}
+    )`,
     problem: Signals_Table.problem,
     consequences: Signals_Table.consequences,
     detection: Signals_Table.detection,

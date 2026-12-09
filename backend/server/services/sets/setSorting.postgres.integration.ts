@@ -10,6 +10,8 @@ import {
     SignalSets_Table,
     SignalSetMembers_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
+    ReviewSessions_Table,
     Signals_Table,
     Users_Table,
 } from '@iron-bro/db/restricted';
@@ -48,6 +50,7 @@ let fixtureUserId: string | undefined;
 let fixtureSetIds: string[] = [];
 let fixtureSignalIds: string[] = [];
 let fixtureDeliveryIds: string[] = [];
+let fixtureReviewSessionId: string | undefined;
 
 before(async () => {
     const [user] = await db
@@ -103,19 +106,35 @@ before(async () => {
         })),
     );
 
+    const [review] = await db
+        .insert(ReviewSessions_Table)
+        .values({ userId: user.id, createdTier: 'premium', visibility: 'private' })
+        .returning({ id: ReviewSessions_Table.id });
+    assert.ok(review);
+    fixtureReviewSessionId = review.id;
     const deliveries = fixtureScores.flatMap((score, i) =>
         Array.from({ length: score.deliveries }, () => ({
-            userId: user.id,
+            reviewSessionId: review.id,
             signalSetId: fixtureSetIds[i]!,
             idempotencyKey: randomUUID(),
             issuanceFingerprint: 'a'.repeat(64),
             isPremium: true,
         })),
     );
-    const insertedDeliveries = await db
-        .insert(SignalDeliveries_Table)
-        .values(deliveries)
-        .returning({ id: SignalDeliveries_Table.id });
+    const insertedDeliveries = await db.transaction(async (tx) => {
+        const created = await tx.insert(SignalDeliveries_Table).values(deliveries).returning({
+            id: SignalDeliveries_Table.id,
+            idempotencyKey: SignalDeliveries_Table.idempotencyKey,
+        });
+        await tx.insert(SignalDeliveryOwnerKeys_Table).values(
+            created.map((delivery) => ({
+                userId: user.id,
+                idempotencyKey: delivery.idempotencyKey,
+                signalDeliveryId: delivery.id,
+            })),
+        );
+        return created;
+    });
     fixtureDeliveryIds = insertedDeliveries.map((delivery) => delivery.id);
 });
 
@@ -127,6 +146,8 @@ after(async () => {
         if (fixtureDeliveryIds.length) {
             await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.id, fixtureDeliveryIds));
         }
+        if (fixtureReviewSessionId)
+            await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, fixtureReviewSessionId));
         if (fixtureSetIds.length) {
             await db.delete(SignalSetMembers_Table).where(inArray(SignalSetMembers_Table.setId, fixtureSetIds));
         }

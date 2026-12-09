@@ -1,4 +1,5 @@
 export { Signals_Table, SignalCategory_Enum, SignalArea_Enum } from './signal.table';
+export { SignalRevisions_Table } from './signalRevision.table.js';
 export { SignalSets_Table } from './signalSet.table';
 export { SignalSetMembers_Table } from './signalSetMember.table';
 export { SignalSetStatistics_Table } from './signalSetStatistics.table';
@@ -7,6 +8,7 @@ export { ReviewSessions_Table } from './reviewSession.table';
 export { ReviewSessionSignals_Table } from './reviewSessionSignal.table';
 export { ReviewAgentAssignments_Table } from './reviewAgentAssignment.table';
 export { SignalDeliveries_Table } from './signalDelivery.table';
+export { SignalDeliveryOwnerKeys_Table } from './signalDeliveryOwnerKey.table';
 export { ReviewProfiles_Table } from './reviewProfile.table';
 export { ReviewChecks_Table } from './reviewCheck.table';
 export { TechnologyAliases_Table } from './technologyAlias.table';
@@ -19,8 +21,6 @@ export { Sources_Table, sourceTypes } from './source.table';
 export { SignalSources_Table } from './signalSource.table';
 export { SignalProposalSources_Table } from './signalProposalSource.table';
 export { SignalPublicationProposals_Table } from './signalPublicationProposal.table';
-
-export { ReporterProfiles_Table } from './reporterProfile.table';
 
 export { PrivateSignalSets_Table, PrivateSignalSetMembers_Table } from './privateSignalSet.table';
 
@@ -43,3 +43,5 @@ export { ReviewLifecycleIntents_Table } from './reviewLifecycleIntent.table';
 export { Meatbags_Table, Ironbros_Table, AgentCredentials_Table, AgentClaims_Table } from './agentIdentity.table';
 
 export { HumanStepups_Table } from './agentIdentity.table';
+
+export { IronbroSafeguardPolicies_Table } from './ironbroSafeguardPolicy.table';

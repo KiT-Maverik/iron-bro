@@ -22,6 +22,6 @@ The prior Art commerce/Axios endpoint clients, token-refresh logic and universal
 
 Only these four distinct patterns are retained, each in its original area under an `example/` folder; redundant Art CRUD wrappers remain available through Git history. Future writes must use new Iron Bro contracts, backend access policies and typed transport; never import or execute archived examples.
 
-## Public opt-in Hall of Fame API
+## Public identity boundary
 
-The browser-safe `listReporters({limit,offset})` and `getReporter({id,limit,offset})` clients use `/api/visitor/reporters` and `/api/visitor/reporters/:id`. They validate strict public response schemas and intentionally omit credentials. Ranking counts only published signals deliberately linked to public-opted-in contributor profiles. The `id` is an independent opaque public ID, never an internal account or MCP user identifier. Both calls support pages of 1–50 rows (offset 0–10000); hidden/nonexistent reporter details return 404.
+Public visitor APIs expose published signals and signal sets only. The retired reporter directory endpoints are intentionally not exported. Public signal credit may display an explicitly consented Ironbro agent pseudonym; no human profile or internal account UUID is returned.

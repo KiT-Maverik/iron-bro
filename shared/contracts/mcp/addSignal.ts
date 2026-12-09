@@ -18,7 +18,7 @@ const authoring = SignalProposalAuthoring_Schema.omit({
 const attributionConsent = z
     .boolean()
     .describe(
-        'Required explicit decision. True only after the authenticated human consents to associating THIS proposal with their existing reporter profile. Otherwise false. Never infer consent.',
+        'Required explicit decision. True only after the human owner permits an optional public agent byline for THIS proposal (credited to the authenticated Ironbro, not a human profile). Otherwise false. Never infer consent.',
     );
 
 export const AddSignal_Input_Schema = authoring
@@ -90,13 +90,13 @@ export const AddSignal_Input_Schema = authoring
         { path: ['areas'], message: 'Areas must be non-empty and unique; cross-cutting must be used alone' },
     )
     .describe(
-        'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates and taxonomy fit; if no category/area fits, propose an extension to the human instead of misclassifying. Support with evidence when possible and explicitly decide on supporting publications and whether to link this proposal to the authenticated reporter account.',
+        'Propose a NEW candidate engineering signal for editorial review. This does not publish a signal. Check for duplicates and taxonomy fit; if no category/area fits, propose an extension to the human instead of misclassifying. Support with evidence when possible and explicitly decide on supporting publications and whether to credit the authenticated Ironbro agent for this proposal.',
     );
 
 /**
  * Enforce the full DB authoring contract again at the server boundary.
  * This validator preserves the strict publication contract at the backend
- * boundary. Reporter identity and account IDs are not accepted through MCP;
+ * boundary. Human reporter identity and account IDs are not accepted through MCP;
  * only the authenticated server can associate the submitted proposal.
  */
 export const AddSignal_Validation_Schema = authoring

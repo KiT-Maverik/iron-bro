@@ -4,6 +4,7 @@ import { retryReportTransaction } from './selectionSnapshot.js';
 import {
     ReviewChecks_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     ReviewSessions_Table,
     ReviewLifecycleIntents_Table,
     SignalProposals_Table,
@@ -11,7 +12,7 @@ import {
     Signals_Table,
     SignalStatistics_Table,
     Users_Table,
-    ReporterProfiles_Table,
+    Ironbros_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import {
@@ -28,16 +29,15 @@ import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { collectStatisticIncrements, matchesReportFacet, matchesReportedAnswer } from './report-statistics.js';
 import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
-import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewReport } from './reviewSessionStatistics.service.js';
-import { verifySecurityGrant } from '../security/securityReportJwt.js';
+import { securityOwnerBinding, verifySecurityGrant } from '../security/securityReportJwt.js';
 import {
-    hasPersonalIdentity,
     isSafeProtectedSecurityWithheld,
     securityAuthorizationPath,
     protectedSecurityWithheldCheckIds,
-    SECURITY_SIGNAL_CATEGORY,
 } from '../security/securityReportPolicy.js';
+import { lockSafeguardPolicyOwner, readSafeguardOverrides } from '../security/safeguardPolicy.service.js';
+import { resolveIssuedSafeguardChecks } from '../security/issuedCheckSafeguard.service.js';
 import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
 import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
 import { autoCompleteFrozenReview } from './reviewSession.service.js';
@@ -153,12 +153,19 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 );
             }
             // An ACCEPTED exact retry must be a non-writing status recovery.
-            const [delivery] = await db
-                .select()
+            const [owned] = await db
+                .select({ delivery: SignalDeliveries_Table })
                 .from(SignalDeliveries_Table)
-                .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+                .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+                .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
                 .limit(1);
-            if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Delivery not found');
+            if (!owned)
+                throw new McpHttpError(
+                    404,
+                    'REVIEW_NOT_FOUND',
+                    'Delivery not found for this account; verify requestId',
+                );
+            const delivery = owned.delivery;
             const statuses = await db
                 .select({ status: ReviewChecks_Table.checkStatus })
                 .from(ReviewChecks_Table)
@@ -187,23 +194,28 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         const [locator] = await tx
             .select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
             .from(SignalDeliveries_Table)
-            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+            .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
             .limit(1);
         if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
-        if (locator.reviewSessionId) {
-            const [logicalReview] = await tx
-                .select({ status: ReviewSessions_Table.status })
-                .from(ReviewSessions_Table)
-                .where(eq(ReviewSessions_Table.id, locator.reviewSessionId))
-                .for('update')
-                .limit(1);
-            if (logicalReview?.status !== 'open')
-                throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
-        }
+        const [logicalReview] = await tx
+            .select({ status: ReviewSessions_Table.status })
+            .from(ReviewSessions_Table)
+            .where(and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+            .for('update')
+            .limit(1);
+        if (logicalReview?.status !== 'open')
+            throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
         const [session] = await tx
             .select()
             .from(SignalDeliveries_Table)
-            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.userId, userId)))
+            // Session row is already locked; its user_id cannot change.
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.id, input.requestId),
+                    eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
+                ),
+            )
             .for('update')
             .limit(1);
         if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
@@ -216,30 +228,19 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
         }
-        // Security category and personal identity must be derived from trusted DB rows,
-        // never inferred from an agent's declaration. The whole classification is read
-        // before any report, statistics, or delivery-context mutation.
-        const [identity] = await tx
-            .select({
-                firstName: ReporterProfiles_Table.firstName,
-                lastName: ReporterProfiles_Table.lastName,
-                linkedinId: ReporterProfiles_Table.linkedinId,
-                updatedAt: ReporterProfiles_Table.updatedAt,
-            })
-            .from(ReporterProfiles_Table)
-            .where(eq(ReporterProfiles_Table.userId, userId))
-            .for('share')
-            .limit(1);
-        const isIdentified = hasPersonalIdentity(identity);
-        const issuedCategories = await tx
-            .select({
-                signalId: ReviewChecks_Table.signalId,
-                category: Signals_Table.category,
-            })
-            .from(ReviewChecks_Table)
-            .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-            .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
-        const categories = new Map(issuedCategories.map((item) => [item.signalId, item.category]));
+        // Use the persisted issued revision, never mutable catalog or MCP flags.
+        // Owner locks serialize policy changes even without override rows.
+        const humanOwnerId = await lockSafeguardPolicyOwner(tx, userId, 'share', true);
+        const persistedOverrides = await readSafeguardOverrides(tx, userId);
+        // Legacy, migrated or temporarily unclaimed principals may continue
+        // ordinary unprotected reports. With no verified human, never honor a
+        // previous owner's override that disables the default SEC protection.
+        const overrides = humanOwnerId
+            ? persistedOverrides
+            : new Map([...persistedOverrides].filter(([, enabled]) => enabled));
+        const issuedMetadata = await resolveIssuedSafeguardChecks(tx, session.id, overrides);
+        const categories = new Map(issuedMetadata.map((item) => [item.signalId, item.category]));
+        const safeguardBySignal = new Map(issuedMetadata.map((item) => [item.signalId, item.requiresHumanApproval]));
 
         const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks);
         // A security withheld result can bypass the ordinary withholding gate,
@@ -250,25 +251,23 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 throw new McpHttpError(
                     400,
                     'INVALID_ARGUMENTS',
-                    'Protected security withheld cannot contain result notes',
+                    'Protected security withheld requires checkStatus, finding, userVerdict and fixStatus all withheld',
                 );
             }
         }
         const capability = verifySecurityGrant(input.securityAuthorizationToken);
         const scopedGrant =
-            isIdentified &&
-            identity &&
             capability &&
             capability.sub === userId &&
             capability.requestId === session.id &&
-            capability.identityVersion === identity.updatedAt.getTime()
+            humanOwnerId !== null &&
+            capability.ownerBinding === securityOwnerBinding(userId, humanOwnerId)
                 ? new Set(capability.signalIds)
                 : new Set<string>();
         const blockedSignalIds = input.checks
             .filter(
                 (check) =>
-                    isIdentified &&
-                    categories.get(check.signalId) === SECURITY_SIGNAL_CATEGORY &&
+                    safeguardBySignal.get(check.signalId) === true &&
                     issued.get(check.signalId)?.checkStatus === 'served' &&
                     check.checkStatus !== 'withheld' &&
                     !scopedGrant.has(check.signalId),
@@ -338,9 +337,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         userVerdict: check.userVerdict,
                         agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                         fixStatus: check.fixStatus,
-                        userNote: check.userNote ?? null,
                         signalFeedback: check.signalFeedback,
-                        signalFeedbackNote: check.signalFeedbackNote ?? null,
                         modelProvenance: check.modelProvenance ?? null,
                     })
                 ) {
@@ -361,9 +358,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     userVerdict: check.userVerdict,
                     agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
                     fixStatus: check.fixStatus,
-                    userNote: check.userNote ?? null,
                     signalFeedback: check.signalFeedback,
-                    signalFeedbackNote: check.signalFeedbackNote ?? null,
                     modelProvenance: check.modelProvenance ?? null,
                     checkedAt: check.checkStatus === 'checked' ? new Date() : null,
                     reportedAt: new Date(),
@@ -375,19 +370,15 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                         eq(ReviewChecks_Table.checkStatus, 'served'),
                     ),
                 );
-            // Persisted notes have nullable columns, even though both fields are
-            // optional in the incoming report schema. Normalize once so every
-            // downstream statistics/scoring consumer sees the same snapshot.
+            // Keep the immutable agent proposal and model provenance for retries and scoring.
             newlyReported.push({
                 ...check,
-                userNote: check.userNote ?? null,
                 agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
-                signalFeedbackNote: check.signalFeedbackNote ?? null,
                 modelProvenance: check.modelProvenance ?? null,
             });
         }
 
-        if (session.reviewSessionId) await recordReviewReport(tx, session.reviewSessionId, newlyReported);
+        await recordReviewReport(tx, session.reviewSessionId, newlyReported);
         // Lock affected public sets, then signals, before changing aggregates.
         // Distinct deliveries can report the same signal concurrently.
         const scoreLocks = await lockReportedScoreRows(tx, newlyReported);
@@ -426,6 +417,17 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             })
             .where(eq(SignalDeliveries_Table.id, session.id));
         await syncReviewReportedState(tx, session.id);
+        // Release the account-wide pending Free guard atomically with reported state.
+        // A rollback restores both the delivery and the owner-key ledger.
+        const [reportedState] = await tx
+            .select({ isReported: SignalDeliveries_Table.isReported })
+            .from(SignalDeliveries_Table)
+            .where(eq(SignalDeliveries_Table.id, session.id));
+        if (reportedState?.isReported)
+            await tx
+                .update(SignalDeliveryOwnerKeys_Table)
+                .set({ isPendingFree: false })
+                .where(eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, session.id));
         // Restriction is committed with the accepted outcome, exactly once per
         // deliberate warning scope. Do not penalize first warnings, retries or
         // protected security-result withheld.
@@ -436,7 +438,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 protectedSecurityWithheldCheckIds: protectedSecuritySignalIds,
             });
         }
-        if (session.reviewSessionId) await autoCompleteFrozenReview(tx, session.reviewSessionId);
+        await autoCompleteFrozenReview(tx, session.reviewSessionId);
         const [updated] = await tx
             .select()
             .from(SignalDeliveries_Table)
@@ -464,6 +466,9 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                           requestId: session.id,
                           signalIds: blockedSignalIds,
                           authorizationPath: securityAuthorizationPath(session.id),
+                          agentInstructions: humanOwnerId
+                              ? 'Ask the verified human owner to open authorizationPath, approve only the listed signals, copy the grant, and retry those checks with securityAuthorizationToken. Never put grants in URLs, logs, or files.'
+                              : 'This Iron Bro has no verified human owner, so protected findings cannot be submitted. The human must claim and verify ownership before requesting authorization. Do not bypass the safeguard or include sensitive results in the report.',
                       },
                   }
                 : {}),
@@ -522,14 +527,20 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string): 
         .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
         .map(([, source]) => source);
     await checkIdentityExists(db, userId);
-    if (attributeToMyAccount && !(await getReporterProfilePresence(userId))) {
-        throw new McpHttpError(
-            409,
-            'REPORTER_PROFILE_REQUIRED',
-            'Create a reporter profile before opting into account attribution',
-        );
-    }
     return db.transaction(async (tx) => {
+        if (attributeToMyAccount) {
+            const [agent] = await tx
+                .select({ userId: Ironbros_Table.userId })
+                .from(Ironbros_Table)
+                .where(eq(Ironbros_Table.userId, userId))
+                .limit(1);
+            if (!agent)
+                throw new McpHttpError(
+                    409,
+                    'IRONBRO_IDENTITY_REQUIRED',
+                    'Public agent credit requires a registered Iron Bro. Complete agent registration, or use attributeToMyAccount=false.',
+                );
+        }
         const [created] = await tx
             .insert(SignalProposals_Table)
             .values({

@@ -10,6 +10,7 @@ import {
     SignalSources_Table,
     Signals_Table,
     Users_Table,
+    Ironbros_Table,
 } from '@iron-bro/db/restricted';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
@@ -44,6 +45,11 @@ before(async () => {
         .values({ authIssuer: 'citation-proposal-integration', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     userId = user.id;
+    await db.insert(Ironbros_Table).values({
+        userId,
+        username: 'citation-' + randomUUID().replaceAll('-', ''),
+        displayName: 'Citation Agent',
+    });
     const [signal] = await db
         .insert(Signals_Table)
         .values({
@@ -95,7 +101,7 @@ test('published source proposal is private and moderated before linking', async 
         .from(SignalPublicationProposals_Table)
         .where(eq(SignalPublicationProposals_Table.id, created.publicationProposalId));
     assert.equal(row.userId, userId);
-    assert.equal(row.reporterProfileUserId, null);
+    assert.equal(row.creditedIronbroUserId, null);
     assert.equal(row.signalId, signalId);
     assert.equal(row.signalProposalId, null);
     assert.equal(row.locator, 'Section 3');
@@ -159,7 +165,26 @@ test('citation submissions validate target identity and attribution consent', as
         publication: { ...source, url: 'https://example.org/contributor-credit' },
         attributeToMyAccount: true,
     };
-    await assert.rejects(proposeSignalPublication(creditInput, userId), errorCode('REPORTER_PROFILE_REQUIRED'));
+    const credited = await proposeSignalPublication(creditInput, userId);
+    const [creditedRow] = await db
+        .select({
+            id: SignalPublicationProposals_Table.id,
+            agent: SignalPublicationProposals_Table.creditedIronbroUserId,
+        })
+        .from(SignalPublicationProposals_Table)
+        .where(eq(SignalPublicationProposals_Table.id, credited.publicationProposalId));
+    assert.equal(creditedRow.agent, userId);
+    const [unregistered] = await db
+        .insert(Users_Table)
+        .values({
+            authIssuer: 'citation-no-agent-test',
+            authSubject: randomUUID(),
+        })
+        .returning({ id: Users_Table.id });
+    await assert.rejects(
+        proposeSignalPublication({ ...creditInput, idempotencyKey: randomUUID() }, unregistered.id),
+        errorCode('IRONBRO_IDENTITY_REQUIRED'),
+    );
 });
 
 test('rejection never edits canonical publication relationships', async () => {

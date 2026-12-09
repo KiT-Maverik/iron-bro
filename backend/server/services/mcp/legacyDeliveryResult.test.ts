@@ -10,10 +10,7 @@ export type DeliveryResult =
     | { kind: 'review'; value: GetReviewSignals_Output }
     | { kind: 'sampled'; value: GetSampledSignals_Output };
 
-type Common = Pick<
-    GetSignalsApi_Response,
-    'requestId' | 'signals' | 'pagination' | 'hasReporterProfile' | 'effectiveFilters'
->;
+type Common = Pick<GetSignalsApi_Response, 'requestId' | 'signals' | 'pagination' | 'effectiveFilters'>;
 type Details = {
     isPremium: boolean;
     reviewSessionId?: string;
