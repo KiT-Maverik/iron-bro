@@ -99,8 +99,13 @@ describe('MCP contract tools', () => {
             }
             const inputJsonSchema = z.toJSONSchema(tool.inputSchema, { io: 'input' });
             const outputJsonSchema = z.toJSONSchema(tool.outputSchema, { io: 'output' });
-            if ('anyOf' in inputJsonSchema && Array.isArray(inputJsonSchema.anyOf)) {
-                assert.ok(inputJsonSchema.anyOf.every((variant) => variant.type === 'object'));
+            if ('options' in tool.inputSchema) {
+                // Zod discriminated unions emit JSON Schema alternatives, not
+                // a single top-level type: object. Each variant was checked
+                // above for strict object fields and their descriptions.
+                const alternatives = inputJsonSchema.oneOf ?? inputJsonSchema.anyOf;
+                assert.ok(Array.isArray(alternatives), `${tool.name} must emit JSON Schema alternatives`);
+                assert.equal(alternatives.length, tool.inputSchema.options.length);
             } else {
                 assert.equal(inputJsonSchema.type, 'object');
             }
