@@ -4,32 +4,42 @@ import { cookies } from 'next/headers';
 import { identityFromSessionResponse, type NavigationIdentity } from './navigationState';
 
 /**
- * Integration seam owned by Child 4 (#248).
- * A new human/limited-agent web session must be carried by this HttpOnly cookie;
- * the old review-login cookie is NOT proof of a verified Meatbag account.
+ * These are #248's cookie names, with __Host- prefixes on HTTPS production.
+ * The human cookie MUST be verified against the owner-only /me route; an agent
+ * session must never be accepted as a human owner session.
  *
- * Backend GET /api/web/auth/current must validate the revocable session and
- * return { authenticated: true, principalType: 'human' | 'agent' }. It must never accept an ibak_
- * credential as owner-wide authentication. POST login handlers are owned by #248.
+ * Keep these in sync with #248's api/auth/_lib/session.ts until the integration
+ * branch has landed and can expose a shared server-only resolver.
  */
-export async function getNavigationIdentity(): Promise<NavigationIdentity> {
-    const token = (await cookies()).get('ironbro_web_session')?.value;
-    if (!token) return 'anonymous';
-    const backend = process.env.IRON_BRO_BACKEND_URL;
-    if (!backend) return 'anonymous';
+const ownerCookie = process.env.NODE_ENV === 'production'
+    ? '__Host-ironbro_meatbag_session' : 'ironbro_meatbag_session';
+const agentCookie = process.env.NODE_ENV === 'production'
+    ? '__Host-ironbro_agent_session' : 'ironbro_agent_session';
 
+async function verifySession(path: string, bearer: string, kind: 'human' | 'agent'): Promise<boolean> {
+    const backend = process.env.IRON_BRO_BACKEND_URL;
+    if (!backend) return false;
     try {
-        const response = await fetch(new URL('/api/web/auth/current', backend), {
-            headers: { accept: 'application/json', authorization: `Bearer ${token}` },
+        const response = await fetch(new URL(path, backend), {
+            headers: { accept: 'application/json', authorization: `Bearer ${bearer}` },
             cache: 'no-store',
             redirect: 'error',
             signal: AbortSignal.timeout(3000),
         });
-        if (!response.ok) return 'anonymous';
+        if (!response.ok) return false;
         const payload: unknown = await response.json();
-        return identityFromSessionResponse(payload);
+        return identityFromSessionResponse(payload, kind) === kind;
     } catch {
-        // Fail closed: never trust a client-side identity or an expired cookie.
-        return 'anonymous';
+        return false;
     }
+}
+
+/** SSR identity comes only from an active server-verified #248 web session. */
+export async function getNavigationIdentity(): Promise<NavigationIdentity> {
+    const jar = await cookies();
+    const human = jar.get(ownerCookie)?.value;
+    if (human && await verifySession('/api/web/owner/me', human, 'human')) return 'human';
+    const agent = jar.get(agentCookie)?.value;
+    if (agent && await verifySession('/api/web/agent/me', agent, 'agent')) return 'agent';
+    return 'anonymous';
 }
