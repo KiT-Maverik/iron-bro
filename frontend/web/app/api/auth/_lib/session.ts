@@ -18,39 +18,7 @@ export const agentLoginResponse = z.object({
     token: agentToken, scope: z.literal('agent'), expiresAt: z.iso.datetime(), ironbroId: z.uuid(),
 }).strict();
 
-export function sameOriginForm(request: NextRequest): boolean {
-    return request.headers.get('origin') === request.nextUrl.origin;
-}
-
-export class AuthBodyError extends Error {
-    constructor(public status: number) { super('Invalid or oversized authentication form'); }
-}
-/** Actual streamed bytes are bounded, including chunked and missing Content-Length. */
-export async function parseBoundedForm(request: NextRequest): Promise<URLSearchParams> {
-    if (request.headers.get('content-type')?.split(';', 1)[0].trim() !== 'application/x-www-form-urlencoded')
-        throw new AuthBodyError(415);
-    if (!request.body) throw new AuthBodyError(400);
-    const reader = request.body.getReader();
-    const parts: Uint8Array[] = [];
-    let length = 0;
-    try {
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            length += value.byteLength;
-            if (length > 8192) throw new AuthBodyError(413);
-            parts.push(value);
-        }
-    } finally {
-        reader.releaseLock();
-    }
-    const form = new URLSearchParams(new TextDecoder('utf-8', { fatal: true })
-        .decode(Buffer.concat(parts.map(part => Buffer.from(part)), length)));
-    for (const key of form.keys()) {
-        if (form.getAll(key).length !== 1) throw new AuthBodyError(400);
-    }
-    return form;
-}
+export { AuthBodyError, parseBoundedForm, sameOriginForm } from './formBody.js';
 
 /**
  * The BFF accepts Cloudflare's client-IP header only when its origin is inaccessible
