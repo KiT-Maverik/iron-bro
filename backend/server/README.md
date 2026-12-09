@@ -16,20 +16,14 @@ The public visitor API and private MCP business API are separate transports:
 
 The Next.js MCP Streamable HTTP endpoint is `/api/mcp` and forwards tool calls to these trusted backend operations. The backend does **not** expose the removed `/api/mcp/signals` or `/api/mcp/signals/premium` issuance routes. There is no subscription-based reporting bypass.
 
-Contracts come from `@iron-bro/contracts/api` (derived from MCP schemas);
-route constants and clients from `@iron-bro/api/mcp`. Persistence uses
-`@iron-bro/db/restricted` only on this backend. Retired Art routes, JWT/cookie middleware, commerce services, repositories and test mocks have been removed. The only remaining backend operations are Iron Bro's MCP and public signal routes. Two distinct historical route patterns are archived as commented examples under `docs/examples/backend/`.
+Contracts come from `@iron-bro/contracts/api` and `@iron-bro/contracts/mcp`; route constants and clients come from `@iron-bro/api/mcp`. Persistence uses `@iron-bro/db/restricted` only on this backend. Retired Art routes and old commerce operations are removed. Alongside public catalog and internal MCP routes, this app serves authenticated review history/export, Privacy & Security settings, and signal discussion endpoints. The current `ibweb_` browser-review session transport remains functional until separate registration/authentication integration #231 replaces it.
 
 ## Authentication and networking
 
 Only the **MCP** endpoints require a strong `IRON_BRO_INTERNAL_API_KEY` (at least
 32 characters) and a UUID `x-ironbro-user-id` header. The internal key is
 held **only** by the MCP host and this backend; it is not user authentication.
-The MCP host must verify OAuth and pass the resolved user ID from verified
-MCP `authInfo`. OAuth verification and user provisioning are **not yet
-implemented**, so agents cannot call these endpoints until that integration
-exists. Never take user identity from tool arguments or a self-declared user
-header. Keep these routes private or behind a network access policy.
+The Next.js MCP host validates an `ibak_` service-account API key through the internal `/api/mcp/auth/verify-key` backend verifier and passes the resolved user ID from verified MCP `authInfo`. It does **not** authenticate with OAuth or trust an agent-supplied user UUID. API-key issuance and the owner-facing account flow are developed in separate #231; keep current browser review authentication working until that integration is reconciled. Never accept user identity from tool arguments or an untrusted request header. Keep internal MCP routes private or behind a network access policy.
 
 `DATABASE_URL` points to a dedicated Iron Bro PostgreSQL database. API input is validated before querying; published signals are selected into an owner-scoped, frozen review selection. The server permits at most one open Review Session per owner. Sequential starts issue the first delivery, while distributed starts create durable, nonoverlapping assignments without issuing signal payloads. Each assignment calls `next_batch` and must resolve its own previous delivery by reporting before advancing. The initial `batchSize` is 10, 20, 30, 40 or 50 (default 10), independent of `selectionLimit`. Reporting stays mandatory in both contribution-access categories. Repeated reads and idempotent transport retries must not double-serve signals.
 
