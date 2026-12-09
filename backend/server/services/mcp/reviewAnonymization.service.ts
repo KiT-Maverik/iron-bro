@@ -278,32 +278,6 @@ export async function replayAnonymizationTombstones(): Promise<void> {
     }
 }
 
-/** Owner-only settings API. Browser step-up must be checked BEFORE calling. */
-export async function getAnonymizationDelay(userId: string) {
-    const result = await postgres.pool.query<{ anonymization_delay: string }>(
-        'SELECT anonymization_delay FROM ironbros WHERE user_id=$1',
-        [userId],
-    );
-    if (!result.rows.length) throw denied();
-    return { anonymizationDelay: result.rows[0]!.anonymization_delay };
-}
-export async function updateAnonymizationDelay(
-    userId: string,
-    setting: { anonymizationDelay: string; expectedAnonymizationDelay: string },
-) {
-    const changed = await postgres.pool.query<{ anonymization_delay: string }>(
-        'UPDATE ironbros SET anonymization_delay=$1 WHERE user_id=$2 AND anonymization_delay=$3 RETURNING anonymization_delay',
-        [setting.anonymizationDelay, userId, setting.expectedAnonymizationDelay],
-    );
-    if (!changed.rows.length)
-        throw new McpHttpError(
-            409,
-            'ANONYMIZATION_POLICY_CONFLICT',
-            'Preference changed or owner unavailable. Reload the current setting and obtain fresh owner confirmation.',
-        );
-    return { anonymizationDelay: changed.rows[0]!.anonymization_delay };
-}
-
 /** The already-merged #242 contract is the only public representation: null|hours. */
 type DelayHours = WebAnonymizationPreference_UpdateRequest['autoAnonymizeAfterHours'];
 const asHours = (delay: string): DelayHours => {

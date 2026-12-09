@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import supertest from 'supertest';
+import { createApp } from '../../app.js';
+import { WebAnonymizationPreference_Response_Schema } from '@iron-bro/contracts/api';
 import { after, before, test } from 'node:test';
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
 import { SIGNAL_SCORING_POINTS, calculateConsensusScore } from '@iron-bro/db/safe';
@@ -10,8 +13,8 @@ import {
     closeAnonymizationLedgerConnection,
     issueReviewAnonymizationConsent,
     replayAnonymizationTombstones,
-    getAnonymizationDelay,
-    updateAnonymizationDelay,
+    getAnonymizationPreference,
+    updateAnonymizationPreference,
 } from './reviewAnonymization.service.js';
 import { McpHttpError } from './mcp.errors.js';
 
@@ -54,6 +57,12 @@ before(async () => {
         "INSERT INTO ironbros(user_id,username,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Anon Test Owner',$3,now())",
         [owner, 'anon-' + randomUUID().replaceAll('-', ''), ownerHuman],
     );
+    // Two Iron Bros can belong to the same verified Meatbag but still
+    // maintain wholly independent privacy preferences.
+    await query(
+        "INSERT INTO ironbros(user_id,username,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Second Anon Iron Bro',$3,now())",
+        [otherUser, 'anon-' + randomUUID().replaceAll('-', ''), ownerHuman],
+    );
     signal = (
         await query<{ id: string }>(
             `
@@ -84,7 +93,7 @@ after(async () => {
     // Published revisions are immutable: deleting the signal parent is the only
     // legal way to cascade an unreferenced test revision.
     await query('DELETE FROM signals WHERE id=$1', [signal]);
-    await query('DELETE FROM ironbros WHERE user_id=$1', [owner]);
+    await query('DELETE FROM ironbros WHERE user_id=$1 OR user_id=$2', [owner, otherUser]);
     await query('DELETE FROM meatbags WHERE id=$1', [ownerHumanId]);
     await query('DELETE FROM users WHERE id=$1 OR id=$2', [owner, otherUser]);
     await closeAnonymizationLedgerConnection();
@@ -267,11 +276,11 @@ test('delay is captured on cancellation and cannot be changed retroactively', as
         )
     ).rows[0]!;
     assert.equal((snapshot.anonymize_at.getTime() - snapshot.closed_at.getTime()) / 3600000, 1);
-    await updateAnonymizationDelay(owner, {
-        expectedAnonymizationDelay: '1h',
-        anonymizationDelay: '24h',
-    });
-    assert.equal((await getAnonymizationDelay(owner)).anonymizationDelay, '24h');
+    await updateAnonymizationPreference(owner, {
+        expectedAutoAnonymizeAfterHours: 1,
+        autoAnonymizeAfterHours: 24,
+    }, ownerHumanId);
+    assert.equal((await getAnonymizationPreference(owner)).autoAnonymizeAfterHours, 24);
     const after = (
         await query<{ anonymize_at: Date }>('SELECT anonymize_at FROM review_sessions WHERE id=$1', [reviewSessionId])
     ).rows[0]!;

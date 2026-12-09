@@ -88,3 +88,32 @@ against an already-deleted session correctly receives not-found. These receipt
 hashes are separate from the **independent restore tombstones**, which must
 remain available for the full backup/PITR recovery horizon and are never
 removed by the worker.
+
+## Independent tombstones are intentionally not transactionally rolled back
+
+The external HMAC tombstone is durably recorded **before** the local
+`SERIALIZABLE` transfer commits. If local database insertion or deletion
+fails, the local transaction rolls back, but the tombstone remains. Subsequent
+startup/recovery replay may **complete the already-human-authorized deletion**
+without another MCP call, including after the caller received a transient
+error. Do not promise that a failed operation remains undeleted: the actual
+contract is privacy-preserving *eventual completion*. The independently
+durable ledger must not be removed or rolled back to mask a local failure.
+Any client may retry the same idempotency key, but must not equate a transient
+failure to revocation of granted deletion consent. A successful idempotency
+receipt proves the local deletion committed. Disaster-recovery drills must
+verify an external tombstone survives a local rollback.
+
+## Merged #242 settings contract
+
+The browser uses the canonical owner-only
+`GET/PUT /api/web/privacy/anonymization` with the existing
+`anonymization-update` OTP action, numeric/null
+`autoAnonymizeAfterHours` and `expectedAutoAnonymizeAfterHours`,
+and `upcomingClosedReviews` scoped to the current Iron Bro.
+Internally `off|1h|4h|6h|8h|12h|24h` is an implementation detail.
+A second Iron Bro belonging to the same human has independent preferences.
+The step-up for manual deletion remains a different action
+(`review-anonymize`) and cannot be substituted for settings consent.
+The existing Privacy/Security frontend routes and redirect behaviors are
+owned by #242 and are preserved by the #241 merge.
