@@ -24,7 +24,7 @@ async function scopedSecurityChecks(tx: Transaction, requestId: string, override
         ));
     return pending
         .filter((item) => effectiveRequiresHumanApproval(item.category, overrides))
-        .map(({ signalId, name, summary }) => ({ signalId, name, summary }));
+        .map(({ signalId, category, name, summary }) => ({ signalId, category, name, summary }));
 }
 
 /** Public signal descriptions only; no protected findings or authorization secrets. */
