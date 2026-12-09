@@ -209,5 +209,9 @@ export const closeReview = (input: CloseReviewApi_Request, context: McpApiContex
     );
 
 export const anonymizeReviewSession = (input: AnonymizeReviewSessionApi_Request, context: McpApiContext) =>
-    postMcpApi(context, mcpApiRoutes.anonymizeReviewSession,
-        AnonymizeReviewSessionApi_Request_Schema.parse(input), AnonymizeReviewSessionApi_Response_Schema);
+    postMcpApi(
+        context,
+        mcpApiRoutes.anonymizeReviewSession,
+        AnonymizeReviewSessionApi_Request_Schema.parse(input),
+        AnonymizeReviewSessionApi_Response_Schema,
+    );

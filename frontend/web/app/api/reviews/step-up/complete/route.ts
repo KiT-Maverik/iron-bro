@@ -84,9 +84,15 @@ export async function POST(request: NextRequest) {
                 'Protected backups may retain records until their separate retention expiry.',
                 'The token expires: ' + result.expiresAt,
             ].join('\n');
-            return finish(page('Review anonymization approved',
-                '<p>Copy this one-use authorization into your agent chat only. Never put it in code or a log.</p>' +
-                '<textarea readonly rows="12" cols="78">' + escape(prompt) + '</textarea>'));
+            return finish(
+                page(
+                    'Review anonymization approved',
+                    '<p>Copy this one-use authorization into your agent chat only. Never put it in code or a log.</p>' +
+                        '<textarea readonly rows="12" cols="78">' +
+                        escape(prompt) +
+                        '</textarea>',
+                ),
+            );
         }
         if (flow.action === 'anonymization-delay') {
             const updated = await reviewWebFetch('/api/web/security/anonymization', {
@@ -96,7 +102,9 @@ export async function POST(request: NextRequest) {
             });
             if (!updated.ok) return fail();
             WebAnonymizationPolicy_Response_Schema.parse(await updated.json());
-            return finish(NextResponse.redirect(new URL('/reviews?notice=anonymization-delay-updated', request.url), 303));
+            return finish(
+                NextResponse.redirect(new URL('/reviews?notice=anonymization-delay-updated', request.url), 303),
+            );
         }
         if (flow.action === 'safeguard-update') {
             const updated = await reviewWebFetch('/api/web/security/safeguards', {

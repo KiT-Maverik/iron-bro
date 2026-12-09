@@ -13,8 +13,14 @@ const retryable = (error: unknown) =>
 function hmac(namespace: string, value: string): string {
     const secret = process.env.IRON_BRO_ANONYMIZATION_HMAC_KEY ?? '';
     if (Buffer.byteLength(secret) < 32)
-        throw new McpHttpError(503, 'ANONYMIZATION_NOT_CONFIGURED', 'Privacy service is unavailable; contact an administrator.');
-    return createHmac('sha256', secret).update(namespace + ':' + value).digest('hex');
+        throw new McpHttpError(
+            503,
+            'ANONYMIZATION_NOT_CONFIGURED',
+            'Privacy service is unavailable; contact an administrator.',
+        );
+    return createHmac('sha256', secret)
+        .update(namespace + ':' + value)
+        .digest('hex');
 }
 const sessionHash = (sessionId: string) => hmac('session', sessionId);
 const intentHash = (userId: string, key: string) => hmac('manual', userId + ':' + key);
@@ -33,11 +39,13 @@ function ledger() {
     const connectionString = process.env.IRON_BRO_ANONYMIZATION_LEDGER_URL;
     if (process.env.IRON_BRO_ANONYMIZATION_ENABLED !== '1' || !connectionString)
         throw new McpHttpError(
-            503, 'ANONYMIZATION_LEDGER_UNAVAILABLE',
+            503,
+            'ANONYMIZATION_LEDGER_UNAVAILABLE',
             'Irreversible anonymization is disabled until a durable independent restore ledger is configured.',
         );
     return (externalLedger ??= createDatabaseClient({
-        connectionString, pool: { max: 2, statement_timeout: 10000, connectionTimeoutMillis: 5000 },
+        connectionString,
+        pool: { max: 2, statement_timeout: 10000, connectionTimeoutMillis: 5000 },
     }));
 }
 async function durableTombstone(reviewSessionId: string) {
@@ -49,29 +57,35 @@ async function durableTombstone(reviewSessionId: string) {
     } catch {
         // Never delete originals when the out-of-band tombstone cannot be made durable.
         throw new McpHttpError(
-            503, 'ANONYMIZATION_LEDGER_UNAVAILABLE',
+            503,
+            'ANONYMIZATION_LEDGER_UNAVAILABLE',
             'The restore ledger is unavailable. No review records were deleted; retry later.',
         );
     }
 }
 
 /** Create a capability only AFTER a verified human one-time OTP in a web session. */
-export async function issueReviewAnonymizationConsent(
-    reviewSessionId: string,
-    userId: string,
-): Promise<ConsentResult> {
-    const [row] = (await postgres.pool.query<{ status: string; human_owner_id: string | null }>(
-        `SELECT r.status, i.owner_meatbag_id AS human_owner_id FROM review_sessions r
+export async function issueReviewAnonymizationConsent(reviewSessionId: string, userId: string): Promise<ConsentResult> {
+    const [row] = (
+        await postgres.pool.query<{ status: string; human_owner_id: string | null }>(
+            `SELECT r.status, i.owner_meatbag_id AS human_owner_id FROM review_sessions r
          JOIN ironbros i ON i.user_id=r.user_id WHERE r.id=$1 AND r.user_id=$2`,
-        [reviewSessionId, userId],
-    )).rows;
+            [reviewSessionId, userId],
+        )
+    ).rows;
     if (!row) throw denied();
     if (!row.human_owner_id)
-        throw new McpHttpError(403, 'VERIFIED_OWNER_REQUIRED',
-            'An independently verified human owner is required to authorize permanent anonymization.');
+        throw new McpHttpError(
+            403,
+            'VERIFIED_OWNER_REQUIRED',
+            'An independently verified human owner is required to authorize permanent anonymization.',
+        );
     if (row.status === 'open')
-        throw new McpHttpError(409, 'REVIEW_NOT_CLOSED',
-            'Close the review with close_review before authorizing irreversible anonymization.');
+        throw new McpHttpError(
+            409,
+            'REVIEW_NOT_CLOSED',
+            'Close the review with close_review before authorizing irreversible anonymization.',
+        );
     // Configuration preflight before minting a one-use capability.
     ledger();
     const authorizationToken = 'ibanon_' + randomBytes(32).toString('base64url');
@@ -89,7 +103,8 @@ export async function issueReviewAnonymizationConsent(
  * The outer transaction locks the session; repeated deliveries remain separate.
  */
 async function detachChecks(client: PgClient, reviewSessionId: string) {
-    await client.query(`INSERT INTO anonymous_review_checks (
+    await client.query(
+        `INSERT INTO anonymous_review_checks (
         signal_id,signal_revision_id,check_status,finding,user_verdict,
         agent_suggested_verdict,fix_status,signal_feedback,human_validation,
         served_on,checked_on,reported_on
@@ -99,7 +114,9 @@ async function detachChecks(client: PgClient, reviewSessionId: string) {
         c.served_on,c.checked_on,c.reported_on
     FROM review_checks c
     JOIN signal_deliveries d ON d.id=c.signal_delivery_id
-    WHERE d.review_session_id=$1`, [reviewSessionId]);
+    WHERE d.review_session_id=$1`,
+        [reviewSessionId],
+    );
     // Cascading FKs remove checks, deliveries, owner-key receipts, assignment,
     // selection, lifecycle intents, review-local aggregates, CI credentials,
     // consent capabilities and session share tokens. No global totals change.
@@ -139,12 +156,16 @@ export async function anonymizeReviewSession(
     const target = sessionHash(input.reviewSessionId);
     return transaction(async (client) => {
         const receipt = await client.query<{ session_hash: string }>(
-            'SELECT session_hash FROM review_anonymization_receipts WHERE intent_hash=$1', [intent],
+            'SELECT session_hash FROM review_anonymization_receipts WHERE intent_hash=$1',
+            [intent],
         );
         if (receipt.rows.length) {
             if (receipt.rows[0]!.session_hash !== target)
-                throw new McpHttpError(409, 'IDEMPOTENCY_CONFLICT',
-                    'This idempotencyKey was used for another review. Start a new deliberate request.');
+                throw new McpHttpError(
+                    409,
+                    'IDEMPOTENCY_CONFLICT',
+                    'This idempotencyKey was used for another review. Start a new deliberate request.',
+                );
             return { status: 'anonymized' } as const;
         }
         const locked = await client.query<{ status: string }>(
@@ -153,12 +174,19 @@ export async function anonymizeReviewSession(
         );
         if (!locked.rows.length) throw denied();
         if (locked.rows[0]!.status === 'open')
-            throw new McpHttpError(409, 'REVIEW_NOT_CLOSED',
-                'Only completed or cancelled reviews can be anonymized. Call close_review first.');
+            throw new McpHttpError(
+                409,
+                'REVIEW_NOT_CLOSED',
+                'Only completed or cancelled reviews can be anonymized. Call close_review first.',
+            );
         if (!input.authorizationToken)
-            throw new McpHttpError(403, 'HUMAN_CONSENT_REQUIRED',
+            throw new McpHttpError(
+                403,
+                'HUMAN_CONSENT_REQUIRED',
                 'The human owner must independently confirm anonymization by email at /reviews/anonymize?reviewSessionId=' +
-                    input.reviewSessionId + '; then paste the one-use authorizationToken.');
+                    input.reviewSessionId +
+                    '; then paste the one-use authorizationToken.',
+            );
         const consent = await client.query(
             `SELECT c.token_hash FROM review_anonymization_consents c
              INNER JOIN ironbros i ON i.user_id=c.user_id AND i.owner_meatbag_id=c.human_owner_id
@@ -167,14 +195,17 @@ export async function anonymizeReviewSession(
             [hash(input.authorizationToken), userId, input.reviewSessionId],
         );
         if (!consent.rows.length)
-            throw new McpHttpError(403, 'HUMAN_CONSENT_INVALID',
-                'Consent token is invalid, expired or already used. Request a fresh human email confirmation.');
+            throw new McpHttpError(
+                403,
+                'HUMAN_CONSENT_INVALID',
+                'Consent token is invalid, expired or already used. Request a fresh human email confirmation.',
+            );
         await durableTombstone(input.reviewSessionId);
         await detachChecks(client, input.reviewSessionId);
-        await client.query(
-            'INSERT INTO review_anonymization_receipts(intent_hash,session_hash) VALUES ($1,$2)',
-            [intent, target],
-        );
+        await client.query('INSERT INTO review_anonymization_receipts(intent_hash,session_hash) VALUES ($1,$2)', [
+            intent,
+            target,
+        ]);
         return { status: 'anonymized' } as const;
     });
 }
@@ -213,7 +244,8 @@ export async function replayAnonymizationTombstones(): Promise<void> {
     let cursor = '00000000-0000-0000-0000-000000000000';
     while (true) {
         const rows = await postgres.pool.query<{ id: string }>(
-            'SELECT id FROM review_sessions WHERE id>$1 ORDER BY id LIMIT 100', [cursor],
+            'SELECT id FROM review_sessions WHERE id>$1 ORDER BY id LIMIT 100',
+            [cursor],
         );
         if (!rows.rows.length) break;
         const lookup = new Map(rows.rows.map(({ id }) => [sessionHash(id), id]));
@@ -236,7 +268,8 @@ export async function replayAnonymizationTombstones(): Promise<void> {
 /** Owner-only settings API. Browser step-up must be checked BEFORE calling. */
 export async function getAnonymizationDelay(userId: string) {
     const result = await postgres.pool.query<{ anonymization_delay: string }>(
-        'SELECT anonymization_delay FROM ironbros WHERE user_id=$1', [userId],
+        'SELECT anonymization_delay FROM ironbros WHERE user_id=$1',
+        [userId],
     );
     if (!result.rows.length) throw denied();
     return { anonymizationDelay: result.rows[0]!.anonymization_delay };
@@ -250,7 +283,10 @@ export async function updateAnonymizationDelay(
         [setting.anonymizationDelay, userId, setting.expectedAnonymizationDelay],
     );
     if (!changed.rows.length)
-        throw new McpHttpError(409, 'ANONYMIZATION_POLICY_CONFLICT',
-            'Preference changed or owner unavailable. Reload the current setting and obtain fresh owner confirmation.');
+        throw new McpHttpError(
+            409,
+            'ANONYMIZATION_POLICY_CONFLICT',
+            'Preference changed or owner unavailable. Reload the current setting and obtain fresh owner confirmation.',
+        );
     return { anonymizationDelay: changed.rows[0]!.anonymization_delay };
 }

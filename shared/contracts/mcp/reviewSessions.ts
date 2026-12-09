@@ -351,12 +351,22 @@ export type NextBatch_Input = z.input<typeof NextBatch_Input_Schema>;
 export type GetCurrentReviewSession_Input = z.input<typeof GetCurrentReviewSession_Input_Schema>;
 export type GetPendingSignals_Input = z.input<typeof GetPendingSignals_Input_Schema>;
 export type CloseReview_Input = z.input<typeof CloseReview_Input_Schema>;
-export const AnonymizeReviewSession_Input_Schema = z.object({
-    reviewSessionId: z.uuid().describe('Only an owned completed or cancelled review; open reviews are refused.'),
-    idempotencyKey: McpIdempotencyKey_Schema.describe('Fresh UUID per intentional action; reuse only for transport retries.'),
-    authorizationToken: z.string().regex(/^ibanon_[A-Za-z0-9_-]{43}$/).optional()
-        .describe('One-time approval minted ONLY after the verified human independently enters their email OTP in the Iron Bro browser.'),
-}).strict().describe('Irreversibly detach closed-review data from its owner. Cannot be undone from the live system.');
+export const AnonymizeReviewSession_Input_Schema = z
+    .object({
+        reviewSessionId: z.uuid().describe('Only an owned completed or cancelled review; open reviews are refused.'),
+        idempotencyKey: McpIdempotencyKey_Schema.describe(
+            'Fresh UUID per intentional action; reuse only for transport retries.',
+        ),
+        authorizationToken: z
+            .string()
+            .regex(/^ibanon_[A-Za-z0-9_-]{43}$/)
+            .optional()
+            .describe(
+                'One-time approval minted ONLY after the verified human independently enters their email OTP in the Iron Bro browser.',
+            ),
+    })
+    .strict()
+    .describe('Irreversibly detach closed-review data from its owner. Cannot be undone from the live system.');
 export const AnonymizeReviewSession_Output_Schema = z.object({ status: z.literal('anonymized') }).strict();
 export type AnonymizeReviewSession_Input = z.input<typeof AnonymizeReviewSession_Input_Schema>;
 export type AnonymizeReviewSession_Output = z.output<typeof AnonymizeReviewSession_Output_Schema>;

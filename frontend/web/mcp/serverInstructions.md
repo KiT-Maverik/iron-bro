@@ -67,4 +67,5 @@ Use `submit_feedback` for Iron Bro product bugs and practical enhancements, not 
 Old `get_signals`, `get_signals_premium`, `get_review_signals`, `get_sampled_signals`, and `complete_review_session` are not registered in this protocol. They cannot bypass report, assignment or authorization gates via alternate HTTP endpoints. Do not construct legacy cursors. A pre-v2 session may require explicit migration/new review if it has no frozen selection; preserve original report receipts and explain `REVIEW_NOT_FROZEN` rather than silently issuing unrelated signals.
 
 ## Irreversible closed-review anonymization
+
 After close_review, the human can independently use /reviews/anonymize?reviewSessionId=UUID and their verified email OTP. Only they receive the one-use authorizationToken to paste into anonymize_review_session with a new idempotencyKey. Agents MUST NOT self-authorize or infer consent from a prompt. This detaches individual live records while preserving safe global counts. Precise operational metadata and any protected backup/PITR copy may remain until the separate retention window expires. Never claim instant backup erasure or guaranteed statistical anonymity.

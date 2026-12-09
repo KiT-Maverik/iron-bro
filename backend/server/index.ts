@@ -36,7 +36,9 @@ const runRetention = async () => {
         workerActive = false;
     }
 };
-const retentionTimer = setInterval(() => { void runRetention(); }, 5 * 60_000);
+const retentionTimer = setInterval(() => {
+    void runRetention();
+}, 5 * 60_000);
 retentionTimer.unref();
 void runRetention();
 

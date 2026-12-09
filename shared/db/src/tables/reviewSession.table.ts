@@ -88,7 +88,8 @@ export const ReviewSessions_Table = pgTable(
             sql`${table.selectionSnapshot} IS NULL OR jsonb_typeof(${table.selectionSnapshot}) = 'object'`,
         ),
         index('logical_reviews_profile_id_idx').on(table.reviewProfileId),
-        index('logical_reviews_due_anonymization_idx').on(table.anonymizeAt)
+        index('logical_reviews_due_anonymization_idx')
+            .on(table.anonymizeAt)
             .where(sql`${table.anonymizeAt} IS NOT NULL`),
         uniqueIndex('logical_reviews_share_token_hash_uq').on(table.shareTokenHash),
         check('logical_reviews_created_tier_valid', inArray(table.createdTier, ['free', 'premium']).inlineParams()),
@@ -103,7 +104,10 @@ export const ReviewSessions_Table = pgTable(
             sql`${table.name} IS NULL OR length(btrim(${table.name})) BETWEEN 1 AND 120`,
         ),
         check('logical_reviews_closed_at_consistent', sql`(${table.status} = 'open') = (${table.closedAt} IS NULL)`),
-        check('logical_reviews_anonymize_at_valid', sql`${table.anonymizeAt} IS NULL OR (${table.closedAt} IS NOT NULL AND ${table.anonymizeAt} >= ${table.closedAt})`),
+        check(
+            'logical_reviews_anonymize_at_valid',
+            sql`${table.anonymizeAt} IS NULL OR (${table.closedAt} IS NOT NULL AND ${table.anonymizeAt} >= ${table.closedAt})`,
+        ),
         check(
             'logical_reviews_completed_at_consistent',
             sql`(${table.status} = 'completed') = (${table.completedAt} IS NOT NULL)`,

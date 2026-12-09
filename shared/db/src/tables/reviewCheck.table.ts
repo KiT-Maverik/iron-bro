@@ -35,7 +35,9 @@ export const ReviewChecks_Table = pgTable(
         signalFeedback: text('signal_feedback', { enum: reviewCheckConstraints.signalFeedback.enum }),
         /** Optional attribution for THIS check, never copied from delivery-wide model guesses. */
         modelProvenance: jsonb('model_provenance').$type<CheckModelProvenance>(),
-        servedAt: date('served_on', { mode: 'date' }).notNull().default(sql`(now() AT TIME ZONE 'UTC')::date`),
+        servedAt: date('served_on', { mode: 'date' })
+            .notNull()
+            .default(sql`(now() AT TIME ZONE 'UTC')::date`),
         checkedAt: date('checked_on', { mode: 'date' }),
         reportedAt: date('reported_on', { mode: 'date' }),
     },
