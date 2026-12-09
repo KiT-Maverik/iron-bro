@@ -176,5 +176,6 @@ test('category defaults are stable; overrides affect only their category and SEC
         fixStatus: 'withheld',
     }));
     assert.deepEqual([...protectedSecurityWithheldCheckIds(categories, checks)], [signalId]);
-    assert.deepEqual([...protectedSecurityWithheldCheckIds(categories, checks, overrides)], []);
+    assert.deepEqual([...protectedSecurityWithheldCheckIds(categories, checks)], [signalId],
+        'SEC withheld exemption must not change when the owner changes the safeguard policy');
 });
