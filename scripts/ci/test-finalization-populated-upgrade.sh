@@ -97,7 +97,7 @@ INSERT INTO review_checks (
 SELECT d.id, s.id, 'skipped', 'skipped', 'skipped', 'skipped',
        'skipped', 'not-evaluated', now()
 FROM signal_deliveries d CROSS JOIN signals s
-WHERE s.slug='pre-v2-forward-upgrade-fixture';
+WHERE d.review_session_id IS NOT NULL AND s.slug='pre-v2-forward-upgrade-fixture';
 INSERT INTO signal_statistics (signal_id, parameter, value, count)
 SELECT id, 'delivery', 'served', 2 FROM signals WHERE slug='pre-v2-forward-upgrade-fixture';
 INSERT INTO signal_statistics (signal_id, parameter, value, count)
