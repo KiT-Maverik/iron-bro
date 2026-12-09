@@ -3,6 +3,7 @@ name: Modal OTP browser contract
 on:
     pull_request:
         branches:
+            - develop
             - feat/claim-email-x-registration-funnel
         paths:
             - 'frontend/web/app/_components/HeaderAuthControls.tsx'
