@@ -75,11 +75,7 @@ test('Next behind a proxy accepts a matching public Origin and Host, not its int
         },
         body: JSON.stringify({ email: 'me@example.com' }),
     });
-    const response = await handleModalOtp(
-        request,
-        params('start'),
-        deps(success),
-    );
+    const response = await handleModalOtp(request, params('start'), deps(success));
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('set-cookie'), null);
 });
