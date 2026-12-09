@@ -198,7 +198,6 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/benchmarks',
                 '/reviews',
                 '/report',
-                '/reviews/login',
             ].includes(href) ||
             href.startsWith('/use-cases#')
         )
@@ -214,7 +213,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
-        ['/reviews', '/qa', '/report', '/about'],
+        ['/donate', '/qa', '/report', '/about'],
     );
     assert.equal(
         new Set([...homePageContent.navbar.links, ...homePageContent.footer.links].map(({ href }) => href)).size,
@@ -223,7 +222,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ label }) => label),
-        ['My Reviews', 'Q&A', 'Report', 'About'],
+        ['Donate', 'Q&A', 'Report', 'About'],
     );
     assert.equal(Object.hasOwn(homePageContent.footer, 'backToTop'), false);
     assert.deepEqual(
