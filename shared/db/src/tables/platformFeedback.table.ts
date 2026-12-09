@@ -1,7 +1,6 @@
 import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { platformFeedbackConstraints } from '../constants/platformFeedback.constraints.js';
-import { ReporterProfiles_Table } from './reporterProfile.table';
 import { Users_Table } from './user.table';
 
 /** Private, untrusted agent-to-maintainer feedback inbox. Not a signal review report. */
@@ -12,10 +11,6 @@ export const PlatformFeedback_Table = pgTable(
         userId: uuid('user_id')
             .notNull()
             .references(() => Users_Table.id, { onDelete: 'cascade' }),
-        /** Optional private attribution. The service may link only the authenticated user's profile. */
-        reporterProfileUserId: uuid('reporter_profile_user_id').references(() => ReporterProfiles_Table.userId, {
-            onDelete: 'set null',
-        }),
         type: text('type', { enum: platformFeedbackConstraints.type.enum }).notNull(),
         status: text('status', { enum: platformFeedbackConstraints.status.enum }).notNull().default('new'),
         message: text('message').notNull(),
@@ -45,10 +40,6 @@ export const PlatformFeedback_Table = pgTable(
         ),
         check('platform_feedback_message_length_valid', sql`char_length(btrim(${table.message})) BETWEEN 20 AND 5000`),
         check('platform_feedback_hash_valid', sql`${table.messageHash} ~ '^[a-f0-9]{64}$'`),
-        check(
-            'platform_feedback_profile_owner_valid',
-            sql`${table.reporterProfileUserId} IS NULL OR ${table.reporterProfileUserId} = ${table.userId}`,
-        ),
     ],
 );
 export type PlatformFeedback_Select = typeof PlatformFeedback_Table.$inferSelect;

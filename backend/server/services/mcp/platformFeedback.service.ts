@@ -1,5 +1,5 @@
 import { and, eq, gte, sql } from 'drizzle-orm';
-import { PlatformFeedback_Table, ReporterProfiles_Table, Users_Table } from '@iron-bro/db/restricted';
+import { PlatformFeedback_Table, Users_Table } from '@iron-bro/db/restricted';
 import { containsLikelyPrivateContent, platformFeedbackConstraints } from '@iron-bro/db/safe';
 import { SubmitFeedback_Input_Schema, type SubmitFeedback_Output } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
@@ -94,17 +94,10 @@ export async function submitPlatformFeedback(raw: unknown, userId: string): Prom
             throw new McpHttpError(429, 'FEEDBACK_RATE_LIMITED', 'Feedback submission limit reached; try again later');
         }
 
-        const [profile] = await tx
-            .select({ userId: ReporterProfiles_Table.userId })
-            .from(ReporterProfiles_Table)
-            .where(eq(ReporterProfiles_Table.userId, userId))
-            .limit(1);
-
         const [created] = await tx
             .insert(PlatformFeedback_Table)
             .values({
                 userId,
-                reporterProfileUserId: profile?.userId ?? null,
                 type: input.type,
                 message,
                 messageHash,

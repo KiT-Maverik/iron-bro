@@ -54,6 +54,10 @@ BEGIN
         CHECK (credited_ironbro_user_id IS NULL OR credited_ironbro_user_id = user_id);
     END IF;
 END $owner$;
+-- Feedback is an internal account-owned inbox; its legacy reporter-profile FK
+-- was never needed for message ownership and must not block PII deletion.
+ALTER TABLE platform_feedback DROP CONSTRAINT IF EXISTS platform_feedback_profile_owner_valid;
+ALTER TABLE platform_feedback DROP COLUMN IF EXISTS reporter_profile_user_id;
 -- RESTRICT is intentional: unexpected dependencies abort and roll back instead
 -- of silently deleting more data or leaving shadow personal-identity tables.
 DROP TABLE IF EXISTS reporter_profiles RESTRICT;
