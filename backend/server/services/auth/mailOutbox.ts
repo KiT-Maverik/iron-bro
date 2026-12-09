@@ -30,11 +30,17 @@ function decrypt(raw: string): { email: string; code: string } {
 
 /** Called in the same transaction as challenge creation; network I/O is not on the HTTP request path. */
 export async function queueAuthEmail(
-    tx: Transaction, challengeId: string, meatbagId: string | null, email: string,
-    code: string, expiresAt: Date,
+    tx: Transaction,
+    challengeId: string,
+    meatbagId: string | null,
+    email: string,
+    code: string,
+    expiresAt: Date,
 ) {
     await tx.insert(MeatbagAuthMailOutbox_Table).values({
-        challengeId, meatbagId, expiresAt,
+        challengeId,
+        meatbagId,
+        expiresAt,
         // Even unknown addresses perform identical authenticated encryption and one insert.
         encryptedMessage: encrypt(JSON.stringify({ email, code })),
     });
@@ -46,21 +52,30 @@ export async function dispatchPendingAuthMail(): Promise<number> {
     const sender = process.env.IRON_BRO_EMAIL_FROM;
     if (!providerKey || !sender) throw new Error('Auth mail transport not configured');
     // Lease one job under row lock; never hold DB transactions during provider I/O.
-    const job = await db.transaction(async tx => {
-        const [pending] = await tx.select().from(MeatbagAuthMailOutbox_Table)
-            .where(and(
-                sql`${MeatbagAuthMailOutbox_Table.meatbagId} IS NOT NULL`,
-                isNull(MeatbagAuthMailOutbox_Table.sentAt),
-                gt(MeatbagAuthMailOutbox_Table.expiresAt, new Date()),
-                lte(MeatbagAuthMailOutbox_Table.nextAttemptAt, new Date()),
-                lte(MeatbagAuthMailOutbox_Table.leaseUntil, new Date()),
-                lt(MeatbagAuthMailOutbox_Table.attempts, MAX_ATTEMPTS),
-            )).orderBy(MeatbagAuthMailOutbox_Table.nextAttemptAt)
-            .for('update', { skipLocked: true }).limit(1);
+    const job = await db.transaction(async (tx) => {
+        const [pending] = await tx
+            .select()
+            .from(MeatbagAuthMailOutbox_Table)
+            .where(
+                and(
+                    sql`${MeatbagAuthMailOutbox_Table.meatbagId} IS NOT NULL`,
+                    isNull(MeatbagAuthMailOutbox_Table.sentAt),
+                    gt(MeatbagAuthMailOutbox_Table.expiresAt, new Date()),
+                    lte(MeatbagAuthMailOutbox_Table.nextAttemptAt, new Date()),
+                    lte(MeatbagAuthMailOutbox_Table.leaseUntil, new Date()),
+                    lt(MeatbagAuthMailOutbox_Table.attempts, MAX_ATTEMPTS),
+                ),
+            )
+            .orderBy(MeatbagAuthMailOutbox_Table.nextAttemptAt)
+            .for('update', { skipLocked: true })
+            .limit(1);
         if (!pending) return null;
-        await tx.update(MeatbagAuthMailOutbox_Table).set({
-            leaseUntil: new Date(Date.now() + 20_000),
-        }).where(eq(MeatbagAuthMailOutbox_Table.challengeId, pending.challengeId));
+        await tx
+            .update(MeatbagAuthMailOutbox_Table)
+            .set({
+                leaseUntil: new Date(Date.now() + 20_000),
+            })
+            .where(eq(MeatbagAuthMailOutbox_Table.challengeId, pending.challengeId));
         return pending;
     });
     if (!job) return 0;
@@ -68,16 +83,23 @@ export async function dispatchPendingAuthMail(): Promise<number> {
     try {
         const { email, code } = decrypt(job.encryptedMessage);
         const response = await fetch('https://api.resend.com/emails', {
-            method: 'POST', cache: 'no-store', redirect: 'error',
+            method: 'POST',
+            cache: 'no-store',
+            redirect: 'error',
             signal: AbortSignal.timeout(5000),
             headers: {
-                authorization: 'Bearer ' + providerKey, 'content-type': 'application/json',
+                authorization: 'Bearer ' + providerKey,
+                'content-type': 'application/json',
                 // Provider retries use the same idempotency key where supported.
                 'idempotency-key': 'ironbro-otp-' + job.challengeId,
             },
             body: JSON.stringify({
-                from: sender, to: [email], subject: 'Your Iron Bro sign-in code',
-                text: 'Your eight-digit Iron Bro code is ' + code +
+                from: sender,
+                to: [email],
+                subject: 'Your Iron Bro sign-in code',
+                text:
+                    'Your eight-digit Iron Bro code is ' +
+                    code +
                     '. It expires in five minutes. If you did not request this, ignore this message.',
             }),
         });
@@ -85,19 +107,28 @@ export async function dispatchPendingAuthMail(): Promise<number> {
     } catch {
         // Nothing identifying or secret goes to logs.
     }
-    await db.transaction(async tx => {
-        const [current] = await tx.select({
-            consumedAt: MeatbagLoginOtps_Table.consumedAt,
-        }).from(MeatbagLoginOtps_Table)
-            .where(eq(MeatbagLoginOtps_Table.id, job.challengeId)).limit(1);
+    await db.transaction(async (tx) => {
+        const [current] = await tx
+            .select({
+                consumedAt: MeatbagLoginOtps_Table.consumedAt,
+            })
+            .from(MeatbagLoginOtps_Table)
+            .where(eq(MeatbagLoginOtps_Table.id, job.challengeId))
+            .limit(1);
         const attempts = job.attempts + 1;
-        await tx.update(MeatbagAuthMailOutbox_Table).set({
-            attempts, sentAt: sent ? new Date() : null,
-            nextAttemptAt: new Date(Date.now() + (sent ? 0 : 10_000 * attempts)),
-            leaseUntil: new Date(),
-        }).where(eq(MeatbagAuthMailOutbox_Table.challengeId, job.challengeId));
+        await tx
+            .update(MeatbagAuthMailOutbox_Table)
+            .set({
+                attempts,
+                sentAt: sent ? new Date() : null,
+                nextAttemptAt: new Date(Date.now() + (sent ? 0 : 10_000 * attempts)),
+                leaseUntil: new Date(),
+            })
+            .where(eq(MeatbagAuthMailOutbox_Table.challengeId, job.challengeId));
         if (!sent && attempts >= MAX_ATTEMPTS && current && !current.consumedAt) {
-            await tx.update(MeatbagLoginOtps_Table).set({ consumedAt: new Date() })
+            await tx
+                .update(MeatbagLoginOtps_Table)
+                .set({ consumedAt: new Date() })
                 .where(eq(MeatbagLoginOtps_Table.id, job.challengeId));
         }
     });

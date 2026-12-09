@@ -3,7 +3,9 @@ export function sameOriginForm(request: { headers: Headers; nextUrl: { origin: s
 }
 
 export class AuthBodyError extends Error {
-    constructor(public status: number) { super('Invalid or oversized authentication form'); }
+    constructor(public status: number) {
+        super('Invalid or oversized authentication form');
+    }
 }
 /** Streamed-byte cap cannot be bypassed with chunked/missing Content-Length. */
 export async function parseBoundedForm(request: Pick<Request, 'headers' | 'body'>): Promise<URLSearchParams> {
@@ -27,8 +29,14 @@ export async function parseBoundedForm(request: Pick<Request, 'headers' | 'body'
     } finally {
         reader.releaseLock();
     }
-    const form = new URLSearchParams(new TextDecoder('utf-8', { fatal: true })
-        .decode(Buffer.concat(parts.map(part => Buffer.from(part)), length)));
+    const form = new URLSearchParams(
+        new TextDecoder('utf-8', { fatal: true }).decode(
+            Buffer.concat(
+                parts.map((part) => Buffer.from(part)),
+                length,
+            ),
+        ),
+    );
     for (const key of form.keys()) {
         if (form.getAll(key).length !== 1) throw new AuthBodyError(400);
     }

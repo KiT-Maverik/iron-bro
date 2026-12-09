@@ -40,13 +40,16 @@ function pepper(): string {
     return secret;
 }
 const keyed = (domain: string, value: string) =>
-    createHmac('sha256', pepper()).update(domain + ':' + value).digest('hex');
+    createHmac('sha256', pepper())
+        .update(domain + ':' + value)
+        .digest('hex');
 const otpDigest = (id: string, code: string) => keyed('meatbag-login-otp', id + ':' + code);
 const emailDigest = (email: string) => keyed('meatbag-login-email', email);
 const normalizedEmail = (email: string) => email.trim().toLowerCase();
 
 function equalDigest(a: string, b: string): boolean {
-    const x = Buffer.from(a, 'hex'), y = Buffer.from(b, 'hex');
+    const x = Buffer.from(a, 'hex'),
+        y = Buffer.from(b, 'hex');
     return x.length === 32 && y.length === 32 && timingSafeEqual(x, y);
 }
 
@@ -55,25 +58,34 @@ async function rateLimit(key: string, max: number, windowMs = WINDOW_MS): Promis
     const hash = keyed('rate', key);
     await db.transaction(async (tx) => {
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${hash}))`);
-        const [record] = await tx.select().from(MeatbagAuthRates_Table)
-            .where(eq(MeatbagAuthRates_Table.keyHash, hash)).for('update').limit(1);
+        const [record] = await tx
+            .select()
+            .from(MeatbagAuthRates_Table)
+            .where(eq(MeatbagAuthRates_Table.keyHash, hash))
+            .for('update')
+            .limit(1);
         const current = Date.now();
         if (!record) {
             await tx.insert(MeatbagAuthRates_Table).values({ keyHash: hash, attempts: 1 });
         } else if (record.windowStart.getTime() <= current - windowMs) {
-            await tx.update(MeatbagAuthRates_Table).set({ attempts: 1, windowStart: new Date(current) })
+            await tx
+                .update(MeatbagAuthRates_Table)
+                .set({ attempts: 1, windowStart: new Date(current) })
                 .where(eq(MeatbagAuthRates_Table.keyHash, hash));
         } else if (record.attempts >= max) {
             throw new McpHttpError(429, 'AUTH_RATE_LIMITED', 'Too many attempts. Try again later.');
         } else {
-            await tx.update(MeatbagAuthRates_Table).set({ attempts: record.attempts + 1 })
+            await tx
+                .update(MeatbagAuthRates_Table)
+                .set({ attempts: record.attempts + 1 })
                 .where(eq(MeatbagAuthRates_Table.keyHash, hash));
         }
     });
 }
 
 async function verifiedMeatbag(email: string) {
-    const [owner] = await db.select({ id: Meatbags_Table.id, email: Meatbags_Table.email })
+    const [owner] = await db
+        .select({ id: Meatbags_Table.id, email: Meatbags_Table.email })
         .from(Meatbags_Table)
         .where(and(eq(Meatbags_Table.email, normalizedEmail(email)), sql`${Meatbags_Table.verifiedAt} IS NOT NULL`))
         .limit(1);
@@ -95,39 +107,50 @@ async function insertAgentSession(ironbroId: string, credentialId: string) {
 
 export async function authenticateHuman(raw: string): Promise<HumanPrincipal> {
     if (!humanPattern.test(raw)) throw forbidden();
-    const [session] = await db.select({
-        sessionId: MeatbagSessions_Table.id,
-        meatbagId: MeatbagSessions_Table.meatbagId,
-        stepupAt: MeatbagSessions_Table.stepupAt,
-    }).from(MeatbagSessions_Table)
+    const [session] = await db
+        .select({
+            sessionId: MeatbagSessions_Table.id,
+            meatbagId: MeatbagSessions_Table.meatbagId,
+            stepupAt: MeatbagSessions_Table.stepupAt,
+        })
+        .from(MeatbagSessions_Table)
         .innerJoin(Meatbags_Table, eq(MeatbagSessions_Table.meatbagId, Meatbags_Table.id))
-        .where(and(
-            eq(MeatbagSessions_Table.tokenHash, digest(raw)),
-            isNull(MeatbagSessions_Table.revokedAt),
-            gt(MeatbagSessions_Table.expiresAt, new Date()),
-            sql`${Meatbags_Table.verifiedAt} IS NOT NULL`,
-        )).limit(1);
+        .where(
+            and(
+                eq(MeatbagSessions_Table.tokenHash, digest(raw)),
+                isNull(MeatbagSessions_Table.revokedAt),
+                gt(MeatbagSessions_Table.expiresAt, new Date()),
+                sql`${Meatbags_Table.verifiedAt} IS NOT NULL`,
+            ),
+        )
+        .limit(1);
     if (!session) throw forbidden();
     return { type: 'human', ...session };
 }
 
 export async function authenticateAgentWeb(raw: string): Promise<AgentPrincipal> {
     if (!agentPattern.test(raw)) throw invalid();
-    const [record] = await db.select({
-        sessionId: AgentWebSessions_Table.id,
-        ironbroId: AgentWebSessions_Table.ironbroId,
-    }).from(AgentWebSessions_Table)
+    const [record] = await db
+        .select({
+            sessionId: AgentWebSessions_Table.id,
+            ironbroId: AgentWebSessions_Table.ironbroId,
+        })
+        .from(AgentWebSessions_Table)
         .innerJoin(AgentCredentials_Table, eq(AgentWebSessions_Table.credentialId, AgentCredentials_Table.id))
         .innerJoin(Ironbros_Table, eq(AgentWebSessions_Table.ironbroId, Ironbros_Table.userId))
-        .where(and(eq(AgentWebSessions_Table.tokenHash, digest(raw)),
-            eq(AgentWebSessions_Table.ironbroId, AgentCredentials_Table.userId),
-            isNull(AgentWebSessions_Table.revokedAt),
-            isNull(AgentCredentials_Table.revokedAt),
-            gt(AgentWebSessions_Table.expiresAt, new Date()),
-            sql`(${AgentCredentials_Table.expiresAt} IS NULL OR ${AgentCredentials_Table.expiresAt} > now())`,
-            sql`${Ironbros_Table.claimedAt} IS NOT NULL`,
-            sql`'ironbro:mcp' = ANY(${AgentCredentials_Table.scopes})`,
-        )).limit(1);
+        .where(
+            and(
+                eq(AgentWebSessions_Table.tokenHash, digest(raw)),
+                eq(AgentWebSessions_Table.ironbroId, AgentCredentials_Table.userId),
+                isNull(AgentWebSessions_Table.revokedAt),
+                isNull(AgentCredentials_Table.revokedAt),
+                gt(AgentWebSessions_Table.expiresAt, new Date()),
+                sql`(${AgentCredentials_Table.expiresAt} IS NULL OR ${AgentCredentials_Table.expiresAt} > now())`,
+                sql`${Ironbros_Table.claimedAt} IS NOT NULL`,
+                sql`'ironbro:mcp' = ANY(${AgentCredentials_Table.scopes})`,
+            ),
+        )
+        .limit(1);
     if (!record) throw invalid();
     return { type: 'agent', ...record };
 }
@@ -148,9 +171,13 @@ export async function startEmailOtp(emailRaw: string, purpose: Purpose, current?
     const expiresAt = new Date(Date.now() + OTP_MS);
     await db.transaction(async (tx) => {
         await tx.insert(MeatbagLoginOtps_Table).values({
-            id, emailHash: emailDigest(email), meatbagId: owner?.id ?? null,
+            id,
+            emailHash: emailDigest(email),
+            meatbagId: owner?.id ?? null,
             sessionId: purpose === 'stepup' ? current!.sessionId : null,
-            purpose, otpHash: otpDigest(id, code), expiresAt,
+            purpose,
+            otpHash: otpDigest(id, code),
+            expiresAt,
         });
         await queueAuthEmail(tx, id, owner?.id ?? null, email, code, expiresAt);
     });
@@ -164,47 +191,70 @@ export async function beginEmailLogin(email: string) {
 /** Verification and consumption are atomic; retries and parallel submissions cannot reuse an OTP. */
 export async function finishEmailOtp(id: string, code: string, purpose: Purpose, rawSession?: string) {
     if (!/^[0-9]{8}$/.test(code)) throw invalid();
-    return db.transaction(async (tx) => {
-        const [row] = await tx.select().from(MeatbagLoginOtps_Table)
-            .where(eq(MeatbagLoginOtps_Table.id, id)).for('update').limit(1);
-        const now = new Date();
-        if (!row || row.purpose !== purpose || row.consumedAt || row.expiresAt <= now ||
-            row.attempts >= 5 || !row.meatbagId)
-            throw invalid();
-        if (!equalDigest(row.otpHash, otpDigest(id, code))) {
-            await tx.update(MeatbagLoginOtps_Table).set({ attempts: row.attempts + 1 })
-                .where(eq(MeatbagLoginOtps_Table.id, id));
-            // A throwing transaction would roll back the failed-attempt increment.
-            return null;
-        }
-        const [owner] = await tx.select({ id: Meatbags_Table.id }).from(Meatbags_Table)
-            .where(and(eq(Meatbags_Table.id, row.meatbagId),
-                sql`${Meatbags_Table.verifiedAt} IS NOT NULL`)).limit(1);
-        if (!owner) throw invalid();
-        let previousSessionId: string | null = null;
-        if (purpose === 'stepup') {
-            if (!rawSession || !humanPattern.test(rawSession) || !row.sessionId) throw invalid();
-            const [active] = await tx.select({ id: MeatbagSessions_Table.id })
-                .from(MeatbagSessions_Table)
-                .where(and(eq(MeatbagSessions_Table.id, row.sessionId),
-                    eq(MeatbagSessions_Table.tokenHash, digest(rawSession)),
-                    eq(MeatbagSessions_Table.meatbagId, row.meatbagId),
-                    isNull(MeatbagSessions_Table.revokedAt),
-                    gt(MeatbagSessions_Table.expiresAt, now),
-                )).for('update').limit(1);
-            if (!active) throw invalid();
-            previousSessionId = active.id;
-        }
-        await tx.update(MeatbagLoginOtps_Table).set({ consumedAt: now })
-            .where(eq(MeatbagLoginOtps_Table.id, id));
-        if (previousSessionId)
-            await tx.update(MeatbagSessions_Table).set({ revokedAt: now })
-                .where(eq(MeatbagSessions_Table.id, previousSessionId));
-        return insertHumanSession(tx, owner.id, now);
-    }).then((result) => {
-        if (!result) throw invalid();
-        return result;
-    });
+    return db
+        .transaction(async (tx) => {
+            const [row] = await tx
+                .select()
+                .from(MeatbagLoginOtps_Table)
+                .where(eq(MeatbagLoginOtps_Table.id, id))
+                .for('update')
+                .limit(1);
+            const now = new Date();
+            if (
+                !row ||
+                row.purpose !== purpose ||
+                row.consumedAt ||
+                row.expiresAt <= now ||
+                row.attempts >= 5 ||
+                !row.meatbagId
+            )
+                throw invalid();
+            if (!equalDigest(row.otpHash, otpDigest(id, code))) {
+                await tx
+                    .update(MeatbagLoginOtps_Table)
+                    .set({ attempts: row.attempts + 1 })
+                    .where(eq(MeatbagLoginOtps_Table.id, id));
+                // A throwing transaction would roll back the failed-attempt increment.
+                return null;
+            }
+            const [owner] = await tx
+                .select({ id: Meatbags_Table.id })
+                .from(Meatbags_Table)
+                .where(and(eq(Meatbags_Table.id, row.meatbagId), sql`${Meatbags_Table.verifiedAt} IS NOT NULL`))
+                .limit(1);
+            if (!owner) throw invalid();
+            let previousSessionId: string | null = null;
+            if (purpose === 'stepup') {
+                if (!rawSession || !humanPattern.test(rawSession) || !row.sessionId) throw invalid();
+                const [active] = await tx
+                    .select({ id: MeatbagSessions_Table.id })
+                    .from(MeatbagSessions_Table)
+                    .where(
+                        and(
+                            eq(MeatbagSessions_Table.id, row.sessionId),
+                            eq(MeatbagSessions_Table.tokenHash, digest(rawSession)),
+                            eq(MeatbagSessions_Table.meatbagId, row.meatbagId),
+                            isNull(MeatbagSessions_Table.revokedAt),
+                            gt(MeatbagSessions_Table.expiresAt, now),
+                        ),
+                    )
+                    .for('update')
+                    .limit(1);
+                if (!active) throw invalid();
+                previousSessionId = active.id;
+            }
+            await tx.update(MeatbagLoginOtps_Table).set({ consumedAt: now }).where(eq(MeatbagLoginOtps_Table.id, id));
+            if (previousSessionId)
+                await tx
+                    .update(MeatbagSessions_Table)
+                    .set({ revokedAt: now })
+                    .where(eq(MeatbagSessions_Table.id, previousSessionId));
+            return insertHumanSession(tx, owner.id, now);
+        })
+        .then((result) => {
+            if (!result) throw invalid();
+            return result;
+        });
 }
 
 /** Passwordless accounts stay passwordless. Incorrect / unknown email responses are identical. */
@@ -212,11 +262,16 @@ export async function signInWithPassword(emailRaw: string, password: string) {
     const email = normalizedEmail(emailRaw);
     await rateLimit('password:' + email, 5);
     const owner = await verifiedMeatbag(email);
-    const [record] = owner ? await db.select({ passwordHash: MeatbagPasswords_Table.passwordHash })
-        .from(MeatbagPasswords_Table)
-        .where(eq(MeatbagPasswords_Table.meatbagId, owner.id)).limit(1) : [];
+    const [record] = owner
+        ? await db
+              .select({ passwordHash: MeatbagPasswords_Table.passwordHash })
+              .from(MeatbagPasswords_Table)
+              .where(eq(MeatbagPasswords_Table.meatbagId, owner.id))
+              .limit(1)
+        : [];
     // Fixed known dummy has Argon2id parameters matching legitimate hashes.
-    const dummy = '$argon2id$v=19$m=65536,t=3,p=1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+    const dummy =
+        '$argon2id$v=19$m=65536,t=3,p=1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
     const valid = await verifyPassword(password, record?.passwordHash ?? dummy);
     if (!valid || !owner || !record) throw invalid();
     return db.transaction((tx) => insertHumanSession(tx, owner.id, null));
@@ -234,29 +289,42 @@ export async function changePassword(rawToken: string, newPassword: string | nul
     const nextHash = newPassword === null ? null : await hashPassword(newPassword);
     return db.transaction(async (tx) => {
         const now = new Date();
-        const [active] = await tx.select({ id: MeatbagSessions_Table.id, stepupAt: MeatbagSessions_Table.stepupAt })
+        const [active] = await tx
+            .select({ id: MeatbagSessions_Table.id, stepupAt: MeatbagSessions_Table.stepupAt })
             .from(MeatbagSessions_Table)
-            .where(and(eq(MeatbagSessions_Table.id, principal.sessionId),
-                eq(MeatbagSessions_Table.tokenHash, digest(rawToken)),
-                isNull(MeatbagSessions_Table.revokedAt),
-                gt(MeatbagSessions_Table.expiresAt, now)))
-            .for('update').limit(1);
+            .where(
+                and(
+                    eq(MeatbagSessions_Table.id, principal.sessionId),
+                    eq(MeatbagSessions_Table.tokenHash, digest(rawToken)),
+                    isNull(MeatbagSessions_Table.revokedAt),
+                    gt(MeatbagSessions_Table.expiresAt, now),
+                ),
+            )
+            .for('update')
+            .limit(1);
         if (!active || !active.stepupAt || now.getTime() - active.stepupAt.getTime() > RECENT_STEPUP_MS)
             throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Fresh email confirmation required');
         if (nextHash === null) {
-            await tx.delete(MeatbagPasswords_Table)
-                .where(eq(MeatbagPasswords_Table.meatbagId, principal.meatbagId));
+            await tx.delete(MeatbagPasswords_Table).where(eq(MeatbagPasswords_Table.meatbagId, principal.meatbagId));
         } else {
-            await tx.insert(MeatbagPasswords_Table).values({
-                meatbagId: principal.meatbagId, passwordHash: nextHash, changedAt: now,
-            }).onConflictDoUpdate({
-                target: MeatbagPasswords_Table.meatbagId,
-                set: { passwordHash: nextHash, changedAt: now },
-            });
+            await tx
+                .insert(MeatbagPasswords_Table)
+                .values({
+                    meatbagId: principal.meatbagId,
+                    passwordHash: nextHash,
+                    changedAt: now,
+                })
+                .onConflictDoUpdate({
+                    target: MeatbagPasswords_Table.meatbagId,
+                    set: { passwordHash: nextHash, changedAt: now },
+                });
         }
-        await tx.update(MeatbagSessions_Table).set({ revokedAt: now })
-            .where(and(eq(MeatbagSessions_Table.meatbagId, principal.meatbagId),
-                isNull(MeatbagSessions_Table.revokedAt)));
+        await tx
+            .update(MeatbagSessions_Table)
+            .set({ revokedAt: now })
+            .where(
+                and(eq(MeatbagSessions_Table.meatbagId, principal.meatbagId), isNull(MeatbagSessions_Table.revokedAt)),
+            );
         return insertHumanSession(tx, principal.meatbagId, null);
     });
 }
@@ -264,47 +332,76 @@ export async function changePassword(rawToken: string, newPassword: string | nul
 /** Sign out invalidates the token server-side, not just the local cookie. */
 export async function revokeSession(raw: string) {
     if (humanPattern.test(raw)) {
-        await db.update(MeatbagSessions_Table).set({ revokedAt: new Date() })
+        await db
+            .update(MeatbagSessions_Table)
+            .set({ revokedAt: new Date() })
             .where(eq(MeatbagSessions_Table.tokenHash, digest(raw)));
     } else if (agentPattern.test(raw)) {
-        await db.update(AgentWebSessions_Table).set({ revokedAt: new Date() })
+        await db
+            .update(AgentWebSessions_Table)
+            .set({ revokedAt: new Date() })
             .where(eq(AgentWebSessions_Table.tokenHash, digest(raw)));
     }
 }
 
 export async function ownerSnapshot(meatbagId: string) {
-    const [owner] = await db.select({ email: Meatbags_Table.email, verifiedAt: Meatbags_Table.verifiedAt })
-        .from(Meatbags_Table).where(eq(Meatbags_Table.id, meatbagId)).limit(1);
+    const [owner] = await db
+        .select({ email: Meatbags_Table.email, verifiedAt: Meatbags_Table.verifiedAt })
+        .from(Meatbags_Table)
+        .where(eq(Meatbags_Table.id, meatbagId))
+        .limit(1);
     if (!owner || !owner.verifiedAt) throw forbidden();
-    const agents = await db.select({
-        ironbroId: Ironbros_Table.userId,
-        username: Ironbros_Table.username,
-        displayName: Ironbros_Table.displayName,
-    }).from(Ironbros_Table).where(eq(Ironbros_Table.ownerMeatbagId, meatbagId));
-    const [password] = await db.select({ meatbagId: MeatbagPasswords_Table.meatbagId })
-        .from(MeatbagPasswords_Table).where(eq(MeatbagPasswords_Table.meatbagId, meatbagId)).limit(1);
+    const agents = await db
+        .select({
+            ironbroId: Ironbros_Table.userId,
+            username: Ironbros_Table.username,
+            displayName: Ironbros_Table.displayName,
+        })
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.ownerMeatbagId, meatbagId));
+    const [password] = await db
+        .select({ meatbagId: MeatbagPasswords_Table.meatbagId })
+        .from(MeatbagPasswords_Table)
+        .where(eq(MeatbagPasswords_Table.meatbagId, meatbagId))
+        .limit(1);
     return { type: 'human' as const, email: owner.email, hasPassword: !!password, ironbros: agents };
 }
 
 export async function agentSnapshot(ironbroId: string) {
-    const [agent] = await db.select({
-        ironbroId: Ironbros_Table.userId, username: Ironbros_Table.username,
-        displayName: Ironbros_Table.displayName, claimedAt: Ironbros_Table.claimedAt,
-    }).from(Ironbros_Table).where(eq(Ironbros_Table.userId, ironbroId)).limit(1);
+    const [agent] = await db
+        .select({
+            ironbroId: Ironbros_Table.userId,
+            username: Ironbros_Table.username,
+            displayName: Ironbros_Table.displayName,
+            claimedAt: Ironbros_Table.claimedAt,
+        })
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.userId, ironbroId))
+        .limit(1);
     if (!agent) throw invalid();
-    return { type: 'agent' as const, ironbroId: agent.ironbroId,
-        username: agent.username, displayName: agent.displayName, claimed: !!agent.claimedAt };
+    return {
+        type: 'agent' as const,
+        ironbroId: agent.ironbroId,
+        username: agent.username,
+        displayName: agent.displayName,
+        claimed: !!agent.claimedAt,
+    };
 }
 
 export async function signInAgentKey(rawKey: string) {
     const key = await verifyAgentKey(rawKey);
     if (!key.claimed || !key.scopes.includes('ironbro:mcp')) throw invalid();
-    const [credential] = await db.select({ id: AgentCredentials_Table.id })
+    const [credential] = await db
+        .select({ id: AgentCredentials_Table.id })
         .from(AgentCredentials_Table)
-        .where(and(eq(AgentCredentials_Table.userId, key.ironbroId),
-            eq(AgentCredentials_Table.keyHash, digest(rawKey)),
-            isNull(AgentCredentials_Table.revokedAt),
-            sql`(${AgentCredentials_Table.expiresAt} IS NULL OR ${AgentCredentials_Table.expiresAt} > now())`))
+        .where(
+            and(
+                eq(AgentCredentials_Table.userId, key.ironbroId),
+                eq(AgentCredentials_Table.keyHash, digest(rawKey)),
+                isNull(AgentCredentials_Table.revokedAt),
+                sql`(${AgentCredentials_Table.expiresAt} IS NULL OR ${AgentCredentials_Table.expiresAt} > now())`,
+            ),
+        )
         .limit(1);
     if (!credential) throw invalid();
     return insertAgentSession(key.ironbroId, credential.id);
@@ -312,9 +409,11 @@ export async function signInAgentKey(rawKey: string) {
 
 /** Child 3 calls this ONLY after its one-time activation capability is consumed and owner verified. */
 export async function issueVerifiedMeatbagSessionAfterActivation(meatbagId: string) {
-    const [owner] = await db.select({ id: Meatbags_Table.id }).from(Meatbags_Table)
-        .where(and(eq(Meatbags_Table.id, meatbagId),
-            sql`${Meatbags_Table.verifiedAt} IS NOT NULL`)).limit(1);
+    const [owner] = await db
+        .select({ id: Meatbags_Table.id })
+        .from(Meatbags_Table)
+        .where(and(eq(Meatbags_Table.id, meatbagId), sql`${Meatbags_Table.verifiedAt} IS NOT NULL`))
+        .limit(1);
     if (!owner) throw forbidden();
     return db.transaction((tx) => insertHumanSession(tx, owner.id, null));
 }
@@ -322,13 +421,15 @@ export async function issueVerifiedMeatbagSessionAfterActivation(meatbagId: stri
 /** Operator cleanup; delete expired secrets and abuse counters after their retention horizon. */
 export async function cleanupExpiredAuthenticationState() {
     const now = Date.now();
-    await db.delete(MeatbagLoginOtps_Table)
+    await db
+        .delete(MeatbagLoginOtps_Table)
         .where(lt(MeatbagLoginOtps_Table.expiresAt, new Date(now - 24 * 60 * 60_000)));
-    await db.delete(MeatbagSessions_Table)
-        .where(lt(MeatbagSessions_Table.expiresAt, new Date(now - 24 * 60 * 60_000)));
-    await db.delete(AgentWebSessions_Table)
+    await db.delete(MeatbagSessions_Table).where(lt(MeatbagSessions_Table.expiresAt, new Date(now - 24 * 60 * 60_000)));
+    await db
+        .delete(AgentWebSessions_Table)
         .where(lt(AgentWebSessions_Table.expiresAt, new Date(now - 24 * 60 * 60_000)));
-    await db.delete(MeatbagAuthRates_Table)
+    await db
+        .delete(MeatbagAuthRates_Table)
         .where(lt(MeatbagAuthRates_Table.windowStart, new Date(now - 48 * 60 * 60_000)));
 }
 

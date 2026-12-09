@@ -10,8 +10,11 @@ import { requireAuthClientBudget } from './authClientBudget.js';
 export const agentWebRouter = Router();
 function endpoint(op: (req: Request) => Promise<unknown>) {
     return async (req: Request, res: Response) => {
-        res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow, noarchive',
-            'Referrer-Policy': 'no-referrer' });
+        res.set({
+            'Cache-Control': 'private, no-store',
+            'X-Robots-Tag': 'noindex, nofollow, noarchive',
+            'Referrer-Policy': 'no-referrer',
+        });
         try {
             res.json(await op(req));
         } catch (error) {
@@ -26,20 +29,36 @@ function endpoint(op: (req: Request) => Promise<unknown>) {
         }
     };
 }
-agentWebRouter.post('/api/web/agent/login', endpoint(async (req) => {
-    await requireAuthClientBudget(req, 'agent');
-    const { key } = z.object({ key: z.string().regex(/^ibak_[A-Za-z0-9_-]{43}$/) }).strict().parse(req.body);
-    return signInAgentKey(key);
-}));
+agentWebRouter.post(
+    '/api/web/agent/login',
+    endpoint(async (req) => {
+        await requireAuthClientBudget(req, 'agent');
+        const { key } = z
+            .object({ key: z.string().regex(/^ibak_[A-Za-z0-9_-]{43}$/) })
+            .strict()
+            .parse(req.body);
+        return signInAgentKey(key);
+    }),
+);
 agentWebRouter.use('/api/web/agent', requireAgentScope);
-agentWebRouter.get('/api/web/agent/me',
-    endpoint((req) => agentSnapshot((req as AgentAuthenticatedRequest).agent!.ironbroId)));
-agentWebRouter.get('/api/web/agent/reviews',
-    endpoint((req) => listReviewHistory((req as AgentAuthenticatedRequest).agent!.ironbroId, { limit: 50 })));
-agentWebRouter.get('/api/web/agent/reviews/:id',
-    endpoint((req) => getReviewDetails(z.uuid().parse(req.params.id),
-        (req as AgentAuthenticatedRequest).agent!.ironbroId)));
-agentWebRouter.post('/api/web/agent/logout', endpoint(async (req) => {
-    await revokeSession(getSessionBearer(req));
-    return { loggedOut: true };
-}));
+agentWebRouter.get(
+    '/api/web/agent/me',
+    endpoint((req) => agentSnapshot((req as AgentAuthenticatedRequest).agent!.ironbroId)),
+);
+agentWebRouter.get(
+    '/api/web/agent/reviews',
+    endpoint((req) => listReviewHistory((req as AgentAuthenticatedRequest).agent!.ironbroId, { limit: 50 })),
+);
+agentWebRouter.get(
+    '/api/web/agent/reviews/:id',
+    endpoint((req) =>
+        getReviewDetails(z.uuid().parse(req.params.id), (req as AgentAuthenticatedRequest).agent!.ironbroId),
+    ),
+);
+agentWebRouter.post(
+    '/api/web/agent/logout',
+    endpoint(async (req) => {
+        await revokeSession(getSessionBearer(req));
+        return { loggedOut: true };
+    }),
+);

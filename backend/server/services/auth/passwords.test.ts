@@ -3,8 +3,14 @@ import { test } from 'node:test';
 import { hashPassword, validateNewPassword, verifyPassword } from './passwords.js';
 
 test('password policy rejects trivially weak or oversized inputs', () => {
-    for (const weak of ['password', 'a'.repeat(20), '123456789012', 'qwertyqwerty',
-        'a'.repeat(300), '       1234    ']) {
+    for (const weak of [
+        'password',
+        'a'.repeat(20),
+        '123456789012',
+        'qwertyqwerty',
+        'a'.repeat(300),
+        '       1234    ',
+    ]) {
         assert.throws(() => validateNewPassword(weak));
     }
     assert.doesNotThrow(() => validateNewPassword('long,distinct-passphrase!2026'));

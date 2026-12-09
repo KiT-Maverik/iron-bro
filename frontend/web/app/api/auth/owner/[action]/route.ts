@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
-    OWNER_COOKIE, AuthBodyError, authBackend, ownerLoginResponse, parseBoundedForm, privateRedirect, sameOriginForm, setSessionCookie,
+    OWNER_COOKIE,
+    AuthBodyError,
+    authBackend,
+    ownerLoginResponse,
+    parseBoundedForm,
+    privateRedirect,
+    sameOriginForm,
+    setSessionCookie,
 } from '../../_lib/session';
 
 export const runtime = 'nodejs';
@@ -15,16 +22,29 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!token) return privateRedirect(request, '/login');
     const { action } = await params;
     let form: URLSearchParams;
-    try { form = await parseBoundedForm(request); }
-    catch (error) { return NextResponse.json({ code: 'INVALID_FORM' }, { status: error instanceof AuthBodyError ? error.status : 400 }); }
+    try {
+        form = await parseBoundedForm(request);
+    } catch (error) {
+        return NextResponse.json(
+            { code: 'INVALID_FORM' },
+            { status: error instanceof AuthBodyError ? error.status : 400 },
+        );
+    }
     try {
         if (action === 'stepup-start') {
             const result = await authBackend('/api/web/owner/stepup/start', {}, token);
             if (!result.ok) return NextResponse.json({ code: 'STEPUP_UNAVAILABLE' }, { status: result.status });
             // The challenge identifier is not a capability or secret; return it for the next form.
-            return NextResponse.json(z.object({
-                accepted: z.literal(true), challengeId: z.uuid(), expiresAt: z.iso.datetime(),
-            }).parse(await result.json()), { headers: { 'Cache-Control': 'no-store' } });
+            return NextResponse.json(
+                z
+                    .object({
+                        accepted: z.literal(true),
+                        challengeId: z.uuid(),
+                        expiresAt: z.iso.datetime(),
+                    })
+                    .parse(await result.json()),
+                { headers: { 'Cache-Control': 'no-store' } },
+            );
         }
         if (action === 'stepup-complete') {
             const input = challenge.parse({ challengeId: form.get('challengeId'), code: form.get('code') });
@@ -42,8 +62,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             const parsed = passwordChange.parse({ password: remove ? null : value });
             const result = await authBackend('/api/web/owner/password', parsed, token);
             if (!result.ok) {
-                return NextResponse.json({ code: result.status === 403 ? 'OWNER_STEPUP_REQUIRED' : 'PASSWORD_REJECTED' },
-                    { status: result.status });
+                return NextResponse.json(
+                    { code: result.status === 403 ? 'OWNER_STEPUP_REQUIRED' : 'PASSWORD_REJECTED' },
+                    { status: result.status },
+                );
             }
             const output = ownerLoginResponse.parse(await result.json());
             const response = NextResponse.json({ updated: true }, { headers: { 'Cache-Control': 'no-store' } });
@@ -52,7 +74,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         }
         return NextResponse.json({ code: 'NOT_FOUND' }, { status: 404 });
     } catch (error) {
-        return NextResponse.json({ code: error instanceof z.ZodError ? 'INVALID_ARGUMENTS' : 'AUTH_UNAVAILABLE' },
-            { status: error instanceof z.ZodError ? 400 : 503 });
+        return NextResponse.json(
+            { code: error instanceof z.ZodError ? 'INVALID_ARGUMENTS' : 'AUTH_UNAVAILABLE' },
+            { status: error instanceof z.ZodError ? 400 : 503 },
+        );
     }
 }

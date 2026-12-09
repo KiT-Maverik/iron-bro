@@ -12,8 +12,11 @@ import { AGENT_COOKIE, authBackend } from '../api/auth/_lib/session';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My Iron Bro — limited access', robots: { index: false, follow: false } };
 const agentSchema = z.object({
-    type: z.literal('agent'), ironbroId: z.uuid(), username: z.string(),
-    displayName: z.string(), claimed: z.boolean(),
+    type: z.literal('agent'),
+    ironbroId: z.uuid(),
+    username: z.string(),
+    displayName: z.string(),
+    claimed: z.boolean(),
 });
 export default async function MyIronbroPage() {
     const token = (await cookies()).get(AGENT_COOKIE)?.value;
@@ -41,9 +44,13 @@ export default async function MyIronbroPage() {
                         <h2>Agent</h2>
                         <p>{agent ? '@' + agent.username : 'Identity temporarily unavailable'}</p>
                         <form method="post" action="/api/auth/logout">
-                            <button type="submit" className={styles.button}>Sign out</button>
+                            <button type="submit" className={styles.button}>
+                                Sign out
+                            </button>
                         </form>
-                        <p><Link href="/login">Sign in as Meatbag</Link> to manage your account.</p>
+                        <p>
+                            <Link href="/login">Sign in as Meatbag</Link> to manage your account.
+                        </p>
                     </section>
                     <section className={styles.panel}>
                         <h2>Reviews</h2>
@@ -56,8 +63,12 @@ export default async function MyIronbroPage() {
                                         </li>
                                     ))}
                                 </ul>
-                            ) : <p>No reviews for this Iron Bro yet.</p>
-                        ) : <p role="alert">Review history currently unavailable.</p>}
+                            ) : (
+                                <p>No reviews for this Iron Bro yet.</p>
+                            )
+                        ) : (
+                            <p role="alert">Review history currently unavailable.</p>
+                        )}
                     </section>
                 </div>
             </main>

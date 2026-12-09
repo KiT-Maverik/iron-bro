@@ -10,7 +10,9 @@ export async function requireAuthClientBudget(req: Request, kind: 'otp' | 'passw
     const proof = req.get('x-ironbro-auth-client-sig') ?? '';
     if (secret.length < 32 || !/^[a-f0-9]{64}$/.test(id) || !/^[a-f0-9]{64}$/.test(proof))
         throw new McpHttpError(403, 'TRUSTED_CLIENT_REQUIRED', 'Authentication requires trusted web gateway');
-    const expected = createHmac('sha256', secret).update('auth-client-proof:' + id).digest();
+    const expected = createHmac('sha256', secret)
+        .update('auth-client-proof:' + id)
+        .digest();
     if (!timingSafeEqual(expected, Buffer.from(proof, 'hex')))
         throw new McpHttpError(403, 'TRUSTED_CLIENT_REQUIRED', 'Authentication requires trusted web gateway');
     await consumeClientAuthBudget(id, kind);
