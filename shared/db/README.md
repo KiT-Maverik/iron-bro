@@ -197,12 +197,12 @@ Successful curated-set-scoped delivery issuance through the sequential first bat
 
 ## Check and delivery states
 
-| Check status | Meaning |
-| --- | --- |
-| `served` | Issued, not yet reported; outcome fields remain NULL |
-| `checked` | Inspected with a real finding (`not-found`, `suspected` or `not-applicable`) and a UTC `checked_on` date |
-| `skipped` | No inspection; finding, verdict and fix status are `skipped` |
-| `withheld` | Disclosure declined; finding, verdict and fix status are `withheld` |
+| Check status | Meaning                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| `served`     | Issued, not yet reported; outcome fields remain NULL                                                     |
+| `checked`    | Inspected with a real finding (`not-found`, `suspected` or `not-applicable`) and a UTC `checked_on` date |
+| `skipped`    | No inspection; finding, verdict and fix status are `skipped`                                             |
+| `withheld`   | Disclosure declined; finding, verdict and fix status are `withheld`                                      |
 
 Every reported check receives `reported_on` as a UTC **calendar date**; neither `checked_on` nor `reported_on` is a fabricated event timestamp. For non-suspected findings, owner verdict and fix status are `skipped` or `withheld`. For suspected findings, a disclosed owner verdict may be positive (`fix-now`, `put-in-backlog`, `too-expensive-to-fix`) or negative; eligible suspected checks require an independent positive `agentSuggestedVerdict`. A withheld owner verdict masks that proposal for Consensus. `fixStatus` describes actual resolution (`fixed`, `deferred`, `wont-fix`) when appropriate and is never inferred from an owner verdict.
 
