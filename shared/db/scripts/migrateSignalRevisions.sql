@@ -147,16 +147,21 @@ ON signals FOR EACH ROW EXECUTE FUNCTION ironbro_publish_signal_write();
 
 CREATE OR REPLACE FUNCTION ironbro_publish_signal_source_write()
 RETURNS trigger LANGUAGE plpgsql AS $trigger$
+DECLARE signal_row record;
 BEGIN
+    -- Explicit cases avoid touching unassigned NEW/OLD records in other events.
     -- Two IDs can change on an UPDATE; lock in deterministic UUID order.
-    IF TG_OP = 'UPDATE' THEN
-        PERFORM ironbro_publish_signal_revision(ids.id)
-        FROM (SELECT DISTINCT unnest(ARRAY[OLD.signal_id, NEW.signal_id]) AS id) ids
-        ORDER BY ids.id;
+    IF TG_OP = 'DELETE' THEN
+        PERFORM ironbro_publish_signal_revision(OLD.signal_id);
+    ELSIF TG_OP = 'INSERT' THEN
+        PERFORM ironbro_publish_signal_revision(NEW.signal_id);
     ELSE
-        PERFORM ironbro_publish_signal_revision(
-            CASE WHEN TG_OP = 'DELETE' THEN OLD.signal_id ELSE NEW.signal_id END
-        );
+        FOR signal_row IN
+            SELECT DISTINCT id FROM unnest(ARRAY[OLD.signal_id, NEW.signal_id]) AS ids(id)
+            ORDER BY id
+        LOOP
+            PERFORM ironbro_publish_signal_revision(signal_row.id);
+        END LOOP;
     END IF;
     RETURN NULL;
 END;

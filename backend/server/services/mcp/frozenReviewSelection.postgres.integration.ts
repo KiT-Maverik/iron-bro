@@ -32,6 +32,7 @@ import {
 } from './frozenReviewSelection.service.js';
 import { getPendingAssignmentChecks, getReviewAssignmentProgress } from './reviewAssignments.service.js';
 import { getPendingReviewSignals, nextReviewBatch } from './reviewProtocol.service.js';
+import { getPublishedSignalRevision } from '../signals/getSignalRevision.service.js';
 import { completeReviewSession } from './reviewSession.service.js';
 import { saveReport as persistReport } from './mcp.service.js';
 
@@ -1099,4 +1100,74 @@ test('issued text is revision-pinned; later edits affect only not-yet-issued pos
     assert.equal(next.signals[0]?.detection, futureText);
     assert.notEqual(next.signals[0]?.signalRevisionId, initial.get(lastId)!.revisionId);
     await reportBatch(second, owner);
+});
+
+test('publication revisions are immutable, increasing and independently fetchable by stable UUID', async () => {
+    const signalId = ids.signals[40]!;
+    const [before] = await db
+        .select({
+            number: SignalRevisions_Table.revisionNumber,
+            id: SignalRevisions_Table.id,
+            content: SignalRevisions_Table.content,
+        })
+        .from(SignalRevisions_Table)
+        .where(eq(SignalRevisions_Table.signalId, signalId))
+        .orderBy(SignalRevisions_Table.revisionNumber);
+    assert.equal(before?.number, 1, 'fresh fixture signal was initially published as revision 1');
+
+    const updatedTexts = ['Concurrent editorial change A', 'Concurrent editorial change B'];
+    await Promise.all(updatedTexts.map((detection) =>
+        db.update(Signals_Table).set({ detection }).where(eq(Signals_Table.id, signalId)),
+    ));
+    const versions = await db
+        .select({
+            id: SignalRevisions_Table.id,
+            number: SignalRevisions_Table.revisionNumber,
+            content: SignalRevisions_Table.content,
+        })
+        .from(SignalRevisions_Table)
+        .where(eq(SignalRevisions_Table.signalId, signalId))
+        .orderBy(SignalRevisions_Table.revisionNumber);
+    assert.deepEqual(
+        versions.map((row) => row.number),
+        [1, 2, 3],
+        'concurrent publishers must not fork, skip, or overwrite revision numbering',
+    );
+    const [currentSignal] = await db.select({ id: Signals_Table.publishedRevisionId })
+        .from(Signals_Table).where(eq(Signals_Table.id, signalId));
+    assert.equal(currentSignal?.id, versions[2]?.id);
+    const revision1 = await getPublishedSignalRevision({ id: signalId, revisionNumber: 1 });
+    const revision3 = await getPublishedSignalRevision({ id: signalId, revisionNumber: 3 });
+    assert.equal(revision1?.signalRevisionId, before?.id);
+    assert.equal(revision1?.isCurrent, false);
+    assert.equal(revision3?.signalRevisionId, versions[2]?.id);
+    assert.equal(revision3?.isCurrent, true);
+    assert.equal(revision3?.detection, versions[2]?.content?.detection);
+    assert.equal(await getPublishedSignalRevision({ id: signalId, revisionNumber: 4 }), null);
+    await assert.rejects(
+        db.update(SignalRevisions_Table).set({ revisionNumber: 99 }).where(eq(SignalRevisions_Table.id, before!.id)),
+        'published revision content and identity must be immutable even for direct database writes',
+    );
+    await assert.rejects(
+        db.delete(SignalRevisions_Table).where(eq(SignalRevisions_Table.id, before!.id)),
+        'a standalone published revision delete cannot rewrite history',
+    );
+});
+
+test('legacy unknown issued checks are not falsely attributed to revision 1', async () => {
+    const row = ids.signals[41]!;
+    const receipt = await newSelection(owner, { setId: undefined, signalIds: [row] });
+    const issued = await issueFrozenReviewBatch(receipt.reviewSessionId, owner, randomUUID());
+    const [check] = await db
+        .select({ id: ReviewChecks_Table.id })
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId));
+    // Simulate a genuine pre-migration check, which never recorded issued text.
+    await db.update(ReviewChecks_Table).set({ signalRevisionId: null })
+        .where(eq(ReviewChecks_Table.id, check!.id));
+    const pending = await getPendingReviewSignals({ reviewSessionId: receipt.reviewSessionId }, owner);
+    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionId, null);
+    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionNumber, null);
+    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionPublishedAt, null);
+    await reportBatch(issued, owner);
 });
