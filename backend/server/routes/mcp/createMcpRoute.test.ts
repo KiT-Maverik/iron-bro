@@ -19,10 +19,14 @@ test('start-review rejects retired scalar and conflicting list before persistenc
     const a = randomUUID();
     const b = randomUUID();
     const key = randomUUID();
-    const retired = await supertest(app).post(mcpApiRoutes.startReview).send({ idempotencyKey: key, signalId: a, signalIds: [b] });
+    const retired = await supertest(app)
+        .post(mcpApiRoutes.startReview)
+        .send({ idempotencyKey: key, signalId: a, signalIds: [b] });
     assert.equal(retired.status, 400);
     assert.equal(retired.body.code, 'INVALID_ARGUMENTS');
-    const conflict = await supertest(app).post(mcpApiRoutes.startReview).send({ idempotencyKey: key, signalIds: [a], sampling: { mode: 'random' } });
+    const conflict = await supertest(app)
+        .post(mcpApiRoutes.startReview)
+        .send({ idempotencyKey: key, signalIds: [a], sampling: { mode: 'random' } });
     assert.equal(conflict.status, 400);
     assert.equal(conflict.body.code, 'INVALID_FILTERS');
     const malformed = await supertest(app).post(mcpApiRoutes.startReview).send({ idempotencyKey: key, signalIds: [] });
