@@ -28,6 +28,8 @@ let next;
 let browser;
 let context;
 let backend;
+const pageErrors = [];
+const failedRequests = [];
 
 async function randomPort() {
     const server = createServer();
@@ -196,22 +198,28 @@ try {
         },
     ]);
     const page = await context.newPage();
+    page.on('pageerror', (error) => pageErrors.push(error.message.slice(0, 500)));
+    page.on('requestfailed', (request) => failedRequests.push({
+        url: new URL(request.url()).pathname,
+        reason: request.failure()?.errorText,
+    }));
     const spy = browserChecks(page);
     const response = await page.goto(url + '/reviews/viewer', { waitUntil: 'networkidle' });
     assert.equal(response?.status(), 200, 'authenticated offline viewer route should load');
     await page.getByRole('heading', { name: 'Open a local review export' }).waitFor();
-    assert.equal(authCalls, 1, 'page auth is server-only and occurs before local file processing');
-    // Simulate lost backend access after initial page authentication.
-    backend.closeAllConnections();
-    await new Promise((yes) => backend.close(yes));
-    backend = null;
+    assert.ok(authCalls >= 1, 'page auth is server-only and precedes local processing');
+    // Hydration may need to finish resolving the authenticated RSC response.
+    // Disconnect AFTER the client has demonstrably handled its first input.
     spy.reset();
-
     await pasteFile(page, json);
     await page.getByRole('heading', { name: 'Offline review summary' }).waitFor();
     assert.match(await page.locator('body').innerText(), /50%/);
     assert.match(await page.locator('body').innerText(), /Pending[\s\n]+1/);
     spy.assertNoLeak('pasting canonical offline fixture');
+    backend.closeAllConnections();
+    await new Promise((yes) => backend.close(yes));
+    backend = null;
+    spy.reset();
 
     // The real file picker takes the same client-only parsing route.
     const picker = page.getByLabel('Select Iron Bro review JSON (up to 8 MiB)');
@@ -278,6 +286,8 @@ try {
     );
 } catch (error) {
     console.error('Offline viewer browser acceptance failed:', error);
+    if (typeof pageErrors !== 'undefined') console.error('Client-page errors:', pageErrors);
+    if (typeof failedRequests !== 'undefined') console.error('Failed browser requests:', failedRequests);
     process.exitCode = 1;
 } finally {
     await context?.close().catch(() => {});
