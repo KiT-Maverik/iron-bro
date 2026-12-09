@@ -22,9 +22,14 @@ reference forward; do not infer current text for anonymous history.
 
 ## Semantics
 
-A review freezes **ordered signal UUID membership only**. Each actual issue
-takes a transaction-wide publication lock, reads the then-current revision
-pointer under row locking, and writes that reference into every new check.
+A review freezes **ordered signal UUID membership only**. Each actual issue locks the verified owner row before the review/session,
+then reads the then-current revision pointer under ordered signal `FOR SHARE`
+locks and writes that reference into every new check. The owner lock
+serializes `report` and `next_batch` from the same owner. The read locks
+serialize publication of the relevant signals, without taking the global
+scoring advisory lock; independent owners with disjoint signal sets can issue
+in parallel. Signal-statistics UPSERTs use sorted signal IDs to prevent
+cross-owner ordering inversions.
 All retry and recovery endpoints dereference immutable JSON content by the
 original check; legacy NULL references explicitly return unknown revision
 metadata and use current public catalog text as a best-effort display only.

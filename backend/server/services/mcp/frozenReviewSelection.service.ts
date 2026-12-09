@@ -16,7 +16,6 @@ import {
     Users_Table,
 } from '@iron-bro/db/restricted';
 import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
-import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import {
     ExplicitReviewSignalIds_Schema,
     ReviewBatchSize_Schema,
@@ -462,13 +461,14 @@ export async function issueFrozenReviewBatch(
     return retryConsistentSelection(() =>
         db.transaction(
             async (tx) => {
-                // Preserve global scoring/curation lock order: reporting holds
-                // this lock before updating signal rows and statistic buckets.
-                // Acquiring it BEFORE session/signal locks prevents deadlocks
-                // when concurrent issuance locks published content FOR SHARE.
-                await tx.execute(
-                    sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
-                );
+                // Canonical lock order: owner -> idempotency -> review -> assignment
+                // -> ordered signal SHARE locks -> ordered statistics. A report first
+                // locks this SAME owner row before scoring/review/signal locks.
+                // Do not take the global scoring advisory lock here: it serializes
+                // unrelated owners, and row-level FOR SHARE already linearizes
+                // publication against the checks inserted below.
+                // This is a recovery operation even if contribution is restricted.
+                await getContributionEntitlementInTransaction(tx, userId);
                 await tx.execute(
                     sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId + ':' + normalizedKey}, 0))`,
                 );
@@ -675,7 +675,7 @@ export async function issueFrozenReviewBatch(
                 await recordReviewIssuance(tx, session.id, signalIds);
                 await tx
                     .insert(SignalStatistics_Table)
-                    .values(collectDeliveryIncrements(signalIds))
+                    .values(collectDeliveryIncrements([...signalIds].sort()))
                     .onConflictDoUpdate({
                         target: [
                             SignalStatistics_Table.signalId,
