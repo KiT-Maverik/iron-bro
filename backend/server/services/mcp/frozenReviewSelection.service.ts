@@ -631,6 +631,14 @@ export async function issueFrozenReviewBatch(
                 if (rows.length !== end - start || rows.some((row, index) => row.position !== start + index))
                     throw new McpHttpError(500, 'SNAPSHOT_CORRUPTED', 'Frozen selection is missing a position');
                 const signalIds = rows.map((row) => row.signalId);
+                // Score rebuild takes a SHARE table lock on review_checks
+                // before updating signal rows. Reserve the compatible write
+                // intent BEFORE acquiring signal FOR SHARE locks; otherwise a
+                // rebuild could hold table SHARE and wait on our signal lock,
+                // while our later INSERT waits on its table SHARE (40P01).
+                // ROW EXCLUSIVE is compatible with other ordinary issues and
+                // reports, so unrelated owners remain parallel.
+                await tx.execute(sql`LOCK TABLE ${ReviewChecks_Table} IN ROW EXCLUSIVE MODE`);
                 // Linearize publication against issuance. FOR SHARE waits for
                 // concurrent editors holding an UPDATE lock and blocks them
                 // until the check-to-revision mapping has committed.
