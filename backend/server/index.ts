@@ -67,15 +67,14 @@ const server = createServer(app);
 const cleanDrafts = () => {
     void cleanupRegistrationDrafts().catch(() => console.error('Registration draft cleanup failed'));
 };
-const cleanupTimer = process.env.IRON_BRO_REGISTRATION_V2_ENABLED === 'true'
-    ? setInterval(cleanDrafts, 5 * 60_000) : null;
-cleanupTimer?.unref();
-if (cleanupTimer) cleanDrafts();
+const cleanupTimer = setInterval(cleanDrafts, 5 * 60_000);
+cleanupTimer.unref();
+cleanDrafts();
 
 const shutdown = async (signal: 'SIGINT' | 'SIGTERM') => {
     console.log(`${signal} received, shutting down Iron Bro backend...`);
     clearInterval(retentionTimer);
-    if (cleanupTimer) clearInterval(cleanupTimer);
+    clearInterval(cleanupTimer);
     clearInterval(authMailTimer);
     await closeAnonymizationLedgerConnection();
     await closeDatabaseConnection();

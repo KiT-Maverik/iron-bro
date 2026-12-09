@@ -202,6 +202,7 @@ webReviewsRouter.post(
 );
 webReviewsRouter.get(
     '/api/web/private-sets',
+    requireHumanReviewOwner,
     endpoint(GetPrivateSets_Output_Schema, async (req) =>
         getPrivateSets(GetPrivateSets_Input_Schema.parse(req.query), auth(req)),
     ),

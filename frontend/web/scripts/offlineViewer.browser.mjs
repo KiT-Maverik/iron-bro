@@ -57,7 +57,7 @@ async function openBackend() {
         if (
             request.url !== '/api/web/me' ||
             request.method !== 'GET' ||
-            !request.headers.authorization?.startsWith('Bearer ibweb_')
+            !request.headers.authorization?.startsWith('Bearer ibh_')
         ) {
             response.writeHead(403, { 'Content-Type': 'application/json' });
             response.end('{"code":"UNAUTHORIZED"}');
@@ -195,9 +195,11 @@ try {
     context = await browser.newContext();
     await context.addCookies([
         {
-            name: 'ironbro_review_session',
-            value: 'ibweb_' + 'a'.repeat(64),
+            name: '__Host-ironbro_meatbag_session',
+            value: 'ibh_' + 'a'.repeat(43),
             url,
+            secure: true,
+            path: '/',
             httpOnly: true,
             sameSite: 'Lax',
         },

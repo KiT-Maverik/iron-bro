@@ -516,8 +516,8 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
                 .get('/api/web/reporter-profile')
                 .set('authorization', 'Bearer ' + agentBearer)
         ).status,
-        403,
-        'A restricted agent session cannot read the human owner reporter identity',
+        404,
+        'Retired personal reporter-profile endpoint must not be restored',
     );
     assert.equal(
         (
@@ -531,7 +531,7 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
 
     const [review] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: ironbroId, name: 'Cross-feature registration review' })
+        .values({ userId: ironbroId, name: 'Cross-feature registration review', createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
         .returning({ id: ReviewSessions_Table.id });
     const history = await supertest(app)
         .get('/api/web/owner/reviews')
