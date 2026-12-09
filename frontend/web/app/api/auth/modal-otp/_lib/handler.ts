@@ -54,10 +54,15 @@ export async function handleModalOtp(
     context: { params: Promise<{ action: string }> },
     deps: ModalOtpDependencies,
 ): Promise<NextResponse> {
+    // Some Next reverse-proxy/dev deployments normalize nextUrl.origin to an
+    // internal hostname. The actual HTTP Host header is the browser-visible
+    // authority; compare Origin against it, not an internal rewrite origin.
+    const requestHost = request.headers.get('host');
+    const publicOrigin = requestHost ? `${request.nextUrl.protocol}//${requestHost}` : request.nextUrl.origin;
     if (
         !isOriginAuthorized(
             request.headers.get('origin'),
-            request.nextUrl.origin,
+            publicOrigin,
             request.headers.get('content-type'),
             request.headers.get('sec-fetch-site'),
         )
