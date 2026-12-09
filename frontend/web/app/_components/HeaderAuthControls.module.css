@@ -46,7 +46,9 @@
     width: min(440px, calc(100% - 28px));
     max-height: min(90dvh, 760px);
     overflow-y: auto;
+    box-sizing: border-box;
     padding: 0;
+    transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px solid #486748;
     border-radius: 12px;
     background: #10191a;
@@ -86,28 +88,14 @@
     min-height: 36px;
     font-size: 20px;
 }
-.modes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+.loginTabs {
     margin: 24px 0 18px;
 }
-.mode {
-    flex: 1 1 auto;
-    padding: 9px 8px;
-    border: 1px solid #3b5344;
-    border-radius: 6px;
-    color: #d0ded1;
-    background: transparent;
-    font:
-        600 12px/1.4 Arial,
-        sans-serif;
-    cursor: pointer;
-}
-.mode[aria-pressed='true'] {
-    background: #243627;
-    color: #c2fa89;
-    border-color: #a1d675;
+.loginTabs button {
+    min-height: 44px;
+    padding: 9px 5px;
+    font: 600 12px/1.4 Arial, sans-serif;
+    letter-spacing: 0;
 }
 .form {
     display: grid;
@@ -129,6 +117,37 @@
     background: #0b1213;
     color: #edf3ec;
     font-size: 15px;
+}
+.secretInput {
+    position: relative;
+    min-width: 0;
+}
+.secretInput input {
+    padding-right: 50px;
+}
+.visibilityToggle {
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 34px;
+    padding: 6px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #b4c4b7;
+    cursor: pointer;
+}
+.visibilityToggle svg {
+    width: 20px;
+    height: 20px;
+}
+.visibilityToggle:hover,
+.visibilityToggle[aria-pressed='true'] {
+    color: #c2fa89;
 }
 .submit {
     min-height: 42px;
@@ -164,9 +183,8 @@
 }
 .footer {
     margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid #344837;
     font-size: 13px;
+    text-align: center;
 }
 .footer a,
 .help a {
@@ -214,7 +232,6 @@
     gap: 8px 16px;
 }
 .close:disabled,
-.mode:disabled,
 .secondary:disabled {
     cursor: not-allowed;
     opacity: 0.55;
@@ -223,7 +240,7 @@
 .submit:focus-visible,
 .secondary:focus-visible,
 .close:focus-visible,
-.mode:focus-visible {
+.visibilityToggle:focus-visible {
     outline: 2px solid #c2fa89;
     outline-offset: 3px;
 }
@@ -237,5 +254,11 @@
     .otpActions {
         flex-direction: column;
         align-items: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialog {
+        transition: none;
     }
 }
