@@ -29,6 +29,18 @@ test('successful human switch revokes both old principal types', async () => {
     assert.deepEqual(calls, ['/api/web/owner/logout:old-human', '/api/web/agent/logout:old-agent']);
 });
 
+test('idempotent re-delivery of same owner session does not revoke itself', async () => {
+    const calls: string[] = [];
+    await revokeBeforeSessionSwitch(
+        { ownerToken: 'replayed', agentToken: 'old-agent', nextToken: 'replayed', nextScope: 'human' },
+        async (path, _body, token) => {
+            calls.push(path + ':' + token);
+            return { ok: true };
+        },
+    );
+    assert.deepEqual(calls, ['/api/web/agent/logout:old-agent']);
+});
+
 test('HTTP 503 on prior owner revocation rejects switch and cleans replacement', async () => {
     const calls: string[] = [];
     const backend: RevokeBackend = async (path, _body, token) => {
