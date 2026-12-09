@@ -61,14 +61,14 @@ retries cannot count the same check twice, and conflicting replays fail.
 No JWT, challenge code, notes or private findings may enter URLs, telemetry,
 database grant tables or application logs.
 
-For an enabled `SEC` safeguard, an explicit result-level `withheld` with all
-result placeholders withheld and no notes is allowed without a grant and does
-not cause the ordinary withholding warning. Independent `signalFeedback:
-withheld` and withheld technology facets still follow the ordinary warning and
-24-hour restriction rules. If the owner disables `SEC`, that specialized
-result exemption ends: ordinary withholding rules apply. Non-SEC categories
-opted into safeguards likewise retain ordinary withheld policy; they do not
-receive SEC's exemption.
+A `SEC` result-level `withheld` with matching placeholders and no notes is
+always accepted without a grant and does not trigger the ordinary withholding
+warning. This existing category-specific exemption is **independent of the
+safeguard switch**, so changing the safeguard policy never silently alters
+withholding policy. Independent `signalFeedback: withheld` and withheld
+technology facets still follow the ordinary warning and 24-hour restriction
+rules. Non-SEC categories opted into safeguards retain ordinary withholding
+policy; they do not receive SEC's exemption.
 
 ## Coordination and residual risks
 
