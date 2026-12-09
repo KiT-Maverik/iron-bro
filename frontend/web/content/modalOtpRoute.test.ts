@@ -70,14 +70,15 @@ test('same-origin JSON CSRF/Fetch Metadata checks fail before backend invocation
         calls++;
         return Response.json({ accepted: true, challengeId, expiresAt });
     };
-    for (const headers of [
+    const rejectedHeaders: Record<string, string>[] = [
         { origin: 'https://evil.test' },
         { origin: 'https://ironbro.dev.attacker.test' },
         { 'sec-fetch-site': 'cross-site' },
         { 'sec-fetch-site': 'same-site' },
         { 'content-type': 'text/plain' },
         { origin: '' },
-    ]) {
+    ];
+    for (const headers of rejectedHeaders) {
         const response = await handleModalOtp(
             request('start', { email: 'me@example.com' }, headers),
             params('start'),
