@@ -19,8 +19,8 @@ describe('Scripts', () => {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 46 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 23 generated schema files to/);
+            assert.match(stdout, /Generated 42 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 21 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
@@ -40,8 +40,6 @@ describe('Scripts', () => {
                 ['privateSignalSet.schema.ts', 'PrivateSignalSet'],
                 ['privateSignalSetMember.schema.ts', 'PrivateSignalSetMember'],
                 ['reviewCiToken.schema.ts', 'ReviewCiToken'],
-                ['reviewWebLoginCode.schema.ts', 'ReviewWebLoginCode'],
-                ['reviewWebSession.schema.ts', 'ReviewWebSession'],
                 ['user.schema.ts', 'User'],
                 ['signalProposal.schema.ts', 'SignalProposal'],
                 ['subscription.schema.ts', 'Subscription'],

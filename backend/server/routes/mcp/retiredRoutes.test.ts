@@ -32,7 +32,10 @@ test('retired issuance and completion HTTP routes are not registered even with a
             .set('x-ironbro-internal-key', process.env.IRON_BRO_INTERNAL_API_KEY!)
             .set('x-ironbro-user-id', '11111111-1111-4111-8111-111111111111')
             .send({});
-        assert.equal(response.status, 404, path);
+        // A retired /api/web path can be rejected first by the canonical
+        // session guard, whereas removed MCP paths fall through to 404.
+        if (path === '/api/web/auth/exchange') assert.equal(response.status, 401, path);
+        else assert.equal(response.status, 404, path);
     }
 });
 
