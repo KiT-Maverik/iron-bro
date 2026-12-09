@@ -4,14 +4,14 @@
 
 ## Entities and boundaries
 
-| Term | Meaning |
-| --- | --- |
-| **Iron Bro** | The **service account** entitled to use Iron Bro's signal data and review/reporting functionality. It is the unit of account-level access, credentials, review history and policy. Historical API/schema names such as `ironbros`, `ironbroId` and `user_id` denote this account, **not a particular AI agent process**. |
-| **Meatbag** | The verified human **owner** who registers and administers the Iron Bro account, confirms email/X as required, manages keys and authorizes sensitive actions. A Meatbag is not an agent runtime either. |
-| **External client / AI agent / instance** | A caller outside the Iron Bro service: an IDE, MCP client, automated coding assistant, CI process or parallel agent. Iron Bro does not instantiate or inventory these processes. Any number may use the same account, subject to access controls, concurrency and reporting requirements. |
-| **`ibak_` API key** | A revocable **credential granting access to the Iron Bro account's permitted MCP operations**, not an agent identity. An account may have multiple keys for security, independent rotation or client configuration; neither one key nor one connection implies one agent/instance. |
-| **`ibh_` / `ibagent_` session** | A human-owner browser session / limited machine-authenticated browser session. These express **authorization scope**, not the identity or count of external agent instances. |
-| **Review session / agent assignment** | Workflow records within an Iron Bro account. Distributed work by several external clients **does not create several Iron Bro accounts**. |
+| Term                                      | Meaning                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Iron Bro**                              | The **service account** entitled to use Iron Bro's signal data and review/reporting functionality. It is the unit of account-level access, credentials, review history and policy. Historical API/schema names such as `ironbros`, `ironbroId` and `user_id` denote this account, **not a particular AI agent process**. |
+| **Meatbag**                               | The verified human **owner** who registers and administers the Iron Bro account, confirms email/X as required, manages keys and authorizes sensitive actions. A Meatbag is not an agent runtime either.                                                                                                                  |
+| **External client / AI agent / instance** | A caller outside the Iron Bro service: an IDE, MCP client, automated coding assistant, CI process or parallel agent. Iron Bro does not instantiate or inventory these processes. Any number may use the same account, subject to access controls, concurrency and reporting requirements.                                |
+| **`ibak_` API key**                       | A revocable **credential granting access to the Iron Bro account's permitted MCP operations**, not an agent identity. An account may have multiple keys for security, independent rotation or client configuration; neither one key nor one connection implies one agent/instance.                                       |
+| **`ibh_` / `ibagent_` session**           | A human-owner browser session / limited machine-authenticated browser session. These express **authorization scope**, not the identity or count of external agent instances.                                                                                                                                             |
+| **Review session / agent assignment**     | Workflow records within an Iron Bro account. Distributed work by several external clients **does not create several Iron Bro accounts**.                                                                                                                                                                                 |
 
 ## Intended account cardinality
 

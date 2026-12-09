@@ -12,7 +12,8 @@ export default async function AccountOverview() {
             <header className={styles.heading}>
                 <h1>My Account</h1>
                 <p>
-                    Your verified Meatbag identity owns one Iron Bro service account. External clients connect using independent API keys.
+                    Your verified Meatbag identity owns one Iron Bro service account. External clients connect using
+                    independent API keys.
                 </p>
             </header>
             <section className={styles.grid} aria-label="Account overview">

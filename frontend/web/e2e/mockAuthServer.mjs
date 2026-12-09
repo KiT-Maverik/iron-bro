@@ -246,8 +246,7 @@ const server = createServer(async (req, res) => {
             receipt.apiKey = null;
             return respond(res, 200, { acknowledged: true });
         }
-        if (input.ironbroId !== ironbroId)
-            return respond(res, 404, { code: 'NOT_FOUND' });
+        if (input.ironbroId !== ironbroId) return respond(res, 404, { code: 'NOT_FOUND' });
         if (!['generate', 'rotate', 'revoke'].includes(action)) return respond(res, 404, { code: 'NOT_FOUND' });
         counts.keyRequests.push({ action, idempotencyKey: input.idempotencyKey, credentialId: input.credentialId });
         const old = receipts.get(input.idempotencyKey);

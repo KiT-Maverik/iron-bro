@@ -794,8 +794,7 @@ export async function activateRegistrationForWeb(raw: unknown) {
         });
     } catch (error) {
         if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
-            if ('constraint' in error && error.constraint === 'ironbros_owner_meatbag_uq')
-                throw existingAccount();
+            if ('constraint' in error && error.constraint === 'ironbros_owner_meatbag_uq') throw existingAccount();
             throw new McpHttpError(409, 'USERNAME_TAKEN', 'Username is unavailable');
         }
         throw error;

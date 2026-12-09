@@ -215,7 +215,8 @@ const errors: Record<string, { message: string; retryable: boolean }> = {
         retryable: true,
     },
     ACCOUNT_ALREADY_EXISTS: {
-        message: 'This verified owner already has an Iron Bro account. Sign in and manage its API keys instead of registering another.',
+        message:
+            'This verified owner already has an Iron Bro account. Sign in and manage its API keys instead of registering another.',
         retryable: false,
     },
     IDEMPOTENCY_CONFLICT: {
@@ -223,7 +224,8 @@ const errors: Record<string, { message: string; retryable: boolean }> = {
         retryable: false,
     },
     IDEMPOTENCY_PENDING: {
-        message: 'The original action is still processing or its outcome is unknown. Retry only with the same action ID and input.',
+        message:
+            'The original action is still processing or its outcome is unknown. Retry only with the same action ID and input.',
         retryable: true,
     },
     USERNAME_TAKEN: { message: 'Username is unavailable. Select another username.', retryable: false },

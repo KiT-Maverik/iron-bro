@@ -308,10 +308,7 @@ test('second registration for a verified owner rejects after OTP, keeps password
         .select()
         .from(MeatbagPasswords_Table)
         .where(eq(MeatbagPasswords_Table.meatbagId, beforeOwner.id));
-    const beforeOwned = await db
-        .select()
-        .from(Ironbros_Table)
-        .where(eq(Ironbros_Table.ownerMeatbagId, beforeOwner.id));
+    const beforeOwned = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.ownerMeatbagId, beforeOwner.id));
     assert.equal(beforeOwned.length, 1);
     const second = await createDraft(randomUser(), email);
     const sent = await post('email/send', { ...second, email, idempotencyKey: randomUUID() });
@@ -382,7 +379,10 @@ test('different verified drafts concurrently activating the same owner issue one
     const owned = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.ownerMeatbagId, owner[0].id));
     assert.equal(owned.length, 1);
     assert.equal(owned[0].userId, winner.body.ironbroId);
-    const credentials = await db.select().from(AgentCredentials_Table).where(eq(AgentCredentials_Table.userId, owned[0].userId));
+    const credentials = await db
+        .select()
+        .from(AgentCredentials_Table)
+        .where(eq(AgentCredentials_Table.userId, owned[0].userId));
     assert.equal(credentials.length, 1);
     assert.equal((await verifyAgentKey(winner.body.apiKey)).ironbroId, owned[0].userId);
     const [password] = await db
@@ -391,15 +391,28 @@ test('different verified drafts concurrently activating the same owner issue one
         .where(eq(MeatbagPasswords_Table.meatbagId, owner[0].id));
     assert.ok(password);
     assert.equal(
-        (await signInWithPassword(email, a.status === 200 ? 'Original Owner Password For This Test!' : 'Second Owner Password Must Not Win!')).scope,
+        (
+            await signInWithPassword(
+                email,
+                a.status === 200 ? 'Original Owner Password For This Test!' : 'Second Owner Password Must Not Win!',
+            )
+        ).scope,
         'human',
     );
-    const loserPassword = a.status === 200 ? 'Second Owner Password Must Not Win!' : 'Original Owner Password For This Test!';
+    const loserPassword =
+        a.status === 200 ? 'Second Owner Password Must Not Win!' : 'Original Owner Password For This Test!';
     await assert.rejects(signInWithPassword(email, loserPassword));
-    const repeated = await post('activate', { ...(a.status === 200 ? first : second), proof: a.status === 200 ? firstProof : secondProof });
+    const repeated = await post('activate', {
+        ...(a.status === 200 ? first : second),
+        proof: a.status === 200 ? firstProof : secondProof,
+    });
     assert.equal(repeated.status, 200, 'Same draft response replay remains idempotent');
     assert.equal(repeated.body.apiKey, winner.body.apiKey);
-    assert.equal((await db.select().from(AgentCredentials_Table).where(eq(AgentCredentials_Table.userId, owned[0].userId))).length, 1);
+    assert.equal(
+        (await db.select().from(AgentCredentials_Table).where(eq(AgentCredentials_Table.userId, owned[0].userId)))
+            .length,
+        1,
+    );
 
     // Database uniqueness is an independent final backstop, even outside registration.
     await assert.rejects(

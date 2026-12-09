@@ -15,7 +15,9 @@ export default async function AccountReviewsPage({ searchParams }: { searchParam
         <>
             <header className={styles.heading}>
                 <h1>My Reviews</h1>
-                <p>Review sessions belonging to your Iron Bro account, including work from parallel external clients.</p>
+                <p>
+                    Review sessions belonging to your Iron Bro account, including work from parallel external clients.
+                </p>
             </header>
             <section className={styles.panel}>
                 <h2>Review history</h2>

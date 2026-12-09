@@ -139,7 +139,8 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                     </p>
                     <p className={styles.muted}>
                         Generate creates an additional valid key. Rotate creates a replacement and atomically revokes
-                        the selected old key. API keys grant MCP access to this service account, not to individual agent instances.
+                        the selected old key. API keys grant MCP access to this service account, not to individual agent
+                        instances.
                     </p>
                     <button
                         type="button"

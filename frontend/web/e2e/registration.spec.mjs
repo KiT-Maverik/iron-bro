@@ -229,7 +229,9 @@ test('verified existing owner is directed to sign-in without an X lookup or new 
     await page.getByLabel('Eight-digit email code').fill(code);
     await page.getByRole('button', { name: 'Verify email' }).click();
     await expect(page.getByRole('heading', { name: '2. Publish verification on X' })).toBeVisible();
-    await expect(page.getByText('This verified Meatbag already owns an Iron Bro account. Sign in to manage its credentials.')).toBeVisible();
+    await expect(
+        page.getByText('This verified Meatbag already owns an Iron Bro account. Sign in to manage its credentials.'),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in to your existing Iron Bro account' })).toBeVisible();
     const stats = await (await request.get(api + '/_registration_stats')).json();
     expect(stats.xVerifyRequests).toBe(0);

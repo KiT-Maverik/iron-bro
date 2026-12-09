@@ -137,7 +137,8 @@ export function RegistrationForm() {
                 required
             />
             <p className={styles.hint}>
-                We verify mailbox control. Each Meatbag can own one Iron Bro account. If you already have one, sign in to manage its keys.
+                We verify mailbox control. Each Meatbag can own one Iron Bro account. If you already have one, sign in
+                to manage its keys.
             </p>
             {error && (
                 <p role="alert" className={styles.error} tabIndex={-1}>
