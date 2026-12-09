@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
 import { FLOW_COOKIE, openFlow } from '../_lib/flow';
 import { completeSettingsAction } from '../_lib/completeSettingsAction';
+import { ReviewAnonymizationConsent_Response_Schema } from '@iron-bro/contracts/api';
 
 export const runtime = 'nodejs';
 const verify = z.object({ stepUpToken: z.string().regex(/^ibhuman_[A-Za-z0-9_-]{43}$/) }).strict();
@@ -64,6 +65,40 @@ export async function POST(request: NextRequest) {
         return result;
     };
     try {
+        if (flow.action === 'review-anonymize') {
+            const verified = await reviewWebFetch('/api/web/security/step-up-verify', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({
+                    challengeId: flow.challengeId, code,
+                    action: flow.action, payload: flow.payload,
+                }),
+            });
+            if (!verified.ok) return fail();
+            const step = verify.parse(await verified.json());
+            const issued = await reviewWebFetch('/api/web/security/anonymization/consents', {
+                method: 'POST',
+                headers: { 'x-ironbro-human-stepup': step.stepUpToken, 'content-type': 'application/json' },
+                body: JSON.stringify(flow.payload),
+            });
+            if (!issued.ok) return fail();
+            const result = ReviewAnonymizationConsent_Response_Schema.parse(await issued.json());
+            const id = flow.payload.reviewSessionId;
+            if (typeof id !== 'string' || !z.uuid().safeParse(id).success) return fail();
+            const prompt = [
+                'I independently authorized irreversible live anonymization of this closed Iron Bro review.',
+                'Call anonymize_review_session with:',
+                'reviewSessionId: ' + id,
+                'authorizationToken: ' + result.authorizationToken,
+                'idempotencyKey: <NEW UUID>',
+                'The original live history, share/CI links will be deleted.',
+                'Protected backups may still contain earlier copies until expiry.',
+                'The token expires: ' + result.expiresAt,
+            ].join('\n');
+            return finish(page('Review anonymization approved',
+                '<p>Copy this one-use approval into your agent conversation only. Never store it in code.</p>' +
+                '<textarea readonly rows="12" cols="78">' + escape(prompt) + '</textarea>'));
+        }
         if (flow.action === 'safeguard-update' || flow.action === 'anonymization-update') {
             const completed = await completeSettingsAction(
                 flow.action,
