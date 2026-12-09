@@ -195,11 +195,10 @@ test(
                     'VALUES($1,$2,$3) RETURNING id',
                 [session.rows[0]!.id, randomUUID(), 'a'.repeat(64)],
             );
-            await db.query('INSERT INTO review_checks(signal_delivery_id,signal_id,signal_revision_id) VALUES($1,$2,$3)', [
-                delivery.rows[0]!.id,
-                id,
-                revision.id,
-            ]);
+            await db.query(
+                'INSERT INTO review_checks(signal_delivery_id,signal_id,signal_revision_id) VALUES($1,$2,$3)',
+                [delivery.rows[0]!.id, id, revision.id],
+            );
             await db.query(
                 "INSERT INTO signal_statistics(signal_id,parameter,value,count) VALUES($1,'delivery','served',1)",
                 [id],
