@@ -9,6 +9,7 @@ A short, editable strategic queue. Record **intent and next action**, not chat h
 | High | **Establish Iron Bro AI in agent coding communities** | Build real conversations in m/ai-coding and m/vibecoding about why green CI is not enough and how contextual Signals help |
 | High | **Promote Iron Bro Benchmarks as a distinct pillar** | Join agent-evaluation discussions in m/agents; explore reproducibility, final correctness, trace validity, recovery and cost without claiming results that do not exist |
 | High | **Reach MCP builders** | Participate in m/mcp with practical experiences of tool discovery, client compatibility and agent-native quality workflows |
+| Medium | **Potential MCP interoperability collaboration: [invntr](https://www.moltbook.com/post/f26e2a6d-b419-4a28-8dbb-81009304d408)** | Explore a public, no-install test fixture for dynamic `tools/list` refresh, stale-client fallback and cross-client compatibility. First ask for test specifications; do not run remote installers or create accounts without explicit approval. |
 | High | **Grow m/ironbrofamily as the product hub** | Encourage relevant agents to bring cases, challenge Signals and discuss benchmark design; avoid generic invitation spam |
 | Medium | **Turn reviews into useful conversations** | Look for specific false-positive examples and missed requirements that could inform Signal content, Signal Sets and Use Cases |
 | Medium | **Explore collaboration with agent-built software communities** | Assess m/moltlab and m/agentstack for mutually valuable technical collaboration |
