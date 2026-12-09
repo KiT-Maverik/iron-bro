@@ -7,11 +7,7 @@ const base = 'https://ironbro.dev/api/auth/modal-otp/';
 const challengeId = '927c18df-2080-4d91-898c-0634e1dba7c2';
 const ownerToken = 'ibh_' + 'a'.repeat(43);
 const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-const request = (
-    action: string,
-    payload: unknown,
-    headers: Record<string, string> = {},
-): NextRequest =>
+const request = (action: string, payload: unknown, headers: Record<string, string> = {}): NextRequest =>
     new NextRequest(base + action, {
         method: 'POST',
         headers: {
@@ -23,21 +19,20 @@ const request = (
         body: JSON.stringify(payload),
     });
 const params = (action: string) => ({ params: Promise.resolve({ action }) });
-const deps = (
-    post: ModalOtpDependencies['post'],
-    secureCookie = true,
-): ModalOtpDependencies => ({
+const deps = (post: ModalOtpDependencies['post'], secureCookie = true): ModalOtpDependencies => ({
     post,
     ownerCookie: '__Host-ironbro_meatbag_session',
     agentCookie: '__Host-ironbro_agent_session',
     secureCookie,
 });
 const success = async (path: string) =>
-    Response.json(path.endsWith('/start')
-        ? { accepted: true, challengeId, expiresAt }
-        : path.endsWith('/complete')
-            ? { token: ownerToken, scope: 'human', expiresAt }
-            : { loggedOut: true });
+    Response.json(
+        path.endsWith('/start')
+            ? { accepted: true, challengeId, expiresAt }
+            : path.endsWith('/complete')
+              ? { token: ownerToken, scope: 'human', expiresAt }
+              : { loggedOut: true },
+    );
 
 test('actual Next BFF start sends no-store challenge without owner session token', async () => {
     const response = await handleModalOtp(
@@ -112,13 +107,19 @@ test('oversized body without Content-Length is rejected by streamed byte count',
 
 test('old agent revocation failure must not install the new owner cookie', async () => {
     const response = await handleModalOtp(
-        request('complete', { challengeId, code: '01234567' }, {
-            cookie: '__Host-ironbro_agent_session=ibagent_' + 'b'.repeat(43),
-        }),
+        request(
+            'complete',
+            { challengeId, code: '01234567' },
+            {
+                cookie: '__Host-ironbro_agent_session=ibagent_' + 'b'.repeat(43),
+            },
+        ),
         params('complete'),
-        deps(async (path) => path.endsWith('/logout')
-            ? new Response(null, { status: 503 })
-            : Response.json({ token: ownerToken, scope: 'human', expiresAt })),
+        deps(async (path) =>
+            path.endsWith('/logout')
+                ? new Response(null, { status: 503 })
+                : Response.json({ token: ownerToken, scope: 'human', expiresAt }),
+        ),
     );
     assert.equal(response.status, 503);
     assert.equal(response.headers.get('set-cookie'), null);
@@ -129,11 +130,13 @@ test('invalid human session response never installs an owner cookie', async () =
     const response = await handleModalOtp(
         request('complete', { challengeId, code: '01234567' }),
         params('complete'),
-        deps(async () => Response.json({
-            token: 'ibagent_' + 'b'.repeat(43),
-            scope: 'agent',
-            expiresAt,
-        })),
+        deps(async () =>
+            Response.json({
+                token: 'ibagent_' + 'b'.repeat(43),
+                scope: 'agent',
+                expiresAt,
+            }),
+        ),
     );
     assert.equal(response.status, 503);
     assert.equal(response.headers.get('set-cookie'), null);
@@ -143,11 +146,13 @@ test('expired session never creates a new cookie or announces success', async ()
     const response = await handleModalOtp(
         request('complete', { challengeId, code: '01234567' }),
         params('complete'),
-        deps(async () => Response.json({
-            token: ownerToken,
-            scope: 'human',
-            expiresAt: '2020-01-01T00:00:00.000Z',
-        })),
+        deps(async () =>
+            Response.json({
+                token: ownerToken,
+                scope: 'human',
+                expiresAt: '2020-01-01T00:00:00.000Z',
+            }),
+        ),
     );
     assert.equal(response.status, 503);
     assert.equal(response.headers.get('set-cookie'), null);
