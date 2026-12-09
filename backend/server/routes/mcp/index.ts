@@ -18,6 +18,7 @@ import {
     anonymizeReviewSessionRouter,
     getReviewSessionRouter,
 } from './reviewSessions/reviewSessions.js';
+import { getReviewSessionResultsRouter } from './reviewSessions/reviewResults.js';
 import { getThresholdsRouter, setThresholdsRouter } from './thresholds/thresholds.js';
 import { getReviewProfilesRouter, saveReviewProfileRouter } from './reviewProfiles/reviewProfiles.js';
 import { authenticateMcp } from './authenticateMcp.js';
@@ -48,6 +49,7 @@ mcpRouter.use(
     closeReviewRouter,
     anonymizeReviewSessionRouter,
     getReviewSessionRouter,
+    getReviewSessionResultsRouter,
     getThresholdsRouter,
     setThresholdsRouter,
     getReviewProfilesRouter,

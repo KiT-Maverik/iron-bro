@@ -18,6 +18,8 @@ export {
     GetReviewProfilesApi_Response_Schema,
     SaveReviewProfileApi_Request_Schema,
     SaveReviewProfileApi_Response_Schema,
+    GetReviewSessionResultsApi_Request_Schema,
+    GetReviewSessionResultsApi_Response_Schema,
     GetReviewSessionApi_Request_Schema,
     GetReviewSessionApi_Response_Schema,
     GetPrivateSetsApi_Request_Schema,
@@ -60,6 +62,7 @@ export type {
     SetThresholdsApi_Request,
     GetReviewProfilesApi_Request,
     SaveReviewProfileApi_Request,
+    GetReviewSessionResultsApi_Request,
     GetReviewSessionApi_Request,
     GetPrivateSetsApi_Request,
     SavePrivateSetApi_Request,
@@ -81,6 +84,7 @@ export * from './setAnalytics';
 export * from './performanceScores';
 
 export * from './webReviews';
+export * from './reviewExport';
 
 export * from './safeguardPolicies';
 export * from './anonymizationPreference';

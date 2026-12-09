@@ -17,6 +17,7 @@ export {
     registerCloseReview,
     registerAnonymizeReviewSession,
     registerGetReviewSession,
+    registerGetReviewSessionResults,
 } from './reviewSessions/reviewSessions';
 
 export { registerGetPrivateSets, registerSavePrivateSet, registerDeletePrivateSet } from './privateSets/privateSets';

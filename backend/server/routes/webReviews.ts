@@ -44,6 +44,7 @@ import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProf
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
+import { exportClosedReviewJson } from '../services/mcp/reviewResults.service.js';
 
 export const webReviewsRouter = Router();
 webReviewsRouter.use('/api/web', requireWebSession);
@@ -135,6 +136,29 @@ webReviewsRouter.get(
     '/api/web/reviews/:id',
     endpoint(WebReviewDetail_Output_Schema, async (req) => getReviewDetails(uuid.parse(req.params.id), auth(req))),
 );
+/** Download is owner-bound by web session; never cache, share or serve an open review. */
+webReviewsRouter.get('/api/web/reviews/:id/export', async (req: WebAuthenticatedRequest, res: Response) => {
+    res.set('Cache-Control', 'private, no-store, max-age=0');
+    res.set('Pragma', 'no-cache');
+    res.set('X-Content-Type-Options', 'nosniff');
+    try {
+        const id = uuid.parse(req.params.id);
+        const payload = await exportClosedReviewJson(id, auth(req));
+        res.set('Content-Type', 'application/json; charset=utf-8');
+        res.set('Content-Disposition', 'attachment; filename="ironbro-review-' + id + '.json"');
+        res.send(payload);
+    } catch (error) {
+        if (error instanceof z.ZodError)
+            res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid review identifier' });
+        else if (error instanceof McpHttpError)
+            res.status(error.status).json({ code: error.code, message: error.message });
+        else {
+            console.error('Review export unavailable');
+            res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Review export unavailable' });
+        }
+    }
+});
+
 webReviewsRouter.patch(
     '/api/web/reviews/:id',
     endpoint(WebReviewDetail_Output_Schema, async (req) =>

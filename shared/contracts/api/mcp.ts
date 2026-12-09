@@ -32,6 +32,8 @@ import {
     AnonymizeReviewSession_Output_Schema,
     GetReviewSession_Input_Schema,
     GetReviewSession_Output_Schema,
+    GetReviewSessionResults_Input_Schema,
+    GetReviewSessionResults_Output_Schema,
     GetPrivateSets_Input_Schema,
     GetPrivateSets_Output_Schema,
     SavePrivateSet_Input_Schema,
@@ -103,11 +105,14 @@ export type SaveReviewProfileApi_Request = z.input<typeof SaveReviewProfileApi_R
 
 export const GetReviewSignalsApi_Request_Schema = GetReviewSignals_Input_Schema;
 export const GetReviewSignalsApi_Response_Schema = GetReviewSignals_Output_Schema;
+export const GetReviewSessionResultsApi_Request_Schema = GetReviewSessionResults_Input_Schema;
+export const GetReviewSessionResultsApi_Response_Schema = GetReviewSessionResults_Output_Schema;
 export const GetReviewSessionApi_Request_Schema = GetReviewSession_Input_Schema;
 export const GetReviewSessionApi_Response_Schema = GetReviewSession_Output_Schema;
 export const CompleteReviewSessionApi_Request_Schema = CompleteReviewSession_Input_Schema;
 export const CompleteReviewSessionApi_Response_Schema = CompleteReviewSession_Output_Schema;
 export type GetReviewSignalsApi_Request = z.input<typeof GetReviewSignalsApi_Request_Schema>;
+export type GetReviewSessionResultsApi_Request = z.input<typeof GetReviewSessionResultsApi_Request_Schema>;
 export type GetReviewSessionApi_Request = z.input<typeof GetReviewSessionApi_Request_Schema>;
 export type CompleteReviewSessionApi_Request = z.input<typeof CompleteReviewSessionApi_Request_Schema>;
 
