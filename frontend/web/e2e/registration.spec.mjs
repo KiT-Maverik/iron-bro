@@ -34,7 +34,9 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     let stats = await (await request.get(api + '/_registration_stats')).json();
     expect(stats.xVerifyRequests).toBe(0);
 
-    await page.getByLabel('Link to your published X post').fill('https://x.com/my_handle/status/' + postId + '?s=20#tracking');
+    await page
+        .getByLabel('Link to your published X post')
+        .fill('https://x.com/my_handle/status/' + postId + '?s=20#tracking');
     await page.getByRole('button', { name: 'Verify public post' }).click();
     await expect(page.getByRole('heading', { name: '3. Activate your Iron Bro' })).toBeVisible();
     stats = await (await request.get(api + '/_registration_stats')).json();

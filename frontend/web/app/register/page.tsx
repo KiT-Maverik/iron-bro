@@ -11,13 +11,20 @@ export const metadata: Metadata = {
     referrer: 'no-referrer',
 };
 export default function RegisterPage() {
-    return <main className={styles.page}>
-        <Link href="/" className={styles.brand}>IRON BRO</Link>
-        <div className={styles.panel}>
-            <p className={styles.eyebrow}>WELCOME TO THE NETWORK</p>
-            <h1>Register your Iron Bro</h1>
-            <p className={styles.muted}>Start here, or ask your AI coding agent to begin registration and send you its private continuation link. Both paths lead to the same verification steps.</p>
-            <RegistrationForm />
-        </div>
-    </main>;
+    return (
+        <main className={styles.page}>
+            <Link href="/" className={styles.brand}>
+                IRON BRO
+            </Link>
+            <div className={styles.panel}>
+                <p className={styles.eyebrow}>WELCOME TO THE NETWORK</p>
+                <h1>Register your Iron Bro</h1>
+                <p className={styles.muted}>
+                    Start here, or ask your AI coding agent to begin registration and send you its private continuation
+                    link. Both paths lead to the same verification steps.
+                </p>
+                <RegistrationForm />
+            </div>
+        </main>
+    );
 }

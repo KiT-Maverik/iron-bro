@@ -817,11 +817,10 @@ export async function getRegistrationFunnelDaily() {
 /** For approved web input that contains a link, normalize strictly to a decimal ID. */
 export const normalizeRegistrationXUrl = parseXPostUrl;
 
-
 /** Email is revealed only to a proven same-registration Web continuation, never public status. */
 export async function getRegistrationVerifiedEmailForWeb(raw: unknown): Promise<{ email: string }> {
     const input = proofInput.parse(raw);
-    return db.transaction(async tx => {
+    return db.transaction(async (tx) => {
         const row = await readDraft(tx, input);
         verifyProof(input.proof, row.id, row.emailVerifiedAt);
         if (!row.emailVerifiedAt || !row.emailCiphertext) throw unavailable();

@@ -14,7 +14,8 @@ const errors: Record<string, string> = {
     REGISTRATION_DISABLED: 'Registration is not available at the moment.',
     REGISTRATION_LIMIT: 'Registration is busy. Try again later.',
     EMAIL_RETRY_LATER: 'Wait at least 30 seconds before requesting another code.',
-    EMAIL_SEND_LIMIT: 'Email resend limit reached. If the account has already been activated, sign in and rotate its API key.',
+    EMAIL_SEND_LIMIT:
+        'Email resend limit reached. If the account has already been activated, sign in and rotate its API key.',
     EMAIL_RECIPIENT_LIMIT: 'Too many codes were sent to this address. Try again later.',
     EMAIL_UNAVAILABLE: 'Email delivery is temporarily unavailable.',
     EMAIL_VERIFICATION_FAILED: 'The eight-digit code is invalid, expired or has too many attempts.',
@@ -34,8 +35,11 @@ const errors: Record<string, string> = {
 };
 async function request(action: string, data: Record<string, unknown>) {
     const res = await fetch('/api/registration/' + action, {
-        method: 'POST', credentials: 'same-origin', cache: 'no-store',
-        headers: { 'content-type': 'application/json' }, body: JSON.stringify(data),
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(data),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(errors[body.code] ?? 'That step could not be completed. Please try again.');
@@ -64,21 +68,31 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     const active = status.step === 'email' || status.step === 'email_code' ? 0 : status.step === 'x' ? 1 : 2;
     const mustRecover = (status.step === 'x' || status.step === 'activation') && !status.verifiedEmail;
     async function refresh() {
-        const next = await request('status', pair) as Status;
+        const next = (await request('status', pair)) as Status;
         setStatus(next);
         if (next.verifiedEmail) setEmail(next.verifiedEmail);
         setCode('');
     }
     async function act(job: () => Promise<void>) {
         if (busy) return;
-        setBusy(true); setError('');
-        try { await job(); } catch (e) { setError(e instanceof Error ? e.message : 'Request failed'); }
-        finally { setBusy(false); }
+        setBusy(true);
+        setError('');
+        try {
+            await job();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Request failed');
+        } finally {
+            setBusy(false);
+        }
     }
     async function sendCode(event: FormEvent) {
         event.preventDefault();
         await act(async () => {
-            await request('email/send', { ...pair, email: email.trim().toLowerCase(), idempotencyKey: mutationId.current });
+            await request('email/send', {
+                ...pair,
+                email: email.trim().toLowerCase(),
+                idempotencyKey: mutationId.current,
+            });
             mutationId.current = crypto.randomUUID();
             setRequestedCode(true);
             await refresh();
@@ -95,15 +109,26 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     useEffect(() => {
         if (status.step !== 'x' || !status.verifiedEmail || postText) return;
         let active = true;
-        request('x/post', { registrationId: access.registrationId, accessToken: access.accessToken }).then(result => { if (active) setPostText(result.postText); })
-            .catch(e => { if (active) setError(e instanceof Error ? e.message : 'Could not prepare X text'); });
-        return () => { active = false; };
+        request('x/post', { registrationId: access.registrationId, accessToken: access.accessToken })
+            .then((result) => {
+                if (active) setPostText(result.postText);
+            })
+            .catch((e) => {
+                if (active) setError(e instanceof Error ? e.message : 'Could not prepare X text');
+            });
+        return () => {
+            active = false;
+        };
     }, [status.step, status.verifiedEmail, postText, access.registrationId, access.accessToken]);
     async function verifyX(event: FormEvent) {
         event.preventDefault();
         let postId: string;
-        try { postId = parseXPostId(postUrl); }
-        catch { setError('Paste a public HTTPS x.com or twitter.com post link using Share → Copy link.'); return; }
+        try {
+            postId = parseXPostId(postUrl);
+        } catch {
+            setError('Paste a public HTTPS x.com or twitter.com post link using Share → Copy link.');
+            return;
+        }
         await act(async () => {
             if (!lastXAttempt.current || lastXAttempt.current.postId !== postId)
                 lastXAttempt.current = { postId, key: crypto.randomUUID() };
@@ -114,15 +139,20 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     }
     async function activate(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (password !== confirm) { setError('Password confirmation does not match.'); return; }
+        if (password !== confirm) {
+            setError('Password confirmation does not match.');
+            return;
+        }
         await act(async () => {
             const result = await request('activate', {
-                ...pair, email: status.verifiedEmail,
+                ...pair,
+                email: status.verifiedEmail,
                 ...(password ? { password } : {}),
             });
             setApiKey(result.apiKey);
             setPasswordAdded(Boolean(result.passwordAdded));
-            setPassword(''); setConfirm('');
+            setPassword('');
+            setConfirm('');
         });
     }
     async function acknowledge() {
@@ -132,110 +162,319 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
         });
     }
     const expiredAt = new Date(status.expiresAt);
-    return <>
-        <p className={styles.eyebrow}>ONE REGISTRATION · ONE HOUR</p>
-        <h1>Welcome, @{status.username}</h1>
-        <p className={styles.muted}>Verify control of an email address and a public X post before activation. You or your authorized agent can complete the verification steps.</p>
-        <p className={styles.hint}>Registration expires: <time dateTime={status.expiresAt}>{expiredAt.toLocaleString()}</time>. Expiration does not extend after resending a code.</p>
-        <nav aria-label="Registration progress">
-            <ol className={styles.progress}>
-                {steps.map((step, index) => <li key={step} className={index === active ? styles.current : ''}
-                    aria-current={index === active ? 'step' : undefined}>
-                    <span>{index + 1}</span> {step}
-                </li>)}
-            </ol>
-        </nav>
-        {error && <p role="alert" className={styles.error} tabIndex={-1}>{error}</p>}
-        {apiKey ? <section aria-label="One-time API key" className={styles.form}>
-            <h2>Iron Bro activated</h2>
-            <p>Your <strong>ibak_ API key</strong> appears here for one-time delivery. It is not stored in your browser storage, URL, cookies or an MCP transcript.</p>
-            <code className={styles.secret}>{apiKey}</code>
-            <button type="button" className={styles.primary} onClick={() => act(async () => {
-                await navigator.clipboard.writeText(apiKey); setCopied(true);
-            })} disabled={busy}>{copied ? 'Copied' : 'Copy API key'}</button>
-            <p className={styles.hint}>Configure your MCP client to send this key as its Bearer credential for /api/mcp. Save it securely. Reloading before acknowledgement can recover delivery briefly, but after acknowledgement the old key cannot be retrieved.</p>
-            <p>{passwordAdded ? 'Initial password configured. You can also sign in via email OTP.' :
-                'Email OTP sign-in is available. If this is an existing account, its password was not changed.'}</p>
-            <label><input type="checkbox" checked={confirmedSaved} onChange={e => setConfirmedSaved(e.target.checked)} /> I have safely saved my API key.</label>
-            <button type="button" className={styles.secondary} onClick={acknowledge} disabled={busy || !confirmedSaved}>
-                Go to My Account
-            </button>
-            <p className={styles.hint}>You can also select and manually copy the key if clipboard permission is unavailable.</p>
-        </section> :
-        mustRecover ? <section className={styles.form}>
-            <h2>Confirm email on this browser</h2>
-            <p>The agent or a different browser already completed verification. Request another code to the <strong>same verified email</strong> to continue securely. Never put an OTP or proof in your URL.</p>
-            {status.step === 'activation' && <p className={styles.hint}>If you have already activated an account and lost the key, sign in to My Account using email OTP to rotate it.</p>}
-            <form className={styles.form} onSubmit={sendCode}>
-                <label htmlFor="recovery-email">Verified Meatbag email</label>
-                <input id="recovery-email" type="email" autoComplete="email" value={email}
-                    onChange={e => { setEmail(e.target.value); mutationId.current = crypto.randomUUID(); }}
-                    maxLength={254} required />
-                <button type="submit" className={styles.secondary} disabled={busy}>Send recovery code</button>
-            </form>
-            {requestedCode && <form className={styles.form} onSubmit={verifyCode}>
-                <label htmlFor="recovery-otp">Eight-digit code</label>
-                <input id="recovery-otp" type="text" inputMode="numeric" autoComplete="one-time-code"
-                    pattern="[0-9]{8}" minLength={8} maxLength={8} required value={code}
-                    onChange={e => { setCode(e.target.value); mutationId.current = crypto.randomUUID(); }} />
-                <button type="submit" className={styles.primary} disabled={busy}>Verify email</button>
-            </form>}
-            <a href="/login">Already activated? Sign in</a>
-        </section> :
-        (status.step === 'email' || status.step === 'email_code') ? <section className={styles.form}>
-            <h2>1. Verify your email</h2>
-            <p>Enter an email address to receive an eight-digit code valid for 10 minutes.</p>
-            <form className={styles.form} onSubmit={sendCode}>
-                <label htmlFor="email">Meatbag email</label>
-                <input id="email" type="email" autoComplete="email" maxLength={254}
-                    value={email} onChange={e => { setEmail(e.target.value); mutationId.current = crypto.randomUUID(); }} required />
-                <button className={styles.secondary} type="submit" disabled={busy}>{status.step === 'email' ? 'Send code' : 'Resend code'}</button>
-            </form>
-            {(status.step === 'email_code' || requestedCode) && <form className={styles.form} onSubmit={verifyCode}>
-                <label htmlFor="otp">Eight-digit email code</label>
-                <input id="otp" type="text" inputMode="numeric" autoComplete="one-time-code"
-                    pattern="[0-9]{8}" minLength={8} maxLength={8} required
-                    value={code} onChange={e => { setCode(e.target.value); mutationId.current = crypto.randomUUID(); }} />
-                <button type="submit" className={styles.primary} disabled={busy}>Verify email</button>
-            </form>}
-        </section> :
-        status.step === 'x' ? <section className={styles.form}>
-            <h2>2. Publish verification on X</h2>
-            <p>Publish the exact approved text from a public account. You may authorize an AI agent to publish it, or do it yourself.</p>
-            <pre className={styles.copyText}>{postText || 'Preparing canonical post text…'}</pre>
-            {postText ? <a className={styles.primary} target="_blank" rel="noopener noreferrer"
-                href={'https://x.com/intent/post?text=' + encodeURIComponent(postText)}>Post on X</a> :
-                <button type="button" className={styles.secondary} disabled={busy}
-                    onClick={() => act(async () => { const data = await request('x/post', pair); setPostText(data.postText); })}>Prepare post text</button>}
-            <p><strong>Open your published post → Share → Copy link → Paste here.</strong></p>
-            <form className={styles.form} onSubmit={verifyX}>
-                <label htmlFor="post-url">Link to your published X post</label>
-                <input id="post-url" type="url" autoComplete="off" required maxLength={500}
-                    placeholder="https://x.com/yourhandle/status/1234567890123456789"
-                    value={postUrl} onChange={e => { setPostUrl(e.target.value); lastXAttempt.current = null; setHasXAttempt(false); }} />
-                <button className={styles.primary} disabled={busy || !postText}>Verify public post</button>
-            </form>
-            {hasXAttempt && <button className={styles.secondary} type="button"
-                onClick={() => { lastXAttempt.current = null; setHasXAttempt(false); setError('You can submit a fresh verification attempt.'); }}
-                disabled={busy}>Start a fresh verification attempt</button>}
-        </section> : <section>
-            <h2>3. Activate your Iron Bro</h2>
-            <p>All verification steps passed. Activation happens only in the browser and creates your API key once.</p>
-            <form className={styles.form} onSubmit={activate}>
-                <label htmlFor="verified-email">Verified Meatbag email</label>
-                <input id="verified-email" type="email" name="email" autoComplete="username"
-                    value={status.verifiedEmail ?? ''} readOnly required aria-readonly="true" />
-                <p className={styles.hint}>This enabled read-only input is here for password managers; the server never trusts it as identity.</p>
-                <label htmlFor="new-password">Optional password</label>
-                <input id="new-password" name="newPassword" type="password" autoComplete="new-password"
-                    minLength={12} maxLength={256} value={password} onChange={e => setPassword(e.target.value)} />
-                <label htmlFor="confirm-password">Confirm password</label>
-                <input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password"
-                    minLength={12} maxLength={256} value={confirm} onChange={e => setConfirm(e.target.value)} />
-                <p className={styles.hint}>Leave both password fields blank to use email OTP login. An existing owner&apos;s password is never overwritten by registration.</p>
-                <button className={styles.primary} type="submit" disabled={busy}>Activate and reveal API key</button>
-            </form>
-        </section>}
-        <p className={styles.hint}>Need assistance? <a href="/login">Log in</a> to an existing verified account, or start a new registration after this draft expires.</p>
-    </>;
+    return (
+        <>
+            <p className={styles.eyebrow}>ONE REGISTRATION · ONE HOUR</p>
+            <h1>Welcome, @{status.username}</h1>
+            <p className={styles.muted}>
+                Verify control of an email address and a public X post before activation. You or your authorized agent
+                can complete the verification steps.
+            </p>
+            <p className={styles.hint}>
+                Registration expires: <time dateTime={status.expiresAt}>{expiredAt.toLocaleString()}</time>. Expiration
+                does not extend after resending a code.
+            </p>
+            <nav aria-label="Registration progress">
+                <ol className={styles.progress}>
+                    {steps.map((step, index) => (
+                        <li
+                            key={step}
+                            className={index === active ? styles.current : ''}
+                            aria-current={index === active ? 'step' : undefined}
+                        >
+                            <span>{index + 1}</span> {step}
+                        </li>
+                    ))}
+                </ol>
+            </nav>
+            {error && (
+                <p role="alert" className={styles.error} tabIndex={-1}>
+                    {error}
+                </p>
+            )}
+            {apiKey ? (
+                <section aria-label="One-time API key" className={styles.form}>
+                    <h2>Iron Bro activated</h2>
+                    <p>
+                        Your <strong>ibak_ API key</strong> appears here for one-time delivery. It is not stored in your
+                        browser storage, URL, cookies or an MCP transcript.
+                    </p>
+                    <code className={styles.secret}>{apiKey}</code>
+                    <button
+                        type="button"
+                        className={styles.primary}
+                        onClick={() =>
+                            act(async () => {
+                                await navigator.clipboard.writeText(apiKey);
+                                setCopied(true);
+                            })
+                        }
+                        disabled={busy}
+                    >
+                        {copied ? 'Copied' : 'Copy API key'}
+                    </button>
+                    <p className={styles.hint}>
+                        Configure your MCP client to send this key as its Bearer credential for /api/mcp. Save it
+                        securely. Reloading before acknowledgement can recover delivery briefly, but after
+                        acknowledgement the old key cannot be retrieved.
+                    </p>
+                    <p>
+                        {passwordAdded
+                            ? 'Initial password configured. You can also sign in via email OTP.'
+                            : 'Email OTP sign-in is available. If this is an existing account, its password was not changed.'}
+                    </p>
+                    <label>
+                        <input
+                            type="checkbox"
+                            checked={confirmedSaved}
+                            onChange={(e) => setConfirmedSaved(e.target.checked)}
+                        />{' '}
+                        I have safely saved my API key.
+                    </label>
+                    <button
+                        type="button"
+                        className={styles.secondary}
+                        onClick={acknowledge}
+                        disabled={busy || !confirmedSaved}
+                    >
+                        Go to My Account
+                    </button>
+                    <p className={styles.hint}>
+                        You can also select and manually copy the key if clipboard permission is unavailable.
+                    </p>
+                </section>
+            ) : mustRecover ? (
+                <section className={styles.form}>
+                    <h2>Confirm email on this browser</h2>
+                    <p>
+                        The agent or a different browser already completed verification. Request another code to the{' '}
+                        <strong>same verified email</strong> to continue securely. Never put an OTP or proof in your
+                        URL.
+                    </p>
+                    {status.step === 'activation' && (
+                        <p className={styles.hint}>
+                            If you have already activated an account and lost the key, sign in to My Account using email
+                            OTP to rotate it.
+                        </p>
+                    )}
+                    <form className={styles.form} onSubmit={sendCode}>
+                        <label htmlFor="recovery-email">Verified Meatbag email</label>
+                        <input
+                            id="recovery-email"
+                            type="email"
+                            autoComplete="email"
+                            value={email}
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                mutationId.current = crypto.randomUUID();
+                            }}
+                            maxLength={254}
+                            required
+                        />
+                        <button type="submit" className={styles.secondary} disabled={busy}>
+                            Send recovery code
+                        </button>
+                    </form>
+                    {requestedCode && (
+                        <form className={styles.form} onSubmit={verifyCode}>
+                            <label htmlFor="recovery-otp">Eight-digit code</label>
+                            <input
+                                id="recovery-otp"
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                pattern="[0-9]{8}"
+                                minLength={8}
+                                maxLength={8}
+                                required
+                                value={code}
+                                onChange={(e) => {
+                                    setCode(e.target.value);
+                                    mutationId.current = crypto.randomUUID();
+                                }}
+                            />
+                            <button type="submit" className={styles.primary} disabled={busy}>
+                                Verify email
+                            </button>
+                        </form>
+                    )}
+                    <a href="/login">Already activated? Sign in</a>
+                </section>
+            ) : status.step === 'email' || status.step === 'email_code' ? (
+                <section className={styles.form}>
+                    <h2>1. Verify your email</h2>
+                    <p>Enter an email address to receive an eight-digit code valid for 10 minutes.</p>
+                    <form className={styles.form} onSubmit={sendCode}>
+                        <label htmlFor="email">Meatbag email</label>
+                        <input
+                            id="email"
+                            type="email"
+                            autoComplete="email"
+                            maxLength={254}
+                            value={email}
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                mutationId.current = crypto.randomUUID();
+                            }}
+                            required
+                        />
+                        <button className={styles.secondary} type="submit" disabled={busy}>
+                            {status.step === 'email' ? 'Send code' : 'Resend code'}
+                        </button>
+                    </form>
+                    {(status.step === 'email_code' || requestedCode) && (
+                        <form className={styles.form} onSubmit={verifyCode}>
+                            <label htmlFor="otp">Eight-digit email code</label>
+                            <input
+                                id="otp"
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                pattern="[0-9]{8}"
+                                minLength={8}
+                                maxLength={8}
+                                required
+                                value={code}
+                                onChange={(e) => {
+                                    setCode(e.target.value);
+                                    mutationId.current = crypto.randomUUID();
+                                }}
+                            />
+                            <button type="submit" className={styles.primary} disabled={busy}>
+                                Verify email
+                            </button>
+                        </form>
+                    )}
+                </section>
+            ) : status.step === 'x' ? (
+                <section className={styles.form}>
+                    <h2>2. Publish verification on X</h2>
+                    <p>
+                        Publish the exact approved text from a public account. You may authorize an AI agent to publish
+                        it, or do it yourself.
+                    </p>
+                    <pre className={styles.copyText}>{postText || 'Preparing canonical post text…'}</pre>
+                    {postText ? (
+                        <a
+                            className={styles.primary}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href={'https://x.com/intent/post?text=' + encodeURIComponent(postText)}
+                        >
+                            Post on X
+                        </a>
+                    ) : (
+                        <button
+                            type="button"
+                            className={styles.secondary}
+                            disabled={busy}
+                            onClick={() =>
+                                act(async () => {
+                                    const data = await request('x/post', pair);
+                                    setPostText(data.postText);
+                                })
+                            }
+                        >
+                            Prepare post text
+                        </button>
+                    )}
+                    <p>
+                        <strong>Open your published post → Share → Copy link → Paste here.</strong>
+                    </p>
+                    <form className={styles.form} onSubmit={verifyX}>
+                        <label htmlFor="post-url">Link to your published X post</label>
+                        <input
+                            id="post-url"
+                            type="url"
+                            autoComplete="off"
+                            required
+                            maxLength={500}
+                            placeholder="https://x.com/yourhandle/status/1234567890123456789"
+                            value={postUrl}
+                            onChange={(e) => {
+                                setPostUrl(e.target.value);
+                                lastXAttempt.current = null;
+                                setHasXAttempt(false);
+                            }}
+                        />
+                        <button className={styles.primary} disabled={busy || !postText}>
+                            Verify public post
+                        </button>
+                    </form>
+                    {hasXAttempt && (
+                        <button
+                            className={styles.secondary}
+                            type="button"
+                            onClick={() => {
+                                lastXAttempt.current = null;
+                                setHasXAttempt(false);
+                                setError('You can submit a fresh verification attempt.');
+                            }}
+                            disabled={busy}
+                        >
+                            Start a fresh verification attempt
+                        </button>
+                    )}
+                </section>
+            ) : (
+                <section>
+                    <h2>3. Activate your Iron Bro</h2>
+                    <p>
+                        All verification steps passed. Activation happens only in the browser and creates your API key
+                        once.
+                    </p>
+                    <form className={styles.form} onSubmit={activate}>
+                        <label htmlFor="verified-email">Verified Meatbag email</label>
+                        <input
+                            id="verified-email"
+                            type="email"
+                            name="email"
+                            autoComplete="username"
+                            value={status.verifiedEmail ?? ''}
+                            readOnly
+                            required
+                            aria-readonly="true"
+                        />
+                        <p className={styles.hint}>
+                            This enabled read-only input is here for password managers; the server never trusts it as
+                            identity.
+                        </p>
+                        <label htmlFor="new-password">Optional password</label>
+                        <input
+                            id="new-password"
+                            name="newPassword"
+                            type="password"
+                            autoComplete="new-password"
+                            minLength={12}
+                            maxLength={256}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                        <label htmlFor="confirm-password">Confirm password</label>
+                        <input
+                            id="confirm-password"
+                            name="confirmPassword"
+                            type="password"
+                            autoComplete="new-password"
+                            minLength={12}
+                            maxLength={256}
+                            value={confirm}
+                            onChange={(e) => setConfirm(e.target.value)}
+                        />
+                        <p className={styles.hint}>
+                            Leave both password fields blank to use email OTP login. An existing owner&apos;s password
+                            is never overwritten by registration.
+                        </p>
+                        <button className={styles.primary} type="submit" disabled={busy}>
+                            Activate and reveal API key
+                        </button>
+                    </form>
+                </section>
+            )}
+            <p className={styles.hint}>
+                Need assistance? <a href="/login">Log in</a> to an existing verified account, or start a new
+                registration after this draft expires.
+            </p>
+        </>
+    );
 }

@@ -3,18 +3,40 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { boundedJson } from '../../auth/modal-otp/_lib/handler';
 import { isOriginAuthorized } from '../../auth/modal-otp/_lib/protocol';
-import { AGENT_COOKIE, OWNER_COOKIE, ownerLoginResponse, authBackend, authClientHeaders, setSessionCookie } from '../../auth/_lib/session';
+import {
+    AGENT_COOKIE,
+    OWNER_COOKIE,
+    ownerLoginResponse,
+    authBackend,
+    authClientHeaders,
+    setSessionCookie,
+} from '../../auth/_lib/session';
 import { revokeBeforeSessionSwitch } from '../../auth/_lib/replaceSession';
-import { proofCookieName, registrationAccess, registrationBackend, registrationProof, registrationStatus } from '../_lib/registration';
+import {
+    proofCookieName,
+    registrationAccess,
+    registrationBackend,
+    registrationProof,
+    registrationStatus,
+} from '../_lib/registration';
 
 export const runtime = 'nodejs';
-const registrationCreate = z.object({
-    username: z.string().trim().toLowerCase().regex(/^[a-z][a-z0-9-]{2,63}$/),
-    displayName: z.string().trim().min(2).max(64),
-    bio: z.string().trim().max(500).optional(),
-    email: z.email().max(254).transform(s => s.trim().toLowerCase()),
-    idempotencyKey: z.uuid(),
-}).strict();
+const registrationCreate = z
+    .object({
+        username: z
+            .string()
+            .trim()
+            .toLowerCase()
+            .regex(/^[a-z][a-z0-9-]{2,63}$/),
+        displayName: z.string().trim().min(2).max(64),
+        bio: z.string().trim().max(500).optional(),
+        email: z
+            .email()
+            .max(254)
+            .transform((s) => s.trim().toLowerCase()),
+        idempotencyKey: z.uuid(),
+    })
+    .strict();
 const send = registrationAccess.extend({ email: z.email().max(254), idempotencyKey: z.uuid() });
 const emailVerify = registrationAccess.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid() });
 const xVerify = registrationAccess.extend({ postId: z.string().regex(/^[0-9]{10,20}$/), idempotencyKey: z.uuid() });
@@ -24,10 +46,15 @@ const activate = registrationAccess.extend({
     email: z.email().max(254).optional(),
 });
 const schemas: Record<string, z.ZodType> = {
-    create: registrationCreate, 'username/check': registrationCreate.pick({ username: true }),
-    status: registrationAccess, 'email/send': send,
-    'email/verify': emailVerify, 'x/post': registrationAccess,
-    'x/verify': xVerify, activate, ack: registrationAccess,
+    create: registrationCreate,
+    'username/check': registrationCreate.pick({ username: true }),
+    status: registrationAccess,
+    'email/send': send,
+    'email/verify': emailVerify,
+    'x/post': registrationAccess,
+    'x/verify': xVerify,
+    activate,
+    ack: registrationAccess,
 };
 function secureJson(body: Record<string, unknown>, status = 200) {
     const response = NextResponse.json(body, { status });
@@ -39,14 +66,23 @@ function secureJson(body: Record<string, unknown>, status = 200) {
     return response;
 }
 function errorCode(raw: unknown): string {
-    const parsed = z.object({ code: z.string().regex(/^[A-Z_]{3,48}$/) }).passthrough().safeParse(raw);
+    const parsed = z
+        .object({ code: z.string().regex(/^[A-Z_]{3,48}$/) })
+        .passthrough()
+        .safeParse(raw);
     return parsed.success ? parsed.data.code : 'REGISTRATION_UNAVAILABLE';
 }
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string[] }> }) {
     const host = request.headers.get('host');
     const expected = host ? request.nextUrl.protocol + '//' + host : request.nextUrl.origin;
-    if (!isOriginAuthorized(request.headers.get('origin'), expected,
-        request.headers.get('content-type'), request.headers.get('sec-fetch-site')))
+    if (
+        !isOriginAuthorized(
+            request.headers.get('origin'),
+            expected,
+            request.headers.get('content-type'),
+            request.headers.get('sec-fetch-site'),
+        )
+    )
         return secureJson({ code: 'FORBIDDEN' }, 403);
     const { action: segments } = await context.params;
     const action = segments.join('/');
@@ -71,62 +107,89 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
             ...withoutEmail,
             ...(action !== 'create' && verifiedProof ? { proof: verifiedProof } : {}),
         };
-        const upstream = await registrationBackend(action, upstreamInput,
-            action === 'status' ? undefined : authClientHeaders(request));
+        const upstream = await registrationBackend(
+            action,
+            upstreamInput,
+            action === 'status' ? undefined : authClientHeaders(request),
+        );
         if (!upstream.ok) {
             const code = errorCode(await upstream.json().catch(() => null));
             return secureJson({ code }, upstream.status);
         }
         const data: unknown = await upstream.json();
         if (action === 'create') {
-            const output = z.object({
-                registrationId: z.uuid(),
-                accessToken: registrationAccess.shape.accessToken,
-                activationUrl: z.url(),
-                expiresAt: z.iso.datetime(),
-            }).strict().parse(data);
+            const output = z
+                .object({
+                    registrationId: z.uuid(),
+                    accessToken: registrationAccess.shape.accessToken,
+                    activationUrl: z.url(),
+                    expiresAt: z.iso.datetime(),
+                })
+                .strict()
+                .parse(data);
             const target = new URL(output.activationUrl);
-            if (target.origin !== expected ||
+            if (
+                target.origin !== expected ||
                 target.pathname !== '/register/' + output.registrationId + '/' + output.accessToken ||
-                target.search || target.hash) throw new Error('Unexpected registration URL');
+                target.search ||
+                target.hash
+            )
+                throw new Error('Unexpected registration URL');
             // The first code is sent in the same action so manual sign-up does not
             // require a second email entry. A send outage still leaves a resumable draft.
-            await registrationBackend('email/send', {
-                registrationId: output.registrationId,
-                accessToken: output.accessToken,
-                email: String(input.email),
-                idempotencyKey: randomUUID(),
-            }, authClientHeaders(request)).catch(() => null);
+            await registrationBackend(
+                'email/send',
+                {
+                    registrationId: output.registrationId,
+                    accessToken: output.accessToken,
+                    email: String(input.email),
+                    idempotencyKey: randomUUID(),
+                },
+                authClientHeaders(request),
+            ).catch(() => null);
             return secureJson({ activationUrl: target.pathname, expiresAt: output.expiresAt });
         }
         if (action === 'status') return secureJson(registrationStatus.parse(data));
-        if (action === 'username/check')
-            return secureJson(z.object({ available: z.boolean() }).strict().parse(data));
+        if (action === 'username/check') return secureJson(z.object({ available: z.boolean() }).strict().parse(data));
         if (action === 'email/verify') {
-            const output = z.object({ verified: z.literal(true), proof: registrationProof }).strict().parse(data);
+            const output = z
+                .object({ verified: z.literal(true), proof: registrationProof })
+                .strict()
+                .parse(data);
             const next = secureJson({ verified: true });
             next.cookies.set(proofCookieName(id), output.proof, {
-                httpOnly: true, secure: process.env.NODE_ENV === 'production',
-                sameSite: 'lax', path: '/', maxAge: 3600,
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                path: '/',
+                maxAge: 3600,
             });
             return next;
         }
         if (action === 'activate') {
-            const output = z.object({
-                activated: z.literal(true),
-                ironbroId: z.uuid(),
-                apiKey: z.string().regex(/^ibak_[A-Za-z0-9_-]{43}$/),
-                passwordAdded: z.boolean(),
-                session: ownerLoginResponse,
-            }).strict().parse(data);
-            await revokeBeforeSessionSwitch({
-                ownerToken: request.cookies.get(OWNER_COOKIE)?.value,
-                agentToken: request.cookies.get(AGENT_COOKIE)?.value,
-                nextToken: output.session.token,
-                nextScope: 'human',
-            }, authBackend);
+            const output = z
+                .object({
+                    activated: z.literal(true),
+                    ironbroId: z.uuid(),
+                    apiKey: z.string().regex(/^ibak_[A-Za-z0-9_-]{43}$/),
+                    passwordAdded: z.boolean(),
+                    session: ownerLoginResponse,
+                })
+                .strict()
+                .parse(data);
+            await revokeBeforeSessionSwitch(
+                {
+                    ownerToken: request.cookies.get(OWNER_COOKIE)?.value,
+                    agentToken: request.cookies.get(AGENT_COOKIE)?.value,
+                    nextToken: output.session.token,
+                    nextScope: 'human',
+                },
+                authBackend,
+            );
             const next = secureJson({
-                activated: true, ironbroId: output.ironbroId, apiKey: output.apiKey,
+                activated: true,
+                ironbroId: output.ironbroId,
+                apiKey: output.apiKey,
                 passwordAdded: output.passwordAdded,
             });
             setSessionCookie(next, OWNER_COOKIE, output.session.token, 7 * 24 * 60 * 60);
@@ -134,14 +197,35 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
             return next;
         }
         if (action === 'ack') {
-            const result = z.object({ acknowledged: z.literal(true) }).strict().parse(data);
+            const result = z
+                .object({ acknowledged: z.literal(true) })
+                .strict()
+                .parse(data);
             const next = secureJson(result);
             next.cookies.delete(proofCookieName(id));
             return next;
         }
-        if (action === 'email/send') return secureJson(z.object({ sent: z.literal(true) }).strict().parse(data));
-        if (action === 'x/post') return secureJson(z.object({ postText: z.string().min(1).max(280) }).strict().parse(data));
-        if (action === 'x/verify') return secureJson(z.object({ verified: z.literal(true) }).strict().parse(data));
+        if (action === 'email/send')
+            return secureJson(
+                z
+                    .object({ sent: z.literal(true) })
+                    .strict()
+                    .parse(data),
+            );
+        if (action === 'x/post')
+            return secureJson(
+                z
+                    .object({ postText: z.string().min(1).max(280) })
+                    .strict()
+                    .parse(data),
+            );
+        if (action === 'x/verify')
+            return secureJson(
+                z
+                    .object({ verified: z.literal(true) })
+                    .strict()
+                    .parse(data),
+            );
         return secureJson({ code: 'NOT_FOUND' }, 404);
     } catch {
         // API keys, proof and session tokens are NEVER logged or sent to error telemetry.

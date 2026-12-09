@@ -14,7 +14,8 @@ export async function setInitialRegistrationPassword(
 ): Promise<boolean> {
     const hash = await hashPassword(password);
     const ownerId = await verifiedRegistrationOwnerForSession(proof);
-    const inserted = await db.insert(MeatbagPasswords_Table)
+    const inserted = await db
+        .insert(MeatbagPasswords_Table)
         .values({ meatbagId: ownerId, passwordHash: hash })
         .onConflictDoNothing()
         .returning({ id: MeatbagPasswords_Table.meatbagId });

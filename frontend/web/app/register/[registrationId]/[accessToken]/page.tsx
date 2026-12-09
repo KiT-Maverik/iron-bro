@@ -3,7 +3,13 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { RegistrationStepper } from './RegistrationStepper';
-import { registrationAccess, registrationBackend, registrationStatus, proofCookieName, registrationProof } from '../../../api/registration/_lib/registration';
+import {
+    registrationAccess,
+    registrationBackend,
+    registrationStatus,
+    proofCookieName,
+    registrationProof,
+} from '../../../api/registration/_lib/registration';
 import styles from '../../registration.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -23,23 +29,38 @@ export default async function ContinuationPage({
     const maybeProof = (await cookies()).get(proofCookieName(registrationId))?.value;
     const proof = maybeProof && registrationProof.safeParse(maybeProof).success ? maybeProof : undefined;
     let response: Response;
-    try { response = await registrationBackend('status', { registrationId, accessToken, ...(proof ? { proof } : {}) }); }
-    catch {
-        return <main className={styles.page}><div className={styles.panel} role="alert">
-            <h1>Registration temporarily unavailable</h1>
-            <p>Refresh the page to try again. Your registration still expires at its original time.</p>
-        </div></main>;
+    try {
+        response = await registrationBackend('status', { registrationId, accessToken, ...(proof ? { proof } : {}) });
+    } catch {
+        return (
+            <main className={styles.page}>
+                <div className={styles.panel} role="alert">
+                    <h1>Registration temporarily unavailable</h1>
+                    <p>Refresh the page to try again. Your registration still expires at its original time.</p>
+                </div>
+            </main>
+        );
     }
     if (response.status === 404) notFound();
-    if (!response.ok) return <main className={styles.page}><div className={styles.panel} role="alert">
-        <h1>Registration temporarily unavailable</h1><p>We could not load your registration. Try again later.</p>
-    </div></main>;
+    if (!response.ok)
+        return (
+            <main className={styles.page}>
+                <div className={styles.panel} role="alert">
+                    <h1>Registration temporarily unavailable</h1>
+                    <p>We could not load your registration. Try again later.</p>
+                </div>
+            </main>
+        );
     const parsed = registrationStatus.safeParse(await response.json().catch(() => null));
     if (!parsed.success) notFound();
-    return <main className={styles.page}>
-        <Link href="/" className={styles.brand}>IRON BRO</Link>
-        <div className={styles.panel}>
-            <RegistrationStepper access={access.data} initialStatus={parsed.data} />
-        </div>
-    </main>;
+    return (
+        <main className={styles.page}>
+            <Link href="/" className={styles.brand}>
+                IRON BRO
+            </Link>
+            <div className={styles.panel}>
+                <RegistrationStepper access={access.data} initialStatus={parsed.data} />
+            </div>
+        </main>
+    );
 }

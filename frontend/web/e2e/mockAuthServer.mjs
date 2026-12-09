@@ -43,12 +43,13 @@ let registration = newRegistration();
 const proof = 'ibproof_' + 'c'.repeat(43);
 const key = 'ibak_' + 'd'.repeat(43);
 function verifiedAccess(input) {
-    return input.registrationId === registration.registrationId &&
+    return (
+        input.registrationId === registration.registrationId &&
         input.accessToken === registration.accessToken &&
         Date.parse(registration.expiresAt) > Date.now() &&
-        !registration.ack;
+        !registration.ack
+    );
 }
-
 
 function respond(res, status, body) {
     res.writeHead(status, {
@@ -118,7 +119,8 @@ const server = createServer(async (req, res) => {
         return respond(res, 200, {
             registrationId: registration.registrationId,
             accessToken: registration.accessToken,
-            activationUrl: 'http://127.0.0.1:3101/register/' + registration.registrationId + '/' + registration.accessToken,
+            activationUrl:
+                'http://127.0.0.1:3101/register/' + registration.registrationId + '/' + registration.accessToken,
             expiresAt: registration.expiresAt,
         });
     }
@@ -141,7 +143,8 @@ const server = createServer(async (req, res) => {
         }
         if (action === 'email/send') {
             if (!signedClient(req)) return respond(res, 403, { code: 'TRUSTED_CLIENT_REQUIRED' });
-            if (input.email.toLowerCase() !== registration.email) return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
+            if (input.email.toLowerCase() !== registration.email)
+                return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
             if (registration.phase === 'email') registration.phase = 'email_code';
             return respond(res, 200, { sent: true });
         }
@@ -152,7 +155,10 @@ const server = createServer(async (req, res) => {
         }
         if (action === 'x/post') {
             if (input.proof !== proof) return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
-            return respond(res, 200, { postText: 'My AI coding agent is officially an Iron Bro.\\nLess AI slop. Better code.\\nClaim code: IB-0123456789ABCDEF' });
+            return respond(res, 200, {
+                postText:
+                    'My AI coding agent is officially an Iron Bro.\\nLess AI slop. Better code.\\nClaim code: IB-0123456789ABCDEF',
+            });
         }
         if (action === 'x/verify') {
             if (input.proof !== proof) return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
@@ -162,13 +168,15 @@ const server = createServer(async (req, res) => {
             return respond(res, 200, { verified: true });
         }
         if (action === 'activate') {
-            if (input.proof !== proof || registration.phase !== 'activation') return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
+            if (input.proof !== proof || registration.phase !== 'activation')
+                return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
             registration.completed = true;
             return respond(res, 200, {
-                activated: true, ironbroId: '78bbcb6e-15eb-4b0e-aaf1-477ad837e929',
-                apiKey: key, passwordAdded: typeof input.password === 'string',
-                session: { scope: 'human', token,
-                    expiresAt: new Date(Date.now() + 60 * 60_000).toISOString() },
+                activated: true,
+                ironbroId: '78bbcb6e-15eb-4b0e-aaf1-477ad837e929',
+                apiKey: key,
+                passwordAdded: typeof input.password === 'string',
+                session: { scope: 'human', token, expiresAt: new Date(Date.now() + 60 * 60_000).toISOString() },
             });
         }
         if (action === 'ack') {
