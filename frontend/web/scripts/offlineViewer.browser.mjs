@@ -124,7 +124,9 @@ async function pasteFile(page, value) {
     await button.click();
 }
 async function expectAlert(page, text) {
-    const alert = page.getByRole('alert');
+    // Next.js also renders an empty global route-announcer with role=alert.
+    // Match only the viewer's own accessible validation error.
+    const alert = page.locator('section[data-offline-viewer-ready] [role="alert"]');
     await alert.waitFor();
     const content = await alert.innerText();
     assert.ok(content.includes(text), 'expected accessible error: ' + text);
