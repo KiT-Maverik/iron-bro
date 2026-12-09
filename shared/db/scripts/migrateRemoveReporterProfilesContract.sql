@@ -33,6 +33,12 @@ END $backfill$;
 -- user UUIDs, credit UUIDs and review/check/report statistics are preserved.
 UPDATE signals SET reporter=NULL WHERE reporter IS NOT NULL;
 UPDATE signal_proposals SET reporter=NULL WHERE reporter IS NOT NULL;
+ALTER TABLE signals DROP CONSTRAINT IF EXISTS signals_reporter_object;
+ALTER TABLE signal_proposals DROP CONSTRAINT IF EXISTS signal_proposals_reporter_object;
+ALTER TABLE signals DROP CONSTRAINT IF EXISTS signals_reporter_null;
+ALTER TABLE signal_proposals DROP CONSTRAINT IF EXISTS signal_proposals_reporter_null;
+ALTER TABLE signals ADD CONSTRAINT signals_reporter_null CHECK (reporter IS NULL);
+ALTER TABLE signal_proposals ADD CONSTRAINT signal_proposals_reporter_null CHECK (reporter IS NULL);
 DROP TRIGGER IF EXISTS signals_scrub_reporter_on_unlink ON signals;
 DROP TRIGGER IF EXISTS signal_proposals_scrub_reporter_on_unlink ON signal_proposals;
 DROP FUNCTION IF EXISTS scrub_reporter_json_on_unlink();

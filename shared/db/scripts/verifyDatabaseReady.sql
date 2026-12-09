@@ -63,6 +63,12 @@ BEGIN
        OR EXISTS (SELECT 1 FROM signal_proposals WHERE reporter IS NOT NULL) THEN
         RAISE EXCEPTION 'Legacy personal signal reporter JSON remains; complete privacy cleanup';
     END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid=to_regclass('signals')
+        AND conname='signals_reporter_null' AND convalidated)
+       OR NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid=to_regclass('signal_proposals')
+        AND conname='signal_proposals_reporter_null' AND convalidated) THEN
+        RAISE EXCEPTION 'Reporter JSONB must be permanently null; finish migrateRemoveReporterProfilesContract.sql';
+    END IF;
     -- New reports and catalog projections require the additive verdict-consensus upgrade.
     FOREACH required IN ARRAY ARRAY[
         'review_checks:agent_suggested_verdict',
