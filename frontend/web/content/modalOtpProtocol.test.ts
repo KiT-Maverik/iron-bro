@@ -144,6 +144,44 @@ test('failed revocation never claims login succeeded or sends a session', async 
     assert.deepEqual(result, { status: 503, body: { code: 'AUTH_UNAVAILABLE' } });
 });
 
+test('session switch fails closed on old-token 401/404/503 and cleans up minted owner token', async () => {
+    for (const status of [401, 404, 503]) {
+        const revoked: string[] = [];
+        const result = await runModalOtp(
+            'complete',
+            { challengeId, code },
+            async (path, _body, bearer) => {
+                if (path.endsWith('/complete')) return Response.json({ token, scope: 'human', expiresAt });
+                if (path === '/api/web/owner/logout') {
+                    revoked.push(bearer ?? '');
+                    return new Response(null, { status: bearer === token ? 200 : status });
+                }
+                throw new Error('Unexpected auth request');
+            },
+            { owner: 'ibh_stale' },
+        );
+        assert.deepEqual(result, { status: 503, body: { code: 'AUTH_UNAVAILABLE' } });
+        assert.deepEqual(revoked, ['ibh_stale', token], 'minted session must be revoked after failed switch');
+    }
+});
+
+test('network timeout while revoking old session also attempts new-token cleanup', async () => {
+    const revoked: string[] = [];
+    const result = await runModalOtp(
+        'complete',
+        { challengeId, code },
+        async (path, _body, bearer) => {
+            if (path.endsWith('/complete')) return Response.json({ token, scope: 'human', expiresAt });
+            revoked.push(bearer ?? '');
+            if (bearer !== token) throw new Error('backend timeout');
+            return Response.json({ loggedOut: true });
+        },
+        { owner: 'ibh_stale' },
+    );
+    assert.deepEqual(result, { status: 503, body: { code: 'AUTH_UNAVAILABLE' } });
+    assert.deepEqual(revoked, ['ibh_stale', token]);
+});
+
 test('unknown addresses cannot be distinguished by protocol shape', async () => {
     const backend = async () => Response.json({ accepted: true, challengeId, expiresAt });
     const known = await runModalOtp('start', { email: 'known@example.com' }, backend);
