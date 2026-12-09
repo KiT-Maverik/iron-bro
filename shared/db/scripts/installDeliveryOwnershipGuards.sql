@@ -43,3 +43,25 @@ $owner_key_delete$;
 CREATE CONSTRAINT TRIGGER signal_delivery_owner_keys_delete_check
     AFTER DELETE ON signal_delivery_owner_keys DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION protect_signal_delivery_owner_key_delete();
+
+-- Prevent cross-account review-profile references from being smuggled into
+-- a delivery by an internal/direct database writer.
+CREATE FUNCTION check_signal_delivery_review_profile_owner() RETURNS trigger LANGUAGE plpgsql AS $delivery_profile$
+DECLARE actual_owner uuid;
+DECLARE profile_owner uuid;
+BEGIN
+    IF NEW.review_profile_id IS NOT NULL THEN
+        SELECT user_id INTO actual_owner FROM review_sessions
+        WHERE id = NEW.review_session_id FOR KEY SHARE;
+        SELECT user_id INTO profile_owner FROM review_profiles
+        WHERE id = NEW.review_profile_id FOR KEY SHARE;
+        IF actual_owner IS NULL OR profile_owner IS DISTINCT FROM actual_owner THEN
+            RAISE EXCEPTION 'Delivery review profile belongs to another session owner' USING ERRCODE = '23514';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$delivery_profile$;
+CREATE TRIGGER signal_deliveries_profile_owner_before_write
+    BEFORE INSERT OR UPDATE OF review_session_id, review_profile_id ON signal_deliveries
+    FOR EACH ROW EXECUTE FUNCTION check_signal_delivery_review_profile_owner();

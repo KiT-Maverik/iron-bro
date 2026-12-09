@@ -159,6 +159,7 @@ BEGIN
         'signal_sources:signal_sources_affiliations_changed_after_write',
         'signal_sets:signal_sets_guard_affiliations_delete',
         'signal_deliveries:signal_deliveries_owner_key_check',
+        'signal_deliveries:signal_deliveries_profile_owner_before_write',
         'signal_delivery_owner_keys:signal_delivery_owner_keys_integrity_check',
         'signal_delivery_owner_keys:signal_delivery_owner_keys_delete_check',
         'review_ci_tokens:review_ci_tokens_owner_before_write'

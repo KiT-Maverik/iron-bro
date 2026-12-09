@@ -83,10 +83,11 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
                 'signal_delivery_owner_keys_pending_free_uq',
                 'signal_deliveries_session_idempotency_uq'
               )) AS indexes_present,
-            (SELECT count(*) = 3 FROM pg_trigger tr
+            (SELECT count(*) = 4 FROM pg_trigger tr
               WHERE tr.tgenabled <> 'D' AND NOT tr.tgisinternal
                 AND tr.tgname IN (
                   'signal_deliveries_owner_key_check',
+                  'signal_deliveries_profile_owner_before_write',
                   'signal_delivery_owner_keys_integrity_check',
                   'signal_delivery_owner_keys_delete_check'
                 )
