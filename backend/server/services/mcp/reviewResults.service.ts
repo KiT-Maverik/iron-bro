@@ -35,14 +35,16 @@ async function requireClosedReviewOwner(reviewSessionId: string, userId: string)
             'REVIEW_NOT_CLOSED',
             'Results are available only after completion or cancellation. Finish reports or follow close_review; do not bypass the close warning.',
         );
-
 }
 
 /** SQL-side stable ordinal and LIMIT/OFFSET. Never materialize an entire review for MCP pages. */
 async function readOrderedReviewChecks(reviewSessionId: string, limit: number, offset: number) {
     return db
         .select({
-            deliveryOrdinal: sql<number>`dense_rank() over (order by ${SignalDeliveries_Table.createdAt}, ${SignalDeliveries_Table.id}) - 1`.mapWith(Number),
+            deliveryOrdinal:
+                sql<number>`dense_rank() over (order by ${SignalDeliveries_Table.createdAt}, ${SignalDeliveries_Table.id}) - 1`.mapWith(
+                    Number,
+                ),
             signalId: ReviewChecks_Table.signalId,
             signalRevisionId: ReviewChecks_Table.signalRevisionId,
             revisionNumber: SignalRevisions_Table.revisionNumber,

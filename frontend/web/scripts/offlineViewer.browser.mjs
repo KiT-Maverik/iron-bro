@@ -204,8 +204,13 @@ try {
     ]);
     const page = await context.newPage();
     page.on('pageerror', (error) => pageErrors.push(error.message.slice(0, 500)));
-    page.on('console', (message) => { if (message.type() === 'error') consoleFailures.push(message.text().slice(0, 500)); });
-    page.on('response', (response) => { if (response.status() >= 400) httpFailures.push({ status: response.status(), path: new URL(response.url()).pathname }); });
+    page.on('console', (message) => {
+        if (message.type() === 'error') consoleFailures.push(message.text().slice(0, 500));
+    });
+    page.on('response', (response) => {
+        if (response.status() >= 400)
+            httpFailures.push({ status: response.status(), path: new URL(response.url()).pathname });
+    });
     page.on('requestfailed', (request) =>
         failedRequests.push({
             url: new URL(request.url()).pathname,
