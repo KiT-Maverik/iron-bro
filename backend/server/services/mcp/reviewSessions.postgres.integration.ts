@@ -764,7 +764,6 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
         userVerdict: finding === 'suspected' ? ('fix-now' as const) : ('withheld' as const),
         agentSuggestedVerdict: finding === 'suspected' ? ('fix-now' as const) : undefined,
         fixStatus: finding === 'suspected' ? ('fixed' as const) : ('withheld' as const),
-        userNote: finding === 'suspected' ? 'Human verified' : undefined,
         signalFeedback: 'not-evaluated' as const,
     });
     const cases = [
@@ -894,7 +893,7 @@ test('historical signal-statistics SQL rebuild handles reported feedback and leg
         await client.query(`CREATE TEMP TABLE review_checks (
             signal_id uuid NOT NULL, check_status text NOT NULL,
             finding text, user_verdict text, fix_status text,
-            user_note text, signal_feedback text
+            signal_feedback text
         )`);
         await client.query(`CREATE TEMP TABLE signal_statistics (
             signal_id uuid, parameter text, value text, count bigint
@@ -903,11 +902,11 @@ test('historical signal-statistics SQL rebuild handles reported feedback and leg
         await client.query(
             `
             INSERT INTO review_checks
-                (signal_id, check_status, finding, user_verdict, fix_status, user_note, signal_feedback)
+                (signal_id, check_status, finding, user_verdict, fix_status, signal_feedback)
             VALUES
-                ($1, 'served', NULL, NULL, NULL, NULL, NULL),
-                ($1, 'withheld', 'withheld', 'withheld', 'withheld', 'withheld', 'withheld'),
-                ($1, 'checked', 'not-found', 'skipped', 'skipped', 'skipped', NULL)
+                ($1, 'served', NULL, NULL, NULL, NULL),
+                ($1, 'withheld', 'withheld', 'withheld', 'withheld', 'withheld'),
+                ($1, 'checked', 'not-found', 'skipped', 'skipped', NULL)
         `,
             [id],
         );
@@ -1038,9 +1037,7 @@ test('legacy signal feedback NULL remains immutable on a completed context-only 
             finding: 'skipped',
             userVerdict: 'skipped',
             fixStatus: 'skipped',
-            userNote: 'skipped',
             signalFeedback: null,
-            signalFeedbackNote: null,
             reportedAt: new Date(),
         })
         .where(and(eq(ReviewChecks_Table.signalDeliveryId, delivered.requestId), eq(ReviewChecks_Table.signalId, id)));
