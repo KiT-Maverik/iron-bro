@@ -25,6 +25,7 @@ export async function verifyDatabaseConnection() {
         thresholdPolicies: boolean;
         thresholdRules: boolean;
         reporterUnlinkGuards: boolean;
+        signalRevisionsReady: boolean;
     }>(`
         SELECT
             to_regclass('signal_category_counters') IS NOT NULL AS counters,
@@ -58,6 +59,24 @@ export async function verifyDatabaseConnection() {
             ) AS "setTypeCheck",
             to_regclass('threshold_policies') IS NOT NULL AS "thresholdPolicies",
             to_regclass('threshold_rules') IS NOT NULL AS "thresholdRules",
+            (
+                to_regclass('signal_revisions') IS NOT NULL
+                AND to_regclass('signal_revision_check_counts') IS NOT NULL
+                AND EXISTS (SELECT 1 FROM pg_attribute a
+                    WHERE a.attrelid = to_regclass('signals')
+                      AND a.attname = 'published_revision_id' AND NOT a.attisdropped)
+                AND EXISTS (SELECT 1 FROM pg_constraint c
+                    WHERE c.conrelid = to_regclass('signals')
+                      AND c.conname = 'signals_published_revision_fk' AND c.convalidated)
+                AND (SELECT count(*) = 4 FROM pg_trigger tr
+                    WHERE (tr.tgrelid, tr.tgname) IN (
+                        (to_regclass('signals'), 'signals_publish_revision_after_write'),
+                        (to_regclass('signal_revisions'), 'signal_revisions_immutable_before_write'),
+                        (to_regclass('signal_sources'), 'signal_sources_publish_revision_after_write'),
+                        (to_regclass('sources'), 'sources_publish_revision_after_write')
+                    )
+                    AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal)
+            ) AS "signalRevisionsReady",
             (SELECT count(*) = 2 FROM pg_trigger tr
               JOIN pg_class tbl ON tbl.oid = tr.tgrelid
               WHERE tbl.relname IN ('signals', 'signal_proposals')
@@ -72,6 +91,11 @@ export async function verifyDatabaseConnection() {
             'Incomplete signal schema: the category counter and both signal index triggers must be installed. ' +
                 'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
                 'before starting the backend.',
+        );
+    }
+    if (!state.signalRevisionsReady) {
+        throw new Error(
+            'Signal publication revisions are not installed; apply shared/db/scripts/migrateSignalRevisions.sql before deployment',
         );
     }
     if (!state.reporterUnlinkGuards) {

@@ -466,6 +466,14 @@ export async function issueFrozenReviewBatch(
     return retryConsistentSelection(() =>
         db.transaction(
             async (tx) => {
+                // Canonical lock order: owner -> idempotency -> review -> assignment
+                // -> ordered signal SHARE locks -> ordered statistics. A report first
+                // locks this SAME owner row before scoring/review/signal locks.
+                // Do not take the global scoring advisory lock here: it serializes
+                // unrelated owners, and row-level FOR SHARE already linearizes
+                // publication against the checks inserted below.
+                // This is a recovery operation even if contribution is restricted.
+                await getContributionEntitlementInTransaction(tx, userId);
                 await tx.execute(
                     sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId + ':' + normalizedKey}, 0))`,
                 );
@@ -634,6 +642,43 @@ export async function issueFrozenReviewBatch(
                 const snapshot = session.selectionSnapshot;
                 const filterSnapshot = snapshot.filters as { setId?: string } | undefined;
                 const curatedSetId = snapshot.privateSet ? null : (filterSnapshot?.setId ?? null);
+                // Score rebuild takes a SHARE table lock on review_checks
+                // before updating signal rows. Reserve the compatible write
+                // intent BEFORE acquiring signal FOR SHARE locks; otherwise a
+                // rebuild could hold table SHARE and wait on our signal lock,
+                // while our later INSERT waits on its table SHARE (40P01).
+                // ROW EXCLUSIVE is compatible with other ordinary issues and
+                // reports, so unrelated owners remain parallel.
+                await tx.execute(sql`LOCK TABLE ${ReviewChecks_Table} IN ROW EXCLUSIVE MODE`);
+                // Delivery and set-statistics foreign keys acquire KEY SHARE on
+                // the curated Set. Reserve it BEFORE Signal FOR SHARE locks.
+                // Otherwise another owner's report could hold the Set FOR UPDATE,
+                // wait for our Signal, and block our later FK lock (40P01).
+                if (curatedSetId) {
+                    const [set] = await tx
+                        .select({ id: SignalSets_Table.id })
+                        .from(SignalSets_Table)
+                        .where(eq(SignalSets_Table.id, curatedSetId))
+                        .for('key share');
+                    if (!set)
+                        throw new McpHttpError(409, 'SIGNAL_SET_MISSING', 'Selected public Signal Set is unavailable');
+                }
+                // Linearize publication against issuance. FOR SHARE waits for
+                // concurrent editors holding an UPDATE lock and blocks them
+                // until the check-to-revision mapping has committed.
+                const published = await tx
+                    .select({ id: Signals_Table.id, revisionId: Signals_Table.publishedRevisionId })
+                    .from(Signals_Table)
+                    .where(inArray(Signals_Table.id, signalIds))
+                    .orderBy(asc(Signals_Table.id))
+                    .for('share');
+                const revisions = new Map(published.map(({ id, revisionId }) => [id, revisionId]));
+                if (published.length !== signalIds.length || signalIds.some((id) => !revisions.get(id)))
+                    throw new McpHttpError(
+                        409,
+                        'SIGNAL_REVISION_UNAVAILABLE',
+                        'A selected signal has no published revision; apply the revision migration before issuing',
+                    );
                 const [delivery] = await tx
                     .insert(SignalDeliveries_Table)
                     .values({
@@ -656,13 +701,17 @@ export async function issueFrozenReviewBatch(
                     signalDeliveryId: delivery.id,
                     isPendingFree: session.createdTier === 'free' && !assignment,
                 });
-                await tx
-                    .insert(ReviewChecks_Table)
-                    .values(signalIds.map((signalId) => ({ signalDeliveryId: delivery.id, signalId })));
+                await tx.insert(ReviewChecks_Table).values(
+                    signalIds.map((signalId) => ({
+                        signalDeliveryId: delivery.id,
+                        signalId,
+                        signalRevisionId: revisions.get(signalId)!,
+                    })),
+                );
                 await recordReviewIssuance(tx, session.id, signalIds);
                 await tx
                     .insert(SignalStatistics_Table)
-                    .values(collectDeliveryIncrements(signalIds))
+                    .values(collectDeliveryIncrements([...signalIds].sort()))
                     .onConflictDoUpdate({
                         target: [
                             SignalStatistics_Table.signalId,

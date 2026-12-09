@@ -17,6 +17,8 @@ export const ReviewChecks_Table = pgTable(
         signalId: uuid('signal_id')
             .notNull()
             .references(() => Signals_Table.id, { onDelete: 'restrict' }),
+        /** NULL means legacy issuance: historical published text is unknowable. */
+        signalRevisionId: uuid('signal_revision_id'),
         checkStatus: text('check_status', { enum: reviewCheckConstraints.checkStatus.enum })
             .notNull()
             .default('served'),
@@ -40,6 +42,7 @@ export const ReviewChecks_Table = pgTable(
     (table) => [
         uniqueIndex('review_checks_delivery_signal_uq').on(table.signalDeliveryId, table.signalId),
         index('review_checks_signal_id_idx').on(table.signalId),
+        index('review_checks_signal_revision_idx').on(table.signalRevisionId),
         index('review_checks_delivery_status_idx').on(table.signalDeliveryId, table.checkStatus),
         check(
             'review_checks_status_valid',

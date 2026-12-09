@@ -10,6 +10,8 @@ export const visitorRoute = {
     signal: {
         index: signalRouteBase,
         getById: (signalId: string) => `${signalRouteBase}/${signalId}`,
+        getRevision: (signalId: string, revisionNumber: string | number) =>
+            `${signalRouteBase}/${signalId}/revisions/${revisionNumber}`,
         statistics: (signalId: string) => `${signalRouteBase}/${signalId}/statistics`,
     },
 } as const;
