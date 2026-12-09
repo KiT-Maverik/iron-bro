@@ -32,7 +32,7 @@ test('modal OTP: invalid/expired code, success cookie and authenticated header w
     await expect(page.getByRole('status')).toContainText('Signed in successfully');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'My Account' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Donate' })).toBeVisible();
+    await expect(page.locator('header').getByRole('link', { name: 'Donate' })).toBeVisible();
     await expect(page).toHaveURL('/');
     const stats = await (await request.get(authOrigin + '/_stats')).json();
     expect(stats.start).toBe(1);
@@ -57,7 +57,10 @@ test('busy submit prevents duplicate sends and Escape dismissal', async ({ page,
     await openLogin(page);
     await page.getByLabel('Email', { exact: true }).fill('slow@example.com');
     const submit = page.getByRole('button', { name: 'Send one-time code' });
-    await submit.dblclick({ delay: 5 });
+    await submit.evaluate((button) => {
+        button.click();
+        button.click();
+    });
     await expect(page.getByRole('button', { name: 'Please wait…' })).toBeDisabled();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeVisible();
@@ -107,5 +110,5 @@ test('mobile dialog stays within viewport and exposes live status', async ({ pag
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(376);
     await page.getByLabel('Email', { exact: true }).fill('verified@example.com');
     await page.getByRole('button', { name: 'Send one-time code' }).click();
-    await expect(page.getByRole('status')).toContainText('eight-digit code');
+    await expect(page.getByRole('status').filter({ hasText: 'eight-digit code' })).toBeVisible();
 });
