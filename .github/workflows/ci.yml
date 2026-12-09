@@ -50,6 +50,9 @@ jobs:
 
     quality:
         needs: classify
+        # Required check must fail closed if the preceding classifier fails.
+        # Without this, GitHub can report a skipped required job as successful.
+        if: ${{ !cancelled() }}
         name: Quality Gate
         runs-on: ubuntu-latest
         timeout-minutes: 35
@@ -57,6 +60,12 @@ jobs:
             CI: 'true'
             NEXT_TELEMETRY_DISABLED: '1'
         steps:
+            - name: Require successful impact classification
+              if: needs.classify.result != 'success'
+              run: |
+                  echo "::error::Cannot safely choose CI coverage: impact classifier failed"
+                  exit 1
+
             - name: Checkout
               uses: actions/checkout@v7
               with:
