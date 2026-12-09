@@ -31,7 +31,6 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error(`Incomplete Iron Bro database: missing Drizzle tables: ${missing.join(', ')}`);
     }
 
-
     // Application-generated Drizzle tables do not install composite constraints
     // or the parent guard: validate the explicit SQL migration separately.
     const discussionsReady = await client.query<{

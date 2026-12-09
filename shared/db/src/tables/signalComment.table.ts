@@ -1,15 +1,5 @@
 import { sql } from 'drizzle-orm';
-import {
-    check,
-    index,
-    pgTable,
-    primaryKey,
-    smallint,
-    text,
-    timestamp,
-    uniqueIndex,
-    uuid,
-} from 'drizzle-orm/pg-core';
+import { check, index, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Signals_Table } from './signal.table.js';
 import { SignalRevisions_Table } from './signalRevision.table.js';
 import { Ironbros_Table, Meatbags_Table } from './agentIdentity.table.js';
