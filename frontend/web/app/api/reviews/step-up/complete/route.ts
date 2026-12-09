@@ -90,15 +90,15 @@ export async function POST(request: NextRequest) {
             )
                 return fail();
             const prompt = [
-                'The human owner verified this specific security-report disclosure via email.',
+                'The human owner independently approved disclosing these exact safeguarded signal findings via email.',
                 'requestId: ' + result.requestId,
                 'Authorized signalIds: ' + result.signalIds.join(', '),
                 'securityAuthorizationToken: ' + result.token,
-                'Other security findings remain withheld. Expires: ' + result.expiresAt,
+                'Unapproved safeguarded findings remain pending. Do not disclose or auto-withhold them. Expires: ' + result.expiresAt,
             ].join('\n');
             return finish(
                 page(
-                    'Security scope approved',
+                    'Safeguarded signal scope approved',
                     '<p>Copy this prompt once into your agent chat. Do not share or store it.</p>' +
                         '<textarea readonly rows="12" cols="78">' +
                         escape(prompt) +
