@@ -546,7 +546,10 @@ test('one open owner review: distinct creation keys race safely, legacy review b
         createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
         isCode('REVIEW_ALREADY_OPEN'),
     );
-    await db.update(ReviewSessions_Table).set({ status: 'cancelled' }).where(eq(ReviewSessions_Table.id, preexisting!.id));
+    await db
+        .update(ReviewSessions_Table)
+        .set({ status: 'cancelled' })
+        .where(eq(ReviewSessions_Table.id, preexisting!.id));
 });
 
 test('50-signal batches remain valid complete projections with a bounded serialization footprint', async () => {

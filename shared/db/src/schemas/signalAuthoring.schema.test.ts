@@ -56,7 +56,7 @@ describe('signal and proposal creation contracts', () => {
                 SignalAuthoring_Schema.safeParse({
                     ...base,
                     supportingPublications: null,
-                        ...forbidden,
+                    ...forbidden,
                 }).success,
                 false,
                 JSON.stringify(forbidden),

@@ -70,7 +70,13 @@ before(async () => {
         .values([
             { userId: ownerId, status: 'cancelled', visibility: 'private', selectionSnapshot: {} },
             { userId: ownerId, status: 'open', visibility: 'private', selectionSnapshot: {} },
-            { userId: ownerId, status: 'completed', completedAt: new Date(), visibility: 'private', selectionSnapshot: {} },
+            {
+                userId: ownerId,
+                status: 'completed',
+                completedAt: new Date(),
+                visibility: 'private',
+                selectionSnapshot: {},
+            },
         ])
         .returning({ id: ReviewSessions_Table.id });
     closedId = closed!.id;
@@ -234,7 +240,7 @@ test('SQL pagination reads an oversized closed review without applying the compl
                 detection: 'Large review fixture detection',
                 recommendations: 'Large review fixture recommendation',
                 exceptions: 'Large review fixture exceptions',
-                })),
+            })),
         )
         .returning({ id: Signals_Table.id });
     oversizedSignalIds = extraSignals.map((row) => row.id);

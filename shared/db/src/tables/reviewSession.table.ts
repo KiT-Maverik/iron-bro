@@ -1,15 +1,5 @@
 import { inArray, sql } from 'drizzle-orm';
-import {
-    check,
-    index,
-    integer,
-    jsonb,
-    pgTable,
-    text,
-    timestamp,
-    uniqueIndex,
-    uuid,
-} from 'drizzle-orm/pg-core';
+import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table';
 import { ReviewProfiles_Table } from './reviewProfile.table';
 
@@ -75,10 +65,7 @@ export const ReviewSessions_Table = pgTable(
             'logical_reviews_selection_progress_valid',
             sql`${table.selectionCount} >= 0 AND ${table.nextPosition} >= 0 AND ${table.nextPosition} <= ${table.selectionCount}`,
         ),
-        check(
-            'logical_reviews_selection_snapshot_object',
-            sql`jsonb_typeof(${table.selectionSnapshot}) = 'object'`,
-        ),
+        check('logical_reviews_selection_snapshot_object', sql`jsonb_typeof(${table.selectionSnapshot}) = 'object'`),
         index('logical_reviews_profile_id_idx').on(table.reviewProfileId),
         index('logical_reviews_due_anonymization_idx')
             .on(table.anonymizeAt)

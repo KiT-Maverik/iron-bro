@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import {
-    SignalAttribution_Schema,
-    SignalSupportingPublication_Schema,
-} from './signalAttribution.schema.js';
+import { SignalAttribution_Schema, SignalSupportingPublication_Schema } from './signalAttribution.schema.js';
 
 const publication = {
     title: 'A published software-engineering study',
@@ -24,7 +21,10 @@ describe('signal attribution schemas', () => {
         assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [] }).success, false);
         assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [publication] }).success, true);
         for (const forbidden of [null, reporter, { firstName: 'Ada' }, {}]) {
-            assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: forbidden }).success, false);
+            assert.equal(
+                SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: forbidden }).success,
+                false,
+            );
         }
     });
 
