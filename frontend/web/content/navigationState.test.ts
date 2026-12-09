@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { identityFromSessionResponse, navigationActions } from '../app/_components/navigationState';
 import { resolveNavigationIdentity } from '../app/_components/navigationSessionResolver';
+import { loginActions } from '../app/_components/navigationLoginContract';
 import { homePageContent } from './home.content';
 
 test('anonymous header shows signup and login, not Donate or owner account', () => {
@@ -59,4 +60,12 @@ test('SSR verification failures fail closed rather than exposing account routes'
     const fail = async () => { throw new Error('backend unavailable'); };
     assert.equal(await resolveNavigationIdentity({ human: 'token' }, fail), 'anonymous');
     assert.equal(await resolveNavigationIdentity({ agent: 'token' }, fail), 'anonymous');
+});
+
+test('modal form actions match Child #248 (native form POST / 303) rather than invented JSON endpoints', () => {
+    assert.deepEqual(loginActions, {
+        otp: '/api/auth/login/email-start',
+        password: '/api/auth/login/password',
+        agent: '/api/auth/login/agent',
+    });
 });
