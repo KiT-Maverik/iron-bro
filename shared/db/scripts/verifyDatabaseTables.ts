@@ -189,6 +189,16 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
     `);
     if (identityPrivacy.rows[0]?.has_legacy_table || !identityPrivacy.rows[0]?.has_agent_credit || identityPrivacy.rows[0]?.has_personal_json)
         throw new Error('Incomplete identity privacy migration. Apply migrateRemoveReporterProfilesExpand.sql then migrateRemoveReporterProfilesContract.sql after rollout; no personal reporter JSON may remain.');
+    const privacyConstraints = await client.query<{ present: string }>(`
+        SELECT c.conname AS present FROM pg_constraint c
+        JOIN pg_class t ON t.oid = c.conrelid
+        WHERE t.relnamespace = current_schema()::regnamespace
+          AND ((t.relname='signals' AND c.conname='signals_reporter_null')
+            OR (t.relname='signal_proposals' AND c.conname='signal_proposals_reporter_null'))
+          AND c.contype='c' AND c.convalidated
+    `);
+    if (new Set(privacyConstraints.rows.map(row => row.present)).size !== 2)
+        throw new Error('Missing immutable null-only signal reporter constraints; finish migrateRemoveReporterProfilesContract.sql.');
 
     const consensusColumns = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name) AS (

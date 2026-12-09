@@ -82,10 +82,7 @@ export const SignalProposals_Table = pgTable(
             'signal_proposals_status_valid',
             inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams(),
         ),
-        check(
-            'signal_proposals_reporter_object',
-            sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`,
-        ),
+        check('signal_proposals_reporter_null', sql`${table.reporter} IS NULL`),
         check(
             'signal_proposals_source_valid',
             inArray(table.source, [...signalProposalConstraints.source.enum]).inlineParams(),
