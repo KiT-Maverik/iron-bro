@@ -94,7 +94,8 @@ export async function POST(request: NextRequest) {
                 'requestId: ' + result.requestId,
                 'Authorized signalIds: ' + result.signalIds.join(', '),
                 'securityAuthorizationToken: ' + result.token,
-                'Unapproved safeguarded findings remain pending. Do not disclose or auto-withhold them. Expires: ' + result.expiresAt,
+                'Unapproved safeguarded findings remain pending. Do not disclose or auto-withhold them. Expires: ' +
+                    result.expiresAt,
             ].join('\n');
             return finish(
                 page(
