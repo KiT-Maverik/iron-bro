@@ -469,7 +469,7 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
     let otp = '';
     globalThis.fetch = (async (_url, init) => {
         const outbound = JSON.parse(String(init?.body)) as { text: string };
-        const match = / is (\\d{8})\\n/.exec(outbound.text);
+        const match = / is (\d{8})\n/.exec(outbound.text);
         assert.ok(match, 'a human owner code was sent to the email transport');
         otp = match[1]!;
         return Response.json({ id: 'mock-accepted' });
@@ -527,7 +527,7 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
         assert.ok(upcoming);
         assert.equal(upcoming.status, 'cancelled');
         assert.equal(upcoming.name, 'Future-close review');
-        assert.match(upcoming.anonymizeAt, /^\\d{4}-\\d{2}-\\d{2}T/);
+        assert.match(upcoming.anonymizeAt, /^\d{4}-\d{2}-\d{2}T/);
         const stored = (await query<{ closed_at: Date; anonymize_at: Date }>(
             'SELECT closed_at,anonymize_at FROM review_sessions WHERE id=$1', [planned],
         )).rows[0]!;
