@@ -118,11 +118,11 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
     // DB claim consistency forbids an owner FK without an active claim. Even a
     // previously authenticated browser session must lose private reads when
     // its agent is unclaimed or transferred to another verified owner.
-    await assert.rejects(
-        db.update(Ironbros_Table)
+    await assert.rejects(async () => {
+        await db.update(Ironbros_Table)
             .set({ claimedAt: null })
-            .where(eq(Ironbros_Table.userId, sibling.id)),
-    );
+            .where(eq(Ironbros_Table.userId, sibling.id));
+    });
     await db.update(Ironbros_Table)
         .set({ ownerMeatbagId: null, claimedAt: null })
         .where(eq(Ironbros_Table.userId, sibling.id));
