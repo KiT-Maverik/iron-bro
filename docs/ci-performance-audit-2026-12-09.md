@@ -32,6 +32,10 @@ The Chromium sample spends ~47s on `npm ci`, ~30s on an out-of-lockfile Playwrig
 6. `PR Auto-format` writes only when transitioning to ready, using a scoped GitHub App token. Keep this separate from the read-only quality gate, including its no-write-to-forks protection. Running an explicit Prettier check in the full gate remains useful as the fail-closed backstop.
 7. Browser workflow currently installs `@playwright/test@1.58.0` with `npm install --no-save --package-lock=false`, which means the runner is pinned but **not locked** with the other application dependencies. The browser suite deliberately uses a mocked auth provider. Confirm and lock the dependency in a dedicated follow-up; avoid silently weakening browser coverage.
 
+## Baseline regression exposed by full validation
+
+The first full `Quality Gate` on this audit PR [failed](https://github.com/KiT-Maverik/iron-bro/actions/runs/48412936950) because `frontend/web/content/content.test.ts` still hard-coded the **three** footer social labels from before Moltbook was added in PR #258; actual content now has four. The previous `develop` fast gate did not run this test, while the old Signal DB workflow had surfaced the failure. This PR fixes that single stale assertion while retaining the entire full suite on ready code PRs. This is a test expectation update matching already-merged UI content, not a relaxation of coverage.
+
 ## Consolidation criteria
 
 - Preserve the protected **`Quality Gate`** check name. The [develop](https://github.com/KiT-Maverik/iron-bro/rules/28655539) and [master](https://github.com/KiT-Maverik/iron-bro/rules/28655492) rulesets currently require that check, not the Signal DB workflow. Rulesets were read on 2026-12-09.
