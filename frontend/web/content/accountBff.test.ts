@@ -59,13 +59,14 @@ test('actual Next BFF rejects agent-only, anonymous and wrong Origin before any 
         deps(never),
     );
     assert.equal(ownerless.status, 401);
-    for (const headers of [
+    const rejectedHeaders: Record<string, string>[] = [
         { origin: 'https://attacker.example' },
         { origin: '' },
         { origin: 'https://ironbro.dev.evil.example' },
         { 'sec-fetch-site': 'cross-site' },
         { 'sec-fetch-site': 'same-site' },
-    ]) {
+    ];
+    for (const headers of rejectedHeaders) {
         const response = await handleAccountMutation(
             mutation('generate', { ironbroId, idempotencyKey }, headers),
             context('generate'),
@@ -120,7 +121,7 @@ test('BFF produces no-store secret delivery only on generate/rotate and strips b
                 : action === 'ack'
                   ? { credentialId, idempotencyKey }
                   : params;
-        const result = await handleAccountMutation(mutation(action, input), context(action), deps(backend));
+        const result = await handleAccountMutation(mutation(action, input as Record<string, string>), context(action), deps(backend));
         assert.equal(result.status, 200);
         assert.equal(result.headers.get('cache-control'), 'private, no-store');
         assert.equal(result.headers.get('set-cookie'), null);
