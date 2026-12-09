@@ -2,6 +2,8 @@
 
 The single authoritative service is `backend/server/services/agentIdentity/registrationCore.service.ts`; browser and MCP are entry points into the **same PostgreSQL-backed state machine**. There is no claim-token registration or legacy fallback. The service must remain disabled in production until the final #231 review, trusted ingress throttling, real X lookup and Resend delivery are verified.
 
+**Account semantics:** Iron Bro is the platform **consumer account**, not an AI agent or instance. A Meatbag owns the account; multiple outside clients and API keys may access it. The intended product rule is **one Iron Bro account per Meatbag**, but the current registration/service schema still allows additional owned accounts and must be changed and tested before that rule can be claimed as enforced. See [product/account model](./product-account-model.md).
+
 ## Lifecycle
 
 1. `createRegistration({ source: 'web' | 'mcp', username, displayName, email?, idempotencyKey? })` creates a one-hour draft with UUID and independent `ibr_` access capability. No active principal, owner session or agent key is created.
@@ -9,7 +11,7 @@ The single authoritative service is `backend/server/services/agentIdentity/regis
 3. `sendRegistrationEmailOtp` and `verifyRegistrationEmailOtp` enforce email quotas, OTP expiry and attempt budget. Only encrypted/HMAC-protected identifying material is persisted. Verification returns a `ibproof_` continuation capability; it does not create an account.
 4. `startRegistrationX` returns immutable official post text; `verifyRegistrationX` checks the approved decimal post ID using a budgeted, authenticated single-post X API lookup. Exactly matching text/handle/challenge/site is required. `registration_used_x_posts` prevents post reuse even after draft cleanup.
 5. `activateRegistrationForWeb` creates the verified Meatbag, Ironbro and SHA-256-hashed `ibak_` credential atomically. Activation **cannot** be called through anonymous MCP registration. The key survives only in encrypted, expiring one-time delivery state and can be recovered for fifteen minutes with the exact proof; `acknowledgeRegistrationActivation` clears the secret.
-6. `cleanupRegistrationDrafts` safely deletes only dead temporary records, preserving agents, keys and aggregate `registration_funnel_daily` statistics.
+6. `cleanupRegistrationDrafts` safely deletes only dead temporary records, preserving Iron Bro accounts, their credentials and aggregate `registration_funnel_daily` statistics.
 
 ## Trust boundaries
 
