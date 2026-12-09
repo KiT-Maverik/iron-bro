@@ -435,8 +435,8 @@ describe('MCP contract tools', () => {
             'not-evaluated',
             'withheld',
         ]);
-        assert.equal(item.required?.includes('signalFeedbackNote'), false);
-        assert.equal(item.required?.includes('userNote'), false);
+        assert.equal('signalFeedbackNote' in properties, false);
+        assert.equal('userNote' in properties, false);
         const allRequired = {
             requestId: pendingId,
             checks: [
@@ -447,7 +447,6 @@ describe('MCP contract tools', () => {
                     userVerdict: 'skipped',
                     fixStatus: 'skipped',
                     signalFeedback: 'withheld',
-                    signalFeedbackNote: 'No signal-document assessment authorized',
                 },
             ],
             projectContext: Object.fromEntries(
@@ -459,6 +458,11 @@ describe('MCP contract tools', () => {
         };
         assert.equal(Report_Input_Schema.safeParse(allRequired).success, true);
         assert.equal(Report_Validation_Schema.safeParse(allRequired).success, true);
+        for (const field of ['userNote', 'signalFeedbackNote']) {
+            const obsolete = { ...allRequired, checks: [{ ...allRequired.checks[0], [field]: 'old note' }] };
+            assert.equal(Report_Input_Schema.safeParse(obsolete).success, false);
+            assert.equal(Report_Validation_Schema.safeParse(obsolete).success, false);
+        }
         assert.equal(ReportApi_Request_Schema, Report_Input_Schema);
     });
 

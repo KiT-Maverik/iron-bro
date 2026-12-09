@@ -13,11 +13,7 @@ CROSS JOIN LATERAL (VALUES
     ('userVerdict', checks.user_verdict),
     ('fixStatus', checks.fix_status),
     -- Historical reported checks may have NULL feedback: do not invent a rating.
-    ('signalFeedback', checks.signal_feedback),
-    ('userNote', CASE
-        WHEN checks.user_note IN ('skipped', 'withheld') THEN checks.user_note
-        WHEN checks.user_note IS NOT NULL THEN 'provided'
-        ELSE NULL END)
+    ('signalFeedback', checks.signal_feedback)
 ) AS dims(parameter, value)
 WHERE (dims.parameter = 'delivery' OR checks.check_status <> 'served') AND dims.value IS NOT NULL
 GROUP BY checks.signal_id, dims.parameter, dims.value;
