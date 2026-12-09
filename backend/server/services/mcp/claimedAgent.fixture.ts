@@ -1,5 +1,6 @@
-import { randomUUID } from 'node:crypto';
-import { Ironbros_Table, Meatbags_Table } from '@iron-bro/db/restricted';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { Ironbros_Table, Meatbags_Table, MeatbagSessions_Table } from '@iron-bro/db/restricted';
 
 /** Test-only fixture: MCP identities must be explicitly claimed, never inferred from OAuth users. */
 export async function seedClaimedTestIronbro(userId: string): Promise<{ email: string }> {
@@ -17,4 +18,22 @@ export async function seedClaimedTestIronbro(userId: string): Promise<{ email: s
         claimedAt: new Date(),
     });
     return { email };
+}
+
+/** Canonical human session for PostgreSQL tests; no retired web-login tokens. */
+export async function seedHumanTestSession(ironbroUserId: string): Promise<{ token: string }> {
+    const { db } = await import('../../lib/postgres.js');
+    const [row] = await db
+        .select({ meatbagId: Ironbros_Table.ownerMeatbagId })
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.userId, ironbroUserId))
+        .limit(1);
+    if (!row?.meatbagId) throw new Error('Test Iron Bro requires a verified Meatbag owner');
+    const token = 'ibh_' + randomBytes(32).toString('base64url');
+    await db.insert(MeatbagSessions_Table).values({
+        meatbagId: row.meatbagId,
+        tokenHash: createHash('sha256').update(token).digest('hex'),
+        expiresAt: new Date(Date.now() + 60 * 60_000),
+    });
+    return { token };
 }
