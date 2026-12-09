@@ -217,7 +217,6 @@ test('open rejects, cross-owner cannot initiate, verified consent required; UTC 
     assert.equal(before.anonymous, 0);
 });
 
-
 test('real PostgreSQL owner results → v2 JSON → anonymization → closed access denial → preserved facts', async () => {
     const { reviewSessionId } = await fixtureReview('off');
     await closeReview(reviewSessionId);
