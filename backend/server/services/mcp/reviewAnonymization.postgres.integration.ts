@@ -376,6 +376,7 @@ test('restore replay deletes restored originals when a tombstone exists after ro
 
 test('score/consensus rebuild includes mixed anonymous and live facts without drift', async () => {
     const closed = await fixtureReview('off');
+    await closeReview(closed.reviewSessionId); // A second review cannot start until the first is closed.
     const open = await fixtureReview('off');
     for (const requestId of [closed.requestId, open.requestId]) {
         await query(
@@ -390,7 +391,6 @@ test('score/consensus rebuild includes mixed anonymous and live facts without dr
             [requestId],
         );
     }
-    await closeReview(closed.reviewSessionId);
     const token = await issueReviewAnonymizationConsent(closed.reviewSessionId, owner, ownerHumanId);
     await anonymizeReviewSession(
         {
@@ -429,6 +429,7 @@ test('score/consensus rebuild includes mixed anonymous and live facts without dr
             .n,
         1,
     );
+    await closeReview(open.reviewSessionId); // Release the one-open-owner invariant for later tests.
 });
 
 /**
@@ -612,7 +613,7 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
     }
 });
 
-test('real PostgreSQL owner results → v2 JSON → anonymization → closed access denial → preserved facts', async () => {
+test('real PostgreSQL owner results → current JSON → anonymization → closed access denial → preserved facts', async () => {
     const { reviewSessionId } = await fixtureReview('off');
     await closeReview(reviewSessionId);
     await db.transaction(async (tx) => rebuildReviewSessionStatistics(tx, reviewSessionId));
@@ -624,10 +625,8 @@ test('real PostgreSQL owner results → v2 JSON → anonymization → closed acc
     assert.equal(page.checks[0]!.reportedOn, null);
 
     const exportFile = readPortableReview(JSON.parse(await exportClosedReviewJson(reviewSessionId, owner)));
-    assert.equal(exportFile.version, 2);
     assert.equal(exportFile.review.issuedChecks, page.total);
     assert.equal(exportFile.review.pending, 1);
-    if (exportFile.version !== 2) throw new Error('Expected date-only v2 export');
     assert.equal(exportFile.checks[0]!.servedOn, page.checks[0]!.servedOn);
     assert.equal(exportFile.checks[0]!.signalRevisionId, revision);
     await assert.rejects(

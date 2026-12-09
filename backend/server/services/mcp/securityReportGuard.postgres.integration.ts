@@ -75,10 +75,22 @@ const addDelivery = async (userId: string, signalIds: string[]) =>
     db.transaction(async (tx) => {
         // Every issued delivery belongs to an actual owner-scoped review session;
         // per-user idempotency now lives in the separate owner-key ledger.
-        const [review] = await tx
-            .insert(ReviewSessions_Table)
-            .values({ userId, createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
-            .returning({ id: ReviewSessions_Table.id });
+        // Multiple deliveries belong to the same open owner review.
+        // Create a new session only after the previous one has completed.
+        const [activeReview] = await tx
+            .select({ id: ReviewSessions_Table.id })
+            .from(ReviewSessions_Table)
+            .where(and(eq(ReviewSessions_Table.userId, userId), eq(ReviewSessions_Table.status, 'open')))
+            .for('update')
+            .limit(1);
+        let review = activeReview;
+        if (!review) {
+            const [created] = await tx
+                .insert(ReviewSessions_Table)
+                .values({ userId, createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
+                .returning({ id: ReviewSessions_Table.id });
+            review = created;
+        }
         assert.ok(review);
         const key = randomUUID();
         const [delivery] = await tx
