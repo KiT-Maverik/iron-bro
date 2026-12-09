@@ -8,8 +8,8 @@ const timestamp = '2026-12-09T12:00:00.000Z';
 const day = '2026-12-09';
 const check = (checkStatus: 'checked' | 'served' | 'skipped' | 'withheld', finding: string | null) => ({
     signalId: uuid,
-    signalRevisionId: null,
-    signalRevisionNumber: null,
+    signalRevisionId: '00000000-0000-4000-8000-000000000101',
+    signalRevisionNumber: 2,
     deliveryOrdinal: 0,
     checkStatus,
     finding,
@@ -70,7 +70,7 @@ test('single export contract preserves cancelled, pending, skipped and withheld 
     assert.throws(() => readPortableReview({ ...exportFile, version: 2 }));
     assert.throws(() => readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], finding: '<img>' }] }));
     assert.throws(() =>
-        readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], signalRevisionId: uuid }] }),
+        readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], signalRevisionId: null }] }),
     );
     assert.throws(() =>
         readPortableReview({

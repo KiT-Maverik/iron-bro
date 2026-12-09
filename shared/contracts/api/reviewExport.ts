@@ -8,9 +8,9 @@ export const REVIEW_RESULTS_MAX_PAGE_SIZE = 200;
 export const ReviewResultCheck_Schema = z
     .object({
         signalId: z.uuid(),
-        /** A null issued revision is historical unknown, not revision 1 or current catalog content. */
-        signalRevisionId: z.uuid().nullable(),
-        signalRevisionNumber: z.number().int().positive().nullable(),
+        /** Every check names the immutable published revision actually issued. */
+        signalRevisionId: z.uuid(),
+        signalRevisionNumber: z.number().int().positive(),
         deliveryOrdinal: z.number().int().nonnegative(),
         checkStatus: z.enum(['served', 'checked', 'skipped', 'withheld']),
         finding: z.enum(['not-found', 'suspected', 'not-applicable', 'skipped', 'withheld']).nullable(),
@@ -50,8 +50,6 @@ export const ReviewResultCheck_Schema = z
     })
     .strict()
     .superRefine((row, ctx) => {
-        if ((row.signalRevisionId === null) !== (row.signalRevisionNumber === null))
-            ctx.addIssue({ code: 'custom', path: ['signalRevisionId'], message: 'Revision identity is incomplete' });
         if (row.checkedOn !== null && row.checkedOn < row.servedOn)
             ctx.addIssue({ code: 'custom', path: ['checkedOn'], message: 'Check day precedes issuance day' });
         if (row.reportedOn !== null && row.reportedOn < row.servedOn)

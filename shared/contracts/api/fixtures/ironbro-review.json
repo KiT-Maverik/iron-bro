@@ -61,8 +61,8 @@
         },
         {
             "signalId": "00000000-0000-4000-8000-000000000003",
-            "signalRevisionId": null,
-            "signalRevisionNumber": null,
+            "signalRevisionId": "00000000-0000-4000-8000-000000000103",
+            "signalRevisionNumber": 1,
             "deliveryOrdinal": 0,
             "checkStatus": "skipped",
             "finding": "skipped",
@@ -77,8 +77,8 @@
         },
         {
             "signalId": "00000000-0000-4000-8000-000000000004",
-            "signalRevisionId": null,
-            "signalRevisionNumber": null,
+            "signalRevisionId": "00000000-0000-4000-8000-000000000104",
+            "signalRevisionNumber": 1,
             "deliveryOrdinal": 1,
             "checkStatus": "withheld",
             "finding": "withheld",

@@ -80,7 +80,7 @@ async function readOrderedReviewChecks(reviewSessionId: string, limit: number, o
 }
 
 function toPortableCheck(row: Awaited<ReturnType<typeof readOrderedReviewChecks>>[number]): ReviewResultCheck {
-    if (row.signalRevisionId && row.revisionNumber === null)
+    if (row.revisionNumber === null)
         throw new McpHttpError(
             409,
             'ISSUED_REVISION_UNAVAILABLE',
