@@ -10,6 +10,7 @@ import {
     createRegistration,
     getRegistrationStatus,
     getRegistrationVerifiedEmailForWeb,
+    getRecoverableRegistrationStatusForWeb,
     sendRegistrationEmailOtp,
     verifyRegistrationEmailOtp,
     startRegistrationX,
@@ -141,6 +142,15 @@ webRegistrationRouter.post(
     }),
 );
 
+// Only the SSR continuation page calls this after ordinary status returned 404.
+// A completed draft remains invisible without its original capability AND OTP proof.
+webRegistrationRouter.post(
+    '/api/web/registration/recovery/status',
+    endpoint(proof, async (raw) => {
+        const recovered = await getRecoverableRegistrationStatusForWeb(raw);
+        return { ...recovered, step: recovered.phase, phase: undefined };
+    }),
+);
 webRegistrationRouter.post(
     '/api/web/registration/username/check',
     endpoint(
