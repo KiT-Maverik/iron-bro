@@ -4,12 +4,18 @@ const api = 'http://127.0.0.1:41235';
 const postId = '1234567890123456789';
 const code = '12345678';
 
+async function dismissGreeting(page) {
+    const dismiss = page.getByRole('button', { name: 'Dismiss greeting' });
+    await expect(dismiss).toBeVisible();
+    await dismiss.click();
+}
 test.beforeEach(async ({ request }) => {
     await request.get(api + '/_reset_registration');
 });
 
 test('web signup, OTP, X link stripping, password manager DOM and one-time key delivery', async ({ page, request }) => {
     await page.goto('/register');
+    await dismissGreeting(page);
     await expect(page.getByRole('heading', { name: 'Register your Iron Bro' })).toBeVisible();
     await page.getByLabel('Iron Bro username').fill('new-bro');
     await page.getByLabel('Display name').fill('New Iron Bro');
@@ -58,6 +64,7 @@ test('agent-verified email resumes by fresh OTP without browser proof', async ({
     const res = await request.get(api + '/_reset_registration?phase=x');
     const { registrationId, accessToken } = await res.json();
     await page.goto('/register/' + registrationId + '/' + accessToken);
+    await dismissGreeting(page);
     await expect(page.getByRole('heading', { name: 'Confirm email on this browser' })).toBeVisible();
     await page.getByLabel('Verified Meatbag email').fill('verified@example.com');
     await page.getByRole('button', { name: 'Send recovery code' }).click();
