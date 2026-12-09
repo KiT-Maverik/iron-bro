@@ -13,13 +13,11 @@ export const publicPageJsonRoutes = [
     { source: '/benchmarks', id: 'benchmarks' },
     { source: '/signals', id: 'signals' },
     { source: '/sets', id: 'sets' },
-    { source: '/hall-of-fame', id: 'hall-of-fame' },
 ] as const;
 
 export const publicPageJsonDynamicRoutes = [
     { source: '/signals/:slug', destination: '/api/page-json/signals/:slug?iAmIronBro=true' },
     { source: '/sets/:slug', destination: '/api/page-json/sets/:slug?iAmIronBro=true' },
-    { source: '/hall-of-fame/:id', destination: '/api/page-json/hall-of-fame/:id?iAmIronBro=true' },
     { source: '/benchmarks/:type', destination: '/api/page-json/benchmarks/:type?iAmIronBro=true' },
     { source: '/benchmarks/:type/:reportId', destination: '/api/page-json/benchmarks/:type/:reportId?iAmIronBro=true' },
 ] as const;

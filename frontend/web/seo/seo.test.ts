@@ -13,7 +13,6 @@ import {
 const PAGE_LIMIT = Math.max(...PAGINATION_PAGE_SIZES);
 const signalUuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
 import { homeStructuredData, serializeStructuredData } from './structuredData';
-import { loadPublicReporterIds } from './publishedReporters';
 import { getSiteOrigin } from './siteOrigin';
 
 test('site origin requires a real production domain and never indexes preview deployments', () => {
@@ -68,17 +67,16 @@ test('sitemap includes stable human routes and only deduplicated published slugs
             'https://ironbro.example/build-for-good',
             'https://ironbro.example/signals',
             'https://ironbro.example/sets',
-            'https://ironbro.example/hall-of-fame',
-            'https://ironbro.example/hall-of-fame/11111111-1111-4111-8111-111111111111',
+            'https://ironbro.example/sets/11111111-1111-4111-8111-111111111111',
             'https://ironbro.example/signals/first-signal',
             'https://ironbro.example/signals/second-signal',
         ],
     );
     assert.ok(urls.every((entry) => !entry.url.includes('/api/')));
-    const withDonate = buildSitemap(new URL('https://ironbro.example'), [], [], [], true);
+    const withDonate = buildSitemap(new URL('https://ironbro.example'), [], [], true);
     assert.ok(withDonate.some((entry) => entry.url === 'https://ironbro.example/donate'));
     assert.ok(!urls.some((entry) => entry.url.endsWith('/donate')));
-    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 8);
+    assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 7);
 });
 
 test('published slugs are fetched across category cursor pages', async () => {
@@ -156,41 +154,10 @@ test('llms.txt links only existing paths and explains the separate Express backe
     assert.doesNotMatch(llms, /https:\/\/(?:example\.com|localhost:4000)/);
 });
 
-test('sitemap traverses every public reporter without gaps with the enum-defined page size', async () => {
-    const ids = Array.from(
-        { length: 51 },
-        (_, index) => `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
-    );
-    const requestedOffsets: number[] = [];
-    const fetcher: typeof fetch = async (input) => {
-        const url = new URL(String(input));
-        assert.equal(url.pathname, '/api/visitor/reporters');
-        assert.equal(url.searchParams.get('limit'), String(PAGE_LIMIT));
-        const offset = Number(url.searchParams.get('offset') ?? '0');
-        requestedOffsets.push(offset);
-        const page = ids.slice(offset, offset + PAGE_LIMIT);
-        return Response.json({
-            reporters: page.map((id) => ({
-                id,
-                displayName: 'Meatbag Tester',
-                identityType: 'meatbag',
-                firstName: 'Test',
-                lastName: 'Contributor',
-                linkedinId: 'test-contributor',
-                publishedSignalCount: 2,
-            })),
-            total: ids.length,
-            hasMore: offset + PAGE_LIMIT < ids.length,
-        });
-    };
-    assert.deepEqual(await loadPublicReporterIds('https://api.ironbro.example', fetcher), ids);
-    assert.deepEqual(requestedOffsets, [0, PAGE_LIMIT, PAGE_LIMIT * 2]);
-});
-
 test('sitemap publishes signal sets with deduplicated encoded URLs', () => {
-    const pages = buildSitemap(new URL('https://ironbro.example'), [], [], ['set-2', 'set-1', 'set-1']);
+    const pages = buildSitemap(new URL('https://ironbro.example'), [], ['set-2', 'set-1', 'set-1']);
     assert.deepEqual(
-        pages.slice(8).map((page) => page.url),
+        pages.slice(7).map((page) => page.url),
         ['https://ironbro.example/sets/set-1', 'https://ironbro.example/sets/set-2'],
     );
 });
