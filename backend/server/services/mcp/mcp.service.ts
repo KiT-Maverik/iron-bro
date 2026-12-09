@@ -200,8 +200,54 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             .where(and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
             .for('update')
             .limit(1);
-        if (logicalReview?.status !== 'open')
-            throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
+        if (logicalReview?.status !== 'open') {
+            // Exact retries of an already accepted complete delivery are safe
+            // even after automatic finalization. Never accept a new verdict or
+            // modify closed review data. The owner has already been verified.
+            const [closedDelivery] = await tx
+                .select()
+                .from(SignalDeliveries_Table)
+                .where(eq(SignalDeliveries_Table.id, input.requestId))
+                .limit(1);
+            if (logicalReview?.status !== 'completed' || !closedDelivery?.isReported)
+                throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot accept new reports');
+            const persisted = await tx
+                .select()
+                .from(ReviewChecks_Table)
+                .where(eq(ReviewChecks_Table.signalDeliveryId, closedDelivery.id));
+            const byId = new Map(persisted.map((check) => [check.signalId, check]));
+            const sameAnswers = input.checks.every((check) => {
+                const existing = byId.get(check.signalId);
+                return existing && matchesReportedAnswer(existing, {
+                    checkStatus: check.checkStatus,
+                    finding: check.finding,
+                    userVerdict: check.userVerdict,
+                    agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
+                    fixStatus: check.fixStatus,
+                    signalFeedback: check.signalFeedback,
+                    modelProvenance: check.modelProvenance ?? null,
+                });
+            });
+            const sameContext = technologyFacetKeys.every((key) => {
+                const disclosed = input.projectContext[key];
+                const existing = closedDelivery.projectContext[key];
+                return disclosed === undefined || (existing !== undefined && matchesReportFacet(existing, disclosed));
+            });
+            if (!sameAnswers || !sameContext)
+                throw new McpHttpError(409, 'REPORT_CONFLICT', 'Closed review response cannot be changed');
+            const reportedChecks = persisted.filter((check) => check.checkStatus !== 'served').length;
+            return {
+                response: {
+                    requestId: closedDelivery.id,
+                    isReported: true,
+                    reportedChecks,
+                    remainingChecks: persisted.length - reportedChecks,
+                    acceptedSignalIds: input.checks.map((check) => check.signalId),
+                    missingProjectContext: technologyFacetKeys.filter((key) => !(key in closedDelivery.projectContext)),
+                } satisfies ReportApi_Response,
+                warning: null,
+            };
+        }
         const [session] = await tx
             .select()
             .from(SignalDeliveries_Table)
