@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { ReviewChecks_Table, SignalDeliveries_Table, Signals_Table } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
-import { issueSecurityGrant } from './securityReportJwt.js';
+import { issueSecurityGrant, securityOwnerBinding } from './securityReportJwt.js';
 import { effectiveRequiresHumanApproval } from './securityReportPolicy.js';
 import { lockSafeguardPolicyOwner, readSafeguardOverrides } from './safeguardPolicy.service.js';
 
@@ -46,7 +46,9 @@ export async function getEligibleSecurityGrantSignals(requestId: string, userId:
  * Exact-subset capability is minted only AFTER the independent, one-use human
  * step-up is consumed by the web route. Delivery -> owner locks match report.
  */
-export async function createSecurityGrant(requestId: string, signalIds: string[], userId: string) {
+export async function createSecurityGrant(
+    requestId: string, signalIds: string[], userId: string, expectedHumanOwnerId: string,
+) {
     return db.transaction(async (tx) => {
         const [delivery] = await tx
             .select({ id: SignalDeliveries_Table.id })
@@ -55,7 +57,9 @@ export async function createSecurityGrant(requestId: string, signalIds: string[]
             .for('update')
             .limit(1);
         if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-        await lockSafeguardPolicyOwner(tx, userId, 'share');
+        const humanOwnerId = await lockSafeguardPolicyOwner(tx, userId, 'share');
+        if (humanOwnerId !== expectedHumanOwnerId)
+            throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED', 'Human owner changed; reauthenticate before retrying');
         const overrides = await readSafeguardOverrides(tx, userId);
         const available = await scopedSecurityChecks(tx, requestId, overrides);
         const allowed = new Set(available.map((check) => check.signalId));
@@ -64,7 +68,9 @@ export async function createSecurityGrant(requestId: string, signalIds: string[]
             throw new McpHttpError(
                 409, 'AUTHORIZATION_SCOPE_INVALID', 'Only pending safeguarded checks may be authorized',
             );
-        const grant = issueSecurityGrant({ userId, requestId, signalIds });
+        const grant = issueSecurityGrant({
+            userId, requestId, signalIds, ownerBinding: securityOwnerBinding(userId, humanOwnerId),
+        });
         return { ...grant, requestId, signalIds };
     });
 }
