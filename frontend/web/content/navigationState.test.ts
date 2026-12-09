@@ -34,7 +34,8 @@ test('Donate stays in public footer while My Reviews moves into My Account', () 
 test('session principal is never inferred from untrusted or malformed responses', () => {
     assert.equal(identityFromSessionResponse(null), 'anonymous');
     assert.equal(identityFromSessionResponse({ principalType: 'owner' }), 'anonymous');
-    assert.equal(identityFromSessionResponse({ principalType: 'human', error: 'invalid' }), 'human');
-    assert.equal(identityFromSessionResponse({ principalType: 'agent' }), 'agent');
+    assert.equal(identityFromSessionResponse({ principalType: 'human', authenticated: false }), 'anonymous');
+    assert.equal(identityFromSessionResponse({ principalType: 'human', authenticated: true }), 'human');
+    assert.equal(identityFromSessionResponse({ principalType: 'agent', authenticated: true }), 'agent');
     assert.equal(identityFromSessionResponse({ principalType: true }), 'anonymous');
 });
