@@ -9,14 +9,12 @@ test('review statistics respect explicit checked, skipped, withheld and human ou
             finding: 'not-found',
             userVerdict: 'skipped',
             fixStatus: 'skipped',
-            userNote: 'skipped',
         },
         {
             checkStatus: 'checked',
             finding: 'suspected',
             userVerdict: 'fix-now',
             fixStatus: 'fixed',
-            userNote: 'Human accepted',
             humanValidation: 'validated',
         },
         {
@@ -24,21 +22,18 @@ test('review statistics respect explicit checked, skipped, withheld and human ou
             finding: 'not-applicable',
             userVerdict: 'withheld',
             fixStatus: 'withheld',
-            userNote: 'withheld',
         },
         {
             checkStatus: 'skipped',
             finding: 'skipped',
             userVerdict: 'skipped',
             fixStatus: 'skipped',
-            userNote: 'skipped',
         },
         {
             checkStatus: 'withheld',
             finding: 'withheld',
             userVerdict: 'withheld',
             fixStatus: 'withheld',
-            userNote: 'withheld',
         },
     ]);
     const value = (parameter: string, category: string) =>
@@ -52,14 +47,12 @@ test('review statistics respect explicit checked, skipped, withheld and human ou
     assert.equal(value('finding', 'skipped'), 0);
     assert.equal(value('userVerdict', 'fix-now'), 1);
     assert.equal(value('humanValidation', 'validated'), 1);
-    assert.equal(value('userNote', 'provided'), 1);
-    assert.equal(value('userNote', 'skipped'), 1);
 });
 test('pending, unknown and empty reports produce no aggregate increments', () => {
     assert.deepEqual(collectReportedReviewBuckets([]), []);
     assert.deepEqual(
         collectReportedReviewBuckets([
-            { checkStatus: 'served', finding: null, userVerdict: null, fixStatus: null, userNote: null },
+            { checkStatus: 'served', finding: null, userVerdict: null, fixStatus: null },
         ]),
         [],
     );
