@@ -17,7 +17,7 @@ export const Meatbags_Table = pgTable(
     ],
 );
 
-/** Public agent identity; user_id is the unchanged UUID principal for all existing review FKs. */
+/** Iron Bro service account; user_id remains the UUID principal for review FKs. */
 export const Ironbros_Table = pgTable(
     'ironbros',
     {
@@ -33,7 +33,7 @@ export const Ironbros_Table = pgTable(
     },
     (t) => [
         uniqueIndex('ironbros_username_uq').on(t.username),
-        index('ironbros_owner_idx').on(t.ownerMeatbagId),
+        uniqueIndex('ironbros_owner_meatbag_uq').on(t.ownerMeatbagId),
         check('ironbros_username_valid', sql`${t.username} ~ '^[a-z][a-z0-9-]{2,63}$'`),
         check('ironbros_display_name_valid', sql`length(btrim(${t.displayName})) BETWEEN 2 AND 64`),
         check('ironbros_claimed_consistent', sql`(${t.ownerMeatbagId} IS NULL) = (${t.claimedAt} IS NULL)`),

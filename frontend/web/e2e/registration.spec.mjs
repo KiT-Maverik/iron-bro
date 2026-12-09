@@ -217,3 +217,23 @@ test('expired capability returns uniform 404 before DB cleanup', async ({ page, 
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: 'Registration link unavailable' })).toBeVisible();
 });
+
+test('verified existing owner is directed to sign-in without an X lookup or new key', async ({ page, request }) => {
+    const res = await request.get(api + '/_reset_registration?phase=email&existing=true');
+    const { registrationId, accessToken } = await res.json();
+    await page.goto('/register/' + registrationId + '/' + accessToken);
+    await dismissGreeting(page);
+    await page.getByLabel('Meatbag email').fill('verified@example.com');
+    await page.getByRole('button', { name: 'Send code' }).click();
+    await expect(page.getByRole('button', { name: 'Resend code' })).toBeEnabled();
+    await page.getByLabel('Eight-digit email code').fill(code);
+    await page.getByRole('button', { name: 'Verify email' }).click();
+    await expect(page.getByRole('heading', { name: '2. Publish verification on X' })).toBeVisible();
+    await expect(
+        page.getByText('This verified Meatbag already owns an Iron Bro account. Sign in to manage its credentials.'),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in to your existing Iron Bro account' })).toBeVisible();
+    const stats = await (await request.get(api + '/_registration_stats')).json();
+    expect(stats.xVerifyRequests).toBe(0);
+    expect(stats.activationRequests).toBe(0);
+});

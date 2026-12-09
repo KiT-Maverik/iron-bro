@@ -214,6 +214,20 @@ const errors: Record<string, { message: string; retryable: boolean }> = {
         message: 'Registration rate limit reached. Retry after the service permits it.',
         retryable: true,
     },
+    ACCOUNT_ALREADY_EXISTS: {
+        message:
+            'This verified owner already has an Iron Bro account. Sign in and manage its API keys instead of registering another.',
+        retryable: false,
+    },
+    IDEMPOTENCY_CONFLICT: {
+        message: 'This action ID was used with different input. Use a new ID only for a deliberate new action.',
+        retryable: false,
+    },
+    IDEMPOTENCY_PENDING: {
+        message:
+            'The original action is still processing or its outcome is unknown. Retry only with the same action ID and input.',
+        retryable: true,
+    },
     USERNAME_TAKEN: { message: 'Username is unavailable. Select another username.', retryable: false },
     EMAIL_REQUIRED: { message: 'Provide an email through the secure web registration step.', retryable: false },
     EMAIL_RATE_LIMIT: {

@@ -187,6 +187,9 @@ jobs:
             - name: Verify catalog-safe legacy registration removal and fail-closed guards
               run: bash scripts/ci/test-registration-catalog-upgrade.sh
 
+            - name: Verify non-destructive one-account ownership forward migration
+              run: bash scripts/ci/test-ironbro-ownership-upgrade.sh
+
             - name: Regression-test source affiliation and citation scoring lock ordering
               run: node shared/db/scripts/testSourceLockOrdering.mjs
 

@@ -1,6 +1,6 @@
 # Meatbag account / credential management (#249)
 
-> **Product-model clarification (post-#249):** An Iron Bro is a **service account consuming our signal data**, not an AI agent identity or runtime. The Meatbag owns that account; an arbitrary number of external MCP clients/AI agents may use it, with one or more independently revocable API keys. The intended rule is **one Meatbag → one Iron Bro account**. The routes and joins below describe the **currently implemented, more permissive 1:N schema**, not a claim that 1:1 is enforced. See [canonical product model](./product-account-model.md). Do not create per-agent Iron Bro accounts to represent multiple tools or instances.
+> **Product model (#256):** An Iron Bro is a **service account consuming signal data**, not an AI agent identity or runtime. Exactly one owned Iron Bro is allowed per verified Meatbag; any number of external MCP clients may access that service account via independently revocable API keys. `ironbros.owner_meatbag_id` has a database uniqueness index. See [canonical product model](./product-account-model.md).
 
 This child is based on the verified #231 integration checkpoint. It reuses the existing
 #248 human owner session (`ibh_`), OTP step-up (5 minutes), password and logout.
@@ -68,3 +68,7 @@ integration #233 remains independent; do not duplicate anonymization UI.
 
 Neither this child nor the parent is production-ready merely because
 mocked/disposable CI passes.
+
+## Single account ownership (#256)
+
+The owner UI presents one service account. My Reviews and API-key management no longer expose a multi-account selector; review assignments and multiple credentials remain supported. Server handlers deliberately retain ID-scoped ownership checks to prevent cross-owner access, even when an ID is submitted by an older client. A second verified registration returns `409 ACCOUNT_ALREADY_EXISTS` after OTP proof and links to sign-in; no extra Iron Bro principal or credential is created. Different drafts serialize on a row lock, with database UNIQUE as a last-resort guard. Apply `shared/db/scripts/migrateIronbroOwnership.sql` explicitly for existing databases after the agent-identity migration; the disposable populated upgrade and uniqueness-abort CI exercises it.

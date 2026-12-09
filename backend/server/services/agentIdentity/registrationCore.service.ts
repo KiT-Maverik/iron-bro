@@ -24,12 +24,8 @@ import { McpHttpError } from '../mcp/mcp.errors.js';
 import { buildXClaimPost, fetchXPost, matchesXClaimPost, parseXPostUrl } from './xPostVerification.js';
 
 /**
- * Registration V2 backend. It is deliberately transport-independent: Child #246
- * owns MCP tools, #247 owns web routes and protected key delivery, #248 sessions.
- * Do not expose activateRegistrationForWeb or acknowledgeActivation over MCP.
- *
- * The existing V1 claim functions remain only as compatibility for the old
- * transport until #246/#247 switch atomically at integration (#231).
+ * Registration core for the single canonical flow. Protected activation and
+ * acknowledgement are web-only; neither is exposed to MCP.
  */
 const draftInput = z
     .object({
@@ -72,6 +68,23 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DraftAccess = z.infer<typeof draftInput>;
 type RegistrationStep = 'started' | 'emailVerified' | 'xVerified' | 'completed' | 'expired' | 'xLookups';
 const unavailable = () => new McpHttpError(404, 'REGISTRATION_NOT_FOUND', 'Registration not found');
+const existingAccount = () =>
+    new McpHttpError(409, 'ACCOUNT_ALREADY_EXISTS', 'This verified owner already has an Iron Bro account. Sign in.');
+/** Called only after mailbox control has been proven; never reveal owner existence to anonymous callers. */
+async function rejectAlreadyOwned(tx: Tx, email: string): Promise<void> {
+    const [owner] = await tx
+        .select({ id: Meatbags_Table.id })
+        .from(Meatbags_Table)
+        .where(eq(Meatbags_Table.email, email))
+        .limit(1);
+    if (!owner) return;
+    const [account] = await tx
+        .select({ id: Ironbros_Table.userId })
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.ownerMeatbagId, owner.id))
+        .limit(1);
+    if (account) throw existingAccount();
+}
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 const opaque = (prefix: string) => prefix + randomBytes(32).toString('base64url');
 
@@ -563,6 +576,8 @@ export async function startRegistrationX(raw: unknown) {
     return db.transaction(async (tx) => {
         const row = await readDraft(tx, input);
         verifyProof(input.proof, row.id, row.emailVerifiedAt);
+        if (!row.emailCiphertext) throw unavailable();
+        await rejectAlreadyOwned(tx, unseal(row.emailCiphertext, 'email'));
         if (!row.xStartedAt)
             await tx
                 .update(RegistrationDrafts_Table)
@@ -594,6 +609,8 @@ export async function verifyRegistrationX(raw: unknown) {
             row.id,
         );
         if (cachedResult(replay)) return { alreadyVerified: true as const, replay };
+        if (!row.emailCiphertext) throw unavailable();
+        await rejectAlreadyOwned(tx, unseal(row.emailCiphertext, 'email'));
         if (!row.xStartedAt) throw unavailable();
         if (row.xVerifiedAt) {
             if (row.xPostId === input.postId) {
@@ -722,12 +739,21 @@ export async function activateRegistrationForWeb(raw: unknown) {
             if (!row.xVerifiedAt || !row.emailCiphertext) throw unavailable();
             const email = unseal(row.emailCiphertext, 'email');
             await tx.insert(Meatbags_Table).values({ email }).onConflictDoNothing();
+            // Different registration drafts for the same email must serialize
+            // on the durable owner row BEFORE creating a principal or credential.
             const [owner] = await tx
                 .select({ id: Meatbags_Table.id })
                 .from(Meatbags_Table)
                 .where(eq(Meatbags_Table.email, email))
+                .for('update')
                 .limit(1);
             if (!owner) throw new Error('Verified owner lookup failed');
+            const [owned] = await tx
+                .select({ id: Ironbros_Table.userId })
+                .from(Ironbros_Table)
+                .where(eq(Ironbros_Table.ownerMeatbagId, owner.id))
+                .limit(1);
+            if (owned) throw existingAccount();
             const [user] = await tx.insert(Users_Table).values({}).returning({ id: Users_Table.id });
             if (!user) throw new Error('Failed to create Iron Bro principal');
             await tx.insert(Ironbros_Table).values({
@@ -767,8 +793,10 @@ export async function activateRegistrationForWeb(raw: unknown) {
             return { activated: true as const, ironbroId: user.id, meatbagId: owner.id, apiKey };
         });
     } catch (error) {
-        if (error && typeof error === 'object' && 'code' in error && error.code === '23505')
+        if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
+            if ('constraint' in error && error.constraint === 'ironbros_owner_meatbag_uq') throw existingAccount();
             throw new McpHttpError(409, 'USERNAME_TAKEN', 'Username is unavailable');
+        }
         throw error;
     }
 }

@@ -282,3 +282,66 @@ test('known provider/rate-limit errors are actionable while raw provider details
     assert.equal(resultBody(response).retryable, true);
     assert.equal(JSON.stringify(response).includes('tok_very_secret'), false);
 });
+
+test('verified duplicate owner is a permanent MCP conflict, never an outage or secret disclosure', async () => {
+    const paths: string[] = [];
+    setup(async (input, init) => {
+        paths.push(new URL(String(input)).pathname);
+        assert.equal(new Headers(init?.headers).get('x-ironbro-internal-key'), process.env.IRON_BRO_INTERNAL_API_KEY);
+        assert.equal(JSON.parse(String(init?.body)).proof, proof);
+        return Response.json(
+            {
+                code: 'ACCOUNT_ALREADY_EXISTS',
+                message: 'private@example.test ' + proof + ' ' + accessToken,
+                apiKey: 'ibak_secret',
+            },
+            { status: 409 },
+        );
+    });
+    const missingProof = await invokeRegistrationTool('get_registration_x_post', access);
+    assert.equal(resultBody(missingProof).code, 'INVALID_ARGUMENTS');
+    assert.equal(paths.length, 0);
+    const response = await invokeRegistrationTool('get_registration_x_post', { ...access, proof });
+    assert.equal(response.isError, true);
+    assert.deepEqual(resultBody(response), {
+        code: 'ACCOUNT_ALREADY_EXISTS',
+        message:
+            'This verified owner already has an Iron Bro account. Sign in and manage its API keys instead of registering another.',
+        retryable: false,
+    });
+    const verification = await invokeRegistrationTool('verify_registration_x_post', {
+        ...access,
+        proof,
+        idempotencyKey,
+        postId: '1234567890123456789',
+    });
+    assert.deepEqual(resultBody(verification), resultBody(response));
+    for (const result of [response, verification]) {
+        for (const secret of [proof, accessToken, 'private@example.test', 'ibak_secret']) {
+            assert.equal(JSON.stringify(result).includes(secret), false);
+        }
+    }
+    assert.deepEqual(paths, ['/api/mcp/auth/registration/x/post', '/api/mcp/auth/registration/x/verify']);
+    assert.equal(
+        Object.keys(registrationToolSpecs).some((name) => name.includes('activate')),
+        false,
+    );
+});
+
+test('registration idempotency conflicts distinguish permanent conflicts from pending operations', async () => {
+    for (const [code, retryable] of [
+        ['IDEMPOTENCY_CONFLICT', false],
+        ['IDEMPOTENCY_PENDING', true],
+    ] as const) {
+        setup(async () => Response.json({ code, message: 'private provider detail' }, { status: 409 }));
+        const response = await invokeRegistrationTool('verify_registration_x_post', {
+            ...access,
+            proof,
+            idempotencyKey,
+            postId: '1234567890123456789',
+        });
+        assert.equal(resultBody(response).code, code);
+        assert.equal(resultBody(response).retryable, retryable);
+        assert.equal(JSON.stringify(response).includes('private provider detail'), false);
+    }
+});

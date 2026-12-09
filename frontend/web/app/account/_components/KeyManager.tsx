@@ -23,11 +23,9 @@ async function callAccount(action: string, params: Record<string, string>) {
     return { ok: response.ok, status: response.status, data: (await response.json()) as Record<string, unknown> };
 }
 
-export function KeyManager({ agents, keys, initialAgent }: { agents: Agent[]; keys: Key[]; initialAgent?: string }) {
+export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const router = useRouter();
-    const [selected, setSelected] = useState(
-        agents.find((v) => v.ironbroId === initialAgent)?.ironbroId ?? agents[0]?.ironbroId ?? '',
-    );
+    const selected = agent?.ironbroId ?? '';
     const [pending, setPending] = useState<Pending | null>(null);
     // State updates are asynchronous; this ref serializes same-tick DOM activations.
     const inFlight = useRef(false);
@@ -132,33 +130,17 @@ export function KeyManager({ agents, keys, initialAgent }: { agents: Agent[]; ke
     return (
         <section className={styles.panel}>
             <h2>Manage API keys</h2>
-            {agents.length === 0 ? (
-                <p role="status">No Iron Bros yet. Register an agent before creating keys.</p>
+            {!agent ? (
+                <p role="status">No Iron Bro account yet. Register an account before creating keys.</p>
             ) : (
                 <>
-                    <label className={styles.field}>
-                        Iron Bro
-                        <select
-                            value={selected}
-                            disabled={busy || Boolean(secret)}
-                            onChange={(event) => {
-                                setSelected(event.target.value);
-                                pendingRef.current = null;
-                                setPending(null);
-                                setError(null);
-                                setMessage(null);
-                            }}
-                        >
-                            {agents.map((v) => (
-                                <option key={v.ironbroId} value={v.ironbroId}>
-                                    {v.displayName} (@{v.username})
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                    <p>
+                        <strong>{agent.displayName}</strong> (@{agent.username})
+                    </p>
                     <p className={styles.muted}>
                         Generate creates an additional valid key. Rotate creates a replacement and atomically revokes
-                        the selected old key. API keys grant only this Iron Bro&apos;s MCP access.
+                        the selected old key. API keys grant MCP access to this service account, not to individual agent
+                        instances.
                     </p>
                     <button
                         type="button"
