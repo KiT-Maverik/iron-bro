@@ -684,55 +684,91 @@ test('Canonical registration: anonymous MCP JSON-RPC → Next proxy → private 
     const username = 'v2-' + randomUUID().replaceAll('-', '');
     const idempotencyKey = randomUUID();
     const createInput = { username, displayName: 'Integrated V2 Agent', idempotencyKey };
-    const first = registrationResult(await registrationRpc('tools/call', { name: 'register_ironbro', arguments: createInput }));
+    const first = registrationResult(
+        await registrationRpc('tools/call', { name: 'register_ironbro', arguments: createInput }),
+    );
     assert.match(first.registrationId, /^[0-9a-f-]{36}$/);
     assert.match(first.accessToken, /^ibr_[A-Za-z0-9_-]{43}$/);
-    assert.equal(first.activationUrl, 'https://ironbro.mcp-pg-fixture.test/register/' + first.registrationId + '/' + first.accessToken);
+    assert.equal(
+        first.activationUrl,
+        'https://ironbro.mcp-pg-fixture.test/register/' + first.registrationId + '/' + first.accessToken,
+    );
     assert.equal(first.apiKey, undefined);
     assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0);
-    const repeated = registrationResult(await registrationRpc('tools/call', { name: 'register_ironbro', arguments: createInput }));
+    const repeated = registrationResult(
+        await registrationRpc('tools/call', { name: 'register_ironbro', arguments: createInput }),
+    );
     assert.deepEqual(repeated, first, 'MCP → Express create must use the durable replay receipt');
 
     const access = { registrationId: first.registrationId, accessToken: first.accessToken };
-    const foreign = registrationResult(await registrationRpc('tools/call', {
-        name: 'get_registration_status', arguments: { ...access, accessToken: 'ibr_' + 'a'.repeat(43) },
-    }));
+    const foreign = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'get_registration_status',
+            arguments: { ...access, accessToken: 'ibr_' + 'a'.repeat(43) },
+        }),
+    );
     assert.equal(foreign.code, 'REGISTRATION_NOT_FOUND');
     const email = 'v2-' + randomUUID() + '@example.test';
     const sendInput = { ...access, email, idempotencyKey: randomUUID() };
-    assert.equal(registrationResult(await registrationRpc('tools/call', {
-        name: 'send_registration_email_otp', arguments: sendInput,
-    })).sent, true);
-    assert.equal(registrationResult(await registrationRpc('tools/call', {
-        name: 'send_registration_email_otp', arguments: sendInput,
-    })).sent, true);
+    assert.equal(
+        registrationResult(
+            await registrationRpc('tools/call', {
+                name: 'send_registration_email_otp',
+                arguments: sendInput,
+            }),
+        ).sent,
+        true,
+    );
+    assert.equal(
+        registrationResult(
+            await registrationRpc('tools/call', {
+                name: 'send_registration_email_otp',
+                arguments: sendInput,
+            }),
+        ).sent,
+        true,
+    );
     const code = emailedCodes.get(email);
     assert.match(code ?? '', /^[0-9]{8}$/);
-    const verified = registrationResult(await registrationRpc('tools/call', {
-        name: 'verify_registration_email_otp', arguments: { ...access, code, idempotencyKey: randomUUID() },
-    }));
+    const verified = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'verify_registration_email_otp',
+            arguments: { ...access, code, idempotencyKey: randomUUID() },
+        }),
+    );
     assert.match(verified.proof, /^ibproof_[A-Za-z0-9_-]{43}$/);
     const proof = verified.proof as string;
 
-    const post = registrationResult(await registrationRpc('tools/call', {
-        name: 'get_registration_x_post', arguments: { ...access, proof },
-    }));
+    const post = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'get_registration_x_post',
+            arguments: { ...access, proof },
+        }),
+    );
     expectedXPostText = post.postText;
     assert.match(expectedXPostText, /Claim code: IB-/);
-    const verifiedPost = registrationResult(await registrationRpc('tools/call', {
-        name: 'verify_registration_x_post',
-        arguments: { ...access, proof, postId: expectedXPostId, idempotencyKey: randomUUID() },
-    }));
+    const verifiedPost = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'verify_registration_x_post',
+            arguments: { ...access, proof, postId: expectedXPostId, idempotencyKey: randomUUID() },
+        }),
+    );
     assert.deepEqual(verifiedPost, { verified: true });
-    const status = registrationResult(await registrationRpc('tools/call', {
-        name: 'get_registration_status', arguments: access,
-    }));
+    const status = registrationResult(
+        await registrationRpc('tools/call', {
+            name: 'get_registration_status',
+            arguments: access,
+        }),
+    );
     assert.equal(status.step, 'activation');
     assert.equal(status.activationUrl, first.activationUrl);
     assert.ok(!JSON.stringify(status).includes(email), 'MCP status must not return the verified mailbox');
     assert.ok(!JSON.stringify({ first, repeated, foreign, verified, post, verifiedPost, status }).includes('ibak_'));
-    assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0,
-        'MCP must not activate an agent or issue any credential');
+    assert.equal(
+        (await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length,
+        0,
+        'MCP must not activate an agent or issue any credential',
+    );
 });
 
 test('merged modal OTP handler → canonical signed client → real Express/PostgreSQL → SSR and logout', async () => {
@@ -764,7 +800,8 @@ test('merged modal OTP handler → canonical signed client → real Express/Post
             agentCookie: AGENT_COOKIE,
             secureCookie: false,
         });
-    const { verifyNavigationSession } = await import('../../frontend/web/app/_components/navigationSessionTransport.js');
+    const { verifyNavigationSession } =
+        await import('../../frontend/web/app/_components/navigationSessionTransport.js');
     const { authenticateHuman } = await import('../../backend/server/services/auth/meatbagAuth.service.js');
     const { dispatchPendingAuthMail } = await import('../../backend/server/services/auth/mailOutbox.js');
 
@@ -780,7 +817,9 @@ test('merged modal OTP handler → canonical signed client → real Express/Post
 
     const start = await modal(
         new NextRequest(origin + '/api/auth/modal-otp/start', {
-            method: 'POST', headers: loginHeaders, body: JSON.stringify({ email }),
+            method: 'POST',
+            headers: loginHeaders,
+            body: JSON.stringify({ email }),
         }),
         { params: Promise.resolve({ action: 'start' }) },
     );

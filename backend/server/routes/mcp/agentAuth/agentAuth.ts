@@ -56,7 +56,10 @@ const registrationAccessInput = z
     })
     .strict();
 const registrationSendInput = registrationAccessInput.extend({ email: z.email().max(254), idempotencyKey: z.uuid() });
-const registrationOtpInput = registrationAccessInput.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid() });
+const registrationOtpInput = registrationAccessInput.extend({
+    code: z.string().regex(/^[0-9]{8}$/),
+    idempotencyKey: z.uuid(),
+});
 const registrationXInput = registrationAccessInput.extend({ proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/) });
 const registrationVerifyXInput = registrationXInput.extend({
     postId: z.string().regex(/^[0-9]{10,20}$/),

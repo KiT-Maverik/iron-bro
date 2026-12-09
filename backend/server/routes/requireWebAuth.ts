@@ -18,8 +18,11 @@ export const requireWebSession: RequestHandler = async (req, res, next) => {
             const owner = await authenticateHuman(token);
             // Review APIs are agent-scoped. Never silently choose one agent
             // when an owner has several: sign in to the intended agent instead.
-            const agents = await db.select({ userId: Ironbros_Table.userId }).from(Ironbros_Table)
-                .where(eq(Ironbros_Table.ownerMeatbagId, owner.meatbagId)).limit(2);
+            const agents = await db
+                .select({ userId: Ironbros_Table.userId })
+                .from(Ironbros_Table)
+                .where(eq(Ironbros_Table.ownerMeatbagId, owner.meatbagId))
+                .limit(2);
             if (agents.length !== 1) throw new Error('Ambiguous owner agent scope');
             context.webUserId = agents[0]!.userId;
             context.webPrincipalType = 'human';

@@ -44,8 +44,9 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error('Legacy company column is not allowed; apply migrateReportDataMinimization.sql');
     }
 
-    const stale = ['agent_claims', 'registration_flows', 'review_web_login_codes', 'review_web_sessions']
-        .filter((name) => present.has(name));
+    const stale = ['agent_claims', 'registration_flows', 'review_web_login_codes', 'review_web_sessions'].filter(
+        (name) => present.has(name),
+    );
     if (stale.length) throw new Error('Legacy registration/auth schema still present: ' + stale.join(', '));
 
     const affiliationTriggers = await client.query<{ name: string }>(`

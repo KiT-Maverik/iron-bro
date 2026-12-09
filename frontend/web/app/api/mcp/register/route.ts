@@ -12,12 +12,16 @@ const handler = createMcpHandler(registerRegistrationTools, {
 /** Both explicit enablement and real shared-edge protection must be configured. */
 export const POST = (request: Request) => {
     if (process.env.IRON_BRO_REGISTRATION_ENABLED !== 'true') {
-        return Response.json({ code: 'REGISTRATION_DISABLED', message: 'Registration is not available' },
-            { status: 503, headers: { 'Cache-Control': 'no-store' } });
+        return Response.json(
+            { code: 'REGISTRATION_DISABLED', message: 'Registration is not available' },
+            { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
     }
     if (process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED !== 'true') {
-        return Response.json({ code: 'REGISTRATION_EDGE_PROTECTION_REQUIRED', message: 'Registration is not available' },
-            { status: 503, headers: { 'Cache-Control': 'no-store' } });
+        return Response.json(
+            { code: 'REGISTRATION_EDGE_PROTECTION_REQUIRED', message: 'Registration is not available' },
+            { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
     }
     return handler(request);
 };
