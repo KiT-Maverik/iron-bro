@@ -1,4 +1,4 @@
-/** Trusted only when category is loaded from the published signal row. */
+/** Trusted only when category comes from the persisted revision issued for this check. */
 export const SECURITY_SIGNAL_CATEGORY = 'SEC' as const;
 export const SECURITY_AUTHORIZATION_PATH = '/reviews/security-authorization';
 

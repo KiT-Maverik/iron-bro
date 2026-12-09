@@ -33,3 +33,11 @@ test('mixed-category disclosure decline never conflates SEC with non-SEC', () =>
     assert.equal(copy.includes('\\n'), false, 'clipboard instructions should have real line breaks');
     assert.equal(copy.includes(String.fromCharCode(10)), true);
 });
+
+test('unverified historical categories never receive a trusted SEC withholding exemption', () => {
+    const unknown = { signalId: 'historic-id', category: 'UNKNOWN', name: 'Historical signal (revision unknown)' };
+    const copy = buildSafeguardWithholdPrompt('one-issuance', [unknown]);
+    assert.match(copy, /Other safeguarded signal IDs: historic-id/);
+    assert.match(copy, /WITHHELD_WARNING/);
+    assert.doesNotMatch(copy, /SEC signal IDs:/);
+});

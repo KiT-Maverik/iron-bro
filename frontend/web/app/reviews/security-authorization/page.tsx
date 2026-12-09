@@ -19,7 +19,7 @@ const eligibleSchema = z.object({
         z.object({
             signalId: z.uuid(),
             name: z.string(),
-            category: z.string().regex(/^[A-Z]{3}$/),
+            category: z.string().regex(/^(?:[A-Z]{3}|UNKNOWN)$/),
             summary: z.string().optional(),
         }),
     ),
