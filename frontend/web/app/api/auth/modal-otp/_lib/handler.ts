@@ -7,6 +7,7 @@ import { type AuthPost, isOriginAuthorized, runModalOtp } from './protocol';
  */
 export type ModalOtpDependencies = {
     post: AuthPost;
+    clientHeaders: (request: NextRequest) => Record<string, string>;
     ownerCookie: string;
     agentCookie: string;
     secureCookie: boolean;
@@ -79,10 +80,21 @@ export async function handleModalOtp(
         return privateJson({ code: 'INVALID_REQUEST' }, 400);
     }
     try {
-        const result = await runModalOtp(action, raw, deps.post, {
-            owner: request.cookies.get(deps.ownerCookie)?.value,
-            agent: request.cookies.get(deps.agentCookie)?.value,
-        });
+        const result = await runModalOtp(
+            action,
+            raw,
+            (path, body, token) =>
+                deps.post(
+                    path,
+                    body,
+                    token,
+                    path.startsWith('/api/web/owner/login/email/') ? deps.clientHeaders(request) : undefined,
+                ),
+            {
+                owner: request.cookies.get(deps.ownerCookie)?.value,
+                agent: request.cookies.get(deps.agentCookie)?.value,
+            },
+        );
 
         let maxAge = 0;
         if (result.session) {
