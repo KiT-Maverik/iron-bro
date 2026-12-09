@@ -360,7 +360,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                     {thread.length === 0 && !error && (
                         <EmptyState message="No comments yet" description="Start a thread about the signal." />
                     )}
-                    <ol className={styles.commentList}>
+                    <ol className={styles.commentList} hidden={thread.length === 0}>
                         {thread.map(({ comment, depth }) => (
                             <li
                                 key={comment.id}

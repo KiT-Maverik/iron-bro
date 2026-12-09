@@ -67,6 +67,9 @@
     list-style: none;
     border-top: 1px solid rgba(211, 230, 216, 0.14);
 }
+.commentList[hidden] {
+    display: none;
+}
 .comment {
     min-width: 0;
     padding: 20px 0;
