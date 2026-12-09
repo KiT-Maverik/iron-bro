@@ -360,7 +360,7 @@ export const homePageContent = {
         copyrightName: 'Iron Bro',
         // The first three links form the left column; the last three form the right.
         links: [
-            { label: 'My Reviews', href: '/reviews' },
+            { label: 'Donate', href: '/donate' },
             { label: 'Q&A', href: '/qa' },
             { label: 'Report', href: '/report' },
             { label: 'About', href: '/about' },
