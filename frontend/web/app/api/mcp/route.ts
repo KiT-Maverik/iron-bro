@@ -24,6 +24,11 @@ import {
     registerProposeSignalPublication,
     registerSubmitFeedback,
     registerReport,
+    registerCreateSignalComment,
+    registerGetSignalComments,
+    registerVoteSignalComment,
+    registerDeleteSignalComment,
+    registerReportSignalComment,
 } from '../../../mcp';
 import { IRON_BRO_SERVER_INSTRUCTIONS } from '../../../mcp/serverInstructions';
 
@@ -59,6 +64,11 @@ const handler = createMcpHandler(
         registerAddSignal(server);
         registerProposeSignalPublication(server);
         registerSubmitFeedback(server);
+        registerCreateSignalComment(server);
+        registerGetSignalComments(server);
+        registerVoteSignalComment(server);
+        registerDeleteSignalComment(server);
+        registerReportSignalComment(server);
     },
     {
         serverInfo: { name: 'iron-bro', version: '0.1.0' },

@@ -216,12 +216,12 @@ test('completed empty review has null score and a valid finite offline format', 
 });
 
 test('SQL pagination reads an oversized closed review without applying the complete-export cap', async () => {
-    // 20,001 checks exceeds v1 export's 20k limit. Reuse 100 signals across
-    // 201 distinct deliveries to exercise real SQL paging rather than mock arrays.
+    // 20,001 checks exceeds v1 export's 20k limit. Reuse 50 signals across
+    // 401 distinct deliveries to exercise real SQL paging rather than mock arrays.
     const extraSignals = await db
         .insert(Signals_Table)
         .values(
-            Array.from({ length: 99 }, (_, i): typeof Signals_Table.$inferInsert => ({
+            Array.from({ length: 49 }, (_, i): typeof Signals_Table.$inferInsert => ({
                 slug: 'review-pagination-' + i + '-' + randomUUID(),
                 name: 'SQL pagination test ' + i,
                 summary: 'Large completed review pagination regression',
@@ -249,7 +249,7 @@ test('SQL pagination reads an oversized closed review without applying the compl
         const deliveries = await tx
             .insert(SignalDeliveries_Table)
             .values(
-                Array.from({ length: 201 }, (_, i) => ({
+                Array.from({ length: 401 }, (_, i) => ({
                     reviewSessionId: largeReviewId,
                     idempotencyKey: randomUUID(),
                     issuanceFingerprint: i.toString(16).padStart(64, '0'),
@@ -269,7 +269,7 @@ test('SQL pagination reads an oversized closed review without applying the compl
             })),
         );
         const rows = deliveries.flatMap((delivery, i) =>
-            (i === 200 ? identifiers.slice(0, 1) : identifiers).map((id) => ({
+            (i === 400 ? identifiers.slice(0, 1) : identifiers).map((id) => ({
                 signalDeliveryId: delivery.id,
                 signalId: id,
                 checkStatus: 'served' as const,
@@ -300,7 +300,7 @@ test('SQL pagination reads an oversized closed review without applying the compl
     assert.equal(last.checks.length, 1);
     assert.equal(last.hasNextPage, false);
     assert.ok(last.checks[0]!.deliveryOrdinal >= 0);
-    assert.ok(last.checks[0]!.deliveryOrdinal < 201);
+    assert.ok(last.checks[0]!.deliveryOrdinal < 401);
     await assert.rejects(
         exportClosedReviewJson(largeReviewId, ownerId),
         (error: unknown) => error instanceof McpHttpError && error.status === 413 && error.code === 'REVIEW_TOO_LARGE',

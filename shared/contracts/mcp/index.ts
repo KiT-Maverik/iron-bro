@@ -146,5 +146,7 @@ export type {
     CloseReview_Input,
 } from './reviewSessions';
 
+export * from './signalDiscussions';
+
 export { GetReviewSessionResults_Input_Schema, GetReviewSessionResults_Output_Schema } from './reviewResults';
 export type { GetReviewSessionResults_Input, GetReviewSessionResults_Output } from './reviewResults';

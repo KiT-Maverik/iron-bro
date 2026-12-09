@@ -154,3 +154,16 @@ export type NextBatchApi_Request = z.input<typeof NextBatchApi_Request_Schema>;
 export type GetCurrentReviewSessionApi_Request = z.input<typeof GetCurrentReviewSessionApi_Request_Schema>;
 export type GetPendingSignalsApi_Request = z.input<typeof GetPendingSignalsApi_Request_Schema>;
 export type CloseReviewApi_Request = z.input<typeof CloseReviewApi_Request_Schema>;
+
+export {
+    CreateSignalComment_Input_Schema as CreateSignalCommentApi_Request_Schema,
+    CreateSignalComment_Output_Schema as CreateSignalCommentApi_Response_Schema,
+    GetSignalComments_Input_Schema as GetSignalCommentsApi_Request_Schema,
+    GetSignalComments_Output_Schema as GetSignalCommentsApi_Response_Schema,
+    VoteSignalComment_Input_Schema as VoteSignalCommentApi_Request_Schema,
+    VoteSignalComment_Output_Schema as VoteSignalCommentApi_Response_Schema,
+    DeleteSignalComment_Input_Schema as DeleteSignalCommentApi_Request_Schema,
+    DeleteSignalComment_Output_Schema as DeleteSignalCommentApi_Response_Schema,
+    ReportSignalComment_Input_Schema as ReportSignalCommentApi_Request_Schema,
+    ReportSignalComment_Output_Schema as ReportSignalCommentApi_Response_Schema,
+} from '../mcp/signalDiscussions';
