@@ -48,11 +48,18 @@ globalThis.fetch = async (input, init) => {
     if (url.startsWith('https://api.x.com/2/tweets/')) {
         lookups++;
         if (providerStatus !== 200) return new Response('{}', { status: providerStatus });
-        return new Response(JSON.stringify({ data: {
-            id: postId, text: postText.replace('https://ironbro.dev', 'https://t.co/ibtest'),
-            author_id: '9182719', created_at: new Date(Date.now() + 1000).toISOString(),
-            entities: { urls: [{ expanded_url: 'https://ironbro.dev/' }] },
-        } }), { status: 200 });
+        return new Response(
+            JSON.stringify({
+                data: {
+                    id: postId,
+                    text: postText.replace('https://ironbro.dev', 'https://t.co/ibtest'),
+                    author_id: '9182719',
+                    created_at: new Date(Date.now() + 1000).toISOString(),
+                    entities: { urls: [{ expanded_url: 'https://ironbro.dev/' }] },
+                },
+            }),
+            { status: 200 },
+        );
     }
     throw new Error('Unexpected outbound host ' + url);
 };
@@ -97,12 +104,20 @@ test('V2 draft remains inactive, verifies OTP and one X lookup, activates once a
     assert.equal((await verifyAgentKey(first.apiKey)).claimed, true);
     const retried = await activateRegistrationForWeb({ ...access, proof });
     assert.deepEqual(retried, first, 'lost HTTP response must not issue a second key');
-    assert.equal((await db.select().from(AgentCredentials_Table).where(eq(AgentCredentials_Table.userId, first.ironbroId))).length, 1);
-    await assert.rejects(getRegistrationStatus(access), (error: unknown) =>
-        error instanceof McpHttpError && error.status === 404);
+    assert.equal(
+        (await db.select().from(AgentCredentials_Table).where(eq(AgentCredentials_Table.userId, first.ironbroId)))
+            .length,
+        1,
+    );
+    await assert.rejects(
+        getRegistrationStatus(access),
+        (error: unknown) => error instanceof McpHttpError && error.status === 404,
+    );
     await acknowledgeRegistrationActivation({ ...access, proof });
-    await assert.rejects(activateRegistrationForWeb({ ...access, proof }), (error: unknown) =>
-        error instanceof McpHttpError && error.status === 404);
+    await assert.rejects(
+        activateRegistrationForWeb({ ...access, proof }),
+        (error: unknown) => error instanceof McpHttpError && error.status === 404,
+    );
     assert.equal((await verifyAgentKey(first.apiKey)).claimed, true, 'cleanup must never delete a real principal/key');
     const stats = await db.select().from(RegistrationFunnelDaily_Table);
     assert.ok(stats.some((row) => row.source === 'mcp' && row.completed >= 1 && row.xVerified >= 1));
@@ -116,11 +131,15 @@ test('provider 429 does not consume an X user attempt, reused X IDs remain rejec
     const { proof } = await verifyRegistrationEmailOtp({ ...accessA, code: lastOtp });
     postText = (await startRegistrationX({ ...accessA, proof })).postText;
     providerStatus = 429;
-    await assert.rejects(verifyRegistrationX({ ...accessA, proof, postId }), (error: unknown) =>
-        error instanceof McpHttpError && error.code === 'X_RATE_LIMITED');
+    await assert.rejects(
+        verifyRegistrationX({ ...accessA, proof, postId }),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'X_RATE_LIMITED',
+    );
     providerStatus = 200;
-    const [before] = await db.select({ attempts: RegistrationDrafts_Table.xAttempts })
-        .from(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, accessA.registrationId));
+    const [before] = await db
+        .select({ attempts: RegistrationDrafts_Table.xAttempts })
+        .from(RegistrationDrafts_Table)
+        .where(eq(RegistrationDrafts_Table.id, accessA.registrationId));
     assert.equal(before?.attempts, 0);
     await verifyRegistrationX({ ...accessA, proof, postId });
     const accessB = await createRegistration({ source: 'web', username: uniqueUsername(), displayName: 'X V2 Second' });
@@ -134,17 +153,33 @@ test('provider 429 does not consume an X user attempt, reused X IDs remain rejec
 });
 
 test('fixed one-hour expiry and idempotent cleanup preserve only aggregates', async () => {
-    const access = await createRegistration({ source: 'mcp', username: uniqueUsername(), displayName: 'Expired V2 Draft' });
+    const access = await createRegistration({
+        source: 'mcp',
+        username: uniqueUsername(),
+        displayName: 'Expired V2 Draft',
+    });
     const past = new Date(Date.now() - 2 * 60 * 60_000);
-    await db.update(RegistrationDrafts_Table).set({
-        createdAt: past, expiresAt: new Date(past.getTime() + 60 * 60_000),
-    }).where(eq(RegistrationDrafts_Table.id, access.registrationId));
-    await assert.rejects(getRegistrationStatus(access), (error: unknown) =>
-        error instanceof McpHttpError && error.status === 404);
+    await db
+        .update(RegistrationDrafts_Table)
+        .set({
+            createdAt: past,
+            expiresAt: new Date(past.getTime() + 60 * 60_000),
+        })
+        .where(eq(RegistrationDrafts_Table.id, access.registrationId));
+    await assert.rejects(
+        getRegistrationStatus(access),
+        (error: unknown) => error instanceof McpHttpError && error.status === 404,
+    );
     const cleaned = await cleanupRegistrationDrafts();
     assert.ok(cleaned.expired >= 1);
-    assert.ok(!(await db.select().from(RegistrationDrafts_Table)
-        .where(eq(RegistrationDrafts_Table.id, access.registrationId))).length);
+    assert.ok(
+        !(
+            await db
+                .select()
+                .from(RegistrationDrafts_Table)
+                .where(eq(RegistrationDrafts_Table.id, access.registrationId))
+        ).length,
+    );
     const again = await cleanupRegistrationDrafts();
     assert.equal(again.expired, 0);
     const stats = await db.select().from(RegistrationFunnelDaily_Table);
