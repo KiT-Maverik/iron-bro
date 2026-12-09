@@ -5,6 +5,7 @@ DECLARE required text;
 BEGIN
     FOREACH required IN ARRAY ARRAY[
         'users','ironbros','meatbags','agent_credentials','agent_claims','registration_flows','human_stepups',
+        'registration_drafts','registration_used_x_posts','registration_funnel_daily','registration_actions',
         'signals','signal_category_counters','sources','signal_sources',
         'signal_proposal_sources','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
         'signal_deliveries','review_ci_tokens','review_checks','technology_aliases',

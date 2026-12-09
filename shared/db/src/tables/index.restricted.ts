@@ -47,6 +47,14 @@ export { HumanStepups_Table } from './agentIdentity.table';
 export { RegistrationFlows_Table } from './agentIdentity.table';
 
 export {
+    RegistrationDrafts_Table,
+    RegistrationUsedXPosts_Table,
+    RegistrationFunnelDaily_Table,
+} from './registrationDraft.table';
+
+export { RegistrationActions_Table } from './registrationDraft.table';
+
+export {
     MeatbagPasswords_Table,
     MeatbagSessions_Table,
     MeatbagLoginOtps_Table,
