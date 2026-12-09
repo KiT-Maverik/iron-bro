@@ -564,7 +564,12 @@ async function issueSignals(
                 const published = await tx
                     .select({ id: Signals_Table.id, revisionId: Signals_Table.publishedRevisionId })
                     .from(Signals_Table)
-                    .where(inArray(Signals_Table.id, signals.map((signal) => signal.id)))
+                    .where(
+                        inArray(
+                            Signals_Table.id,
+                            signals.map((signal) => signal.id),
+                        ),
+                    )
                     .for('share');
                 const revisionIds = new Map(published.map((row) => [row.id, row.revisionId]));
                 if (signals.some((signal) => !revisionIds.get(signal.id))) {
