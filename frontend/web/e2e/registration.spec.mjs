@@ -53,8 +53,11 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     expect(unauthenticated.headers()['referrer-policy']).toBe('no-referrer');
     expect((await unauthenticated.json()).code).toBe('EMAIL_PROOF_REQUIRED');
     const crossOrigin = await request.post(activateUrl, {
-        headers: { origin: 'https://attacker.example', 'content-type': 'application/json',
-            'sec-fetch-site': 'cross-site' },
+        headers: {
+            origin: 'https://attacker.example',
+            'content-type': 'application/json',
+            'sec-fetch-site': 'cross-site',
+        },
         data: { registrationId, accessToken },
     });
     expect(crossOrigin.status()).toBe(403);
@@ -73,16 +76,19 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     await password.fill('CorrectLongPassword$12345');
     await page.locator('input#confirm-password').fill('CorrectLongPassword$12345');
     const continuationUrl = page.url();
-    const activationResponse = page.waitForResponse((response) =>
-        response.url().endsWith('/api/registration/activate') && response.request().method() === 'POST',
+    const activationResponse = page.waitForResponse(
+        (response) => response.url().endsWith('/api/registration/activate') && response.request().method() === 'POST',
     );
 
     // Same-tick double-submit bypasses disabled-button rendering; only a synchronous
     // in-flight guard can prevent two activation HTTP calls / owner sessions.
-    await page.locator('form').last().evaluate((form) => {
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    });
+    await page
+        .locator('form')
+        .last()
+        .evaluate((form) => {
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        });
     const activation = await activationResponse;
     expect(activation.status()).toBe(200);
     expect(activation.headers()['cache-control']).toContain('no-store');
@@ -100,7 +106,9 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     expect(verifiedProof.httpOnly).toBe(true);
     expect(cookies.every((cookie) => !cookie.value.startsWith('ibak_'))).toBe(true);
 
-    await expect(page.getByRole('region', { name: 'One-time API key' }).locator('code')).toHaveText(/^ibak_[A-Za-z0-9_-]{43}$/);
+    await expect(page.getByRole('region', { name: 'One-time API key' }).locator('code')).toHaveText(
+        /^ibak_[A-Za-z0-9_-]{43}$/,
+    );
     const apiKeyText = await page.getByRole('region', { name: 'One-time API key' }).locator('code').textContent();
     expect(page.url()).not.toContain(apiKeyText);
     await expect(page.getByText('Initial password configured.')).toBeVisible();
@@ -125,7 +133,10 @@ test('agent-verified email resumes by fresh OTP without browser proof', async ({
     await expect(page.getByRole('heading', { name: '2. Publish verification on X' })).toBeVisible();
 });
 
-test('agent-verified-X resumes at activation only after browser re-verifies the owner email', async ({ page, request }) => {
+test('agent-verified-X resumes at activation only after browser re-verifies the owner email', async ({
+    page,
+    request,
+}) => {
     const res = await request.get(api + '/_reset_registration?phase=activation');
     const { registrationId, accessToken } = await res.json();
     await page.goto('/register/' + registrationId + '/' + accessToken);

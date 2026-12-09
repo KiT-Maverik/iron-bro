@@ -77,7 +77,11 @@ const server = createServer(async (req, res) => {
         });
     }
     if (req.url === '/_registration_stats') {
-        return respond(res, 200, { phase: registration.phase, xVerifyRequests: registration.xVerifyRequests, activationRequests: registration.activationRequests });
+        return respond(res, 200, {
+            phase: registration.phase,
+            xVerifyRequests: registration.xVerifyRequests,
+            activationRequests: registration.activationRequests,
+        });
     }
     if (req.url === '/api/web/owner/me') {
         return req.headers.authorization === `Bearer ${token}`

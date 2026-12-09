@@ -43,7 +43,9 @@ const { verifyPassword } = await import('./passwords.js');
 
 const app = express().use(express.json()).use(webRegistrationRouter).use(agentAuthRouter);
 const clientId = createHmac('sha256', secret).update('auth-client:203.0.113.247').digest('hex');
-const clientSig = createHmac('sha256', secret).update('auth-client-proof:' + clientId).digest('hex');
+const clientSig = createHmac('sha256', secret)
+    .update('auth-client-proof:' + clientId)
+    .digest('hex');
 const internal = { 'x-ironbro-internal-key': secret };
 const headers = {
     ...internal,
@@ -52,7 +54,10 @@ const headers = {
 };
 
 function post(action: string, body: Record<string, unknown>) {
-    return supertest(app).post('/api/web/registration/' + action).set(headers).send(body);
+    return supertest(app)
+        .post('/api/web/registration/' + action)
+        .set(headers)
+        .send(body);
 }
 function randomUser() {
     return 'web-reg-' + randomBytes(5).toString('hex');
@@ -138,11 +143,15 @@ test('real private Express route enforces trusted-client and capability/proof bo
     const email = username + '@example.test';
 
     const noServiceKey = await supertest(app).post('/api/web/registration/create').send({
-        username, displayName: 'Test Iron Bro', email, idempotencyKey: randomUUID(),
+        username,
+        displayName: 'Test Iron Bro',
+        email,
+        idempotencyKey: randomUUID(),
     });
     assert.equal(noServiceKey.status, 401);
     const noClient = await supertest(app)
-        .post('/api/web/registration/create').set(internal)
+        .post('/api/web/registration/create')
+        .set(internal)
         .send({ username, displayName: 'Test Iron Bro', email, idempotencyKey: randomUUID() });
     assert.equal(noClient.status, 403);
 
@@ -164,14 +173,25 @@ test('real private Express route enforces trusted-client and capability/proof bo
     assert.equal(canonical.status, 200);
     canonicalPost = canonical.body.postText as string;
     requestedPostId = postId();
-    assert.equal((await post('x/verify', { ...access, proof, postId: requestedPostId, idempotencyKey: randomUUID() })).status, 200);
+    assert.equal(
+        (await post('x/verify', { ...access, proof, postId: requestedPostId, idempotencyKey: randomUUID() })).status,
+        200,
+    );
     assert.equal((await post('activate', { ...access, proof: 'ibproof_' + 'x'.repeat(43) })).status, 404);
     const untrustedActivation = await supertest(app)
-        .post('/api/web/registration/activate').send({ ...access, proof });
+        .post('/api/web/registration/activate')
+        .send({ ...access, proof });
     assert.equal(untrustedActivation.status, 401);
-    assert.equal((await supertest(app)
-        .post('/auth/registration/activate').set(internal).send({ ...access, proof })).status, 404,
-        'MCP registration surface must not expose protected Web activation');
+    assert.equal(
+        (
+            await supertest(app)
+                .post('/auth/registration/activate')
+                .set(internal)
+                .send({ ...access, proof })
+        ).status,
+        404,
+        'MCP registration surface must not expose protected Web activation',
+    );
     assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0);
 });
 
@@ -181,7 +201,9 @@ test('real Web activation owns existing verified Meatbag, stores password, repla
     const [preexistingOwner] = await db.insert(Meatbags_Table).values({ email }).returning({ id: Meatbags_Table.id });
     const access = await createDraft(username, email);
     const proof = await completeVerification(access, email);
-    const ownerBefore = await db.select().from(MeatbagSessions_Table)
+    const ownerBefore = await db
+        .select()
+        .from(MeatbagSessions_Table)
         .where(eq(MeatbagSessions_Table.meatbagId, preexistingOwner.id));
     assert.equal(ownerBefore.length, 0, 'No owner session before Web activation');
     const verifiedStatus = await post('status', { ...access, proof });
@@ -201,9 +223,11 @@ test('real Web activation owns existing verified Meatbag, stores password, repla
     assert.equal(key.claimed, true);
     const [ownerRecord] = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username));
     assert.equal(ownerRecord.ownerMeatbagId, preexistingOwner.id);
-    const [stored] = await db.select().from(MeatbagPasswords_Table)
+    const [stored] = await db
+        .select()
+        .from(MeatbagPasswords_Table)
         .where(eq(MeatbagPasswords_Table.meatbagId, preexistingOwner.id));
-    assert.ok(stored && await verifyPassword(password, stored.passwordHash));
+    assert.ok(stored && (await verifyPassword(password, stored.passwordHash)));
     assert.equal((await signInWithPassword(email, password)).scope, 'human');
 
     const replay = await post('activate', { ...access, proof, password });
@@ -211,7 +235,9 @@ test('real Web activation owns existing verified Meatbag, stores password, repla
     assert.equal(replay.body.apiKey, first.body.apiKey, 'Lost-response retry must preserve the exact key');
     assert.equal(replay.body.ironbroId, first.body.ironbroId);
     assert.equal(replay.body.passwordAdded, false, 'A replay cannot overwrite the first password');
-    const credentials = await db.select().from(AgentCredentials_Table)
+    const credentials = await db
+        .select()
+        .from(AgentCredentials_Table)
         .where(eq(AgentCredentials_Table.userId, first.body.ironbroId));
     assert.equal(credentials.length, 1, 'Replay must not create another agent/key');
     assert.equal((await post('status', access)).status, 404, 'Completed status is concealed even before cleanup');
@@ -220,8 +246,11 @@ test('real Web activation owns existing verified Meatbag, stores password, repla
     assert.equal(acknowledged.body.acknowledged, true);
     assert.equal((await post('activate', { ...access, proof })).status, 404);
     assert.equal((await post('ack', { ...access, proof })).status, 404);
-    assert.equal((await db.select().from(RegistrationDrafts_Table)
-        .where(eq(RegistrationDrafts_Table.id, access.registrationId))).length, 0);
+    assert.equal(
+        (await db.select().from(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, access.registrationId)))
+            .length,
+        0,
+    );
     assert.equal((await verifyAgentKey(first.body.apiKey)).claimed, true);
 });
 
@@ -243,11 +272,20 @@ test('existing owner password cannot be reset via another registration, and expi
 
     const expired = await createDraft(randomUser(), randomUser() + '@example.test');
     const past = new Date(Date.now() - 2 * 60 * 60_000);
-    await db.update(RegistrationDrafts_Table).set({ createdAt: past, expiresAt: new Date(past.getTime() + 60 * 60_000) })
+    await db
+        .update(RegistrationDrafts_Table)
+        .set({ createdAt: past, expiresAt: new Date(past.getTime() + 60 * 60_000) })
         .where(eq(RegistrationDrafts_Table.id, expired.registrationId));
     assert.equal((await post('status', expired)).status, 404);
-    assert.equal((await post('email/send', {
-        ...expired, email: randomUser() + '@example.test', idempotencyKey: randomUUID(),
-    })).status, 404);
+    assert.equal(
+        (
+            await post('email/send', {
+                ...expired,
+                email: randomUser() + '@example.test',
+                idempotencyKey: randomUUID(),
+            })
+        ).status,
+        404,
+    );
     assert.equal((await post('activate', { ...expired, proof: 'ibproof_' + 'a'.repeat(43) })).status, 404);
 });
