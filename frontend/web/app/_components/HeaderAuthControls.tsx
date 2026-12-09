@@ -113,20 +113,24 @@ export function HeaderAuthControls({
     }, [open, phase, router]);
 
     useEffect(() => {
-        if (identity === 'anonymous') return;
         const refresh = () => router.refresh();
         const onVisibility = () => {
             if (document.visibilityState === 'visible') refresh();
         };
+        // A temporarily unverifiable cookie can render a guest header. Recheck
+        // on focus even while anonymous, without polling every visitor.
         window.addEventListener('focus', refresh);
         document.addEventListener('visibilitychange', onVisibility);
-        const interval = window.setInterval(() => {
-            if (document.visibilityState === 'visible') refresh();
-        }, 60_000);
+        const interval =
+            identity === 'anonymous'
+                ? null
+                : window.setInterval(() => {
+                      if (document.visibilityState === 'visible') refresh();
+                  }, 60_000);
         return () => {
             window.removeEventListener('focus', refresh);
             document.removeEventListener('visibilitychange', onVisibility);
-            window.clearInterval(interval);
+            if (interval !== null) window.clearInterval(interval);
         };
     }, [identity, router]);
 
