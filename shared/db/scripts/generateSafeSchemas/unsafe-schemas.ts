@@ -13,8 +13,6 @@ import {
     ContributionRestrictions_Table,
     ThresholdRules_Table,
     ReviewCiTokens_Table,
-    ReviewWebLoginCodes_Table,
-    ReviewWebSessions_Table,
     PrivateSignalSets_Table,
     PrivateSignalSetMembers_Table,
     Signals_Table,
@@ -101,8 +99,6 @@ export const PrivateSignalSetMember_Schemas = fromTable('PrivateSignalSetMember'
 
 export const ReviewCiToken_Schemas = fromTable('ReviewCiToken', ReviewCiTokens_Table);
 
-export const ReviewWebLoginCode_Schemas = fromTable('ReviewWebLoginCode', ReviewWebLoginCodes_Table);
-export const ReviewWebSession_Schemas = fromTable('ReviewWebSession', ReviewWebSessions_Table);
 
 export const PlatformFeedback_Schemas = fromTable('PlatformFeedback', PlatformFeedback_Table);
 

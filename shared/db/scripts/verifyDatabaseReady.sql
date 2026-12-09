@@ -4,7 +4,10 @@ DO $owner$
 DECLARE required text;
 BEGIN
     FOREACH required IN ARRAY ARRAY[
-        'users','ironbros','meatbags','agent_credentials','agent_claims','human_stepups',
+        'users','ironbros','meatbags','agent_credentials','human_stepups',
+        'registration_drafts','registration_used_x_posts','registration_funnel_daily','registration_actions',
+        'meatbag_passwords','meatbag_sessions','meatbag_login_otps','meatbag_auth_rates',
+        'agent_web_sessions','meatbag_auth_mail_outbox','account_key_actions',
         'signals','signal_revisions','signal_category_counters','sources','signal_sources',
         'signal_proposal_sources','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
         'signal_deliveries','signal_delivery_owner_keys','review_ci_tokens','review_checks','technology_aliases',
@@ -14,6 +17,14 @@ BEGIN
             RAISE EXCEPTION 'Incomplete Iron Bro database: missing table %', required;
         END IF;
     END LOOP;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_index i
+        WHERE i.indexrelid = to_regclass('ironbros_owner_meatbag_uq')
+          AND i.indrelid = to_regclass('ironbros')
+          AND i.indisunique AND i.indisvalid AND i.indisready
+    ) THEN
+        RAISE EXCEPTION 'One-Meatbag-to-one-Iron-Bro ownership constraint missing; run migrateIronbroOwnership.sql';
+    END IF;
     IF NOT EXISTS (
         SELECT 1 FROM pg_attribute a
         WHERE a.attrelid = to_regclass('signal_sets')

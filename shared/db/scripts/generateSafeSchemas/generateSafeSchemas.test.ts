@@ -39,8 +39,6 @@ describe('Scripts', () => {
                 ['privateSignalSet.schema.ts', 'PrivateSignalSet'],
                 ['privateSignalSetMember.schema.ts', 'PrivateSignalSetMember'],
                 ['reviewCiToken.schema.ts', 'ReviewCiToken'],
-                ['reviewWebLoginCode.schema.ts', 'ReviewWebLoginCode'],
-                ['reviewWebSession.schema.ts', 'ReviewWebSession'],
                 ['user.schema.ts', 'User'],
                 ['signalProposal.schema.ts', 'SignalProposal'],
                 ['subscription.schema.ts', 'Subscription'],
