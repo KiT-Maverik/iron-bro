@@ -183,7 +183,6 @@ test('agent API key -> real MCP -> Express -> PostgreSQL: owner isolation, repor
                 detection: 'PostgreSQL integration test',
                 recommendations: 'No action',
                 exceptions: 'Fixture only',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });
@@ -365,7 +364,6 @@ test('agent MCP report: withheld warning is non-writing, identical retry cannot 
             detection: 'Human chooses explicit reporting options',
             recommendations: 'Respect the real user decision',
             exceptions: 'None for fixture',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     assert.ok(signal);
@@ -375,7 +373,7 @@ test('agent MCP report: withheld warning is non-writing, identical retry cannot 
             {
                 name: 'start_review',
                 arguments: {
-                    signalId: signal.id,
+                    signalIds: [signal.id],
                     selectionLimit: 1,
                     batchSize: 10,
                     idempotencyKey: randomUUID(),
@@ -457,7 +455,6 @@ test('agent MCP security report remains blocked until separate verified human EM
             detection: 'Authenticate an independent owner and grant exact scope',
             recommendations: 'Reject all unauthorized non-withheld security results',
             exceptions: 'Testing fixture only',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     assert.ok(securitySignal);
@@ -467,7 +464,7 @@ test('agent MCP security report remains blocked until separate verified human EM
             {
                 name: 'start_review',
                 arguments: {
-                    signalId: securitySignal.id,
+                    signalIds: [securitySignal.id],
                     selectionLimit: 1,
                     batchSize: 10,
                     idempotencyKey: randomUUID(),
