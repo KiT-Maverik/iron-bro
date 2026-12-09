@@ -95,7 +95,6 @@ async function enableLegacySecReportFixture(userId: string) {
     });
 }
 
-
 const context = {
     languages: 'withheld',
     frameworks: 'withheld',
