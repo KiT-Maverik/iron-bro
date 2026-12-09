@@ -709,13 +709,25 @@ test('unclaimed agent cannot access or mutate human-owned safeguards', async () 
     );
 });
 
-test('owner transfer invalidates issued grants and stale verified policy mutations', async () => {
+test('owner transfer invalidates issued grants, OTP challenges and stale policy mutations', async () => {
+    const app = createApp();
     const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(principal);
-    await seedClaimedTestIronbro(principal.id);
+    const oldEmail = (await seedClaimedTestIronbro(principal.id)).email;
     const oldOwner = await currentVerifiedHumanOwnerId(principal.id);
     const delivery = await addDelivery(principal.id, [securityBlocked]);
     const token = (await createSecurityGrant(delivery, [securityBlocked], principal.id)).token;
+    const login = await issueWebLoginCode({}, principal.id);
+    const session = await exchangeWebLoginCode(login.code);
+    const bearer = 'Bearer ' + session.token;
+    const scope = { requestId: delivery, signalIds: [securityBlocked] };
+    const challenge = await supertest(app)
+        .post('/api/web/security/step-up-challenges')
+        .set('authorization', bearer)
+        .send({ action: 'security-grant', payload: scope });
+    assert.equal(challenge.status, 200);
+    const previousCode = sentCodes.get(oldEmail);
+    assert.match(previousCode ?? '', /^[0-9]{8}$/);
     const [newOwner] = await db.insert(Meatbags_Table)
         .values({ email: 'new-owner-' + randomUUID() + '@example.test' })
         .returning({ id: Meatbags_Table.id });
@@ -723,6 +735,16 @@ test('owner transfer invalidates issued grants and stale verified policy mutatio
     await db.update(Ironbros_Table)
         .set({ ownerMeatbagId: newOwner.id })
         .where(eq(Ironbros_Table.userId, principal.id));
+    const replayOldHumanProof = await supertest(app)
+        .post('/api/web/security/step-up-verify')
+        .set('authorization', bearer)
+        .send({
+            challengeId: challenge.body.challengeId,
+            code: previousCode,
+            action: 'security-grant',
+            payload: scope,
+        });
+    assert.equal(replayOldHumanProof.status, 403, 'prior owner OTP cannot authorize after ownership changes');
     await assert.rejects(
         setPolicyForOwner(principal.id, {
             category: 'SEC', requireHumanApproval: false, expectedRequireHumanApproval: true,
