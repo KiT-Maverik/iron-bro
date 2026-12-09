@@ -188,8 +188,8 @@ export default async function LoginPage({
                             <section className={styles.panel}>
                                 <h2>Limited Iron Bro access</h2>
                                 <p className={styles.hint}>
-                                    An API key allows only that one agent&apos;s information and review history. It never
-                                    grants Meatbag ownership or password/key management.
+                                    An API key allows only that one agent&apos;s information and review history. It
+                                    never grants Meatbag ownership or password/key management.
                                 </p>
                                 <form method="post" action="/api/auth/login/agent" className={styles.form}>
                                     <label className={styles.field}>

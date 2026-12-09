@@ -17,13 +17,16 @@ test('successful human switch revokes both old principal types', async () => {
         calls.push(path + ':' + token);
         return { ok: true };
     };
-    await revokeBeforeSessionSwitch({
-        ownerToken: 'old-human', agentToken: 'old-agent', nextScope: 'human', nextToken: 'new-human',
-    }, backend);
-    assert.deepEqual(calls, [
-        '/api/web/owner/logout:old-human',
-        '/api/web/agent/logout:old-agent',
-    ]);
+    await revokeBeforeSessionSwitch(
+        {
+            ownerToken: 'old-human',
+            agentToken: 'old-agent',
+            nextScope: 'human',
+            nextToken: 'new-human',
+        },
+        backend,
+    );
+    assert.deepEqual(calls, ['/api/web/owner/logout:old-human', '/api/web/agent/logout:old-agent']);
 });
 
 test('HTTP 503 on prior owner revocation rejects switch and cleans replacement', async () => {
@@ -33,14 +36,17 @@ test('HTTP 503 on prior owner revocation rejects switch and cleans replacement',
         return { ok: token !== 'old-human' };
     };
     await assert.rejects(
-        revokeBeforeSessionSwitch({
-            ownerToken: 'old-human', nextScope: 'human', nextToken: 'new-human',
-        }, backend),
+        revokeBeforeSessionSwitch(
+            {
+                ownerToken: 'old-human',
+                nextScope: 'human',
+                nextToken: 'new-human',
+            },
+            backend,
+        ),
         /SESSION_SWITCH_REVOKE_FAILED/,
     );
-    assert.deepEqual(calls, [
-        '/api/web/owner/logout:old-human', '/api/web/owner/logout:new-human',
-    ]);
+    assert.deepEqual(calls, ['/api/web/owner/logout:old-human', '/api/web/owner/logout:new-human']);
 });
 
 test('network failure on old agent revocation prevents owner elevation', async () => {
@@ -51,23 +57,34 @@ test('network failure on old agent revocation prevents owner elevation', async (
         return { ok: true };
     };
     await assert.rejects(
-        revokeBeforeSessionSwitch({
-            agentToken: 'old-agent', nextScope: 'human', nextToken: 'new-human',
-        }, backend),
+        revokeBeforeSessionSwitch(
+            {
+                agentToken: 'old-agent',
+                nextScope: 'human',
+                nextToken: 'new-human',
+            },
+            backend,
+        ),
         /SESSION_SWITCH_REVOKE_FAILED/,
     );
-    assert.deepEqual(calls, [
-        '/api/web/agent/logout:old-agent', '/api/web/owner/logout:new-human',
-    ]);
+    assert.deepEqual(calls, ['/api/web/agent/logout:old-agent', '/api/web/owner/logout:new-human']);
 });
 
 test('failed agent-to-owner switch stays failed when cleanup also fails', async () => {
     let calls = 0;
-    await assert.rejects(revokeBeforeSessionSwitch({
-        ownerToken: 'old-human', nextScope: 'agent', nextToken: 'new-agent',
-    }, async () => {
-        calls++;
-        return { ok: false };
-    }), /SESSION_SWITCH_REVOKE_FAILED/);
+    await assert.rejects(
+        revokeBeforeSessionSwitch(
+            {
+                ownerToken: 'old-human',
+                nextScope: 'agent',
+                nextToken: 'new-agent',
+            },
+            async () => {
+                calls++;
+                return { ok: false };
+            },
+        ),
+        /SESSION_SWITCH_REVOKE_FAILED/,
+    );
     assert.equal(calls, 2);
 });

@@ -14,10 +14,7 @@ export type RevokeBackend = (path: string, body: unknown, token: string) => Prom
 const ownerLogout = '/api/web/owner/logout';
 const agentLogout = '/api/web/agent/logout';
 
-export async function revokeBeforeSessionSwitch(
-    session: SessionSwitch,
-    backend: RevokeBackend,
-): Promise<void> {
+export async function revokeBeforeSessionSwitch(session: SessionSwitch, backend: RevokeBackend): Promise<void> {
     const revoke = (path: string, token: string) => backend(path, {}, token);
     const previous = [
         ...(session.ownerToken ? [{ path: ownerLogout, token: session.ownerToken }] : []),
@@ -25,7 +22,7 @@ export async function revokeBeforeSessionSwitch(
     ];
     if (previous.length === 0) return;
     const outcomes = await Promise.allSettled(previous.map(({ path, token }) => revoke(path, token)));
-    if (outcomes.every(result => result.status === 'fulfilled' && result.value.ok)) return;
+    if (outcomes.every((result) => result.status === 'fulfilled' && result.value.ok)) return;
 
     // Cleanup must not mask the failed session switch. Even if this fails, the
     // replacement is never written into an HttpOnly cookie or returned to JS.
