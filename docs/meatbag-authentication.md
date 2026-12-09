@@ -12,7 +12,7 @@ The only browser authentication tokens are `ibh_` (verified owner) and `ibagent_
 
 ## Next.js BFF and browser
 
-Forms in `/login` submit to same-origin `/api/auth/login/{email-start,email-complete,password,agent}`. They set host-only HttpOnly, SameSite=Lax cookies, Secure on production HTTPS, and fixed redirects; raw bearer tokens never go to browser JS, URLs, analytics, or logs. `/my-ironbro` uses a separate agent cookie and is read-only. `/api/auth/owner/{stepup-start,stepup-complete,password}` exchanges owner cookies server-to-server; it never accepts user-supplied Meatbag IDs. All mutations require exact same-origin forms. SSR revalidates the token against the backend.
+The login modal uses JSON BFF endpoints `/api/auth/modal-otp/{start,complete}` and `/api/auth/modal-login/{password,agent}` so all three methods stay inside the dialog, including errors and success. The JSON BFF validates Origin, validates bounded strict payloads and sets HttpOnly cookies without exposing bearer tokens. The legacy `/login` page and same-origin form endpoints `/api/auth/login/{email-start,email-complete,password,agent}` remain as backwards-compatible direct entry points (not linked from the modal). They set host-only HttpOnly, SameSite=Lax cookies, Secure on production HTTPS, and fixed redirects; raw bearer tokens never go to browser JS, URLs, analytics, or logs. `/my-ironbro` uses a separate agent cookie and is read-only. `/api/auth/owner/{stepup-start,stepup-complete,password}` exchanges owner cookies server-to-server; it never accepts user-supplied Meatbag IDs. All mutations require exact same-origin forms. SSR revalidates the token against the backend.
 
 ## Backend integration for Child 3 / Child 5 / privacy #242
 
