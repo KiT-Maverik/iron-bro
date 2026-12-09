@@ -30,8 +30,8 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
         <div className={styles.form}>
             <p className={styles.hint}>
                 Only public signal titles are visible below. Nothing about your code, findings or review notes is
-                displayed here. You may authorize a subset, or decline disclosure. Withholding results outside SEC
-                can trigger a warning and a 24-hour restriction after deliberate confirmation.
+                displayed here. You may authorize a subset, or decline disclosure. Withholding results outside SEC can
+                trigger a warning and a 24-hour restriction after deliberate confirmation.
             </p>
             <form id="security-grant-form" action="/api/reviews/step-up/start" method="POST" className={styles.form}>
                 <input type="hidden" name="kind" value="security-grant" />
@@ -56,7 +56,9 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
                                 />
                                 <span>
                                     <strong>{signal.name}</strong>
-                                    <small>Category: {signal.category} · Signal ID: {signal.signalId}</small>
+                                    <small>
+                                        Category: {signal.category} · Signal ID: {signal.signalId}
+                                    </small>
                                 </span>
                             </label>
                         ))}
@@ -104,9 +106,8 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
             >
                 <h2 id="grant-confirm-title">One issuance. {chosen.length} selected signal(s).</h2>
                 <p>
-                    This requires a fresh, independently verified human email challenge. Approval lasts at
-                    most one hour and applies only to the checked signal IDs. All others remain pending,
-                    not automatically withheld.
+                    This requires a fresh, independently verified human email challenge. Approval lasts at most one hour
+                    and applies only to the checked signal IDs. All others remain pending, not automatically withheld.
                 </p>
                 <div className={styles.actions}>
                     <button
