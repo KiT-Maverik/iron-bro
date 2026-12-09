@@ -60,7 +60,7 @@ export function HeaderAuthControls({
     const [challengeId, setChallengeId] = useState('');
     const [expiresAt, setExpiresAt] = useState(0);
     const [cooldownUntil, setCooldownUntil] = useState(0);
-    const [clock, setClock] = useState(0);
+    const [clock, setClock] = useState(() => Date.now());
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
@@ -95,7 +95,6 @@ export function HeaderAuthControls({
 
     useEffect(() => {
         if (!open || mode !== 'otp' || phase !== 'code') return;
-        setClock(Date.now());
         const tick = window.setInterval(() => setClock(Date.now()), 1_000);
         return () => window.clearInterval(tick);
     }, [open, mode, phase]);
