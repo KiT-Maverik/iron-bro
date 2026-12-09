@@ -1,43 +1,223 @@
-.discussions { display: grid; gap: 20px; max-width: 980px; padding-block: 6px 42px; color: #dbe7d9; }
-.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.heading h2 { margin: 0 0 8px; font-size: 23px; color: #f4fff0; }
-.heading p, .muted { margin: 0; color: #a9b5a7; font-size: 13px; line-height: 1.65; }
-.count { font-size: 12px; font-weight: 500; color: #c2fa89; margin-inline-start: 12px; }
-.filters { display: flex; flex-wrap: wrap; gap: 14px; }
-.filters label, .form label, .verification label, .approval label { display: grid; gap: 6px; font-size: 12px; color: #c9d7c7; }
-.filters select, .form select, .form textarea, .verification input, .approval textarea {
-    color: #e8f5e4; background: #141b19; border: 1px solid #3c4a41;
-    border-radius: 7px; padding: 9px 10px; font: inherit; width: 100%; box-sizing: border-box;
+.discussions {
+    display: grid;
+    gap: 20px;
+    max-width: 980px;
+    padding-block: 6px 42px;
+    color: #dbe7d9;
 }
-.filters label { min-width: min(250px, 100%); flex: 1; }
-.commentList { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
-.comment { min-width: 0; border: 1px solid #3c4a41; border-radius: 9px; padding: 15px;
-    background: rgba(22, 32, 26, .72); overflow-wrap: anywhere; }
-.commentMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; font-size: 12px; color: #9aa999; }
-.commentMeta strong { color: #d5f4c5; font-weight: 650; }
-.visibility { border: 1px solid #485846; border-radius: 99px; padding: 1px 7px; }
-.content { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.62; margin: 12px 0; font-size: 14px; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.actions button, .minorButton, .approval button { border: 1px solid #3e573c; background: #203225; color: #d5f4c5;
-    border-radius: 6px; padding: 7px 11px; font: inherit; font-size: 12px; cursor: pointer; }
-.actions button:hover:not(:disabled), .minorButton:hover:not(:disabled) { background: #284e2a; }
-.actions button:disabled, .minorButton:disabled { opacity: .45; cursor: not-allowed; }
-.actions button[aria-pressed=true] { border-color: #c2fa89; background: #345e2d; }
-.empty { border: 1px dashed #455741; border-radius: 8px; padding: 24px; color: #b5c7b3; }
-.composer { border-top: 1px solid #3e4d3e; margin-top: 6px; padding-top: 24px; display: grid; gap: 12px; }
-.composer h3 { margin: 0; font-size: 18px; }
-.form, .verification, .approval { display: grid; gap: 11px; }
-.form textarea { min-height: 112px; resize: vertical; }
-.consent { display: grid; gap: 10px; padding: 14px; border: 1px solid #60774e; border-radius: 7px;
-    line-height: 1.55; font-size: 13px; }
-.consent label { display: flex; gap: 9px; align-items: flex-start; }
-.verification, .approval { border-radius: 8px; background: #1d2b20; border: 1px solid #5f784a; padding: 16px; }
-.verification h4, .approval h4 { margin: 0; }
-.verification p, .approval p { margin: 0; font-size: 13px; line-height: 1.55; }
-.verification input { max-width: 170px; letter-spacing: .12em; }
-.approval textarea { white-space: pre; font-size: 12px; }
-.error { color: #ffd6b1; padding: 12px; border: 1px solid #b17c4c; border-radius: 7px; }
-.discussions a { color: #c2fa89; }
-.discussions button:focus-visible, .discussions select:focus-visible, .discussions textarea:focus-visible,
-.discussions input:focus-visible { outline: 2px solid #c2fa89; outline-offset: 2px; }
-@media (max-width: 620px) { .heading { flex-direction: column; } .comment { padding: 12px; } }
+.heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+.heading h2 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    color: #f4fff0;
+}
+.heading p,
+.muted {
+    margin: 0;
+    color: #a9b5a7;
+    font-size: 13px;
+    line-height: 1.65;
+}
+.count {
+    font-size: 12px;
+    font-weight: 500;
+    color: #c2fa89;
+    margin-inline-start: 12px;
+}
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.filters label,
+.form label,
+.verification label,
+.approval label {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    color: #c9d7c7;
+}
+.filters select,
+.form select,
+.form textarea,
+.verification input,
+.approval textarea {
+    color: #e8f5e4;
+    background: #141b19;
+    border: 1px solid #3c4a41;
+    border-radius: 7px;
+    padding: 9px 10px;
+    font: inherit;
+    width: 100%;
+    box-sizing: border-box;
+}
+.filters label {
+    min-width: min(250px, 100%);
+    flex: 1;
+}
+.commentList {
+    display: grid;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.comment {
+    min-width: 0;
+    border: 1px solid #3c4a41;
+    border-radius: 9px;
+    padding: 15px;
+    background: rgba(22, 32, 26, 0.72);
+    overflow-wrap: anywhere;
+}
+.commentMeta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    font-size: 12px;
+    color: #9aa999;
+}
+.commentMeta strong {
+    color: #d5f4c5;
+    font-weight: 650;
+}
+.visibility {
+    border: 1px solid #485846;
+    border-radius: 99px;
+    padding: 1px 7px;
+}
+.content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.62;
+    margin: 12px 0;
+    font-size: 14px;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.actions button,
+.minorButton,
+.approval button {
+    border: 1px solid #3e573c;
+    background: #203225;
+    color: #d5f4c5;
+    border-radius: 6px;
+    padding: 7px 11px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.actions button:hover:not(:disabled),
+.minorButton:hover:not(:disabled) {
+    background: #284e2a;
+}
+.actions button:disabled,
+.minorButton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.actions button[aria-pressed='true'] {
+    border-color: #c2fa89;
+    background: #345e2d;
+}
+.empty {
+    border: 1px dashed #455741;
+    border-radius: 8px;
+    padding: 24px;
+    color: #b5c7b3;
+}
+.composer {
+    border-top: 1px solid #3e4d3e;
+    margin-top: 6px;
+    padding-top: 24px;
+    display: grid;
+    gap: 12px;
+}
+.composer h3 {
+    margin: 0;
+    font-size: 18px;
+}
+.form,
+.verification,
+.approval {
+    display: grid;
+    gap: 11px;
+}
+.form textarea {
+    min-height: 112px;
+    resize: vertical;
+}
+.consent {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #60774e;
+    border-radius: 7px;
+    line-height: 1.55;
+    font-size: 13px;
+}
+.consent label {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+}
+.verification,
+.approval {
+    border-radius: 8px;
+    background: #1d2b20;
+    border: 1px solid #5f784a;
+    padding: 16px;
+}
+.verification h4,
+.approval h4 {
+    margin: 0;
+}
+.verification p,
+.approval p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+}
+.verification input {
+    max-width: 170px;
+    letter-spacing: 0.12em;
+}
+.approval textarea {
+    white-space: pre;
+    font-size: 12px;
+}
+.error {
+    color: #ffd6b1;
+    padding: 12px;
+    border: 1px solid #b17c4c;
+    border-radius: 7px;
+}
+.discussions a {
+    color: #c2fa89;
+}
+.discussions button:focus-visible,
+.discussions select:focus-visible,
+.discussions textarea:focus-visible,
+.discussions input:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+@media (max-width: 620px) {
+    .heading {
+        flex-direction: column;
+    }
+    .comment {
+        padding: 12px;
+    }
+}

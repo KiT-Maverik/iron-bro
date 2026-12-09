@@ -23,8 +23,11 @@ import {
     registerProposeSignalPublication,
     registerSubmitFeedback,
     registerReport,
-    registerCreateSignalComment, registerGetSignalComments, registerVoteSignalComment,
-    registerDeleteSignalComment, registerReportSignalComment,
+    registerCreateSignalComment,
+    registerGetSignalComments,
+    registerVoteSignalComment,
+    registerDeleteSignalComment,
+    registerReportSignalComment,
 } from '../../../mcp';
 import { IRON_BRO_SERVER_INSTRUCTIONS } from '../../../mcp/serverInstructions';
 

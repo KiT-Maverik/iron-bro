@@ -25,6 +25,9 @@ export { registerCreateReviewCiToken, registerRevokeReviewCiToken } from './revi
 export { registerCreateWebLoginCode } from './webLogin/webLogin';
 
 export {
-    registerCreateSignalComment, registerGetSignalComments, registerVoteSignalComment,
-    registerDeleteSignalComment, registerReportSignalComment,
+    registerCreateSignalComment,
+    registerGetSignalComments,
+    registerVoteSignalComment,
+    registerDeleteSignalComment,
+    registerReportSignalComment,
 } from './signalDiscussions/signalDiscussions';

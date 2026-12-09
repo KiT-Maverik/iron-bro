@@ -27,11 +27,15 @@ export function createMcpRoute<S extends z.ZodType, O extends z.ZodType>(
             res.json(await operation(payload, req.mcpUserId!));
         } catch (error) {
             if (error instanceof z.ZodError) {
-                if (fullPath === mcpApiRoutes.createSignalComment &&
-                    req.body?.type === 'reply' && !z.uuid().safeParse(req.body.parentCommentId).success) {
+                if (
+                    fullPath === mcpApiRoutes.createSignalComment &&
+                    req.body?.type === 'reply' &&
+                    !z.uuid().safeParse(req.body.parentCommentId).success
+                ) {
                     res.status(400).json({
                         code: 'COMMENT_PARENT_REQUIRED',
-                        message: 'Replies require a real parentCommentId UUID. First list accessible signal comments, select a parent, and retry.',
+                        message:
+                            'Replies require a real parentCommentId UUID. First list accessible signal comments, select a parent, and retry.',
                     });
                     return;
                 }

@@ -44,10 +44,10 @@ async function jsonForward(response: Response | null, authenticated: boolean) {
     if (!response) return failure(503, 'Discussion backend unavailable. Retry later.');
     const data: unknown = await response.json().catch(() => null);
     if (!data || typeof data !== 'object') return failure(502, 'Invalid discussion backend response.');
-    return NextResponse.json(
-        response.ok ? { ...data, viewerAuthenticated: authenticated } : data,
-        { status: response.status, headers },
-    );
+    return NextResponse.json(response.ok ? { ...data, viewerAuthenticated: authenticated } : data, {
+        status: response.status,
+        headers,
+    });
 }
 export async function GET(request: NextRequest) {
     const token = request.cookies.get(COOKIE)?.value ?? null;
@@ -67,21 +67,29 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     // This browser cookie is HttpOnly. Explicit same-origin check prevents CSRF.
     if (request.headers.get('origin') !== request.nextUrl.origin)
-        return NextResponse.json({ code: 'FORBIDDEN', message: 'Same-origin request required.' },
-            { status: 403, headers });
+        return NextResponse.json(
+            { code: 'FORBIDDEN', message: 'Same-origin request required.' },
+            { status: 403, headers },
+        );
     const token = request.cookies.get(COOKIE)?.value;
     if (!token)
-        return NextResponse.json({ code: 'UNAUTHORIZED', message: 'Sign in through your Iron Bro first.' },
-            { status: 401, headers });
+        return NextResponse.json(
+            { code: 'UNAUTHORIZED', message: 'Sign in through your Iron Bro first.' },
+            { status: 401, headers },
+        );
     const raw: unknown = await request.json().catch(() => null);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw))
-        return NextResponse.json({ code: 'INVALID_ARGUMENTS', message: 'Invalid request body.' },
-            { status: 400, headers });
+        return NextResponse.json(
+            { code: 'INVALID_ARGUMENTS', message: 'Invalid request body.' },
+            { status: 400, headers },
+        );
     const body = raw as Record<string, unknown>;
     const action = body.action;
     if (typeof action !== 'string' || !Object.prototype.hasOwnProperty.call(actions, action))
-        return NextResponse.json({ code: 'INVALID_ACTION', message: 'Invalid discussion action.' },
-            { status: 400, headers });
+        return NextResponse.json(
+            { code: 'INVALID_ACTION', message: 'Invalid discussion action.' },
+            { status: 400, headers },
+        );
     const stepUpToken = typeof body.humanStepUpToken === 'string' ? body.humanStepUpToken : null;
     const result = await forward(actions[action as Action], token, {
         method: 'POST',
