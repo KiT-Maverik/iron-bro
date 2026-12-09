@@ -88,20 +88,26 @@ async function fixtureReview(delay: 'off' | '1h' | '24h' = 'off') {
         )
     ).rows[0]!.id;
     const key = randomUUID();
-    const requestId = (
-        await query<{ id: string }>(
-            `
-        INSERT INTO signal_deliveries(review_session_id,idempotency_key,issuance_fingerprint,
-            is_premium,is_reported,project_context)
-        VALUES($1,$2,$3,true,false,'{}'::jsonb) RETURNING id
-    `,
-            [reviewSessionId, key, 'a'.repeat(64)],
-        )
-    ).rows[0]!.id;
-    await query(
-        'INSERT INTO signal_delivery_owner_keys(user_id,idempotency_key,signal_delivery_id,is_pending_free) VALUES ($1,$2,$3,false)',
-        [owner, key, requestId],
-    );
+    const client = await postgres.pool.connect();
+    let requestId: string;
+    try {
+        await client.query('BEGIN');
+        requestId = (await client.query<{ id: string }>(`
+            INSERT INTO signal_deliveries(review_session_id,idempotency_key,issuance_fingerprint,
+                is_premium,is_reported,project_context)
+            VALUES($1,$2,$3,true,false,'{}'::jsonb) RETURNING id
+        `, [reviewSessionId, key, 'a'.repeat(64)])).rows[0]!.id;
+        await client.query(
+            'INSERT INTO signal_delivery_owner_keys(user_id,idempotency_key,signal_delivery_id,is_pending_free) VALUES ($1,$2,$3,false)',
+            [owner, key, requestId],
+        );
+        await client.query('COMMIT');
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
     await query(
         "INSERT INTO review_checks(signal_delivery_id,signal_id,signal_revision_id,check_status) VALUES($1,$2,$3,'served')",
         [requestId, signal, revision],
