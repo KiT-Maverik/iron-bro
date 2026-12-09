@@ -25,7 +25,8 @@ export async function verifyDatabaseConnection() {
         thresholdPolicies: boolean;
         thresholdRules: boolean;
         identityTableRemoved: boolean;
-        nullOnlyReporterChecks: boolean;
+        retiredReporterColumnsRemoved: boolean;
+        reviewContractReady: boolean;
         agentCreditFks: boolean;
         noLegacyIdentityColumns: boolean;
         signalRevisionsReady: boolean;
@@ -81,12 +82,21 @@ export async function verifyDatabaseConnection() {
                     AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal)
             ) AS "signalRevisionsReady",
             to_regclass('reporter_profiles') IS NULL AS "identityTableRemoved",
-            (SELECT count(*) = 2 FROM pg_constraint c
-              JOIN pg_class t ON t.oid = c.conrelid
-              WHERE (t.relname, c.conname) IN (
-                  ('signals', 'signals_reporter_null'),
-                  ('signal_proposals', 'signal_proposals_reporter_null'))
-                AND c.contype='c' AND c.convalidated) AS "nullOnlyReporterChecks",
+            NOT EXISTS (
+                SELECT 1 FROM pg_attribute a JOIN pg_class t ON t.oid = a.attrelid
+                WHERE t.relname IN ('signals', 'signal_proposals')
+                  AND a.attname = 'reporter' AND a.attnum > 0 AND NOT a.attisdropped
+            ) AS "retiredReporterColumnsRemoved",
+            (
+                NOT EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_sessions')
+                    AND a.attname='is_synthetic_legacy' AND a.attnum>0 AND NOT a.attisdropped)
+                AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_sessions')
+                    AND a.attname='selection_snapshot' AND a.attnotnull AND a.attnum>0 AND NOT a.attisdropped)
+                AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_checks')
+                    AND a.attname='signal_revision_id' AND a.attnotnull AND a.attnum>0 AND NOT a.attisdropped)
+                AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('anonymous_review_checks')
+                    AND a.attname='signal_revision_id' AND a.attnotnull AND a.attnum>0 AND NOT a.attisdropped)
+            ) AS "reviewContractReady",
             (SELECT count(DISTINCT t.relname) = 3 FROM pg_constraint c
               JOIN pg_class t ON t.oid = c.conrelid
               WHERE t.relname IN ('signals', 'signal_proposals', 'signal_publication_proposals')
@@ -114,16 +124,18 @@ export async function verifyDatabaseConnection() {
     }
     if (
         !state.identityTableRemoved ||
-        !state.nullOnlyReporterChecks ||
+        !state.retiredReporterColumnsRemoved ||
         !state.agentCreditFks ||
         !state.noLegacyIdentityColumns
     ) {
         throw new Error(
             'Incomplete identity privacy contract: remove legacy reporter profiles and PII columns; ' +
-                'validate null-only reporter constraints and agent credit foreign keys. ' +
-                'Apply migrateRemoveReporterProfilesExpand.sql then migrateRemoveReporterProfilesContract.sql ' +
-                'on existing databases before starting the backend.',
+                'validate absence of retired reporter columns and agent credit foreign keys. ' +
+                'Apply migrateRemovePrelaunchLegacy.sql after the identity privacy migration before starting the backend.',
         );
+    }
+    if (!state.reviewContractReady) {
+        throw new Error('Prelaunch review contract incomplete: require frozen selections, issued revisions and no synthetic history. Apply migrateRemovePrelaunchLegacy.sql');
     }
     if (!state.thresholdPolicies || !state.thresholdRules) {
         throw new Error(
