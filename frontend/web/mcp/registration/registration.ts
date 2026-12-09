@@ -106,7 +106,7 @@ export const registrationToolSpecs = {
     send_registration_email_otp: {
         title: 'Send Iron Bro verification email',
         description:
-            'Tell the user before sending an OTP to the candidate mailbox. Do not assume access to their inbox; never scrape or request unapproved mailbox access. Backend enforces rate limits and idempotency. The candidate email is supplied for THIS call and kept only in the shared core service. The code is delivered by email, not returned in this tool.',
+            'Tell the user before sending an OTP to the candidate mailbox. Do not assume access to their inbox; never scrape or request unapproved mailbox access. Backend must enforce quotas and replay-safe idempotency before V2 rollout. The candidate email is supplied for THIS call and kept only in the shared core service. The code is delivered by email, not returned in this tool.',
         inputSchema: sendInput,
         outputSchema: sendOutput,
         annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
