@@ -303,6 +303,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             <label htmlFor="recovery-otp">Eight-digit code</label>
                             <input
                                 id="recovery-otp"
+                                disabled={busy}
                                 type="text"
                                 inputMode="numeric"
                                 autoComplete="one-time-code"
@@ -350,6 +351,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             <label htmlFor="otp">Eight-digit email code</label>
                             <input
                                 id="otp"
+                                disabled={busy}
                                 type="text"
                                 inputMode="numeric"
                                 autoComplete="one-time-code"
