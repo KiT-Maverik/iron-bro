@@ -417,7 +417,9 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
     assert.deepEqual(
         qaContent.items
             .filter((item) =>
-                ['distributed-multi-agent-review', 'security-identity-consent', 'early-close-warning'].includes(item.id),
+                ['distributed-multi-agent-review', 'security-identity-consent', 'early-close-warning'].includes(
+                    item.id,
+                ),
             )
             .map(({ id, index }) => [id, index]),
         [
