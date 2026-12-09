@@ -43,6 +43,7 @@ process.env.IRON_BRO_INTERNAL_API_KEY = secret;
 process.env.IRON_BRO_RESEND_API_KEY = 'ci-fixture-key';
 process.env.IRON_BRO_EMAIL_FROM = 'Iron Bro <no-reply@example.test>';
 process.env.IRON_BRO_CLAIM_OTP_PEPPER = 'ci-only-human-otp-pepper-with-32-characters';
+process.env.IRON_BRO_AUTH_MAIL_KEY = randomBytes(32).toString('base64url');
 process.env.IRON_BRO_X_BEARER_TOKEN = 'ci-fixture-x-bearer-token';
 process.env.IRON_BRO_X_ACCOUNT_HANDLE = 'IronBroAI';
 let expectedXPostText = '';
@@ -79,11 +80,11 @@ globalThis.fetch = async (input, init) => {
         });
     }
     if (url.origin !== internalOrigin) return originalFetch(input, init);
-    assert.equal(init?.method, 'POST');
-    let call = supertest(app).post(url.pathname);
-    for (const [name, value] of new Headers(init?.headers)) call = call.set(name, value);
-    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
-    const result = await call.send(body);
+    assert.ok(init?.method === 'POST' || init?.method === 'GET');
+    let call = init.method === 'GET' ? supertest(app).get(url.pathname) : supertest(app).post(url.pathname);
+    for (const [name, value] of new Headers(init.headers)) call = call.set(name, value);
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : {};
+    const result = init.method === 'GET' ? await call : await call.send(body);
     return new Response(JSON.stringify(result.body), {
         status: result.status,
         headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
@@ -929,4 +930,74 @@ test('V2 registration: anonymous MCP JSON-RPC → Next proxy → private Express
     assert.ok(!JSON.stringify({ first, repeated, foreign, verified, post, verifiedPost, status }).includes('ibak_'));
     assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0,
         'MCP must not activate an agent or issue any credential');
+});
+
+test('merged modal OTP JSON BFF → signed auth client → real Express/PostgreSQL → SSR and logout', async () => {
+    const key = await bearer('modal-owner');
+    const email = ownerEmails.get(key)!;
+    const { NextRequest } = await import('next/server');
+    const { POST: modal } = await import('../../frontend/web/app/api/auth/modal-otp/[action]/route.js');
+    const { POST: signOut } = await import('../../frontend/web/app/api/auth/logout/route.js');
+    const { OWNER_COOKIE } = await import('../../frontend/web/app/api/auth/_lib/session.js');
+    const { verifyNavigationSession } = await import('../../frontend/web/app/_components/navigationSessionTransport.js');
+    const { authenticateHuman } = await import('../../backend/server/services/auth/meatbagAuth.service.js');
+    const { dispatchPendingAuthMail } = await import('../../backend/server/services/auth/mailOutbox.js');
+
+    const origin = 'https://ironbro.mcp-pg-fixture.test';
+    const loginHeaders = {
+        host: 'ironbro.mcp-pg-fixture.test',
+        origin,
+        'content-type': 'application/json',
+        'sec-fetch-site': 'same-origin',
+    };
+    const direct = await supertest(app).post('/api/web/owner/login/email/start').send({ email });
+    assert.equal(direct.status, 403, 'Backend rejects sign-in without signed trusted-client budget');
+
+    const start = await modal(
+        new NextRequest(origin + '/api/auth/modal-otp/start', {
+            method: 'POST', headers: loginHeaders, body: JSON.stringify({ email }),
+        }),
+        { params: Promise.resolve({ action: 'start' }) },
+    );
+    assert.equal(start.status, 200, await start.clone().text());
+    const data = await start.json();
+    assert.match(data.challengeId, /^[0-9a-f-]{36}$/);
+    assert.equal(await dispatchPendingAuthMail(), 1);
+    const code = emailedCodes.get(email);
+    assert.match(code ?? '', /^[0-9]{8}$/);
+
+    const complete = await modal(
+        new NextRequest(origin + '/api/auth/modal-otp/complete', {
+            method: 'POST',
+            headers: loginHeaders,
+            body: JSON.stringify({ challengeId: data.challengeId, code }),
+        }),
+        { params: Promise.resolve({ action: 'complete' }) },
+    );
+    assert.equal(complete.status, 200, await complete.clone().text());
+    assert.deepEqual(await complete.json(), { authenticated: true });
+    assert.match(complete.headers.get('cache-control') ?? '', /no-store/);
+    const session = complete.cookies.get(OWNER_COOKIE);
+    assert.ok(session, 'Next issued an HttpOnly owner cookie');
+    assert.ok(session.httpOnly);
+    assert.equal(session.sameSite, 'lax');
+    assert.match(session.value, /^ibh_[A-Za-z0-9_-]{43}$/);
+    assert.equal((await authenticateHuman(session.value)).type, 'human');
+    assert.equal(await verifyNavigationSession('human', session.value, internalOrigin), true);
+    assert.equal(await verifyNavigationSession('agent', session.value, internalOrigin), false);
+
+    const logout = await signOut(
+        new NextRequest(origin + '/api/auth/logout', {
+            method: 'POST',
+            headers: {
+                origin,
+                'content-type': 'application/x-www-form-urlencoded',
+                cookie: OWNER_COOKIE + '=' + session.value,
+            },
+            body: new URLSearchParams({ signOut: 'true' }),
+        }),
+    );
+    assert.equal(logout.status, 303, await logout.clone().text());
+    await assert.rejects(authenticateHuman(session.value), 'Real backend session is revoked on sign-out');
+    assert.equal(await verifyNavigationSession('human', session.value, internalOrigin), false);
 });
