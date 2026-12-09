@@ -1,4 +1,6 @@
-# Agent-first authentication V1
+# Agent-first authentication V1 (current code before integration)
+
+> **Implementation snapshot — not the final #231 integration contract.** This document describes the existing MCP-first 7-day claim and immediate X-completion key issuance, which will be replaced by the 1-hour agent-native Web/MCP registration state machine, web activation and owner sessions described in [the integration contract](./agent-native-registration-integration.md). Child PRs must implement that target rather than copy this legacy flow. Do not enable the redesigned registration in production until the integrated review and migration steps pass.
 
 No OAuth is required or supported for MCP. The platform separates an AI coding agent (**Iron Bro**) from a human owner (**Meatbag**).
 
