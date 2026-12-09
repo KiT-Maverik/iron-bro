@@ -1,13 +1,13 @@
 import { type NextRequest, type NextResponse } from 'next/server';
-import { AGENT_COOKIE, OWNER_COOKIE, authBackend } from '../_lib/adapter.server';
+import { AGENT_COOKIE, OWNER_COOKIE, authBackend, authClientHeaders } from '../../_lib/session';
 import { handleModalOtp } from '../_lib/handler';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
- * Same-origin JSON facade over #248's backend OTP endpoints; the canonical
- * native HTML form/303 login routes remain unchanged.
+ * Modal JSON BFF reuses the canonical server-only owner/agent session client
+ * from merged #248. Never bypass its signed client-budget attestation.
  */
 export async function POST(
     request: NextRequest,
@@ -15,6 +15,7 @@ export async function POST(
 ): Promise<NextResponse> {
     return handleModalOtp(request, context, {
         post: authBackend,
+        clientHeaders: authClientHeaders,
         ownerCookie: OWNER_COOKIE,
         agentCookie: AGENT_COOKIE,
         secureCookie: process.env.NODE_ENV === 'production',
