@@ -1,6 +1,9 @@
 import express from 'express';
 import { publicSignalDiscussionsRouter, webSignalDiscussionsRouter } from './routes/webSignalDiscussions.js';
-import { webAuthRouter } from './routes/webAuth.js';
+import { webRegistrationRouter } from './routes/webRegistration.js';
+import { ownerAccountRouter } from './routes/ownerAccount.js';
+import { meatbagAuthRouter } from './routes/meatbagAuth.js';
+import { agentWebRouter } from './routes/agentWeb.js';
 import { webReviewsRouter } from './routes/webReviews.js';
 import { webSecurityGrantRouter } from './routes/webSecurityGrant.js';
 import { shareReviewRouter } from './routes/visitor/reviews/shareReview.js';
@@ -34,7 +37,10 @@ export const createApp = () => {
         getSetRouter,
     );
     app.use(shareReviewRouter);
-    app.use(webAuthRouter);
+    app.use(meatbagAuthRouter);
+    app.use(ownerAccountRouter);
+    app.use(webRegistrationRouter);
+    app.use(agentWebRouter);
     app.use(webReviewsRouter);
     app.use(webSecurityGrantRouter);
     app.use(reviewCiResultsRouter);

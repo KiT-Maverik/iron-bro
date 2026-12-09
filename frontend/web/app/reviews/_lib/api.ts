@@ -4,8 +4,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { loadOwnerSettingsResponse } from './settingsResponse';
-
-export const REVIEW_SESSION_COOKIE = 'ironbro_review_session';
+import { OWNER_COOKIE, AGENT_COOKIE } from '../../api/auth/_lib/session';
 
 /** Shared first-party backend fetch with an explicit bearer, never a URL token. */
 function fetchReviewWithBearer(path: string, token: string, init?: RequestInit): Promise<Response> {
@@ -26,8 +25,9 @@ function fetchReviewWithBearer(path: string, token: string, init?: RequestInit):
 /** Only Next server code may read the HttpOnly bearer. No internal service key is used. */
 export async function reviewWebFetch(path: string, init?: RequestInit): Promise<Response> {
     if (!path.startsWith('/api/web/')) throw new Error('Invalid review API path');
-    const token = (await cookies()).get(REVIEW_SESSION_COOKIE)?.value;
-    if (!token) redirect('/reviews/login');
+    const jar = await cookies();
+    const token = jar.get(OWNER_COOKIE)?.value ?? jar.get(AGENT_COOKIE)?.value;
+    if (!token) redirect('/login');
     return fetchReviewWithBearer(path, token, init);
 }
 
@@ -35,9 +35,9 @@ export async function reviewWebFetch(path: string, init?: RequestInit): Promise<
 export async function reviewWebSettingsFetch(path: string): Promise<Response | null> {
     if (!path.startsWith('/api/web/')) throw new Error('Invalid review API path');
     return loadOwnerSettingsResponse(
-        async () => (await cookies()).get(REVIEW_SESSION_COOKIE)?.value,
+        async () => (await cookies()).get(OWNER_COOKIE)?.value,
         (token) => fetchReviewWithBearer(path, token),
-        () => redirect('/reviews/login'),
+        () => redirect('/login'),
     );
 }
 
@@ -49,7 +49,7 @@ export async function parseReviewWebResponse<S extends z.ZodType>(response: Resp
 
 export async function reviewWebJson<S extends z.ZodType>(path: string, schema: S): Promise<z.output<S>> {
     const response = await reviewWebFetch(path);
-    if (response.status === 401) redirect('/reviews/login');
+    if (response.status === 401) redirect('/login');
     if (!response.ok) throw new Error(`Review backend returned ${response.status}`);
     return parseReviewWebResponse(response, schema);
 }

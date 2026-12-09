@@ -16,7 +16,7 @@ export function ReviewShell({ children, title, subtitle }: { children: ReactNode
                             <h1>{title}</h1>
                             {subtitle && <p>{subtitle}</p>}
                         </div>
-                        <form method="POST" action="/api/reviews/logout">
+                        <form method="POST" action="/api/auth/logout">
                             <button type="submit" className={`${styles.button} ${styles.secondary}`}>
                                 Sign out
                             </button>

@@ -44,36 +44,6 @@ CREATE TABLE IF NOT EXISTS agent_credentials (
 CREATE UNIQUE INDEX IF NOT EXISTS agent_credentials_hash_uq ON agent_credentials(key_hash);
 CREATE INDEX IF NOT EXISTS agent_credentials_user_idx ON agent_credentials(user_id);
 
-CREATE TABLE IF NOT EXISTS agent_claims (
-    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id uuid NOT NULL REFERENCES ironbros(user_id) ON DELETE CASCADE,
-    claim_hash text NOT NULL,
-    expires_at timestamptz NOT NULL,
-    consumed_at timestamptz,
-    pending_email text,
-    otp_hash text,
-    otp_expires_at timestamptz,
-    email_send_count integer NOT NULL DEFAULT 0,
-    otp_attempts integer NOT NULL DEFAULT 0,
-    created_at timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT agent_claims_hash_valid CHECK (claim_hash ~ '^[a-f0-9]{64}$'),
-    CONSTRAINT agent_claims_otp_hash_valid CHECK (otp_hash IS NULL OR otp_hash ~ '^[a-f0-9]{64}$'),
-    CONSTRAINT agent_claims_send_count_valid CHECK (email_send_count BETWEEN 0 AND 3),
-    CONSTRAINT agent_claims_otp_attempts_valid CHECK (otp_attempts BETWEEN 0 AND 5)
-);
-CREATE UNIQUE INDEX IF NOT EXISTS agent_claims_hash_uq ON agent_claims(claim_hash);
-CREATE INDEX IF NOT EXISTS agent_claims_user_idx ON agent_claims(user_id);
-
--- Preserve every existing user UUID, including subscriptions and report attribution.
--- Legacy identities have no automatically issued credential: operator must migrate
--- ownership explicitly; we do not silently give any old OAuth subject an API key.
-INSERT INTO ironbros(user_id, username, display_name)
-SELECT u.id,
-       'legacy-' || replace(u.id::text, '-', ''),
-       'Iron Bro'
-FROM users u
-ON CONFLICT (user_id) DO NOTHING;
-
 CREATE TABLE IF NOT EXISTS human_stepups (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,

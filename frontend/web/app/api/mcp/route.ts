@@ -19,7 +19,6 @@ import {
     registerDeletePrivateSet,
     registerCreateReviewCiToken,
     registerRevokeReviewCiToken,
-    registerCreateWebLoginCode,
     registerGetSets,
     registerAddSignal,
     registerProposeSignalPublication,
@@ -60,7 +59,6 @@ const handler = createMcpHandler(
         registerDeletePrivateSet(server);
         registerCreateReviewCiToken(server);
         registerRevokeReviewCiToken(server);
-        registerCreateWebLoginCode(server);
         registerGetSets(server);
         registerReport(server);
         registerAddSignal(server);

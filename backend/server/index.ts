@@ -3,6 +3,8 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { closeDatabaseConnection, verifyDatabaseConnection } from './lib/postgres.js';
+import { dispatchPendingAuthMail } from './services/auth/mailOutbox.js';
+import { cleanupRegistrationDrafts } from './services/agentIdentity/registrationCore.service.js';
 import {
     anonymizeDueClosedReviews,
     replayAnonymizationTombstones,
@@ -42,12 +44,39 @@ const retentionTimer = setInterval(() => {
 retentionTimer.unref();
 void runRetention();
 
+// Durable OTP delivery; never emit sensitive mail payloads to logs.
+let drainingAuthMail = false;
+const authMailTimer = setInterval(() => {
+    if (
+        drainingAuthMail ||
+        !process.env.IRON_BRO_AUTH_MAIL_KEY ||
+        !process.env.IRON_BRO_RESEND_API_KEY ||
+        !process.env.IRON_BRO_EMAIL_FROM
+    ) return;
+    drainingAuthMail = true;
+    void dispatchPendingAuthMail()
+        .catch(() => console.error('Authentication mail delivery temporarily unavailable'))
+        .finally(() => { drainingAuthMail = false; });
+}, 1000);
+authMailTimer.unref();
+
 const app = createApp();
 const server = createServer(app);
+
+// All draft access paths enforce expiry independently; this job only reclaims storage.
+const cleanDrafts = () => {
+    void cleanupRegistrationDrafts().catch(() => console.error('Registration draft cleanup failed'));
+};
+const cleanupTimer = process.env.IRON_BRO_REGISTRATION_V2_ENABLED === 'true'
+    ? setInterval(cleanDrafts, 5 * 60_000) : null;
+cleanupTimer?.unref();
+if (cleanupTimer) cleanDrafts();
 
 const shutdown = async (signal: 'SIGINT' | 'SIGTERM') => {
     console.log(`${signal} received, shutting down Iron Bro backend...`);
     clearInterval(retentionTimer);
+    if (cleanupTimer) clearInterval(cleanupTimer);
+    clearInterval(authMailTimer);
     await closeAnonymizationLedgerConnection();
     await closeDatabaseConnection();
     server.close(() => {
