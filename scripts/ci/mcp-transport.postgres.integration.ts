@@ -612,7 +612,8 @@ test('MCP registration never exposes a key; human claim displays one key and rev
     // They are unrelated to new-agent signup abuse, but share this disposable
     // database with the registration rate-limit query. Age only those claimed
     // fixtures out of the one-hour window; retain the real 30/hour limiter.
-    await db.update(Ironbros_Table)
+    await db
+        .update(Ironbros_Table)
         .set({ createdAt: new Date(Date.now() - 2 * 60 * 60_000) })
         .where(isNotNull(Ironbros_Table.claimedAt));
     process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED = 'true';
