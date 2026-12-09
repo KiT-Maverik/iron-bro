@@ -11,6 +11,25 @@ async function openLogin(page) {
     await expect(page.getByRole('dialog', { name: 'Log in to Iron Bro' })).toBeVisible();
 }
 
+test('merged #248 mock backend rejects unsigned or forged OTP trusted-client headers', async ({ request }) => {
+    for (const path of ['/api/web/owner/login/email/start', '/api/web/owner/login/email/complete']) {
+        const unsigned = await request.post(authOrigin + path, {
+            data: path.endsWith('/start')
+                ? { email: 'verified@example.com' }
+                : { challengeId: '927c18df-2080-4d91-898c-0634e1dba7c2', code: '12345678' },
+        });
+        expect(unsigned.status()).toBe(403);
+        const forged = await request.post(authOrigin + path, {
+            data: {},
+            headers: {
+                'x-ironbro-auth-client': 'a'.repeat(64),
+                'x-ironbro-auth-client-sig': 'b'.repeat(64),
+            },
+        });
+        expect(forged.status()).toBe(403);
+    }
+});
+
 test('modal OTP: invalid/expired code, success cookie and authenticated header without navigation', async ({
     page,
     request,
