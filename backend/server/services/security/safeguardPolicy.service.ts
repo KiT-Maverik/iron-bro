@@ -20,6 +20,7 @@ export async function lockSafeguardPolicyOwner(tx: Transaction, userId: string, 
     }).from(Ironbros_Table).where(eq(Ironbros_Table.userId, userId)).for(mode).limit(1);
     if (!owner?.ownerMeatbagId || !owner.claimedAt)
         throw new McpHttpError(403, 'HUMAN_STEP_UP_UNAVAILABLE', 'This Iron Bro has no verified human owner');
+    return owner.ownerMeatbagId;
 }
 
 export async function readSafeguardOverrides(tx: Transaction, userId: string): Promise<Map<string, boolean>> {
@@ -53,9 +54,12 @@ export async function listSafeguardPolicies(userId: string): Promise<WebSafeguar
 export async function updateSafeguardPolicy(
     userId: string,
     input: WebSafeguardPolicy_UpdateRequest,
+    expectedHumanOwnerId: string,
 ): Promise<WebSafeguardPolicies_Response> {
     return db.transaction(async (tx) => {
-        await lockSafeguardPolicyOwner(tx, userId, 'update');
+        const ownerId = await lockSafeguardPolicyOwner(tx, userId, 'update');
+        if (ownerId !== expectedHumanOwnerId)
+            throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED', 'Human owner changed; reauthenticate before retrying');
         const overrides = await readSafeguardOverrides(tx, userId);
         const previous = effectiveRequiresHumanApproval(input.category, overrides);
         if (previous !== input.expectedRequireHumanApproval)
