@@ -4,7 +4,11 @@ import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAut
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
 import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
-import { WebSafeguardPolicy_UpdateRequest_Schema, WebSafeguardPolicies_Response_Schema } from '@iron-bro/contracts/api';
+import {
+    WebSafeguardPolicy_UpdateRequest_Schema,
+    WebSafeguardPolicies_Response_Schema,
+    WebAnonymizationPreference_UpdateRequest_Schema,
+} from '@iron-bro/contracts/api';
 import {
     currentVerifiedHumanOwnerId,
     type StepUpAction,
@@ -40,6 +44,12 @@ const stepUpChallengeRequest = z.discriminatedUnion('action', [
         .object({
             action: z.literal('safeguard-update'),
             payload: WebSafeguardPolicy_UpdateRequest_Schema,
+        })
+        .strict(),
+    z
+        .object({
+            action: z.literal('anonymization-update'),
+            payload: WebAnonymizationPreference_UpdateRequest_Schema,
         })
         .strict(),
 ]);
@@ -112,7 +122,7 @@ webSecurityGrantRouter.post(
     endpoint(async (req) => {
         const { action, payload } = stepUpChallengeRequest.parse(req.body);
         await ensureStepUpSupported(req.webUserId!);
-        if (action === 'safeguard-update') {
+        if (action === 'safeguard-update' || action === 'anonymization-update') {
             // Validate the verified human owns this Iron Bro before issuing the OTP.
             await listSafeguardPolicies(req.webUserId!);
         }
