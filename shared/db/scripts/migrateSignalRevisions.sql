@@ -7,7 +7,7 @@ BEGIN;
 
 CREATE TABLE IF NOT EXISTS signal_revisions (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    signal_id uuid NOT NULL REFERENCES signals(id) ON DELETE RESTRICT,
+    signal_id uuid NOT NULL REFERENCES signals(id) ON DELETE CASCADE,
     revision_number integer NOT NULL,
     content jsonb NOT NULL,
     published_at timestamptz NOT NULL DEFAULT now(),
@@ -112,6 +112,14 @@ $publish$;
 CREATE OR REPLACE FUNCTION ironbro_revisions_immutable()
 RETURNS trigger LANGUAGE plpgsql AS $immutable$
 BEGIN
+    -- A catalog signal with no checks can be fully removed; the FK cascades
+    -- its revisions only AFTER its parent row has been removed. Issued checks
+    -- still RESTRICT parent deletion. Standalone revision deletes are denied.
+    IF TG_OP = 'DELETE' AND NOT EXISTS (
+        SELECT 1 FROM signals WHERE id = OLD.signal_id
+    ) THEN
+        RETURN OLD;
+    END IF;
     RAISE EXCEPTION 'Published signal revisions are immutable' USING ERRCODE = '23514';
 END;
 $immutable$;

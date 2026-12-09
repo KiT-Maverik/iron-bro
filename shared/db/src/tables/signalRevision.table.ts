@@ -15,7 +15,7 @@ export const SignalRevisions_Table = pgTable(
         id: uuid('id').defaultRandom().primaryKey(),
         signalId: uuid('signal_id')
             .notNull()
-            .references(() => Signals_Table.id, { onDelete: 'restrict' }),
+            .references(() => Signals_Table.id, { onDelete: 'cascade' }),
         revisionNumber: integer('revision_number').notNull(),
         content: jsonb('content').$type<Record<string, unknown>>().notNull(),
         publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),

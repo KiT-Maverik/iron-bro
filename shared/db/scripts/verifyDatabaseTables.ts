@@ -69,6 +69,27 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             'Missing source affiliation triggers: ' + affiliationTriggers.rows.map((row) => row.name).join(', '),
         );
 
+    const revisionReadiness = await client.query<{ ok: boolean }>(`
+        SELECT
+            to_regclass('signal_revisions') IS NOT NULL
+            AND to_regclass('signal_revision_check_counts') IS NOT NULL
+            AND NOT EXISTS (SELECT 1 FROM signals WHERE published_revision_id IS NULL)
+            AND (SELECT count(*) = 4 FROM pg_trigger tr
+                WHERE (tr.tgrelid, tr.tgname) IN (
+                    (to_regclass('signals'), 'signals_publish_revision_after_write'),
+                    (to_regclass('signal_revisions'), 'signal_revisions_immutable_before_write'),
+                    (to_regclass('signal_sources'), 'signal_sources_publish_revision_after_write'),
+                    (to_regclass('sources'), 'sources_publish_revision_after_write')
+                ) AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal)
+            AND (SELECT count(*) = 2 FROM pg_constraint c
+                WHERE (c.conrelid, c.conname) IN (
+                    (to_regclass('signals'), 'signals_published_revision_fk'),
+                    (to_regclass('review_checks'), 'review_checks_revision_signal_fk')
+                ) AND c.convalidated) AS ok
+    `);
+    if (!revisionReadiness.rows[0]?.ok)
+        throw new Error('Incomplete signal revisions. Apply shared/db/scripts/migrateSignalRevisions.sql');
+
     const signalSetType = await client.query<{ valid_column: boolean; valid_check: boolean }>(`
         SELECT
             EXISTS (

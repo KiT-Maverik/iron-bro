@@ -16,6 +16,7 @@ import {
     Users_Table,
 } from '@iron-bro/db/restricted';
 import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
+import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import {
     ExplicitReviewSignalIds_Schema,
     ReviewBatchSize_Schema,
@@ -461,6 +462,13 @@ export async function issueFrozenReviewBatch(
     return retryConsistentSelection(() =>
         db.transaction(
             async (tx) => {
+                // Preserve global scoring/curation lock order: reporting holds
+                // this lock before updating signal rows and statistic buckets.
+                // Acquiring it BEFORE session/signal locks prevents deadlocks
+                // when concurrent issuance locks published content FOR SHARE.
+                await tx.execute(
+                    sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
+                );
                 await tx.execute(
                     sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId + ':' + normalizedKey}, 0))`,
                 );
