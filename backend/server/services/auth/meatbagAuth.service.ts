@@ -13,6 +13,7 @@ import {
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { verifyAgentKey } from '../agentIdentity/agentIdentity.service.js';
+import { verifiedRegistrationOwnerForSession } from '../agentIdentity/registrationCore.service.js';
 import { hashPassword, verifyPassword } from './passwords.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -407,8 +408,13 @@ export async function signInAgentKey(rawKey: string) {
     return insertAgentSession(key.ironbroId, credential.id);
 }
 
-/** Child 3 calls this ONLY after its one-time activation capability is consumed and owner verified. */
-export async function issueVerifiedMeatbagSessionAfterActivation(meatbagId: string) {
+/**
+ * Web-only activation bridge: caller must supply the completed registration's
+ * independent capability and verified email continuation proof. Never trust a
+ * client-supplied Meatbag ID (or X post / agent key) for owner session issuance.
+ */
+export async function issueVerifiedMeatbagSessionAfterActivation(activationProof: unknown) {
+    const meatbagId = await verifiedRegistrationOwnerForSession(activationProof);
     const [owner] = await db
         .select({ id: Meatbags_Table.id })
         .from(Meatbags_Table)
