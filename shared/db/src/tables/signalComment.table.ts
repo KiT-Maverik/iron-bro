@@ -1,7 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
     check,
-    foreignKey,
     index,
     pgTable,
     primaryKey,
@@ -48,16 +47,7 @@ export const SignalComments_Table = pgTable(
         index('signal_comments_revision_idx').on(t.signalRevisionId, t.createdAt),
         index('signal_comments_parent_idx').on(t.parentCommentId),
         index('signal_comments_visibility_idx').on(t.visibility, t.signalId),
-        foreignKey({
-            name: 'signal_comments_parent_same_signal_fk',
-            columns: [t.parentCommentId, t.signalId],
-            foreignColumns: [t.id, t.signalId],
-        }).onDelete('restrict'),
-        foreignKey({
-            name: 'signal_comments_revision_same_signal_fk',
-            columns: [t.signalRevisionId, t.signalId],
-            foreignColumns: [SignalRevisions_Table.id, SignalRevisions_Table.signalId],
-        }).onDelete('restrict'),
+        // Composite same-signal FKs are installed by migrateSignalComments.sql AFTER unique indexes exist.
         check('signal_comments_visibility_valid', sql.raw("visibility IN ('public', 'private')")),
         check('signal_comments_content_bounded', sql.raw('char_length(content) BETWEEN 1 AND 2000')),
         check('signal_comments_not_self_parent', sql.raw('parent_comment_id IS NULL OR parent_comment_id <> id')),

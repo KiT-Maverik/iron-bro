@@ -31,6 +31,31 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error(`Incomplete Iron Bro database: missing Drizzle tables: ${missing.join(', ')}`);
     }
 
+
+    // Application-generated Drizzle tables do not install composite constraints
+    // or the parent guard: validate the explicit SQL migration separately.
+    const discussionsReady = await client.query<{
+        same_signal_fks: boolean;
+        parent_trigger: boolean;
+        approval_owner_binding: boolean;
+    }>(`
+        SELECT
+            (SELECT count(*) = 2 FROM pg_constraint
+             WHERE conrelid = 'signal_comments'::regclass AND contype = 'f' AND convalidated
+               AND conname IN ('signal_comments_parent_same_signal_fk',
+                               'signal_comments_revision_same_signal_fk')) AS same_signal_fks,
+            EXISTS (SELECT 1 FROM pg_trigger tr
+                WHERE tr.tgrelid = 'signal_comments'::regclass
+                  AND tr.tgname = 'signal_comments_parent_guard'
+                  AND tr.tgenabled <> 'D') AS parent_trigger,
+            EXISTS (SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = 'signal_comment_approvals'::regclass
+                  AND a.attname = 'owner_meatbag_id' AND a.attnotnull
+                  AND a.atttypid = 'uuid'::regtype) AS approval_owner_binding
+    `);
+    if (!Object.values(discussionsReady.rows[0] ?? {}).every(Boolean))
+        throw new Error('Incomplete signal discussions: apply migrateSignalComments.sql before deployment');
+
     const legacyCompany = await client.query<{ exists: boolean }>(`
         SELECT EXISTS (
             SELECT 1 FROM pg_catalog.pg_attribute a
