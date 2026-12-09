@@ -184,15 +184,24 @@ function trustedActivationUrl(value: string, registrationId: string, accessToken
     try {
         const origin = new URL(process.env.IRON_BRO_PUBLIC_ORIGIN ?? '');
         const url = new URL(value);
+        // Match the canonical server-issued URL exactly. Substring checks can
+        // be tricked with /register-wrong and query-parameter substitutions.
+        const canonicalPath = `/register/${registrationId}/${accessToken}`;
         return (
             origin.protocol === 'https:' &&
+            origin.pathname === '/' &&
+            !origin.search &&
+            !origin.hash &&
+            !origin.username &&
+            !origin.password &&
             url.origin === origin.origin &&
+            url.protocol === 'https:' &&
             !url.username &&
             !url.password &&
+            !url.search &&
             !url.hash &&
-            url.pathname.startsWith('/register') &&
-            url.href.includes(registrationId) &&
-            url.href.includes(accessToken)
+            url.pathname === canonicalPath &&
+            url.href === origin.origin + canonicalPath
         );
     } catch {
         return false;
