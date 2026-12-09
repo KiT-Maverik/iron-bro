@@ -8,7 +8,7 @@ test.beforeEach(async ({ request }) => {
 async function openLogin(page) {
     await page.goto('/');
     await page.getByRole('button', { name: 'Log in', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Log in to Iron Bro' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Log in' })).toBeVisible();
 }
 
 test('merged #248 mock backend rejects unsigned or forged OTP trusted-client headers', async ({ request }) => {
@@ -170,7 +170,7 @@ test('mobile dialog stays within viewport and exposes live status', async ({ pag
 
 test('login modal tabs and secret visibility controls', async ({ page }) => {
     await openLogin(page);
-    const dialog = page.getByRole('dialog', { name: 'Log in to Iron Bro' });
+    const dialog = page.getByRole('dialog', { name: 'Log in' });
     const tabs = dialog.getByRole('tablist', { name: 'Sign-in method' });
     const emailTab = tabs.getByRole('tab', { name: 'Email code' });
     const passwordTab = tabs.getByRole('tab', { name: 'Password' });
@@ -209,7 +209,7 @@ test('login modal tabs and secret visibility controls', async ({ page }) => {
 
 test('password sign-in handles failures and succeeds without navigating to the legacy login page', async ({ page }) => {
     await openLogin(page);
-    const dialog = page.getByRole('dialog', { name: 'Log in to Iron Bro' });
+    const dialog = page.getByRole('dialog', { name: 'Log in' });
     await dialog.getByRole('tab', { name: 'Password' }).click();
     await dialog.getByLabel('Email', { exact: true }).fill('verified@example.com');
     const password = dialog.getByLabel('Password', { exact: true });
@@ -227,7 +227,7 @@ test('password sign-in handles failures and succeeds without navigating to the l
 
 test('agent key sign-in creates a limited session and opens the Iron Bro page', async ({ page }) => {
     await openLogin(page);
-    const dialog = page.getByRole('dialog', { name: 'Log in to Iron Bro' });
+    const dialog = page.getByRole('dialog', { name: 'Log in' });
     await dialog.getByRole('tab', { name: 'Agent key' }).click();
     await dialog.getByLabel('Iron Bro API key', { exact: true }).fill('ibak_' + 'd'.repeat(43));
     await dialog.getByRole('button', { name: 'Log in' }).click();
@@ -251,4 +251,47 @@ test('modal password and agent endpoints reject foreign-origin JSON requests', a
         });
         expect(response.status()).toBe(403);
     }
+});
+
+test('login submit buttons require complete valid credentials in each mode', async ({ page }) => {
+    await openLogin(page);
+    const dialog = page.getByRole('dialog', { name: 'Log in', exact: true });
+    const email = dialog.getByLabel('Email', { exact: true });
+    const send = dialog.getByRole('button', { name: 'Send one-time code' });
+    await expect(send).toBeDisabled();
+    await email.fill('invalid');
+    await expect(send).toBeDisabled();
+    await email.fill('verified@example.com');
+    await expect(send).toBeEnabled();
+    await send.click();
+    const verify = dialog.getByRole('button', { name: 'Verify and sign in' });
+    const code = dialog.getByLabel('Eight-digit email code');
+    await expect(verify).toBeDisabled();
+    await code.fill('1234567');
+    await expect(verify).toBeDisabled();
+    await code.fill('12345678');
+    await expect(verify).toBeEnabled();
+
+    await dialog.getByRole('tab', { name: 'Password' }).click();
+    const login = dialog.getByRole('button', { name: 'Log in', exact: true });
+    const password = dialog.getByLabel('Password', { exact: true });
+    await expect(login).toBeDisabled();
+    await email.fill('verified@example.com');
+    await expect(login).toBeDisabled();
+    await password.fill('sample-password');
+    await expect(login).toBeEnabled();
+    await email.clear();
+    await expect(login).toBeDisabled();
+
+    await dialog.getByRole('tab', { name: 'Agent key' }).click();
+    const key = dialog.getByLabel('Iron Bro API key', { exact: true });
+    await expect(login).toBeDisabled();
+    await key.fill('ibak_short');
+    await expect(login).toBeDisabled();
+    await key.fill('wrong' + 'd'.repeat(43));
+    await expect(login).toBeDisabled();
+    await key.fill('ibak_' + 'd'.repeat(43));
+    await expect(login).toBeEnabled();
+    await key.clear();
+    await expect(login).toBeDisabled();
 });
