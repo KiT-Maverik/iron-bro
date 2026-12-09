@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
-import { and, count, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import {
     AccountKeyActions_Table,
     AgentCredentials_Table,
@@ -10,6 +10,7 @@ import {
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
+import { getReviewDetails } from '../webReview.service.js';
 
 type KeyAction = 'generate' | 'rotate' | 'revoke';
 type KeyOperation = {
@@ -250,4 +251,16 @@ export async function purgeAccountKeyReceipts() {
     await db.update(AccountKeyActions_Table).set({ sealedKey: null })
         .where(and(lt(AccountKeyActions_Table.expiresAt, new Date()),
             isNull(AccountKeyActions_Table.acknowledgedAt)));
+}
+
+/** Reuse the canonical detailed review projection after verifying owned agent membership. */
+export async function getOwnedReviewDetails(meatbagId: string, reviewSessionId: string) {
+    const [review] = await db
+        .select({ userId: ReviewSessions_Table.userId })
+        .from(ReviewSessions_Table)
+        .innerJoin(Ironbros_Table, eq(ReviewSessions_Table.userId, Ironbros_Table.userId))
+        .where(and(eq(ReviewSessions_Table.id, reviewSessionId),
+            eq(Ironbros_Table.ownerMeatbagId, meatbagId))).limit(1);
+    if (!review) throw missing();
+    return getReviewDetails(reviewSessionId, review.userId);
 }

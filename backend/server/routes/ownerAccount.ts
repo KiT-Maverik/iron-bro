@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import {
-    listOwnedIronbros, listOwnedReviews, listOwnedKeys,
+    listOwnedIronbros, listOwnedReviews, getOwnedReviewDetails, listOwnedKeys,
     mutateOwnedKey, acknowledgeOwnedKey,
 } from '../services/auth/accountKeys.service.js';
 import {
@@ -49,6 +49,8 @@ ownerAccountRouter.get('/api/web/owner/reviews', endpoint(async (req) => {
     const input = historyQuery.parse(req.query);
     return listOwnedReviews(owner(req), input.ironbroId, input.cursor);
 }));
+ownerAccountRouter.get('/api/web/owner/reviews/:id', endpoint(async (req) =>
+    getOwnedReviewDetails(owner(req), uuid.parse(req.params.id))));
 ownerAccountRouter.get('/api/web/owner/keys', endpoint(async (req) => {
     return listOwnedKeys(owner(req), query.parse(req.query).ironbroId);
 }));
