@@ -61,7 +61,14 @@ function respond(operation: (req: WebAuthenticatedRequest) => Promise<unknown>) 
             else if (error instanceof McpHttpError)
                 res.status(error.status).json({ code: error.code, message: error.message });
             else {
-                console.error('Signal discussion API unavailable');
+                // Log only an error class and a diagnostic PostgreSQL SQLSTATE, never
+                // query parameters, comment bodies, credentials or SQL text.
+                const typed = error as { name?: unknown; code?: unknown; cause?: { code?: unknown } };
+                const sqlState = typed?.cause?.code ?? typed?.code;
+                console.error('Signal discussion API unavailable', {
+                    errorType: typeof typed?.name === 'string' ? typed.name : typeof error,
+                    sqlState: typeof sqlState === 'string' && /^[A-Z0-9]{5}$/.test(sqlState) ? sqlState : undefined,
+                });
                 res.status(503).json({
                     code: 'DISCUSSIONS_UNAVAILABLE',
                     message: 'Discussion API is temporarily unavailable. Retry later.',

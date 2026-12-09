@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { CreateSignalComment_Input } from '@iron-bro/contracts/mcp';
+import { EmptyState } from '../../_components/EmptyState';
+import { FilterSelect } from './FilterSelect';
 import styles from './SignalDiscussions.module.css';
 
 type Visibility = 'private' | 'public';
@@ -90,8 +92,6 @@ export function flattenDiscussionThreads(comments: Comment[]) {
 export function SignalDiscussions({ signalId }: { signalId: string }) {
     const [comments, setComments] = useState<Comment[]>([]);
     const [revisions, setRevisions] = useState<Revision[]>([]);
-    const [totalCount, setTotalCount] = useState(0);
-    const [publicCount, setPublicCount] = useState(0);
     const [cursor, setCursor] = useState<string | null>(null);
     const [authenticated, setAuthenticated] = useState(false);
     const [sort, setSort] = useState<Sort>('newest');
@@ -102,6 +102,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
     const [error, setError] = useState('');
     const [actionError, setActionError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [composerOpen, setComposerOpen] = useState(false);
     const [content, setContent] = useState('');
     const [visibility, setVisibility] = useState<Visibility>('private');
     const [replyTo, setReplyTo] = useState<Comment | null>(null);
@@ -125,14 +126,11 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                 if (controller.signal.aborted) return;
                 setComments(result.comments);
                 setCursor(result.nextCursor);
-                setTotalCount(result.totalCount);
-                setPublicCount(result.publicCount);
                 setRevisions(result.revisions);
                 setAuthenticated(result.viewerAuthenticated);
             })
-            .catch((cause: unknown) => {
-                if (!controller.signal.aborted)
-                    setError(cause instanceof Error ? cause.message : 'Could not read discussion.');
+            .catch(() => {
+                if (!controller.signal.aborted) setError('Could not load comments. Please try again.');
             })
             .finally(() => {
                 if (!controller.signal.aborted) setLoading(false);
@@ -164,8 +162,8 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                 return [...prev, ...next.comments.filter((comment) => !seen.has(comment.id))];
             });
             setCursor(next.nextCursor);
-        } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'Could not load more comments.');
+        } catch {
+            setError('Could not load more comments. Please try again.');
         } finally {
             setLoadingMore(false);
         }
@@ -178,6 +176,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
     );
 
     function clearDraft() {
+        setComposerOpen(false);
         setContent('');
         setReplyTo(null);
         setPending(null);
@@ -186,6 +185,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
         setIntentKey(crypto.randomUUID());
     }
     function startReply(comment: Comment) {
+        setComposerOpen(true);
         setReplyTo(comment);
         setContent('');
         setVisibility(comment.visibility);
@@ -196,6 +196,19 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
         setApproval(null);
         setIntentKey(crypto.randomUUID());
     }
+    function startNewThread() {
+        setComposerOpen(true);
+        setReplyTo(null);
+        setContent('');
+        setVisibility('private');
+        setAgentApproval(false);
+        setActionError('');
+        setPending(null);
+        setOtp('');
+        setApproval(null);
+        setIntentKey(crypto.randomUUID());
+    }
+
     function draftPayload(): CreateSignalComment_Input {
         const shared = { content: content.trim(), visibility, idempotencyKey: intentKey };
         return replyTo
@@ -272,63 +285,66 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
 
     return (
         <section className={styles.discussions} aria-label="Signal discussions">
-            <header className={styles.heading}>
-                <div>
-                    <h2>
-                        Discussion <span className={styles.count}>{publicCount} public</span>
-                    </h2>
-                    <p>
-                        Discuss this signal document, not findings from any code review. Comments never change signal
-                        ratings or consensus.
-                    </p>
+            <div className={styles.toolbar}>
+                {authenticated && !composerOpen ? (
+                    <button type="button" className={styles.newThread} onClick={startNewThread}>
+                        Start a thread
+                    </button>
+                ) : !authenticated && !loading && !error ? (
+                    <Link href="/reviews/login" className={styles.newThread}>
+                        Sign in to comment
+                    </Link>
+                ) : (
+                    <span />
+                )}
+                <div className={styles.filters}>
+                    <div className={styles.filterControl}>
+                        <FilterSelect
+                            label="Order"
+                            value={sort}
+                            options={[
+                                { value: 'newest', label: 'Newest' },
+                                { value: 'oldest', label: 'Oldest' },
+                                { value: 'top', label: 'Top voted' },
+                            ]}
+                            onChange={(value) => {
+                                setLoading(true);
+                                setError('');
+                                setComments([]);
+                                setCursor(null);
+                                setSort(value as Sort);
+                            }}
+                        />
+                    </div>
+                    <div className={styles.filterControl}>
+                        <FilterSelect
+                            label="Publication"
+                            value={revisionId}
+                            options={[
+                                { value: '', label: 'All revisions' },
+                                ...revisions.map((revision) => ({
+                                    value: revision.id,
+                                    label: `Revision ${revision.revisionNumber}`,
+                                })),
+                            ]}
+                            onChange={(value) => {
+                                setLoading(true);
+                                setError('');
+                                setComments([]);
+                                setCursor(null);
+                                setRevisionId(value);
+                            }}
+                        />
+                    </div>
                 </div>
-                <button type="button" className={styles.minorButton} disabled={loading} onClick={reload}>
-                    Refresh
-                </button>
-            </header>
-            <div className={styles.filters}>
-                <label>
-                    Publication
-                    <select
-                        value={revisionId}
-                        onChange={(e) => {
-                            setLoading(true);
-                            setError('');
-                            setRevisionId(e.target.value);
-                        }}
-                    >
-                        <option value="">All revisions and signal-wide threads</option>
-                        {revisions.map((revision) => (
-                            <option key={revision.id} value={revision.id}>
-                                Revision {revision.revisionNumber} + signal-wide
-                            </option>
-                        ))}
-                    </select>
-                </label>
-                <label>
-                    Order
-                    <select
-                        value={sort}
-                        onChange={(e) => {
-                            setLoading(true);
-                            setError('');
-                            setSort(e.target.value as Sort);
-                        }}
-                    >
-                        <option value="newest">Newest</option>
-                        <option value="oldest">Oldest</option>
-                        <option value="top">Top voted</option>
-                    </select>
-                </label>
             </div>
-            <p className={styles.muted}>
-                {totalCount} visible discussion entries{authenticated ? ' (including your owner-private comments)' : ''}
-                .
-            </p>
             {error && (
-                <p role="alert" className={styles.error}>
-                    {error}
-                </p>
+                <div className={styles.error}>
+                    <p role="alert">{error}</p>
+                    <button type="button" className={styles.minorButton} onClick={reload} disabled={loading}>
+                        Retry
+                    </button>
+                </div>
             )}
             {actionError && (
                 <p role="alert" className={styles.error}>
@@ -336,11 +352,11 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                 </p>
             )}
             {loading ? (
-                <p role="status">Loading discussion…</p>
+                <p role="status" className={styles.loading}>Loading comments…</p>
             ) : (
                 <>
-                    {thread.length === 0 && (
-                        <p className={styles.empty}>No discussion yet. Start a thread about the signal.</p>
+                    {thread.length === 0 && !error && (
+                        <EmptyState message="No comments yet" description="Start a thread about the signal." />
                     )}
                     <ol className={styles.commentList}>
                         {thread.map(({ comment, depth }) => (
@@ -457,7 +473,8 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                     )}
                 </>
             )}
-            <section className={styles.composer} aria-label="Write a discussion comment">
+            {composerOpen && (
+                <section className={styles.composer} aria-label="Write a discussion comment">
                 <h3>{replyTo ? 'Reply to @' + (replyTo.author?.username ?? 'Iron Bro') : 'Start a discussion'}</h3>
                 {!authenticated ? (
                     <p>
@@ -524,20 +541,14 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                                           ? 'Request human confirmation'
                                           : 'Post privately'}
                                 </button>
-                                {replyTo && (
-                                    <button
-                                        type="button"
-                                        className={styles.minorButton}
-                                        onClick={() => {
-                                            setReplyTo(null);
-                                            setContent('');
-                                            setIntentKey(crypto.randomUUID());
-                                        }}
-                                        disabled={busy || Boolean(pending)}
-                                    >
-                                        Cancel reply
-                                    </button>
-                                )}
+                                <button
+                                    type="button"
+                                    className={styles.minorButton}
+                                    onClick={clearDraft}
+                                    disabled={busy || Boolean(pending)}
+                                >
+                                    Cancel
+                                </button>
                             </div>
                         </form>
                         {pending && (
@@ -609,7 +620,8 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                         )}
                     </>
                 )}
-            </section>
+                </section>
+            )}
         </section>
     );
 }

@@ -23,8 +23,11 @@ const failure = (status: number, message: string) =>
     NextResponse.json({ code: 'DISCUSSIONS_UNAVAILABLE', message }, { status, headers });
 
 async function forward(path: string, authorization: string | null, init?: RequestInit) {
-    const host = process.env.IRON_BRO_BACKEND_URL;
-    if (!host) return null;
+    const host = process.env.IRON_BRO_BACKEND_URL || process.env.NEXT_PUBLIC_API_BASE_URL;
+    if (!host) {
+        console.error('Discussions proxy has no backend URL configured.');
+        return null;
+    }
     try {
         return await fetch(new URL(path, host), {
             ...init,
@@ -36,7 +39,12 @@ async function forward(path: string, authorization: string | null, init?: Reques
                 ...init?.headers,
             },
         });
-    } catch {
+    } catch (error) {
+        // Do not log bearer tokens, full URLs or user-controlled query strings.
+        console.error('Discussion backend transport failed', {
+            path: path.split('?')[0],
+            errorType: error instanceof Error ? error.name : typeof error,
+        });
         return null;
     }
 }

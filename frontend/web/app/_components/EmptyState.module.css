@@ -13,3 +13,20 @@
     line-height: 1.8;
     text-align: center;
 }
+.copy {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+}
+.title {
+    color: #f4fff0;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 650;
+}
+.description {
+    margin: 0;
+    color: #b5c6b9;
+    font-size: 13px;
+    line-height: 1.6;
+}
