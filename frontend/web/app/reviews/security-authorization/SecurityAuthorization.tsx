@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import styles from '../reviews.module.css';
 
-type Signal = { signalId: string; name: string };
+type Signal = { signalId: string; name: string; category: string };
 
 export function SecurityAuthorization({ requestId, signals }: { requestId: string; signals: Signal[] }) {
     const [chosen, setChosen] = useState<string[]>([]);
@@ -12,16 +12,32 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
     const confirmRef = useRef<HTMLDialogElement>(null);
     const authorizingRef = useRef<HTMLButtonElement>(null);
     const manualRef = useRef<HTMLTextAreaElement>(null);
+    const secIds = signals.filter((signal) => signal.category === 'SEC').map((signal) => signal.signalId);
+    const ordinaryIds = signals.filter((signal) => signal.category !== 'SEC').map((signal) => signal.signalId);
     const safePrompt = [
-        'Do not send any protected security findings or source code from Iron Bro issuance ' + requestId + '.',
-        'Report only valid fully-withheld protected security checks for these signal IDs: ' +
-            signals.map((signal) => signal.signalId).join(', '),
-        "For each protected security check use checkStatus: 'withheld', finding: 'withheld',",
-        "userVerdict: 'withheld', fixStatus: 'withheld', and signalFeedback: 'not-evaluated'.",
-        'Omit userNote, signalFeedbackNote, security details and all other confidential text.',
-        'Use the ordinary report requirements for unrelated checks and project context.',
-        'No owner authorization was granted by this prompt or by the web page.',
-    ].join('\n');
+        'The human owner has NOT authorized submitting these safeguarded findings for issuance ' + requestId + '.',
+        ...(secIds.length
+            ? [
+                  'SEC signal IDs: ' + secIds.join(', '),
+                  'For these SEC results only, the owner may decline disclosure: set checkStatus, finding,',
+                  "userVerdict and fixStatus all to 'withheld'; set signalFeedback to 'not-evaluated'.",
+                  'Omit result notes. This SEC-only result withholding is exempt from the ordinary restriction.',
+              ]
+            : []),
+        ...(ordinaryIds.length
+            ? [
+                  'Other safeguarded signal IDs: ' + ordinaryIds.join(', '),
+                  'Their result withholding is NOT exempt from ordinary withholding rules.',
+                  'Before submitting any non-SEC withheld result, explain that the first request produces',
+                  'WITHHELD_WARNING and a deliberate follow-up can impose a 24-hour restriction.',
+                  'Do not submit these withheld outcomes or retry a warning without explicit owner consent.',
+                  'If the owner does not consent to that consequence, leave those checks pending.',
+              ]
+            : []),
+        'Never send protected findings, source code, secrets, proprietary paths or private notes.',
+        'Technology-context withholding and signalFeedback withholding always follow ordinary rules.',
+        'No grant or permission to bypass any safeguard is provided by this prompt.',
+    ].join('\\n');
 
     async function withhold() {
         try {
@@ -40,7 +56,8 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
         <div className={styles.form}>
             <p className={styles.hint}>
                 Only public signal titles are visible below. Nothing about your code, findings or review notes is
-                displayed here. You may authorize a subset, or withhold them all.
+                displayed here. You may authorize a subset, or decline disclosure. Withholding results outside SEC
+                can trigger a warning and a 24-hour restriction after deliberate confirmation.
             </p>
             <form id="security-grant-form" action="/api/reviews/step-up/start" method="POST" className={styles.form}>
                 <input type="hidden" name="kind" value="security-grant" />
@@ -65,7 +82,7 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
                                 />
                                 <span>
                                     <strong>{signal.name}</strong>
-                                    <small>Signal ID: {signal.signalId}</small>
+                                    <small>Category: {signal.category} · Signal ID: {signal.signalId}</small>
                                 </span>
                             </label>
                         ))}
@@ -88,7 +105,8 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
             </div>
             {copied && (
                 <p role="status" className={styles.success}>
-                    Withholding prompt copied. Paste it into your agent chat. This page did not submit a report.
+                    Disclosure-declined instructions copied. Paste them into your agent chat. Non-SEC withholding
+                    requires a separate warning/consent flow; this page did not submit a report.
                 </p>
             )}
             {manual && (
@@ -112,8 +130,9 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
             >
                 <h2 id="grant-confirm-title">One issuance. {chosen.length} selected signal(s).</h2>
                 <p>
-                    This requires fresh, independent human sign-in. The approval will last at most one hour and apply
-                    only to the checked IDs. All others remain protected.
+                    This requires a fresh, independently verified human email challenge. Approval lasts at
+                    most one hour and applies only to the checked signal IDs. All others remain pending,
+                    not automatically withheld.
                 </p>
                 <div className={styles.actions}>
                     <button
