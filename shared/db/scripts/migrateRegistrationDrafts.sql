@@ -69,4 +69,23 @@ CREATE TABLE IF NOT EXISTS registration_funnel_daily (
     CONSTRAINT registration_funnel_daily_source_valid CHECK (source IN ('web', 'mcp')),
     CONSTRAINT registration_funnel_daily_nonnegative CHECK (started >= 0 AND email_verified >= 0 AND x_verified >= 0 AND completed >= 0 AND expired >= 0 AND x_lookups >= 0)
 );
+CREATE TABLE IF NOT EXISTS registration_actions (
+    key_hash text PRIMARY KEY,
+    operation text NOT NULL,
+    payload_hash text NOT NULL,
+    draft_id uuid,
+    state text NOT NULL,
+    result_ciphertext text,
+    result_error_code text,
+    result_error_status integer,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    expires_at timestamptz NOT NULL,
+    CONSTRAINT registration_actions_key_hash_valid CHECK (key_hash ~ '^[a-f0-9]{64}
+),
+    CONSTRAINT registration_actions_payload_hash_valid CHECK (payload_hash ~ '^[a-f0-9]{64}
+),
+    CONSTRAINT registration_actions_state_valid CHECK (state IN ('pending','completed'))
+);
+CREATE INDEX IF NOT EXISTS registration_actions_draft_idx ON registration_actions(draft_id);
+CREATE INDEX IF NOT EXISTS registration_actions_expiry_idx ON registration_actions(expires_at);
 COMMIT;
