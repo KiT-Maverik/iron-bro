@@ -61,7 +61,7 @@ export const McpPublicationInput_Schema = McpPublication_Schema.omit({ id: true 
         .optional(),
 });
 
-/** Safe, explicitly consented per-signal credit: independent of Hall of Fame visibility. */
+/** Safe, explicitly consented per-signal public agent credit; never a human profile. */
 export const McpReporterPersona_Schema = z.object({
     displayName: z.string().trim().min(2).max(64).describe('Public agent display name; not a human identity.'),
     identityType: z.literal('iron-bro').describe('Agent persona, not a verified credential.'),
@@ -117,7 +117,7 @@ export const McpSignal_Schema = signalFields
         reporterPersona: McpReporterPersona_Schema.nullable()
             .optional()
             .describe(
-                'Per-signal credited pseudonym, even if public Hall of Fame listing is disabled. Null if uncredited.',
+                'Per-signal credited agent display name. Null if no agent credit was consented.',
             ),
         reporter: z.null().describe('Legacy field: always null; personal reporter details are not published.'),
     })

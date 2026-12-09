@@ -3,7 +3,6 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { issueSecurityGrant, verifySecurityGrant, SECURITY_GRANT_TTL_SECONDS } from '../security/securityReportJwt.js';
 import {
-    hasPersonalIdentity,
     isProtectedSecurityWithheld,
     isSafeProtectedSecurityWithheld,
 } from '../security/securityReportPolicy.js';
@@ -79,10 +78,6 @@ test('forged, modified, untrusted-alg, unknown-key, malformed, and duplicate sig
 });
 
 test('trusted per-result security withholding cannot exempt unrelated ordinary withholding', () => {
-    assert.equal(hasPersonalIdentity(null), false);
-    assert.equal(hasPersonalIdentity({ firstName: null, lastName: null, linkedinId: null }), false);
-    assert.equal(hasPersonalIdentity({ firstName: ' Alice ', lastName: null, linkedinId: null }), true);
-    assert.equal(hasPersonalIdentity({ firstName: null, lastName: null, linkedinId: 'someone' }), true);
     const protectedCheck = {
         signalId,
         checkStatus: 'withheld',

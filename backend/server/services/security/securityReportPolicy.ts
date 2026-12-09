@@ -2,22 +2,6 @@
 export const SECURITY_SIGNAL_CATEGORY = 'SEC' as const;
 export const SECURITY_AUTHORIZATION_PATH = '/reviews/security-authorization';
 
-/** Identity is attached if ANY human-controlled real-name/LinkedIn field is set. */
-export function hasPersonalIdentity(
-    profile:
-        | {
-              firstName: string | null;
-              lastName: string | null;
-              linkedinId: string | null;
-          }
-        | null
-        | undefined,
-): boolean {
-    return Boolean(
-        profile && [profile.firstName, profile.lastName, profile.linkedinId].some((value) => Boolean(value?.trim())),
-    );
-}
-
 export type SecurityReportShape = {
     checkStatus: string;
     finding: string;

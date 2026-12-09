@@ -228,7 +228,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
-        ['/hall-of-fame', '/reviews', '/qa', '/report', '/about'],
+        ['/reviews', '/qa', '/report', '/about'],
     );
     assert.equal(
         new Set([...homePageContent.navbar.links, ...homePageContent.footer.links].map(({ href }) => href)).size,
@@ -237,7 +237,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ label }) => label),
-        ['Hall of Fame', 'My Reviews', 'Q&A', 'Report', 'About'],
+        ['My Reviews', 'Q&A', 'Report', 'About'],
     );
     assert.equal(Object.hasOwn(homePageContent.footer, 'backToTop'), false);
     assert.deepEqual(
@@ -545,12 +545,6 @@ test('Build for Good Q&A has 24 unique, stable entries and is available to agent
         json.items.filter((item: { category: string }) => item.category === 'build-for-good'),
         buildForGoodQuestions,
     );
-});
-
-test('Hall of Fame copy and public API discovery keep contributor privacy explicit', () => {
-    const { reporters } = homePageContent.agentNative.publicCatalogApi.endpoints;
-    assert.equal(reporters.list.path, `${apiModule.visitor}${visitorRoute.reporter.index}`);
-    assert.equal(reporters.detail.pathTemplate, `${apiModule.visitor}${visitorRoute.reporter.getById('{id}')}`);
 });
 
 test('About page narrates the real creator through Iron Bro while preserving the professional network and human consent', async () => {
