@@ -245,6 +245,7 @@ test('real Web activation owns existing verified Meatbag, stores password, repla
     const replay = await post('activate', { ...access, proof, password });
     assert.equal(replay.status, 200, JSON.stringify(replay.body));
     assert.equal(replay.body.apiKey, first.body.apiKey, 'Lost-response retry must preserve the exact key');
+    assert.equal(replay.body.session.token, first.body.session.token, 'Lost-response retry cannot mint a second human session');
     assert.equal(replay.body.ironbroId, first.body.ironbroId);
     assert.equal(replay.body.passwordAdded, false, 'A replay cannot overwrite the first password');
     const credentials = await db
