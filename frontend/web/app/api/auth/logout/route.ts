@@ -6,10 +6,14 @@ export async function POST(request: NextRequest) {
     if (!sameOriginForm(request)) return NextResponse.json({ code: 'FORBIDDEN' }, { status: 403 });
     const human = request.cookies.get(OWNER_COOKIE)?.value;
     const agent = request.cookies.get(AGENT_COOKIE)?.value;
-    const requests: Promise<unknown>[] = [];
+    const requests: Promise<Response>[] = [];
     if (human) requests.push(authBackend('/api/web/owner/logout', {}, human));
     if (agent) requests.push(authBackend('/api/web/agent/logout', {}, agent));
-    await Promise.allSettled(requests);
+    const results = await Promise.allSettled(requests);
+    // Do not claim sign-out if the backend failed to revoke a still-live token.
+    if (results.some((result) => result.status !== 'fulfilled' || !result.value.ok))
+        return NextResponse.json({ code: 'SIGN_OUT_RETRY', message: 'Could not revoke session; please retry' },
+            { status: 503, headers: { 'Cache-Control': 'no-store' } });
     const response = privateRedirect(request, '/login');
     response.cookies.delete(OWNER_COOKIE);
     response.cookies.delete(AGENT_COOKIE);

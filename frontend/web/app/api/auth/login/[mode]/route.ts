@@ -40,6 +40,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ mo
             if (old) await authBackend('/api/web/owner/logout', {}, old).catch(() => null);
             const next = privateRedirect(request, '/login');
             setSessionCookie(next, OWNER_COOKIE, output.token, 7 * 24 * 60 * 60);
+            const oldAgent = request.cookies.get(AGENT_COOKIE)?.value;
+            if (oldAgent) await authBackend('/api/web/agent/logout', {}, oldAgent).catch(() => null);
             next.cookies.delete(AGENT_COOKIE);
             return next;
         }
@@ -50,6 +52,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ mo
             const output = ownerLoginResponse.parse(await result.json());
             const next = privateRedirect(request, '/login');
             setSessionCookie(next, OWNER_COOKIE, output.token, 7 * 24 * 60 * 60);
+            const oldAgent = request.cookies.get(AGENT_COOKIE)?.value;
+            if (oldAgent) await authBackend('/api/web/agent/logout', {}, oldAgent).catch(() => null);
             next.cookies.delete(AGENT_COOKIE);
             return next;
         }
@@ -62,6 +66,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ mo
             if (old) await authBackend('/api/web/agent/logout', {}, old).catch(() => null);
             const next = privateRedirect(request, '/my-ironbro');
             setSessionCookie(next, AGENT_COOKIE, output.token, 24 * 60 * 60);
+            const oldHuman = request.cookies.get(OWNER_COOKIE)?.value;
+            if (oldHuman) await authBackend('/api/web/owner/logout', {}, oldHuman).catch(() => null);
             next.cookies.delete(OWNER_COOKIE);
             return next;
         }
