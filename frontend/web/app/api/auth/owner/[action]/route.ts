@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import {
+    OWNER_COOKIE, authBackend, ownerLoginResponse, privateRedirect, sameOriginForm, setSessionCookie,
+} from '../../_lib/session';
+
+export const runtime = 'nodejs';
+const challenge = z.object({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
+const passwordChange = z.object({ password: z.string().min(12).max(256).nullable() }).strict();
+
+/** Server-side only: this cookie is never readable by browser JavaScript. */
+export async function POST(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
+    if (!sameOriginForm(request)) return NextResponse.json({ code: 'FORBIDDEN' }, { status: 403 });
+    const token = request.cookies.get(OWNER_COOKIE)?.value;
+    if (!token) return privateRedirect(request, '/login');
+    const { action } = await params;
+    const form = await request.formData().catch(() => null);
+    if (!form) return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
+    try {
+        if (action === 'stepup-start') {
+            const result = await authBackend('/api/web/owner/stepup/start', {}, token);
+            if (!result.ok) return NextResponse.json({ code: 'STEPUP_UNAVAILABLE' }, { status: result.status });
+            // The challenge identifier is not a capability or secret; return it for the next form.
+            return NextResponse.json(z.object({
+                accepted: z.literal(true), challengeId: z.uuid(), expiresAt: z.iso.datetime(),
+            }).parse(await result.json()), { headers: { 'Cache-Control': 'no-store' } });
+        }
+        if (action === 'stepup-complete') {
+            const input = challenge.parse({ challengeId: form.get('challengeId'), code: form.get('code') });
+            const result = await authBackend('/api/web/owner/stepup/complete', input, token);
+            if (!result.ok) return NextResponse.json({ code: 'STEPUP_FAILED' }, { status: 401 });
+            const output = ownerLoginResponse.parse(await result.json());
+            const response = NextResponse.json({ verified: true }, { headers: { 'Cache-Control': 'no-store' } });
+            setSessionCookie(response, OWNER_COOKIE, output.token, 7 * 24 * 60 * 60);
+            return response;
+        }
+        if (action === 'password') {
+            const value = form.get('password');
+            const parsed = passwordChange.parse({ password: value === null ? null : value });
+            const result = await authBackend('/api/web/owner/password', parsed, token);
+            if (!result.ok) {
+                return NextResponse.json({ code: result.status === 403 ? 'OWNER_STEPUP_REQUIRED' : 'PASSWORD_REJECTED' },
+                    { status: result.status });
+            }
+            const output = ownerLoginResponse.parse(await result.json());
+            const response = NextResponse.json({ updated: true }, { headers: { 'Cache-Control': 'no-store' } });
+            setSessionCookie(response, OWNER_COOKIE, output.token, 7 * 24 * 60 * 60);
+            return response;
+        }
+        return NextResponse.json({ code: 'NOT_FOUND' }, { status: 404 });
+    } catch (error) {
+        return NextResponse.json({ code: error instanceof z.ZodError ? 'INVALID_ARGUMENTS' : 'AUTH_UNAVAILABLE' },
+            { status: error instanceof z.ZodError ? 400 : 503 });
+    }
+}
