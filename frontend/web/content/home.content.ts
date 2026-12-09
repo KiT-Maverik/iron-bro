@@ -372,7 +372,7 @@ export const homePageContent = {
         // The first three links form the left column; the last three form the right.
         links: [
             { label: 'Hall of Fame', href: '/hall-of-fame' },
-            { label: 'My Reviews', href: '/reviews' },
+            { label: 'Donate', href: '/donate' },
             { label: 'Q&A', href: '/qa' },
             { label: 'Report', href: '/report' },
             { label: 'About', href: '/about' },
