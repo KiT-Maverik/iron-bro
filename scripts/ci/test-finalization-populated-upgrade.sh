@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CI-only pre-v2 -> v2 populated forward-upgrade acceptance, NEVER production.
+# CI-only historical catalog/reviews forward-upgrade acceptance, NEVER production.
 set -euo pipefail
 
 # Only GitHub's own disposable CI PostgreSQL service is permitted. This
@@ -107,7 +107,6 @@ for migration in \
     migrateReviewLifecycleIntents.sql \
     migrateSources.sql \
     migrateAgentIdentity.sql \
-    migrateRegistrationFunnel.sql \
     migrateRegistrationDrafts.sql \
     migrateMeatbagAuth.sql \
     migrateAccountKeys.sql \
@@ -125,7 +124,6 @@ psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
 DO $verify$
 BEGIN
     IF (SELECT count(*) FROM users WHERE auth_issuer='finalization-pre-v2') <> 2
-       OR (SELECT count(*) FROM ironbros i JOIN users u ON u.id=i.user_id WHERE u.auth_issuer='finalization-pre-v2') <> 2
        OR (SELECT count(*) FROM subscriptions WHERE provider_subscription_id='historic-subscription') <> 1
        OR (SELECT count(*) FROM review_profiles WHERE name='historic-saved-review-filter') <> 1
        OR (SELECT count(*) FROM reporter_profiles WHERE linkedin_id='historic-reporter-fixture'
@@ -148,4 +146,4 @@ BEGIN
 END
 $verify$;
 SQL
-echo "PASS: immutable pre-v2 fixture safely upgraded; owners, paid history, report and counters preserved"
+echo "PASS: historical report, subscription, catalog and counter records preserved"

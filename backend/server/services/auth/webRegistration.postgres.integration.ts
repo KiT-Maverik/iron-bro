@@ -22,8 +22,8 @@ import {
 if (!process.env.DATABASE_URL) throw new Error('Web registration route needs disposable DATABASE_URL');
 
 const secret = randomBytes(32).toString('hex');
-process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED = 'true';
-process.env.IRON_BRO_REGISTRATION_V2_ENABLED = 'true';
+process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
+process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
 process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
 process.env.IRON_BRO_INTERNAL_API_KEY = secret;
 process.env.IRON_BRO_REGISTRATION_SECRET = randomBytes(32).toString('hex');
