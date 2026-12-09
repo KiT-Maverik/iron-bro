@@ -37,7 +37,10 @@ export async function boundedJson(request: NextRequest): Promise<unknown> {
             const { done, value } = await reader.read();
             if (done) break;
             length += value.byteLength;
-            if (length > 2_048) throw new Error('Request too large');
+            if (length > 2_048) {
+                await reader.cancel();
+                throw new Error('Request too large');
+            }
             chunks.push(value);
         }
     } finally {
