@@ -69,9 +69,16 @@ test('unavailable backend respects the timeout and fails closed instead of stall
             if (signal.aborted) return reject(signal.reason);
             signal.addEventListener('abort', () => reject(signal.reason), { once: true });
         });
-    const started = Date.now();
-    assert.equal(await verifyNavigationSession('human', 'token', 'https://auth.example', slow, 35), false);
-    assert.ok(Date.now() - started < 280, 'failed verification must respect its independent deadline');
+    // AbortSignal.timeout() has an unref'ed timer in Node; a dangling
+    // mocked network promise alone cannot keep the test process alive.
+    const keepAlive = setTimeout(() => undefined, 300);
+    try {
+        const started = Date.now();
+        assert.equal(await verifyNavigationSession('human', 'token', 'https://auth.example', slow, 35), false);
+        assert.ok(Date.now() - started < 280, 'failed verification must respect its independent deadline');
+    } finally {
+        clearTimeout(keepAlive);
+    }
 });
 
 test('network rejection and backend 503 return guest identity without leaking credentials', async () => {
