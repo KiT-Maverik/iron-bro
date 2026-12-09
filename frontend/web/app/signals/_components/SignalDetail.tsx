@@ -8,12 +8,13 @@ import { PageHeader } from '../../_components/PageHeader';
 import { Tab, TabPanel } from '../../_components/TabPanel';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { SignalStatistics } from './SignalStatistics';
+import { SignalDiscussions } from './SignalDiscussions';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { buildSignalReviewPrompt } from '../../../content/signalReviewPrompt';
 import styles from '../signals.module.css';
 
 type Props = { signalSlug: string; backQuery?: string };
-type SignalTab = 'info' | 'performance';
+type SignalTab = 'info' | 'performance' | 'discussion';
 type Publication = PublicSignal['supportingPublications'][number];
 
 function PublicationItems({ items }: { items: Publication[] }) {
@@ -170,12 +171,13 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
             >
                 <Tab value="info">Info</Tab>
                 <Tab value="performance">Performance</Tab>
+                <Tab value="discussion">Discussion</Tab>
             </TabPanel>
             <div
                 id="signal-detail-tab-content"
                 className={styles.signalTabContent}
                 role="tabpanel"
-                aria-labelledby={`signal-detail-tabs-tab-${tab === 'info' ? 0 : 1}`}
+                aria-labelledby={`signal-detail-tabs-tab-${tab === 'info' ? 0 : tab === 'performance' ? 1 : 2}`}
                 tabIndex={0}
             >
                 {tab === 'info' ? (
@@ -237,8 +239,10 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                             </aside>
                         </div>
                     </>
-                ) : (
+                ) : tab === 'performance' ? (
                     <SignalStatistics statistics={signal.statistics} scores={signal.statistics?.scores} />
+                ) : (
+                    <SignalDiscussions signalId={signal.id} />
                 )}
             </div>
         </article>
