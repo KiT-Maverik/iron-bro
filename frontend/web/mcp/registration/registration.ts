@@ -18,7 +18,7 @@ const access = { registrationId, accessToken };
 const action = { ...access, idempotencyKey };
 const step = z.enum(['details', 'email', 'email_code', 'x', 'activation']);
 const expiresAt = z.iso.datetime().describe('Fixed registration expiry: one hour after its creation.');
-const activationUrl = z.url().startsWith('https://').describe('Backend-generated HTTPS URL for web handoff and final activation.');
+const activationUrl = z.url().refine((value) => value.startsWith('https://')).describe('Backend-generated HTTPS URL for web handoff and final activation.');
 const proof = z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/).describe('Email-OTP continuation proof. Keep private; it cannot activate an agent.');
 const inputAccess = z.object(access).strict().describe('Read progress using both the registration UUID and its secret capability.');
 const xAccess = z.object({ ...access, proof }).strict().describe('Read exact X text after verified email using the secret OTP proof.');
