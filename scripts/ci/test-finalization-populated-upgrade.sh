@@ -13,6 +13,7 @@ fi
 case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
     pull_request:integration/iron-bro-2-professional-network:* | \
     pull_request:develop:* | \
+    pull_request:integration/privacy-network-redesign:* | \
     pull_request:master:* | \
     push::develop | \
     push::master) ;;
@@ -76,6 +77,19 @@ SELECT u.id, r.id, gen_random_uuid(), repeat('a',64),
        '{"languages":[],"frameworks":[],"runtimes":[],"ecosystems":[],"tools":[],"agentEnvironments":[]}'::jsonb
 FROM users u JOIN review_sessions r ON r.user_id=u.id
 WHERE u.auth_subject='paid-historic-owner';
+-- A second, unreported historical STANDALONE Free batch must remain
+-- reportable after a private synthetic session is created.
+INSERT INTO signal_deliveries (
+    user_id, review_session_id, idempotency_key, issuance_fingerprint,
+    is_premium, is_reported, project_context
+)
+SELECT id, NULL, gen_random_uuid(), repeat('b',64), false, false, '{}'::jsonb
+FROM users WHERE auth_subject='other-historic-owner';
+INSERT INTO review_checks (signal_delivery_id, signal_id, check_status)
+SELECT d.id, s.id, 'served'
+FROM signal_deliveries d CROSS JOIN signals s
+WHERE d.review_session_id IS NULL AND s.slug='pre-v2-forward-upgrade-fixture';
+
 INSERT INTO review_checks (
     signal_delivery_id, signal_id, check_status, finding, user_verdict,
     fix_status, user_note, signal_feedback, reported_at
@@ -85,7 +99,7 @@ SELECT d.id, s.id, 'skipped', 'skipped', 'skipped', 'skipped',
 FROM signal_deliveries d CROSS JOIN signals s
 WHERE s.slug='pre-v2-forward-upgrade-fixture';
 INSERT INTO signal_statistics (signal_id, parameter, value, count)
-SELECT id, 'delivery', 'served', 1 FROM signals WHERE slug='pre-v2-forward-upgrade-fixture';
+SELECT id, 'delivery', 'served', 2 FROM signals WHERE slug='pre-v2-forward-upgrade-fixture';
 INSERT INTO signal_statistics (signal_id, parameter, value, count)
 SELECT id, 'checkStatus', 'skipped', 1 FROM signals WHERE slug='pre-v2-forward-upgrade-fixture';
 SQL
@@ -93,6 +107,7 @@ SQL
 # The historical schema MUST contain the legacy company column before upgrading.
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM information_schema.columns WHERE table_name='signal_deliveries' AND column_name='company'")" = "1"
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_deliveries WHERE is_premium AND is_reported")" = "1"
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_deliveries WHERE review_session_id IS NULL")" = "1"
 
 # Apply explicit forward-only migrations in their dependency order. No db:push
 # against the POPULATED database: it can silently drop production data.
@@ -106,9 +121,16 @@ for migration in \
     migrateReviewLifecycleIntents.sql \
     migrateSources.sql \
     migrateAgentIdentity.sql \
-    migrateAgentVerdictConsensus.sql; do
+    migrateAgentVerdictConsensus.sql \
+    migrateDeliverySessionOwnership.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
+
+# Rerunning a forward-only migration must refuse and leave history intact.
+if psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateDeliverySessionOwnership.sql >/dev/null 2>&1; then
+    echo "Delivery ownership migration unexpectedly allowed a second application" >&2
+    exit 1
+fi
 
 # Install current source affiliation guards after the forward-only consolidation.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
@@ -129,10 +151,24 @@ BEGIN
             AND status='open' AND selection_snapshot IS NULL AND created_tier='premium') <> 1
        OR (SELECT count(*) FROM signal_deliveries WHERE is_premium AND is_reported
             AND agent_assignment_id IS NULL) <> 1
+       OR (SELECT count(*) FROM signal_deliveries WHERE review_session_id IS NULL) <> 0
+       OR (SELECT count(*) FROM review_sessions r JOIN signal_deliveries d ON d.review_session_id=r.id
+            WHERE r.user_id=(SELECT id FROM users WHERE auth_subject='other-historic-owner')
+              AND r.selection_snapshot IS NULL AND r.visibility='private'
+              AND r.status='open' AND d.is_premium=false AND d.is_reported=false) <> 1
+       OR (SELECT count(*) FROM signal_delivery_owner_keys) <> 2
+       OR (SELECT count(*) FROM signal_delivery_owner_keys WHERE is_pending_free) <> 1
+       OR (SELECT count(*) FROM review_session_statistics s
+            JOIN signal_deliveries d ON d.review_session_id=s.review_session_id
+            WHERE d.is_premium=false AND d.is_reported=false
+              AND s.parameter='checkStatus' AND s.value='served' AND s.count=1) <> 1
        OR (SELECT count(*) FROM review_checks WHERE check_status='skipped'
             AND signal_feedback='not-evaluated') <> 1
-       OR (SELECT count(*) FROM signal_statistics WHERE count=1
-            AND signal_id=(SELECT id FROM signals WHERE slug='pre-v2-forward-upgrade-fixture')) <> 2
+       OR (SELECT count(*) FROM review_checks WHERE check_status='served') <> 1
+       OR (SELECT count(*) FROM signal_statistics WHERE count=2 AND parameter='delivery'
+            AND signal_id=(SELECT id FROM signals WHERE slug='pre-v2-forward-upgrade-fixture')) <> 1
+       OR (SELECT count(*) FROM signal_statistics WHERE count=1 AND parameter='checkStatus'
+            AND signal_id=(SELECT id FROM signals WHERE slug='pre-v2-forward-upgrade-fixture')) <> 1
        OR (SELECT count(*) FROM information_schema.columns
             WHERE table_name='signal_deliveries' AND column_name='company') <> 0
        OR (SELECT count(*) FROM contribution_restrictions) <> 0
@@ -143,4 +179,4 @@ BEGIN
 END
 $verify$;
 SQL
-echo "PASS: immutable pre-v2 fixture safely upgraded; owners, paid history, report and counters preserved"
+echo "PASS: populated pre-v2 fixture upgraded with synthetic legacy session, owner ledger, reports and counters preserved"
