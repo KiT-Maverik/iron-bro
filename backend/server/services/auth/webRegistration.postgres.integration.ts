@@ -23,7 +23,6 @@ if (!process.env.DATABASE_URL) throw new Error('Web registration route needs dis
 
 const secret = randomBytes(32).toString('hex');
 process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
-process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
 process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
 process.env.IRON_BRO_INTERNAL_API_KEY = secret;
 process.env.IRON_BRO_REGISTRATION_SECRET = randomBytes(32).toString('hex');
@@ -42,6 +41,8 @@ const { agentAuthRouter } = await import('../../routes/mcp/agentAuth/agentAuth.j
 const { meatbagAuthRouter } = await import('../../routes/meatbagAuth.js');
 const { ownerAccountRouter } = await import('../../routes/ownerAccount.js');
 const { agentWebRouter } = await import('../../routes/agentWeb.js');
+const { webReviewsRouter } = await import('../../routes/webReviews.js');
+const { webSecurityGrantRouter } = await import('../../routes/webSecurityGrant.js');
 const { dispatchPendingAuthMail } = await import('./mailOutbox.js');
 const { authenticateHuman, signInWithPassword } = await import('./meatbagAuth.service.js');
 const { verifyAgentKey } = await import('../agentIdentity/agentIdentity.service.js');
@@ -53,7 +54,9 @@ const app = express()
     .use(agentAuthRouter)
     .use(meatbagAuthRouter)
     .use(ownerAccountRouter)
-    .use(agentWebRouter);
+    .use(agentWebRouter)
+    .use(webReviewsRouter)
+    .use(webSecurityGrantRouter);
 const clientId = createHmac('sha256', secret).update('auth-client:203.0.113.247').digest('hex');
 const clientSig = createHmac('sha256', secret)
     .update('auth-client-proof:' + clientId)
