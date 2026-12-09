@@ -8,6 +8,8 @@ import {
     ReporterProfiles_Table,
     Signals_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
+    ReviewSessions_Table,
     ReviewChecks_Table,
     SignalStatistics_Table,
     IronbroSafeguardPolicies_Table,
@@ -18,6 +20,7 @@ import { Report_Input_Schema } from '@iron-bro/contracts/mcp';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
 import { saveReport } from './mcp.service.js';
+import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
 import { createSecurityGrant as issueGrantForOwner } from '../security/securityGrant.service.js';
 import { currentVerifiedHumanOwnerId } from '../security/humanStepUp.service.js';
 import {
@@ -65,25 +68,37 @@ const updateSafeguardPolicy = async (
     input: { category: 'SEC' | 'CDQ'; requireHumanApproval: boolean; expectedRequireHumanApproval: boolean },
 ) => setPolicyForOwner(userId, input, await currentVerifiedHumanOwnerId(userId));
 
-const addDelivery = async (userId: string, signalIds: string[]) => {
-    const [d] = await db
-        .insert(SignalDeliveries_Table)
-        .values({
+const addDelivery = async (userId: string, signalIds: string[]) =>
+    db.transaction(async (tx) => {
+        // Every issued delivery belongs to an actual owner-scoped review session;
+        // per-user idempotency now lives in the separate owner-key ledger.
+        const [review] = await tx
+            .insert(ReviewSessions_Table)
+            .values({ userId, createdTier: 'premium', visibility: 'private' })
+            .returning({ id: ReviewSessions_Table.id });
+        assert.ok(review);
+        const key = randomUUID();
+        const [delivery] = await tx
+            .insert(SignalDeliveries_Table)
+            .values({
+                reviewSessionId: review.id,
+                isPremium: true,
+                idempotencyKey: key,
+                issuanceFingerprint: randomBytes(32).toString('hex'),
+            })
+            .returning({ id: SignalDeliveries_Table.id });
+        assert.ok(delivery);
+        await tx.insert(SignalDeliveryOwnerKeys_Table).values({
             userId,
-            isPremium: true, // Isolate multiple pending delivery scopes in this security integration fixture.
-            idempotencyKey: randomUUID(),
-            issuanceFingerprint: randomBytes(32).toString('hex'),
-        })
-        .returning({ id: SignalDeliveries_Table.id });
-    assert.ok(d);
-    await db.insert(ReviewChecks_Table).values(
-        signalIds.map((signalId) => ({
-            signalDeliveryId: d.id,
-            signalId,
-        })),
-    );
-    return d.id;
-};
+            idempotencyKey: key,
+            signalDeliveryId: delivery.id,
+        });
+        await tx.insert(ReviewChecks_Table).values(
+            signalIds.map((signalId) => ({ signalDeliveryId: delivery.id, signalId })),
+        );
+        await recordReviewIssuance(tx, review.id, signalIds);
+        return delivery.id;
+    });
 before(async () => {
     process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({ integration: key });
     process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
