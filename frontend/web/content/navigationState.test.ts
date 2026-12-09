@@ -26,6 +26,7 @@ test('human session shows Donate before owner avatar and agent cannot navigate t
 });
 
 test('Donate stays in public footer while My Reviews moves into My Account', () => {
-    assert.ok(homePageContent.footer.links.some((link) => link.href === '/donate'));
-    assert.ok(!homePageContent.footer.links.some((link) => link.href === '/reviews'));
+    const hrefs: string[] = homePageContent.footer.links.map((link) => link.href);
+    assert.ok(hrefs.includes('/donate'));
+    assert.ok(!hrefs.includes('/reviews'));
 });
