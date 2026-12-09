@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ReviewSessionSummary_Schema } from './reviewSessions';
-import { ReviewResultCheck_V2_Schema, REVIEW_RESULTS_MAX_PAGE_SIZE } from '../api/reviewExport';
+import { ReviewResultCheck_Schema, REVIEW_RESULTS_MAX_PAGE_SIZE } from '../api/reviewExport';
 
 /** Strict, immutable, owner-only closed-review pagination. */
 export const GetReviewSessionResults_Input_Schema = z
@@ -34,7 +34,7 @@ export const GetReviewSessionResults_Output_Schema = z
             .describe('Full number of persisted checks, including pending, withheld and skipped.'),
         hasNextPage: z.boolean().describe('Whether another page of this closed review exists.'),
         checks: z
-            .array(ReviewResultCheck_V2_Schema)
+            .array(ReviewResultCheck_Schema)
             .max(REVIEW_RESULTS_MAX_PAGE_SIZE)
             .describe(
                 'Original check outcomes in deterministic issued delivery order, with issued revision attribution.',
