@@ -56,10 +56,7 @@ test('actual BFF supplies signed trusted-client headers for both #248 OTP endpoi
         deps(post),
     );
     assert.equal(loginComplete.status, 200);
-    assert.deepEqual(seen, [
-        '/api/web/owner/login/email/start',
-        '/api/web/owner/login/email/complete',
-    ]);
+    assert.deepEqual(seen, ['/api/web/owner/login/email/start', '/api/web/owner/login/email/complete']);
 });
 
 test('actual Next BFF start sends no-store challenge without owner session token', async () => {
