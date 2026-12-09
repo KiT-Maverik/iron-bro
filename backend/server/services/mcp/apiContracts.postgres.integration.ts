@@ -286,18 +286,18 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
 
     for (const path of ['/api/web/security/safeguards', '/api/web/privacy/anonymization']) {
         const forbidden = await supertest(app).get(path).set('authorization', 'Bearer ' + scopedAgent.token);
-        assert.equal(forbidden.status, 401, 'Agent principal must never become a Meatbag owner at ' + path);
+        assert.equal(forbidden.status, 403, 'Agent principal must never become a Meatbag owner at ' + path);
     }
     const untrustedApproval = await supertest(app)
         .post('/api/web/discussions/step-up-challenges')
         .set('authorization', 'Bearer ' + scopedAgent.token)
         .send({});
-    assert.equal(untrustedApproval.status, 401, 'Agent cannot initiate human-only public discussion approval');
+    assert.equal(untrustedApproval.status, 403, 'Agent cannot initiate human-only public discussion approval');
     const untrustedDisclosure = await supertest(app)
         .post('/api/web/discussions/create')
         .set('authorization', 'Bearer ' + scopedAgent.token)
         .send({ visibility: 'public' });
-    assert.equal(untrustedDisclosure.status, 401, 'Agent cannot disclose publicly under human identity');
+    assert.equal(untrustedDisclosure.status, 403, 'Agent cannot disclose publicly under human identity');
     assert.equal(
         (await supertest(app).get('/api/web/me').set('authorization', 'Bearer ' + scopedAgent.apiKey)).status,
         401,
