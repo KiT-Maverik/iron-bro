@@ -16,6 +16,7 @@ import {
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
 import { saveReport } from './mcp.service.js';
+import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
 import { createSecurityGrant } from '../security/securityGrant.service.js';
 import { issueWebLoginCode, exchangeWebLoginCode } from '../webReviewAuth.service.js';
 import { issueSecurityGrant, verifySecurityGrant } from '../security/securityReportJwt.js';
@@ -73,6 +74,7 @@ const addDelivery = async (userId: string, signalIds: string[]) => {
         await tx.insert(ReviewChecks_Table).values(
             signalIds.map((signalId) => ({ signalDeliveryId: d.id, signalId })),
         );
+        await recordReviewIssuance(tx, review.id, signalIds);
         return d.id;
     });
 };
