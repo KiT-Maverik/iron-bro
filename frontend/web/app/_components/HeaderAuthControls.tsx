@@ -115,6 +115,7 @@ export function HeaderAuthControls({
     const [mode, setMode] = useState<LoginMode>('otp');
     const [phase, setPhase] = useState<OtpPhase>('email');
     const [email, setEmail] = useState('');
+    const [emailValid, setEmailValid] = useState(false);
     const [credentialsValid, setCredentialsValid] = useState(false);
     const [code, setCode] = useState('');
     const [challengeId, setChallengeId] = useState('');
@@ -129,6 +130,7 @@ export function HeaderAuthControls({
         setPhase('email');
         setCredentialsValid(false);
         setEmail('');
+        setEmailValid(false);
         setCode('');
         setChallengeId('');
         setExpiresAt(0);
@@ -373,7 +375,8 @@ export function HeaderAuthControls({
 
     const cooldown = Math.max(0, Math.ceil((cooldownUntil - clock) / 1_000));
     const remaining = Math.max(0, Math.ceil((expiresAt - clock) / 1_000));
-    const otpReady = phase === 'email' ? /^[^\s@]+@[^\s@]+$/.test(email.trim()) && cooldown === 0 : /^[0-9]{8}$/.test(code) && remaining > 0;
+    const otpReady =
+        phase === 'email' ? emailValid && cooldown === 0 : /^[0-9]{8}$/.test(code) && remaining > 0;
 
     if (presentation.showDonate) {
         return (
@@ -488,7 +491,10 @@ export function HeaderAuthControls({
                                                 maxLength={254}
                                                 value={email}
                                                 disabled={busy}
-                                                onChange={(event) => setEmail(event.target.value)}
+                                                onChange={(event) => {
+                                                    setEmail(event.target.value);
+                                                    setEmailValid(event.target.validity.valid);
+                                                }}
                                                 required
                                             />
                                         </label>
@@ -599,7 +605,7 @@ export function HeaderAuthControls({
                                             autoComplete="off"
                                             minLength={48}
                                             maxLength={48}
-                                            pattern="ibak_[A-Za-z0-9_\\-]{43}"
+                                            pattern={String.raw`ibak_[A-Za-z0-9_\-]{43}`}
                                             placeholder="ibak_..."
                                         />
                                     ) : (
