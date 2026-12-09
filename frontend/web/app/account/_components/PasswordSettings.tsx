@@ -1,5 +1,5 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import styles from '../account.module.css';
 
 export function PasswordSettings({ email, hasPassword }: { email: string; hasPassword: boolean }) {
@@ -8,8 +8,7 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
-    async function submit(event: FormEvent<HTMLFormElement>, remove = false) {
-        event.preventDefault();
+    async function updatePassword(remove = false) {
         if (!remove && password !== confirmation) {
             setError('Passwords do not match.');
             return;
@@ -39,7 +38,7 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
             <h2>{hasPassword ? 'Change password' : 'Set optional password'}</h2>
             <p className={styles.muted}>Email-code login always remains available. Changing a password invalidates
                 all other Meatbag sessions. This account email is verified and cannot be edited here.</p>
-            <form className={styles.form} onSubmit={submit} autoComplete="on">
+            <form className={styles.form} onSubmit={(event) => { event.preventDefault(); void updatePassword(); }} autoComplete="on">
                 <label className={styles.field}>Verified email
                     <input type="email" name="email" value={email} readOnly autoComplete="username" />
                 </label>
@@ -55,9 +54,9 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
             </form>
             {hasPassword && <div className={styles.actions}>
                 <button type="button" className={styles.button + ' ' + styles.buttonDanger}
-                    disabled={busy} onClick={(event) => {
+                    disabled={busy} onClick={() => {
                         if (window.confirm('Remove your password? Email OTP sign-in will remain available.')) {
-                            void submit(event, true);
+                            void updatePassword(true);
                         }
                     }}>Remove password</button>
             </div>}
