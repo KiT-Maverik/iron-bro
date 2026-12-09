@@ -10,7 +10,7 @@ BEGIN
 END $verify$;
 ALTER TABLE signal_publication_proposals ADD COLUMN IF NOT EXISTS credited_ironbro_user_id uuid;
 DO $expand$
-DECLARE rel text; previous_fk record;
+DECLARE rel text; previous_fk record; has_orphans boolean;
 BEGIN
     -- The original reporter_user_id UUIDs refer to account IDs; their new FK
     -- is an Ironbro principal, never a personal reporter profile.
@@ -21,10 +21,15 @@ BEGIN
         LOOP
             EXECUTE format('ALTER TABLE %I DROP CONSTRAINT %I', rel, previous_fk.conname);
         END LOOP;
+        -- Preserve attribution: a missing agent principal is a migration
+        -- prerequisite error, never permission to erase credited authorship.
         EXECUTE format(
-            'UPDATE %I AS t SET reporter_user_id = NULL WHERE t.reporter_user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ironbros i WHERE i.user_id = t.reporter_user_id)',
+            'SELECT EXISTS(SELECT 1 FROM %I AS t WHERE t.reporter_user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ironbros i WHERE i.user_id=t.reporter_user_id))',
             rel
-        );
+        ) INTO has_orphans;
+        IF has_orphans THEN
+            RAISE EXCEPTION 'Legacy credit in % has no Ironbro account. Backfill migrateAgentIdentity.sql before expanding.', rel;
+        END IF;
         IF NOT EXISTS (
             SELECT 1 FROM pg_constraint c
             WHERE c.conrelid = to_regclass(rel) AND c.confrelid = to_regclass('ironbros') AND c.contype = 'f'
@@ -40,6 +45,13 @@ BEGIN
         WHERE attrelid = 'signal_publication_proposals'::regclass
           AND attname = 'reporter_profile_user_id' AND attnum > 0 AND NOT attisdropped
     ) THEN
+        IF EXISTS (
+            SELECT 1 FROM signal_publication_proposals AS p
+            WHERE p.reporter_profile_user_id IS NOT NULL
+              AND NOT EXISTS (SELECT 1 FROM ironbros i WHERE i.user_id=p.reporter_profile_user_id)
+        ) THEN
+            RAISE EXCEPTION 'Legacy publication credit has no Ironbro account. Backfill identities before expanding.';
+        END IF;
         UPDATE signal_publication_proposals AS p
         SET credited_ironbro_user_id = p.reporter_profile_user_id
         WHERE p.credited_ironbro_user_id IS NULL
