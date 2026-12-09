@@ -37,6 +37,7 @@ function newRegistration(phase = 'email') {
         completed: false,
         ack: false,
         xVerifyRequests: 0,
+        activationRequests: 0,
     };
 }
 let registration = newRegistration();
@@ -76,7 +77,7 @@ const server = createServer(async (req, res) => {
         });
     }
     if (req.url === '/_registration_stats') {
-        return respond(res, 200, { phase: registration.phase, xVerifyRequests: registration.xVerifyRequests });
+        return respond(res, 200, { phase: registration.phase, xVerifyRequests: registration.xVerifyRequests, activationRequests: registration.activationRequests });
     }
     if (req.url === '/api/web/owner/me') {
         return req.headers.authorization === `Bearer ${token}`
@@ -168,6 +169,7 @@ const server = createServer(async (req, res) => {
             return respond(res, 200, { verified: true });
         }
         if (action === 'activate') {
+            registration.activationRequests++;
             if (input.proof !== proof || registration.phase !== 'activation')
                 return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
             registration.completed = true;
