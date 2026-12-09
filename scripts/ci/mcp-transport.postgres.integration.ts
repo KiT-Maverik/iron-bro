@@ -772,8 +772,12 @@ test('Canonical registration: anonymous MCP JSON-RPC → Next proxy → private 
 
     // Continue the SAME MCP draft across the real private Web activation
     // adapter; only the controlled external email/X providers are mocked.
-    const clientId = createHmac('sha256', secret).update('auth-client:' + randomUUID()).digest('hex');
-    const clientSig = createHmac('sha256', secret).update('auth-client-proof:' + clientId).digest('hex');
+    const clientId = createHmac('sha256', secret)
+        .update('auth-client:' + randomUUID())
+        .digest('hex');
+    const clientSig = createHmac('sha256', secret)
+        .update('auth-client-proof:' + clientId)
+        .digest('hex');
     const activated = await supertest(app)
         .post('/api/web/registration/activate')
         .set({
@@ -791,13 +795,19 @@ test('Canonical registration: anonymous MCP JSON-RPC → Next proxy → private 
     const [account] = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username));
     assert.equal(account.userId, ironbroId);
     assert.ok(account.ownerMeatbagId);
-    const overview = await supertest(app).get('/api/web/owner/me').set('authorization', 'Bearer ' + firstSession);
+    const overview = await supertest(app)
+        .get('/api/web/owner/me')
+        .set('authorization', 'Bearer ' + firstSession);
     assert.equal(overview.status, 200, JSON.stringify(overview.body));
     assert.equal(overview.body.email, email);
     assert.equal(overview.body.ironbros.length, 1, 'Registration creates one service account, not an agent instance');
     assert.equal((await rpc('tools/list', {}, firstKey)).status, 200, 'Web-issued key authorizes real MCP');
     assert.equal(
-        (await supertest(app).get('/api/web/owner/keys').set('authorization', 'Bearer ' + firstKey)).status,
+        (
+            await supertest(app)
+                .get('/api/web/owner/keys')
+                .set('authorization', 'Bearer ' + firstKey)
+        ).status,
         401,
         'MCP credentials cannot administer human-owned keys',
     );
@@ -844,7 +854,10 @@ test('Canonical registration: anonymous MCP JSON-RPC → Next proxy → private 
         rpc('tools/list', {}, secondKey),
         rpc('tools/list', {}, secondKey),
     ]);
-    assert.deepEqual(activeClients.map((result) => result.status), [200, 200, 200]);
+    assert.deepEqual(
+        activeClients.map((result) => result.status),
+        [200, 200, 200],
+    );
     const ownedAccounts = await db
         .select()
         .from(Ironbros_Table)
@@ -865,7 +878,11 @@ test('Canonical registration: anonymous MCP JSON-RPC → Next proxy → private 
         .send({});
     assert.equal(logout.status, 200);
     assert.equal(
-        (await supertest(app).get('/api/web/owner/me').set('authorization', 'Bearer ' + humanSession)).status,
+        (
+            await supertest(app)
+                .get('/api/web/owner/me')
+                .set('authorization', 'Bearer ' + humanSession)
+        ).status,
         401,
         'Logout invalidates the actual PostgreSQL-backed owner session',
     );

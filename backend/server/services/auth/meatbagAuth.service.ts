@@ -440,7 +440,9 @@ export async function issueVerifiedMeatbagSessionAfterActivation(activationProof
     const token =
         'ibh_' +
         createHmac('sha256', Buffer.from(secret, 'hex'))
-            .update('web-activation-owner-session:v1:' + input.registrationId + ':' + input.accessToken + ':' + input.proof)
+            .update(
+                'web-activation-owner-session:v1:' + input.registrationId + ':' + input.accessToken + ':' + input.proof,
+            )
             .digest('base64url');
     return db.transaction(async (tx) => {
         await tx
