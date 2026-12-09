@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { homePageContent } from '../../content/home.content';
 import { navigationActions, type NavigationIdentity } from './navigationState';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
@@ -22,7 +21,7 @@ const loginEndpoints = {
     agent: '/api/auth/login/agent',
 } as const;
 
-export function HeaderAuthControls({ identity }: { identity: NavigationIdentity }) {
+export function HeaderAuthControls({ identity, donate }: { identity: NavigationIdentity; donate: { href: string; label: string } }) {
     const router = useRouter();
     const presentation = navigationActions(identity);
     const trigger = useRef<HTMLButtonElement>(null);
@@ -136,8 +135,8 @@ export function HeaderAuthControls({ identity }: { identity: NavigationIdentity 
     if (presentation.showDonate) {
         return (
             <div className={styles.actions}>
-                <a className={siteStyles.donateNav} href={homePageContent.navbar.donate.href}>
-                    {homePageContent.navbar.donate.label}
+                <a className={siteStyles.donateNav} href={donate.href}>
+                    {donate.label}
                 </a>
                 <a
                     className={styles.avatar}
