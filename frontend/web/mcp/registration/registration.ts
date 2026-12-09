@@ -160,7 +160,7 @@ function fail(code: string, message: string, retryable: boolean): Failure {
     return { isError: true, content: [{ type: 'text', text: JSON.stringify({ code, message, retryable }) }] };
 }
 function success(value: Record<string, unknown>) {
-    return { structuredContent: value, content: [{ type: 'text' as const, text: JSON.stringify(value) }] };
+    return { isError: false as const, structuredContent: value, content: [{ type: 'text' as const, text: JSON.stringify(value) }] };
 }
 
 function trustedActivationUrl(value: string, registrationId: string, registrationToken: string): boolean {
