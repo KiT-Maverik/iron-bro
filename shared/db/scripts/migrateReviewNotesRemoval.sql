@@ -4,7 +4,7 @@
 -- Do not restore note-bearing columns or copy private note text into Signal Discussions.
 BEGIN;
 SET LOCAL lock_timeout = '15s';
-LOCK TABLE review_checks, signal_statistics, review_session_statistics IN ACCESS EXCLUSIVE MODE;
+LOCK TABLE review_checks, signal_statistics, review_session_statistics, threshold_rules, threshold_policies IN ACCESS EXCLUSIVE MODE;
 
 DO $migration$
 BEGIN
