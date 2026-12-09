@@ -54,12 +54,15 @@ export async function handleModalOtp(
     context: { params: Promise<{ action: string }> },
     deps: ModalOtpDependencies,
 ): Promise<NextResponse> {
-    if (!isOriginAuthorized(
-        request.headers.get('origin'),
-        request.nextUrl.origin,
-        request.headers.get('content-type'),
-        request.headers.get('sec-fetch-site'),
-    )) return privateJson({ code: 'FORBIDDEN' }, 403);
+    if (
+        !isOriginAuthorized(
+            request.headers.get('origin'),
+            request.nextUrl.origin,
+            request.headers.get('content-type'),
+            request.headers.get('sec-fetch-site'),
+        )
+    )
+        return privateJson({ code: 'FORBIDDEN' }, 403);
 
     const { action } = await context.params;
     if (action !== 'start' && action !== 'complete') return privateJson({ code: 'NOT_FOUND' }, 404);
@@ -78,9 +81,10 @@ export async function handleModalOtp(
 
         let maxAge = 0;
         if (result.session) {
-            maxAge = Math.min(7 * 24 * 60 * 60, Math.floor(
-                (new Date(result.session.expiresAt).getTime() - Date.now()) / 1_000,
-            ));
+            maxAge = Math.min(
+                7 * 24 * 60 * 60,
+                Math.floor((new Date(result.session.expiresAt).getTime() - Date.now()) / 1_000),
+            );
             if (!Number.isFinite(maxAge) || maxAge < 1) return privateJson({ code: 'AUTH_UNAVAILABLE' }, 503);
         }
 
