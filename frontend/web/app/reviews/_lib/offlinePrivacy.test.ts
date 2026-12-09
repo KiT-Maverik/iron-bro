@@ -5,7 +5,14 @@ import { test } from 'node:test';
 test('offline viewer file contents never enter a network or persistence API', () => {
     const client = readFileSync(new URL('../viewer/OfflineReviewViewer.tsx', import.meta.url), 'utf8');
     const page = readFileSync(new URL('../viewer/page.tsx', import.meta.url), 'utf8');
-    for (const forbidden of ['fetch(', 'sendBeacon(', 'localStorage', 'sessionStorage', 'XMLHttpRequest', 'indexedDB']) {
+    for (const forbidden of [
+        'fetch(',
+        'sendBeacon(',
+        'localStorage',
+        'sessionStorage',
+        'XMLHttpRequest',
+        'indexedDB',
+    ]) {
         assert.ok(!client.includes(forbidden), 'offline client may not call ' + forbidden);
     }
     assert.ok(client.includes('readPortableReview('));

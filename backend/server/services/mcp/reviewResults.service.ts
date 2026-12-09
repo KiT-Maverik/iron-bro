@@ -30,8 +30,11 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
         .limit(1);
     if (!owned) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
     if (owned.status === 'open')
-        throw new McpHttpError(409, 'REVIEW_NOT_CLOSED',
-            'Results are available only after completion or cancellation. Finish reports or follow close_review; do not bypass the close warning.');
+        throw new McpHttpError(
+            409,
+            'REVIEW_NOT_CLOSED',
+            'Results are available only after completion or cancellation. Finish reports or follow close_review; do not bypass the close warning.',
+        );
 
     const rows = await db
         .select({
@@ -52,10 +55,13 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
         })
         .from(ReviewChecks_Table)
         .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
-        .leftJoin(SignalRevisions_Table, and(
-            eq(ReviewChecks_Table.signalRevisionId, SignalRevisions_Table.id),
-            eq(ReviewChecks_Table.signalId, SignalRevisions_Table.signalId),
-        ))
+        .leftJoin(
+            SignalRevisions_Table,
+            and(
+                eq(ReviewChecks_Table.signalRevisionId, SignalRevisions_Table.id),
+                eq(ReviewChecks_Table.signalId, SignalRevisions_Table.signalId),
+            ),
+        )
         .where(eq(SignalDeliveries_Table.reviewSessionId, reviewSessionId))
         .orderBy(
             asc(SignalDeliveries_Table.createdAt),
@@ -66,13 +72,19 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
         .limit(REVIEW_EXPORT_MAX_CHECKS + 1);
 
     if (rows.length > REVIEW_EXPORT_MAX_CHECKS)
-        throw new McpHttpError(413, 'REVIEW_TOO_LARGE',
-            'This review exceeds the bounded offline format. Narrow the export size or use a future paginated format.');
+        throw new McpHttpError(
+            413,
+            'REVIEW_TOO_LARGE',
+            'This review exceeds the bounded offline format. Narrow the export size or use a future paginated format.',
+        );
     const deliveryOrder = new Map<string, number>();
     const checks: ReviewResultCheck[] = rows.map((row) => {
         if (row.signalRevisionId && row.revisionNumber === null)
-            throw new McpHttpError(409, 'ISSUED_REVISION_UNAVAILABLE',
-                'A persisted issued revision could not be resolved. Do not substitute the current signal; contact support.');
+            throw new McpHttpError(
+                409,
+                'ISSUED_REVISION_UNAVAILABLE',
+                'A persisted issued revision could not be resolved. Do not substitute the current signal; contact support.',
+            );
         if (!deliveryOrder.has(row.deliveryId)) deliveryOrder.set(row.deliveryId, deliveryOrder.size);
         return {
             signalId: row.signalId,
@@ -93,8 +105,12 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
         };
     });
     const { review } = await getReviewSession({ reviewSessionId }, userId);
-    if (review.status === 'open') throw new McpHttpError(409, 'REVIEW_NOT_CLOSED',
-        'Review changed state; finish the existing close protocol before requesting results.');
+    if (review.status === 'open')
+        throw new McpHttpError(
+            409,
+            'REVIEW_NOT_CLOSED',
+            'Review changed state; finish the existing close protocol before requesting results.',
+        );
     let result: ReviewExportV1;
     try {
         result = validatePortableReview({
@@ -107,8 +123,11 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
         });
     } catch {
         // A mismatch is not a reason to fabricate or hide pending/withheld outcomes.
-        throw new McpHttpError(409, 'REVIEW_STATISTICS_MISMATCH',
-            'Historical review totals cannot be reproduced from the persisted checks. Reconciliation is required before export.');
+        throw new McpHttpError(
+            409,
+            'REVIEW_STATISTICS_MISMATCH',
+            'Historical review totals cannot be reproduced from the persisted checks. Reconciliation is required before export.',
+        );
     }
     return result;
 }
@@ -133,7 +152,10 @@ export async function getReviewSessionResults(
 export async function exportClosedReviewJson(reviewSessionId: string, userId: string): Promise<string> {
     const json = JSON.stringify(await loadClosedReviewResults(reviewSessionId, userId));
     if (Buffer.byteLength(json, 'utf8') > REVIEW_EXPORT_MAX_BYTES)
-        throw new McpHttpError(413, 'REVIEW_EXPORT_TOO_LARGE',
-            'Review JSON is larger than the supported 8 MiB offline file limit.');
+        throw new McpHttpError(
+            413,
+            'REVIEW_EXPORT_TOO_LARGE',
+            'Review JSON is larger than the supported 8 MiB offline file limit.',
+        );
     return json;
 }

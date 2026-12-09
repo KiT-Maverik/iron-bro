@@ -6,7 +6,8 @@ import { OfflineReviewViewer } from './OfflineReviewViewer';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-    title: 'Offline review viewer — Iron Bro', robots: { index: false, follow: false },
+    title: 'Offline review viewer — Iron Bro',
+    robots: { index: false, follow: false },
 };
 
 /** Authenticate page delivery only. Local file bytes never enter a server component. */

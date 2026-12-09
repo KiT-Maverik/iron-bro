@@ -11,9 +11,23 @@ const check = (checkStatus: 'checked' | 'served' | 'skipped' | 'withheld', findi
     deliveryOrdinal: 0,
     checkStatus,
     finding,
-    userVerdict: checkStatus === 'checked' ? (finding === 'not-found' ? 'skipped' : 'fix-now') : checkStatus === 'served' ? null : checkStatus,
+    userVerdict:
+        checkStatus === 'checked'
+            ? finding === 'not-found'
+                ? 'skipped'
+                : 'fix-now'
+            : checkStatus === 'served'
+              ? null
+              : checkStatus,
     agentSuggestedVerdict: null,
-    fixStatus: checkStatus === 'checked' ? (finding === 'not-found' ? 'skipped' : 'fixed') : checkStatus === 'served' ? null : checkStatus,
+    fixStatus:
+        checkStatus === 'checked'
+            ? finding === 'not-found'
+                ? 'skipped'
+                : 'fixed'
+            : checkStatus === 'served'
+              ? null
+              : checkStatus,
     humanValidation: null,
     signalFeedback: checkStatus === 'served' ? null : 'ok',
     servedAt: date,
@@ -31,10 +45,17 @@ test('cancelled export preserves pending/skipped/withheld and observed score', (
     ];
     const metrics = calculatePortableReviewMetrics(checks as never);
     const exportFile = {
-        format: 'ironbro.review', version: 1, generatedAt: date, scorePolicyVersion: 'observed-v1',
+        format: 'ironbro.review',
+        version: 1,
+        generatedAt: date,
+        scorePolicyVersion: 'observed-v1',
         review: {
-            reviewSessionId: uuid, status: 'cancelled', visibility: 'private', createdAt: date,
-            completedAt: null, ...metrics,
+            reviewSessionId: uuid,
+            status: 'cancelled',
+            visibility: 'private',
+            createdAt: date,
+            completedAt: null,
+            ...metrics,
         },
         checks,
     };
@@ -43,10 +64,17 @@ test('cancelled export preserves pending/skipped/withheld and observed score', (
     assert.equal(metrics.coverage, 0.4);
     assert.equal(metrics.score, 50);
     assert.deepEqual(readPortableReview(exportFile).review, exportFile.review);
-    assert.throws(() => readPortableReview({
-        ...exportFile, review: { ...exportFile.review, score: 100 },
-    }), /totals/);
+    assert.throws(
+        () =>
+            readPortableReview({
+                ...exportFile,
+                review: { ...exportFile.review, score: 100 },
+            }),
+        /totals/,
+    );
     assert.throws(() => readPortableReview({ ...exportFile, version: 2 }), /Unsupported review file version/);
     assert.throws(() => readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], finding: '<img>' }] }));
-    assert.throws(() => readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], signalRevisionId: uuid }] }));
+    assert.throws(() =>
+        readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], signalRevisionId: uuid }] }),
+    );
 });

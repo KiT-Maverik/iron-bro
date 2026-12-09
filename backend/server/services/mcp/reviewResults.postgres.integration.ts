@@ -3,8 +3,13 @@ import { randomUUID } from 'node:crypto';
 import { before, after, test } from 'node:test';
 import { eq } from 'drizzle-orm';
 import {
-    ReviewChecks_Table, ReviewSessions_Table, ReviewSessionStatistics_Table,
-    SignalDeliveries_Table, SignalRevisions_Table, Signals_Table, Users_Table,
+    ReviewChecks_Table,
+    ReviewSessions_Table,
+    ReviewSessionStatistics_Table,
+    SignalDeliveries_Table,
+    SignalRevisions_Table,
+    Signals_Table,
+    Users_Table,
 } from '@iron-bro/db/restricted';
 import { readPortableReview } from '@iron-bro/contracts/api';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
@@ -23,64 +28,91 @@ let signalId: string;
 let issuedRevisionId: string | null;
 
 before(async () => {
-    const owners = await db.insert(Users_Table).values([
-        { authIssuer: 'review-export-postgres', authSubject: randomUUID() },
-        { authIssuer: 'review-export-postgres', authSubject: randomUUID() },
-    ]).returning({ id: Users_Table.id });
+    const owners = await db
+        .insert(Users_Table)
+        .values([
+            { authIssuer: 'review-export-postgres', authSubject: randomUUID() },
+            { authIssuer: 'review-export-postgres', authSubject: randomUUID() },
+        ])
+        .returning({ id: Users_Table.id });
     [ownerId, otherId] = owners.map((row) => row.id);
 
-    const [signal] = await db.insert(Signals_Table).values({
-        slug: 'review-export-' + randomUUID(),
-        name: 'Offline export test',
-        summary: 'Revision provenance export fixture',
-        source: 'human',
-        category: 'EFC',
-        areas: ['backend'],
-        languages: ['typescript'],
-        problem: 'Fixture problem',
-        consequences: 'Fixture consequences',
-        detection: 'Fixture detection',
-        recommendations: 'Fixture recommendation',
-        exceptions: 'Fixture exceptions',
-        reporter: null,
-    }).returning({ id: Signals_Table.id });
+    const [signal] = await db
+        .insert(Signals_Table)
+        .values({
+            slug: 'review-export-' + randomUUID(),
+            name: 'Offline export test',
+            summary: 'Revision provenance export fixture',
+            source: 'human',
+            category: 'EFC',
+            areas: ['backend'],
+            languages: ['typescript'],
+            problem: 'Fixture problem',
+            consequences: 'Fixture consequences',
+            detection: 'Fixture detection',
+            recommendations: 'Fixture recommendation',
+            exceptions: 'Fixture exceptions',
+            reporter: null,
+        })
+        .returning({ id: Signals_Table.id });
     signalId = signal!.id;
-    const [revision] = await db.select({ id: SignalRevisions_Table.id })
-        .from(SignalRevisions_Table).where(eq(SignalRevisions_Table.signalId, signalId)).limit(1);
+    const [revision] = await db
+        .select({ id: SignalRevisions_Table.id })
+        .from(SignalRevisions_Table)
+        .where(eq(SignalRevisions_Table.signalId, signalId))
+        .limit(1);
     issuedRevisionId = revision?.id ?? null;
 
-    const [closed, open, completed] = await db.insert(ReviewSessions_Table).values([
-        { userId: ownerId, status: 'cancelled', visibility: 'private' },
-        { userId: ownerId, status: 'open', visibility: 'private' },
-        { userId: ownerId, status: 'completed', completedAt: new Date(), visibility: 'private' },
-    ]).returning({ id: ReviewSessions_Table.id });
+    const [closed, open, completed] = await db
+        .insert(ReviewSessions_Table)
+        .values([
+            { userId: ownerId, status: 'cancelled', visibility: 'private' },
+            { userId: ownerId, status: 'open', visibility: 'private' },
+            { userId: ownerId, status: 'completed', completedAt: new Date(), visibility: 'private' },
+        ])
+        .returning({ id: ReviewSessions_Table.id });
     closedId = closed!.id;
     openId = open!.id;
     completedId = completed!.id;
 
     const now = new Date();
-    const deliveries = await db.insert(SignalDeliveries_Table).values([
-        {
-            reviewSessionId: closedId, idempotencyKey: randomUUID(),
-            issuanceFingerprint: 'a'.repeat(64), isReported: true, reportedAt: now,
-            createdAt: new Date(now.getTime() - 3000),
-        },
-        {
-            reviewSessionId: closedId, idempotencyKey: randomUUID(),
-            issuanceFingerprint: 'b'.repeat(64), isReported: false,
-            createdAt: new Date(now.getTime() - 1000),
-        },
-    ]).returning({ id: SignalDeliveries_Table.id });
+    const deliveries = await db
+        .insert(SignalDeliveries_Table)
+        .values([
+            {
+                reviewSessionId: closedId,
+                idempotencyKey: randomUUID(),
+                issuanceFingerprint: 'a'.repeat(64),
+                isReported: true,
+                reportedAt: now,
+                createdAt: new Date(now.getTime() - 3000),
+            },
+            {
+                reviewSessionId: closedId,
+                idempotencyKey: randomUUID(),
+                issuanceFingerprint: 'b'.repeat(64),
+                isReported: false,
+                createdAt: new Date(now.getTime() - 1000),
+            },
+        ])
+        .returning({ id: SignalDeliveries_Table.id });
     await db.insert(ReviewChecks_Table).values([
         {
-            signalDeliveryId: deliveries[0]!.id, signalId,
+            signalDeliveryId: deliveries[0]!.id,
+            signalId,
             signalRevisionId: issuedRevisionId,
-            checkStatus: 'checked', finding: 'not-found', userVerdict: 'skipped',
-            fixStatus: 'skipped', signalFeedback: 'ok',
-            checkedAt: now, reportedAt: now,
+            checkStatus: 'checked',
+            finding: 'not-found',
+            userVerdict: 'skipped',
+            fixStatus: 'skipped',
+            signalFeedback: 'ok',
+            checkedAt: now,
+            reportedAt: now,
         },
         {
-            signalDeliveryId: deliveries[1]!.id, signalId, signalRevisionId: null,
+            signalDeliveryId: deliveries[1]!.id,
+            signalId,
+            signalRevisionId: null,
             checkStatus: 'served',
         },
     ]);
@@ -89,7 +121,9 @@ before(async () => {
 after(async () => closeDatabaseConnection());
 
 test('closed owner reads deterministic pages and offline export without mutating review counters', async () => {
-    const beforeStats = await db.select().from(ReviewSessionStatistics_Table)
+    const beforeStats = await db
+        .select()
+        .from(ReviewSessionStatistics_Table)
         .where(eq(ReviewSessionStatistics_Table.reviewSessionId, closedId));
     const first = await getReviewSessionResults({ reviewSessionId: closedId, page: 1, pageSize: 1 }, ownerId);
     assert.equal(first.total, 2);
@@ -113,22 +147,30 @@ test('closed owner reads deterministic pages and offline export without mutating
     assert.equal(exportFile.review.coverage, 0.5);
     assert.equal(exportFile.checks.length, 2);
     assert.deepEqual(
-        await db.select().from(ReviewSessionStatistics_Table)
+        await db
+            .select()
+            .from(ReviewSessionStatistics_Table)
             .where(eq(ReviewSessionStatistics_Table.reviewSessionId, closedId)),
         beforeStats,
     );
 });
 
 test('foreign/unknown sessions look identical; open review cannot be read/exported', async () => {
-    const missing = (error: unknown) => error instanceof McpHttpError && error.status === 404 &&
-        error.code === 'REVIEW_NOT_FOUND';
-    const notClosed = (error: unknown) => error instanceof McpHttpError && error.status === 409 &&
-        error.code === 'REVIEW_NOT_CLOSED';
-    await assert.rejects(getReviewSessionResults({ reviewSessionId: closedId, page: 1, pageSize: 50 }, otherId), missing);
+    const missing = (error: unknown) =>
+        error instanceof McpHttpError && error.status === 404 && error.code === 'REVIEW_NOT_FOUND';
+    const notClosed = (error: unknown) =>
+        error instanceof McpHttpError && error.status === 409 && error.code === 'REVIEW_NOT_CLOSED';
+    await assert.rejects(
+        getReviewSessionResults({ reviewSessionId: closedId, page: 1, pageSize: 50 }, otherId),
+        missing,
+    );
     await assert.rejects(exportClosedReviewJson(closedId, otherId), missing);
     await assert.rejects(exportClosedReviewJson(randomUUID(), ownerId), missing);
     await assert.rejects(exportClosedReviewJson(openId, ownerId), notClosed);
-    await assert.rejects(getReviewSessionResults({ reviewSessionId: openId, page: 1, pageSize: 50 }, ownerId), notClosed);
+    await assert.rejects(
+        getReviewSessionResults({ reviewSessionId: openId, page: 1, pageSize: 50 }, ownerId),
+        notClosed,
+    );
 });
 
 test('completed empty review has null score and a valid finite offline format', async () => {

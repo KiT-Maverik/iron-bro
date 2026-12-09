@@ -5,8 +5,10 @@ import { reviewWebFetch } from '../../../../reviews/_lib/api';
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
     const { id } = await context.params;
     if (!z.uuid().safeParse(id).success)
-        return Response.json({ code: 'INVALID_ARGUMENTS', message: 'Invalid review identifier' },
-            { status: 400, headers: { 'Cache-Control': 'private, no-store' } });
+        return Response.json(
+            { code: 'INVALID_ARGUMENTS', message: 'Invalid review identifier' },
+            { status: 400, headers: { 'Cache-Control': 'private, no-store' } },
+        );
 
     const upstream = await reviewWebFetch('/api/web/reviews/' + id + '/export');
     const headers = new Headers({

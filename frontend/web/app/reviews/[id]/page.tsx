@@ -163,12 +163,14 @@ export default async function ReviewPage({
                 <section className={styles.panel}>
                     <h2>Export before anonymization</h2>
                     <p className={styles.hint}>
-                        Save a local JSON copy before anonymizing this review. Server records may no longer be
-                        available afterward. Keeping and securing offline exports is your responsibility.
-                        Partial, pending, skipped and withheld results remain distinct in this file.
+                        Save a local JSON copy before anonymizing this review. Server records may no longer be available
+                        afterward. Keeping and securing offline exports is your responsibility. Partial, pending,
+                        skipped and withheld results remain distinct in this file.
                     </p>
                     <div className={styles.actions}>
-                        <a className={styles.button} href={'/api/reviews/export/' + id}>Export JSON</a>
+                        <a className={styles.button} href={'/api/reviews/export/' + id}>
+                            Export JSON
+                        </a>
                         <Link className={styles.button + ' ' + styles.secondary} href="/reviews/viewer">
                             Open offline viewer
                         </Link>

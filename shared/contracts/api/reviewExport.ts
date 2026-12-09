@@ -17,17 +17,36 @@ export const ReviewResultCheck_Schema = z
         deliveryOrdinal: z.number().int().nonnegative(),
         checkStatus: z.enum(['served', 'checked', 'skipped', 'withheld']),
         finding: z.enum(['not-found', 'suspected', 'not-applicable', 'skipped', 'withheld']).nullable(),
-        userVerdict: z.enum([
-            'fix-now', 'put-in-backlog', 'too-expensive-to-fix', 'false-positive',
-            'irrelevant', 'trivial', 'spam', 'not-worth-fixing', 'skipped', 'withheld',
-        ]).nullable(),
+        userVerdict: z
+            .enum([
+                'fix-now',
+                'put-in-backlog',
+                'too-expensive-to-fix',
+                'false-positive',
+                'irrelevant',
+                'trivial',
+                'spam',
+                'not-worth-fixing',
+                'skipped',
+                'withheld',
+            ])
+            .nullable(),
         agentSuggestedVerdict: z.enum(['fix-now', 'put-in-backlog', 'too-expensive-to-fix']).nullable(),
         fixStatus: z.enum(['deferred', 'wont-fix', 'fixed', 'skipped', 'withheld']).nullable(),
         humanValidation: z.enum(['validated', 'not-validated', 'withheld']).nullable(),
-        signalFeedback: z.enum([
-            'ok', 'incorrect', 'incorrect-classification', 'incomplete', 'unclear',
-            'duplicate', 'ai-slop', 'not-evaluated', 'withheld',
-        ]).nullable(),
+        signalFeedback: z
+            .enum([
+                'ok',
+                'incorrect',
+                'incorrect-classification',
+                'incomplete',
+                'unclear',
+                'duplicate',
+                'ai-slop',
+                'not-evaluated',
+                'withheld',
+            ])
+            .nullable(),
         servedAt: z.iso.datetime(),
         checkedAt: z.iso.datetime().nullable(),
         reportedAt: z.iso.datetime().nullable(),
@@ -39,42 +58,64 @@ export const ReviewResultCheck_Schema = z
         if ((row.signalRevisionId === null) !== (row.signalRevisionNumber === null))
             ctx.addIssue({ code: 'custom', path: ['signalRevisionId'], message: 'Revision identity is incomplete' });
         if (row.checkStatus === 'served') {
-            if (row.finding !== null || row.userVerdict !== null || row.fixStatus !== null ||
-                row.signalFeedback !== null || row.reportedAt !== null || row.checkedAt !== null ||
-                row.analyticsDate !== null || row.agentSuggestedVerdict !== null)
+            if (
+                row.finding !== null ||
+                row.userVerdict !== null ||
+                row.fixStatus !== null ||
+                row.signalFeedback !== null ||
+                row.reportedAt !== null ||
+                row.checkedAt !== null ||
+                row.analyticsDate !== null ||
+                row.agentSuggestedVerdict !== null
+            )
                 ctx.addIssue({ code: 'custom', message: 'Pending result must not claim an outcome' });
         } else {
             if (row.reportedAt === null || row.analyticsDate !== row.reportedAt.slice(0, 10))
                 ctx.addIssue({ code: 'custom', path: ['analyticsDate'], message: 'UTC reporting date mismatch' });
-            if (row.checkStatus === 'checked' && (row.checkedAt === null ||
-                !['not-found', 'suspected', 'not-applicable'].includes(row.finding ?? '') ||
-                row.userVerdict === null || row.fixStatus === null))
+            if (
+                row.checkStatus === 'checked' &&
+                (row.checkedAt === null ||
+                    !['not-found', 'suspected', 'not-applicable'].includes(row.finding ?? '') ||
+                    row.userVerdict === null ||
+                    row.fixStatus === null)
+            )
                 ctx.addIssue({ code: 'custom', message: 'Checked result is incomplete' });
-            if (row.checkStatus === 'checked' && row.finding !== 'suspected' &&
+            if (
+                row.checkStatus === 'checked' &&
+                row.finding !== 'suspected' &&
                 (!['skipped', 'withheld'].includes(row.userVerdict ?? '') ||
-                !['skipped', 'withheld'].includes(row.fixStatus ?? '')))
+                    !['skipped', 'withheld'].includes(row.fixStatus ?? ''))
+            )
                 ctx.addIssue({ code: 'custom', message: 'Non-suspected check must not claim acceptance' });
-            if ((row.checkStatus === 'skipped' || row.checkStatus === 'withheld') &&
-                (row.checkedAt !== null || row.finding !== row.checkStatus ||
-                row.userVerdict !== row.checkStatus || row.fixStatus !== row.checkStatus))
+            if (
+                (row.checkStatus === 'skipped' || row.checkStatus === 'withheld') &&
+                (row.checkedAt !== null ||
+                    row.finding !== row.checkStatus ||
+                    row.userVerdict !== row.checkStatus ||
+                    row.fixStatus !== row.checkStatus)
+            )
                 ctx.addIssue({ code: 'custom', message: 'Disclosure outcome mismatch' });
         }
-        if (row.agentSuggestedVerdict && (row.checkStatus !== 'checked' || row.finding !== 'suspected' ||
-            row.userVerdict === 'withheld'))
+        if (
+            row.agentSuggestedVerdict &&
+            (row.checkStatus !== 'checked' || row.finding !== 'suspected' || row.userVerdict === 'withheld')
+        )
             ctx.addIssue({ code: 'custom', message: 'Agent proposal must be an eligible suspected finding' });
     });
 export type ReviewResultCheck = z.output<typeof ReviewResultCheck_Schema>;
 
-export const ReviewExport_V1_Schema = z.object({
-    format: z.literal(REVIEW_EXPORT_FORMAT),
-    version: z.literal(REVIEW_EXPORT_VERSION),
-    generatedAt: z.iso.datetime(),
-    scorePolicyVersion: z.literal('observed-v1'),
-    review: ReviewSessionSummary_Schema.safeExtend({
-        status: z.enum(['completed', 'cancelled']),
-    }),
-    checks: z.array(ReviewResultCheck_Schema).max(REVIEW_EXPORT_MAX_CHECKS),
-}).strict();
+export const ReviewExport_V1_Schema = z
+    .object({
+        format: z.literal(REVIEW_EXPORT_FORMAT),
+        version: z.literal(REVIEW_EXPORT_VERSION),
+        generatedAt: z.iso.datetime(),
+        scorePolicyVersion: z.literal('observed-v1'),
+        review: ReviewSessionSummary_Schema.safeExtend({
+            status: z.enum(['completed', 'cancelled']),
+        }),
+        checks: z.array(ReviewResultCheck_Schema).max(REVIEW_EXPORT_MAX_CHECKS),
+    })
+    .strict();
 export type ReviewExportV1 = z.output<typeof ReviewExport_V1_Schema>;
 
 const positive = new Set(['confirmed', 'fix-now', 'put-in-backlog', 'too-expensive-to-fix']);
@@ -97,10 +138,16 @@ export function calculatePortableReviewMetrics(checks: readonly ReviewResultChec
         issuedDeliveries: new Set(checks.map((check) => check.deliveryOrdinal)).size,
         issuedChecks,
         uniqueSignals: new Set(checks.map((check) => check.signalId)).size,
-        checked, skipped, withheld, pending, notFound, suspected,
+        checked,
+        skipped,
+        withheld,
+        pending,
+        notFound,
+        suspected,
         notApplicable: findingCount('not-applicable'),
-        acceptedFindings: checks.filter((check) =>
-            check.checkStatus === 'checked' && check.userVerdict !== null && positive.has(check.userVerdict)).length,
+        acceptedFindings: checks.filter(
+            (check) => check.checkStatus === 'checked' && check.userVerdict !== null && positive.has(check.userVerdict),
+        ).length,
         coverage: issuedChecks ? checked / issuedChecks : null,
         disclosureCompletion: issuedChecks ? (checked + skipped + withheld) / issuedChecks : null,
         score: scoreDenominator ? Math.round((notFound * 10000) / scoreDenominator) / 100 : null,
@@ -113,8 +160,7 @@ export function calculatePortableReviewMetrics(checks: readonly ReviewResultChec
 /** Reject forged totals rather than displaying an export-provided percentage as authoritative. */
 export function validatePortableReview(input: unknown): ReviewExportV1 {
     const result = ReviewExport_V1_Schema.parse(input);
-    if (result.scorePolicyVersion !== result.review.scoreVersion)
-        throw new Error('Unsupported score policy');
+    if (result.scorePolicyVersion !== result.review.scoreVersion) throw new Error('Unsupported score policy');
     if ((result.review.status === 'completed') !== (result.review.completedAt !== null))
         throw new Error('Closed review lifecycle is inconsistent');
     const expected = calculatePortableReviewMetrics(result.checks);
@@ -130,8 +176,7 @@ export function validatePortableReview(input: unknown): ReviewExportV1 {
 
 /** Version dispatch is intentionally explicit; future versions get adapters, never silent reinterpretation. */
 export function readPortableReview(input: unknown): ReviewExportV1 {
-    if (typeof input !== 'object' || input === null || !('format' in input) ||
-        input.format !== REVIEW_EXPORT_FORMAT)
+    if (typeof input !== 'object' || input === null || !('format' in input) || input.format !== REVIEW_EXPORT_FORMAT)
         throw new Error('Not an Iron Bro review file');
     if (!('version' in input) || input.version !== REVIEW_EXPORT_VERSION)
         throw new Error('Unsupported review file version. Use a viewer that supports this version.');
