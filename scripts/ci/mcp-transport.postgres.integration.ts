@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
 import supertest from 'supertest';
-import { eq } from 'drizzle-orm';
+import { eq, isNotNull } from 'drizzle-orm';
 import {
     Users_Table,
     Ironbros_Table,
@@ -22,7 +22,6 @@ import {
     ReviewChecks_Table,
     SignalDeliveries_Table,
     ContributionRestrictions_Table,
-    ReporterProfiles_Table,
 } from '@iron-bro/db/restricted';
 
 if (!process.env.DATABASE_URL || process.env.CI !== 'true') {
@@ -83,7 +82,7 @@ async function bearer(_subject: string): Promise<string> {
     const [user] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(user);
     const email = 'ci-owner-' + randomUUID() + '@example.test';
-    const [meatbag] = await db.insert(Meatbags_Table).values({ email }).returning({ id: Meatbags_Table.id });
+    const [meatbag] = await db.insert(Meatbags_Table).values({ email, verifiedAt: new Date() }).returning({ id: Meatbags_Table.id });
     assert.ok(meatbag);
     await db.insert(Ironbros_Table).values({
         userId: user.id,
@@ -441,13 +440,6 @@ test('agent MCP security report remains blocked until separate verified human EM
         .from(Users_Table)
         .where(eq(Users_Table.id, ownerIds.get(token)!));
     assert.ok(identity);
-    await db.insert(ReporterProfiles_Table).values({
-        userId: identity.id,
-        firstName: 'Test',
-        lastName: 'Human',
-        linkedinId: null,
-        personalIdentityConsentAt: new Date(),
-    });
     const [securitySignal] = await db
         .insert(Signals_Table)
         .values({
@@ -506,7 +498,11 @@ test('agent MCP security report remains blocked until separate verified human EM
     process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
     const { issueWebLoginCode, exchangeWebLoginCode } =
         await import('../../backend/server/services/webReviewAuth.service.js');
-    const { issueSecurityGrant } = await import('../../backend/server/services/security/securityReportJwt.js');
+    const { issueSecurityGrant, securityOwnerBinding } =
+        await import('../../backend/server/services/security/securityReportJwt.js');
+    const { currentVerifiedHumanOwnerId } =
+        await import('../../backend/server/services/security/humanStepUp.service.js');
+    const ownerBinding = securityOwnerBinding(identity.id, await currentVerifiedHumanOwnerId(identity.id));
     const loginCode = await issueWebLoginCode({}, identity.id);
     const session = await exchangeWebLoginCode(loginCode.code);
     const webBearer = 'Bearer ' + session.token;
@@ -565,11 +561,11 @@ test('agent MCP security report remains blocked until separate verified human EM
             userId: randomUUID(),
             requestId: started.requestId,
             signalIds: [securitySignal.id],
-            identityVersion: 0,
+            ownerBinding,
         }).token,
-        signingKey({ userId: identity.id, requestId: randomUUID(), signalIds: [securitySignal.id], identityVersion: 0 })
+        signingKey({ userId: identity.id, requestId: randomUUID(), signalIds: [securitySignal.id], ownerBinding })
             .token,
-        signingKey({ userId: identity.id, requestId: started.requestId, signalIds: [randomUUID()], identityVersion: 0 })
+        signingKey({ userId: identity.id, requestId: started.requestId, signalIds: [randomUUID()], ownerBinding })
             .token,
     ]) {
         const blocked = outcome(
@@ -604,6 +600,14 @@ test('agent MCP security report remains blocked until separate verified human EM
 });
 
 test('MCP registration never exposes a key; human claim displays one key and revokes pre-claim credentials', async () => {
+    // Earlier integration fixtures explicitly created already-claimed owners.
+    // They are unrelated to new-agent signup abuse, but share this disposable
+    // database with the registration rate-limit query. Age only those claimed
+    // fixtures out of the one-hour window; retain the real 30/hour limiter.
+    await db
+        .update(Ironbros_Table)
+        .set({ createdAt: new Date(Date.now() - 2 * 60 * 60_000) })
+        .where(isNotNull(Ironbros_Table.claimedAt));
     process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED = 'true';
     process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.mcp-pg-fixture.test';
     const { POST: register } = await import('../../frontend/web/app/api/mcp/register/route.js');

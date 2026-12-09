@@ -121,6 +121,7 @@ for migration in \
     migrateSignalSetType.sql \
     migrateSources.sql \
     migrateAgentIdentity.sql \
+    migrateIronbroSafeguardPolicies.sql \
     migrateSignalPublicationProposals.sql \
     migratePlatformFeedback.sql \
     migrateAgentVerdictConsensus.sql \
@@ -165,6 +166,10 @@ for migration in \
     migrateRemoveReporterProfilesContract.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
+
+# Merged #238's defaults are implicit: no safeguard rows are materialized
+# for existing agent identities until a verified owner explicitly changes one.
+test "$(psql "$upgrade_url" -XAtc 'SELECT count(*) FROM ironbro_safeguard_policies')" = 0
 
 # Install current source affiliation and assignment guards after migrations.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
