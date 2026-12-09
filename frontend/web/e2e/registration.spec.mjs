@@ -148,6 +148,7 @@ test('lost activation response recovers the identical key after browser reload, 
     await dismissGreeting(page);
     await page.getByLabel('Verified Meatbag email').fill('verified@example.com');
     await page.getByRole('button', { name: 'Send recovery code' }).click();
+    await expect(page.getByLabel('Eight-digit code')).toBeEnabled();
     await page.getByLabel('Eight-digit code').fill(code);
     await page.getByRole('button', { name: 'Verify email' }).click();
     await expect(page.getByRole('heading', { name: '3. Activate your Iron Bro' })).toBeVisible();
@@ -174,7 +175,20 @@ test('agent-verified email resumes by fresh OTP without browser proof', async ({
     await dismissGreeting(page);
     await expect(page.getByRole('heading', { name: 'Confirm email on this browser' })).toBeVisible();
     await page.getByLabel('Verified Meatbag email').fill('verified@example.com');
+    // Hold the status refresh to reproduce the original race deterministically:
+    // typing during a pending refresh used to be cleared before submission.
+    let releaseStatus = () => {};
+    const statusGate = new Promise((resolve) => {
+        releaseStatus = resolve;
+    });
+    await page.route('**/api/registration/status', async (route) => {
+        await statusGate;
+        await route.continue();
+    });
     await page.getByRole('button', { name: 'Send recovery code' }).click();
+    await expect(page.getByLabel('Eight-digit code')).toBeDisabled();
+    releaseStatus();
+    await expect(page.getByLabel('Eight-digit code')).toBeEnabled();
     await page.getByLabel('Eight-digit code').fill(code);
     await page.getByRole('button', { name: 'Verify email' }).click();
     await expect(page.getByRole('heading', { name: '2. Publish verification on X' })).toBeVisible();
@@ -191,6 +205,7 @@ test('agent-verified-X resumes at activation only after browser re-verifies the 
     await expect(page.getByRole('heading', { name: 'Confirm email on this browser' })).toBeVisible();
     await page.getByLabel('Verified Meatbag email').fill('verified@example.com');
     await page.getByRole('button', { name: 'Send recovery code' }).click();
+    await expect(page.getByLabel('Eight-digit code')).toBeEnabled();
     await page.getByLabel('Eight-digit code').fill(code);
     await page.getByRole('button', { name: 'Verify email' }).click();
     await expect(page.getByRole('heading', { name: '3. Activate your Iron Bro' })).toBeVisible();
