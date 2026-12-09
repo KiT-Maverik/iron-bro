@@ -199,10 +199,12 @@ try {
     ]);
     const page = await context.newPage();
     page.on('pageerror', (error) => pageErrors.push(error.message.slice(0, 500)));
-    page.on('requestfailed', (request) => failedRequests.push({
-        url: new URL(request.url()).pathname,
-        reason: request.failure()?.errorText,
-    }));
+    page.on('requestfailed', (request) =>
+        failedRequests.push({
+            url: new URL(request.url()).pathname,
+            reason: request.failure()?.errorText,
+        }),
+    );
     const spy = browserChecks(page);
     const response = await page.goto(url + '/reviews/viewer', { waitUntil: 'networkidle' });
     assert.equal(response?.status(), 200, 'authenticated offline viewer route should load');
