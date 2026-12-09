@@ -1,6 +1,6 @@
 # Meatbag authentication child contract (PR #248)
 
-This child runs on top of PR #231. **It does not replace or upgrade** the existing MCP-created `ibweb_` review token. The new human session is `ibh_`; the limited agent web session is `ibagent_`. Neither can be accepted as the other, and `ibak_` itself is never a human session.
+The only browser authentication tokens are `ibh_` (verified owner) and `ibagent_` (restricted agent). The former MCP-created `ibweb_` review token and code-exchange route were removed in #254. Neither active token can be accepted as the other, and `ibak_` itself is never a human session.
 
 ## Endpoints (backend)
 
@@ -20,7 +20,7 @@ Forms in `/login` submit to same-origin `/api/auth/login/{email-start,email-comp
 - The HTTP response from login contains `scope` and a bearer **only to the trusted Next.js server**. Never use a machine key as a session or accept user-ID headers as owner identity.
 - **#231 checkpoint update:** Child #247 calls the backend-only `issueVerifiedMeatbagSessionAfterActivation({registrationId,accessToken,proof})` **only after** `activateRegistrationForWeb` commits. The service resolves and verifies the Meatbag from the completed registration itself; it no longer accepts a supplied `meatbagId`. A raw registration UUID, email, X post, agent key or uncompleted draft is never evidence to issue a human owner session. The private Web adapter returns its bearer only to Next.js; use `setSessionCookie` and `revokeBeforeSessionSwitch` there. See `docs/registration-integration-checkpoint-231.md` for the frozen #247/#249 interface.
 - Child 5 owns the password settings UI, including a **read-only `autocomplete="username"` verified-email field in the same form** as `autocomplete="new-password"` fields. Call the step-up BFF before changing/removing a password; all account key operations must also require backend owner auth and fresh step-up.
-- Privacy #242 owns settings and must not rely on legacy `requireWebSession`. Coordinate review routing for owners with multiple Iron Bros instead of defaulting to an agent ID.
+- Privacy #242 owns settings. Review routes derive the agent from a canonical browser session; an owner with multiple agents must select an agent explicitly through the agent login, never silently fall back to an arbitrary ID.
 - Migration `shared/db/scripts/migrateMeatbagAuth.sql` is additive for existing databases; fresh DBs get the same tables from Drizzle. Apply the SQL before enabling the feature.
 - Configure `IRON_BRO_CLAIM_OTP_PEPPER` (stable, at least 32 characters), `IRON_BRO_RESEND_API_KEY`, `IRON_BRO_EMAIL_FROM` and `IRON_BRO_BACKEND_URL`. Rotate the pepper only with a planned expiry of active OTP challenges/rate counters.
 
