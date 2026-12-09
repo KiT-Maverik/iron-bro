@@ -160,7 +160,11 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
                 .limit(1);
             if (!owned)
-                throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Delivery not found for this account; verify requestId');
+                throw new McpHttpError(
+                    404,
+                    'REVIEW_NOT_FOUND',
+                    'Delivery not found for this account; verify requestId',
+                );
             const delivery = owned.delivery;
             const statuses = await db
                 .select({ status: ReviewChecks_Table.checkStatus })
@@ -206,10 +210,12 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             .select()
             .from(SignalDeliveries_Table)
             // Session row is already locked; its user_id cannot change.
-            .where(and(
-                eq(SignalDeliveries_Table.id, input.requestId),
-                eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
-            ))
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.id, input.requestId),
+                    eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
+                ),
+            )
             .for('update')
             .limit(1);
         if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');
