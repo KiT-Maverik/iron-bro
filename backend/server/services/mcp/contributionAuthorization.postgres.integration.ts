@@ -35,7 +35,7 @@ before(async () => {
 
     const sessions = await db
         .insert(ReviewSessions_Table)
-        .values(scenarios.map((scenario) => ({ userId: users[scenario]! })))
+        .values(scenarios.map((scenario) => ({ userId: users[scenario]!, selectionSnapshot: {} })))
         .returning({ id: ReviewSessions_Table.id, userId: ReviewSessions_Table.userId });
     for (const session of sessions) {
         const scenario = scenarios.find((name) => users[name] === session.userId)!;

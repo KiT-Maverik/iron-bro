@@ -108,7 +108,7 @@ before(async () => {
 
     const [review] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: user.id, createdTier: 'premium', visibility: 'private' })
+        .values({ userId: user.id, createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
         .returning({ id: ReviewSessions_Table.id });
     assert.ok(review);
     fixtureReviewSessionId = review.id;
