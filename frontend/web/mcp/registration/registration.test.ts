@@ -60,7 +60,9 @@ test('anonymous V2 fails closed before MCP dispatch without external edge rate-l
 });
 
 test('registration-only MCP lists no privileged tools and documents explicit public X consent', async () => {
-    setup(async () => { throw Error('Tools/list must not reach backend'); });
+    setup(async () => {
+        throw Error('Tools/list must not reach backend');
+    });
     const listed = await rpc('tools/list', {});
     assert.equal(listed.status, 200);
     const names = listed.value.result.tools.map((tool: { name: string }) => tool.name);
@@ -68,7 +70,10 @@ test('registration-only MCP lists no privileged tools and documents explicit pub
     assert.equal(names.includes('report'), false);
     assert.equal(names.includes('create_web_login_code'), false);
     assert.match(registrationToolSpecs.get_registration_x_post.description, /MUST.*EXACT.*explicit approval/i);
-    assert.match(registrationToolSpecs.verify_registration_email_otp.description, /delegated legitimate mailbox access/i);
+    assert.match(
+        registrationToolSpecs.verify_registration_email_otp.description,
+        /delegated legitimate mailbox access/i,
+    );
     assert.match(registrationToolSpecs.get_registration_x_post.description, /does NOT publish/i);
 });
 
@@ -80,11 +85,22 @@ test('create returns only draft capability and backend-generated trusted handoff
         assert.equal(new Headers(init?.headers).get('x-ironbro-internal-key'), process.env.IRON_BRO_INTERNAL_API_KEY);
         assert.equal(new Headers(init?.headers).get('authorization'), null);
         assert.equal(JSON.parse(String(init?.body)).username, 'example-agent');
-        return Response.json({ registrationId, accessToken, activationUrl, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' });
+        return Response.json({
+            registrationId,
+            accessToken,
+            activationUrl,
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        });
     });
     const created = await rpc('tools/call', {
         name: 'register_ironbro',
-        arguments: { username: 'example-agent', displayName: 'Example Agent', email: 'user@example.test', idempotencyKey },
+        arguments: {
+            username: 'example-agent',
+            displayName: 'Example Agent',
+            email: 'user@example.test',
+            idempotencyKey,
+        },
     });
     assert.equal(created.status, 200);
     assert.equal(created.value.result.isError, false);
@@ -120,7 +136,8 @@ test('status, OTP and X tools use bounded step payloads without granting owner a
                 assert.equal(body.postId, '1234567890123456789');
                 assert.equal(body.postUrl, undefined);
                 return Response.json({ verified: true });
-            default: throw Error('Unexpected backend route: ' + path);
+            default:
+                throw Error('Unexpected backend route: ' + path);
         }
     });
     for (const [name, args] of [
@@ -148,7 +165,16 @@ test('invalid input and foreign/expired registration are denied without enumerat
     });
     assert.equal((await invokeRegistrationTool('get_registration_status', { registrationId })).isError, true);
     assert.equal((await invokeRegistrationTool('get_registration_status', { ...access, extra: true })).isError, true);
-    assert.equal((await invokeRegistrationTool('verify_registration_x_post', { ...access, idempotencyKey, postId: 'https://x.com/u/status/123' })).isError, true);
+    assert.equal(
+        (
+            await invokeRegistrationTool('verify_registration_x_post', {
+                ...access,
+                idempotencyKey,
+                postId: 'https://x.com/u/status/123',
+            })
+        ).isError,
+        true,
+    );
     assert.equal(calls, 0, 'invalid requests must not reach the service');
     const denied = await invokeRegistrationTool('get_registration_status', access);
     assert.equal(resultBody(denied).code, 'REGISTRATION_NOT_FOUND');
@@ -159,20 +185,84 @@ test('invalid input and foreign/expired registration are denied without enumerat
 
 test('reject malicious backend outputs and unsafe external or incomplete activation URLs', async () => {
     for (const malicious of [
-        { registrationId, accessToken, activationUrl, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email', apiKey: 'ibak_secret' },
-        { registrationId, accessToken, activationUrl: 'https://evil.example/register/' + registrationId + '?access=' + accessToken, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
-        { registrationId, accessToken, activationUrl: 'https://ironbro.registration.test/register/' + registrationId, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
-        { registrationId, accessToken, activationUrl: 'https://ironbro.registration.test/register-wrong?foo=' + registrationId + '&bar=' + accessToken, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
-        { registrationId, accessToken, activationUrl: 'https://ironbro.registration.test/register/' + accessToken + '/' + registrationId, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
-        { registrationId, accessToken, activationUrl: activationUrl + '?redirect=/dashboard', expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
-        { registrationId, accessToken, activationUrl: activationUrl + '#fragment', expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
-        { registrationId, accessToken, activationUrl: activationUrl.replace('/register/', '/register%2F'), expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
-        { registrationId, accessToken, activationUrl: activationUrl.replace('ironbro.registration.test', 'user:pass@ironbro.registration.test'), expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
-        { registrationId, accessToken, activationUrl: activationUrl.replace('ironbro.registration.test', 'ironbro.registration.test:8443'), expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        {
+            registrationId,
+            accessToken,
+            activationUrl,
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+            apiKey: 'ibak_secret',
+        },
+        {
+            registrationId,
+            accessToken,
+            activationUrl: 'https://evil.example/register/' + registrationId + '?access=' + accessToken,
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        },
+        {
+            registrationId,
+            accessToken,
+            activationUrl: 'https://ironbro.registration.test/register/' + registrationId,
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        },
+        {
+            registrationId,
+            accessToken,
+            activationUrl:
+                'https://ironbro.registration.test/register-wrong?foo=' + registrationId + '&bar=' + accessToken,
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        },
+        {
+            registrationId,
+            accessToken,
+            activationUrl: 'https://ironbro.registration.test/register/' + accessToken + '/' + registrationId,
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        },
+        {
+            registrationId,
+            accessToken,
+            activationUrl: activationUrl + '?redirect=/dashboard',
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        },
+        {
+            registrationId,
+            accessToken,
+            activationUrl: activationUrl + '#fragment',
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        },
+        {
+            registrationId,
+            accessToken,
+            activationUrl: activationUrl.replace('/register/', '/register%2F'),
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        },
+        {
+            registrationId,
+            accessToken,
+            activationUrl: activationUrl.replace('ironbro.registration.test', 'user:pass@ironbro.registration.test'),
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        },
+        {
+            registrationId,
+            accessToken,
+            activationUrl: activationUrl.replace('ironbro.registration.test', 'ironbro.registration.test:8443'),
+            expiresAt: '2026-12-09T16:00:00.000Z',
+            step: 'email',
+        },
     ]) {
         setup(async () => Response.json(malicious));
         const failure = await invokeRegistrationTool('register_ironbro', {
-            username: 'example-agent', displayName: 'Example Agent', idempotencyKey,
+            username: 'example-agent',
+            displayName: 'Example Agent',
+            idempotencyKey,
         });
         assert.equal(resultBody(failure).code, 'INVALID_SERVICE_RESPONSE');
         assert.equal(JSON.stringify(failure).includes(accessToken), false);
@@ -183,7 +273,10 @@ test('reject malicious backend outputs and unsafe external or incomplete activat
 test('known provider/rate-limit errors are actionable while raw provider details stay private', async () => {
     setup(async () => Response.json({ code: 'X_PROVIDER_QUOTA', message: 'Bearer tok_very_secret' }, { status: 429 }));
     const response = await invokeRegistrationTool('verify_registration_x_post', {
-        ...access, proof, idempotencyKey, postId: '1234567890',
+        ...access,
+        proof,
+        idempotencyKey,
+        postId: '1234567890',
     });
     assert.equal(resultBody(response).code, 'X_PROVIDER_QUOTA');
     assert.equal(resultBody(response).retryable, true);
