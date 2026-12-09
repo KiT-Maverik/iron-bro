@@ -434,7 +434,7 @@ export function HeaderAuthControls({
                             <div>
                                 <h2 id="ironbro-login-title">Log in to Iron Bro</h2>
                                 <p id="ironbro-login-description">
-                                    Use your verified Meatbag email or a limited agent key.
+                                    Use your verified meatbag email or a limited agent key.
                                 </p>
                             </div>
                             <button
@@ -596,7 +596,7 @@ export function HeaderAuthControls({
                                     {mode === 'agent' ? (
                                         <SecretField
                                             id="ironbro-agent-key"
-                                            label="Your Iron Bro API key"
+                                            label="Iron Bro API key"
                                             name="key"
                                             autoComplete="off"
                                             inputRef={firstField}
