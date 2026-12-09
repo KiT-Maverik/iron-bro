@@ -284,6 +284,10 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
         .set('authorization', 'Bearer ' + scopedAgent.token);
     assert.equal(agentRead.status, 200, 'Agent web sessions may read their own review data');
 
+    const exportDenied = await supertest(app)
+        .get('/api/web/reviews/' + reviewId + '/export')
+        .set('authorization', 'Bearer ' + scopedAgent.token);
+    assert.equal(exportDenied.status, 403, 'Only the verified owner may export private review evidence');
     for (const path of ['/api/web/security/safeguards', '/api/web/privacy/anonymization']) {
         const forbidden = await supertest(app).get(path).set('authorization', 'Bearer ' + scopedAgent.token);
         assert.equal(forbidden.status, 403, 'Agent principal must never become a Meatbag owner at ' + path);

@@ -137,7 +137,7 @@ webReviewsRouter.get(
     endpoint(WebReviewDetail_Output_Schema, async (req) => getReviewDetails(uuid.parse(req.params.id), auth(req))),
 );
 /** Download is owner-bound by web session; never cache, share or serve an open review. */
-webReviewsRouter.get('/api/web/reviews/:id/export', async (req: WebAuthenticatedRequest, res: Response) => {
+webReviewsRouter.get('/api/web/reviews/:id/export', requireHumanReviewOwner, async (req: WebAuthenticatedRequest, res: Response) => {
     res.set('Cache-Control', 'private, no-store, max-age=0');
     res.set('Pragma', 'no-cache');
     res.set('X-Content-Type-Options', 'nosniff');
