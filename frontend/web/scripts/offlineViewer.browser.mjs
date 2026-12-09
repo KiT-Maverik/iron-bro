@@ -6,11 +6,13 @@
  * PLAYWRIGHT_ENTRY so the repo's production dependency graph/lockfile is untouched.
  */
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { createServer, request as httpRequest } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -26,6 +28,8 @@ let next;
 let browser;
 let context;
 let backend;
+let httpsProxy;
+let temporaryCertificateDirectory;
 const nextOutput = [];
 const pageErrors = [];
 const failedRequests = [];
@@ -57,7 +61,7 @@ async function openBackend() {
         if (
             request.url !== '/api/web/me' ||
             request.method !== 'GET' ||
-            !request.headers.authorization?.startsWith('Bearer ibweb_')
+            !request.headers.authorization?.startsWith('Bearer ibh_')
         ) {
             response.writeHead(403, { 'Content-Type': 'application/json' });
             response.end('{"code":"UNAUTHORIZED"}');
@@ -70,6 +74,64 @@ async function openBackend() {
     await new Promise((yes) => backend.listen(0, '127.0.0.1', yes));
     return backend.address().port;
 }
+async function openSecureBrowserProxy(nextPort) {
+    // Production __Host- cookies MUST be Secure. Browser acceptance therefore runs
+    // through ephemeral, locally generated HTTPS rather than weakening app auth.
+    temporaryCertificateDirectory = mkdtempSync(join(tmpdir(), 'ironbro-offline-browser-'));
+    const keyPath = join(temporaryCertificateDirectory, 'key.pem');
+    const certPath = join(temporaryCertificateDirectory, 'cert.pem');
+    execFileSync(
+        'openssl',
+        [
+            'req',
+            '-x509',
+            '-newkey',
+            'rsa:2048',
+            '-nodes',
+            '-keyout',
+            keyPath,
+            '-out',
+            certPath,
+            '-days',
+            '1',
+            '-subj',
+            '/CN=localhost',
+            '-addext',
+            'subjectAltName=DNS:localhost,IP:127.0.0.1',
+        ],
+        { stdio: 'ignore' },
+    );
+    httpsProxy = createHttpsServer(
+        { key: readFileSync(keyPath), cert: readFileSync(certPath) },
+        (request, response) => {
+            const upstream = httpRequest(
+                {
+                    hostname: '127.0.0.1',
+                    port: nextPort,
+                    method: request.method,
+                    path: request.url,
+                    headers: {
+                        ...request.headers,
+                        'x-forwarded-proto': 'https',
+                        'x-forwarded-host': request.headers.host ?? '',
+                    },
+                },
+                (backendResponse) => {
+                    response.writeHead(backendResponse.statusCode ?? 502, backendResponse.headers);
+                    backendResponse.pipe(response);
+                },
+            );
+            upstream.on('error', () => {
+                if (!response.headersSent) response.writeHead(502);
+                response.end();
+            });
+            request.pipe(upstream);
+        },
+    );
+    await new Promise((resolveListen) => httpsProxy.listen(0, '127.0.0.1', resolveListen));
+    return 'https://127.0.0.1:' + httpsProxy.address().port;
+}
+
 function browserChecks(page) {
     const outgoing = [];
     page.on('request', (request) =>
@@ -166,7 +228,7 @@ function fiftyOneRows() {
 try {
     const backendPort = await openBackend();
     const nextPort = await randomPort();
-    const url = 'http://127.0.0.1:' + nextPort;
+    const internalUrl = 'http://127.0.0.1:' + nextPort;
     const nextBin = resolve(repoRoot, 'node_modules/next/dist/bin/next');
     const output = nextOutput;
     next = spawn(process.execPath, [nextBin, 'start', '-p', String(nextPort), '-H', '127.0.0.1'], {
@@ -185,19 +247,21 @@ try {
     next.stderr.on('data', (chunk) => {
         output.push(String(chunk).slice(0, 1000));
     });
-    await waitFor(url);
+    await waitFor(internalUrl);
+    const url = await openSecureBrowserProxy(nextPort);
     assert.ok(process.env.CHROME_EXECUTABLE, 'CI must supply a real installed Chrome executable');
     browser = await chromium.launch({
         executablePath: process.env.CHROME_EXECUTABLE,
         headless: true,
         args: ['--no-sandbox'],
     });
-    context = await browser.newContext();
+    context = await browser.newContext({ ignoreHTTPSErrors: true });
     await context.addCookies([
         {
-            name: 'ironbro_review_session',
-            value: 'ibweb_' + 'a'.repeat(64),
+            name: '__Host-ironbro_meatbag_session',
+            value: 'ibh_' + 'a'.repeat(43),
             url,
+            secure: true,
             httpOnly: true,
             sameSite: 'Lax',
         },
@@ -320,6 +384,11 @@ try {
 } finally {
     await context?.close().catch(() => {});
     await browser?.close().catch(() => {});
+    if (httpsProxy) {
+        httpsProxy.closeAllConnections();
+        await new Promise((resolveClose) => httpsProxy.close(resolveClose));
+    }
+    if (temporaryCertificateDirectory) rmSync(temporaryCertificateDirectory, { recursive: true, force: true });
     if (next) {
         next.kill('SIGTERM');
     }

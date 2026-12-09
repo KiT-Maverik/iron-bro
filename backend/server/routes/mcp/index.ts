@@ -6,7 +6,6 @@ import {
     reportSignalCommentRouter,
 } from './signalDiscussions/signalDiscussions.js';
 import { Router } from 'express';
-import { createWebLoginCodeRouter } from './webLogin/webLogin.js';
 import { createReviewCiTokenRouter, revokeReviewCiTokenRouter } from './reviewCiTokens/reviewCiTokens.js';
 import { getPrivateSetsRouter, savePrivateSetRouter, deletePrivateSetRouter } from './privateSets/privateSets.js';
 import {
@@ -38,7 +37,6 @@ mcpRouter.use(getSetsRouter);
 mcpRouter.use(
     createReviewCiTokenRouter,
     revokeReviewCiTokenRouter,
-    createWebLoginCodeRouter,
     getPrivateSetsRouter,
     savePrivateSetRouter,
     deletePrivateSetRouter,

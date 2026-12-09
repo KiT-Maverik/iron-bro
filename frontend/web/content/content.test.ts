@@ -198,7 +198,6 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/benchmarks',
                 '/reviews',
                 '/report',
-                '/reviews/login',
             ].includes(href) ||
             href.startsWith('/use-cases#')
         )
@@ -214,7 +213,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ href }) => href),
-        ['/reviews', '/qa', '/report', '/about'],
+        ['/donate', '/qa', '/report', '/about'],
     );
     assert.equal(
         new Set([...homePageContent.navbar.links, ...homePageContent.footer.links].map(({ href }) => href)).size,
@@ -223,7 +222,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     );
     assert.deepEqual(
         homePageContent.footer.links.map(({ label }) => label),
-        ['My Reviews', 'Q&A', 'Report', 'About'],
+        ['Donate', 'Q&A', 'Report', 'About'],
     );
     assert.equal(Object.hasOwn(homePageContent.footer, 'backToTop'), false);
     assert.deepEqual(
@@ -558,4 +557,13 @@ test('About page narrates the real creator through Iron Bro while preserving the
     assert.match(aboutContent.contact.action.label, /LinkedIn/);
     assert.equal(aboutContent.contact.action.href, 'https://www.linkedin.com/in/orlovn/');
     assert.deepEqual(await loadPublicPageJson(['about'], new URLSearchParams()), aboutContent);
+});
+test('homepage footer links to the Iron Bro Family submolt', () => {
+    assert.deepEqual(
+        homePageContent.footer.socialLinks.find(({ label }) => label === 'Moltbook'),
+        {
+            label: 'Moltbook',
+            href: 'https://www.moltbook.com/m/ironbrofamily',
+        },
+    );
 });

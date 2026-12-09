@@ -9,8 +9,6 @@ import {
     GetSignalStatistics_Output_Schema,
     PublicCatalogListSignals_Output_Schema,
     ListSignalSets_Output_Schema,
-    WebLoginExchange_Output_Schema,
-    WebLogout_Output_Schema,
     WebMe_Output_Schema,
     WebReviewHistory_Output_Schema,
     WebReviewDetail_Output_Schema,
@@ -22,7 +20,8 @@ import {
 import { GetReviewProfiles_Output_Schema, GetPrivateSets_Output_Schema } from '@iron-bro/contracts/mcp';
 import { createFrozenReviewSelection } from './frozenReviewSelection.service.js';
 import { issueReviewCiToken } from './ciReviewToken.service.js';
-import { issueWebLoginCode } from '../webReviewAuth.service.js';
+import { revokeSession } from '../auth/meatbagAuth.service.js';
+import { seedClaimedTestIronbro, seedHumanTestSession, seedAgentTestSession } from './claimedAgent.fixture.js';
 import {
     SignalSetMembers_Table,
     SignalSets_Table,
@@ -48,6 +47,7 @@ before(async () => {
         .returning({ id: Users_Table.id });
     if (!user) throw new Error('Could not create integration identity');
     ownerUserId = user.id;
+    await seedClaimedTestIronbro(ownerUserId);
     await db.insert(Subscriptions_Table).values({
         userId: ownerUserId,
         provider: 'integration',
@@ -198,15 +198,13 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
         true,
     );
     const reviewId = created.reviewSessionId;
-    const challenge = await issueWebLoginCode({}, ownerUserId);
-    const exchange = await supertest(app).post('/api/web/auth/exchange').send({ code: challenge.code });
-    assert.equal(exchange.status, 200);
-    const login = WebLoginExchange_Output_Schema.parse(exchange.body);
-    assert.equal(Object.hasOwn(exchange.body, 'userId'), false);
-    const bearer = `Bearer ${login.token}`;
-
-    const duplicateCode = await supertest(app).post('/api/web/auth/exchange').send({ code: challenge.code });
-    assert.equal(duplicateCode.status, 401, 'one-time code cannot be replayed');
+    const { token } = await seedHumanTestSession(ownerUserId);
+    const bearer = `Bearer ${token}`;
+    assert.equal(
+        (await supertest(app).get('/api/web/me').set('authorization', 'Bearer ibak_fake')).status,
+        401,
+        'MCP API keys cannot become human owner web sessions',
+    );
 
     const me = await supertest(app).get('/api/web/me').set('authorization', bearer);
     assert.equal(me.status, 200);
@@ -253,9 +251,9 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
     assert.equal(sharing.status, 200);
     const shared = WebReviewSharing_Output_Schema.parse(sharing.body);
     assert.ok(shared.sharePath?.startsWith('/reviews/share/'));
-    const token = shared.sharePath!.split('/').at(-1)!;
+    const shareToken = shared.sharePath!.split('/').at(-1)!;
 
-    const publicResponse = await supertest(app).get(`/api/reviews/share/${token}`);
+    const publicResponse = await supertest(app).get(`/api/reviews/share/${shareToken}`);
     assert.equal(publicResponse.status, 200);
     const publicReview = PublicReviewSummary_Output_Schema.parse(publicResponse.body);
     assert.equal(publicReview.status, 'open');
@@ -280,8 +278,42 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
     const unauthorized = await supertest(app).get(`/api/web/reviews/${reviewId}`);
     assert.equal(unauthorized.status, 401);
 
-    const logout = await supertest(app).post('/api/web/auth/logout').set('authorization', bearer);
-    assert.equal(logout.status, 200);
-    assert.deepEqual(WebLogout_Output_Schema.parse(logout.body), { loggedOut: true });
+    const scopedAgent = await seedAgentTestSession(ownerUserId);
+    const agentRead = await supertest(app)
+        .get('/api/web/reviews?limit=5')
+        .set('authorization', 'Bearer ' + scopedAgent.token);
+    assert.equal(agentRead.status, 200, 'Agent web sessions may read their own review data');
+
+    const exportDenied = await supertest(app)
+        .get('/api/web/reviews/' + reviewId + '/export')
+        .set('authorization', 'Bearer ' + scopedAgent.token);
+    assert.equal(exportDenied.status, 403, 'Only the verified owner may export private review evidence');
+    for (const path of ['/api/web/security/safeguards', '/api/web/privacy/anonymization']) {
+        const forbidden = await supertest(app)
+            .get(path)
+            .set('authorization', 'Bearer ' + scopedAgent.token);
+        assert.equal(forbidden.status, 403, 'Agent principal must never become a Meatbag owner at ' + path);
+    }
+    const untrustedApproval = await supertest(app)
+        .post('/api/web/discussions/step-up-challenges')
+        .set('authorization', 'Bearer ' + scopedAgent.token)
+        .send({});
+    assert.equal(untrustedApproval.status, 403, 'Agent cannot initiate human-only public discussion approval');
+    const untrustedDisclosure = await supertest(app)
+        .post('/api/web/discussions/create')
+        .set('authorization', 'Bearer ' + scopedAgent.token)
+        .send({ visibility: 'public' });
+    assert.equal(untrustedDisclosure.status, 403, 'Agent cannot disclose publicly under human identity');
+    assert.equal(
+        (
+            await supertest(app)
+                .get('/api/web/me')
+                .set('authorization', 'Bearer ' + scopedAgent.apiKey)
+        ).status,
+        401,
+        'Actual MCP API keys cannot be used as browser session tokens',
+    );
+    await revokeSession(scopedAgent.token);
+    await revokeSession(token);
     assert.equal((await supertest(app).get('/api/web/me').set('authorization', bearer)).status, 401);
 });

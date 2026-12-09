@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { OWNER_COOKIE, AGENT_COOKIE } from '../auth/_lib/session';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-const COOKIE = 'ironbro_review_session';
 const actions = {
     create: '/api/web/discussions/create',
     vote: '/api/web/discussions/vote',
@@ -50,7 +50,7 @@ async function jsonForward(response: Response | null, authenticated: boolean) {
     });
 }
 export async function GET(request: NextRequest) {
-    const token = request.cookies.get(COOKIE)?.value ?? null;
+    const token = request.cookies.get(OWNER_COOKIE)?.value ?? request.cookies.get(AGENT_COOKIE)?.value ?? null;
     // Pass only known query parameters. No user-controlled internal URL or headers.
     const query = new URLSearchParams();
     for (const key of ['signalId', 'revisionId', 'sort', 'limit', 'cursor']) {
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
             { code: 'FORBIDDEN', message: 'Same-origin request required.' },
             { status: 403, headers },
         );
-    const token = request.cookies.get(COOKIE)?.value;
+    const token = request.cookies.get(OWNER_COOKIE)?.value ?? request.cookies.get(AGENT_COOKIE)?.value;
     if (!token)
         return NextResponse.json(
             { code: 'UNAUTHORIZED', message: 'Sign in through your Iron Bro first.' },

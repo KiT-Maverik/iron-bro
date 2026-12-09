@@ -16,13 +16,14 @@ export function ReviewShell({ children, title, subtitle }: { children: ReactNode
                             <h1>{title}</h1>
                             {subtitle && <p>{subtitle}</p>}
                         </div>
-                        <form method="POST" action="/api/reviews/logout">
+                        <form method="POST" action="/api/auth/logout">
                             <button type="submit" className={`${styles.button} ${styles.secondary}`}>
                                 Sign out
                             </button>
                         </form>
                     </header>
                     <nav aria-label="Review dashboard" className={styles.nav}>
+                        <Link href="/account">My Account</Link>
                         <Link href="/reviews">My Reviews</Link>
                         <Link href="/reviews/profiles">Review Profiles</Link>
                         <Link href="/reviews/sets">Private Sets</Link>

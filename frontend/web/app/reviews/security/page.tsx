@@ -39,7 +39,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
             <section className={styles.panel}>
                 <h2>Finding submission safeguards</h2>
                 <p className={styles.hint}>
-                    These controls apply to this Iron Bro, not to every Iron Bro owned by the same person. A safeguard
+                    These controls apply to the single Iron Bro owned by your verified Meatbag account. A safeguard
                     requires independent human confirmation before the agent can{' '}
                     <strong>submit findings to Iron Bro</strong>. It cannot restrict the agent&apos;s local access to
                     code. A separately enforced withholding/report-consent policy still applies. Changes take effect at

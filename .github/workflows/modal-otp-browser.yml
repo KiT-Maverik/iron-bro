@@ -1,0 +1,49 @@
+name: Authentication and account browser contracts
+
+on:
+    pull_request:
+        branches:
+            - develop
+            - integration/privacy-network-redesign
+        paths:
+            - 'frontend/web/app/_components/HeaderAuthControls.tsx'
+            - 'frontend/web/app/_components/HeaderAuthControls.module.css'
+            - 'frontend/web/app/api/auth/modal-otp/**'
+            - 'frontend/web/e2e/**'
+            - 'frontend/web/app/account/**'
+            - 'frontend/web/app/api/account/**'
+            - '.github/workflows/modal-otp-browser.yml'
+
+permissions:
+    contents: read
+
+jobs:
+    modal-otp-browser:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '22'
+                  cache: npm
+            - name: Install reproducible application dependencies
+              run: npm ci
+            - name: Build workspace dependencies
+              run: npm run app:build:dependencies
+            - name: Install pinned browser test runner without modifying lockfile
+              run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.58.0
+            - name: Install Chromium
+              run: npx playwright install --with-deps chromium
+            - name: Exercise OTP dialog and Next BFF in a real browser
+              env:
+                  CI: 'true'
+                  NEXT_TELEMETRY_DISABLED: '1'
+              run: npx playwright test --config frontend/web/e2e/playwright.config.mjs
+            - name: Keep browser traces on failure
+              if: failure()
+              uses: actions/upload-artifact@v6
+              with:
+                  name: auth-account-playwright-artifacts
+                  path: frontend/web/test-results/
+                  if-no-files-found: ignore

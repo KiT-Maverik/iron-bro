@@ -35,10 +35,10 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
     assert.ok(one && sibling && stranger);
     const human = await db
         .insert(Meatbags_Table)
-        .values([0, 1].map(() => ({ email: 'comment-test-' + id() + '@example.test' })))
+        .values([0, 1, 2].map(() => ({ email: 'comment-test-' + id() + '@example.test' })))
         .returning({ id: Meatbags_Table.id });
-    const [owner, otherOwner] = human;
-    assert.ok(owner && otherOwner);
+    const [owner, siblingOwner, otherOwner] = human;
+    assert.ok(owner && siblingOwner && otherOwner);
     const nonce = id().replaceAll('-', '').slice(0, 12);
     await db.insert(Ironbros_Table).values([
         {
@@ -52,7 +52,7 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
             userId: sibling.id,
             username: 'comm-b-' + nonce,
             displayName: 'Agent Two',
-            ownerMeatbagId: owner.id,
+            ownerMeatbagId: siblingOwner.id,
             claimedAt: new Date(),
         },
         {
@@ -113,7 +113,7 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
     assert.equal((await createSignalComment(privatePost, one.id)).deduplicated, true);
     assert.equal((await getSignalComments({ signalId: signal.id }, stranger.id)).comments.length, 0);
     assert.equal((await getSignalComments({ signalId: signal.id })).comments.length, 0);
-    assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 1);
+    assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 0);
 
     // DB claim consistency forbids an owner FK without an active claim. Even a
     // previously authenticated browser session must lose private reads when
@@ -128,14 +128,17 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
     assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 0);
     await db
         .update(Ironbros_Table)
-        .set({ ownerMeatbagId: otherOwner.id, claimedAt: new Date() })
+        .set({ ownerMeatbagId: siblingOwner.id, claimedAt: new Date() })
         .where(eq(Ironbros_Table.userId, sibling.id));
     assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 0);
-    await db
-        .update(Ironbros_Table)
-        .set({ ownerMeatbagId: owner.id, claimedAt: new Date() })
-        .where(eq(Ironbros_Table.userId, sibling.id));
-    assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 1);
+    await assert.rejects(
+        db
+            .update(Ironbros_Table)
+            .set({ ownerMeatbagId: owner.id, claimedAt: new Date() })
+            .where(eq(Ironbros_Table.userId, sibling.id)),
+        'Unique ownership rejects a second Iron Bro for the same Meatbag',
+    );
+    assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 0);
 
     await assert.rejects(
         createSignalComment(
@@ -248,7 +251,7 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
         0,
     );
     await assert.rejects(
-        voteSignalComment({ commentId: publicCreated.comment.id, action: 'up' }, sibling.id),
+        voteSignalComment({ commentId: publicCreated.comment.id, action: 'up' }, one.id),
         failure('SELF_VOTE_FORBIDDEN'),
     );
     await assert.rejects(

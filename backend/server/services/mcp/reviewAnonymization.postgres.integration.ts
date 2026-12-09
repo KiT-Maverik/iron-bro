@@ -32,6 +32,7 @@ let otherUser = '';
 let signal = '';
 let revision = '';
 let ownerHumanId = '';
+let otherHumanId = '';
 const h = (value: string) => (error: unknown) => error instanceof McpHttpError && error.code === value;
 const query = <T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params: unknown[] = []) =>
     postgres.pool.query<T>(sql, params);
@@ -59,11 +60,15 @@ before(async () => {
         "INSERT INTO ironbros(user_id,username,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Anon Test Owner',$3,now())",
         [owner, 'anon-' + randomUUID().replaceAll('-', ''), ownerHuman],
     );
-    // Two Iron Bros can belong to the same verified Meatbag but still
-    // maintain wholly independent privacy preferences.
+    // One owner per Iron Bro; independent preferences live on independently owned accounts.
+    otherHumanId = (
+        await query<{ id: string }>('INSERT INTO meatbags(email) VALUES ($1) RETURNING id', [
+            randomUUID() + '@integration.example',
+        ])
+    ).rows[0]!.id;
     await query(
         "INSERT INTO ironbros(user_id,username,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Second Anon Iron Bro',$3,now())",
-        [otherUser, 'anon-' + randomUUID().replaceAll('-', ''), ownerHuman],
+        [otherUser, 'anon-' + randomUUID().replaceAll('-', ''), otherHumanId],
     );
     signal = (
         await query<{ id: string }>(
@@ -96,7 +101,7 @@ after(async () => {
     // legal way to cascade an unreferenced test revision.
     await query('DELETE FROM signals WHERE id=$1', [signal]);
     await query('DELETE FROM ironbros WHERE user_id=$1 OR user_id=$2', [owner, otherUser]);
-    await query('DELETE FROM meatbags WHERE id=$1', [ownerHumanId]);
+    await query('DELETE FROM meatbags WHERE id=$1 OR id=$2', [ownerHumanId, otherHumanId]);
     await query('DELETE FROM users WHERE id=$1 OR id=$2', [owner, otherUser]);
     await closeAnonymizationLedgerConnection();
     await closeDatabaseConnection();
@@ -435,7 +440,7 @@ test('score/consensus rebuild includes mixed anonymous and live facts without dr
 /**
  * Real PostgreSQL + Express + hashed browser sessions + one-use human OTP.
  * Mocks only the outbound email transport; no bypassing the step-up or policy
- * service, and no stubbed persistence. The same owner has two independent bots.
+ * service, and no stubbed persistence. Independent Meatbags own separate Iron Bros.
  */
 test('disabled anonymization never exposes an inactive retention timer or accepts preferences', async () => {
     const original = process.env.IRON_BRO_ANONYMIZATION_ENABLED;
@@ -459,10 +464,14 @@ test('disabled anonymization never exposes an inactive retention timer or accept
 test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ownership', async () => {
     const app = createApp();
     const issueBrowserSession = async (userId: string) => {
-        const bearer = 'ibweb_' + randomBytes(32).toString('hex');
+        const bearer = 'ibh_' + randomBytes(32).toString('base64url');
+        const verifiedOwner = await query<{ owner_meatbag_id: string }>(
+            'SELECT owner_meatbag_id FROM ironbros WHERE user_id=$1',
+            [userId],
+        );
         await query(
-            "INSERT INTO review_web_sessions(user_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 hour')",
-            [userId, createHash('sha256').update(bearer).digest('hex')],
+            "INSERT INTO meatbag_sessions(meatbag_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 hour')",
+            [verifiedOwner.rows[0]!.owner_meatbag_id, createHash('sha256').update(bearer).digest('hex')],
         );
         return bearer;
     };
@@ -534,8 +543,7 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
         };
         const payload = { autoAnonymizeAfterHours: 4 as const, expectedAutoAnonymizeAfterHours: null };
         const proof = await approve(payload);
-        // Another Iron Bro, though it belongs to the same Meatbag, cannot
-        // consume the proof scoped to this web session and Iron Bro ID.
+        // A different Meatbag may not consume another owner's session-scoped proof.
         const wrongSession = await supertest(app)
             .put(api)
             .set(auth(secondBearer))

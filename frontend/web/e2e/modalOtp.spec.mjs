@@ -1,0 +1,162 @@
+import { test, expect } from '@playwright/test';
+
+const authOrigin = 'http://127.0.0.1:41235';
+test.beforeEach(async ({ request }) => {
+    await request.get(authOrigin + '/_reset');
+});
+
+async function openLogin(page) {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Log in to Iron Bro' })).toBeVisible();
+}
+
+test('merged #248 mock backend rejects unsigned or forged OTP trusted-client headers', async ({ request }) => {
+    for (const path of ['/api/web/owner/login/email/start', '/api/web/owner/login/email/complete']) {
+        const unsigned = await request.post(authOrigin + path, {
+            data: path.endsWith('/start')
+                ? { email: 'verified@example.com' }
+                : { challengeId: '927c18df-2080-4d91-898c-0634e1dba7c2', code: '12345678' },
+        });
+        expect(unsigned.status()).toBe(403);
+        const forged = await request.post(authOrigin + path, {
+            data: {},
+            headers: {
+                'x-ironbro-auth-client': 'a'.repeat(64),
+                'x-ironbro-auth-client-sig': 'b'.repeat(64),
+            },
+        });
+        expect(forged.status()).toBe(403);
+    }
+});
+
+test('modal OTP rejects cross-origin requests without sending a backend challenge', async ({ request }) => {
+    const denied = await request.post('http://127.0.0.1:3101/api/auth/modal-otp/start', {
+        data: { email: 'verified@example.com' },
+        headers: {
+            origin: 'https://attacker.example',
+            'sec-fetch-site': 'cross-site',
+            'content-type': 'application/json',
+        },
+    });
+    expect(denied.status()).toBe(403);
+    const stats = await (await request.get(authOrigin + '/_stats')).json();
+    expect(stats.start).toBe(0);
+});
+
+test('modal OTP: invalid/expired code, success cookie and authenticated header without navigation', async ({
+    page,
+    request,
+}) => {
+    await openLogin(page);
+    await page.getByLabel('Email', { exact: true }).fill('verified@example.com');
+    const sent = page.waitForResponse((response) => response.url().endsWith('/api/auth/modal-otp/start'));
+    await page.getByRole('button', { name: 'Send one-time code' }).click();
+    const startResponse = await sent;
+    expect(startResponse.status()).toBe(200);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const otp = page.getByLabel('Eight-digit email code');
+    await expect(otp).toBeVisible();
+    await expect(otp).toBeFocused();
+
+    await otp.fill('00000000');
+    await page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('incorrect or expired');
+    await otp.fill('99999999');
+    await page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('incorrect or expired');
+
+    await otp.fill('12345678');
+    await page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(page.getByRole('status')).toContainText('Signed in successfully');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'My Account' })).toBeVisible();
+    await expect(page.locator('header').getByRole('link', { name: 'Donate' })).toBeVisible();
+    await expect(page).toHaveURL('/');
+    const stats = await (await request.get(authOrigin + '/_stats')).json();
+    expect(stats.start).toBe(1);
+    expect(stats.complete).toBe(3);
+
+    const visibleCookies = await page.context().cookies();
+    const session = visibleCookies.find((cookie) => cookie.name === 'ironbro_meatbag_session');
+    expect(session).toBeDefined();
+    expect(session.httpOnly).toBe(true);
+    expect(session.sameSite).toBe('Lax');
+});
+
+test('rate limit and email provider outage are announced accessibly', async ({ page }) => {
+    await openLogin(page);
+    await page.getByLabel('Email', { exact: true }).fill('rate@example.com');
+    await page.getByRole('button', { name: 'Send one-time code' }).click();
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Too many requests');
+    await expect(page.getByRole('button', { name: /Request code in/ })).toBeDisabled();
+});
+
+test('email provider outages appear as an accessible error without navigation', async ({ page }) => {
+    await openLogin(page);
+    await page.getByLabel('Email', { exact: true }).fill('outage@example.com');
+    await page.getByRole('button', { name: 'Send one-time code' }).click();
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('authentication service is unavailable');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page).toHaveURL('/');
+});
+
+test('busy submit prevents duplicate sends and Escape dismissal', async ({ page, request }) => {
+    await openLogin(page);
+    await page.getByLabel('Email', { exact: true }).fill('slow@example.com');
+    const submit = page.getByRole('button', { name: 'Send one-time code' });
+    await submit.evaluate((button) => {
+        button.click();
+        button.click();
+    });
+    await expect(page.getByRole('button', { name: 'Please wait…' })).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByLabel('Eight-digit email code')).toBeVisible();
+    const stats = await (await request.get(authOrigin + '/_stats')).json();
+    expect(stats.start).toBe(1);
+});
+
+test('resend cooldown, change email, and focused return to OTP are kept inside dialog', async ({ page, request }) => {
+    await page.clock.install();
+    await openLogin(page);
+    await page.getByLabel('Email', { exact: true }).fill('verified@example.com');
+    await page.getByRole('button', { name: 'Send one-time code' }).click();
+    await expect(page.getByRole('button', { name: /Resend code in/ })).toBeDisabled();
+    await page.clock.fastForward(61_000);
+    await page.getByRole('button', { name: 'Resend code', exact: true }).click();
+    await expect(page.getByLabel('Eight-digit email code')).toBeFocused();
+    await page.getByRole('button', { name: 'Change email' }).click();
+    await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
+    const stats = await (await request.get(authOrigin + '/_stats')).json();
+    expect(stats.start).toBe(2);
+});
+
+test('Escape/Close restores trigger focus; Tab and Shift+Tab stay within the modal', async ({ page }) => {
+    await openLogin(page);
+    await page.keyboard.press('Shift+Tab');
+    const focusWithin = await page.evaluate(() => {
+        const dialog = document.querySelector('dialog[open]');
+        return !!dialog && dialog.contains(document.activeElement);
+    });
+    expect(focusWithin).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeFocused();
+    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    await expect(page.getByLabel('Email', { exact: true })).toBeFocused();
+    await page.getByRole('button', { name: 'Close login dialog' }).click();
+    await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeFocused();
+});
+
+test('mobile dialog stays within viewport and exposes live status', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await openLogin(page);
+    const bounds = await page.getByRole('dialog').boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(376);
+    await page.getByLabel('Email', { exact: true }).fill('verified@example.com');
+    await page.getByRole('button', { name: 'Send one-time code' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'eight-digit code' })).toBeVisible();
+});

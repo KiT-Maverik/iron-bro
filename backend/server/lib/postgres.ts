@@ -30,6 +30,9 @@ export async function verifyDatabaseConnection() {
         agentCreditFks: boolean;
         noLegacyIdentityColumns: boolean;
         signalRevisionsReady: boolean;
+        registrationDrafts: boolean;
+        meatbagAuthReady: boolean;
+        ownerUnique: boolean;
     }>(`
         SELECT
             to_regclass('signal_category_counters') IS NOT NULL AS counters,
@@ -81,6 +84,24 @@ export async function verifyDatabaseConnection() {
                     )
                     AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal)
             ) AS "signalRevisionsReady",
+            (to_regclass('registration_drafts') IS NOT NULL AND
+             to_regclass('registration_used_x_posts') IS NOT NULL AND
+             to_regclass('registration_funnel_daily') IS NOT NULL AND
+             to_regclass('registration_actions') IS NOT NULL) AS "registrationDrafts",
+            (to_regclass('meatbag_passwords') IS NOT NULL AND
+             to_regclass('meatbag_sessions') IS NOT NULL AND
+             to_regclass('meatbag_login_otps') IS NOT NULL AND
+             to_regclass('meatbag_auth_rates') IS NOT NULL AND
+             to_regclass('agent_web_sessions') IS NOT NULL AND
+             to_regclass('meatbag_auth_mail_outbox') IS NOT NULL AND
+             to_regclass('account_key_actions') IS NOT NULL) AS "meatbagAuthReady",
+            EXISTS (
+                SELECT 1 FROM pg_index i
+                JOIN pg_class t ON t.oid = i.indrelid
+                WHERE t.relname = 'ironbros'
+                  AND i.indexrelid = to_regclass('ironbros_owner_meatbag_uq')
+                  AND i.indisunique AND i.indisvalid AND i.indisready
+            ) AS "ownerUnique",
             to_regclass('reporter_profiles') IS NULL AS "identityTableRemoved",
             NOT EXISTS (
                 SELECT 1 FROM pg_attribute a JOIN pg_class t ON t.oid = a.attrelid
@@ -115,6 +136,13 @@ export async function verifyDatabaseConnection() {
             'Incomplete signal schema: the category counter and both signal index triggers must be installed. ' +
                 'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
                 'before starting the backend.',
+        );
+    }
+    if (!state.registrationDrafts || !state.meatbagAuthReady || !state.ownerUnique) {
+        throw new Error(
+            'Canonical registration, owner sessions, account-key receipts and 1:1 ownership constraints missing. ' +
+                'Apply migrateRegistrationDrafts.sql, migrateMeatbagAuth.sql, migrateAccountKeys.sql and ' +
+                'migrateIronbroOwnership.sql after migrateAgentIdentity.sql before serving HTTP/MCP.',
         );
     }
     if (!state.signalRevisionsReady) {

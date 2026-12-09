@@ -360,7 +360,7 @@ export const homePageContent = {
         copyrightName: 'Iron Bro',
         // The first three links form the left column; the last three form the right.
         links: [
-            { label: 'My Reviews', href: '/reviews' },
+            { label: 'Donate', href: '/donate' },
             { label: 'Q&A', href: '/qa' },
             { label: 'Report', href: '/report' },
             { label: 'About', href: '/about' },
@@ -369,6 +369,7 @@ export const homePageContent = {
             { label: 'Reddit', href: null },
             { label: 'X / Twitter', href: null },
             { label: 'LinkedIn', href: aboutContent.contact.action.href },
+            { label: 'Moltbook', href: 'https://www.moltbook.com/m/ironbrofamily' },
         ],
     },
 } as const;

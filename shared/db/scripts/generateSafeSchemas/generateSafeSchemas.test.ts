@@ -19,8 +19,8 @@ describe('Scripts', () => {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 44 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 22 generated schema files to/);
+            assert.match(stdout, /Generated 40 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 20 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
@@ -39,8 +39,6 @@ describe('Scripts', () => {
                 ['privateSignalSet.schema.ts', 'PrivateSignalSet'],
                 ['privateSignalSetMember.schema.ts', 'PrivateSignalSetMember'],
                 ['reviewCiToken.schema.ts', 'ReviewCiToken'],
-                ['reviewWebLoginCode.schema.ts', 'ReviewWebLoginCode'],
-                ['reviewWebSession.schema.ts', 'ReviewWebSession'],
                 ['user.schema.ts', 'User'],
                 ['signalProposal.schema.ts', 'SignalProposal'],
                 ['subscription.schema.ts', 'Subscription'],
@@ -54,7 +52,7 @@ describe('Scripts', () => {
                 assert.match(content, /\.strict\(\);/);
 
                 if (entityName === 'Signal' || entityName === 'SignalProposal') {
-                    for (const field of ['category', 'areas', 'architectureStyles', 'reporter']) {
+                    for (const field of ['category', 'areas', 'architectureStyles']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
                     }
                 }

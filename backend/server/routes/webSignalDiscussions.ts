@@ -25,7 +25,7 @@ import {
     requireHumanStepUp,
     type StepUpContext,
 } from '../services/security/humanStepUp.service.js';
-import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
+import { requireWebSession, requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 
 const getQuery = GetSignalComments_Input_Schema.omit({ visibility: true, limit: true })
@@ -127,6 +127,7 @@ const humanContext = async (req: WebAuthenticatedRequest, payload: unknown): Pro
 
 webSignalDiscussionsRouter.post(
     '/api/web/discussions/step-up-challenges',
+    requireHumanReviewOwner,
     respond(async (req) => {
         const { payload } = humanRequest.parse(req.body);
         if (payload.visibility !== 'public')
@@ -136,6 +137,7 @@ webSignalDiscussionsRouter.post(
 );
 webSignalDiscussionsRouter.post(
     '/api/web/discussions/step-up-verify',
+    requireHumanReviewOwner,
     respond(async (req) => {
         const { payload, challengeId, code } = stepUpVerify.parse(req.body);
         if (payload.visibility !== 'public')
@@ -145,6 +147,7 @@ webSignalDiscussionsRouter.post(
 );
 webSignalDiscussionsRouter.post(
     '/api/web/discussions/approve',
+    requireHumanReviewOwner,
     respond(async (req) => {
         const payload = CreateSignalComment_Input_Schema.parse(req.body);
         if (payload.visibility !== 'public')
@@ -156,6 +159,12 @@ webSignalDiscussionsRouter.post(
 );
 webSignalDiscussionsRouter.post(
     '/api/web/discussions/create',
+    (req, res, next) => {
+        // No agent-scoped session may initiate a public disclosure, even with an OTP.
+        if (req.body && typeof req.body === 'object' && req.body.visibility === 'public')
+            return requireHumanReviewOwner(req, res, next);
+        next();
+    },
     respond(async (req) => {
         const payload = CreateSignalComment_Input_Schema.parse(req.body);
         const context = payload.visibility === 'public' ? await humanContext(req, payload) : null;

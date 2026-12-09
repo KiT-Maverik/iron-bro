@@ -30,9 +30,8 @@ import {
     listSafeguardPolicies,
     updateSafeguardPolicy as setPolicyForOwner,
 } from '../security/safeguardPolicy.service.js';
-import { issueWebLoginCode, exchangeWebLoginCode } from '../webReviewAuth.service.js';
 import { issueSecurityGrant, verifySecurityGrant, securityOwnerBinding } from '../security/securityReportJwt.js';
-import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
+import { seedClaimedTestIronbro, seedHumanTestSession } from './claimedAgent.fixture.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres required for security report integration');
 
@@ -239,15 +238,13 @@ test('grant API is browser-only, owner-scoped, subset-limited, no-store, and rev
         .post('/api/web/security/authorizations')
         .send({ requestId, signalIds: [securityBlocked] });
     assert.equal(bad.status, 401);
-    const strangerChallenge = await issueWebLoginCode({}, stranger);
-    const strangerSession = await exchangeWebLoginCode(strangerChallenge.code);
+    const strangerSession = await seedHumanTestSession(stranger);
     const forbidden = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', 'Bearer ' + strangerSession.token)
         .send({ requestId, signalIds: [securityBlocked] });
     assert.equal(forbidden.status, 403, 'unverified web bearer cannot mint grants, even for another user');
-    const challenge = await issueWebLoginCode({}, owner);
-    const session = await exchangeWebLoginCode(challenge.code);
+    const session = await seedHumanTestSession(owner);
     const list = await supertest(app)
         .get('/api/web/security/authorizations/' + requestId)
         .set('authorization', 'Bearer ' + session.token);
@@ -287,8 +284,7 @@ test('grant API is browser-only, owner-scoped, subset-limited, no-store, and rev
 
 test('email OTP step-up is bound to exact payload, browser session, owner and one-time use', async () => {
     const app = createApp();
-    const login = await issueWebLoginCode({}, owner);
-    const session = await exchangeWebLoginCode(login.code);
+    const session = await seedHumanTestSession(owner);
     const bearer = 'Bearer ' + session.token;
     const scope = { requestId, signalIds: [securityBlocked] };
     const challenge = await supertest(app)
@@ -326,8 +322,7 @@ test('email OTP step-up is bound to exact payload, browser session, owner and on
         .set('x-ironbro-human-stepup', proof)
         .send({ requestId, signalIds: [securityWithheld] });
     assert.equal(alternateScope.status, 403);
-    const loginOther = await issueWebLoginCode({}, owner);
-    const otherSession = await exchangeWebLoginCode(loginOther.code);
+    const otherSession = await seedHumanTestSession(owner);
     const crossSession = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', 'Bearer ' + otherSession.token)
@@ -518,8 +513,7 @@ test('owner-only safeguard settings require independent step-up and take effect 
     assert.ok(principal);
     const email = (await seedClaimedTestIronbro(principal.id)).email;
     const delivery = await addDelivery(principal.id, [securityBlocked, ordinary]);
-    const login = await issueWebLoginCode({}, principal.id);
-    const { token } = await exchangeWebLoginCode(login.code);
+    const { token } = await seedHumanTestSession(principal.id);
     const bearer = 'Bearer ' + token;
     const initial = await supertest(app).get('/api/web/security/safeguards').set('authorization', bearer);
     assert.equal(initial.status, 200);
@@ -775,8 +769,7 @@ test('owner transfer invalidates issued grants, OTP challenges and stale policy 
     const oldOwner = await currentVerifiedHumanOwnerId(principal.id);
     const delivery = await addDelivery(principal.id, [securityBlocked]);
     const token = (await createSecurityGrant(delivery, [securityBlocked], principal.id)).token;
-    const login = await issueWebLoginCode({}, principal.id);
-    const session = await exchangeWebLoginCode(login.code);
+    const session = await seedHumanTestSession(principal.id);
     const bearer = 'Bearer ' + session.token;
     const scope = { requestId: delivery, signalIds: [securityBlocked] };
     const challenge = await supertest(app)
@@ -801,7 +794,11 @@ test('owner transfer invalidates issued grants, OTP challenges and stale policy 
             action: 'security-grant',
             payload: scope,
         });
-    assert.equal(replayOldHumanProof.status, 403, 'prior owner OTP cannot authorize after ownership changes');
+    assert.equal(
+        replayOldHumanProof.status,
+        401,
+        'previous Meatbag session is no longer authorized for the transferred Iron Bro',
+    );
     await assert.rejects(
         setPolicyForOwner(
             principal.id,
@@ -832,18 +829,11 @@ test('owner transfer invalidates issued grants, OTP challenges and stale policy 
     assert.equal(rows[0]?.checkStatus, 'served');
 });
 
-test('two Iron Bros owned by one human have independent category overrides', async () => {
+test('two independently owned Iron Bros have isolated safeguard overrides', async () => {
     const [first, second] = await db.insert(Users_Table).values([{}, {}]).returning({ id: Users_Table.id });
     assert.ok(first && second);
     await seedClaimedTestIronbro(first.id);
-    const sharedOwnerId = await currentVerifiedHumanOwnerId(first.id);
-    await db.insert(Ironbros_Table).values({
-        userId: second.id,
-        username: 'shared-owner-' + randomUUID().replaceAll('-', ''),
-        displayName: 'Second Iron Bro',
-        ownerMeatbagId: sharedOwnerId,
-        claimedAt: new Date(),
-    });
+    await seedClaimedTestIronbro(second.id);
     await updateSafeguardPolicy(first.id, {
         category: 'SEC',
         requireHumanApproval: false,
@@ -894,8 +884,7 @@ test('safeguard API rejects invalid category, boolean values and unknown fields 
     const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(principal);
     await seedClaimedTestIronbro(principal.id);
-    const login = await issueWebLoginCode({}, principal.id);
-    const session = await exchangeWebLoginCode(login.code);
+    const session = await seedHumanTestSession(principal.id);
     const app = createApp();
     const bearer = 'Bearer ' + session.token;
     const cases = [

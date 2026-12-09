@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import { z } from 'zod';
-import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
+import { requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
 import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
@@ -33,8 +33,8 @@ export const webSecurityGrantRouter = Router();
  * by the first-party Next.js server. No cookie authentication, no CORS and no
  * GET mutation: cross-site form submissions cannot mint a token.
  */
-webSecurityGrantRouter.use('/api/web/security', requireWebSession);
-webSecurityGrantRouter.use('/api/web/privacy/anonymization', requireWebSession);
+webSecurityGrantRouter.use('/api/web/security', requireHumanReviewOwner);
+webSecurityGrantRouter.use('/api/web/privacy/anonymization', requireHumanReviewOwner);
 const grantRequest = z
     .object({
         requestId: z.uuid(),
