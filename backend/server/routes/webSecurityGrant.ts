@@ -4,7 +4,11 @@ import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAut
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
 import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
-import { WebSafeguardPolicy_UpdateRequest_Schema, WebSafeguardPolicies_Response_Schema, WebAnonymizationPreference_UpdateRequest_Schema } from '@iron-bro/contracts/api';
+import {
+    WebSafeguardPolicy_UpdateRequest_Schema,
+    WebSafeguardPolicies_Response_Schema,
+    WebAnonymizationPreference_UpdateRequest_Schema,
+} from '@iron-bro/contracts/api';
 import {
     currentVerifiedHumanOwnerId,
     type StepUpAction,
@@ -42,10 +46,12 @@ const stepUpChallengeRequest = z.discriminatedUnion('action', [
             payload: WebSafeguardPolicy_UpdateRequest_Schema,
         })
         .strict(),
-    z.object({
-        action: z.literal('anonymization-update'),
-        payload: WebAnonymizationPreference_UpdateRequest_Schema,
-    }).strict(),
+    z
+        .object({
+            action: z.literal('anonymization-update'),
+            payload: WebAnonymizationPreference_UpdateRequest_Schema,
+        })
+        .strict(),
 ]);
 const webSessionBearer = (req: WebAuthenticatedRequest): string =>
     (req.get('authorization') ?? '').replace(/^Bearer /, '');

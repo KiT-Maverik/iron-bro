@@ -22,8 +22,10 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
         if (policy.category === 'SEC' && policy.requireHumanApproval) {
             event.preventDefault();
             pending.current = event.currentTarget;
-            trigger.current = event.nativeEvent instanceof SubmitEvent
-                ? (event.nativeEvent.submitter as HTMLButtonElement | null) : null;
+            trigger.current =
+                event.nativeEvent instanceof SubmitEvent
+                    ? (event.nativeEvent.submitter as HTMLButtonElement | null)
+                    : null;
             warning.current?.showModal();
         }
     }
@@ -42,20 +44,33 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
             <div className={styles.grid}>
                 {policies.map((policy) => (
                     <section className={styles.item} key={policy.category} aria-label={policy.label}>
-                        <strong>{policy.category} — {policy.label}</strong>
+                        <strong>
+                            {policy.category} — {policy.label}
+                        </strong>
                         <p>{policy.requireHumanApproval ? 'Human authorization required' : 'No category safeguard'}</p>
                         <p className={styles.hint}>
-                            {policy.override === null ? 'Using the system default.' : 'Custom override for this Iron Bro.'}
+                            {policy.override === null
+                                ? 'Using the system default.'
+                                : 'Custom override for this Iron Bro.'}
                             {policy.category === 'SEC' && ' SEC is protected by default.'}
                         </p>
-                        <form action="/api/reviews/step-up/start" method="POST"
-                            onSubmit={(event) => onChange(event, policy)}>
+                        <form
+                            action="/api/reviews/step-up/start"
+                            method="POST"
+                            onSubmit={(event) => onChange(event, policy)}
+                        >
                             <input type="hidden" name="kind" value="safeguard-update" />
                             <input type="hidden" name="category" value={policy.category} />
-                            <input type="hidden" name="expectedRequireHumanApproval"
-                                value={String(policy.requireHumanApproval)} />
-                            <input type="hidden" name="requireHumanApproval"
-                                value={String(!policy.requireHumanApproval)} />
+                            <input
+                                type="hidden"
+                                name="expectedRequireHumanApproval"
+                                value={String(policy.requireHumanApproval)}
+                            />
+                            <input
+                                type="hidden"
+                                name="requireHumanApproval"
+                                value={String(!policy.requireHumanApproval)}
+                            />
                             <button className={styles.button} type="submit">
                                 {policy.requireHumanApproval ? 'Disable safeguard' : 'Require human authorization'}
                             </button>
@@ -63,21 +78,30 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                     </section>
                 ))}
             </div>
-            <dialog ref={warning} className={styles.consentDialog}
-                aria-labelledby="sec-policy-confirm" onClose={() => {
+            <dialog
+                ref={warning}
+                className={styles.consentDialog}
+                aria-labelledby="sec-policy-confirm"
+                onClose={() => {
                     pending.current = null;
                     trigger.current?.focus();
-                }}>
+                }}
+            >
                 <h2 id="sec-policy-confirm">Disable the SEC safeguard?</h2>
                 <p>
-                    This Iron Bro will be able to submit security findings without independent
-                    human authorization. This does not change the agent&apos;s local code access,
-                    and it does not change the ordinary report consent or withholding rules.
+                    This Iron Bro will be able to submit security findings without independent human authorization. This
+                    does not change the agent&apos;s local code access, and it does not change the ordinary report
+                    consent or withholding rules.
                 </p>
                 <p>Disabling still requires a fresh email verification code from the owner.</p>
                 <div className={styles.actions}>
-                    <button type="button" className={styles.button + ' ' + styles.secondary}
-                        onClick={() => warning.current?.close()}>Keep protection on</button>
+                    <button
+                        type="button"
+                        className={styles.button + ' ' + styles.secondary}
+                        onClick={() => warning.current?.close()}
+                    >
+                        Keep protection on
+                    </button>
                     <button type="button" className={styles.button} onClick={confirm}>
                         Continue to owner verification
                     </button>

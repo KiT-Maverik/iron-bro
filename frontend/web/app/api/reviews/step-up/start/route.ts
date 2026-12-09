@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
-import { WebSafeguardPolicy_UpdateRequest_Schema, WebAnonymizationPreference_UpdateRequest_Schema } from '@iron-bro/contracts/api';
+import {
+    WebSafeguardPolicy_UpdateRequest_Schema,
+    WebAnonymizationPreference_UpdateRequest_Schema,
+} from '@iron-bro/contracts/api';
 import { FLOW_COOKIE, sealFlow, type StepUpAction } from '../_lib/flow';
 
 export const runtime = 'nodejs';
@@ -16,8 +19,12 @@ export async function POST(request: NextRequest) {
     if (request.headers.get('origin') !== request.nextUrl.origin) return new Response('Forbidden', { status: 403 });
     let kind = '';
     const destination = (code: string) => {
-        const base = kind === 'safeguard-update' ? '/reviews/security' :
-            kind === 'anonymization-update' ? '/reviews/privacy' : '/reviews';
+        const base =
+            kind === 'safeguard-update'
+                ? '/reviews/security'
+                : kind === 'anonymization-update'
+                  ? '/reviews/privacy'
+                  : '/reviews';
         return NextResponse.redirect(new URL(base + '?notice=security-' + code, request.url), 303);
     };
     try {
