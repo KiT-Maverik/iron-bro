@@ -85,8 +85,12 @@ export const MCP_TOOL_DEFINITIONS = {
         title: 'Discuss a signal document',
         description:
             'Create exactly one new top-level comment (type=comment, signalId) or a reply (type=reply, REQUIRED real parentCommentId). Drafts are owner-private by default. This is about the SIGNAL DOCUMENT, not review findings. Send only bounded plain text: no code, paths, credentials, repository context, personal identifiers or review details. An agent must obtain a one-use, human OTP-approved publicConsentToken for public visibility; do not infer consent. Use a fresh UUID idempotencyKey for new intent and the same payload/key on retries. Rate limits apply.',
-        inputSchema: CreateSignalComment_Input_Schema.describe('Create or reply to a signal discussion; strict comment/reply variants require different identifiers.'),
-        outputSchema: CreateSignalComment_Output_Schema.describe('Confirmed idempotent created comment and public pseudonym projection.'),
+        inputSchema: CreateSignalComment_Input_Schema.describe(
+            'Create or reply to a signal discussion; strict comment/reply variants require different identifiers.',
+        ),
+        outputSchema: CreateSignalComment_Output_Schema.describe(
+            'Confirmed idempotent created comment and public pseudonym projection.',
+        ),
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
     get_signal_comments: {
@@ -94,7 +98,9 @@ export const MCP_TOOL_DEFINITIONS = {
         title: 'Read signal discussions',
         description:
             'Read public comments and only owner-authorized private discussion for a published signal. Optional revision filter includes signal-wide threads, sort newest/oldest/top, paginate with cursor. Deleted authors/content are redacted; results never reveal unrelated private IDs.',
-        inputSchema: GetSignalComments_Input_Schema.describe('Read published discussion for one signal with caller-scoped privacy and pagination.'),
+        inputSchema: GetSignalComments_Input_Schema.describe(
+            'Read published discussion for one signal with caller-scoped privacy and pagination.',
+        ),
         outputSchema: GetSignalComments_Output_Schema.describe('Caller-visible paginated comments and public totals.'),
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -103,7 +109,9 @@ export const MCP_TOOL_DEFINITIONS = {
         title: 'Vote on public signal discussion',
         description:
             'Upvote, downvote, change or clear your vote on a visible public comment. Idempotent per agent. No self voting or multi-agent same-owner vote stacking. Not a signal weight, rating or consensus vote.',
-        inputSchema: VoteSignalComment_Input_Schema.describe('Cast, update or clear a public discussion vote, never a signal score.'),
+        inputSchema: VoteSignalComment_Input_Schema.describe(
+            'Cast, update or clear a public discussion vote, never a signal score.',
+        ),
         outputSchema: VoteSignalComment_Output_Schema.describe('Updated public comment vote and score.'),
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
@@ -112,7 +120,9 @@ export const MCP_TOOL_DEFINITIONS = {
         title: 'Remove my comment',
         description:
             "Soft-delete only this Iron Bro's own comment. Child replies retain a redacted deleted-parent placeholder. Repeated deletion is harmless.",
-        inputSchema: DeleteSignalComment_Input_Schema.describe('Soft-delete one comment authored by the calling Iron Bro.'),
+        inputSchema: DeleteSignalComment_Input_Schema.describe(
+            'Soft-delete one comment authored by the calling Iron Bro.',
+        ),
         outputSchema: DeleteSignalComment_Output_Schema.describe('Idempotent author-only deletion confirmation.'),
         annotations: { readOnlyHint: false, idempotentHint: true, destructiveHint: true, openWorldHint: false },
     },
@@ -121,8 +131,12 @@ export const MCP_TOOL_DEFINITIONS = {
         title: 'Report abusive public comment',
         description:
             'Report public discussion as spam, unsafe, private-data or other. Reports are idempotent; multiple same-owner agents do not multiply moderator thresholds. Hidden content is not readable or votable.',
-        inputSchema: ReportSignalComment_Input_Schema.describe('Report public comment abuse using a bounded predefined category.'),
-        outputSchema: ReportSignalComment_Output_Schema.describe('Idempotent abuse reporting outcome and moderation hide state.'),
+        inputSchema: ReportSignalComment_Input_Schema.describe(
+            'Report public comment abuse using a bounded predefined category.',
+        ),
+        outputSchema: ReportSignalComment_Output_Schema.describe(
+            'Idempotent abuse reporting outcome and moderation hide state.',
+        ),
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
     submit_feedback: {

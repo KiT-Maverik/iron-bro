@@ -84,10 +84,18 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
         .returning({ id: Signals_Table.id, revisionId: Signals_Table.publishedRevisionId });
     // The AFTER INSERT publication trigger updates signals.published_revision_id
     // after INSERT RETURNING. Reload the canonical row to observe the new revision.
-    const published = await db.select({
-        id: Signals_Table.id,
-        revisionId: Signals_Table.publishedRevisionId,
-    }).from(Signals_Table).where(inArray(Signals_Table.id, signals.map((signal) => signal.id)));
+    const published = await db
+        .select({
+            id: Signals_Table.id,
+            revisionId: Signals_Table.publishedRevisionId,
+        })
+        .from(Signals_Table)
+        .where(
+            inArray(
+                Signals_Table.id,
+                signals.map((signal) => signal.id),
+            ),
+        );
     const [signal, other] = signals.map((item) => published.find((row) => row.id === item.id)!);
     assert.ok(signal?.revisionId && other?.revisionId);
 

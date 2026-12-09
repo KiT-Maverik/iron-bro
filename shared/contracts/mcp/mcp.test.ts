@@ -86,9 +86,7 @@ describe('MCP contract tools', () => {
 
             // A discriminated-union discussion input is a strict object in
             // each variant, even when the top-level JSON Schema uses anyOf.
-            const inputVariants = 'options' in tool.inputSchema
-                ? [...tool.inputSchema.options]
-                : [tool.inputSchema];
+            const inputVariants = 'options' in tool.inputSchema ? [...tool.inputSchema.options] : [tool.inputSchema];
             for (const variant of inputVariants) {
                 assert.ok('shape' in variant, `${tool.name} has no object input variant`);
                 if (!('shape' in variant)) continue;
