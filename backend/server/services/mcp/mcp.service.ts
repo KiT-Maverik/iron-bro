@@ -29,7 +29,7 @@ import { collectStatisticIncrements, matchesReportFacet, matchesReportedAnswer }
 import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
 import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewReport } from './reviewSessionStatistics.service.js';
-import { verifySecurityGrant } from '../security/securityReportJwt.js';
+import { securityOwnerBinding, verifySecurityGrant } from '../security/securityReportJwt.js';
 import {
     isSafeProtectedSecurityWithheld,
     securityAuthorizationPath,
@@ -218,7 +218,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         // Derive categories from trusted published issued signal records, never
         // MCP flags. Lock the owner row before policy reads: policy updates
         // serialize with report enforcement even when no override row exists.
-        await lockSafeguardPolicyOwner(tx, userId, 'share');
+        const humanOwnerId = await lockSafeguardPolicyOwner(tx, userId, 'share');
         const overrides = await readSafeguardOverrides(tx, userId);
         const issuedCategories = await tx
             .select({ signalId: ReviewChecks_Table.signalId, category: Signals_Table.category })
@@ -242,7 +242,8 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         }
         const capability = verifySecurityGrant(input.securityAuthorizationToken);
         const scopedGrant =
-            capability && capability.sub === userId && capability.requestId === session.id
+            capability && capability.sub === userId && capability.requestId === session.id &&
+            capability.ownerBinding === securityOwnerBinding(userId, humanOwnerId)
                 ? new Set(capability.signalIds)
                 : new Set<string>();
         const blockedSignalIds = input.checks
@@ -443,6 +444,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                           requestId: session.id,
                           signalIds: blockedSignalIds,
                           authorizationPath: securityAuthorizationPath(session.id),
+                          agentInstructions: 'Ask the verified human owner to open authorizationPath, approve only the listed signals, copy the grant, and retry those checks with securityAuthorizationToken. Never put grants in URLs, logs, or files.',
                       },
                   }
                 : {}),
