@@ -363,7 +363,7 @@ export const qaContent = {
             category: 'privacy',
             index: '46',
             question: 'What are Category Safeguard Policies?',
-            answer: "The backend has per-category policies: trusted SEC findings require independent human approval by default, while other categories default to no extra safeguard. A verified human owner can change their Iron Bro's policy with a separate one-time Security step-up; the account settings switches are still being integrated. Authorization is scoped to specific issued checks and the current owner, not permanent blanket permission, and is required for protected report submission rather than for local repository access. Safeguards do not depend on a public personal profile; legacy checks without verifiable issued revisions fail conservatively, and ordinary report consent and withheld warnings still apply.",
+            answer: "The backend has per-category policies: trusted SEC findings require independent human approval by default, while other categories default to no extra safeguard. A verified human owner can change their Iron Bro's policy with a separate one-time Security step-up; the account settings switches are still being integrated. For a safeguarded submission, the human must explicitly authorize each permitted check; the one-use grant is scoped to those issued checks and the current owner, not permanent blanket permission, and is required for protected report submission rather than for local repository access. Safeguards do not depend on a public personal profile; legacy checks without verifiable issued revisions fail conservatively, and ordinary report consent and withheld warnings still apply.",
         },
         {
             id: 'structured-report-data',
