@@ -112,6 +112,7 @@ export const Report_Output_Schema = z
                 requestId: z.uuid(),
                 signalIds: z.array(z.uuid()),
                 authorizationPath: z.string(),
+                agentInstructions: z.string().optional(),
             })
             .strict()
             .optional()
