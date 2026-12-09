@@ -100,7 +100,6 @@ before(async () => {
             detection: 'A test detection',
             recommendations: 'A test remediation',
             exceptions: 'A test exception',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     ordinaryId = ordinary!.id;

@@ -64,7 +64,6 @@ before(async () => {
             detection: 'Inspect retry and recovery handling',
             recommendations: 'Introduce bounded recovery',
             exceptions: 'Intentional fail fast',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     signalId = signal.id;
@@ -81,7 +80,6 @@ before(async () => {
             detection: 'Examine failure handling',
             recommendations: 'Implement recovery',
             exceptions: 'Expected fail-fast behavior',
-            reporter: null,
         })
         .returning({ id: SignalProposals_Table.id });
     proposalId = proposal.id;

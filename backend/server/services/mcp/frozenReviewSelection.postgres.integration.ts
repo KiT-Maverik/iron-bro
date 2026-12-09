@@ -161,7 +161,6 @@ before(async () => {
                 detection: 'Inspect the corresponding code and test behavioral evidence before reporting',
                 recommendations: 'Apply the smallest safe fix if the owner confirms a relevant finding',
                 exceptions: 'Context, constraints and deliberate trade-offs may justify this pattern',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });
@@ -539,15 +538,15 @@ test('one open owner review: distinct creation keys race safely, legacy review b
         },
     );
     await retireFixture(owner);
-    const [legacy] = await db
+    const [preexisting] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: owner })
+        .values({ userId: owner, selectionSnapshot: { filters: { setId: publicSet } } })
         .returning({ id: ReviewSessions_Table.id });
     await assert.rejects(
         createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
         isCode('REVIEW_ALREADY_OPEN'),
     );
-    await db.update(ReviewSessions_Table).set({ status: 'cancelled' }).where(eq(ReviewSessions_Table.id, legacy!.id));
+    await db.update(ReviewSessions_Table).set({ status: 'cancelled' }).where(eq(ReviewSessions_Table.id, preexisting!.id));
 });
 
 test('50-signal batches remain valid complete projections with a bounded serialization footprint', async () => {

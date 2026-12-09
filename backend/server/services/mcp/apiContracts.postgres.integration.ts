@@ -71,7 +71,6 @@ before(async () => {
             detection: 'Compare public HTTP response against canonical contract',
             recommendations: 'Use the canonical typed output',
             exceptions: 'Not applicable to untrusted input',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     if (!signal) throw new Error('Could not create integration signal');
@@ -103,7 +102,6 @@ before(async () => {
                 detection: 'Compare filtered pagination results',
                 recommendations: 'Bind all facets to the cursor',
                 exceptions: 'None',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });

@@ -77,7 +77,7 @@ const addDelivery = async (userId: string, signalIds: string[]) =>
         // per-user idempotency now lives in the separate owner-key ledger.
         const [review] = await tx
             .insert(ReviewSessions_Table)
-            .values({ userId, createdTier: 'premium', visibility: 'private' })
+            .values({ userId, createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
             .returning({ id: ReviewSessions_Table.id });
         assert.ok(review);
         const key = randomUUID();
@@ -158,7 +158,6 @@ before(async () => {
                 detection: 'Generic detection',
                 recommendations: 'Generic remediation',
                 exceptions: 'Generic exceptions',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });

@@ -43,7 +43,6 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
             detection: 'Compare session and derived owner-key records',
             recommendations: 'Use session-scoped authorization with relational integrity',
             exceptions: 'None for production deliveries',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     assert.ok(signal);
@@ -51,7 +50,7 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
     const [first, second] = await db
         .insert(ReviewSessions_Table)
         .values(
-            [0, 1].map(() => ({ userId: owner.id, createdTier: 'premium' as const, visibility: 'private' as const })),
+            [0, 1].map(() => ({ userId: owner.id, createdTier: 'premium' as const, visibility: 'private' as const, status: 'cancelled' as const, selectionSnapshot: {} })),
         )
         .returning({ id: ReviewSessions_Table.id });
     assert.ok(first && second);

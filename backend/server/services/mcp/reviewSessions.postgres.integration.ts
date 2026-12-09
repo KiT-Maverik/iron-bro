@@ -118,7 +118,6 @@ before(async () => {
             detection: 'Test detection',
             recommendations: 'Test remediation',
             exceptions: 'Test exceptions',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     if (!firstSignal) throw new Error('Could not create first signal');
@@ -138,7 +137,6 @@ before(async () => {
             detection: 'Second detection',
             recommendations: 'Second remediation',
             exceptions: 'Second exception',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     if (!secondSignal) throw new Error('Could not create second signal');
@@ -281,7 +279,7 @@ test('private-created owner link follows enable → rotate → disable → reope
     assert.ok(owner && otherOwner);
     const [review] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: owner.id, createdTier: 'premium', visibility: 'private' })
+        .values({ userId: owner.id, createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
         .returning({ id: ReviewSessions_Table.id });
     assert.ok(review);
     assert.equal((await getReviewDetails(review.id, owner.id)).review.hasShareLink, false);
@@ -1180,7 +1178,6 @@ test('persisted signal and set scores update on first report and survive histori
         detection: 'Test detection',
         recommendations: 'Test remediation',
         exceptions: 'Test exceptions',
-        reporter: null,
     });
     const [first, second] = await db
         .insert(Signals_Table)
@@ -1534,7 +1531,6 @@ test('concurrent set membership changes, report and score rebuild preserve curre
             detection: 'Test detection',
             recommendations: 'Test recommendation',
             exceptions: 'Test exceptions',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     assert.ok(signal);

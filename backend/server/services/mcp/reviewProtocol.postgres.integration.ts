@@ -149,7 +149,6 @@ before(async () => {
                 detection: 'Inspect this test fixture',
                 recommendations: 'No production changes required',
                 exceptions: 'Only a protocol fixture',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });
@@ -432,7 +431,7 @@ test('pre-v2 pending deliveries without frozen positions recover with a stable t
     await seedClaimedTestIronbro(owner.id);
     const [review] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: owner.id, createdTier: 'premium', visibility: 'private' })
+        .values({ userId: owner.id, createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
         .returning({ id: ReviewSessions_Table.id });
     assert.ok(review);
     const deliveryKey = randomUUID();
