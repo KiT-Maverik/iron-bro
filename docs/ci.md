@@ -37,7 +37,7 @@ npm run -w @iron-bro/web app:build
 
 The test runner discovers `*.test.ts` and `*.test.tsx` recursively in every active npm workspace and fails if it finds none. Add tests next to source without editing a manual test-file list. Generated outputs, dependencies and caches are excluded. Shared packages build in topological order: **DB → contracts → API → API hooks**. The production job builds this chain only once, then the server and web.
 
-The retired Gallery frontend is removed. Iron Bro now runs dedicated disposable PostgreSQL integration checks and Chromium E2E checks for owner authentication, registration and API key management during Production Quality. Chromium runs in a separate CI job with a pinned, CI-only Playwright runner, against the local mocked authentication provider; passing it is **not** evidence of a live email/X-provider integration. The PostgreSQL job separately verifies schema guards and populated forward migrations without touching deployed data.
+The retired Gallery frontend is removed. Iron Bro now runs dedicated disposable PostgreSQL integration checks and Chromium E2E checks for owner authentication, registration and API key management during Production Quality. Chromium runs in the existing dedicated browser workflow against the local mocked authentication provider; passing it is **not** evidence of a live email/X-provider integration. The PostgreSQL job separately verifies schema guards and populated forward migrations without touching deployed data.
 
 ## GitHub branch protection setup
 
