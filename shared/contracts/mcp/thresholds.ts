@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-    reportPlaceholderValues,
     reportedCheckStatuses,
     reviewCheckConstraints,
     signalStatisticParameters,
@@ -86,7 +85,6 @@ const buckets = {
     finding: reviewCheckConstraints.finding.enum,
     userVerdict: reviewCheckConstraints.userVerdict.enum,
     fixStatus: reviewCheckConstraints.fixStatus.enum,
-    userNote: ['provided', ...reportPlaceholderValues],
     signalFeedback: reviewCheckConstraints.signalFeedback.enum,
 } as const satisfies Record<(typeof signalStatisticParameters)[number], readonly string[]>;
 
