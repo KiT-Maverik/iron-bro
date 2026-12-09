@@ -30,7 +30,7 @@ export const SignalComment_Schema = z.object({
     visibility: SignalCommentVisibility_Schema,
     content: z.string().nullable(),
     deleted: z.boolean(),
-    author: z.object({ username: z.string(), displayName: z.string() }).nullable(),
+    author: z.object({ username: z.string() }).strict().nullable(),
     createdAt: z.string().datetime({ offset: true }),
     updatedAt: z.string().datetime({ offset: true }),
     score: z.number().int(),

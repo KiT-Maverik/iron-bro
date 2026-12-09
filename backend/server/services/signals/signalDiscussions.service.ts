@@ -100,12 +100,18 @@ async function checkRateLimit(tx: Tx, userId: string, ownerId: string) {
 }
 
 /** Browser owner authorization follows a fresh, action-bound human OTP step-up. */
-export async function issuePublicCommentApproval(raw: CreateSignalComment_Input, userId: string) {
+export async function issuePublicCommentApproval(raw: CreateSignalComment_Input, userId: string, expectedOwnerId: string) {
     const input = CreateSignalComment_Input_Schema.parse(raw);
     if (input.visibility !== 'public')
         throw new McpHttpError(400, 'PUBLIC_APPROVAL_INVALID', 'Approval can only be issued for a public draft.');
     validateDiscussionText(input.content);
-    const owner = await db.transaction((tx) => actor(tx, userId));
+    const owner = await db.transaction(async (tx) => {
+        const current = await actor(tx, userId);
+        if (current.ownerId !== expectedOwnerId)
+            throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED',
+                'Verified owner changed since OTP confirmation. Ask the current owner to approve the exact draft again.');
+        return current;
+    });
     const token = 'ibpub_' + randomBytes(32).toString('base64url');
     const expiresAt = new Date(Date.now() + 10 * 60_000);
     await db.insert(SignalCommentApprovals_Table).values({
@@ -133,13 +139,16 @@ async function consumePublicApproval(tx: Tx, token: string | undefined, userId: 
 }
 
 export async function createSignalComment(
-    raw: CreateSignalComment_Input, userId: string, verifiedHumanPublic = false,
+    raw: CreateSignalComment_Input, userId: string, verifiedHumanPublic = false, expectedHumanOwnerId?: string,
 ): Promise<CreateSignalComment_Output> {
     const input = CreateSignalComment_Input_Schema.parse(raw);
     validateDiscussionText(input.content);
     const intentHash = intentDigest(input);
     return db.transaction(async (tx) => {
         const writer = await actor(tx, userId);
+        if (verifiedHumanPublic && (writer.ownerId !== expectedHumanOwnerId))
+            throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED',
+                'Owner changed after OTP verification. Request fresh human confirmation.');
         // Serialize per-author retries before looking for a persisted key. This
         // prevents a concurrent retry from consuming the same one-use approval.
         await tx.select({ id: Ironbros_Table.userId }).from(Ironbros_Table)
@@ -241,7 +250,6 @@ async function projectSingle(tx: Tx, id: string, userId: string) {
         updatedAt: SignalComments_Table.updatedAt,
         authorIronbroId: SignalComments_Table.authorIronbroId,
         username: Ironbros_Table.username,
-        displayName: Ironbros_Table.displayName,
         score: scoreSql,
         myVote: viewerVoteSql(userId),
     }).from(SignalComments_Table)
@@ -254,7 +262,7 @@ async function projectSingle(tx: Tx, id: string, userId: string) {
 type Projected = {
     id: string; signalId: string; signalRevisionId: string | null; parentCommentId: string | null;
     visibility: 'public' | 'private'; content: string; deletedAt: Date | null; createdAt: Date;
-    updatedAt: Date; authorIronbroId: string; username: string; displayName: string;
+    updatedAt: Date; authorIronbroId: string; username: string;
     score: number; myVote: number;
 };
 function toComment(row: Projected, userId: string | null) {
@@ -263,7 +271,7 @@ function toComment(row: Projected, userId: string | null) {
         parentCommentId: row.parentCommentId, visibility: row.visibility,
         content: row.deletedAt ? null : row.content,
         deleted: Boolean(row.deletedAt),
-        author: row.deletedAt ? null : { username: row.username, displayName: row.displayName },
+        author: row.deletedAt ? null : { username: row.username },
         createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(),
         score: row.deletedAt ? 0 : Number(row.score),
         myVote: (row.myVote === 1 ? 1 : row.myVote === -1 ? -1 : 0) as -1 | 0 | 1,
@@ -333,7 +341,7 @@ export async function getSignalComments(
         visibility: SignalComments_Table.visibility, content: SignalComments_Table.content,
         deletedAt: SignalComments_Table.deletedAt, createdAt: SignalComments_Table.createdAt,
         updatedAt: SignalComments_Table.updatedAt, authorIronbroId: SignalComments_Table.authorIronbroId,
-        username: Ironbros_Table.username, displayName: Ironbros_Table.displayName,
+        username: Ironbros_Table.username,
         score: scoreSql, myVote: viewerVoteSql(userId),
     }).from(SignalComments_Table)
         .innerJoin(Ironbros_Table, eq(SignalComments_Table.authorIronbroId, Ironbros_Table.userId))

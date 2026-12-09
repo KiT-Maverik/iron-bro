@@ -15,7 +15,7 @@ type Comment = {
     visibility: Visibility;
     content: string | null;
     deleted: boolean;
-    author: { username: string; displayName: string } | null;
+    author: { username: string } | null;
     createdAt: string;
     updatedAt: string;
     score: number;

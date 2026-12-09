@@ -107,14 +107,16 @@ webSignalDiscussionsRouter.post('/api/web/discussions/approve', respond(async (r
     const payload = CreateSignalComment_Input_Schema.parse(req.body);
     if (payload.visibility !== 'public')
         throw new McpHttpError(400, 'PUBLIC_APPROVAL_INVALID', 'Only public drafts can be approved.');
-    await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, await humanContext(req, payload));
-    return issuePublicCommentApproval(payload, req.webUserId!);
+    const context = await humanContext(req, payload);
+    await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, context);
+    return issuePublicCommentApproval(payload, req.webUserId!, context.humanOwnerId!);
 }));
 webSignalDiscussionsRouter.post('/api/web/discussions/create', respond(async (req) => {
     const payload = CreateSignalComment_Input_Schema.parse(req.body);
-    if (payload.visibility === 'public')
-        await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, await humanContext(req, payload));
-    return createSignalComment(payload, req.webUserId!, payload.visibility === 'public');
+    const context = payload.visibility === 'public' ? await humanContext(req, payload) : null;
+    if (context)
+        await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, context);
+    return createSignalComment(payload, req.webUserId!, payload.visibility === 'public', context?.humanOwnerId);
 }));
 webSignalDiscussionsRouter.post('/api/web/discussions/vote',
     respond(async (req) => voteSignalComment(VoteSignalComment_Input_Schema.parse(req.body), req.webUserId!)));
