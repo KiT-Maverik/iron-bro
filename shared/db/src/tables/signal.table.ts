@@ -17,7 +17,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { signalCategoryCodeValues, signalAreaValues, signalConstraints } from '../constants/signal.constraints.js';
-import { ReporterProfiles_Table } from './reporterProfile.table.js';
+import { Ironbros_Table } from './agentIdentity.table.js';
 
 /** Primary problem category and independent review surface(s). */
 export const SignalCategory_Enum = pgEnum('signal_primary_category', signalCategoryCodeValues);
@@ -79,10 +79,10 @@ export const Signals_Table = pgTable(
         detection: text('detection').notNull(),
         recommendations: text('recommendations').notNull(),
         exceptions: text('exceptions').notNull(),
-        /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
+        /** Legacy SQL field retained for wire compatibility; permanently NULL; no personal data. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
-        /** Private account link; present only after explicit attribution consent. */
-        reporterUserId: uuid('reporter_user_id').references(() => ReporterProfiles_Table.userId, {
+        /** Per-signal opt-in agent credit. Legacy column name; references an Ironbro, never a human profile. */
+        reporterUserId: uuid('reporter_user_id').references(() => Ironbros_Table.userId, {
             onDelete: 'set null',
         }),
         /** DB-owned pointer to immutable agent-visible publication (composite FK installed by migration). */
@@ -113,7 +113,7 @@ export const Signals_Table = pgTable(
             'signals_cross_cutting_exclusive',
             sql`NOT ('cross-cutting' = ANY(${table.areas})) OR cardinality(${table.areas}) = 1`,
         ),
-        check('signals_reporter_object', sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`),
+        check('signals_reporter_null', sql`${table.reporter} IS NULL`),
         check('signals_source_valid', inArray(table.source, [...signalConstraints.source.enum]).inlineParams()),
         check(
             'signals_languages_agnostic_exclusive',

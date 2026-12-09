@@ -2,13 +2,13 @@ import { createHash } from 'node:crypto';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import {
     Sources_Table,
-    ReporterProfiles_Table,
     SignalProposalSources_Table,
     SignalProposals_Table,
     SignalPublicationProposals_Table,
     SignalSources_Table,
     Signals_Table,
     Users_Table,
+    Ironbros_Table,
 } from '@iron-bro/db/restricted';
 import { SourceInput_Schema, type SourceInput } from '@iron-bro/db/safe';
 import { findOrCreateSource } from './sourceCatalog.service.js';
@@ -128,16 +128,16 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
         }
 
         if (input.attributeToMyAccount) {
-            const [profile] = await tx
-                .select({ userId: ReporterProfiles_Table.userId })
-                .from(ReporterProfiles_Table)
-                .where(eq(ReporterProfiles_Table.userId, userId))
+            const [agent] = await tx
+                .select({ userId: Ironbros_Table.userId })
+                .from(Ironbros_Table)
+                .where(eq(Ironbros_Table.userId, userId))
                 .limit(1);
-            if (!profile)
+            if (!agent)
                 throw new McpHttpError(
                     409,
-                    'REPORTER_PROFILE_REQUIRED',
-                    'Create a reporter profile before enabling attribution',
+                    'IRONBRO_IDENTITY_REQUIRED',
+                    'Public agent credit requires a registered Iron Bro. Complete agent registration, or use attributeToMyAccount=false.',
                 );
         }
 
@@ -172,7 +172,7 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
             .insert(SignalPublicationProposals_Table)
             .values({
                 userId,
-                reporterProfileUserId: input.attributeToMyAccount ? userId : null,
+                creditedIronbroUserId: input.attributeToMyAccount ? userId : null,
                 signalId: input.signalId ?? null,
                 signalProposalId: input.signalProposalId ?? null,
                 publication: normalized,

@@ -1,11 +1,10 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { and, count, eq, gt, isNull, sql } from 'drizzle-orm';
-import { HumanStepups_Table, Ironbros_Table, Meatbags_Table, ReporterProfiles_Table } from '@iron-bro/db/restricted';
+import { HumanStepups_Table, Ironbros_Table, Meatbags_Table } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
-export type StepUpAction =
-    'security-grant' | 'safeguard-update' | 'identity-create' | 'identity-update' | 'identity-read';
+export type StepUpAction = 'security-grant' | 'safeguard-update';
 export interface StepUpContext {
     userId: string;
     sessionBearer: string;
@@ -53,15 +52,6 @@ function contextHash(context: StepUpContext): string {
         }),
     );
 }
-export async function currentIdentityVersion(userId: string): Promise<number> {
-    const [row] = await db
-        .select({ updatedAt: ReporterProfiles_Table.updatedAt })
-        .from(ReporterProfiles_Table)
-        .where(eq(ReporterProfiles_Table.userId, userId))
-        .limit(1);
-    return row?.updatedAt.getTime() ?? 0;
-}
-
 /** A browser session alone is not human proof. Resolve the verified owner in the DB. */
 export async function currentVerifiedHumanOwnerId(userId: string): Promise<string> {
     const [row] = await db
@@ -79,7 +69,7 @@ export async function ensureStepUpSupported(userId: string): Promise<void> {
     await currentVerifiedHumanOwnerId(userId);
 }
 
-/** Issue a 5-minute code, bound to the exact web session + action + payload + identity revision. */
+/** Issue a 5-minute code bound to the exact web session, action, payload and verified human owner. */
 export async function issueHumanStepUpChallenge(context: StepUpContext) {
     const apiKey = process.env.IRON_BRO_RESEND_API_KEY,
         sender = process.env.IRON_BRO_EMAIL_FROM;

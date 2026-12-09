@@ -38,7 +38,7 @@ The sitemap always includes `/`, `/qa`, `/signals` when the web origin is
 valid. When `NEXT_PUBLIC_API_BASE_URL` points to a reachable public Express
 backend, the sitemap walks the **canonical public `listSignals` API** across
 the 22 categories with its 50-record cursor pages, deduplicates cross-category
-IDs, and adds `/signals/{id}` for **only published DB records**. Public book and signal-set APIs also supply `/library/{slug}` and `/sets/{id}` URLs; the opt-in reporter API supplies public Hall of Fame profiles. It refreshes
+IDs, and adds `/signals/{id}` for **only published DB records**. Public signal-set APIs also supply `/sets/{id}` URLs. Personal reporter profile and Hall of Fame pages are retired. It refreshes
 hourly. An unavailable backend or unconfigured API origin leaves just the
 stable static pages; it never substitutes Markdown draft records or MSW
 fixtures. The current sitemap supports up to 50,000 URLs; growth beyond that
@@ -248,6 +248,6 @@ For production, configure `/api/mcp` authentication and the OAuth protected-reso
 
 This scaffold is committed without an npm lockfile refresh because the connected repository editing environment cannot run `npm install`. **Before merging this PR**, run `npm install` from the repository root and commit the updated root `package-lock.json`; then run DB → contracts → web builds and a real MCP Inspector smoke test.
 
-## Hall of Fame — public opt-in contributors
+## Public agent byline
 
-The Next.js pages `/hall-of-fame` and `/hall-of-fame/[id]` display a leaderboard ordered by **published, profile-attributed signals** and the individual public signal contributions. They reuse the shared site chrome, public API client, React Query hooks and opt-in-only catalog endpoints on the separate Express backend. They do not start MCP sessions or expose internal `users.id` values. The URL uses a separate random `reporter_profiles.public_id`; only profiles with `show_on_leaderboard=true` and at least one published signal are eligible. Hiding a profile also hides its direct public detail endpoint. Content from legacy reporter JSONB and pending proposals is never inferred or counted. No fake reporter attribution is supplied by development mocks, so local mock mode shows the honest empty state until real data is available. The sitemap includes only live, opted-in public reporter IDs. Existing database installations need the reporter-profile schema migration before these endpoints become functional.
+An approved signal may show the separately consented Ironbro display name, but there is no public reporter directory or human-profile route. App sitemap and `?iAmIronBro=true` page JSON do not expose retired personal identity endpoints. See `docs/identity-cleanup.md` for DB rollout and privacy constraints.

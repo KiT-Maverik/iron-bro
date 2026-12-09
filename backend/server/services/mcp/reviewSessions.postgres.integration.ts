@@ -32,8 +32,6 @@ import {
     SignalProposalSources_Table,
 } from '@iron-bro/db/restricted';
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
-import { IronbroSafeguardPolicies_Table } from '@iron-bro/db/restricted';
-import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import { proposeSignal, saveReport as persistReport } from './mcp.service.js';
 import { findOrCreateSource } from './sourceCatalog.service.js';
@@ -53,10 +51,7 @@ import { rebuildSignalScores } from './signalScoring.service.js';
 import { McpHttpError } from './mcp.errors.js';
 import { reviewCiResultsRouter } from '../../routes/visitor/reviews/ciResults.js';
 
-/** This suite exercises legacy review/scoring behavior with an explicit
- * owner opt-out of SEC safeguards. Default SEC enforcement has dedicated
- * integration coverage in securityReportGuard.
- * Legacy behavior assertions intentionally complete the server's two-intent
+/** Legacy behavior assertions intentionally complete the server's two-intent
  * protocol; the dedicated lifecycle tests assert the initial warning explicitly. */
 async function saveReport(input: Parameters<typeof persistReport>[0], userId: string) {
     const first = { ...input, idempotencyKey: input.idempotencyKey ?? randomUUID() };
@@ -83,17 +78,6 @@ let signalId: string;
 let otherSignalId: string;
 let privateSetId: string;
 const unavailable = (code: string) => (error: unknown) => error instanceof McpHttpError && error.code === code;
-/** These are generic lifecycle fixtures, not tests of the default SEC safeguard.
- * Explicit human ownership and an owner opt-out preserve deterministic SEC-only
- * sampling without weakening the actual default for any production account. */
-async function enableLegacySecReportFixture(userId: string) {
-    await seedClaimedTestIronbro(userId);
-    await db.insert(IronbroSafeguardPolicies_Table).values({
-        ironbroId: userId,
-        category: 'SEC',
-        requireHumanApproval: false,
-    });
-}
 
 const context = {
     languages: 'withheld',
@@ -119,15 +103,14 @@ before(async () => {
         .returning({ id: Users_Table.id });
     if (users.length !== 4) throw new Error('Could not seed integration user identities');
     [freeUser, paidUser, stranger, racingUser] = users.map((user) => user.id);
-    await Promise.all([freeUser, paidUser, stranger, racingUser].map(enableLegacySecReportFixture));
     const [firstSignal] = await db
         .insert(Signals_Table)
         .values({
-            slug: 'integration-security-signal-primary',
+            slug: 'integration-general-signal-primary',
             name: 'DB integration signal',
             summary: 'Integration test catalog entry',
             source: 'human',
-            category: 'SEC',
+            category: 'EFC',
             areas: ['backend'],
             languages: ['typescript'],
             problem: 'Test problem',
@@ -143,11 +126,11 @@ before(async () => {
     const [secondSignal] = await db
         .insert(Signals_Table)
         .values({
-            slug: 'integration-security-signal-secondary',
+            slug: 'integration-general-signal-secondary',
             name: 'Second DB integration signal',
             summary: 'Independent sampling candidate',
             source: 'human',
-            category: 'SEC',
+            category: 'EFC',
             areas: ['backend'],
             languages: ['typescript'],
             problem: 'Second problem',
@@ -184,7 +167,7 @@ after(async () => {
 
 test('fresh-schema Free deliveries: same-key concurrency is idempotent, report gate is enforced, owner isolation holds', async () => {
     const key = randomUUID();
-    const intent = { category: 'SEC' as const, idempotencyKey: key, size: 1 };
+    const intent = { category: 'EFC' as const, idempotencyKey: key, size: 1 };
     const [firstRaw, replayRaw] = await Promise.all([
         deliverSignals(intent, freeUser, false, 'new'),
         deliverSignals(intent, freeUser, false, 'new'),
@@ -329,7 +312,7 @@ test('private-created owner link follows enable → rotate → disable → reope
 test('two different concurrent Free keys yield one delivery, one REPORT_REQUIRED and stable replay', async () => {
     const firstKey = randomUUID();
     const secondKey = randomUUID();
-    const intent = { category: 'SEC' as const, size: 1 };
+    const intent = { category: 'EFC' as const, size: 1 };
     const [beforeStat] = await db
         .select({ count: SignalStatistics_Table.count })
         .from(SignalStatistics_Table)
@@ -428,7 +411,7 @@ test('profiles enforce owner isolation, revision CAS and XOR filters in real SQL
         {
             name: 'Integration Review Profile',
             description: null,
-            config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
+            config: { category: 'EFC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
         },
         paidUser,
     );
@@ -470,7 +453,7 @@ test('profiles enforce owner isolation, revision CAS and XOR filters in real SQL
             expectedRevision: saved.profile.revision,
             name: 'Integration Review Profile',
             description: null,
-            config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
+            config: { category: 'EFC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
         },
         paidUser,
     );
@@ -482,7 +465,7 @@ test('profiles enforce owner isolation, revision CAS and XOR filters in real SQL
                 expectedRevision: 1,
                 name: 'Stale update',
                 description: null,
-                config: { category: 'SEC' },
+                config: { category: 'EFC' },
             },
             paidUser,
         ),
@@ -514,7 +497,7 @@ test('sampled Premium deliveries persist without repetition and exhaust a logica
     const review = await deliverSignals(
         {
             idempotencyKey: randomUUID(),
-            category: 'SEC',
+            category: 'EFC',
             size: 1,
         },
         paidUser,
@@ -528,7 +511,7 @@ test('sampled Premium deliveries persist without repetition and exhaust a logica
     const next = await deliverSignals(
         {
             idempotencyKey: randomUUID(),
-            category: 'SEC',
+            category: 'EFC',
             size: 1,
         },
         paidUser,
@@ -543,7 +526,7 @@ test('sampled Premium deliveries persist without repetition and exhaust a logica
         deliverSignals(
             {
                 idempotencyKey: randomUUID(),
-                category: 'SEC',
+                category: 'EFC',
                 size: 1,
             },
             paidUser,
@@ -567,7 +550,7 @@ test('sampled Premium deliveries persist without repetition and exhaust a logica
 
 test('concurrent Free reporting and review completion never deadlock or finalize unreported checks', async () => {
     const issued = GetReviewSignals_Output_Schema.parse(
-        await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 1 }, freeUser, false, 'new'),
+        await deliverSignals({ idempotencyKey: randomUUID(), category: 'EFC', size: 1 }, freeUser, false, 'new'),
     );
     const reviewSessionId = issued.reviewSessionId!;
     const [reportResult, completionResult] = await Promise.allSettled([
@@ -604,7 +587,7 @@ test('canonical source proposals deduplicate concurrent and trusted matching URL
             name: 'Reviewed bibliography proposal',
             summary: 'A submitted signal with an independent source',
             source: 'human',
-            category: 'SEC',
+            category: 'EFC',
             areas: ['backend'],
             languages: ['typescript'],
             frameworks: [],
@@ -743,7 +726,7 @@ test('source lookup waits for the global scoring lock before locking Source rows
 
 test('multi-delivery review aggregates match canonical checks, rebuild and shared/finalized metrics', async () => {
     const first = await deliverSignals(
-        { idempotencyKey: randomUUID(), category: 'SEC', size: 1 },
+        { idempotencyKey: randomUUID(), category: 'EFC', size: 1 },
         paidUser,
         true,
         'new',
@@ -751,7 +734,7 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
     const reviewSessionId = first.reviewSessionId!;
     assert.ok(first.pagination.nextCursor, 'need both distinct issued signal IDs');
     const next = await deliverSignals(
-        { idempotencyKey: randomUUID(), category: 'SEC', size: 1, cursor: first.pagination.nextCursor! },
+        { idempotencyKey: randomUUID(), category: 'EFC', size: 1, cursor: first.pagination.nextCursor! },
         paidUser,
         true,
         reviewSessionId,
@@ -761,7 +744,7 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
     for (let n = 0; n < 3; n++) {
         repeats.push(
             await deliverSignals(
-                { idempotencyKey: randomUUID(), category: 'SEC', size: 1 },
+                { idempotencyKey: randomUUID(), category: 'EFC', size: 1 },
                 paidUser,
                 true,
                 reviewSessionId,
@@ -954,7 +937,7 @@ test('historical signal-statistics SQL rebuild handles reported feedback and leg
 });
 
 test('partial reports persist distinct checks and reject conflicting facets or answers', async () => {
-    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 2 }, paidUser, true);
+    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'EFC', size: 2 }, paidUser, true);
     assert.equal(delivered.signals.length, 2);
     const first = withheldCheck(delivered.signals[0]!.id);
     const second = { ...withheldCheck(delivered.signals[1]!.id), signalFeedback: 'not-evaluated' as const };
@@ -1044,7 +1027,7 @@ test('partial reports persist distinct checks and reject conflicting facets or a
 });
 
 test('legacy signal feedback NULL remains immutable on a completed context-only report', async () => {
-    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 1 }, paidUser, true);
+    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'EFC', size: 1 }, paidUser, true);
     const id = delivered.signals[0]!.id;
     // Simulate a previously reported row written before feedback was mandatory.
     await db
@@ -1092,7 +1075,7 @@ test('existing CI tokens and new High Ground token issuance survive historical s
         await deliverSignals(
             {
                 idempotencyKey: randomUUID(),
-                category: 'SEC',
+                category: 'EFC',
                 size: 1,
             },
             paidUser,
@@ -1172,7 +1155,6 @@ test('persisted signal and set scores update on first report and survive histori
         .values({ authIssuer: 'iron-bro-db-integration', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(account);
-    await enableLegacySecReportFixture(account.id);
     await db.insert(Subscriptions_Table).values({
         userId: account.id,
         provider: 'integration',
@@ -1186,7 +1168,7 @@ test('persisted signal and set scores update on first report and survive histori
         name: 'Independent scoring test',
         summary: 'Scoring test',
         source: 'human' as const,
-        category: 'SEC' as const,
+        category: 'EFC' as const,
         areas: ['backend' as const],
         problem: 'Test problem',
         consequences: 'Test consequence',
@@ -1437,7 +1419,6 @@ test('withheld owner verdict masks agent suggestion before warning keys, writes,
         .values({ authIssuer: 'agent-withholding-mask', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(account);
-    await enableLegacySecReportFixture(account.id);
     await db.insert(Subscriptions_Table).values({
         userId: account.id,
         provider: 'integration',
@@ -1525,7 +1506,6 @@ test('concurrent set membership changes, report and score rebuild preserve curre
         .values({ authIssuer: 'iron-bro-scoring-concurrency', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(account);
-    await enableLegacySecReportFixture(account.id);
     await db.insert(Subscriptions_Table).values({
         userId: account.id,
         provider: 'integration',
@@ -1542,7 +1522,7 @@ test('concurrent set membership changes, report and score rebuild preserve curre
             name: 'Concurrency scoring signal',
             summary: 'Regression test for concurrent changes',
             source: 'human',
-            category: 'SEC',
+            category: 'EFC',
             areas: ['backend'],
             problem: 'Test problem',
             consequences: 'Test consequence',

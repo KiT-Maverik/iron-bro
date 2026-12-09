@@ -283,52 +283,51 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
-    const personaReadiness = await client.query<{ valid_columns: boolean; valid_constraints: boolean }>(`
+    const identityPrivacy = await client.query<{
+        has_legacy_table: boolean;
+        has_agent_credit: boolean;
+        has_personal_json: boolean;
+    }>(`
         SELECT
-            (SELECT count(*) = 7 FROM pg_catalog.pg_attribute a
-              JOIN pg_catalog.pg_class t ON t.oid = a.attrelid
-              WHERE t.relnamespace = current_schema()::regnamespace
-                AND t.relname = 'reporter_profiles' AND a.attnum > 0 AND NOT a.attisdropped
-                AND (
-                    (a.attname IN ('display_name', 'identity_type') AND a.attnotnull)
-                    OR (a.attname IN ('first_name', 'last_name', 'linkedin_id', 'personal_identity_consent_at', 'public_id')
-                        AND a.attnotnull = (a.attname = 'public_id'))
-                )) AS valid_columns,
-            (SELECT count(*) = 2 FROM pg_catalog.pg_constraint c
-              JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
-              WHERE t.relnamespace = current_schema()::regnamespace
-                AND t.relname = 'reporter_profiles'
-                AND c.conname IN ('reporter_profiles_persona_type_valid',
-                    'reporter_profiles_display_name_length_valid')
-                AND c.contype = 'c' AND c.convalidated) AS valid_constraints
+            to_regclass(format('%I.reporter_profiles', current_schema())) IS NOT NULL AS has_legacy_table,
+            EXISTS (
+                SELECT 1 FROM pg_attribute a JOIN pg_class t ON t.oid=a.attrelid
+                WHERE t.relnamespace=current_schema()::regnamespace
+                  AND t.relname='signal_publication_proposals'
+                  AND a.attname='credited_ironbro_user_id' AND a.attnum>0 AND NOT a.attisdropped
+            ) AS has_agent_credit,
+            EXISTS(SELECT 1 FROM signals WHERE reporter IS NOT NULL)
+               OR EXISTS(SELECT 1 FROM signal_proposals WHERE reporter IS NOT NULL) AS has_personal_json
     `);
-    if (!personaReadiness.rows[0]?.valid_columns || !personaReadiness.rows[0]?.valid_constraints) {
+    if (
+        identityPrivacy.rows[0]?.has_legacy_table ||
+        !identityPrivacy.rows[0]?.has_agent_credit ||
+        identityPrivacy.rows[0]?.has_personal_json
+    )
         throw new Error(
-            'Incomplete reporter identity migration. Apply shared/db/scripts/migrateReporterIdentity.sql ' +
-                'to existing databases; real names must be nullable and pseudonymous columns required.',
+            'Incomplete identity privacy migration. Apply migrateRemoveReporterProfilesExpand.sql then migrateRemoveReporterProfilesContract.sql after rollout; no personal reporter JSON may remain.',
         );
-    }
-
-    const missingAttributionGuards = await client.query<{ name: string }>(`
-        SELECT required.name FROM (VALUES
-            ('signals', 'signals_scrub_reporter_on_unlink'),
-            ('signal_proposals', 'signal_proposals_scrub_reporter_on_unlink')
-        ) AS required(table_name, name)
-        WHERE NOT EXISTS (
-            SELECT 1 FROM pg_catalog.pg_trigger tr
-            JOIN pg_catalog.pg_class tbl ON tbl.oid = tr.tgrelid
-            WHERE tbl.relnamespace = current_schema()::regnamespace
-              AND tbl.relname = required.table_name
-              AND tr.tgname = required.name
-              AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal
-        )
+    const feedbackPrivacy = await client.query<{ legacy_feedback_identity: boolean }>(`
+        SELECT EXISTS(SELECT 1 FROM information_schema.columns
+          WHERE table_schema=current_schema() AND table_name='platform_feedback'
+          AND column_name='reporter_profile_user_id') AS legacy_feedback_identity
     `);
-    if (missingAttributionGuards.rows.length) {
+    if (feedbackPrivacy.rows[0]?.legacy_feedback_identity)
         throw new Error(
-            'Incomplete reporter attribution unlink safeguards: ' +
-                missingAttributionGuards.rows.map(({ name }) => name).join(', '),
+            'Legacy personal identity FK remains in platform_feedback; complete identity privacy contract migration.',
         );
-    }
+    const privacyConstraints = await client.query<{ present: string }>(`
+        SELECT c.conname AS present FROM pg_constraint c
+        JOIN pg_class t ON t.oid = c.conrelid
+        WHERE t.relnamespace = current_schema()::regnamespace
+          AND ((t.relname='signals' AND c.conname='signals_reporter_null')
+            OR (t.relname='signal_proposals' AND c.conname='signal_proposals_reporter_null'))
+          AND c.contype='c' AND c.convalidated
+    `);
+    if (new Set(privacyConstraints.rows.map((row) => row.present)).size !== 2)
+        throw new Error(
+            'Missing immutable null-only signal reporter constraints; finish migrateRemoveReporterProfilesContract.sql.',
+        );
 
     const consensusColumns = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name) AS (

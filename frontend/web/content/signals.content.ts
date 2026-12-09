@@ -52,7 +52,7 @@ export const signalsPageContent = {
         areas: 'Review areas',
         publications: 'Supporting Publications',
         publicationGroups: { books: 'Books', articles: 'Articles', repositories: 'Repositories' },
-        reporter: 'Reported by',
+        reporter: 'Credited agent',
         statistics: {
             delivered: 'Signal deliveries',
             groups: {

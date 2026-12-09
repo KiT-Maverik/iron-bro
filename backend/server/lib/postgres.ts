@@ -24,7 +24,10 @@ export async function verifyDatabaseConnection() {
         setTypeCheck: boolean;
         thresholdPolicies: boolean;
         thresholdRules: boolean;
-        reporterUnlinkGuards: boolean;
+        identityTableRemoved: boolean;
+        nullOnlyReporterChecks: boolean;
+        agentCreditFks: boolean;
+        noLegacyIdentityColumns: boolean;
         signalRevisionsReady: boolean;
     }>(`
         SELECT
@@ -77,13 +80,24 @@ export async function verifyDatabaseConnection() {
                     )
                     AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal)
             ) AS "signalRevisionsReady",
-            (SELECT count(*) = 2 FROM pg_trigger tr
-              JOIN pg_class tbl ON tbl.oid = tr.tgrelid
-              WHERE tbl.relname IN ('signals', 'signal_proposals')
-                AND (tbl.relname, tr.tgname) IN (
-                    ('signals', 'signals_scrub_reporter_on_unlink'),
-                    ('signal_proposals', 'signal_proposals_scrub_reporter_on_unlink'))
-                AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal) AS "reporterUnlinkGuards"
+            to_regclass('reporter_profiles') IS NULL AS "identityTableRemoved",
+            (SELECT count(*) = 2 FROM pg_constraint c
+              JOIN pg_class t ON t.oid = c.conrelid
+              WHERE (t.relname, c.conname) IN (
+                  ('signals', 'signals_reporter_null'),
+                  ('signal_proposals', 'signal_proposals_reporter_null'))
+                AND c.contype='c' AND c.convalidated) AS "nullOnlyReporterChecks",
+            (SELECT count(DISTINCT t.relname) = 3 FROM pg_constraint c
+              JOIN pg_class t ON t.oid = c.conrelid
+              WHERE t.relname IN ('signals', 'signal_proposals', 'signal_publication_proposals')
+                AND c.contype='f' AND c.convalidated
+                AND c.confrelid=to_regclass('ironbros')) AS "agentCreditFks",
+            NOT EXISTS (
+                SELECT 1 FROM pg_attribute a JOIN pg_class t ON t.oid=a.attrelid
+                WHERE a.attnum>0 AND NOT a.attisdropped
+                  AND ((t.relname='platform_feedback' AND a.attname='reporter_profile_user_id')
+                    OR (t.relname='signal_publication_proposals' AND a.attname='reporter_profile_user_id'))
+            ) AS "noLegacyIdentityColumns"
     `);
     const state = rows[0];
     if (!state?.counters || !state.allocate || !state.immutable) {
@@ -98,8 +112,18 @@ export async function verifyDatabaseConnection() {
             'Signal publication revisions are not installed; apply shared/db/scripts/migrateSignalRevisions.sql before deployment',
         );
     }
-    if (!state.reporterUnlinkGuards) {
-        throw new Error('Incomplete reporter privacy migration: installReporterAttributionPrivacy.sql is required');
+    if (
+        !state.identityTableRemoved ||
+        !state.nullOnlyReporterChecks ||
+        !state.agentCreditFks ||
+        !state.noLegacyIdentityColumns
+    ) {
+        throw new Error(
+            'Incomplete identity privacy contract: remove legacy reporter profiles and PII columns; ' +
+                'validate null-only reporter constraints and agent credit foreign keys. ' +
+                'Apply migrateRemoveReporterProfilesExpand.sql then migrateRemoveReporterProfilesContract.sql ' +
+                'on existing databases before starting the backend.',
+        );
     }
     if (!state.thresholdPolicies || !state.thresholdRules) {
         throw new Error(

@@ -14,7 +14,6 @@ case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
     pull_request:integration/iron-bro-2-professional-network:* | \
     pull_request:integration/privacy-network-redesign:* | \
     pull_request:develop:* | \
-    pull_request:integration/privacy-network-redesign:* | \
     pull_request:master:* | \
     push::develop | \
     push::master) ;;
@@ -114,15 +113,17 @@ test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_deliveries WHERE 
 # against the POPULATED database: it can silently drop production data.
 for migration in \
     migrateReportDataMinimization.sql \
-    migrateReporterIdentity.sql \
     migrateContributionRestrictions.sql \
     migrateCheckModelProvenance.sql \
     migrateFrozenReviewSelection.sql \
     migrateReviewAgentAssignments.sql \
     migrateReviewLifecycleIntents.sql \
+    migrateSignalSetType.sql \
     migrateSources.sql \
     migrateAgentIdentity.sql \
     migrateIronbroSafeguardPolicies.sql \
+    migrateSignalPublicationProposals.sql \
+    migratePlatformFeedback.sql \
     migrateAgentVerdictConsensus.sql \
     migrateReviewNotesRemoval.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
@@ -156,33 +157,21 @@ if psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateDeliver
     exit 1
 fi
 
-# Verify persisted category overrides after both the #235 note removal and
-# #237 delivery ownership migrations. No default policy rows are materialized.
-psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
-DO $safeguard_defaults$
-BEGIN
-    IF (SELECT count(*) FROM ironbro_safeguard_policies) <> 0
-    THEN RAISE EXCEPTION 'Safeguard migration improperly materialized defaults'; END IF;
-END
-$safeguard_defaults$;
-INSERT INTO ironbro_safeguard_policies (ironbro_id, category, require_human_approval)
-SELECT id, 'SEC', false FROM users WHERE auth_subject = 'paid-historic-owner';
-DO $safeguards$
-BEGIN
-    IF (SELECT count(*) FROM ironbro_safeguard_policies) <> 1
-       OR (SELECT count(*) FROM ironbro_safeguard_policies p
-           JOIN users u ON u.id = p.ironbro_id
-           WHERE u.auth_subject = 'paid-historic-owner'
-             AND p.category = 'SEC' AND NOT p.require_human_approval) <> 1
-       OR (SELECT count(*) FROM ironbro_safeguard_policies p
-           JOIN users u ON u.id = p.ironbro_id
-           WHERE u.auth_subject = 'other-historic-owner') <> 0
-    THEN RAISE EXCEPTION 'Populated safeguard policy migration lost owner scoping or defaults'; END IF;
-END
-$safeguards$;
-SQL
+# Respect #237's order: finish the owner-ledger migration (including the
+# deliberately tested failed preflight) before removing the legacy identity.
+# The privacy EXPAND and CONTRACT stages are distinct and ordered; never run
+# Drizzle push against historical records or erase historical ownership.
+for migration in \
+    migrateRemoveReporterProfilesExpand.sql \
+    migrateRemoveReporterProfilesContract.sql; do
+    psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
+done
 
-# Install current source affiliation guards after the forward-only consolidation.
+# Merged #238's defaults are implicit: no safeguard rows are materialized
+# for existing agent identities until a verified owner explicitly changes one.
+test "$(psql "$upgrade_url" -XAtc 'SELECT count(*) FROM ironbro_safeguard_policies')" = 0
+
+# Install current source affiliation and assignment guards after migrations.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
 
 # Published snapshot requires the canonical recommendations column; the
@@ -195,6 +184,7 @@ psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevi
 # Strict canonical readiness and persisted data invariants after the upgrade.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
 DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
+DATABASE_URL="$upgrade_url" npm exec -- tsx backend/server/scripts/verifyDbStartup.ts
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
 DO $verify$
 BEGIN
@@ -202,8 +192,12 @@ BEGIN
        OR (SELECT count(*) FROM ironbros i JOIN users u ON u.id=i.user_id WHERE u.auth_issuer='finalization-pre-v2') <> 2
        OR (SELECT count(*) FROM subscriptions WHERE provider_subscription_id='historic-subscription') <> 1
        OR (SELECT count(*) FROM review_profiles WHERE name='historic-saved-review-filter') <> 1
-       OR (SELECT count(*) FROM reporter_profiles WHERE linkedin_id='historic-reporter-fixture'
-            AND first_name='Historical' AND display_name LIKE 'Meatbag-%') <> 1
+       OR to_regclass('reporter_profiles') IS NOT NULL
+       OR (SELECT count(*) FROM information_schema.columns
+            WHERE table_name='platform_feedback' AND column_name='reporter_profile_user_id') <> 0
+       OR (SELECT count(*) FROM pg_constraint
+            WHERE conname IN ('signals_reporter_null', 'signal_proposals_reporter_null')
+              AND convalidated) <> 2
        OR (SELECT count(*) FROM review_sessions WHERE name='historic-paid-open-review'
             AND status='open' AND selection_snapshot IS NULL AND created_tier='premium') <> 1
        OR (SELECT count(*) FROM signal_deliveries WHERE is_premium AND is_reported
@@ -250,4 +244,4 @@ BEGIN
 END
 $verify$;
 SQL
-echo "PASS: populated pre-v2 fixture upgraded with synthetic legacy session, owner ledger, reports and counters preserved"
+echo "PASS: populated pre-v2 upgrade retained session ownership, owner ledger, account history and statistics; removed reporter PII and note fields"

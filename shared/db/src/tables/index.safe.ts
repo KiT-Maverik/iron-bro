@@ -25,8 +25,6 @@ export type { SignalSource_Select, SignalSource_Insert } from './signalSource.ta
 export type { SignalPublicationProposal_Select } from './signalPublicationProposal.table';
 export type { SignalProposalSource_Select, SignalProposalSource_Insert } from './signalProposalSource.table';
 
-export type { ReporterProfile_Select, ReporterProfile_Insert } from './reporterProfile.table';
-
 export type { PrivateSignalSet_Select, PrivateSignalSet_Insert } from './privateSignalSet.table';
 
 export type { ReviewCiToken_Select, ReviewCiToken_Insert } from './reviewCiToken.table';

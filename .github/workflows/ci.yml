@@ -165,7 +165,6 @@ jobs:
             - name: Install fresh-database signal index allocation triggers
               run: |
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
-                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installDeliveryOwnershipGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
@@ -173,6 +172,10 @@ jobs:
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
+            - name: Verify backend startup after fresh privacy schema
+              run: npm exec -- tsx backend/server/scripts/verifyDbStartup.ts
+            - name: Test reporter privacy expand/contract on disposable populated PostgreSQL
+              run: REPORTER_IDENTITY_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:reporter-identity
             - name: Regression-test actual minimal Books migration against UUID relationships
               run: BOOK_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:books
             - name: Regression-test populated Sources migration
@@ -234,7 +237,3 @@ jobs:
             - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
               run: bash scripts/ci/test-thresholds-upgrade.sh
-
-            - name: Smoke-test additive reporter identity migration from populated legacy database
-              if: contains(github.event.pull_request.body, '<!-- ci:reporter-identity-migration-smoke -->')
-              run: bash scripts/ci/test-reporter-identity-upgrade.sh

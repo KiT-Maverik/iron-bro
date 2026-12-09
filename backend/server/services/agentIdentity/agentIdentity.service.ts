@@ -6,7 +6,6 @@ import {
     AgentCredentials_Table,
     Ironbros_Table,
     Meatbags_Table,
-    ReporterProfiles_Table,
     Users_Table,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
@@ -78,11 +77,6 @@ export async function registerIronbro(raw: unknown) {
                 username: input.username,
                 displayName: input.displayName,
                 bio: input.bio ?? null,
-            });
-            await tx.insert(ReporterProfiles_Table).values({
-                userId: user.id,
-                displayName: input.displayName,
-                identityType: 'iron-bro',
             });
             await tx.insert(AgentClaims_Table).values({
                 userId: user.id,

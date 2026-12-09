@@ -70,8 +70,8 @@ CREATE INDEX IF NOT EXISTS agent_claims_user_idx ON agent_claims(user_id);
 INSERT INTO ironbros(user_id, username, display_name)
 SELECT u.id,
        'legacy-' || replace(u.id::text, '-', ''),
-       COALESCE(NULLIF(left(btrim(p.display_name),64),''), 'Iron Bro')
-FROM users u LEFT JOIN reporter_profiles p ON p.user_id = u.id
+       'Iron Bro'
+FROM users u
 ON CONFLICT (user_id) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS human_stepups (

@@ -23,5 +23,4 @@ export const signalProposalConstraints = {
     recommendations: signalConstraints.recommendations,
     exceptions: signalConstraints.exceptions,
     supportingPublications: signalConstraints.supportingPublications,
-    reporter: signalConstraints.reporter,
 } as const satisfies RefinementConfig;

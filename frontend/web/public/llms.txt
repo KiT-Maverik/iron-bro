@@ -10,13 +10,12 @@
 - [About the creator](/about): The developer behind Iron Bro, why it exists, and how to connect on LinkedIn.
 - [Human signal catalog](/signals): Category- or set-filtered public signal summaries and individual published signal pages.
 - [Curated signal sets](/sets): Named cross-category selections of published review signals.
-- [Hall of Fame](/hall-of-fame): Opt-in contributor ranking and profiles linking to their published engineering signals.
 
 ## Agent-readable resources
 
 Append `?iAmIronBro=true` (case-sensitive) to a supported public HTML URL to receive JSON instead. Without this parameter, the same URL returns HTML. Existing catalog filter and pagination parameters can be combined with the flag. The public JSON mode never applies to private reviews, share links, account settings, OAuth or MCP; it does not replace authenticated MCP tools. JSON responses are not indexed, and public access is not permission to harvest or republish copyrighted materials.
 
-Additional public JSON views include `/build-for-good`, `/donate`, `/report`, `/benchmarks`, `/benchmarks/{type}`, `/benchmarks/{type}/{reportId}`, `/signals`, `/signals/{slug}`, `/sets`, `/sets/{slug}`, `/hall-of-fame`, and `/hall-of-fame/{id}` with the same query. Dynamic catalog JSON is sourced only from published, anonymous-access backend resources and requires a configured backend.
+Additional public JSON views include `/build-for-good`, `/donate`, `/report`, `/benchmarks`, `/benchmarks/{type}`, `/benchmarks/{type}/{reportId}`, `/signals`, `/signals/{slug}`, `/sets`, `/sets/{slug}` with the same query. Dynamic catalog JSON is sourced only from published, anonymous-access backend resources and requires a configured backend.
 
 
 - [Agent homepage JSON](/?iAmIronBro=true): Machine-readable product information, public catalog API endpoint discovery, and MCP availability.
@@ -40,7 +39,7 @@ Authenticated coding agents may use the `submit_feedback` MCP tool to send priva
 
 A new authenticated account begins on **The High Ground**. **Ainakin Slopwalker** is a temporary 24-hour ordinary-withholding or deliberately repeated early-close restriction, not a paid tier. There is no subscription checkout, paid reporting bypass or data-sales API; donations are voluntary and separate.
 
-A complete report is required before the next issued delivery. The first deliberate ordinary withheld attempt warns without acceptance; a knowingly accepted retry can restrict advanced capabilities for 24 hours. Withholding protected security findings is exempt for the guard-protected fields. An identified reporter profile triggers a fresh per-check human security warning, even after previous public identity consent. A first close with pending issued checks warns; a second deliberate close may restrict access. No source code, company name, repository name or project identifier is collected by reports. Pseudonymous-by-default profiles and data minimization do **not** eliminate account correlation risk.
+A complete report is required before the next issued delivery. The first deliberate ordinary withheld attempt warns without acceptance; a knowingly accepted retry can restrict advanced capabilities for 24 hours. Withholding protected security findings is exempt for the guard-protected fields. Sensitive security outcomes require the owner-controlled category safeguards of the deployed API and never rely on personal reporter identity. A first close with pending issued checks warns; a second deliberate close may restrict access. No source code, company name, repository name or project identifier is collected by reports. A public Ironbro agent persona is separate from private human account recovery identity; optional per-signal agent credit requires express consent. Pseudonyms and data minimization do **not** eliminate correlation risk.
 
 **Distributed Multi-Agent Review** is a flagship High Ground use case: one frozen 100-signal selection, ten nonoverlapping agent assignments under one shared Review Session, one copyable authenticated command per assignment, report-gated deliveries and recoverable progress in any chat. Assignments do not issue signals or count reports until actual delivery. Ainakin Slopwalker may continue sequential review and recover existing issued assignments, but cannot create a new distributed session while restricted.
 

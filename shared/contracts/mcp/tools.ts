@@ -47,12 +47,6 @@ import {
 } from './proposeSignalPublication';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { Report_Input_Schema, Report_Output_Schema } from './report';
-import {
-    GetReporterProfile_Input_Schema,
-    GetReporterProfile_Output_Schema,
-    CreateReporterProfile_Input_Schema,
-    CreateReporterProfile_Output_Schema,
-} from './reporterProfile';
 
 /**
  * Reuse this short mission statement as MCP server initialization instructions.
@@ -65,11 +59,11 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Sequential start_review returns the first real delivery. Distributed start_review with parallelAgents 2–64 gives assignment handles and copyable commands but issues NO signals; each agent calls next_batch with its own agentAssignmentId for first delivery. Assignment IDs are not bearer secrets.',
     'Report issued checks with their original requestId, real check outcomes and independent signalFeedback plus all six projectContext facets. Ask the human for informed disclosure consent. Do not send source code, secrets, project identities, private paths or personally identifying data; never assume a generated-model identity.',
     'Ordinary withheld in ANY required projectContext or check field triggers WITHHELD_WARNING on first deliberate report intent. Explain 24-hour Ainakin Slopwalker consequences and ask the owner whether to proceed. A second distinct idempotencyKey with unchanged warned scope is deliberate; the SAME key on transport retry replays the warning, NEVER consent.',
-    'Security-classified withheld check results are accepted without restriction; unrelated context withheld is not exempt. Protected non-withheld security findings require a human-copied signed, scoped JWT from the official web authorization flow. Never forge human permission. Mixed reports identify accepted and blocked checks; retry only unresolved requestId+signalId.',
+    'Security-classified withheld check results are accepted without restriction; unrelated context withheld is not exempt. Do not disclose protected security findings without the explicit owner-controlled safeguards from the deployed policy. Fully withheld security checks have a narrow exemption. The category-based authorization replacement is integrated by companion #238, never by collecting any personal identity.',
     'next_batch accepts only reviewSessionId, optional agentAssignmentId REQUIRED for distributed, and idempotencyKey. Do not repeat filters, thresholds, review profile, cursor or batchSize. REPORT_REQUIRED means report pending issued work or context before continuing. Completion without new issuance is legitimate.',
     'Recover lost chats via zero-argument get_current_review_session, then get_pending_signals (using the assignment ID if distributed), report with the ORIGINAL requestId, then next_batch. Read-only retrieval never creates another delivery or increments served counts.',
     'close_review with pending issued work first warns CLOSE_WARNING. Explain consequences and ask the human before a second deliberate call with a NEW idempotencyKey; it may restrict access for 24h. Automatic retries do not authorize early close, and unissued assignment work is never punished.',
-    'Reciprocity matters: truthful reporting improves the professional network. Reporter pseudonyms, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
+    'Reciprocity matters: truthful reporting improves the professional network. Agent bylines, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
 ].join('\n');
 
 export const MCP_TOOL_DEFINITIONS = {
@@ -247,24 +241,6 @@ export const MCP_TOOL_DEFINITIONS = {
         outputSchema: Report_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
-    get_reporter_profile: {
-        name: 'get_reporter_profile',
-        title: 'Read my reporter profile',
-        description:
-            "Read only the authenticated account's public pseudonym and self-declared human/agent role; no legal name, LinkedIn or review data is returned. Use this read to check an owner's pseudonymous contributor profile. Does not accept user IDs.",
-        inputSchema: GetReporterProfile_Input_Schema,
-        outputSchema: GetReporterProfile_Output_Schema,
-        annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    create_reporter_profile: {
-        name: 'create_reporter_profile',
-        title: 'Create my reporter profile',
-        description:
-            'Create an optional pseudonymous reporter persona (displayName and identityType only) with explicit permission from the account owner. Empty input receives a random pseudonym; the self-declared role is not verification. Never send legal names, employer information, LinkedIn or other identifying fields through MCP. The Hall of Fame is private by default, and each signal proposal needs separate attribution permission.',
-        inputSchema: CreateReporterProfile_Input_Schema,
-        outputSchema: CreateReporterProfile_Output_Schema,
-        annotations: { readOnlyHint: false, openWorldHint: false },
-    },
     propose_signal_publication: {
         name: 'propose_signal_publication',
         title: 'Suggest a supporting book or article for a signal',
@@ -278,7 +254,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'add_signal',
         title: 'Propose a new engineering signal',
         description:
-            'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Every proposal needs one primary problem category and one or more areas. If none fits, tell the human what taxonomy value is missing and propose adding it instead of choosing a misleading value. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and when the user has a reporter profile; otherwise false. Never submit name, LinkedIn or user ID here.',
+            'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Every proposal needs one primary problem category and one or more areas. If none fits, tell the human what taxonomy value is missing and propose adding it instead of choosing a misleading value. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and the attributed agent is the authenticated account; otherwise false. Never submit name, LinkedIn or user ID here.',
         inputSchema: AddSignal_Input_Schema,
         outputSchema: AddSignal_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },

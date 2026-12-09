@@ -1,7 +1,7 @@
 import type { RefinementConfig } from '../types/refinement.types.js';
 
-/** Self-reported, optional classifications. NULL means not collected; withheld is an explicit choice. */
-export const reporterProfileConstraints = {
+/** Per-report optional context, never a persisted human profile. NULL = absent; withheld = explicit non-disclosure. */
+export const reportContributorContextConstraints = {
     // Primary background, not a verified qualification or a vote weight.
     professionalBackground: {
         type: 'string',

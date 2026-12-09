@@ -4,14 +4,8 @@ import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAut
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
 import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
+import { WebSafeguardPolicy_UpdateRequest_Schema, WebSafeguardPolicies_Response_Schema } from '@iron-bro/contracts/api';
 import {
-    WebSafeguardPolicy_UpdateRequest_Schema,
-    WebSafeguardPolicies_Response_Schema,
-    WebReporterProfile_CreateRequest_Schema,
-    WebReporterProfile_UpdateRequest_Schema,
-} from '@iron-bro/contracts/api';
-import {
-    currentIdentityVersion,
     currentVerifiedHumanOwnerId,
     type StepUpAction,
     type StepUpContext,
@@ -48,24 +42,6 @@ const stepUpChallengeRequest = z.discriminatedUnion('action', [
             payload: WebSafeguardPolicy_UpdateRequest_Schema,
         })
         .strict(),
-    z
-        .object({
-            action: z.literal('identity-read'),
-            payload: z.object({}).strict(),
-        })
-        .strict(),
-    z
-        .object({
-            action: z.literal('identity-create'),
-            payload: WebReporterProfile_CreateRequest_Schema,
-        })
-        .strict(),
-    z
-        .object({
-            action: z.literal('identity-update'),
-            payload: WebReporterProfile_UpdateRequest_Schema,
-        })
-        .strict(),
 ]);
 const webSessionBearer = (req: WebAuthenticatedRequest): string =>
     (req.get('authorization') ?? '').replace(/^Bearer /, '');
@@ -77,18 +53,13 @@ async function securityStepUpContext(
     action: StepUpAction,
     payload: unknown,
 ): Promise<StepUpContext> {
-    const humanOwnerId =
-        action === 'security-grant' || action === 'safeguard-update'
-            ? await currentVerifiedHumanOwnerId(req.webUserId!)
-            : undefined;
+    const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
     return {
         userId: req.webUserId!,
         sessionBearer: webSessionBearer(req),
         action,
         payload,
-        // Sensitive safeguard actions are bound to the current verified human,
-        // not to deprecated reporter-profile identity fields.
-        identityVersion: humanOwnerId ? 0 : await currentIdentityVersion(req.webUserId!),
+        identityVersion: 0,
         humanOwnerId,
     };
 }

@@ -31,8 +31,8 @@ and security grants require a fresh verified human email challenge through
 `POST /api/web/security/step-up-verify`, using action `safeguard-update` or
 `security-grant` with the exact mutation payload. The one-time step-up proof
 is bound to the browser session, Iron Bro principal, payload, action and the
-current verified human owner. Identity-only actions also retain their separate
-profile revision binding. A claimed verified human owner must exist. Challenge
+current verified human owner. The retired personal reporter identity actions
+and profile revision do not participate. A claimed verified human owner must exist. Challenge
 codes and proofs are short-lived, attempt-limited and never accepted on MCP routes.
 This is email-OTP step-up, **not** OIDC reauthentication.
 
@@ -83,11 +83,9 @@ policy; they do not receive SEC's exemption.
 
 ## Coordination and residual risks
 
-- **#234:** Remove obsolete real-name/LinkedIn-derived `hasPersonalIdentity`
-  gating independently. Safeguards do not consult personal profile fields.
-  Human step-up still uses `currentIdentityVersion` for a challenge binding;
-  #234 must preserve or replace that helper with a neutral account revision
-  without turning off verification.
+- **#234:** Personal reporter fields, identity-only step-up actions and
+  Hall of Fame endpoints are retired. Verified-human owner and exact
+  session/action/payload binding remain mandatory for all safeguard actions.
 - **#236:** When issuance switches to immutable signal revisions, source the
   trusted category from the frozen _issued_ revision, not later catalog edits.
 - **#242:** Consume the backend schemas and step-up action; do not provide an MCP

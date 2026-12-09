@@ -23,7 +23,6 @@ import {
     SignalStatistics_Table,
     Subscriptions_Table,
     Users_Table,
-    ReporterProfiles_Table,
     SignalSets_Table,
     SignalSetStatistics_Table,
 } from '@iron-bro/db/restricted';
@@ -240,12 +239,6 @@ async function issueSignals(
                     if (logicalReview.visibility === 'private' && !isPremium)
                         throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'A private review requires verified Premium');
                 }
-                const [profile] = await tx
-                    .select({ userId: ReporterProfiles_Table.userId })
-                    .from(ReporterProfiles_Table)
-                    .where(eq(ReporterProfiles_Table.userId, userId))
-                    .limit(1);
-                const hasReporterProfile = Boolean(profile);
                 if (isPremium) {
                     const [subscription] = await tx
                         .select({ id: Subscriptions_Table.id })
@@ -299,7 +292,6 @@ async function issueSignals(
                                 summary: c.summary,
                             })),
                             missingProjectContext: technologyFacetKeys.filter((k) => !(k in pending.projectContext)),
-                            hasReporterProfile,
                         });
                         throw new McpHttpError(409, 'REPORT_REQUIRED', details.message, details);
                     }
@@ -597,7 +589,6 @@ async function issueSignals(
                     requestId: session.id,
                     signals: signals.map(projectSignalNested),
                     pagination,
-                    hasReporterProfile,
                     ...(includeEffectiveFilters ? { effectiveFilters: expandedFilters } : {}),
                 };
                 // Carry the correlated contract tag through both fresh issuance and persisted replay.

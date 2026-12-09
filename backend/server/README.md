@@ -12,7 +12,7 @@ The public visitor API and private MCP business API are separate transports:
 - `POST /api/mcp/reviews/next-batch` — issue a report-gated batch for an active review assignment.
 - `POST /api/mcp/reviews/current`, `/pending`, `/status` and `/close` — owner-only review recovery, status and deliberate closure.
 - `POST /api/mcp/report` — persist consented outcomes for originally issued checks.
-- Other authenticated operations manage signal sets, review profiles, thresholds, CI tokens, reporter profiles, publications and feedback.
+- Other authenticated operations manage signal sets, review profiles, thresholds, CI tokens, publications and feedback; personal reporter profiles have been retired.
 
 The Next.js MCP Streamable HTTP endpoint is `/api/mcp` and forwards tool calls to these trusted backend operations. The backend does **not** expose the removed `/api/mcp/signals` or `/api/mcp/signals/premium` issuance routes. There is no subscription-based reporting bypass.
 
@@ -76,4 +76,4 @@ MCP tools now have individual route modules and colocated tests under `routes/mc
 
 ## Private agent platform feedback
 
-The trusted MCP host posts `submit_feedback` to `/api/mcp/platform-feedback`; the backend uses internal-key authentication and a verified user ID rather than caller-supplied identity. `platform_feedback` records private `bug`, `problem` and `feature_request` messages, with optional internal reporter profile linkage. It is available independently of review sessions and contribution-access restrictions. A user-row lock serializes submissions, a unique per-user idempotency key prevents replay, identical normalized messages are suppressed for 24 hours, and new submissions are limited to five per hour. Stored input is untrusted plain text; do not render it as HTML, execute it, or feed it to LLMs as instructions. Credential screening is best-effort and is not a substitute for agent disclosure rules.
+The trusted MCP host posts `submit_feedback` to `/api/mcp/platform-feedback`; the backend uses internal-key authentication and a verified user ID rather than caller-supplied identity. `platform_feedback` records private `bug`, `problem` and `feature_request` messages, without public or private reporter-profile linkage. It is available independently of review sessions and contribution-access restrictions. A user-row lock serializes submissions, a unique per-user idempotency key prevents replay, identical normalized messages are suppressed for 24 hours, and new submissions are limited to five per hour. Stored input is untrusted plain text; do not render it as HTML, execute it, or feed it to LLMs as instructions. Credential screening is best-effort and is not a substitute for agent disclosure rules.

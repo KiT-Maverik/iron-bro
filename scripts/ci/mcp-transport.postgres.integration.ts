@@ -22,7 +22,6 @@ import {
     ReviewChecks_Table,
     SignalDeliveries_Table,
     ContributionRestrictions_Table,
-    ReporterProfiles_Table,
 } from '@iron-bro/db/restricted';
 
 if (!process.env.DATABASE_URL || process.env.CI !== 'true') {
@@ -83,7 +82,10 @@ async function bearer(_subject: string): Promise<string> {
     const [user] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(user);
     const email = 'ci-owner-' + randomUUID() + '@example.test';
-    const [meatbag] = await db.insert(Meatbags_Table).values({ email }).returning({ id: Meatbags_Table.id });
+    const [meatbag] = await db
+        .insert(Meatbags_Table)
+        .values({ email, verifiedAt: new Date() })
+        .returning({ id: Meatbags_Table.id });
     assert.ok(meatbag);
     await db.insert(Ironbros_Table).values({
         userId: user.id,
@@ -441,13 +443,6 @@ test('agent MCP security report remains blocked until separate verified human EM
         .from(Users_Table)
         .where(eq(Users_Table.id, ownerIds.get(token)!));
     assert.ok(identity);
-    await db.insert(ReporterProfiles_Table).values({
-        userId: identity.id,
-        firstName: 'Test',
-        lastName: 'Human',
-        linkedinId: null,
-        personalIdentityConsentAt: new Date(),
-    });
     const [securitySignal] = await db
         .insert(Signals_Table)
         .values({

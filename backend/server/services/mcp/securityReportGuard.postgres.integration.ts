@@ -5,7 +5,6 @@ import { and, eq } from 'drizzle-orm';
 import supertest from 'supertest';
 import {
     Users_Table,
-    ReporterProfiles_Table,
     Signals_Table,
     SignalDeliveries_Table,
     SignalDeliveryOwnerKeys_Table,
@@ -128,13 +127,6 @@ before(async () => {
     [owner, stranger, anonymous] = users.map((user) => user.id);
     ownerEmail = (await seedClaimedTestIronbro(owner)).email;
     await Promise.all([stranger, anonymous].map((id) => seedClaimedTestIronbro(id)));
-    await db.insert(ReporterProfiles_Table).values({
-        userId: owner,
-        firstName: 'Security',
-        lastName: 'Owner',
-        linkedinId: null,
-        personalIdentityConsentAt: new Date(),
-    });
     const unique = randomUUID().replaceAll('-', '');
     const signals = await db
         .insert(Signals_Table)
@@ -167,7 +159,7 @@ after(async () => {
 async function verifiedStepUp(
     app: ReturnType<typeof createApp>,
     bearer: string,
-    action: 'security-grant' | 'identity-update' | 'identity-read' | 'safeguard-update',
+    action: 'security-grant' | 'safeguard-update',
     payload: Record<string, unknown>,
     email: string,
 ): Promise<string> {
@@ -267,61 +259,6 @@ test('grant API is browser-only, owner-scoped, subset-limited, no-store, and rev
     assert.equal(JSON.stringify(granted.body).includes('Security Owner'), false);
 });
 
-test('MCP-only web bearer cannot mint authorization or remove/restore personal identity to bypass guard', async () => {
-    const app = createApp();
-    const code = await issueWebLoginCode({}, owner);
-    const webSession = await exchangeWebLoginCode(code.code);
-    const bearer = 'Bearer ' + webSession.token;
-    const identityUpdate = {
-        firstName: null,
-        lastName: null,
-        linkedinId: null,
-    };
-    const withoutProof = await supertest(app)
-        .patch('/api/web/reporter-profile')
-        .set('authorization', bearer)
-        .send(identityUpdate);
-    assert.equal(withoutProof.status, 403);
-    assert.equal(withoutProof.body.code, 'HUMAN_STEP_UP_REQUIRED');
-    const publishWithoutProof = await supertest(app)
-        .patch('/api/web/reporter-profile')
-        .set('authorization', bearer)
-        .send({ showOnLeaderboard: true });
-    assert.equal(publishWithoutProof.status, 403, 'an agent must not opt human identity into public Hall of Fame');
-    const identity = await db.select().from(ReporterProfiles_Table).where(eq(ReporterProfiles_Table.userId, owner));
-    assert.equal(identity[0]?.firstName, 'Security');
-    assert.equal(identity[0]?.lastName, 'Owner');
-    const read = await supertest(app).get('/api/web/reporter-profile').set('authorization', bearer);
-    assert.equal(read.status, 200);
-    assert.equal(read.body.profile.firstName, null, 'an MCP-derived browser bearer must not disclose real names');
-    assert.equal(read.body.profile.lastName, null);
-    assert.equal(read.body.profile.hasPersonalIdentity, true);
-    assert.equal(read.body.profile.sensitiveFieldsRedacted, true);
-    const blocked = await saveReport(
-        {
-            requestId,
-            checks: [checked(securityBlocked)],
-            projectContext: context,
-        },
-        owner,
-    );
-    assert.deepEqual(blocked.securityBlocked?.signalIds, [securityBlocked]);
-    const restoreWithoutProof = await supertest(app)
-        .patch('/api/web/reporter-profile')
-        .set('authorization', bearer)
-        .send({ firstName: 'Security', lastName: 'Owner', linkedinId: null, consentToPersonalAttribution: true });
-    assert.equal(restoreWithoutProof.status, 403);
-
-    const forgedProof = 'ibhuman_' + randomBytes(32).toString('base64url');
-    const grant = await supertest(app)
-        .post('/api/web/security/authorizations')
-        .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', forgedProof)
-        .send({ requestId, signalIds: [securityBlocked] });
-    assert.equal(grant.status, 403, 'a valid issuer token for a different subject does not verify ownership');
-    assert.equal(grant.body.code, 'HUMAN_STEP_UP_REQUIRED');
-});
-
 test('email OTP step-up is bound to exact payload, browser session, owner and one-time use', async () => {
     const app = createApp();
     const login = await issueWebLoginCode({}, owner);
@@ -385,51 +322,6 @@ test('email OTP step-up is bound to exact payload, browser session, owner and on
     assert.equal(replayProof.status, 403);
 });
 
-test('human reauthentication permits precise personal identity edit; MCP-only login cannot clear it afterward', async () => {
-    const app = createApp();
-    const [humanUser] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
-    assert.ok(humanUser);
-    const humanEmail = (await seedClaimedTestIronbro(humanUser.id)).email;
-    await db.insert(ReporterProfiles_Table).values({ userId: humanUser.id });
-    const login = await issueWebLoginCode({}, humanUser.id);
-    const session = await exchangeWebLoginCode(login.code);
-    const bearer = 'Bearer ' + session.token;
-    const payload = { firstName: 'Verified', lastName: 'Owner', linkedinId: null, consentToPersonalAttribution: true };
-    const blocked = await supertest(app).patch('/api/web/reporter-profile').set('authorization', bearer).send(payload);
-    assert.equal(blocked.status, 403);
-    const proof = await verifiedStepUp(app, bearer, 'identity-update', payload, humanEmail);
-    const accepted = await supertest(app)
-        .patch('/api/web/reporter-profile')
-        .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', proof)
-        .send(payload);
-    assert.equal(accepted.status, 200);
-    assert.equal(accepted.body.hasPersonalIdentity, true);
-    assert.equal(accepted.body.firstName, 'Verified');
-    const unverifiedRead = await supertest(app).get('/api/web/reporter-profile').set('authorization', bearer);
-    assert.equal(unverifiedRead.status, 200);
-    assert.equal(unverifiedRead.body.profile.firstName, null);
-    const readProof = await verifiedStepUp(app, bearer, 'identity-read', {}, humanEmail);
-    const verifiedRead = await supertest(app)
-        .get('/api/web/reporter-profile')
-        .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', readProof);
-    assert.equal(verifiedRead.status, 200);
-    assert.equal(verifiedRead.body.profile.firstName, 'Verified');
-    assert.equal(verifiedRead.body.profile.sensitiveFieldsRedacted, false);
-    const clearWithoutProof = await supertest(app)
-        .patch('/api/web/reporter-profile')
-        .set('authorization', bearer)
-        .send({ firstName: null, lastName: null, linkedinId: null });
-    assert.equal(clearWithoutProof.status, 403);
-    const staleProof = await supertest(app)
-        .patch('/api/web/reporter-profile')
-        .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', proof)
-        .send(payload);
-    assert.equal(staleProof.status, 403, 'completed identity edit changes the revision and invalidates proof replay');
-});
-
 test('forged/wrong request/wrong user scopes rejected; grants do not depend on personal identity', async () => {
     const token = (await createSecurityGrant(requestId, [securityBlocked], owner)).token;
     const parts = token.split('.');
@@ -473,15 +365,6 @@ test('forged/wrong request/wrong user scopes rejected; grants do not depend on p
         owner,
     );
     assert.deepEqual(ownerMismatch.securityBlocked?.signalIds, [securityBlocked]);
-    // A profile edit is irrelevant to safeguard authorization and must not
-    // invalidate an already-issued grant. Avoid writing statistics in this fixture.
-    const postIdentityRequest = await addDelivery(owner, [securityBlocked]);
-    const postIdentityToken = (await createSecurityGrant(postIdentityRequest, [securityBlocked], owner)).token;
-    await db
-        .update(ReporterProfiles_Table)
-        .set({ lastName: 'Changed' })
-        .where(eq(ReporterProfiles_Table.userId, owner));
-    assert.ok(verifySecurityGrant(postIdentityToken));
     const [stillPending] = await db
         .select()
         .from(ReviewChecks_Table)

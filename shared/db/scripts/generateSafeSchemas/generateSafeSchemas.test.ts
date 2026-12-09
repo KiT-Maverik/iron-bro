@@ -19,15 +19,14 @@ describe('Scripts', () => {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 46 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 23 generated schema files to/);
+            assert.match(stdout, /Generated 44 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 22 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
                 ['signalSet.schema.ts', 'SignalSet'],
                 ['source.schema.ts', 'Source'],
                 ['reviewSessionStatistic.schema.ts', 'ReviewSessionStatistic'],
-                ['reporterProfile.schema.ts', 'ReporterProfile'],
                 ['reviewSession.schema.ts', 'ReviewSession'],
                 ['reviewSessionSignal.schema.ts', 'ReviewSessionSignal'],
                 ['reviewAgentAssignment.schema.ts', 'ReviewAgentAssignment'],
@@ -163,15 +162,7 @@ describe('Scripts', () => {
                 }
 
                 if (entityName === 'PlatformFeedback') {
-                    for (const field of [
-                        'userId',
-                        'reporterProfileUserId',
-                        'type',
-                        'status',
-                        'message',
-                        'messageHash',
-                        'idempotencyKey',
-                    ]) {
+                    for (const field of ['userId', 'type', 'status', 'message', 'messageHash', 'idempotencyKey']) {
                         assert.ok(content.includes(field), `Missing ${field} from platform feedback schema`);
                     }
                 }
