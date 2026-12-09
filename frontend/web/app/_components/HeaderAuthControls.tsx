@@ -186,7 +186,7 @@ export function HeaderAuthControls({
                             )}
                             {mode === 'agent' && (
                                 <p className={styles.help}>
-                                    An agent key grants only that Iron Bro's permitted views. It cannot open human
+                                    An agent key grants only that Iron Bro&apos;s permitted views. It cannot open human
                                     Security or API Keys.
                                 </p>
                             )}
