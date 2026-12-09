@@ -43,7 +43,9 @@ $constraints$;
 -- canonical camelCase MCP shape plus public description. No reporter PII,
 -- pseudonymous account linkage, derived score, or operational timestamps.
 CREATE OR REPLACE FUNCTION ironbro_signal_revision_content(p_signal_id uuid)
-RETURNS jsonb LANGUAGE sql STABLE AS $content$
+-- VOLATILE is intentional: AFTER WRITE triggers must observe rows already
+-- modified by the calling SQL statement, not the statement-start snapshot.
+RETURNS jsonb LANGUAGE sql VOLATILE AS $content$
     SELECT jsonb_build_object(
         'id', s.id,
         'index', s."index",
