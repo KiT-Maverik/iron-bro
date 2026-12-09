@@ -65,9 +65,12 @@ webReviewsRouter.use('/api/web', requireWebSession);
  */
 webReviewsRouter.use('/api/web', (req, res, next) => {
     const agent = (req as WebAuthenticatedRequest).webPrincipalType === 'agent';
+    // Express strips the /api/web mount prefix from req.path inside .use().
+    // Authorize using the original request path, excluding only its query.
+    const path = req.originalUrl.split('?')[0];
     const allowedRead = req.method === 'GET' &&
-        (req.path === '/api/web/me' || req.path === '/api/web/access' ||
-            req.path === '/api/web/reviews' || req.path.startsWith('/api/web/reviews/'));
+        (path === '/api/web/me' || path === '/api/web/access' ||
+            path === '/api/web/reviews' || path.startsWith('/api/web/reviews/'));
     if (agent && !allowedRead) {
         res.status(403).json({ code: 'HUMAN_OWNER_REQUIRED', message: 'Owner sign-in required' });
         return;
