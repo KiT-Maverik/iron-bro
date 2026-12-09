@@ -100,4 +100,3 @@ export const HumanStepups_Table = pgTable(
     ],
 );
 export type HumanStepup_Select = typeof HumanStepups_Table.$inferSelect;
-

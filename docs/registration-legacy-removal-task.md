@@ -19,4 +19,3 @@ Work in this child branch, targeting `feat/claim-email-x-registration-funnel`, n
 - Fresh database and explicit forward upgrade of catalog-populated/user-empty database tested, with catalog row counts/IDs/relationships preserved. Unexpected nonempty legacy identity data must fail safely rather than be silently destroyed. Do not weaken unrelated migration regressions.
 - Full relevant typecheck/lint/tests/production builds, PostgreSQL and Chromium CI. Formatting is handled automatically at Ready for Review; no formatting-only review needed.
 - Publish an implementation report on this PR with removed surfaces/schema, remaining intentional security flags, migration commands/order, actual test results, and blockers. Parent #231 owns final integration/coordination. Do not merge #231 or deploy/enable registration.
-

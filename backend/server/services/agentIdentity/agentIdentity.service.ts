@@ -53,4 +53,3 @@ export async function requireClaimedIronbro(userId: string): Promise<void> {
     if (!row?.claimedAt)
         throw new McpHttpError(403, 'CLAIM_REQUIRED', 'A verified human must claim this Iron Bro first');
 }
-
