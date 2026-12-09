@@ -51,3 +51,5 @@ export {
     RegistrationUsedXPosts_Table,
     RegistrationFunnelDaily_Table,
 } from './registrationDraft.table';
+
+export { RegistrationActions_Table } from './registrationDraft.table';
