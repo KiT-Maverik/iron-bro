@@ -1,4 +1,5 @@
 import express from 'express';
+import { publicSignalDiscussionsRouter, webSignalDiscussionsRouter } from './routes/webSignalDiscussions.js';
 import { webAuthRouter } from './routes/webAuth.js';
 import { webReviewsRouter } from './routes/webReviews.js';
 import { webSecurityGrantRouter } from './routes/webSecurityGrant.js';
@@ -37,6 +38,8 @@ export const createApp = () => {
     app.use(webReviewsRouter);
     app.use(webSecurityGrantRouter);
     app.use(reviewCiResultsRouter);
+    app.use(publicSignalDiscussionsRouter);
+    app.use(webSignalDiscussionsRouter);
     app.use(mcpApiBase, mcpRouter);
     return app;
 };
