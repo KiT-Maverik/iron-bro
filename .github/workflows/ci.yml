@@ -4,14 +4,7 @@ on:
     push:
         branches: [develop, master]
     pull_request:
-        branches:
-            [
-                develop,
-                master,
-                feat/claim-email-x-registration-funnel,
-                integration/issue-121-premium-thresholds,
-                integration/iron-bro-2-professional-network,
-            ]
+        branches: [develop, master, 'integration/**']
         types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
 
 permissions:
@@ -22,7 +15,41 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    classify:
+        name: Classify CI impact
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        outputs:
+            full_quality: ${{ steps.paths.outputs.full_quality }}
+            db_related: ${{ steps.paths.outputs.db_related }}
+        steps:
+            - name: Checkout (include merge base for safe path classification)
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: '22'
+            - name: Regression-test CI path classification
+              run: node --test scripts/ci/ci-change-impact.test.mjs
+            - name: Classify PR changes
+              id: paths
+              shell: bash
+              env:
+                  EVENT_NAME: ${{ github.event_name }}
+                  BASE_BRANCH: ${{ github.base_ref }}
+              run: |
+                  set -euo pipefail
+                  if [[ "$EVENT_NAME" == "pull_request" ]]; then
+                    git diff --name-only --no-renames --diff-filter=ACMRTD -z "origin/$BASE_BRANCH...HEAD" |
+                      node scripts/ci/ci-change-impact.mjs >> "$GITHUB_OUTPUT"
+                  else
+                    printf 'full_quality=true\\ndb_related=true\\n' >> "$GITHUB_OUTPUT"
+                  fi
+
     quality:
+        needs: classify
         name: Quality Gate
         runs-on: ubuntu-latest
         timeout-minutes: 35
@@ -43,6 +70,7 @@ jobs:
                   FORCE_PRODUCTION: ${{ contains(github.event.pull_request.body, '<!-- ci:production-quality -->') }}
                   BASE_BRANCH: ${{ github.base_ref }}
                   REF_NAME: ${{ github.ref_name }}
+                  FULL_QUALITY: ${{ needs.classify.outputs.full_quality }}
               shell: bash
               run: |
                   if [[ "$EVENT_NAME" == "pull_request" && "$FORCE_PRODUCTION" == "true" ]]; then
@@ -54,6 +82,9 @@ jobs:
                   elif [[ "$BASE_BRANCH" == "master" || "$REF_NAME" == "master" ]]; then
                     echo "value=production" >> "$GITHUB_OUTPUT"
                     echo "Production Quality"
+                  elif [[ "$EVENT_NAME" == "pull_request" && "$FULL_QUALITY" == "true" ]]; then
+                    echo "value=production" >> "$GITHUB_OUTPUT"
+                    echo "Ready code PR: full tests and production builds"
                   else
                     echo "value=develop" >> "$GITHUB_OUTPUT"
                     echo "Develop FastGate"
@@ -120,13 +151,15 @@ jobs:
 
     postgres-integration:
         name: Review DB integration
-        # Full-quality PRs, ALL master-bound release PRs and post-merge
-        # develop/master pushes: disposable PostgreSQL only, never production.
-        # The populated pre-v2 gate must survive #154 -> #132 -> develop/master.
+        needs: classify
+        # Real DB checks on DB-related ready PRs, forced full-quality PRs,
+        # all master-bound PRs and protected pushes. Only disposable PostgreSQL.
         if: >-
             (github.event_name == 'pull_request' &&
              (github.base_ref == 'master' ||
-              contains(github.event.pull_request.body, '<!-- ci:production-quality -->'))) ||
+              contains(github.event.pull_request.body, '<!-- ci:production-quality -->') ||
+              (github.event.pull_request.draft == false &&
+               needs.classify.outputs.db_related == 'true'))) ||
             (github.event_name == 'push' &&
              (github.ref_name == 'develop' || github.ref_name == 'master'))
         runs-on: ubuntu-latest
@@ -173,6 +206,10 @@ jobs:
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
+            - name: Test generated Drizzle baseline and signal triggers against disposable PostgreSQL
+              env:
+                  IRON_BRO_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/iron_bro_test
+              run: npm run -w @iron-bro/db test
             - name: Regression-test actual minimal Books migration against UUID relationships
               run: BOOK_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:books
             - name: Regression-test populated Sources migration
@@ -220,22 +257,6 @@ jobs:
                   DB_CURATOR_DATABASE_URL: postgres://iron_bro_curator:ephemeral-curator-ci@127.0.0.1:5432/iron_bro_test
                   DB_CURATOR_ACCESS_ADMIN_URL: postgres://iron_bro_access_admin:ephemeral-admin-ci@127.0.0.1:5432/iron_bro_test
               run: npm run -w @iron-bro/db-curator test:postgres
-
-            - name: Smoke-test model provenance upgrade on populated database
-              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-d-model-context-taxonomy'
-              run: bash scripts/ci/test-model-provenance-upgrade.sh
-
-            - name: Smoke-test populated assignment upgrade
-              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-l-distributed-review-assignments'
-              run: bash scripts/ci/test-review-assignment-upgrade.sh
-
-            - name: Smoke-test populated contribution restriction upgrade
-              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-c-contribution-entitlement-policy'
-              run: bash scripts/ci/test-contribution-upgrade.sh
-
-            - name: Smoke-test populated report data minimization upgrade
-              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-a-report-data-minimization'
-              run: bash scripts/ci/test-report-minimization-upgrade.sh
 
             - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
