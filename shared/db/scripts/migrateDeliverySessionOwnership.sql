@@ -159,6 +159,18 @@ ALTER TABLE signal_deliveries VALIDATE CONSTRAINT signal_deliveries_review_sessi
 DROP TRIGGER IF EXISTS signal_deliveries_owner_before_write ON signal_deliveries;
 ALTER TABLE signal_deliveries DROP COLUMN user_id;
 
+-- A NO ACTION assignment FK (checked after the statement) keeps direct
+-- assignment deletion forbidden while allowing deletion of its parent session
+-- to cascade to both assignment and delivery in one statement. RESTRICT runs
+-- too early and could block the intended review cascade.
+ALTER TABLE signal_deliveries DROP CONSTRAINT signal_deliveries_assignment_same_review_fk;
+ALTER TABLE signal_deliveries
+    ADD CONSTRAINT signal_deliveries_assignment_same_review_fk
+    FOREIGN KEY (review_session_id, agent_assignment_id)
+    REFERENCES review_agent_assignments(review_session_id, id)
+    ON DELETE NO ACTION NOT VALID;
+ALTER TABLE signal_deliveries VALIDATE CONSTRAINT signal_deliveries_assignment_same_review_fk;
+
 -- The explicit script also protects any direct DB writer from accidentally
 -- bypassing or misattributing a delivery's account-wide uniqueness ledger.
 \ir installDeliveryOwnershipGuards.sql

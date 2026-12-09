@@ -112,7 +112,7 @@ export const SignalDeliveries_Table = pgTable(
             name: 'signal_deliveries_assignment_same_review_fk',
             columns: [table.reviewSessionId, table.agentAssignmentId],
             foreignColumns: [ReviewAgentAssignments_Table.reviewSessionId, ReviewAgentAssignments_Table.id],
-        }).onDelete('restrict'),
+        }).onDelete('no action'),
         check(
             'signal_deliveries_assignment_review_required',
             sql`${table.agentAssignmentId} IS NULL OR ${table.reviewSessionId} IS NOT NULL`,
