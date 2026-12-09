@@ -3,6 +3,7 @@
 import { useRef, type FormEvent } from 'react';
 import type { WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
 import styles from '../reviews.module.css';
+import { needsSecDisableConfirmation, safeguardFormValues } from './safeguardForm';
 
 type Policy = WebSafeguardPolicies_Response['policies'][number];
 
@@ -19,7 +20,7 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
             return;
         }
         // Disabling SEC needs a SECOND, explicit browser confirmation before OTP.
-        if (policy.category === 'SEC' && policy.requireHumanApproval) {
+        if (needsSecDisableConfirmation(policy)) {
             event.preventDefault();
             pending.current = event.currentTarget;
             trigger.current =
@@ -59,17 +60,17 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                             method="POST"
                             onSubmit={(event) => onChange(event, policy)}
                         >
-                            <input type="hidden" name="kind" value="safeguard-update" />
-                            <input type="hidden" name="category" value={policy.category} />
+                            <input type="hidden" name="kind" value={safeguardFormValues(policy).kind} />
+                            <input type="hidden" name="category" value={safeguardFormValues(policy).category} />
                             <input
                                 type="hidden"
                                 name="expectedRequireHumanApproval"
-                                value={String(policy.requireHumanApproval)}
+                                value={safeguardFormValues(policy).expectedRequireHumanApproval}
                             />
                             <input
                                 type="hidden"
                                 name="requireHumanApproval"
-                                value={String(!policy.requireHumanApproval)}
+                                value={safeguardFormValues(policy).requireHumanApproval}
                             />
                             <button className={styles.button} type="submit">
                                 {policy.requireHumanApproval ? 'Disable safeguard' : 'Require human authorization'}

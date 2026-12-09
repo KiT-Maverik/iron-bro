@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { WebAnonymizationPreference_Response_Schema } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
-import { reviewWebFetch } from '../_lib/api';
+import { reviewWebSettingsFetch } from '../_lib/api';
 import { AnonymizationPreference } from './AnonymizationPreference';
 import styles from '../reviews.module.css';
 
@@ -17,8 +16,7 @@ export const metadata: Metadata = {
 export default async function PrivacyPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
     const { notice } = await searchParams;
     // #241 owns this API and its schedule/worker; never substitute client timers.
-    const response = await reviewWebFetch('/api/web/privacy/anonymization').catch(() => null);
-    if (response?.status === 401) redirect('/reviews/login');
+    const response = await reviewWebSettingsFetch('/api/web/privacy/anonymization');
     let setting = null;
     if (response?.ok) {
         try {

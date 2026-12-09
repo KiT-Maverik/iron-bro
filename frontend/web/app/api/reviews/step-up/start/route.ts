@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
-import {
-    WebSafeguardPolicy_UpdateRequest_Schema,
-    WebAnonymizationPreference_UpdateRequest_Schema,
-} from '@iron-bro/contracts/api';
 import { FLOW_COOKIE, sealFlow, type StepUpAction } from '../_lib/flow';
+import { parseSettingsAction } from '../_lib/parseSettingsAction';
 
 export const runtime = 'nodejs';
 const uuid = z.uuid();
@@ -39,30 +36,8 @@ export async function POST(request: NextRequest) {
             if (!signalIds.length || signalIds.length > 100 || new Set(signalIds).size !== signalIds.length)
                 throw new Error('Invalid scope');
             payload = { requestId, signalIds };
-        } else if (kind === 'safeguard-update') {
-            action = 'safeguard-update';
-            payload = WebSafeguardPolicy_UpdateRequest_Schema.parse({
-                category: formText(form, 'category'),
-                requireHumanApproval: formText(form, 'requireHumanApproval') === 'true',
-                expectedRequireHumanApproval: formText(form, 'expectedRequireHumanApproval') === 'true',
-            });
-            if (
-                !['true', 'false'].includes(formText(form, 'requireHumanApproval')) ||
-                !['true', 'false'].includes(formText(form, 'expectedRequireHumanApproval'))
-            )
-                throw new Error('Invalid safeguard setting');
-        } else if (kind === 'anonymization-update') {
-            action = 'anonymization-update';
-            const readDelay = (key: string) => {
-                const raw = formText(form, key);
-                if (raw === 'off') return null;
-                if (!/^(1|4|6|8|12|24)$/.test(raw)) throw new Error('Invalid delay');
-                return Number(raw);
-            };
-            payload = WebAnonymizationPreference_UpdateRequest_Schema.parse({
-                autoAnonymizeAfterHours: readDelay('autoAnonymizeAfterHours'),
-                expectedAutoAnonymizeAfterHours: readDelay('expectedAutoAnonymizeAfterHours'),
-            });
+        } else if (kind === 'safeguard-update' || kind === 'anonymization-update') {
+            ({ action, payload } = parseSettingsAction(kind, form));
         } else throw new Error('Unsupported step-up action');
 
         const response = await reviewWebFetch('/api/web/security/step-up-challenges', {
