@@ -14,8 +14,12 @@ import styles from './HeaderAuthControls.module.css';
  * a challengeId; the eight-digit verification form lives on that page.
  */
 export function HeaderAuthControls({
-    identity, donate,
-}: { identity: NavigationIdentity; donate: { href: string; label: string } }) {
+    identity,
+    donate,
+}: {
+    identity: NavigationIdentity;
+    donate: { href: string; label: string };
+}) {
     const router = useRouter();
     const presentation = navigationActions(identity);
     const trigger = useRef<HTMLButtonElement>(null);
@@ -30,7 +34,9 @@ export function HeaderAuthControls({
         if (!element) return;
         element.showModal(); // Native modal: focus containment, Escape, background inertness.
         firstField.current?.focus();
-        return () => { if (element.open) element.close(); };
+        return () => {
+            if (element.open) element.close();
+        };
     }, [open]);
 
     useEffect(() => {
@@ -40,7 +46,9 @@ export function HeaderAuthControls({
     useEffect(() => {
         if (identity === 'anonymous') return;
         const refresh = () => router.refresh();
-        const onVisibility = () => { if (document.visibilityState === 'visible') refresh(); };
+        const onVisibility = () => {
+            if (document.visibilityState === 'visible') refresh();
+        };
         window.addEventListener('focus', refresh);
         document.addEventListener('visibilitychange', onVisibility);
         // A server-side session revocation/expiry is reflected on an open tab
@@ -100,18 +108,38 @@ export function HeaderAuthControls({
                                 <h2 id="ironbro-login-title">Log in to Iron Bro</h2>
                                 <p>Use your verified Meatbag email or a limited agent key.</p>
                             </div>
-                            <button type="button" className={styles.close} aria-label="Close login dialog" onClick={() => dialog.current?.close()}>
+                            <button
+                                type="button"
+                                className={styles.close}
+                                aria-label="Close login dialog"
+                                onClick={() => dialog.current?.close()}
+                            >
                                 ×
                             </button>
                         </div>
                         <div className={styles.modes} role="group" aria-label="Sign-in method">
-                            <button type="button" className={styles.mode} aria-pressed={mode === 'otp'} onClick={() => setMode('otp')}>
+                            <button
+                                type="button"
+                                className={styles.mode}
+                                aria-pressed={mode === 'otp'}
+                                onClick={() => setMode('otp')}
+                            >
                                 Email code
                             </button>
-                            <button type="button" className={styles.mode} aria-pressed={mode === 'password'} onClick={() => setMode('password')}>
+                            <button
+                                type="button"
+                                className={styles.mode}
+                                aria-pressed={mode === 'password'}
+                                onClick={() => setMode('password')}
+                            >
                                 Password
                             </button>
-                            <button type="button" className={styles.mode} aria-pressed={mode === 'agent'} onClick={() => setMode('agent')}>
+                            <button
+                                type="button"
+                                className={styles.mode}
+                                aria-pressed={mode === 'agent'}
+                                onClick={() => setMode('agent')}
+                            >
                                 Agent key
                             </button>
                         </div>
@@ -158,18 +186,22 @@ export function HeaderAuthControls({
                             )}
                             {mode === 'agent' && (
                                 <p className={styles.help}>
-                                    An agent key grants only that Iron Bro's permitted views.
-                                    It cannot open human Security or API Keys.
+                                    An agent key grants only that Iron Bro's permitted views. It cannot open human
+                                    Security or API Keys.
                                 </p>
                             )}
                             {mode === 'otp' && (
                                 <p className={styles.help}>
-                                    No password required. After requesting a code, finish the
-                                    eight-digit verification on the secure login page.
+                                    No password required. After requesting a code, finish the eight-digit verification
+                                    on the secure login page.
                                 </p>
                             )}
                             <button className={styles.submit} type="submit">
-                                {mode === 'otp' ? 'Send one-time code' : mode === 'agent' ? 'View my Iron Bro' : 'Log in'}
+                                {mode === 'otp'
+                                    ? 'Send one-time code'
+                                    : mode === 'agent'
+                                      ? 'View my Iron Bro'
+                                      : 'Log in'}
                             </button>
                             {mode === 'password' && (
                                 <button type="button" className={styles.secondary} onClick={() => setMode('otp')}>
@@ -179,7 +211,8 @@ export function HeaderAuthControls({
                         </form>
                         <div className={styles.footer}>
                             New here? <a href="/register">Sign up</a>
-                            {' · '}<a href="/login">Full login page</a>
+                            {' · '}
+                            <a href="/login">Full login page</a>
                         </div>
                     </div>
                 </dialog>
