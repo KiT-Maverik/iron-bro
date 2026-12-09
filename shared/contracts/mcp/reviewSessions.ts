@@ -367,6 +367,9 @@ export const AnonymizeReviewSession_Input_Schema = z
     })
     .strict()
     .describe('Irreversibly detach closed-review data from its owner. Cannot be undone from the live system.');
-export const AnonymizeReviewSession_Output_Schema = z.object({ status: z.literal('anonymized') }).strict();
+export const AnonymizeReviewSession_Output_Schema = z
+    .object({ status: z.literal('anonymized').describe('Confirmed detached from the live owner graph.') })
+    .strict()
+    .describe('Idempotent successful live review anonymization.');
 export type AnonymizeReviewSession_Input = z.input<typeof AnonymizeReviewSession_Input_Schema>;
 export type AnonymizeReviewSession_Output = z.output<typeof AnonymizeReviewSession_Output_Schema>;
