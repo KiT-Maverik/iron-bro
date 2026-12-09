@@ -1,4 +1,6 @@
 import express from 'express';
+import { meatbagAuthRouter } from './routes/meatbagAuth.js';
+import { agentWebRouter } from './routes/agentWeb.js';
 import { webAuthRouter } from './routes/webAuth.js';
 import { webReviewsRouter } from './routes/webReviews.js';
 import { webSecurityGrantRouter } from './routes/webSecurityGrant.js';
@@ -32,6 +34,8 @@ export const createApp = () => {
     );
     app.use(shareReviewRouter);
     app.use(webAuthRouter);
+    app.use(meatbagAuthRouter);
+    app.use(agentWebRouter);
     app.use(webReviewsRouter);
     app.use(webSecurityGrantRouter);
     app.use(reviewCiResultsRouter);

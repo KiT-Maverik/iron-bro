@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { closeDatabaseConnection, verifyDatabaseConnection } from './lib/postgres.js';
+import { dispatchPendingAuthMail } from './services/auth/mailOutbox.js';
 import { cleanupRegistrationDrafts } from './services/agentIdentity/registrationCore.service.js';
 
 try {
@@ -12,6 +13,27 @@ try {
     console.error('Iron Bro backend failed to connect to PostgreSQL', error);
     process.exit(1);
 }
+
+// Durable OTP delivery decouples backend response latency from Resend.
+let drainingAuthMail = false;
+const authMailTimer = setInterval(() => {
+    if (
+        drainingAuthMail ||
+        !process.env.IRON_BRO_AUTH_MAIL_KEY ||
+        !process.env.IRON_BRO_RESEND_API_KEY ||
+        !process.env.IRON_BRO_EMAIL_FROM
+    )
+        return;
+    drainingAuthMail = true;
+    void dispatchPendingAuthMail()
+        .catch(() => {
+            console.error('Authentication mail delivery temporarily unavailable');
+        })
+        .finally(() => {
+            drainingAuthMail = false;
+        });
+}, 1000);
+authMailTimer.unref();
 
 const app = createApp();
 const server = createServer(app);
@@ -32,6 +54,7 @@ if (cleanupTimer) cleanDrafts();
 const shutdown = async (signal: 'SIGINT' | 'SIGTERM') => {
     console.log(`${signal} received, shutting down Iron Bro backend...`);
     if (cleanupTimer) clearInterval(cleanupTimer);
+    clearInterval(authMailTimer);
     await closeDatabaseConnection();
     server.close(() => {
         process.exit(0);

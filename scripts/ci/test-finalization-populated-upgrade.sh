@@ -109,6 +109,7 @@ for migration in \
     migrateAgentIdentity.sql \
     migrateRegistrationFunnel.sql \
     migrateRegistrationDrafts.sql \
+    migrateMeatbagAuth.sql \
     migrateAgentVerdictConsensus.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done

@@ -53,3 +53,13 @@ export {
 } from './registrationDraft.table';
 
 export { RegistrationActions_Table } from './registrationDraft.table';
+
+export {
+    MeatbagPasswords_Table,
+    MeatbagSessions_Table,
+    MeatbagLoginOtps_Table,
+    MeatbagAuthRates_Table,
+    AgentWebSessions_Table,
+} from './meatbagAuth.table';
+
+export { MeatbagAuthMailOutbox_Table } from './meatbagAuth.table';
