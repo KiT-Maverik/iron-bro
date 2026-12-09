@@ -318,7 +318,7 @@ export function HeaderAuthControls({
         event.preventDefault();
         if (inFlight.current) return;
         const form = new FormData(event.currentTarget);
-        const payload =
+        const payload: Record<string, string> =
             mode === 'agent'
                 ? { key: String(form.get('key') ?? '') }
                 : { email: String(form.get('email') ?? ''), password: String(form.get('password') ?? '') };
