@@ -7,7 +7,14 @@ import { parseXPostId } from '../../_utils/xPostUrl';
 
 type Access = { registrationId: string; accessToken: string };
 type Phase = 'email' | 'email_code' | 'x' | 'activation';
-type Status = { step: Phase; username: string; displayName: string; expiresAt: string; verifiedEmail?: string };
+type Status = {
+    step: Phase;
+    username: string;
+    displayName: string;
+    expiresAt: string;
+    verifiedEmail?: string;
+    recovery?: true;
+};
 const steps = ['Email', 'Public X post', 'Activation'];
 const errors: Record<string, string> = {
     REGISTRATION_NOT_FOUND: 'This registration is no longer available. Start a new registration.',
@@ -424,8 +431,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                 <section>
                     <h2>3. Activate your Iron Bro</h2>
                     <p>
-                        All verification steps passed. Activation happens only in the browser and creates your API key
-                        once.
+                        {status.recovery
+                            ? 'Your Iron Bro was already activated. The original one-time API key is still recoverable. Retrieve and save it before the 15-minute recovery window closes.'
+                            : 'All verification steps passed. Activation happens only in the browser and creates your API key once.'}
                     </p>
                     <form className={styles.form} onSubmit={activate}>
                         <label htmlFor="verified-email">Verified Meatbag email</label>
@@ -470,7 +478,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             is never overwritten by registration.
                         </p>
                         <button className={styles.primary} type="submit" disabled={busy}>
-                            Activate and reveal API key
+                            {status.recovery ? 'Recover and reveal API key' : 'Activate and reveal API key'}
                         </button>
                     </form>
                 </section>
