@@ -180,6 +180,7 @@ psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalReco
 
 # Backfill published revision 1 after source links and all legacy shape conversions.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalComments.sql
 
 # Timestamp migration is explicitly UTC across local midnight and DST.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
