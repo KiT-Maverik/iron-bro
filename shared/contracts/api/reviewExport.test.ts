@@ -122,9 +122,9 @@ test('committed v1 golden fixture remains readable independently of changing MCP
 });
 
 test('v2 carries UTC days without inventing occurrence times; archived v1 remains readable', () => {
-    const archived = readPortableReview(JSON.parse(
-        readFileSync(new URL('./fixtures/ironbro-review-v1.json', import.meta.url), 'utf8'),
-    ));
+    const archived = readPortableReview(
+        JSON.parse(readFileSync(new URL('./fixtures/ironbro-review-v1.json', import.meta.url), 'utf8')),
+    );
     assert.equal(archived.version, 1);
     if (archived.version !== 1) throw new Error('Expected archived v1');
     const current = {
@@ -146,9 +146,11 @@ test('v2 carries UTC days without inventing occurrence times; archived v1 remain
     assert.equal(parsed.checks[0]?.reportedOn, '2026-12-09');
     assert.equal(parsed.review.score, archived.review.score);
     assert.equal('servedAt' in parsed.checks[0]!, false);
-    assert.throws(() => readPortableReview({
-        ...current,
-        checks: current.checks.map((row, index) => index === 0 ? { ...row, servedOn: '2026-12-10' } : row),
-    }));
+    assert.throws(() =>
+        readPortableReview({
+            ...current,
+            checks: current.checks.map((row, index) => (index === 0 ? { ...row, servedOn: '2026-12-10' } : row)),
+        }),
+    );
     assert.equal(readPortableReview(archived).version, 1);
 });

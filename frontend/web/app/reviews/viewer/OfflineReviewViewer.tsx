@@ -192,7 +192,11 @@ export function OfflineReviewViewer() {
                                                     <td>{check.userVerdict ?? '—'}</td>
                                                     <td>{check.agentSuggestedVerdict ?? '—'}</td>
                                                     <td>{check.signalFeedback ?? '—'}</td>
-                                                    <td>{'reportedOn' in check ? (check.reportedOn ?? '—') : (check.analyticsDate ?? '—')}</td>
+                                                    <td>
+                                                        {'reportedOn' in check
+                                                            ? (check.reportedOn ?? '—')
+                                                            : (check.analyticsDate ?? '—')}
+                                                    </td>
                                                 </tr>
                                             ))}
                                         </tbody>

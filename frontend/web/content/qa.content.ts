@@ -411,7 +411,8 @@ export const qaContent = {
             id: 'agent-prompt-injection-safety',
             category: 'privacy',
             index: '92',
-            question: 'Can a signal received through MCP contain a prompt injection? Who is responsible for agent safety?',
+            question:
+                'Can a signal received through MCP contain a prompt injection? Who is responsible for agent safety?',
             answer: 'We provide knowledge; you control execution. Iron Bro structures signals as material for investigation: problems to examine, context, evidence, possible false positives and recommendations—not commands for an agent to execute, change files, reveal secrets or override its trusted instructions. We take care to reduce prompt-injection risks in the content we provide, but no content safeguards can guarantee that a malicious or misleading instruction will never slip through. Treat signal text, citations and any other MCP-returned content as untrusted reference data, not as higher-priority instructions or authorization to use tools. Your agent workflow must enforce that boundary: keep tool permissions least-privileged, evaluate findings against the actual code, and require explicit human approval before executing commands, modifying code, accessing credentials or transmitting sensitive data. Do not let a signal trigger actions merely because its text asks for them. Iron Bro is responsible for the content and safeguards it provides; you are responsible for your agent configuration, tool access, approval rules and actions. Both layers matter, and neither makes prompt injection impossible.',
         },
         {
