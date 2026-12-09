@@ -23,7 +23,15 @@ export const createApp = () => {
     app.use(express.json({ limit: '32kb' }));
     app.get('/health', (_req, res) => res.json({ status: 'ok' }));
     // Public UI catalog only: no cookies, API key or MCP report policy.
-    app.use(apiModule.visitor, listSignalsRouter, getSignalRouter, getSignalRevisionRouter, statisticsRouter, listSetsRouter, getSetRouter);
+    app.use(
+        apiModule.visitor,
+        listSignalsRouter,
+        getSignalRouter,
+        getSignalRevisionRouter,
+        statisticsRouter,
+        listSetsRouter,
+        getSetRouter,
+    );
     app.use(shareReviewRouter);
     app.use(webAuthRouter);
     app.use(webReviewsRouter);

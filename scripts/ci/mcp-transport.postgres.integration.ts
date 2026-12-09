@@ -82,7 +82,10 @@ async function bearer(_subject: string): Promise<string> {
     const [user] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(user);
     const email = 'ci-owner-' + randomUUID() + '@example.test';
-    const [meatbag] = await db.insert(Meatbags_Table).values({ email, verifiedAt: new Date() }).returning({ id: Meatbags_Table.id });
+    const [meatbag] = await db
+        .insert(Meatbags_Table)
+        .values({ email, verifiedAt: new Date() })
+        .returning({ id: Meatbags_Table.id });
     assert.ok(meatbag);
     await db.insert(Ironbros_Table).values({
         userId: user.id,

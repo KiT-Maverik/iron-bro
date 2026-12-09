@@ -4,10 +4,7 @@ import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAut
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
 import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
-import {
-    WebSafeguardPolicy_UpdateRequest_Schema,
-    WebSafeguardPolicies_Response_Schema,
-} from '@iron-bro/contracts/api';
+import { WebSafeguardPolicy_UpdateRequest_Schema, WebSafeguardPolicies_Response_Schema } from '@iron-bro/contracts/api';
 import {
     currentVerifiedHumanOwnerId,
     type StepUpAction,

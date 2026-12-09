@@ -35,8 +35,10 @@ export async function POST(request: NextRequest) {
                 requireHumanApproval: formText(form, 'requireHumanApproval') === 'true',
                 expectedRequireHumanApproval: formText(form, 'expectedRequireHumanApproval') === 'true',
             });
-            if (!['true', 'false'].includes(formText(form, 'requireHumanApproval')) ||
-                !['true', 'false'].includes(formText(form, 'expectedRequireHumanApproval')))
+            if (
+                !['true', 'false'].includes(formText(form, 'requireHumanApproval')) ||
+                !['true', 'false'].includes(formText(form, 'expectedRequireHumanApproval'))
+            )
                 throw new Error('Invalid safeguard setting');
         } else throw new Error('Unsupported step-up action');
 
