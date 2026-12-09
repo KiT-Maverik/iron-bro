@@ -5,22 +5,31 @@ import { z } from 'zod';
  * this module owns strict inputs, upstream response validation and session
  * switch semantics. No session token is ever part of the browser JSON body.
  */
-const email = z.email().max(254).transform((s) => s.trim().toLowerCase());
+const email = z
+    .email()
+    .max(254)
+    .transform((s) => s.trim().toLowerCase());
 const start = z.object({ email }).strict();
-const complete = z.object({
-    challengeId: z.uuid(),
-    code: z.string().regex(/^[0-9]{8}$/),
-}).strict();
-const started = z.object({
-    accepted: z.literal(true),
-    challengeId: z.uuid(),
-    expiresAt: z.iso.datetime(),
-}).strict();
-const ownerSession = z.object({
-    token: z.string().regex(/^ibh_[A-Za-z0-9_-]{43}$/),
-    scope: z.literal('human'),
-    expiresAt: z.iso.datetime(),
-}).strict();
+const complete = z
+    .object({
+        challengeId: z.uuid(),
+        code: z.string().regex(/^[0-9]{8}$/),
+    })
+    .strict();
+const started = z
+    .object({
+        accepted: z.literal(true),
+        challengeId: z.uuid(),
+        expiresAt: z.iso.datetime(),
+    })
+    .strict();
+const ownerSession = z
+    .object({
+        token: z.string().regex(/^ibh_[A-Za-z0-9_-]{43}$/),
+        scope: z.literal('human'),
+        expiresAt: z.iso.datetime(),
+    })
+    .strict();
 
 export type ModalOtpAction = 'start' | 'complete';
 export type AuthPost = (path: string, body: unknown, token?: string) => Promise<Response>;
@@ -38,15 +47,16 @@ export function isOriginAuthorized(
     contentType: string | null,
     fetchSite: string | null,
 ): boolean {
-    return requestOrigin === siteOrigin
-        && contentType?.split(';')[0]?.trim().toLowerCase() === 'application/json'
-        && !['cross-site', 'same-site'].includes(fetchSite ?? '');
+    return (
+        requestOrigin === siteOrigin &&
+        contentType?.split(';')[0]?.trim().toLowerCase() === 'application/json' &&
+        !['cross-site', 'same-site'].includes(fetchSite ?? '')
+    );
 }
 
 function failure(status: number): ModalOtpResult {
     if (status === 429) return { status: 429, body: { code: 'RATE_LIMITED' } };
-    if ([400, 401, 404, 410, 422].includes(status))
-        return { status: 422, body: { code: 'INVALID_OR_EXPIRED_CODE' } };
+    if ([400, 401, 404, 410, 422].includes(status)) return { status: 422, body: { code: 'INVALID_OR_EXPIRED_CODE' } };
     return { status: 503, body: { code: 'AUTH_UNAVAILABLE' } };
 }
 
@@ -76,8 +86,13 @@ export async function runModalOtp(
     if (previous.owner) revocations.push(post('/api/web/owner/logout', {}, previous.owner));
     if (previous.agent) revocations.push(post('/api/web/agent/logout', {}, previous.agent));
     const revoked = await Promise.allSettled(revocations);
-    if (revoked.some((r) => r.status === 'rejected'
-        || (r.status === 'fulfilled' && !r.value.ok && ![401, 404].includes(r.value.status))))
+    if (
+        revoked.some(
+            (r) =>
+                r.status === 'rejected' ||
+                (r.status === 'fulfilled' && !r.value.ok && ![401, 404].includes(r.value.status)),
+        )
+    )
         return { status: 503, body: { code: 'AUTH_UNAVAILABLE' } };
 
     return {
