@@ -85,6 +85,8 @@ export const Signals_Table = pgTable(
         reporterUserId: uuid('reporter_user_id').references(() => Ironbros_Table.userId, {
             onDelete: 'set null',
         }),
+        /** DB-owned pointer to immutable agent-visible publication (composite FK installed by migration). */
+        publishedRevisionId: uuid('published_revision_id'),
         /** Rebuildable scores derived from first-time check reports. Not editorial input. */
         weight: integer('weight').notNull().default(0),
         rating: doublePrecision('rating').notNull().default(0),

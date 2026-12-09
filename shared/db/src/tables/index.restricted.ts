@@ -1,4 +1,5 @@
 export { Signals_Table, SignalCategory_Enum, SignalArea_Enum } from './signal.table';
+export { SignalRevisions_Table } from './signalRevision.table.js';
 export { SignalSets_Table } from './signalSet.table';
 export { SignalSetMembers_Table } from './signalSetMember.table';
 export { SignalSetStatistics_Table } from './signalSetStatistics.table';
