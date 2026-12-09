@@ -121,10 +121,10 @@ export const registrationToolSpecs = {
     get_registration_x_post: {
         title: 'Get exact public X registration post',
         description:
-            'Using the email-OTP proof, read exact immutable X marketing text and one-time challenge from the backend. This tool does NOT publish. Before invoking ANY external X-connected publishing tool, MUST show the user the EXACT text and obtain explicit approval to publish it publicly. Earlier registration consent does NOT authorize public posting. If declined, use get_registration_status to hand off to the web.',
+            'Using the email-OTP proof, obtain exact immutable X marketing text and one-time challenge; backend records X-step initiation. This tool does NOT publish. Before invoking ANY external X-connected publishing tool, MUST show the user the EXACT text and obtain explicit approval to publish it publicly. Earlier registration consent does NOT authorize public posting. If declined, use get_registration_status to hand off to the web.',
         inputSchema: xAccess,
         outputSchema: postOutput,
-        annotations: { readOnlyHint: true, openWorldHint: false },
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
     verify_registration_x_post: {
         title: 'Verify the approved X post ID',
