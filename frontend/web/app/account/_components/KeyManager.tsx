@@ -103,14 +103,15 @@ export function KeyManager({ agents, keys, initialAgent }: { agents: Agent[]; ke
         }
     }
     async function acknowledge() {
-        if (!secretRef.current || inFlight.current) return;
+        const currentSecret = secretRef.current;
+        if (!currentSecret || inFlight.current) return;
         inFlight.current = true;
         setBusy(true);
         setError(null);
         try {
             const result = await callAccount('ack', {
-                idempotencyKey: secret.idempotencyKey,
-                credentialId: secret.credentialId,
+                idempotencyKey: currentSecret.idempotencyKey,
+                credentialId: currentSecret.credentialId,
             });
             if (!result.ok) {
                 setError('Acknowledgement failed. Keep the key saved and retry.');

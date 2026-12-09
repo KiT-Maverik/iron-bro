@@ -81,11 +81,12 @@ test('actual Next BFF enforces bounded form, type, strict UUIDs and no duplicate
     assert.equal((await handleAccountMutation(oversized, context('generate'), deps(never))).status, 413);
     const badType = mutation('generate', { ironbroId, idempotencyKey }, { 'content-type': 'text/plain' });
     assert.equal((await handleAccountMutation(badType, context('generate'), deps(never))).status, 415);
-    for (const values of [
+    const invalidBodies: Record<string, string>[] = [
         { ironbroId, idempotencyKey: 'bad' },
         { ironbroId, idempotencyKey, unexpected: 'foo' },
         { ironbroId },
-    ]) {
+    ];
+    for (const values of invalidBodies) {
         assert.equal(
             (await handleAccountMutation(mutation('generate', values), context('generate'), deps(never))).status,
             400,
