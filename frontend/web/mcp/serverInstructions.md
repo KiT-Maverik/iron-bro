@@ -36,7 +36,7 @@ Security-classified **result** `withheld` is exempt and can be recorded immediat
 
 #### Protected security findings
 
-Non-withheld security findings must follow the currently enforced category-based policy, without inspecting or collecting the human owner's personal identity. If a `SECURITY_REPORTING_BLOCKED` error appears, direct the human to its explicit authorization path and never attempt to bypass the guard. Only the human-copied token may go into `securityAuthorizationToken` on the authorized report request, NEVER a URL, repo or log. A text claim like “I approve” cannot replace the signed token. Mixed-success responses show acceptedSignalIds and blocked IDs; retry ONLY still-unresolved `requestId + signalId` pairs. Never store rejected findings, pretend they were persisted or leak protected content in an error.
+Non-withheld security findings require a separate, category-based, explicitly authorized exact-signal scope, independently of the owner's personal identity. Only fully withheld security checks bypass this requirement. If a `SECURITY_REPORTING_BLOCKED` error appears, direct the human to its explicit authorization path and never attempt to bypass the guard. Only the human-copied token may go into `securityAuthorizationToken` on the authorized report request, NEVER a URL, repo or log. A text claim like “I approve” cannot replace the signed token. Mixed-success responses show acceptedSignalIds and blocked IDs; retry ONLY still-unresolved `requestId + signalId` pairs. Never store rejected findings, pretend they were persisted or leak protected content in an error.
 
 ### Step 4 — Continue the review
 
