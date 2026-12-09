@@ -14,9 +14,7 @@ type IssuedRevision = {
  * No caller should reconstruct issued text from the mutable signals catalog.
  * Missing issued revisions are integrity failures, not compatibility cases.
  */
-export function projectIssuedSignalRevision(
-    revision: IssuedRevision,
-): McpSignal {
+export function projectIssuedSignalRevision(revision: IssuedRevision): McpSignal {
     if (
         !revision.signalRevisionId ||
         !revision.revisionNumber ||
@@ -27,17 +25,17 @@ export function projectIssuedSignalRevision(
     )
         throw new McpHttpError(409, 'SIGNAL_REVISION_MISSING', 'Issued signal revision unavailable');
 
-        const parsed = McpSignal_Schema.safeParse({
-            ...revision.revisionContent,
-            signalRevisionId: revision.signalRevisionId,
-            signalRevisionNumber: revision.revisionNumber,
-            signalRevisionPublishedAt: revision.revisionPublishedAt.toISOString(),
-        });
-        if (!parsed.success)
-            throw new McpHttpError(
-                500,
-                'SIGNAL_REVISION_CORRUPTED',
-                'Stored signal revision cannot be decoded; contact the Iron Bro maintainer',
-            );
-        return parsed.data;
+    const parsed = McpSignal_Schema.safeParse({
+        ...revision.revisionContent,
+        signalRevisionId: revision.signalRevisionId,
+        signalRevisionNumber: revision.revisionNumber,
+        signalRevisionPublishedAt: revision.revisionPublishedAt.toISOString(),
+    });
+    if (!parsed.success)
+        throw new McpHttpError(
+            500,
+            'SIGNAL_REVISION_CORRUPTED',
+            'Stored signal revision cannot be decoded; contact the Iron Bro maintainer',
+        );
+    return parsed.data;
 }

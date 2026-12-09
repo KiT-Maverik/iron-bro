@@ -1187,11 +1187,14 @@ test('issued checks require immutable revision identity; null writes fail at DB 
     const signalId = ids.signals[41]!;
     const review = await newSelection(owner, { setId: undefined, signalIds: [signalId] });
     const delivery = await issueFrozenReviewBatch(review.reviewSessionId, owner, randomUUID());
-    const [check] = await db.select({ id: ReviewChecks_Table.id, signalRevisionId: ReviewChecks_Table.signalRevisionId })
-        .from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
+    const [check] = await db
+        .select({ id: ReviewChecks_Table.id, signalRevisionId: ReviewChecks_Table.signalRevisionId })
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
     assert.ok(check?.signalRevisionId);
     await assert.rejects(
-        db.update(ReviewChecks_Table)
+        db
+            .update(ReviewChecks_Table)
             .set({ signalRevisionId: null as unknown as string })
             .where(eq(ReviewChecks_Table.id, check.id)),
         'An issued revision must never become unknown',

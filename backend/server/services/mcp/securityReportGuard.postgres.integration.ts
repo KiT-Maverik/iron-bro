@@ -1087,15 +1087,20 @@ test('security check revisions cannot be erased to bypass consent or reclassify 
     assert.ok(principal);
     await seedClaimedTestIronbro(principal.id);
     const deliveryId = await addDelivery(principal.id, [securityWithheld]);
-    const [check] = await db.select({ id: ReviewChecks_Table.id, signalRevisionId: ReviewChecks_Table.signalRevisionId })
-        .from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, deliveryId));
+    const [check] = await db
+        .select({ id: ReviewChecks_Table.id, signalRevisionId: ReviewChecks_Table.signalRevisionId })
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, deliveryId));
     assert.ok(check?.signalRevisionId);
     await assert.rejects(
-        db.update(ReviewChecks_Table)
+        db
+            .update(ReviewChecks_Table)
             .set({ signalRevisionId: null as unknown as string })
             .where(eq(ReviewChecks_Table.id, check.id)),
     );
-    const [still] = await db.select({ signalRevisionId: ReviewChecks_Table.signalRevisionId })
-        .from(ReviewChecks_Table).where(eq(ReviewChecks_Table.id, check.id));
+    const [still] = await db
+        .select({ signalRevisionId: ReviewChecks_Table.signalRevisionId })
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.id, check.id));
     assert.equal(still?.signalRevisionId, check.signalRevisionId);
 });
