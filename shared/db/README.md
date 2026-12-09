@@ -1,6 +1,6 @@
 # @iron-bro/db — Iron Bro database
 
-Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated proposals, authenticated MCP signal delivery, reporting statistics and optional paid access.
+Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated proposals, authenticated MCP review issuance, consent-aware reporting and contribution-based access.
 
 ## Data model
 
@@ -9,7 +9,6 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `signals`                   | Published and editorially approved signal definitions                                                              |
 | `signal_sets`               | Curated groups with database-generated UUID `id` and unique editorial `slug`                                       |
 | `signal_set_members`        | Many-to-many set ↔ signal membership (two UUID FKs and composite primary key)                                      |
-| `books`                     | Superseded by canonical `sources` and `signal_sets.source_id`                                                      |
 | `signal_set_statistics`     | Legacy per-set MCP issuance counter; pre-fix historical rows may also include catalog requests                     |
 | `signal_proposals`          | Pending/approved/rejected submissions made through `add_signal`; never visible as published signals until approved |
 | `users`                     | Identity from OAuth issuer + subject, without passwords or access tokens                                           |
@@ -21,31 +20,25 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `signal_sources`            | Published signal ↔ canonical source UUID M:N associations                                                          |
 | `signal_proposal_sources`   | Proposed signal ↔ canonical source UUID M:N associations                                                           |
 | `review_checks`             | One atomic row **per signal served in a delivery**, with individual findings and report status                     |
-| `subscriptions`             | Provider-backed paid entitlement snapshot                                                                          |
+| `subscriptions`             | Retained provider snapshot; not a reporting bypass or the contribution entitlement source                          |
 | `signal_statistics`         | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                       |
 
-The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; **every delivery has a mandatory session**. Historical standalone deliveries are migrated into private synthetic sessions with preserved UUID, owner, issuance receipt and report state. Account-wide key and pending Free uniqueness live in the derived `signal_delivery_owner_keys` ledger; authorization always follows the delivery's session owner. Each issued delivery owns N review checks.
+The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; **every delivery has a mandatory session**. Prelaunch cleanup #255 removes synthetic-session compatibility: it refuses unexpected historical review or delivery records rather than inventing snapshots. Account-wide key and pending Free uniqueness live in the derived `signal_delivery_owner_keys` ledger; authorization always follows the delivery's session owner. Each issued delivery owns N review checks.
 
-## Session-only delivery ownership (privacy integration)
+## Session-only delivery ownership and prelaunch cleanup
 
-After #235's `migrateReviewNotesRemoval.sql` (which drops retired review notes), and after the review/assignment and lifecycle migrations, rehearse the **forward-only** upgrade
-on a restored populated PostgreSQL copy, back up the production database, and run
-`psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateDeliverySessionOwnership.sql`
-**before deploying** the session-only backend. Verify
-`npm run -w @iron-bro/db db:verify`. Do not run Drizzle push against a
-populated database. The upgrade creates a private synthetic session per standalone
-legacy delivery, backfills session metrics from checks without modifying global
-issuance counts, migrates lifecycle intent pointers, and replaces the nullable
-parent FK with CASCADE. Existing session-owner mismatches stop the transaction
-for explicit reconciliation; the script is intentionally non-rerunnable and the
-read-only verification check is the rerun strategy. The ledger entries cascade
-with deliveries, so deleting a review erases its deliveries, checks, intent
-pointers, statistics, assignment records and idempotency receipts. Anonymization
-must still separately address user-owned profiles, credentials, restrictions,
-other account tables and backups; a session cascade is **not** full erasure.
-**Task #241 must preserve lifetime aggregate facts before deleting session-owned
-checks/statistics**; do not interpret this cascade as permission to erase facts
-required by longitudinal metrics.
+The current schema requires every `signal_deliveries` row to reference exactly one `review_sessions` row. The review session owns authorization, frozen selection and lifecycle; `signal_delivery_owner_keys` enforces account-wide issuance-key and pending-Free uniqueness. There is no supported standalone delivery or synthetic-review runtime path.
+
+For an existing database, **back up and rehearse the forward migration sequence on a restored copy**. The older `migrateDeliverySessionOwnership.sql` is only a prerequisite when upgrading a pre-session-only schema; its historical synthetic-session backfill is **not** an accepted final state. After the required identity, delivery-ownership, signal-revision and anonymization migrations, run the terminal prelaunch contraction:
+
+```sh
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateRemovePrelaunchLegacy.sql
+npm run -w @iron-bro/db db:verify
+```
+
+This migration requires **zero** `review_sessions`, `signal_deliveries`, `review_checks` and `anonymous_review_checks`, plus no non-NULL retired reporter JSON in the catalog. It fails and rolls back if unexpected evidence exists. Do **not** bypass the preflight, fabricate historical selection snapshots or issued revisions, or run Drizzle `db:push` against populated production data. Fresh, empty databases use the current Drizzle schema and mandatory bootstrap SQL instead of historical migrations.
+
+When anonymization is deliberately enabled, the closed-review deletion transaction preserves only allowlisted categorical signal facts in `anonymous_review_checks` and removes owner-linked review data. Backup copies require the separately documented independent tombstone ledger and PITR replay; cascade deletion by itself is not full erasure. See `docs/review-anonymization.md`.
 
 ## Canonical sources, affiliations and populated upgrades
 
@@ -187,61 +180,43 @@ is rounded to 5% and withheld below 20 explicit verdicts or for one-sided small
 samples. Every suppressed field is NULL, never a fabricated zero. All verdicts
 remain self-reported rather than independently verified.
 
-## Per-set delivery statistics
+## Set-specific delivery statistics
 
-`signal_set_statistics` has one row per requested set (`set_id`, `delivery_count bigint`).
-Only successful set-scoped MCP `get_signals` and `get_signals_premium`
-issuances increment this legacy counter, once per issued page. Public catalog
-requests, including `GET /api/visitor/signals?setId=...`, do not increment it.
-Rejected requests and idempotent replays do not increment it.
+Successful curated-set-scoped delivery issuance through the sequential first batch of `start_review` or a later `next_batch` increments `signal_set_statistics.delivery_count` once per issued delivery. Failed issuance, retries, unissued frozen plans and visitor catalog browsing do not. This legacy counter is **not** the public analytics authority: `setDeliveries` uses actual distinct set-linked `signal_deliveries.id` rows. Do not reset or backfill aggregate counters to make unavailable old data appear to exist.
 
-The legacy counter is not used for public analytics or disclosure thresholds.
-Its historical values may include catalog reads from earlier releases, so it
-must not be interpreted as a clean lifetime MCP delivery total. The authoritative
-`setDeliveries` metric is computed from distinct `signal_deliveries.id` rows
-associated with the set. The counter remains internally persisted for schema
-compatibility; do not backfill or automatically reset historical values.
+## Review issuance, reporting and closure
 
-## Request lifecycle: free or premium
+- **`start_review`:** creates a frozen owner-scoped selection. A sequential review immediately issues its first batch; a distributed review creates assignment handles without issuing checks. Every newly issued check references an immutable published `signal_revision_id`.
+- **`next_batch`:** issues the next portion of that frozen selection. Free reviews cannot bypass an outstanding report obligation; distributed assignments cannot advance while their own previous delivery is pending. Idempotent issuance retries recover the original receipt.
+- **`get_current_review_session` / `get_pending_signals`:** read-only owner-scoped recovery. Pending signals come from the **issued revision**, not the mutable current catalog, and retain their original `requestId`.
+- **`report`:** accepts partial or complete, strictly validated outcomes for issued signal IDs and all six technology-context facets on each call. A check is first-write-wins; an altered replay or changed previously disclosed facet fails with `REPORT_CONFLICT` (409), without recounting statistics. An exact retry does not duplicate results. Ordinary withheld values require warning-before-acceptance with distinct human-directed intent; eligible protected security outcomes follow the separate verified-owner safeguard policy. `SEC` is safeguarded by default.
+- **`close_review`:** a clean exhausted review can complete; an early close with pending work first warns and requires a distinct deliberate intent to cancel and apply the documented restriction. Closing with unissued positions cannot be misrepresented as a completed review.
+- **`add_signal`:** creates a pending proposal, not a published catalog item. Publishing requires explicit editorial action.
 
-- **Free `get_signals`:** authenticates the user, checks for a previously issued `signal_deliveries` row with `isPremium=false` and `isReported=false`. If one exists, do not issue new signals. Return `REPORT_REQUIRED` and explain which signal checks and project-context fields are still missing. A partial unique index on `signal_deliveries.user_id` where these booleans are false prevents racing requests from creating two pending free deliveries.
-- **`report`:** accepts partial reports and fills previously unreported `review_checks` rows plus missing project-context facets. Each submitted check object has all required fields. Only previously issued `signalId` values for the authenticated request owner are accepted. A reported check is immutable: later payloads for that signal are ignored, even if values differ. Previously provided project-context facets use first-write-wins; the same request ID supports subsequent partial reports and retries without overwrites.
-- **Premium `get_signals_premium`:** the service must verify a valid subscription **before** creating a request with `isPremium=true`. This is a per-request snapshot, not a replacement for subscription verification. Premium requests never block on `isReported` and never require telemetry.
-- **`add_signal`:** creates a `signal_proposals` row with `status='pending'`. Approval must be an explicit editorial action, separately creating a published `signals` record.
+`reviewSessionId` identifies a logical review; `requestId` identifies one issued delivery. Neither identifier is an authentication credential. Free and The High Ground modes both require reports; no subscription removes that obligation.
 
-Use `requestId` (a `signal_deliveries.id`) to correlate a delivery and its checks; `reviewSessionId` identifies a separate logical review. Request IDs alone are not authorization credentials.
+## Check and delivery states
 
-## Two separate report states
+| Check status | Meaning |
+| --- | --- |
+| `served` | Issued, not yet reported; outcome fields remain NULL |
+| `checked` | Inspected with a real finding (`not-found`, `suspected` or `not-applicable`) and a UTC `checked_on` date |
+| `skipped` | No inspection; finding, verdict and fix status are `skipped` |
+| `withheld` | Disclosure declined; finding, verdict and fix status are `withheld` |
 
-`review_checks.checkStatus` indicates one signal's state:
+Every reported check receives `reported_on` as a UTC **calendar date**; neither `checked_on` nor `reported_on` is a fabricated event timestamp. For non-suspected findings, owner verdict and fix status are `skipped` or `withheld`. For suspected findings, a disclosed owner verdict may be positive (`fix-now`, `put-in-backlog`, `too-expensive-to-fix`) or negative; eligible suspected checks require an independent positive `agentSuggestedVerdict`. A withheld owner verdict masks that proposal for Consensus. `fixStatus` describes actual resolution (`fixed`, `deferred`, `wont-fix`) when appropriate and is never inferred from an owner verdict.
 
-| Status     | Meaning                                                                                 |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `served`   | Issued but **not** reported                                                             |
-| `checked`  | Agent claims it inspected the signal; `finding` and `checkedAt` are required            |
-| `skipped`  | Agent reports it did **not** perform the check                                          |
-| `withheld` | User chose **not to disclose** the result; no conclusion about whether a check occurred |
+`signal_deliveries.isReported` is true only when all issued checks have been reported and every required project facet is recorded: `languages`, `frameworks`, `runtimes`, `ecosystems`, `tools` and `agentEnvironments`. An explicit `withheld` facet counts as present; a missing facet does not. The `syncReviewReportedState` routine updates completion atomically with the check and context writes under the review lock.
 
-Each answered check has `reportedAt`. A `served` row has `reportedAt=null`. Other outcome columns are null unless the checked signal has a relevant finding. `userVerdict` (assessment of a suspected finding) and `fixStatus` (decision to remediate) remain independent. `fixStatus` is valid only for `confirmed` or `trivial` verdicts. `withheld` and `skipped` must not count as `not-found` when aggregating statistics.
-
-`signal_deliveries.isReported` is a stored completion flag, initially `false`, that becomes `true` when **both** conditions hold:
-
-1. At least one signal was issued, and **every** issued `review_checks` row has `checkStatus != 'served'`.
-2. Every one of the six project-context facets is present: `languages`, `frameworks`, `runtimes`, `ecosystems`, `tools`, `agentEnvironments`. A value of `'withheld'` is present/complete; a missing facet is not. Empty arrays are explicit disclosed values, distinct from `withheld`.
-
-`isReported=true` always corresponds to non-null `reportedAt`; their consistency is checked by PostgreSQL. **This is not a PostgreSQL-generated column or trigger.** `syncReviewReportedState` is exported from the restricted package. The MCP `report` handler calls it **within the same database transaction**, after updating the checks and merging the six context facets. It recomputes `isReported` from actual rows, and sets/clears `reportedAt` accordingly. Lock the session row before applying updates to prevent concurrent reports or requests racing with state reconciliation. A partial report cannot mark the session as complete.
-
-The `REPORT_REQUIRED` error should return `requestId`, remaining `review_checks` with names and summaries from `signals`, progress counts, missing context fields, without employer information. Instruct the agent to ask its user for permission to send reports, present the free-with-report and premium-without-report options, and explain that every result/context field can be set to `withheld` instead of revealing private data. The response must remain useful after a lost or changed agent context.
-
-The canonical safe `createReportRequiredError` response constructor and `REPORT_REQUIRED_AGENT_MESSAGE` are exported from `@iron-bro/db/safe`. They additionally instruct the agent: **if it cannot reliably determine a parameter, it must ask its human rather than inventing it**, including provider/model/version, the agent or harness, execution platform, agent environment, and project technology stack. Do not claim a self-reported model/harness identity is verified. Where the schema supports it, `withheld` remains a valid outcome when the human cannot confirm or declines disclosure; unknown optional runtime metadata should otherwise be omitted. The MCP server must supply real pending data and use this canonical message when it implements `REPORT_REQUIRED` (the report handler is implemented under `backend/server/services/mcp`).
+A `REPORT_REQUIRED` recovery response must use real pending IDs and **the original issued revision**; it must not reconstruct historical signal content from the latest mutable catalog or fabricate missing fields. The agent should ask the human whenever a required result or technology facet cannot be determined honestly.
 
 ## MCP reporting contract
 
-`src/schemas/reviewReport.schema.ts` exports strict `ReviewReport_Schema` and `ReviewReportItem_Schema`. A report supports incremental disclosure:
+`src/schemas/reviewReport.schema.ts` and `@iron-bro/contracts/mcp` enforce the strict report input. Example (illustrative UUIDs, not issued credentials):
 
 ```ts
 {
-    requestId: 'uuid',
+    requestId: '00000000-0000-4000-8000-000000000010',
     projectContext: {
         languages: ['typescript'],
         frameworks: 'withheld',
@@ -252,22 +227,20 @@ The canonical safe `createReportRequiredError` response constructor and `REPORT_
     },
     checks: [
         {
-            signalId: 'CI-001',
+            signalId: '00000000-0000-4000-8000-000000000011',
             checkStatus: 'checked',
             finding: 'not-found',
-            userVerdict: 'withheld',
-            fixStatus: 'withheld',
+            userVerdict: 'skipped',
+            fixStatus: 'skipped',
             signalFeedback: 'not-evaluated',
-        }
-    ]
+        },
+    ],
 }
 ```
 
-Each **submitted** check has the required outcomes and explicit `signalFeedback`. Both `userNote` and `signalFeedbackNote` are optional, with no artificial `withheld` or `skipped` placeholders. The `checks` list may be partial or empty. Consistent with #125, **all six technology facets are required on every report call**, each as a public-technology array or deliberate `withheld`. Previously disclosed facets are immutable. Ordinary withheld is handled by the server warning-and-second-attempt policy implemented by sibling PRs. Legacy stored placeholders remain valid historical records.
+Each submitted check requires an independent enumerated `signalFeedback`; `agentSuggestedVerdict` is conditionally required for disclosed suspected findings, and `modelProvenance` is optional and evidence-labelled. The `checks` array can be partial or empty. **`userNote`, `signalFeedbackNote` and other free-text review findings are not accepted.** Company, repository, source code, secrets and personal identifiers must not be sent. Public technology names are screened only on a best-effort basis; typed fields are not proof of anonymity.
 
-The report data supports aggregate signal-quality statistics, not company or employer attribution. The report API does not accept a company field, repository name, project identifier, code snippet, log, credential, email or URL. Public technology names may be new or unrecognized. Server filtering is best-effort, **not** a proof of anonymity or absence of PII. Individual reports remain private and connected to an authenticated account. Free-form notes must be short, non-identifying plain text; avoid proprietary content. No separate sensitive-report table is introduced.
-
-Existing populated databases must explicitly run `scripts/migrateReportDataMinimization.sql` after a reviewed backup. This forward-only migration drops all previously stored company values from the live table while preserving review outcomes, identifiers, technology context and statistics. It cannot scrub older company values from backups, WAL archives, exports or external analytics copies; audit and retire those under a retention policy.
+The backend persists checked/reported UTC days rather than precise check timestamps. The only supported owner-only closed-review offline export is strict, unversioned `ironbro.review` JSON, documented in `docs/review-json-export.md`; `observed-v1` is a score policy identifier, not an archive format revision. Export before review anonymization. Prelaunch v1/v2 format adapters and historic report-note compatibility were removed.
 
 ## Supporting sources and explicit attribution
 
@@ -291,8 +264,7 @@ the **exact distinct** signal count within the same transaction; first-write rep
 moves served checks into the appropriate checked/skipped/withheld buckets and adds
 eligible finding, verdict and feedback counters. Repeated idempotent issuance/reporting
 must not change counts. Shared, owner, completed and CI reads use these bounded counters;
-raw deliveries/checks remain the canonical facts. No aggregate is written for standalone
-deliveries. `review_sessions.results_snapshot` is removed and
+raw deliveries/checks remain the canonical facts. Every delivery belongs to a logical review. `review_sessions.results_snapshot` is removed and
 `rebuildReviewSessionStatistics` is an internal transaction-scoped recovery routine.
 Observed-v1 score semantics and null denominators remain unchanged.
 
@@ -303,7 +275,7 @@ Observed-v1 score semantics and null denominators remain unchanged.
 - `signal_deliveries.issuance_response`: original validated idempotency receipt, **never the sharePath bearer token**
 - `review_profiles.config`: owner-edited compact preferences
 - `signal_deliveries.project_context`: consented, incremental technology disclosures
-- `signals.reporter` and `signal_proposals.reporter`: historical editorial self-reported attribution
+- `review_checks.model_provenance`: optional per-check source/evidence attribution; no review-wide inference
 
 All nested JSONB requires full write-boundary Zod validation. No arbitrary raw JSON is accepted
 as publication relations or session-statistics authority.
@@ -373,7 +345,7 @@ initialization. Do not use historical data migrations or the absent 0000 migrati
 
 ## Per-signal statistics
 
-`review_checks` is the source of truth; `signal_statistics` is an incrementally updated projection keyed by `(signal_id, parameter, value)`. The `delivery / served` bucket increments when either `get_signals` or `get_signals_premium` issues a signal, even if its report never arrives. The issuance insert and count UPSERT share one transaction. The MCP report contract does not change. Only first-time transitions from `served` to reported increment counters in the same transaction. Later calls can fill missing answers only; all subsequent submissions for a previously reported check are ignored, including different values, and do not increment counts. The `userNote` dimension stores only `provided`, `skipped`, or `withheld`, **never note content**; company and project-context values are not included in this per-signal public projection. Only reported checks count (`served` does not). Use `scripts/rebuildSignalStatistics.sql` to rebuild aggregates from stored checks when required; run it only as an intentional administrative repair of derived statistics.
+`review_checks` and `anonymous_review_checks` are the canonical facts; `signal_statistics` is a rebuildable aggregate keyed by `(signal_id, parameter, value)`. Each actually issued check increments `delivery / served` in the same transaction as issuance, before a report exists. The first accepted report adds only categorical `checkStatus`, `finding`, `userVerdict`, `fixStatus` and `signalFeedback` buckets, exactly once. Exact retries do not recount; conflicting retries fail with `REPORT_CONFLICT`. Neither notes, company/project identifiers nor per-check provenance are public aggregate dimensions. Intentional reconciliation uses `scripts/rebuildSignalStatistics.sql`, which includes both live and already anonymized checks. Do not run it as an automatic startup migration.
 
 Public statistics suppress all results for signals with fewer than 10 deliveries and individual buckets with fewer than 5 reports. Suppressed buckets are unknown rather than zero. These are basic privacy guardrails, not a guarantee of anonymity.
 
@@ -381,7 +353,7 @@ Public statistics suppress all results for signals with fewer than 10 deliveries
 
 There is **no personal reporter profile**, public Hall of Fame, or reporter identity read/write API. The human owner's private recovery identity is stored in `meatbags`, while the public agent persona and credentials belong to `ironbros`. Existing owner IDs, reviews and statistics remain internal. Optional `attributeToMyAccount` applies only to the current signal/citation proposal after explicit consent; agent credit uses `ironbros.user_id`, and no personal name or LinkedIn ID is accepted in signal attribution. Without consent both reporter UUID and agent byline are null.
 
-Legacy `signals.reporter` / `signal_proposals.reporter` are null-only for compatibility; personal JSON and `reporter_profiles` are removed by the two-stage operator-controlled migration in `docs/identity-cleanup.md`. The same contract migration deletes the obsolete `platform_feedback.reporter_profile_user_id` link while **preserving feedback records and owner UUIDs**. Opt-in professional background and experience bands on a _single report_ remain available independently of account profiles through `reportContributorContextConstraints` and may be withheld. Never derive a permanent human identity from them.
+PR #255 removes the obsolete `signals.reporter` / `signal_proposals.reporter` JSON columns entirely, with a fail-closed preflight for unexpected non-NULL values; there is no remaining reporter JSON fallback. The identity cleanup also retires `reporter_profiles` and its `platform_feedback` link while preserving supported internal account records. Optional catalog proposal credit still uses the pseudonymous `reporter_user_id` reference after explicit consent, not a human profile. The separate #231 registration and verified human-session replacement is **not part of this branch**; retain the currently working web authentication until the parents are explicitly integrated.
 
 ## Curated signal sets and stable slugs
 
@@ -389,7 +361,7 @@ Legacy `signals.reporter` / `signal_proposals.reporter` are null-only for compat
 
 PostgreSQL is the authoritative catalog for signals, sets and sources. New catalog records and relationships are maintained through the [DB Curator](../../tools/db-curator/README.md). Database-generated IDs and per-category indexes are not supplied by editorial authors.
 
-Public `GET /api/visitor/sets` and read-only MCP `get_sets` return the UUID, slug, name and optional description. Public signal listing and Free/Premium MCP `get_signals` accept category, area, a validated UUID setId, or intersections. A set selection is a filter, not permission to insert arbitrary membership IDs.
+Public `GET /api/visitor/sets` and read-only MCP `get_sets` return the UUID, slug, name and optional description. Public signal listing and MCP `start_review` selection accept category, area, a validated UUID setId, or intersections. A set selection is a filter, not permission to insert arbitrary membership IDs.
 
 For a fresh database, use the documented schema initialization and verification workflow in this package. Restore catalog data from a trusted database backup or export when needed; schema initialization alone does not populate the catalog. Do not re-run the retired one-off file importer.
 
