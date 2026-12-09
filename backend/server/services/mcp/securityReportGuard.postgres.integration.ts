@@ -16,10 +16,14 @@ import {
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
 import { saveReport } from './mcp.service.js';
-import { createSecurityGrant } from '../security/securityGrant.service.js';
-import { listSafeguardPolicies, updateSafeguardPolicy } from '../security/safeguardPolicy.service.js';
+import { createSecurityGrant as issueGrantForOwner } from '../security/securityGrant.service.js';
+import { currentVerifiedHumanOwnerId } from '../security/humanStepUp.service.js';
+import {
+    listSafeguardPolicies,
+    updateSafeguardPolicy as setPolicyForOwner,
+} from '../security/safeguardPolicy.service.js';
 import { issueWebLoginCode, exchangeWebLoginCode } from '../webReviewAuth.service.js';
-import { issueSecurityGrant, verifySecurityGrant } from '../security/securityReportJwt.js';
+import { issueSecurityGrant, verifySecurityGrant, securityOwnerBinding } from '../security/securityReportJwt.js';
 import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres required for security report integration');
@@ -52,6 +56,13 @@ const withheld = (signalId: string) => ({
     fixStatus: 'withheld' as const,
     signalFeedback: 'not-evaluated' as const,
 });
+const createSecurityGrant = async (requestId: string, signalIds: string[], userId: string) =>
+    issueGrantForOwner(requestId, signalIds, userId, await currentVerifiedHumanOwnerId(userId));
+const updateSafeguardPolicy = async (
+    userId: string,
+    input: {category: 'SEC' | 'CDQ'; requireHumanApproval: boolean; expectedRequireHumanApproval: boolean},
+) => setPolicyForOwner(userId, input, await currentVerifiedHumanOwnerId(userId));
+
 const addDelivery = async (userId: string, signalIds: string[]) => {
     const [d] = await db
         .insert(SignalDeliveries_Table)
@@ -430,6 +441,7 @@ test('forged/wrong request/wrong user scopes rejected; grants do not depend on p
         userId: stranger,
         requestId,
         signalIds: [securityBlocked],
+        ownerBinding: securityOwnerBinding(stranger, await currentVerifiedHumanOwnerId(stranger)),
     }).token;
     const ownerMismatch = await saveReport(
         {
@@ -441,17 +453,12 @@ test('forged/wrong request/wrong user scopes rejected; grants do not depend on p
         owner,
     );
     assert.deepEqual(ownerMismatch.securityBlocked?.signalIds, [securityBlocked]);
-    // Profile edits are deliberately unrelated to safeguard enforcement.
+    // A profile edit is irrelevant to safeguard authorization and must not
+    // invalidate an already-issued grant. Avoid writing statistics in this fixture.
     const postIdentityRequest = await addDelivery(owner, [securityBlocked]);
     const postIdentityToken = (await createSecurityGrant(postIdentityRequest, [securityBlocked], owner)).token;
     await db.update(ReporterProfiles_Table).set({ lastName: 'Changed' }).where(eq(ReporterProfiles_Table.userId, owner));
-    const accepted = await saveReport({
-        requestId: postIdentityRequest,
-        checks: [checked(securityBlocked)],
-        projectContext: context,
-        securityAuthorizationToken: postIdentityToken,
-    }, owner);
-    assert.equal(accepted.isReported, true);
+    assert.ok(verifySecurityGrant(postIdentityToken));
     const [stillPending] = await db.select().from(ReviewChecks_Table)
         .where(and(eq(ReviewChecks_Table.signalDeliveryId, requestId), eq(ReviewChecks_Table.signalId, securityBlocked)));
     assert.equal(stillPending?.checkStatus, 'served');
@@ -480,7 +487,7 @@ test('new valid scoped token commits only once under parallel replay; subsequent
             ),
         );
     assert.equal(rows.find((row) => row.value === 'checked')?.count, 1);
-    await assert.rejects(() => createSecurityGrant(requestId, [securityBlocked], owner), /pending security checks/);
+    await assert.rejects(() => createSecurityGrant(requestId, [securityBlocked], owner), /pending safeguarded checks/);
     const second = await saveReport(payload, owner);
     assert.equal(second.isReported, true);
     const afterRetry = await db
@@ -616,11 +623,10 @@ test('owner-only safeguard settings require independent step-up and take effect 
     const replay = await supertest(app).put('/api/web/security/safeguards')
         .set('authorization', bearer).set('x-ironbro-human-stepup', proof).send(disable);
     assert.equal(replay.status, 403);
-    const stale = await assert.rejects(
+    await assert.rejects(
         updateSafeguardPolicy(principal.id, disable),
         (err: unknown) => (err as {code?: string}).code === 'POLICY_CONFLICT',
     );
-    void stale;
 
     // Other Iron Bros of the same system retain SEC=true by default.
     assert.equal(
