@@ -32,8 +32,10 @@ in parallel. Signal-statistics UPSERTs use sorted signal IDs to prevent
 cross-owner ordering inversions.
 A lightweight `ROW EXCLUSIVE` table lock on `review_checks` is acquired before
 any signal `FOR SHARE` locks, preventing lock-order inversion with the score
-rebuild's `SHARE` table lock. Ordinary concurrent delivery inserts are
-compatible with that table lock.
+rebuild's `SHARE` table lock. Before locking signals, issuance also holds
+`FOR KEY SHARE` on its curated Signal Set (when present); this prevents
+cross-owner deadlocks against reports which lock sets before signals.
+Ordinary concurrent delivery inserts remain compatible with these locks.
 All retry and recovery endpoints dereference immutable JSON content by the
 original check; legacy NULL references explicitly return unknown revision
 metadata and use current public catalog text as a best-effort display only.
