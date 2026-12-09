@@ -18,7 +18,7 @@ Forms in `/login` submit to same-origin `/api/auth/login/{email-start,email-comp
 
 - `requireHumanOwner`, `requireAgentScope`, `requireRecentOwnerStepupMiddleware` are available from `routes/requireOwnerAuth.ts`. An owner action **must** use `requireHumanOwner` server-side; do not adapt `requireWebSession` or `ibweb_` for owner account actions.
 - The HTTP response from login contains `scope` and a bearer **only to the trusted Next.js server**. Never use a machine key as a session or accept user-ID headers as owner identity.
-- Child 3 should issue an owner session **only after** its independently authenticated one-time activation transaction has completed and verified the Meatbag ID. Do not issue one from registration UUID, email input, public X post, or MCP identity alone. Cross-child activation wiring remains pending.
+- Child 3 can call `issueVerifiedMeatbagSessionAfterActivation(meatbagId)` from the backend **only after** its independently authenticated one-time activation transaction has completed and verified the Meatbag ID. Do not issue one from registration UUID, email input, public X post, or MCP identity alone. Cross-child activation wiring remains pending.
 - Child 5 owns the password settings UI, including a **read-only `autocomplete="username"` verified-email field in the same form** as `autocomplete="new-password"` fields. Call the step-up BFF before changing/removing a password; all account key operations must also require backend owner auth and fresh step-up.
 - Privacy #242 owns settings and must not rely on legacy `requireWebSession`. Coordinate review routing for owners with multiple Iron Bros instead of defaulting to an agent ID.
 - Migration `shared/db/scripts/migrateMeatbagAuth.sql` is additive for existing databases; fresh DBs get the same tables from Drizzle. Apply the SQL before enabling the feature.
@@ -27,3 +27,5 @@ Forms in `/login` submit to same-origin `/api/auth/login/{email-start,email-comp
 ## Outstanding deployment verification
 
 Run `npm ci`, `npm run -w @iron-bro/db app:build`, `npm run -w @iron-bro/server code:check-types`, `npm run -w @iron-bro/web code:check-types`, `npm run -w @iron-bro/server test`, `npm run -w @iron-bro/server test:postgres` against both fresh and migrated PostgreSQL. Confirm cookie behavior, OTP replay and rate limits, agent cross-owner negative cases and Chrome Password Manager in a real browser. No live mail provider or frontend browser test has been run in this branch yet. Keep Draft until all cross-child contracts and CI pass.
+
+Schedule `tsx backend/server/scripts/cleanupMeatbagAuth.cli.ts` with the operator scheduler. It deletes expired login challenges, sessions and stale abuse counters without touching active owners/reviews.

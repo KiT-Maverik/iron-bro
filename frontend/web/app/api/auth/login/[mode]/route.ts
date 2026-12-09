@@ -36,6 +36,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ mo
             const result = await authBackend('/api/web/owner/login/email/complete', parsed);
             if (!result.ok) return back(result.status === 429 ? 'rate' : 'invalid', parsed.challengeId);
             const output = ownerLoginResponse.parse(await result.json());
+            const old = request.cookies.get(OWNER_COOKIE)?.value;
+            if (old) await authBackend('/api/web/owner/logout', {}, old).catch(() => null);
             const next = privateRedirect(request, '/login');
             setSessionCookie(next, OWNER_COOKIE, output.token, 7 * 24 * 60 * 60);
             next.cookies.delete(AGENT_COOKIE);
@@ -56,6 +58,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ mo
             const result = await authBackend('/api/web/agent/login', parsed);
             if (!result.ok) return back('invalid');
             const output = agentLoginResponse.parse(await result.json());
+            const old = request.cookies.get(AGENT_COOKIE)?.value;
+            if (old) await authBackend('/api/web/agent/logout', {}, old).catch(() => null);
             const next = privateRedirect(request, '/my-ironbro');
             setSessionCookie(next, AGENT_COOKIE, output.token, 24 * 60 * 60);
             next.cookies.delete(OWNER_COOKIE);

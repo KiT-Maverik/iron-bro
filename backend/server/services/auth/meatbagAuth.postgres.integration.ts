@@ -105,6 +105,10 @@ test('agent credentials grant only own scoped web session and are invalidated by
     const server = express().use(express.json()).use(meatbagAuthRouter).use(agentWebRouter);
     const blocked = await supertest(server).get('/api/web/owner/me').set('authorization', 'Bearer ' + agent.token);
     assert.equal(blocked.status, 401);
+    const blockedPassword = await supertest(server).post('/api/web/owner/password')
+        .set('authorization', 'Bearer ' + agent.token)
+        .send({ password: 'New secret passphrase 2026' });
+    assert.equal(blockedPassword.status, 401, 'Agent must never modify owner password');
     const own = await supertest(server).get('/api/web/agent/me').set('authorization', 'Bearer ' + agent.token);
     assert.equal(own.status, 200);
     assert.equal(own.body.ironbroId, a.userId);

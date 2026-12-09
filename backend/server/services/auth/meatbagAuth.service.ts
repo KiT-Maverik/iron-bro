@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
-import { and, count, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import {
     AgentCredentials_Table,
     AgentWebSessions_Table,
@@ -324,4 +324,26 @@ export async function signInAgentKey(rawKey: string) {
         .limit(1);
     if (!credential) throw invalid();
     return insertAgentSession(key.ironbroId, credential.id);
+}
+
+/** Child 3 calls this ONLY after its one-time activation capability is consumed and owner verified. */
+export async function issueVerifiedMeatbagSessionAfterActivation(meatbagId: string) {
+    const [owner] = await db.select({ id: Meatbags_Table.id }).from(Meatbags_Table)
+        .where(and(eq(Meatbags_Table.id, meatbagId),
+            sql`${Meatbags_Table.verifiedAt} IS NOT NULL`)).limit(1);
+    if (!owner) throw forbidden();
+    return db.transaction((tx) => insertHumanSession(tx, owner.id, null));
+}
+
+/** Operator cleanup; delete expired secrets and abuse counters after their retention horizon. */
+export async function cleanupExpiredAuthenticationState() {
+    const now = Date.now();
+    await db.delete(MeatbagLoginOtps_Table)
+        .where(lt(MeatbagLoginOtps_Table.expiresAt, new Date(now - 24 * 60 * 60_000)));
+    await db.delete(MeatbagSessions_Table)
+        .where(lt(MeatbagSessions_Table.expiresAt, new Date(now - 24 * 60 * 60_000)));
+    await db.delete(AgentWebSessions_Table)
+        .where(lt(AgentWebSessions_Table.expiresAt, new Date(now - 24 * 60 * 60_000)));
+    await db.delete(MeatbagAuthRates_Table)
+        .where(lt(MeatbagAuthRates_Table.windowStart, new Date(now - 48 * 60 * 60_000)));
 }
