@@ -7,6 +7,7 @@ import pg from 'pg';
 const connectionString = process.env.SOURCES_MIGRATION_TEST_DATABASE_URL;
 if (!connectionString) throw new Error('Use a disposable PostgreSQL URL in SOURCES_MIGRATION_TEST_DATABASE_URL');
 const upgrade = await readFile(new URL('./migrateSources.sql', import.meta.url), 'utf8');
+const setTypeUpgrade = await readFile(new URL('./migrateSignalSetType.sql', import.meta.url), 'utf8');
 const { Client } = pg;
 const ids = {
     published: '11111111-1111-4111-8111-111111111111',
@@ -186,4 +187,29 @@ test('late destructive DDL failure rolls back renamed tables and UUIDs', async (
         assert.equal((await db.query('SELECT count(*) FROM books')).rows[0].count, '2');
         assert.equal((await db.query('SELECT count(*) FROM signal_publications')).rows[0].count, '1');
     });
+});
+
+test('signal-set book classification survives both catalog migration orders', async () => {
+    for (const order of ['type-before-sources', 'type-after-sources']) {
+        await withLegacySchema(async (db) => {
+            if (order === 'type-before-sources') {
+                await db.query(setTypeUpgrade);
+                await db.query(upgrade);
+            } else {
+                await db.query(upgrade);
+                await db.query(setTypeUpgrade);
+            }
+            const sets = await db.query('SELECT id, type, source_id FROM signal_sets ORDER BY id');
+            assert.deepEqual(
+                sets.rows.map((row) => ({ id: row.id, type: row.type })),
+                [{ id: ids.setA, type: 'book' }, { id: ids.setB, type: 'book' }],
+                order + ': book classification and source references must survive',
+            );
+            assert.ok(sets.rows.every((row) => row.source_id), order + ': book source linkage must survive');
+            const constraint = await db.query(
+                "SELECT convalidated FROM pg_constraint WHERE conrelid='signal_sets'::regclass AND conname='signal_sets_type_valid'",
+            );
+            assert.equal(constraint.rows[0]?.convalidated, true);
+        });
+    }
 });
