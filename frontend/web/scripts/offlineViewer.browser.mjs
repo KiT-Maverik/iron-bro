@@ -224,6 +224,13 @@ try {
     // Next SSR renders disabled buttons before React attaches handlers. Never
     // fire input events until the mounted client component confirms hydration.
     await page.locator('[data-offline-viewer-ready="true"]').waitFor({ timeout: 20000 });
+    // RootLayout includes an intentionally playful one-time Reverse CAPTCHA.
+    // Use the genuine accessible UI to dismiss its modal before interacting
+    // with the review viewer; never bypass app behavior by force-clicking.
+    const greeting = page.getByRole('dialog', { name: /Prove you're a robot/i });
+    await greeting.waitFor({ state: 'visible' });
+    await greeting.getByRole('button', { name: 'Dismiss greeting' }).click();
+    await greeting.waitFor({ state: 'hidden' });
     assert.ok(authCalls >= 1, 'page auth is server-only and precedes local processing');
     // Hydration may need to finish resolving the authenticated RSC response.
     // Disconnect AFTER the client has demonstrably handled its first input.
