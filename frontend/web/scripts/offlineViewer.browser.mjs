@@ -199,7 +199,6 @@ try {
             value: 'ibh_' + 'a'.repeat(43),
             url,
             secure: true,
-            path: '/',
             httpOnly: true,
             sameSite: 'Lax',
         },
