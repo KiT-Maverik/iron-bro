@@ -97,17 +97,23 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
         const firstDelivery = await createDelivery(first.id, sharedKey);
         const report = {
             requestId: firstDelivery,
-            checks: [{
-                signalId: signal.id,
-                checkStatus: 'skipped' as const,
-                finding: 'skipped' as const,
-                userVerdict: 'skipped' as const,
-                fixStatus: 'skipped' as const,
-                signalFeedback: 'not-evaluated' as const,
-            }],
+            checks: [
+                {
+                    signalId: signal.id,
+                    checkStatus: 'skipped' as const,
+                    finding: 'skipped' as const,
+                    userVerdict: 'skipped' as const,
+                    fixStatus: 'skipped' as const,
+                    signalFeedback: 'not-evaluated' as const,
+                },
+            ],
             projectContext: {
-                languages: [], frameworks: [], runtimes: [],
-                ecosystems: [], tools: [], agentEnvironments: [],
+                languages: [],
+                frameworks: [],
+                runtimes: [],
+                ecosystems: [],
+                tools: [],
+                agentEnvironments: [],
             },
         };
         const notFound = (error: unknown) =>
@@ -128,22 +134,24 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
         assert.equal(accepted.isReported, true);
         assert.deepEqual(await saveReport(report, owner.id), accepted);
 
-        const [warning] = await db.insert(ReviewLifecycleIntents_Table).values({
-            userId: owner.id,
-            reviewSessionId: first.id,
-            signalDeliveryId: firstDelivery,
-            kind: 'ordinary-withheld',
-            idempotencyKey: randomUUID(),
-            payloadFingerprint: 'a'.repeat(64),
-            scopeFingerprint: 'b'.repeat(64),
-            state: 'warned',
-            affectedCount: 1,
-            scopePaths: ['projectContext.languages'],
-        }).returning({ id: ReviewLifecycleIntents_Table.id });
+        const [warning] = await db
+            .insert(ReviewLifecycleIntents_Table)
+            .values({
+                userId: owner.id,
+                reviewSessionId: first.id,
+                signalDeliveryId: firstDelivery,
+                kind: 'ordinary-withheld',
+                idempotencyKey: randomUUID(),
+                payloadFingerprint: 'a'.repeat(64),
+                scopeFingerprint: 'b'.repeat(64),
+                state: 'warned',
+                affectedCount: 1,
+                scopePaths: ['projectContext.languages'],
+            })
+            .returning({ id: ReviewLifecycleIntents_Table.id });
         assert.ok(warning);
 
-        await db.update(ReviewSessions_Table).set({ status: 'cancelled' })
-            .where(eq(ReviewSessions_Table.id, first.id));
+        await db.update(ReviewSessions_Table).set({ status: 'cancelled' }).where(eq(ReviewSessions_Table.id, first.id));
         // Closing a review cannot release its used account-wide issuance key.
         await assert.rejects(
             createDelivery(second.id, sharedKey),
@@ -184,7 +192,8 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
         await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, frozen.id));
         await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, first.id));
 
-        const remainingWarnings = await db.select({ id: ReviewLifecycleIntents_Table.id })
+        const remainingWarnings = await db
+            .select({ id: ReviewLifecycleIntents_Table.id })
             .from(ReviewLifecycleIntents_Table)
             .where(eq(ReviewLifecycleIntents_Table.id, warning.id));
         assert.equal(remainingWarnings.length, 0, 'session deletion must cascade linked lifecycle intents');

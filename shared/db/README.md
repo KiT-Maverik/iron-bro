@@ -43,6 +43,9 @@ with deliveries, so deleting a review erases its deliveries, checks, intent
 pointers, statistics, assignment records and idempotency receipts. Anonymization
 must still separately address user-owned profiles, credentials, restrictions,
 other account tables and backups; a session cascade is **not** full erasure.
+**Task #241 must preserve lifetime aggregate facts before deleting session-owned
+checks/statistics**; do not interpret this cascade as permission to erase facts
+required by longitudinal metrics.
 
 ## Canonical sources, affiliations and populated upgrades
 

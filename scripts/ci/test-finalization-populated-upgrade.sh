@@ -122,10 +122,31 @@ for migration in \
     migrateSources.sql \
     migrateAgentIdentity.sql \
     migrateAgentVerdictConsensus.sql \
-    migrateReviewNotesRemoval.sql \
-    migrateDeliverySessionOwnership.sql; do
+    migrateReviewNotesRemoval.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
+
+# A deterministic preflight failure must roll back before any owner-key ledger
+# or synthetic session is persisted. Repair only the test-injected collision,
+# then reapply the exact same forward-only script.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+INSERT INTO review_sessions (id, user_id, created_tier, status, visibility)
+SELECT id, user_id, 'free', 'open', 'private'
+FROM signal_deliveries WHERE review_session_id IS NULL;
+SQL
+if psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateDeliverySessionOwnership.sql >/dev/null 2>&1; then
+    echo "Owner migration ignored a synthetic-session UUID collision" >&2
+    exit 1
+fi
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_deliveries WHERE review_session_id IS NULL")" = 1
+test "$(psql "$upgrade_url" -XAtc "SELECT to_regclass('signal_delivery_owner_keys') IS NULL")" = t
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM information_schema.columns WHERE table_name='signal_deliveries' AND column_name='user_id'")" = 1
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -c "
+  DELETE FROM review_sessions WHERE id IN (
+    SELECT id FROM signal_deliveries WHERE review_session_id IS NULL
+  )
+"
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateDeliverySessionOwnership.sql
 
 # Rerunning a forward-only migration must refuse and leave history intact.
 if psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateDeliverySessionOwnership.sql >/dev/null 2>&1; then
@@ -163,6 +184,12 @@ BEGIN
        OR (SELECT count(*) FROM review_session_statistics WHERE parameter='userNote') <> 0
        OR (SELECT count(*) FROM signal_delivery_owner_keys) <> 2
        OR (SELECT count(*) FROM signal_delivery_owner_keys WHERE is_pending_free) <> 1
+       OR (SELECT count(*) FROM review_sessions WHERE is_synthetic_legacy = true) <> 1
+       OR (SELECT count(*) FROM review_checks WHERE signal_feedback IS NULL) <> 1
+       OR (SELECT count(*) FROM signal_delivery_owner_keys k
+            LEFT JOIN signal_deliveries d ON d.id=k.signal_delivery_id
+            LEFT JOIN review_sessions r ON r.id=d.review_session_id
+            WHERE d.id IS NULL OR r.id IS NULL OR k.user_id<>r.user_id) <> 0
        OR (SELECT count(*) FROM review_session_statistics s
             JOIN signal_deliveries d ON d.review_session_id=s.review_session_id
             WHERE d.is_premium=false AND d.is_reported=false
