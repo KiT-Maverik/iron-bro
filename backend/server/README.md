@@ -16,7 +16,7 @@ The public visitor API and private MCP business API are separate transports:
 
 The Next.js MCP Streamable HTTP endpoint is `/api/mcp` and forwards tool calls to these trusted backend operations. The backend does **not** expose the removed `/api/mcp/signals` or `/api/mcp/signals/premium` issuance routes. There is no subscription-based reporting bypass.
 
-Contracts come from `@iron-bro/contracts/api` and `@iron-bro/contracts/mcp`; route constants and clients come from `@iron-bro/api/mcp`. Persistence uses `@iron-bro/db/restricted` only on this backend. Retired Art routes and old commerce operations are removed. Alongside public catalog and internal MCP routes, this app serves authenticated review history/export, Privacy & Security settings, and signal discussion endpoints. The current `ibweb_` browser-review session transport remains functional until separate registration/authentication integration #231 replaces it.
+Contracts come from `@iron-bro/contracts/api` and `@iron-bro/contracts/mcp`; route constants and clients come from `@iron-bro/api/mcp`. Persistence uses `@iron-bro/db/restricted` only on this backend. Retired Art routes and old commerce operations are removed. Alongside public catalog and internal MCP routes, this app serves authenticated review history/export, Privacy & Security settings, and signal discussion endpoints. Browser review routes now use canonical `ibh_` verified-owner and restricted `ibagent_` sessions from #231. Human-only mutations, safeguards, privacy and consent require a verified Meatbag; raw MCP `ibak_` keys are never browser owner sessions.
 
 ## Authentication and networking
 

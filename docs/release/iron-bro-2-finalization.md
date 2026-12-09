@@ -15,7 +15,7 @@ submit_feedback get_sets get_thresholds set_thresholds
 get_review_profiles save_review_profile start_review next_batch
 get_current_review_session get_pending_signals close_review get_review_session
 get_private_sets save_private_set delete_private_set
-create_review_ci_token revoke_review_ci_token create_web_login_code
+create_review_ci_token revoke_review_ci_token
 report get_reporter_profile create_reporter_profile
 propose_signal_publication add_signal
 ```
