@@ -12,7 +12,7 @@ import {
     uuid,
 } from 'drizzle-orm/pg-core';
 
-import { reporterProfileConstraints } from '../constants/reporterProfile.constraints.js';
+import { reportContributorContextConstraints } from '../constants/reportContributorContext.constraints.js';
 import { reviewSessionConstraints } from '../constants/reviewSession.constraints.js';
 import type { reportDisclosureValue } from '../constants/reviewSession.constraints.js';
 
@@ -78,13 +78,13 @@ export const SignalDeliveries_Table = pgTable(
         }),
         /** Optional consented snapshot at reporting time; never infer from authentication or a public profile. */
         professionalBackground: text('professional_background', {
-            enum: reporterProfileConstraints.professionalBackground.enum,
+            enum: reportContributorContextConstraints.professionalBackground.enum,
         }),
         engineeringExperience: text('engineering_experience', {
-            enum: reporterProfileConstraints.engineeringExperience.enum,
+            enum: reportContributorContextConstraints.engineeringExperience.enum,
         }),
-        aiCodingExperience: text('ai_coding_experience', { enum: reporterProfileConstraints.aiCodingExperience.enum }),
-        aiCodingAdoption: text('ai_coding_adoption', { enum: reporterProfileConstraints.aiCodingAdoption.enum }),
+        aiCodingExperience: text('ai_coding_experience', { enum: reportContributorContextConstraints.aiCodingExperience.enum }),
+        aiCodingAdoption: text('ai_coding_adoption', { enum: reportContributorContextConstraints.aiCodingAdoption.enum }),
         /** Optional context about the reviewed repository, not the reporter's permanent identity. */
         repositoryType: text('repository_type', { enum: reviewSessionConstraints.repositoryType.enum }),
         repositoryMaturity: text('repository_maturity', { enum: reviewSessionConstraints.repositoryMaturity.enum }),
@@ -133,19 +133,19 @@ export const SignalDeliveries_Table = pgTable(
         check('signal_deliveries_project_context_object', sql`jsonb_typeof(${table.projectContext}) = 'object'`),
         check(
             'signal_deliveries_professional_background_valid',
-            sql`${table.professionalBackground} IS NULL OR ${inArray(table.professionalBackground, [...reporterProfileConstraints.professionalBackground.enum]).inlineParams()}`,
+            sql`${table.professionalBackground} IS NULL OR ${inArray(table.professionalBackground, [...reportContributorContextConstraints.professionalBackground.enum]).inlineParams()}`,
         ),
         check(
             'signal_deliveries_engineering_experience_valid',
-            sql`${table.engineeringExperience} IS NULL OR ${inArray(table.engineeringExperience, [...reporterProfileConstraints.engineeringExperience.enum]).inlineParams()}`,
+            sql`${table.engineeringExperience} IS NULL OR ${inArray(table.engineeringExperience, [...reportContributorContextConstraints.engineeringExperience.enum]).inlineParams()}`,
         ),
         check(
             'signal_deliveries_ai_coding_experience_valid',
-            sql`${table.aiCodingExperience} IS NULL OR ${inArray(table.aiCodingExperience, [...reporterProfileConstraints.aiCodingExperience.enum]).inlineParams()}`,
+            sql`${table.aiCodingExperience} IS NULL OR ${inArray(table.aiCodingExperience, [...reportContributorContextConstraints.aiCodingExperience.enum]).inlineParams()}`,
         ),
         check(
             'signal_deliveries_ai_coding_adoption_valid',
-            sql`${table.aiCodingAdoption} IS NULL OR ${inArray(table.aiCodingAdoption, [...reporterProfileConstraints.aiCodingAdoption.enum]).inlineParams()}`,
+            sql`${table.aiCodingAdoption} IS NULL OR ${inArray(table.aiCodingAdoption, [...reportContributorContextConstraints.aiCodingAdoption.enum]).inlineParams()}`,
         ),
         check(
             'signal_deliveries_repository_type_valid',
