@@ -42,7 +42,7 @@ import {
 } from '@iron-bro/contracts/api';
 import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
-import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
+import { requireWebSession, requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { exportClosedReviewJson } from '../services/mcp/reviewResults.service.js';
 
@@ -134,6 +134,7 @@ webReviewsRouter.get(
 );
 webReviewsRouter.get(
     '/api/web/reviews/:id',
+    requireHumanReviewOwner,
     endpoint(WebReviewDetail_Output_Schema, async (req) => getReviewDetails(uuid.parse(req.params.id), auth(req))),
 );
 /** Download is owner-bound by web session; never cache, share or serve an open review. */
@@ -167,6 +168,7 @@ webReviewsRouter.patch(
 );
 webReviewsRouter.post(
     '/api/web/reviews/:id/complete',
+    requireHumanReviewOwner,
     endpoint(GetReviewSession_Output_Schema, async (req) =>
         completeReviewSession({ reviewSessionId: uuid.parse(req.params.id) }, auth(req)),
     ),
@@ -174,11 +176,12 @@ webReviewsRouter.post(
 const closeBody = z.object({ idempotencyKey: z.uuid() }).strict();
 const closeOwnerReview = async (req: WebAuthenticatedRequest) =>
     closeReviewSession(uuid.parse(req.params.id), auth(req), closeBody.parse(req.body).idempotencyKey);
-webReviewsRouter.post('/api/web/reviews/:id/close', endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
+webReviewsRouter.post('/api/web/reviews/:id/close', requireHumanReviewOwner, endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
 // Old web path has the exact same warning gate; it cannot bypass deliberate close consent.
-webReviewsRouter.post('/api/web/reviews/:id/cancel', endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
+webReviewsRouter.post('/api/web/reviews/:id/cancel', requireHumanReviewOwner, endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
 webReviewsRouter.post(
     '/api/web/reviews/:id/share',
+    requireHumanReviewOwner,
     endpoint(WebReviewSharing_Output_Schema, async (req) =>
         updateReviewSharing(uuid.parse(req.params.id), auth(req), sharingSchema.parse(req.body).action),
     ),
@@ -186,6 +189,7 @@ webReviewsRouter.post(
 
 webReviewsRouter.get(
     '/api/web/profiles',
+    requireHumanReviewOwner,
     endpoint(GetReviewProfiles_Output_Schema, async (req) =>
         getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req)),
     ),
@@ -198,6 +202,7 @@ webReviewsRouter.post(
 );
 webReviewsRouter.get(
     '/api/web/private-sets',
+    requireHumanReviewOwner,
     endpoint(GetPrivateSets_Output_Schema, async (req) =>
         getPrivateSets(GetPrivateSets_Input_Schema.parse(req.query), auth(req)),
     ),
@@ -210,6 +215,7 @@ webReviewsRouter.post(
 );
 webReviewsRouter.delete(
     '/api/web/private-sets/:id',
+    requireHumanReviewOwner,
     endpoint(DeletePrivateSet_Output_Schema, async (req) =>
         deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req)),
     ),
