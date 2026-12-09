@@ -94,7 +94,9 @@
 .loginTabs button {
     min-height: 44px;
     padding: 9px 5px;
-    font: 600 12px/1.4 Arial, sans-serif;
+    font:
+        600 12px/1.4 Arial,
+        sans-serif;
     letter-spacing: 0;
 }
 .form {

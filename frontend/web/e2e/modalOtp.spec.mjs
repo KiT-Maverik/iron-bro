@@ -229,9 +229,10 @@ test('agent key sign-in creates a limited session and opens the Iron Bro page', 
 test('modal password and agent endpoints reject foreign-origin JSON requests', async ({ request }) => {
     for (const mode of ['password', 'agent']) {
         const response = await request.post('http://127.0.0.1:3101/api/auth/modal-login/' + mode, {
-            data: mode === 'password'
-                ? { email: 'verified@example.com', password: 'sample-password' }
-                : { key: 'not-a-valid-key' },
+            data:
+                mode === 'password'
+                    ? { email: 'verified@example.com', password: 'sample-password' }
+                    : { key: 'not-a-valid-key' },
             headers: {
                 origin: 'https://attacker.example',
                 'sec-fetch-site': 'cross-site',

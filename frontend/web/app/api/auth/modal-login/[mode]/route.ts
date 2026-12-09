@@ -18,7 +18,10 @@ export const dynamic = 'force-dynamic';
 
 const passwordInput = z
     .object({
-        email: z.email().max(254).transform((value) => value.trim().toLowerCase()),
+        email: z
+            .email()
+            .max(254)
+            .transform((value) => value.trim().toLowerCase()),
         password: z.string().min(1).max(256),
     })
     .strict();
@@ -65,12 +68,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ mo
     try {
         const result =
             mode === 'password'
-                ? await authBackend(
-                      '/api/web/owner/login/password',
-                      parsed.data,
-                      undefined,
-                      authClientHeaders(request),
-                  )
+                ? await authBackend('/api/web/owner/login/password', parsed.data, undefined, authClientHeaders(request))
                 : await authBackend('/api/web/agent/login', parsed.data, undefined, authClientHeaders(request));
 
         if (!result.ok) {

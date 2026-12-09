@@ -318,9 +318,10 @@ export function HeaderAuthControls({
         event.preventDefault();
         if (inFlight.current) return;
         const form = new FormData(event.currentTarget);
-        const payload = mode === 'agent'
-            ? { key: String(form.get('key') ?? '') }
-            : { email: String(form.get('email') ?? ''), password: String(form.get('password') ?? '') };
+        const payload =
+            mode === 'agent'
+                ? { key: String(form.get('key') ?? '') }
+                : { email: String(form.get('email') ?? ''), password: String(form.get('password') ?? '') };
         inFlight.current = true;
         setBusy(true);
         setError('');
@@ -455,9 +456,15 @@ export function HeaderAuthControls({
                                 onChange={switchMode}
                                 className={styles.loginTabs}
                             >
-                                <Tab value="otp" disabled={busy}>Email code</Tab>
-                                <Tab value="password" disabled={busy}>Password</Tab>
-                                <Tab value="agent" disabled={busy}>Agent key</Tab>
+                                <Tab value="otp" disabled={busy}>
+                                    Email code
+                                </Tab>
+                                <Tab value="password" disabled={busy}>
+                                    Password
+                                </Tab>
+                                <Tab value="agent" disabled={busy}>
+                                    Agent key
+                                </Tab>
                             </TabPanel>
                         )}
                         <div
@@ -469,12 +476,12 @@ export function HeaderAuthControls({
                                     : `ironbro-login-tabs-tab-${mode === 'otp' ? 0 : mode === 'password' ? 1 : 2}`
                             }
                         >
-                        {phase === 'success' ? (
-                            <p className={styles.status} role="status" aria-live="polite">
-                                Signed in successfully. Updating navigation…
-                            </p>
-                        ) : mode === 'otp' ? (
-                            <form className={styles.form} onSubmit={submitOtp}>
+                            {phase === 'success' ? (
+                                <p className={styles.status} role="status" aria-live="polite">
+                                    Signed in successfully. Updating navigation…
+                                </p>
+                            ) : mode === 'otp' ? (
+                                <form className={styles.form} onSubmit={submitOtp}>
                                     {phase === 'email' ? (
                                         <label className={styles.field}>
                                             Email
@@ -584,51 +591,56 @@ export function HeaderAuthControls({
                                         </div>
                                     )}
                                 </form>
-                        ) : (
-                            <form className={styles.form} onSubmit={submitCredential}>
-                                {mode === 'agent' ? (
-                                    <SecretField
-                                        id="ironbro-agent-key"
-                                        label="Your Iron Bro API key"
-                                        name="key"
-                                        autoComplete="off"
-                                        inputRef={firstField}
-                                        minLength={48}
-                                        maxLength={48}
-                                        placeholder="ibak_..."
-                                    />
-                                ) : (
-                                    <label className={styles.field}>
-                                        Email
-                                        <input
-                                            ref={firstField}
-                                            name="email"
-                                            type="email"
-                                            autoComplete="username"
-                                            maxLength={254}
-                                            required
+                            ) : (
+                                <form className={styles.form} onSubmit={submitCredential}>
+                                    {mode === 'agent' ? (
+                                        <SecretField
+                                            id="ironbro-agent-key"
+                                            label="Your Iron Bro API key"
+                                            name="key"
+                                            autoComplete="off"
+                                            inputRef={firstField}
+                                            minLength={48}
+                                            maxLength={48}
+                                            placeholder="ibak_..."
                                         />
-                                    </label>
-                                )}
-                                {mode === 'password' && (
-                                    <SecretField
-                                        id="ironbro-login-password"
-                                        label="Password"
-                                        name="password"
-                                        autoComplete="current-password"
-                                        maxLength={256}
-                                    />
-                                )}
-                                {error && (
-                                    <p id="ironbro-login-error" className={styles.error} role="alert" aria-live="assertive">
-                                        {error}
-                                    </p>
-                                )}
-                                <button className={styles.submit} type="submit" disabled={busy}>
-                                    {busy ? 'Please wait…' : 'Log in'}
-                                </button>
-                            </form>
-                        )}
+                                    ) : (
+                                        <label className={styles.field}>
+                                            Email
+                                            <input
+                                                ref={firstField}
+                                                name="email"
+                                                type="email"
+                                                autoComplete="username"
+                                                maxLength={254}
+                                                required
+                                            />
+                                        </label>
+                                    )}
+                                    {mode === 'password' && (
+                                        <SecretField
+                                            id="ironbro-login-password"
+                                            label="Password"
+                                            name="password"
+                                            autoComplete="current-password"
+                                            maxLength={256}
+                                        />
+                                    )}
+                                    {error && (
+                                        <p
+                                            id="ironbro-login-error"
+                                            className={styles.error}
+                                            role="alert"
+                                            aria-live="assertive"
+                                        >
+                                            {error}
+                                        </p>
+                                    )}
+                                    <button className={styles.submit} type="submit" disabled={busy}>
+                                        {busy ? 'Please wait…' : 'Log in'}
+                                    </button>
+                                </form>
+                            )}
                         </div>
                         <div className={styles.footer}>
                             New here? <Link href="/register">Sign up</Link>
