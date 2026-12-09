@@ -98,3 +98,51 @@ test('provider outage and private/unavailable posts fail closed', async () => {
         (err: unknown) => err instanceof McpHttpError && err.code === 'SERVICE_NOT_CONFIGURED',
     );
 });
+
+test('exact X claim text rejects mention spoofing, partial text and malicious URL expansions', () => {
+    process.env.IRON_BRO_X_ACCOUNT_HANDLE = 'IronBroAI';
+    const challenge = 'IB-1234567890ABCDEF';
+    const canonical = buildXClaimPost(challenge);
+    const base = {
+        id: '1234567890123456789',
+        text: canonical,
+        authorId: '12345',
+        createdAt: new Date(),
+        expandedUrls: [] as string[],
+    };
+    assert.ok(matchesXClaimPost(base, challenge));
+    for (const text of [
+        canonical.replace('@IronBroAI', '@IronBroAI_fake'),
+        canonical.replace('Less AI slop. Better code.', 'Better code.'),
+        canonical + '\nExtra text',
+        canonical.replace('Claim code: ' + challenge, 'Claim code: ' + challenge + 'x'),
+        canonical.replace('https://ironbro.dev', 'https://ironbro.dev.evil.test'),
+        canonical.replace('My AI coding agent', 'An AI coding agent'),
+    ]) {
+        assert.equal(matchesXClaimPost({ ...base, text }, challenge), false);
+    }
+    const shortened = canonical.replace('https://ironbro.dev', 'https://t.co/ABC12');
+    assert.equal(matchesXClaimPost({ ...base, text: shortened, expandedUrls: [] }, challenge), false);
+    assert.equal(matchesXClaimPost({
+        ...base, text: shortened, expandedUrls: ['https://ironbro.dev.evil.test/'],
+    }, challenge), false);
+    assert.ok(matchesXClaimPost({
+        ...base, text: shortened, expandedUrls: ['https://ironbro.dev/'],
+    }, challenge));
+    assert.equal(matchesXClaimPost({
+        ...base, text: shortened, expandedUrls: ['http://ironbro.dev/'],
+    }, challenge), false);
+});
+
+test('direct post-ID lookup rejects unsupported IDs before network access', async () => {
+    process.env.IRON_BRO_X_BEARER_TOKEN = 'test-only-token';
+    let calls = 0;
+    await assert.rejects(
+        fetchXPost('https://x.com/a/status/1234567890123456789', async () => {
+            calls++;
+            return new Response('{}');
+        }),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_X_POST_ID',
+    );
+    assert.equal(calls, 0);
+});
