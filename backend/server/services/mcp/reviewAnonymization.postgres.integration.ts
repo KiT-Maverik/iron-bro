@@ -107,8 +107,8 @@ async function fixtureReview(delay: 'off' | '1h' | '24h' = 'off') {
     const reviewSessionId = (
         await query<{ id: string }>(
             `
-        INSERT INTO review_sessions(user_id,name,created_tier,status,visibility)
-        VALUES ($1,'Anon integration','premium','open','private') RETURNING id
+        INSERT INTO review_sessions(user_id,name,created_tier,status,visibility,selection_snapshot)
+        VALUES ($1,'Anon integration','premium','open','private','{}'::jsonb) RETURNING id
     `,
             [owner],
         )
@@ -558,7 +558,7 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
         assert.equal(oldClosed.rows[0]?.anonymize_at, null);
         const planned = (
             await query<{ id: string }>(
-                "INSERT INTO review_sessions(user_id,name,created_tier,status,visibility) VALUES ($1,'Future-close review','premium','open','private') RETURNING id",
+                "INSERT INTO review_sessions(user_id,name,created_tier,status,visibility,selection_snapshot) VALUES ($1,'Future-close review','premium','open','private','{}'::jsonb) RETURNING id",
                 [owner],
             )
         ).rows[0]!.id;

@@ -307,7 +307,7 @@ test('early close before first delivery is penalty-free and never a completed re
     const owner = users[5]!;
     const review = await createFrozenReviewSelection(
         {
-            signalId: ordinaryId,
+            signalIds: [ordinaryId],
             idempotencyKey: randomUUID(),
         },
         owner,
@@ -325,7 +325,7 @@ test('early close before first delivery is penalty-free and never a completed re
 test('Premium sequential completion refuses unreported checks and missing context, then finishes cleanly', async () => {
     const owner = users[6]!;
     const review = await createFrozenReviewSelection(
-        { signalId: ordinaryId, idempotencyKey: randomUUID() },
+        { signalIds: [ordinaryId], idempotencyKey: randomUUID() },
         owner,
         true,
     );

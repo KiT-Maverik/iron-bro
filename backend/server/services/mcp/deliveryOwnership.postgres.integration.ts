@@ -107,6 +107,7 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
     try {
         const sharedKey = randomUUID();
         const firstDelivery = await createDelivery(first.id, sharedKey);
+        await db.update(ReviewSessions_Table).set({ status: 'open' }).where(eq(ReviewSessions_Table.id, first.id));
         const report = {
             requestId: firstDelivery,
             checks: [
