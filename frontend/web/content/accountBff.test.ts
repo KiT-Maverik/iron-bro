@@ -38,7 +38,6 @@ function read(resource: string, query = '', headers: Record<string, string> = {}
         headers: { cookie: ownerCookie + '=' + owner, ...headers },
     });
 }
-const good = async () => Response.json(keyData);
 const never = async (): Promise<Response> => {
     throw new Error('Backend must not be called');
 };
