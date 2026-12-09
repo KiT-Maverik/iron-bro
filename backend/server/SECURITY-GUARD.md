@@ -30,8 +30,9 @@ and security grants require a fresh verified human email challenge through
 `POST /api/web/security/step-up-challenges` and
 `POST /api/web/security/step-up-verify`, using action `safeguard-update` or
 `security-grant` with the exact mutation payload. The one-time step-up proof
-is bound to the browser session, Iron Bro principal, payload, action, and current
-human-step-up revision. A claimed verified human owner must exist. Challenge
+is bound to the browser session, Iron Bro principal, payload, action and the
+current verified human owner. Identity-only actions also retain their separate
+profile revision binding. A claimed verified human owner must exist. Challenge
 codes and proofs are short-lived, attempt-limited and never accepted on MCP routes.
 This is email-OTP step-up, **not** OIDC reauthentication.
 
@@ -52,9 +53,11 @@ progress. The link is token-free. No blocked result, note or statistics credit
 is stored. The human authorization page lists only published signal names
 and summaries for still-pending checks; owner approval can cover any exact
 subset currently protected by the effective policy. The JWT is version 2,
-fixed HS256 issuer/audience, one-hour expiry and scoped to owner ID,
-delivery ID and exact signal IDs. Legacy v1 profile-bound tokens must be
-reauthorized after deployment. Key rotation uses
+fixed HS256 issuer/audience, one-hour expiry and scoped to Iron Bro ID,
+delivery ID and exact signal IDs plus a pseudonymous SHA-256 binding to the
+currently verified human owner. Transfer to a different human invalidates
+earlier grants and pending step-up challenges. Legacy v1 profile-bound tokens
+must be reauthorized after deployment. Key rotation uses
 `IRON_BRO_SECURITY_JWT_KEYS` and `IRON_BRO_SECURITY_JWT_ACTIVE_KID`.
 Report writes are one-time on the `served -> reported` transition, so exact
 retries cannot count the same check twice, and conflicting replays fail.
