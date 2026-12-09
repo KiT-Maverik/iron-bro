@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { revokeBeforeSessionSwitch } from '../../_lib/replaceSession';
 
 /**
  * Transport-independent #248 OTP protocol. The route owns Origin and cookies;
@@ -32,7 +33,12 @@ const ownerSession = z
     .strict();
 
 export type ModalOtpAction = 'start' | 'complete';
-export type AuthPost = (path: string, body: unknown, token?: string) => Promise<Response>;
+export type AuthPost = (
+    path: string,
+    body: unknown,
+    token?: string,
+    clientHeaders?: Record<string, string>,
+) => Promise<Response>;
 
 export type ModalOtpResult = {
     status: number;
@@ -80,20 +86,22 @@ export async function runModalOtp(
     if (!response.ok) return failure(response.status);
     const session = ownerSession.parse(await response.json());
 
-    // Fail a credential switch when old active sessions cannot be revoked.
-    // #248's canonical BFF helper supplies the same revocation endpoints.
-    const revocations: Promise<Response>[] = [];
-    if (previous.owner) revocations.push(post('/api/web/owner/logout', {}, previous.owner));
-    if (previous.agent) revocations.push(post('/api/web/agent/logout', {}, previous.agent));
-    const revoked = await Promise.allSettled(revocations);
-    if (
-        revoked.some(
-            (r) =>
-                r.status === 'rejected' ||
-                (r.status === 'fulfilled' && !r.value.ok && ![401, 404].includes(r.value.status)),
-        )
-    )
+    // Exactly mirror the merged #248 session-switch policy: all existing
+    // session revocations must return 2xx, with best-effort cleanup of the
+    // newly issued owner credential on 401, 404, 503 or transport failures.
+    try {
+        await revokeBeforeSessionSwitch(
+            {
+                ownerToken: previous.owner,
+                agentToken: previous.agent,
+                nextToken: session.token,
+                nextScope: 'human',
+            },
+            post,
+        );
+    } catch {
         return { status: 503, body: { code: 'AUTH_UNAVAILABLE' } };
+    }
 
     return {
         status: 200,
