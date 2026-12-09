@@ -133,7 +133,7 @@ export const registrationToolSpecs = {
             'After a user-approved external X tool or the user has actually published the exact text, submit ONLY the decimal post ID and the email-OTP proof. Never claim this tool posts on X or proves human presence. Verification uses the official X single-ID lookup, checks the exact text, handle boundary, URL and non-reuse. After success hand off to the protected web activation URL for one-time ibak_ delivery.',
         inputSchema: verifyPostInput,
         outputSchema: verifyPostOutput,
-        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: true },
+        annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
     },
 } as const;
 
