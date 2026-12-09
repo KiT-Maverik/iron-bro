@@ -15,6 +15,7 @@ async function stats(request) {
     return (await request.get(authOrigin + '/_stats')).json();
 }
 async function confirmEmail(page) {
+    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await page.getByRole('button', { name: 'Send confirmation code' }).click();
     await page.getByLabel('Eight-digit email code').fill('12345678');
     await page.getByRole('button', { name: 'Verify email' }).click();
@@ -168,8 +169,9 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await ownerSession(page);
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/account/ironbros');
+    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await expect(page.getByRole('heading', { name: 'My Iron Bros' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'API Keys' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'API Keys', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2)).toBe(true);
     await page.keyboard.press('Tab');
     const keyboard = await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body);
