@@ -197,7 +197,8 @@ test('fresh-schema Free deliveries: same-key concurrency is idempotent, report g
     const [deliveries] = await db
         .select({ id: SignalDeliveries_Table.id })
         .from(SignalDeliveries_Table)
-        .where(eq(SignalDeliveries_Table.userId, freeUser));
+        .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+        .where(eq(ReviewSessions_Table.userId, freeUser));
     assert.equal(deliveries?.id, first.requestId);
     const checks = await db
         .select()
@@ -361,7 +362,8 @@ test('two different concurrent Free keys yield one delivery, one REPORT_REQUIRED
     const delivered = await db
         .select({ id: SignalDeliveries_Table.id })
         .from(SignalDeliveries_Table)
-        .where(eq(SignalDeliveries_Table.userId, racingUser));
+        .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+        .where(eq(ReviewSessions_Table.userId, racingUser));
     assert.deepEqual(
         delivered.map((row) => row.id),
         [winner.requestId],
