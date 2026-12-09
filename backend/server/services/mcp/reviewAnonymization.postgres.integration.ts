@@ -329,39 +329,55 @@ test('score/consensus rebuild includes mixed anonymous and live facts without dr
     const closed = await fixtureReview('off');
     const open = await fixtureReview('off');
     for (const requestId of [closed.requestId, open.requestId]) {
-        await query(`
+        await query(
+            `
             UPDATE review_checks SET
                 check_status='checked',finding='suspected',
                 user_verdict='fix-now',agent_suggested_verdict='fix-now',
                 fix_status='deferred',signal_feedback='ok',
                 checked_on=served_on,reported_on=served_on
             WHERE signal_delivery_id=$1
-        `, [requestId]);
+        `,
+            [requestId],
+        );
     }
     await closeReview(closed.reviewSessionId);
-    const token = await issueReviewAnonymizationConsent(closed.reviewSessionId,owner);
-    await anonymizeReviewSession({
-        reviewSessionId: closed.reviewSessionId,
-        authorizationToken: token.authorizationToken,
-        idempotencyKey: randomUUID(),
-    },owner);
+    const token = await issueReviewAnonymizationConsent(closed.reviewSessionId, owner);
+    await anonymizeReviewSession(
+        {
+            reviewSessionId: closed.reviewSessionId,
+            authorizationToken: token.authorizationToken,
+            idempotencyKey: randomUUID(),
+        },
+        owner,
+    );
     await query('UPDATE signals SET weight=0,rating=0,performance_score=0,consensus_score=NULL WHERE id=$1', [signal]);
     await rebuildSignalScores(db);
-    const score = (await query<{ weight: number; consensus_score: number | null }>(
-        'SELECT weight,consensus_score FROM signals WHERE id=$1', [signal],
-    )).rows[0]!;
+    const score = (
+        await query<{ weight: number; consensus_score: number | null }>(
+            'SELECT weight,consensus_score FROM signals WHERE id=$1',
+            [signal],
+        )
+    ).rows[0]!;
     assert.equal(score.weight, 2 * SIGNAL_SCORING_POINTS.accepted);
     assert.equal(score.consensus_score, 100);
     // Rebuilding twice cannot alter scores or double-count anonymized rows.
     await rebuildSignalScores(db);
-    const same = (await query<{ weight: number; consensus_score: number | null }>(
-        'SELECT weight,consensus_score FROM signals WHERE id=$1', [signal],
-    )).rows[0]!;
-    assert.deepEqual(same,score);
-    assert.equal((await query<{ n: number }>(
-        'SELECT count(*)::int n FROM anonymous_review_checks WHERE signal_id=$1', [signal],
-    )).rows[0]!.n, 4);
-    assert.equal((await query<{ n: number }>(
-        'SELECT count(*)::int n FROM review_checks WHERE signal_id=$1', [signal],
-    )).rows[0]!.n, 1);
+    const same = (
+        await query<{ weight: number; consensus_score: number | null }>(
+            'SELECT weight,consensus_score FROM signals WHERE id=$1',
+            [signal],
+        )
+    ).rows[0]!;
+    assert.deepEqual(same, score);
+    assert.equal(
+        (await query<{ n: number }>('SELECT count(*)::int n FROM anonymous_review_checks WHERE signal_id=$1', [signal]))
+            .rows[0]!.n,
+        4,
+    );
+    assert.equal(
+        (await query<{ n: number }>('SELECT count(*)::int n FROM review_checks WHERE signal_id=$1', [signal])).rows[0]!
+            .n,
+        1,
+    );
 });

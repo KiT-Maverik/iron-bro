@@ -19,7 +19,6 @@ import {
 import type { db } from '../../lib/postgres.js';
 import type { ReportedCheck } from './report-statistics.js';
 
-
 /** The only scoring-input projection; one row per issued check, across both lifecycles. */
 const reviewFacts = sql`(
     SELECT signal_id, check_status, finding, user_verdict, fix_status, agent_suggested_verdict FROM review_checks
@@ -29,8 +28,14 @@ const reviewFacts = sql`(
 const consensusEligibility = sql`
     review_facts.check_status = 'checked'
     AND review_facts.finding = 'suspected'
-    AND review_facts.agent_suggested_verdict IN (${sql.join(positiveReviewVerdicts.map((verdict) => sql`${verdict}`), sql`, `)})
-    AND review_facts.user_verdict IN (${sql.join(substantiveReviewVerdicts.map((verdict) => sql`${verdict}`), sql`, `)})
+    AND review_facts.agent_suggested_verdict IN (${sql.join(
+        positiveReviewVerdicts.map((verdict) => sql`${verdict}`),
+        sql`, `,
+    )})
+    AND review_facts.user_verdict IN (${sql.join(
+        substantiveReviewVerdicts.map((verdict) => sql`${verdict}`),
+        sql`, `,
+    )})
 `;
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];

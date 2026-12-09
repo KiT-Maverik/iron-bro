@@ -157,7 +157,7 @@ export async function verifyDatabaseConnection() {
     if (!privacy.rows[0]?.ready) {
         throw new Error(
             'Incomplete review anonymization schema: apply migrateReviewAnonymization.sql ' +
-            'after signal revisions before deploying report/MCP code.',
+                'after signal revisions before deploying report/MCP code.',
         );
     }
     if (!state.setTypeColumn || !state.setTypeCheck) {
