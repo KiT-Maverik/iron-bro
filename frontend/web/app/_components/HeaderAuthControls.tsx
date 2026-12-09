@@ -1,136 +1,62 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { navigationActions, type NavigationIdentity } from './navigationState';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
 
 type LoginMode = 'password' | 'otp' | 'agent';
-type OtpStep = 'request' | 'verify';
 
 /**
- * Child 4 owns these same-origin auth handlers and their server-side controls.
- * These endpoints are integration contracts, not replacements for auth services.
- * No secret is ever included in the URL, a console statement, or storage.
+ * Child #248 uses native same-origin form POSTs and responds with 303 redirects.
+ * Never fetch these endpoints as JSON: following a redirect could mistake an
+ * HTML login page for a successful login. Email-start redirects to /login with
+ * a challengeId; the eight-digit verification form lives on that page.
  */
-const loginEndpoints = {
+const loginActions = {
+    otp: '/api/auth/login/email-start',
     password: '/api/auth/login/password',
-    otpRequest: '/api/auth/login/otp/request',
-    otpVerify: '/api/auth/login/otp/verify',
     agent: '/api/auth/login/agent',
 } as const;
 
-export function HeaderAuthControls({ identity, donate }: { identity: NavigationIdentity; donate: { href: string; label: string } }) {
+export function HeaderAuthControls({
+    identity, donate,
+}: { identity: NavigationIdentity; donate: { href: string; label: string } }) {
     const router = useRouter();
     const presentation = navigationActions(identity);
     const trigger = useRef<HTMLButtonElement>(null);
     const dialog = useRef<HTMLDialogElement>(null);
-    const emailField = useRef<HTMLInputElement>(null);
+    const firstField = useRef<HTMLInputElement>(null);
     const [open, setOpen] = useState(false);
     const [mode, setMode] = useState<LoginMode>('otp');
-    const [step, setStep] = useState<OtpStep>('request');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [otp, setOtp] = useState('');
-    const [apiKey, setApiKey] = useState('');
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState('');
-    const [message, setMessage] = useState('');
 
     useEffect(() => {
         if (!open) return;
         const element = dialog.current;
         if (!element) return;
-        element.showModal(); // Native dialog provides Escape and modal focus containment.
-        emailField.current?.focus();
-        return () => {
-            if (element.open) element.close();
-        };
-    }, [open]);
+        element.showModal(); // Native modal: focus containment, Escape, background inertness.
+        firstField.current?.focus();
+        return () => { if (element.open) element.close(); };
+    }, [open, mode]);
 
-    // A restored tab may hold an expired SSR session. Refresh against Child 4's
-    // authoritative server-side validation rather than trusting client state.
     useEffect(() => {
         if (identity === 'anonymous') return;
         const refresh = () => router.refresh();
+        const onVisibility = () => { if (document.visibilityState === 'visible') refresh(); };
         window.addEventListener('focus', refresh);
-        return () => window.removeEventListener('focus', refresh);
+        document.addEventListener('visibilitychange', onVisibility);
+        // A server-side session revocation/expiry is reflected on an open tab
+        // without using a client-owned authenticated flag.
+        const interval = window.setInterval(() => {
+            if (document.visibilityState === 'visible') refresh();
+        }, 60_000);
+        return () => {
+            window.removeEventListener('focus', refresh);
+            document.removeEventListener('visibilitychange', onVisibility);
+            window.clearInterval(interval);
+        };
     }, [identity, router]);
-
-    function close() {
-        if (busy) return;
-        dialog.current?.close();
-    }
-
-    function resetMode(next: LoginMode) {
-        if (busy) return;
-        setMode(next);
-        setStep('request');
-        setError('');
-        setMessage('');
-        setPassword('');
-        setOtp('');
-        setApiKey('');
-    }
-
-    async function submit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        if (busy) return;
-        setBusy(true);
-        setError('');
-        setMessage('');
-        const endpoint =
-            mode === 'password'
-                ? loginEndpoints.password
-                : mode === 'agent'
-                  ? loginEndpoints.agent
-                  : step === 'request'
-                    ? loginEndpoints.otpRequest
-                    : loginEndpoints.otpVerify;
-        const payload =
-            mode === 'password'
-                ? { email, password }
-                : mode === 'agent'
-                  ? { apiKey }
-                  : step === 'request'
-                    ? { email }
-                    : { email, code: otp };
-        try {
-            const response = await fetch(endpoint, {
-                method: 'POST',
-                credentials: 'same-origin',
-                cache: 'no-store',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify(payload),
-            });
-            if (!response.ok) {
-                setError(
-                    response.status === 429
-                        ? 'Too many attempts. Please wait before trying again.'
-                        : response.status >= 500 || response.status === 404
-                          ? 'Sign-in is temporarily unavailable. Please try again later.'
-                          : 'The details could not be verified. Check them and try again.',
-                );
-                return;
-            }
-            if (mode === 'otp' && step === 'request') {
-                setStep('verify');
-                // Do not disclose whether the email exists on this platform.
-                setMessage('If this email is registered, a one-time code will be sent.');
-                return;
-            }
-            setPassword('');
-            setOtp('');
-            setApiKey('');
-            dialog.current?.close();
-            router.refresh();
-        } catch {
-            setError('Could not reach the sign-in service. Please retry.');
-        } finally {
-            setBusy(false);
-        }
-    }
 
     if (presentation.showDonate) {
         return (
@@ -158,7 +84,7 @@ export function HeaderAuthControls({ identity, donate }: { identity: NavigationI
             <button ref={trigger} className={styles.loginButton} type="button" onClick={() => setOpen(true)}>
                 Log in
             </button>
-            <a className={`${siteStyles.donateNav} ${styles.signup}`} href="/register">
+            <a className={siteStyles.donateNav} href="/register">
                 Sign up
             </a>
             {open && (
@@ -168,66 +94,56 @@ export function HeaderAuthControls({ identity, donate }: { identity: NavigationI
                     aria-labelledby="ironbro-login-title"
                     onClose={() => {
                         setOpen(false);
-                        setError('');
-                        setMessage('');
-                        setPassword('');
-                        setOtp('');
-                        setApiKey('');
                         trigger.current?.focus();
-                    }}
-                    onCancel={(event) => {
-                        if (busy) event.preventDefault();
                     }}
                 >
                     <div className={styles.dialogBody}>
                         <div className={styles.dialogTop}>
                             <div>
                                 <h2 id="ironbro-login-title">Log in to Iron Bro</h2>
-                                <p>Choose the sign-in method for your account.</p>
+                                <p>Use your verified Meatbag email or a limited agent key.</p>
                             </div>
-                            <button type="button" className={styles.close} aria-label="Close login dialog" onClick={close}>
+                            <button type="button" className={styles.close} aria-label="Close login dialog" onClick={() => dialog.current?.close()}>
                                 ×
                             </button>
                         </div>
                         <div className={styles.modes} role="group" aria-label="Sign-in method">
-                            <button type="button" className={styles.mode} aria-pressed={mode === 'otp'} onClick={() => resetMode('otp')}>
+                            <button type="button" className={styles.mode} aria-pressed={mode === 'otp'} onClick={() => setMode('otp')}>
                                 Email code
                             </button>
-                            <button type="button" className={styles.mode} aria-pressed={mode === 'password'} onClick={() => resetMode('password')}>
+                            <button type="button" className={styles.mode} aria-pressed={mode === 'password'} onClick={() => setMode('password')}>
                                 Password
                             </button>
-                            <button type="button" className={styles.mode} aria-pressed={mode === 'agent'} onClick={() => resetMode('agent')}>
+                            <button type="button" className={styles.mode} aria-pressed={mode === 'agent'} onClick={() => setMode('agent')}>
                                 Agent key
                             </button>
                         </div>
-                        <form className={styles.form} onSubmit={submit}>
-                            {mode !== 'agent' ? (
+                        <form className={styles.form} method="post" action={loginActions[mode]}>
+                            {mode === 'agent' ? (
                                 <label className={styles.field}>
-                                    Email
+                                    Your Iron Bro API key
                                     <input
-                                        ref={emailField}
-                                        name="email"
-                                        type="email"
-                                        autoComplete="username"
+                                        ref={firstField}
+                                        name="key"
+                                        type="password"
+                                        autoComplete="off"
+                                        spellCheck={false}
+                                        minLength={48}
+                                        maxLength={48}
                                         required
-                                        value={email}
-                                        onChange={(event) => setEmail(event.target.value)}
-                                        readOnly={mode === 'otp' && step === 'verify'}
+                                        placeholder="ibak_..."
                                     />
                                 </label>
                             ) : (
                                 <label className={styles.field}>
-                                    Your Iron Bro API key
+                                    Email
                                     <input
-                                        ref={emailField}
-                                        name="apiKey"
-                                        type="password"
-                                        autoComplete="off"
-                                        spellCheck={false}
+                                        ref={firstField}
+                                        name="email"
+                                        type="email"
+                                        autoComplete="username"
+                                        maxLength={254}
                                         required
-                                        value={apiKey}
-                                        onChange={(event) => setApiKey(event.target.value)}
-                                        placeholder="ibak_..."
                                     />
                                 </label>
                             )}
@@ -238,51 +154,36 @@ export function HeaderAuthControls({ identity, donate }: { identity: NavigationI
                                         name="password"
                                         type="password"
                                         autoComplete="current-password"
+                                        maxLength={256}
                                         required
-                                        value={password}
-                                        onChange={(event) => setPassword(event.target.value)}
-                                    />
-                                </label>
-                            )}
-                            {mode === 'otp' && step === 'verify' && (
-                                <label className={styles.field}>
-                                    One-time email code
-                                    <input
-                                        name="code"
-                                        type="text"
-                                        inputMode="numeric"
-                                        autoComplete="one-time-code"
-                                        pattern="[0-9]{8}"
-                                        maxLength={8}
-                                        required
-                                        value={otp}
-                                        onChange={(event) => setOtp(event.target.value)}
                                     />
                                 </label>
                             )}
                             {mode === 'agent' && (
-                                <p className={styles.help}>Agent-key sign-in grants access only to this Iron Bro's permitted views. It cannot open human account settings or manage keys.</p>
+                                <p className={styles.help}>
+                                    An agent key grants only that Iron Bro's permitted views.
+                                    It cannot open human Security or API Keys.
+                                </p>
                             )}
                             {mode === 'otp' && (
-                                <p className={styles.help}>You can always sign in using a verified email, even without setting a password.</p>
+                                <p className={styles.help}>
+                                    No password required. After requesting a code, finish the
+                                    eight-digit verification on the secure login page.
+                                </p>
                             )}
-                            {error && <p className={styles.error} role="alert">{error}</p>}
-                            {message && <p className={styles.status} role="status">{message}</p>}
-                            <button className={styles.submit} disabled={busy} type="submit">
-                                {busy ? 'Checking…' : mode === 'otp' && step === 'request' ? 'Send one-time code' : 'Log in'}
+                            <button className={styles.submit} type="submit">
+                                {mode === 'otp' ? 'Send one-time code' : mode === 'agent' ? 'View my Iron Bro' : 'Log in'}
                             </button>
-                            {mode === 'otp' && step === 'verify' && (
-                                <button type="button" className={styles.secondary} onClick={() => { setStep('request'); setOtp(''); setMessage(''); }}>
-                                    Request another code
-                                </button>
-                            )}
                             {mode === 'password' && (
-                                <button type="button" className={styles.secondary} onClick={() => resetMode('otp')}>
-                                    Forgot password? Sign in with an email code
+                                <button type="button" className={styles.secondary} onClick={() => setMode('otp')}>
+                                    Forgot password? Use your email code
                                 </button>
                             )}
                         </form>
-                        <div className={styles.footer}>New here? <a href="/register">Sign up</a></div>
+                        <div className={styles.footer}>
+                            New here? <a href="/register">Sign up</a>
+                            {' · '}<a href="/login">Full login page</a>
+                        </div>
                     </div>
                 </dialog>
             )}
