@@ -134,7 +134,6 @@ webReviewsRouter.get(
 );
 webReviewsRouter.get(
     '/api/web/reviews/:id',
-    requireHumanReviewOwner,
     endpoint(WebReviewDetail_Output_Schema, async (req) => getReviewDetails(uuid.parse(req.params.id), auth(req))),
 );
 /** Download is owner-bound by web session; never cache, share or serve an open review. */
@@ -162,6 +161,7 @@ webReviewsRouter.get('/api/web/reviews/:id/export', async (req: WebAuthenticated
 
 webReviewsRouter.patch(
     '/api/web/reviews/:id',
+    requireHumanReviewOwner,
     endpoint(WebReviewDetail_Output_Schema, async (req) =>
         updateReviewDetails(uuid.parse(req.params.id), auth(req), metadataSchema.parse(req.body)),
     ),
@@ -189,26 +189,26 @@ webReviewsRouter.post(
 
 webReviewsRouter.get(
     '/api/web/profiles',
-    requireHumanReviewOwner,
     endpoint(GetReviewProfiles_Output_Schema, async (req) =>
         getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req)),
     ),
 );
 webReviewsRouter.post(
     '/api/web/profiles',
+    requireHumanReviewOwner,
     endpoint(SaveReviewProfile_Output_Schema, async (req) =>
         saveReviewProfile(SaveReviewProfile_Input_Schema.parse(req.body), auth(req)),
     ),
 );
 webReviewsRouter.get(
     '/api/web/private-sets',
-    requireHumanReviewOwner,
     endpoint(GetPrivateSets_Output_Schema, async (req) =>
         getPrivateSets(GetPrivateSets_Input_Schema.parse(req.query), auth(req)),
     ),
 );
 webReviewsRouter.post(
     '/api/web/private-sets',
+    requireHumanReviewOwner,
     endpoint(SavePrivateSet_Output_Schema, async (req) =>
         savePrivateSet(SavePrivateSet_Input_Schema.parse(req.body), auth(req)),
     ),
