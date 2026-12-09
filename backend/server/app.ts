@@ -6,7 +6,12 @@ import { shareReviewRouter } from './routes/visitor/reviews/shareReview.js';
 import { reviewCiResultsRouter } from './routes/visitor/reviews/ciResults.js';
 import { apiModule } from '@iron-bro/api';
 import { mcpApiBase } from '@iron-bro/api/mcp';
-import { listSignalsRouter, getSignalRouter, statisticsRouter } from './routes/visitor/signals/index.js';
+import {
+    listSignalsRouter,
+    getSignalRouter,
+    getSignalRevisionRouter,
+    statisticsRouter,
+} from './routes/visitor/signals/index.js';
 import { mcpRouter } from './routes/mcp/index.js';
 import { listSetsRouter } from './routes/visitor/sets/listSets.js';
 import { getSetRouter } from './routes/visitor/sets/getSet.js';
@@ -18,7 +23,7 @@ export const createApp = () => {
     app.use(express.json({ limit: '32kb' }));
     app.get('/health', (_req, res) => res.json({ status: 'ok' }));
     // Public UI catalog only: no cookies, API key or MCP report policy.
-    app.use(apiModule.visitor, listSignalsRouter, getSignalRouter, statisticsRouter, listSetsRouter, getSetRouter);
+    app.use(apiModule.visitor, listSignalsRouter, getSignalRouter, getSignalRevisionRouter, statisticsRouter, listSetsRouter, getSetRouter);
     app.use(shareReviewRouter);
     app.use(webAuthRouter);
     app.use(webReviewsRouter);
