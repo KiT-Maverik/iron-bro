@@ -1,0 +1,29 @@
+# Meatbag authentication child contract (PR #248)
+
+This child runs on top of PR #231. **It does not replace or upgrade** the existing MCP-created `ibweb_` review token. The new human session is `ibh_`; the limited agent web session is `ibagent_`. Neither can be accepted as the other, and `ibak_` itself is never a human session.
+
+## Endpoints (backend)
+
+- `POST /api/web/owner/login/email/start` JSON `{email}` → `{accepted,challengeId,expiresAt}`. Same response whether known or unknown; only a verified Meatbag receives email. Provider failures invalidate the challenge without enumeration. 5-minute, 8-digit one-use OTP, five verification attempts.
+- `POST /api/web/owner/login/email/complete` JSON `{challengeId,code}` → `{token,expiresAt,scope:"human"}`.
+- `POST /api/web/owner/login/password` JSON `{email,password}` → human token (only if previously set). Passwordless users can always use the OTP flow.
+- `GET /api/web/owner/me`, `POST /api/web/owner/logout`, `POST /api/web/owner/stepup/start`, `POST /api/web/owner/stepup/complete`, `POST /api/web/owner/password`. The latter requires a fresh OTP step-up (5 minutes). On step-up and password changes tokens are rotated and old sessions revoked. Password changes revoke **all** human sessions. `{password:null}` explicitly removes an optional password.
+- `POST /api/web/agent/login` JSON `{key:"ibak_..."}` → `{token,expiresAt,scope:"agent",ironbroId}`. `GET /api/web/agent/me`, `GET /api/web/agent/reviews`, `GET /api/web/agent/reviews/:id`, `POST /api/web/agent/logout`. Read-only. Revoking the originating API credential invalidates its derived web sessions.
+
+## Next.js BFF and browser
+
+Forms in `/login` submit to same-origin `/api/auth/login/{email-start,email-complete,password,agent}`. They set host-only HttpOnly, SameSite=Lax cookies, Secure on production HTTPS, and fixed redirects; raw bearer tokens never go to browser JS, URLs, analytics, or logs. `/my-ironbro` uses a separate agent cookie and is read-only. `/api/auth/owner/{stepup-start,stepup-complete,password}` exchanges owner cookies server-to-server; it never accepts user-supplied Meatbag IDs. All mutations require exact same-origin forms. SSR revalidates the token against the backend.
+
+## Backend integration for Child 3 / Child 5 / privacy #242
+
+- `requireHumanOwner`, `requireAgentScope`, `requireRecentOwnerStepupMiddleware` are available from `routes/requireOwnerAuth.ts`. An owner action **must** use `requireHumanOwner` server-side; do not adapt `requireWebSession` or `ibweb_` for owner account actions.
+- The HTTP response from login contains `scope` and a bearer **only to the trusted Next.js server**. Never use a machine key as a session or accept user-ID headers as owner identity.
+- Child 3 should issue an owner session **only after** its independently authenticated one-time activation transaction has completed and verified the Meatbag ID. Do not issue one from registration UUID, email input, public X post, or MCP identity alone. Cross-child activation wiring remains pending.
+- Child 5 owns the password settings UI, including a **read-only `autocomplete="username"` verified-email field in the same form** as `autocomplete="new-password"` fields. Call the step-up BFF before changing/removing a password; all account key operations must also require backend owner auth and fresh step-up.
+- Privacy #242 owns settings and must not rely on legacy `requireWebSession`. Coordinate review routing for owners with multiple Iron Bros instead of defaulting to an agent ID.
+- Migration `shared/db/scripts/migrateMeatbagAuth.sql` is additive for existing databases; fresh DBs get the same tables from Drizzle. Apply the SQL before enabling the feature.
+- Configure `IRON_BRO_CLAIM_OTP_PEPPER` (stable, at least 32 characters), `IRON_BRO_RESEND_API_KEY`, `IRON_BRO_EMAIL_FROM` and `IRON_BRO_BACKEND_URL`. Rotate the pepper only with a planned expiry of active OTP challenges/rate counters.
+
+## Outstanding deployment verification
+
+Run `npm ci`, `npm run -w @iron-bro/db app:build`, `npm run -w @iron-bro/server code:check-types`, `npm run -w @iron-bro/web code:check-types`, `npm run -w @iron-bro/server test`, `npm run -w @iron-bro/server test:postgres` against both fresh and migrated PostgreSQL. Confirm cookie behavior, OTP replay and rate limits, agent cross-owner negative cases and Chrome Password Manager in a real browser. No live mail provider or frontend browser test has been run in this branch yet. Keep Draft until all cross-child contracts and CI pass.
