@@ -4,7 +4,7 @@ on:
     pull_request:
         branches:
             - develop
-            - feat/claim-email-x-registration-funnel
+            - integration/privacy-network-redesign
         paths:
             - 'frontend/web/app/_components/HeaderAuthControls.tsx'
             - 'frontend/web/app/_components/HeaderAuthControls.module.css'
