@@ -182,8 +182,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                 can complete the verification steps.
             </p>
             <p className={styles.hint}>
-                Registration expires: <time dateTime={status.expiresAt}>{expiredAt.toLocaleString()}</time>. Expiration
-                does not extend after resending a code.
+                {status.recovery ? 'Key recovery expires' : 'Registration expires'}:{' '}
+                <time dateTime={status.expiresAt}>{expiredAt.toLocaleString()}</time>.
+                {status.recovery ? ' Save the recovered key before this deadline.' : ' Expiration does not extend after resending a code.'}
             </p>
             <nav aria-label="Registration progress">
                 <ol className={styles.progress}>
