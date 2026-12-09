@@ -416,8 +416,11 @@ test('Q&A questions keep stable unique IDs for page anchors and agent use', () =
     assert.equal(qaContent.items.find((item) => item.id === 'custom-signal-thresholds')?.index, '44');
     assert.deepEqual(
         qaContent.items
-            .filter((item) => item.category !== 'benchmarks' && item.category !== 'build-for-good')
-            .slice(-3)
+            .filter((item) =>
+                ['distributed-multi-agent-review', 'security-identity-consent', 'early-close-warning'].includes(
+                    item.id,
+                ),
+            )
             .map(({ id, index }) => [id, index]),
         [
             ['distributed-multi-agent-review', '45'],

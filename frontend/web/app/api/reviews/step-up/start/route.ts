@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
-import {
-    WebSafeguardPolicy_UpdateRequest_Schema,
-    WebAnonymizationPolicy_UpdateRequest_Schema,
-} from '@iron-bro/contracts/api';
 import { FLOW_COOKIE, sealFlow, type StepUpAction } from '../_lib/flow';
+import { parseSettingsAction } from '../_lib/parseSettingsAction';
 
 export const runtime = 'nodejs';
 const uuid = z.uuid();
@@ -17,12 +14,20 @@ const formText = (form: FormData, key: string) => {
 
 export async function POST(request: NextRequest) {
     if (request.headers.get('origin') !== request.nextUrl.origin) return new Response('Forbidden', { status: 403 });
-    const destination = (code: string) =>
-        NextResponse.redirect(new URL('/reviews?notice=security-' + code, request.url), 303);
+    let kind = '';
+    const destination = (code: string) => {
+        const base =
+            kind === 'safeguard-update'
+                ? '/reviews/security'
+                : kind === 'anonymization-update'
+                  ? '/reviews/privacy'
+                  : '/reviews';
+        return NextResponse.redirect(new URL(base + '?notice=security-' + code, request.url), 303);
+    };
     try {
         if (Number(request.headers.get('content-length') ?? 0) > 8192) return destination('invalid');
         const form = await request.formData();
-        const kind = formText(form, 'kind');
+        kind = formText(form, 'kind');
         let action: StepUpAction, payload: Record<string, unknown>;
         if (kind === 'security-grant') {
             action = 'security-grant';
@@ -31,27 +36,8 @@ export async function POST(request: NextRequest) {
             if (!signalIds.length || signalIds.length > 100 || new Set(signalIds).size !== signalIds.length)
                 throw new Error('Invalid scope');
             payload = { requestId, signalIds };
-        } else if (kind === 'safeguard-update') {
-            action = 'safeguard-update';
-            payload = WebSafeguardPolicy_UpdateRequest_Schema.parse({
-                category: formText(form, 'category'),
-                requireHumanApproval: formText(form, 'requireHumanApproval') === 'true',
-                expectedRequireHumanApproval: formText(form, 'expectedRequireHumanApproval') === 'true',
-            });
-            if (
-                !['true', 'false'].includes(formText(form, 'requireHumanApproval')) ||
-                !['true', 'false'].includes(formText(form, 'expectedRequireHumanApproval'))
-            )
-                throw new Error('Invalid safeguard setting');
-        } else if (kind === 'review-anonymize') {
-            action = 'review-anonymize';
-            payload = { reviewSessionId: uuid.parse(formText(form, 'reviewSessionId')) };
-        } else if (kind === 'anonymization-delay') {
-            action = 'anonymization-delay';
-            payload = WebAnonymizationPolicy_UpdateRequest_Schema.parse({
-                anonymizationDelay: formText(form, 'anonymizationDelay'),
-                expectedAnonymizationDelay: formText(form, 'expectedAnonymizationDelay'),
-            });
+        } else if (kind === 'safeguard-update' || kind === 'anonymization-update') {
+            ({ action, payload } = parseSettingsAction(kind, form));
         } else throw new Error('Unsupported step-up action');
 
         const response = await reviewWebFetch('/api/web/security/step-up-challenges', {

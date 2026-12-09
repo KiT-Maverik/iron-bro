@@ -2,11 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
 import { FLOW_COOKIE, openFlow } from '../_lib/flow';
-import {
-    WebSafeguardPolicies_Response_Schema,
-    WebAnonymizationPolicy_Response_Schema,
-    ReviewAnonymizationConsent_Response_Schema,
-} from '@iron-bro/contracts/api';
+import { completeSettingsAction } from '../_lib/completeSettingsAction';
 
 export const runtime = 'nodejs';
 const verify = z.object({ stepUpToken: z.string().regex(/^ibhuman_[A-Za-z0-9_-]{43}$/) }).strict();
@@ -46,8 +42,19 @@ export async function POST(request: NextRequest) {
         Number(request.headers.get('content-length') ?? 0) > 4096
     )
         return new Response('Forbidden', { status: 403 });
-    const fail = () => NextResponse.redirect(new URL('/reviews?notice=security-unavailable', request.url), 303);
     const flow = openFlow(request.cookies.get(FLOW_COOKIE)?.value);
+    const fail = () =>
+        NextResponse.redirect(
+            new URL(
+                (flow?.action === 'safeguard-update'
+                    ? '/reviews/security'
+                    : flow?.action === 'anonymization-update'
+                      ? '/reviews/privacy'
+                      : '/reviews') + '?notice=security-unavailable',
+                request.url,
+            ),
+            303,
+        );
     if (!flow) return fail();
     const form = await request.formData().catch(() => null);
     const code = form?.get('code');
@@ -57,6 +64,18 @@ export async function POST(request: NextRequest) {
         return result;
     };
     try {
+        if (flow.action === 'safeguard-update' || flow.action === 'anonymization-update') {
+            const completed = await completeSettingsAction(
+                flow.action,
+                flow.payload,
+                flow.challengeId,
+                code,
+                reviewWebFetch,
+            );
+            if (!completed) return fail();
+            const destination = flow.action === 'safeguard-update' ? '/reviews/security' : '/reviews/privacy';
+            return finish(NextResponse.redirect(new URL(destination + '?notice=' + completed, request.url), 303));
+        }
         const checked = await reviewWebFetch('/api/web/security/step-up-verify', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
@@ -64,58 +83,6 @@ export async function POST(request: NextRequest) {
         });
         if (!checked.ok) return fail();
         const proof = verify.parse(await checked.json()).stepUpToken;
-        if (flow.action === 'review-anonymize') {
-            const issued = await reviewWebFetch('/api/web/security/anonymization/consents', {
-                method: 'POST',
-                headers: { 'x-ironbro-human-stepup': proof, 'content-type': 'application/json' },
-                body: JSON.stringify(flow.payload),
-            });
-            if (!issued.ok) return fail();
-            const result = ReviewAnonymizationConsent_Response_Schema.parse(await issued.json());
-            const sessionId = flow.payload.reviewSessionId;
-            if (typeof sessionId !== 'string') return fail();
-            const prompt = [
-                'I independently authorized permanent live-data anonymization of this closed Iron Bro review.',
-                'Call anonymize_review_session with:',
-                'reviewSessionId: ' + sessionId,
-                'authorizationToken: ' + result.authorizationToken,
-                'idempotencyKey: <NEW UUID>',
-                'This deletes all original session results, history, share/CI access from the live database.',
-                'Protected backups may retain records until their separate retention expiry.',
-                'The token expires: ' + result.expiresAt,
-            ].join('\n');
-            return finish(
-                page(
-                    'Review anonymization approved',
-                    '<p>Copy this one-use authorization into your agent chat only. Never put it in code or a log.</p>' +
-                        '<textarea readonly rows="12" cols="78">' +
-                        escape(prompt) +
-                        '</textarea>',
-                ),
-            );
-        }
-        if (flow.action === 'anonymization-delay') {
-            const updated = await reviewWebFetch('/api/web/security/anonymization', {
-                method: 'PUT',
-                headers: { 'x-ironbro-human-stepup': proof, 'content-type': 'application/json' },
-                body: JSON.stringify(flow.payload),
-            });
-            if (!updated.ok) return fail();
-            WebAnonymizationPolicy_Response_Schema.parse(await updated.json());
-            return finish(
-                NextResponse.redirect(new URL('/reviews?notice=anonymization-delay-updated', request.url), 303),
-            );
-        }
-        if (flow.action === 'safeguard-update') {
-            const updated = await reviewWebFetch('/api/web/security/safeguards', {
-                method: 'PUT',
-                headers: { 'x-ironbro-human-stepup': proof, 'content-type': 'application/json' },
-                body: JSON.stringify(flow.payload),
-            });
-            if (!updated.ok) return fail();
-            WebSafeguardPolicies_Response_Schema.parse(await updated.json());
-            return finish(NextResponse.redirect(new URL('/reviews?notice=safeguard-updated', request.url), 303));
-        }
         const response = await reviewWebFetch('/api/web/security/authorizations', {
             method: 'POST',
             headers: {
