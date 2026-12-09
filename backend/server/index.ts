@@ -3,7 +3,11 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { closeDatabaseConnection, verifyDatabaseConnection } from './lib/postgres.js';
-import { anonymizeDueClosedReviews, replayAnonymizationTombstones } from './services/mcp/reviewAnonymization.service.js';
+import {
+    anonymizeDueClosedReviews,
+    replayAnonymizationTombstones,
+    closeAnonymizationLedgerConnection,
+} from './services/mcp/reviewAnonymization.service.js';
 
 try {
     await verifyDatabaseConnection();
@@ -42,6 +46,7 @@ const server = createServer(app);
 const shutdown = async (signal: 'SIGINT' | 'SIGTERM') => {
     console.log(`${signal} received, shutting down Iron Bro backend...`);
     clearInterval(retentionTimer);
+    await closeAnonymizationLedgerConnection();
     await closeDatabaseConnection();
     server.close(() => {
         process.exit(0);

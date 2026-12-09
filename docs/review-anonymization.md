@@ -76,3 +76,5 @@ separate expiry/removal. Incident responders must examine those systems.
 No code path can instantaneously wipe immutable backups. A privacy/security
 review and a populated migration, fault-injection, multi-worker and PITR
 restore drill are release requirements before exposing this feature.
+
+Keep the HMAC secret stable for the entire ledger/backup retention horizon. Rotating it without an authenticated key-version migration makes old tombstones unmatchable and must block startup until reconciled.

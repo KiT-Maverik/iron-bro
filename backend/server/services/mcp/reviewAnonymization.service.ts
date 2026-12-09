@@ -20,6 +20,11 @@ const sessionHash = (sessionId: string) => hmac('session', sessionId);
 const intentHash = (userId: string, key: string) => hmac('manual', userId + ':' + key);
 
 let externalLedger: ReturnType<typeof createDatabaseClient> | undefined;
+export async function closeAnonymizationLedgerConnection() {
+    const current = externalLedger;
+    externalLedger = undefined;
+    if (current) await current.close();
+}
 /**
  * This MUST be an independently backed up PostgreSQL cluster outside the main
  * application's PITR/restore domain. No startup DDL: provision it separately.

@@ -181,6 +181,20 @@ psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalReco
 # Backfill published revision 1 after source links and all legacy shape conversions.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
 
+# Timestamp migration is explicitly UTC across local midnight and DST.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+UPDATE review_checks SET served_at='2026-03-29 00:15:00+02'::timestamptz
+WHERE check_status='served';
+UPDATE review_checks SET
+    served_at='2026-10-25 00:15:00+03'::timestamptz,
+    reported_at='2026-10-25 01:45:00+03'::timestamptz
+WHERE check_status='skipped';
+SQL
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewAnonymization.sql
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks WHERE check_status='served' AND served_on='2026-03-28'")" = 1
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks WHERE check_status='skipped' AND served_on='2026-10-24' AND reported_on='2026-10-24'")" = 1
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM information_schema.columns WHERE table_name='review_checks' AND column_name IN ('served_at','checked_at','reported_at')")" = 0
+
 # Strict canonical readiness and persisted data invariants after the upgrade.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
 DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
