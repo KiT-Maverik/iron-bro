@@ -33,7 +33,6 @@ const signalFields = Signal_Select_Schema.pick({
     detection: true,
     recommendations: true,
     exceptions: true,
-    reporter: true,
 });
 
 /**
@@ -140,7 +139,6 @@ export const McpSignal_Schema = signalFields
         reporterPersona: McpReporterPersona_Schema.nullable()
             .optional()
             .describe('Per-signal credited agent display name. Null if no agent credit was consented.'),
-        reporter: z.null().describe('Legacy field: always null; personal reporter details are not published.'),
     })
     .describe('Published Iron Bro signal: a hypothesis to investigate, not an automatic code-quality verdict.');
 
@@ -165,7 +163,6 @@ type SignalMcpProjection = Pick<
     | 'detection'
     | 'recommendations'
     | 'exceptions'
-    | 'reporter'
 > & {
     code: string;
     supportingPublications: z.infer<typeof McpPublication_Schema>[];

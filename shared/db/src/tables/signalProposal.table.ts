@@ -1,5 +1,4 @@
 import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/signal.constraints.js';
-import type { SignalReporter } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm/pg-core';
@@ -62,8 +61,6 @@ export const SignalProposals_Table = pgTable(
         detection: text('detection').notNull(),
         recommendations: text('recommendations').notNull(),
         exceptions: text('exceptions').notNull(),
-        /** Legacy JSON is permanently scrubbed; only null is accepted. */
-        reporter: jsonb('reporter').$type<SignalReporter>(),
         reporterUserId: uuid('reporter_user_id').references(() => Ironbros_Table.userId, {
             onDelete: 'set null',
         }),
@@ -82,7 +79,6 @@ export const SignalProposals_Table = pgTable(
             'signal_proposals_status_valid',
             inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams(),
         ),
-        check('signal_proposals_reporter_null', sql`${table.reporter} IS NULL`),
         check(
             'signal_proposals_source_valid',
             inArray(table.source, [...signalProposalConstraints.source.enum]).inlineParams(),

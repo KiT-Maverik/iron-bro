@@ -1,9 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { Signals_Table } from '@iron-bro/db/restricted';
 
-/** No legacy legal names or LinkedIn identifiers may escape catalog projections. */
-export const consentAwareSignalReporter = sql<null>`NULL`;
-
 /** Per-signal opt-in agent credit. Internal principal is never returned to clients. */
 export const consentedSignalReporterPersona = sql<{
     displayName: string;

@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { Signals_Table } from '@iron-bro/db/restricted';
 import { McpSignal_Schema } from '@iron-bro/contracts/mcp';
 import { supportingPublicationsProjection } from './supportingPublications.projection.js';
-import { consentAwareSignalReporter, consentedSignalReporterPersona } from './reporterAttribution.projection.js';
+import { consentedSignalReporterPersona } from './reporterAttribution.projection.js';
 
 /** Explicit public columns: never expose raw persistence rows or review sessions. */
 export const signalPublicProjection = {
@@ -40,7 +40,6 @@ export const signalPublicProjection = {
     recommendations: Signals_Table.recommendations,
     exceptions: Signals_Table.exceptions,
     supportingPublications: supportingPublicationsProjection,
-    reporter: consentAwareSignalReporter,
     reporterPersona: consentedSignalReporterPersona,
 } as const;
 
@@ -61,11 +60,10 @@ export const signalSummaryProjection = {
 
 /** Validate nested persisted JSONB at the storage boundary, not a fresh response DTO. */
 export function projectSignalNested<
-    T extends { reporter: unknown; reporterPersona?: unknown; supportingPublications: unknown },
+    T extends { reporterPersona?: unknown; supportingPublications: unknown },
 >(signal: T) {
     return {
         ...signal,
-        reporter: McpSignal_Schema.shape.reporter.parse(signal.reporter),
         reporterPersona: McpSignal_Schema.shape.reporterPersona.parse(signal.reporterPersona),
         supportingPublications: McpSignal_Schema.shape.supportingPublications.parse(signal.supportingPublications),
     };

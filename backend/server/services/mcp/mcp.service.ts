@@ -46,10 +46,7 @@ import {
     getContributionEntitlementInTransaction,
     applyAcceptedReportContribution,
 } from '../contribution/contribution.service.js';
-import {
-    consentAwareSignalReporter,
-    consentedSignalReporterPersona,
-} from '../signals/reporterAttribution.projection.js';
+import { consentedSignalReporterPersona } from '../signals/reporterAttribution.projection.js';
 
 export const projection = {
     id: Signals_Table.id,
@@ -73,7 +70,6 @@ export const projection = {
     recommendations: Signals_Table.recommendations,
     exceptions: Signals_Table.exceptions,
     supportingPublications: supportingPublicationsProjection,
-    reporter: consentAwareSignalReporter,
     reporterPersona: consentedSignalReporterPersona,
 } as const;
 
@@ -545,7 +541,6 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string): 
             .insert(SignalProposals_Table)
             .values({
                 ...input,
-                reporter: null,
                 reporterUserId: attributeToMyAccount ? userId : null,
                 status: 'pending',
             })
