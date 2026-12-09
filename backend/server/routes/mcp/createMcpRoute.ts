@@ -33,7 +33,7 @@ export function createMcpRoute<S extends z.ZodType, O extends z.ZodType>(
                         issue.code === 'unrecognized_keys' && issue.path[0] === 'checks'
                             ? issue.keys
                                   .filter((key) => key === 'userNote' || key === 'signalFeedbackNote')
-                                  .map((key) => `checks[${issue.path[1]}].${key}`)
+                                  .map((key) => `checks[${String(issue.path[1])}].${key}`)
                             : [],
                     );
                     if (obsolete.length) {
