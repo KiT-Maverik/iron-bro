@@ -74,7 +74,6 @@ before(async () => {
 });
 
 after(async () => {
-
     // The postgres suite runs fixtures from multiple test files against the
     // SAME ephemeral DB. Do not let this file's published signal, live reviews
     // or anonymous facts pollute the older sampling/statistics fixtures.
