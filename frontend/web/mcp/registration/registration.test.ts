@@ -8,6 +8,7 @@ const originalFetch = globalThis.fetch;
 const registrationId = '11111111-1111-4111-8111-111111111111';
 const accessToken = 'ibr_' + Buffer.alloc(32, 7).toString('base64url');
 const idempotencyKey = '22222222-2222-4222-8222-222222222222';
+const proof = 'ibproof_' + Buffer.alloc(32, 3).toString('base64url');
 const activationUrl = `https://ironbro.registration.test/register/${registrationId}?access=${accessToken}`;
 const access = { registrationId, accessToken };
 
@@ -97,10 +98,12 @@ test('status, OTP and X tools use bounded step payloads without granting owner a
                 return Response.json({ sent: true });
             case '/api/mcp/auth/registration/email/verify':
                 assert.equal(body.code, '12345678');
-                return Response.json({ verified: true });
+                return Response.json({ verified: true, proof });
             case '/api/mcp/auth/registration/x/post':
+                assert.equal(body.proof, proof);
                 return Response.json({ postText: 'Immutable exact post with challenge' });
             case '/api/mcp/auth/registration/x/verify':
+                assert.equal(body.proof, proof);
                 assert.equal(body.postId, '1234567890123456789');
                 assert.equal(body.postUrl, undefined);
                 return Response.json({ verified: true });
