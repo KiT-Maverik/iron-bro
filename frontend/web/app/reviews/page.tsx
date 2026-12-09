@@ -54,6 +54,14 @@ export default async function ReviewHistoryPage() {
                 </p>
             )}
             <section className={styles.panel}>
+                <h2>Privacy and retention</h2>
+                <p className={styles.hint}>
+                    Choose whether closed reviews are automatically anonymized, or keep your
+                    review history until you deliberately remove it.
+                </p>
+                <p><Link href="/reviews/privacy">Manage closed-review retention</Link></p>
+            </section>
+            <section className={styles.panel}>
                 <h2>Review history</h2>
                 <p className={styles.hint}>
                     These are observations within the selected review scope, not a quality certification. Issued,
