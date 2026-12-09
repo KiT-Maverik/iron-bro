@@ -224,7 +224,7 @@ test('verified existing owner is directed to sign-in without an X lookup or new 
     await page.goto('/register/' + registrationId + '/' + accessToken);
     await dismissGreeting(page);
     await page.getByLabel('Meatbag email').fill('verified@example.com');
-    await page.getByRole('button', { name: 'Send verification code' }).click();
+    await page.getByRole('button', { name: 'Send code' }).click();
     await page.getByLabel('Eight-digit email code').fill(code);
     await page.getByRole('button', { name: 'Verify email' }).click();
     await expect(page.getByRole('alert')).toContainText('already owns an Iron Bro account');
