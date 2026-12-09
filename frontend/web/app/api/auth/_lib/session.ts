@@ -27,7 +27,7 @@ export const agentLoginResponse = z
     })
     .strict();
 
-export { AuthBodyError, parseBoundedForm, sameOriginForm } from './formBody.js';
+export { AuthBodyError, parseBoundedForm, sameOriginForm } from './formBody';
 
 /**
  * The BFF accepts Cloudflare's client-IP header only when its origin is inaccessible
