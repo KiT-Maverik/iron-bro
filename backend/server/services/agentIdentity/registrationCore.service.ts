@@ -205,11 +205,24 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
             throw new McpHttpError(429, 'EMAIL_SEND_LIMIT', 'Too many verification emails');
         if (row.emailLastAttemptAt && at.getTime() - row.emailLastAttemptAt.getTime() < 30_000)
             throw new McpHttpError(429, 'EMAIL_RETRY_LATER', 'Retry email verification in 30 seconds');
+        // Guard the *recipient*, not just the draft. Serialized reservations
+        // stop many distinct drafts from flooding the same mailbox.
+        await tx.execute(sql.raw('SELECT pg_advisory_xact_lock(80213, 1219)'));
+        const emailHash = mac('email-lookup', input.email);
+        const [aggregate] = await tx.select({
+            total: sql<number>`coalesce(sum(${RegistrationDrafts_Table.emailSendCount}), 0)::int`,
+        }).from(RegistrationDrafts_Table).where(and(
+            eq(RegistrationDrafts_Table.emailLookupHash, emailHash),
+            gt(RegistrationDrafts_Table.createdAt, new Date(at.getTime() - 60 * 60_000)),
+        ));
+        if ((aggregate?.total ?? 0) >= 10)
+            throw new McpHttpError(429, 'EMAIL_RECIPIENT_LIMIT', 'Too many emails sent to this address');
         await tx.update(RegistrationDrafts_Table).set({
             emailCiphertext: seal(input.email, 'email'),
             emailLookupHash: mac('email-lookup', input.email),
             emailStartedAt: row.emailStartedAt ?? at,
             emailLastAttemptAt: at,
+            emailSendCount: row.emailSendCount + 1,
             otpHash: digest,
             otpExpiresAt: new Date(at.getTime() + 10 * 60_000),
             otpAttempts: 0,
@@ -236,10 +249,12 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
     await db.transaction(async (tx) => {
         const row = await readDraft(tx, input);
         if (row.otpHash !== digest) return;
-        await tx.update(RegistrationDrafts_Table).set(sent
-            ? { emailSendCount: row.emailSendCount + 1 }
-            : { otpHash: null, otpExpiresAt: null })
-            .where(eq(RegistrationDrafts_Table.id, row.id));
+        if (!sent) {
+            await tx.update(RegistrationDrafts_Table).set({
+                emailSendCount: sql`greatest(${RegistrationDrafts_Table.emailSendCount} - 1, 0)`,
+                otpHash: null, otpExpiresAt: null,
+            }).where(eq(RegistrationDrafts_Table.id, row.id));
+        }
     });
     if (!sent) throw new McpHttpError(503, 'EMAIL_UNAVAILABLE', 'Verification email could not be sent');
     return { sent: true } as const;
