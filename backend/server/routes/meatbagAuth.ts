@@ -10,6 +10,8 @@ import {
     type HumanAuthenticatedRequest,
 } from './requireOwnerAuth.js';
 
+import { requireAuthClientBudget } from './authClientBudget.js';
+
 export const meatbagAuthRouter = Router();
 const email = z.email().max(254).transform((s) => s.trim().toLowerCase());
 const bodyEmail = z.object({ email }).strict();
@@ -42,14 +44,16 @@ function endpoint(operation: Operation) {
 }
 
 meatbagAuthRouter.post('/api/web/owner/login/email/start',
-    endpoint((req) => beginEmailLogin(bodyEmail.parse(req.body).email)));
+    endpoint(async (req) => { await requireAuthClientBudget(req, 'otp'); return beginEmailLogin(bodyEmail.parse(req.body).email); }));
 meatbagAuthRouter.post('/api/web/owner/login/email/complete',
-    endpoint((req) => {
+    endpoint(async (req) => {
+        await requireAuthClientBudget(req, 'verify');
         const { challengeId, code } = bodyOtp.parse(req.body);
         return finishEmailOtp(challengeId, code, 'login');
     }));
 meatbagAuthRouter.post('/api/web/owner/login/password',
-    endpoint((req) => {
+    endpoint(async (req) => {
+        await requireAuthClientBudget(req, 'password');
         const { email: address, password } = bodyPassword.parse(req.body);
         return signInWithPassword(address, password);
     }));

@@ -5,6 +5,8 @@ import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { getReviewDetails, listReviewHistory } from '../services/webReview.service.js';
 import { getSessionBearer, requireAgentScope, type AgentAuthenticatedRequest } from './requireOwnerAuth.js';
 
+import { requireAuthClientBudget } from './authClientBudget.js';
+
 export const agentWebRouter = Router();
 function endpoint(op: (req: Request) => Promise<unknown>) {
     return async (req: Request, res: Response) => {
@@ -25,6 +27,7 @@ function endpoint(op: (req: Request) => Promise<unknown>) {
     };
 }
 agentWebRouter.post('/api/web/agent/login', endpoint(async (req) => {
+    await requireAuthClientBudget(req, 'agent');
     const { key } = z.object({ key: z.string().regex(/^ibak_[A-Za-z0-9_-]{43}$/) }).strict().parse(req.body);
     return signInAgentKey(key);
 }));

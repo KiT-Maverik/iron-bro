@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AGENT_COOKIE, OWNER_COOKIE, authBackend, privateRedirect, sameOriginForm } from '../_lib/session';
+import { AGENT_COOKIE, OWNER_COOKIE, AuthBodyError, authBackend, parseBoundedForm, privateRedirect, sameOriginForm } from '../_lib/session';
 
 export const runtime = 'nodejs';
 export async function POST(request: NextRequest) {
     if (!sameOriginForm(request)) return NextResponse.json({ code: 'FORBIDDEN' }, { status: 403 });
+    try { await parseBoundedForm(request); }
+    catch (error) { return NextResponse.json({ code: 'INVALID_FORM' }, { status: error instanceof AuthBodyError ? error.status : 400 }); }
     const human = request.cookies.get(OWNER_COOKIE)?.value;
     const agent = request.cookies.get(AGENT_COOKIE)?.value;
     const requests: Promise<Response>[] = [];

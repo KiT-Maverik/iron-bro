@@ -331,3 +331,9 @@ export async function cleanupExpiredAuthenticationState() {
     await db.delete(MeatbagAuthRates_Table)
         .where(lt(MeatbagAuthRates_Table.windowStart, new Date(now - 48 * 60 * 60_000)));
 }
+
+/** Replaces global anonymous quotas: one abusive client cannot exhaust everyone's OTP allotment. */
+export async function consumeClientAuthBudget(clientId: string, kind: 'otp' | 'password' | 'verify' | 'agent') {
+    const limit = kind === 'otp' ? 12 : kind === 'verify' ? 40 : 25;
+    await rateLimit('client-auth:' + clientId + ':' + kind, limit);
+}

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
-    OWNER_COOKIE, authBackend, ownerLoginResponse, privateRedirect, sameOriginForm, setSessionCookie,
+    OWNER_COOKIE, AuthBodyError, authBackend, ownerLoginResponse, parseBoundedForm, privateRedirect, sameOriginForm, setSessionCookie,
 } from '../../_lib/session';
 
 export const runtime = 'nodejs';
@@ -14,8 +14,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const token = request.cookies.get(OWNER_COOKIE)?.value;
     if (!token) return privateRedirect(request, '/login');
     const { action } = await params;
-    const form = await request.formData().catch(() => null);
-    if (!form) return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
+    let form: URLSearchParams;
+    try { form = await parseBoundedForm(request); }
+    catch (error) { return NextResponse.json({ code: 'INVALID_FORM' }, { status: error instanceof AuthBodyError ? error.status : 400 }); }
     try {
         if (action === 'stepup-start') {
             const result = await authBackend('/api/web/owner/stepup/start', {}, token);
