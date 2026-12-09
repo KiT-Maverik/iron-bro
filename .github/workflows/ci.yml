@@ -83,7 +83,9 @@ jobs:
             # Run before build: Next.js rewrites the tracked next-env.d.ts during
             # production compilation, which must not affect source formatting.
             - name: Check changed-file formatting
-              if: steps.tier.outputs.value == 'production'
+              # Draft integration PRs run the full quality suite without waiting
+              # for the formatter that runs on Ready for Review.
+              if: steps.tier.outputs.value == 'production' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
               env:
                   CI_PREVIOUS_SHA: ${{ github.event.before }}
               run: npm run ci:format:check
