@@ -72,7 +72,7 @@ export async function verifyDatabaseConnection() {
                 AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal) AS "reporterUnlinkGuards"
     `);
     const state = rows[0];
-    if (!state?.registrationDrafts) {
+    if (!state?.registrationDrafts && process.env.IRON_BRO_REGISTRATION_V2_ENABLED === 'true') {
         throw new Error('Registration V2 schema missing: explicitly apply migrateRegistrationDrafts.sql');
     }
     if (!state.counters || !state.allocate || !state.immutable) {
