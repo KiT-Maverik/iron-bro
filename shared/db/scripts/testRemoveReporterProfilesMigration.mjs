@@ -175,7 +175,9 @@ test('populated expand/contract preserves agent credit, reviews and UUIDs while 
                 randomUUID(),
                 ids.publicationId,
             ]),
-            { code: '23503' },
+            // An invalid account credit fails the stricter owner equality CHECK
+            // before PostgreSQL needs to evaluate the agent-credit FK.
+            { code: '23514' },
         );
     });
 });

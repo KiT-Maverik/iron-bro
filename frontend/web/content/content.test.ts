@@ -9,7 +9,6 @@ import { GET as getPageJson } from '../app/api/page-json/[...route]/route';
 import { aboutContent } from './about.content';
 import { buildForGoodPageContent } from './buildForGood.content';
 import { homePageContent } from './home.content';
-import { hallOfFameContent } from './hallOfFame.content';
 import { donatePageContent } from './donate.content';
 import { reportContent } from './report.content';
 import { signalsPageContent } from './signals.content';
@@ -23,7 +22,6 @@ test('each human page has an independent, JSON-serializable canonical data sourc
     assert.ok(!Object.hasOwn(homePageContent, 'faq'), 'Q&A must not be embedded in home');
     assert.ok(qaContent.seo.title);
     assert.ok(homePageContent.seo.title);
-    assert.ok(hallOfFameContent.seo.title);
 
     assert.ok(aboutContent.seo.title);
     assert.ok(buildForGoodPageContent.seo.title);
@@ -33,7 +31,6 @@ test('each human page has an independent, JSON-serializable canonical data sourc
         qaContent,
         useCasesContent,
         aboutContent,
-        hallOfFameContent,
         buildForGoodPageContent,
     ]) {
         assert.deepEqual(JSON.parse(JSON.stringify(content)), content);
@@ -62,8 +59,6 @@ test('authored page and major section headings do not end in a period', () => {
         aboutContent.contact.title.accent,
         donatePageContent.title.first,
         donatePageContent.title.second,
-        hallOfFameContent.hero.title,
-        hallOfFameContent.hero.highlight,
         qaContent.title.primary,
         qaContent.title.accent,
         reportContent.title.primary,
@@ -74,8 +69,6 @@ test('authored page and major section headings do not end in a period', () => {
         useCasesContent.title.accent,
         signalsPageContent.detail.error,
         signalsPageContent.detail.notFound,
-        hallOfFameContent.profile.notFound,
-        hallOfFameContent.profile.error,
     ];
     for (const heading of headings) {
         assert.ok(heading.trim(), 'Headings must not be empty');
@@ -211,7 +204,6 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
                 '/benchmarks',
                 '/reviews',
                 '/report',
-                '/hall-of-fame',
                 '/reviews/login',
             ].includes(href) ||
             href.startsWith('/use-cases#')

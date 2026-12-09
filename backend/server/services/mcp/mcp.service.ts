@@ -455,7 +455,6 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                           acceptedChecks: newlyReported.length,
                           reportProgress: response,
                           acceptedSignalIds: response.acceptedSignalIds,
-                          securityBlocked: response.securityBlocked,
                       }
                     : null,
         };
