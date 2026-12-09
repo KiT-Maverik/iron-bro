@@ -30,6 +30,20 @@ test('merged #248 mock backend rejects unsigned or forged OTP trusted-client hea
     }
 });
 
+test('modal OTP rejects cross-origin requests without sending a backend challenge', async ({ request }) => {
+    const denied = await request.post('http://127.0.0.1:3101/api/auth/modal-otp/start', {
+        data: { email: 'verified@example.com' },
+        headers: {
+            origin: 'https://attacker.example',
+            'sec-fetch-site': 'cross-site',
+            'content-type': 'application/json',
+        },
+    });
+    expect(denied.status()).toBe(403);
+    const stats = await (await request.get(authOrigin + '/_stats')).json();
+    expect(stats.start).toBe(0);
+});
+
 test('modal OTP: invalid/expired code, success cookie and authenticated header without navigation', async ({
     page,
     request,
