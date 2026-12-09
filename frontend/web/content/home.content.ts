@@ -369,11 +369,8 @@ export const homePageContent = {
         tagline: 'Better questions. Better evidence. Better code.',
         copyrightPrefix: '©',
         copyrightName: 'Iron Bro',
-        // The first three links form the left column; the last three form the right.
         links: [
             { label: 'Hall of Fame', href: '/hall-of-fame' },
-            // Keep My Reviews discoverable until #249 links it from the working account cabinet.
-            { label: 'My Reviews', href: '/reviews' },
             { label: 'Q&A', href: '/qa' },
             { label: 'Report', href: '/report' },
             { label: 'About', href: '/about' },
