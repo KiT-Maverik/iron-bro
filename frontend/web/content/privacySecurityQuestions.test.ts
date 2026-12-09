@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ReportCheck_Schema, Report_Input_Schema } from '@iron-bro/contracts/mcp';
+import { REVIEW_EXPORT_FORMAT, ReviewExport_Schema } from '@iron-bro/contracts/api';
 
 import { qaContent } from './qa.content';
 import { buildQaAgentPrompt } from './qaAgentPrompt';
@@ -131,6 +132,18 @@ test('integrated but undeployed privacy features and backup risks are labeled wi
     assert.match(privacyAnswer('offline-review-export'), /browser without uploading/i);
     assert.match(privacyAnswer('signal-discussions'), /not structured review reports/i);
     assert.match(privacyAnswer('account-security-identity'), /separate registration integration/i);
+});
+
+test('offline export Q&A matches the only supported unversioned JSON contract', () => {
+    const answer = privacyAnswer('offline-review-export');
+    assert.match(answer, /strict unversioned `ironbro\.review` JSON export/i);
+    assert.match(answer, /`servedOn`.*`checkedOn`.*`reportedOn`/);
+    assert.match(answer, /No v1\/v2 archived formats or version compatibility are supported/i);
+    assert.match(answer, /scorePolicyVersion: observed-v1.*not a file-format version/i);
+    assert.doesNotMatch(answer, /Newly exported files use v2|archived v1 files remain readable/i);
+    assert.equal(REVIEW_EXPORT_FORMAT, 'ironbro.review');
+    assert.equal('version' in ReviewExport_Schema.shape, false);
+    assert.equal(ReviewExport_Schema.shape.scorePolicyVersion.safeParse('observed-v1').success, true);
 });
 
 test('machine-readable Q&A and copyable agent prompt use the same privacy answers', () => {
