@@ -89,7 +89,6 @@ const ownerAgents = () => ({
     ],
 });
 
-
 function verifiedAccess(input) {
     return (
         input.registrationId === registration.registrationId &&
@@ -304,7 +303,6 @@ const server = createServer(async (req, res) => {
         receipts.set(input.idempotencyKey, { action, credentialId, apiKey });
         return respond(res, 200, { credentialId, apiKey });
     }
-
 
     if (req.url === '/api/web/registration/create') {
         if (!signedClient(req)) return respond(res, 403, { code: 'TRUSTED_CLIENT_REQUIRED' });

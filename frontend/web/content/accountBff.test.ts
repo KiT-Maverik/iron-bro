@@ -120,7 +120,11 @@ test('BFF produces no-store secret delivery only on generate/rotate and strips b
                 : action === 'ack'
                   ? { credentialId, idempotencyKey }
                   : params;
-        const result = await handleAccountMutation(mutation(action, input as Record<string, string>), context(action), deps(backend));
+        const result = await handleAccountMutation(
+            mutation(action, input as Record<string, string>),
+            context(action),
+            deps(backend),
+        );
         assert.equal(result.status, 200);
         assert.equal(result.headers.get('cache-control'), 'private, no-store');
         assert.equal(result.headers.get('set-cookie'), null);

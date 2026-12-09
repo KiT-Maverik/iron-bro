@@ -82,8 +82,7 @@ export async function handleAccountMutation(
 ): Promise<NextResponse> {
     const { action } = await context.params;
     if (!['generate', 'rotate', 'revoke', 'ack'].includes(action)) return json({ code: 'NOT_FOUND' }, 404);
-    if (!sameOriginForm(request))
-        return json({ code: 'FORBIDDEN' }, 403);
+    if (!sameOriginForm(request)) return json({ code: 'FORBIDDEN' }, 403);
     const token = request.cookies.get(deps.ownerCookie)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
     let payload: unknown;

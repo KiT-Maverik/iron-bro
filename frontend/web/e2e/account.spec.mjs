@@ -126,7 +126,9 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
         } else await route.continue();
     });
     await page.getByRole('button', { name: 'Generate new API key' }).click();
-    await expect(page.getByRole('alert').filter({ hasText: 'Network response lost' })).toContainText('Network response lost');
+    await expect(page.getByRole('alert').filter({ hasText: 'Network response lost' })).toContainText(
+        'Network response lost',
+    );
     expect((await stats(request)).keyCreates).toBe(1);
     await page.getByRole('button', { name: 'Generate new API key' }).click();
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
