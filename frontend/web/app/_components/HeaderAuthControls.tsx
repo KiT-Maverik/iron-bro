@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
 import { loginActions, type LoginMode } from './navigationLoginContract';
 import siteStyles from '../page.module.css';
@@ -289,9 +290,9 @@ export function HeaderAuthControls({
             <button ref={trigger} className={styles.loginButton} type="button" onClick={() => setOpen(true)}>
                 Log in
             </button>
-            <a className={siteStyles.donateNav} href="/register">
+            <Link className={siteStyles.donateNav} href="/register">
                 Sign up
-            </a>
+            </Link>
             {open && (
                 <dialog
                     ref={dialog}
@@ -540,7 +541,7 @@ export function HeaderAuthControls({
                             </form>
                         )}
                         <div className={styles.footer}>
-                            New here? <a href="/register">Sign up</a>
+                            New here? <Link href="/register">Sign up</Link>
                             {' · '}
                             <a href="/login">Full login page</a>
                         </div>

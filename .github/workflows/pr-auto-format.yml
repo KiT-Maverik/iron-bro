@@ -1,114 +1,115 @@
 name: PR Auto-format
 
 on:
-  pull_request:
-    # Agents can iterate freely in draft; format once when review starts.
-    types: [ready_for_review]
-    branches:
-      - develop
-      - 'integration/**'
+    pull_request:
+        # Agents can iterate freely in draft; format once when review starts.
+        types: [ready_for_review]
+        branches:
+            - develop
+            - 'integration/**'
+            - feat/claim-email-x-registration-funnel
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: pr-auto-format-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+    group: pr-auto-format-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
 
 jobs:
-  format:
-    # Never push formatter commits into release or integration baselines.
-    if: >-
-      github.event.pull_request.head.ref != 'develop' &&
-      github.event.pull_request.head.ref != 'master' &&
-      !startsWith(github.event.pull_request.head.ref, 'integration/')
-    name: PR Auto-format / fix
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check out exact PR head
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: npm
-
-      - name: Install pinned formatter without running package scripts
-        run: npm ci --silent --ignore-scripts --no-audit --no-fund
-
-      - name: Auto-format only changed PR files
+    format:
+        # Never push formatter commits into release or integration baselines.
         if: >-
-          github.event.pull_request.head.ref != 'develop' &&
-          github.event.pull_request.head.ref != 'master' &&
-          !startsWith(github.event.pull_request.head.ref, 'integration/')
-        shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          git diff --name-only --diff-filter=ACMR -z "$BASE_SHA...HEAD" \
-            | xargs -0 -r -n 100 ./node_modules/.bin/prettier --write --log-level warn --ignore-unknown --
+            github.event.pull_request.head.ref != 'develop' &&
+            github.event.pull_request.head.ref != 'master' &&
+            !startsWith(github.event.pull_request.head.ref, 'integration/')
+        name: PR Auto-format / fix
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: Check out exact PR head
+              uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.event.pull_request.head.sha }}
+                  fetch-depth: 0
+                  persist-credentials: false
 
-      - name: Stage formatter changes
-        id: changes
-        shell: bash
-        run: |
-          set -euo pipefail
-          git add -u
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Changed files are already formatted."
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            git diff --cached --name-only
-          fi
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: '22'
+                  cache: npm
 
-      - name: Require fork contributors to format their own PRs
-        if: >-
-          steps.changes.outputs.changed == 'true' &&
-          github.event.pull_request.head.repo.full_name != github.repository
-        shell: bash
-        run: |
-          echo "::error::Formatting changes needed; cannot push to a fork."
-          exit 1
+            - name: Install pinned formatter without running package scripts
+              run: npm ci --silent --ignore-scripts --no-audit --no-fund
 
-      # Reuse the GitHub App from Svitlo (it may be renamed Code Formatter).
-      # Install it on iron-bro and add the same repository-level variable/secret:
-      # vars.PR_FORMATTER_APP_CLIENT_ID
-      # secrets.PR_FORMATTER_APP_PRIVATE_KEY
-      - name: Create formatter GitHub App token
-        if: >-
-          steps.changes.outputs.changed == 'true' &&
-          github.event.pull_request.head.repo.full_name == github.repository
-        id: formatter-app
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.PR_FORMATTER_APP_CLIENT_ID }}
-          private-key: ${{ secrets.PR_FORMATTER_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-workflows: write
+            - name: Auto-format only changed PR files
+              if: >-
+                  github.event.pull_request.head.ref != 'develop' &&
+                  github.event.pull_request.head.ref != 'master' &&
+                  !startsWith(github.event.pull_request.head.ref, 'integration/')
+              shell: bash
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  set -euo pipefail
+                  git diff --name-only --diff-filter=ACMR -z "$BASE_SHA...HEAD" \
+                    | xargs -0 -r -n 100 ./node_modules/.bin/prettier --write --log-level warn --ignore-unknown --
 
-      - name: Commit formatting fixes to PR branch
-        if: >-
-          steps.changes.outputs.changed == 'true' &&
-          github.event.pull_request.head.repo.full_name == github.repository
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.formatter-app.outputs.token }}
-          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
-        run: |
-          set -euo pipefail
-          git config user.name "${{ steps.formatter-app.outputs.app-slug }}[bot]"
-          git config user.email "${{ steps.formatter-app.outputs.app-slug }}[bot]@users.noreply.github.com"
-          git -c core.hooksPath=/dev/null commit --quiet -m "style: auto-format changed PR files"
-          authorization=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $authorization" \
-            push --quiet origin "HEAD:refs/heads/$PR_HEAD_REF"
+            - name: Stage formatter changes
+              id: changes
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  git add -u
+                  if git diff --cached --quiet; then
+                    echo "changed=false" >> "$GITHUB_OUTPUT"
+                    echo "Changed files are already formatted."
+                  else
+                    echo "changed=true" >> "$GITHUB_OUTPUT"
+                    git diff --cached --name-only
+                  fi
 
-      # The GitHub App push fires regular pull_request.synchronize CI checks.
+            - name: Require fork contributors to format their own PRs
+              if: >-
+                  steps.changes.outputs.changed == 'true' &&
+                  github.event.pull_request.head.repo.full_name != github.repository
+              shell: bash
+              run: |
+                  echo "::error::Formatting changes needed; cannot push to a fork."
+                  exit 1
+
+            # Reuse the GitHub App from Svitlo (it may be renamed Code Formatter).
+            # Install it on iron-bro and add the same repository-level variable/secret:
+            # vars.PR_FORMATTER_APP_CLIENT_ID
+            # secrets.PR_FORMATTER_APP_PRIVATE_KEY
+            - name: Create formatter GitHub App token
+              if: >-
+                  steps.changes.outputs.changed == 'true' &&
+                  github.event.pull_request.head.repo.full_name == github.repository
+              id: formatter-app
+              uses: actions/create-github-app-token@v3
+              with:
+                  client-id: ${{ vars.PR_FORMATTER_APP_CLIENT_ID }}
+                  private-key: ${{ secrets.PR_FORMATTER_APP_PRIVATE_KEY }}
+                  permission-contents: write
+                  permission-workflows: write
+
+            - name: Commit formatting fixes to PR branch
+              if: >-
+                  steps.changes.outputs.changed == 'true' &&
+                  github.event.pull_request.head.repo.full_name == github.repository
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ steps.formatter-app.outputs.token }}
+                  PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+              run: |
+                  set -euo pipefail
+                  git config user.name "${{ steps.formatter-app.outputs.app-slug }}[bot]"
+                  git config user.email "${{ steps.formatter-app.outputs.app-slug }}[bot]@users.noreply.github.com"
+                  git -c core.hooksPath=/dev/null commit --quiet -m "style: auto-format changed PR files"
+                  authorization=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+                  git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $authorization" \
+                    push --quiet origin "HEAD:refs/heads/$PR_HEAD_REF"
+
+            # The GitHub App push fires regular pull_request.synchronize CI checks.
