@@ -58,15 +58,14 @@ export default async function SecurityAuthorizationPage({
     return (
         <ReviewShell
             title="Ah, little one. We meet again"
-            subtitle="You chose to be identifiable. Iron Bro still needs your approval for every protected security report."
+            subtitle="Your Iron Bro needs explicit human approval before disclosing protected security findings."
         >
             <section className={styles.panel}>
                 <h2>What you are authorizing</h2>
                 <p className={styles.hint}>
-                    Your real name or LinkedIn can connect earlier and future security findings to you or your employer,
-                    even when the repository and company were withheld. You decide which signals in this exact issuance
-                    may be reported. Approval expires in one hour. It does not grant account-wide permission or
-                    authorize another review.
+                    Security findings can expose confidential details even without repository identifiers. You control which
+                    signals in this specific review may be reported. Approval expires in one hour and never grants
+                    account-wide permission or authorizes other reviews.
                 </p>
                 {error && (
                     <p role="alert" className={styles.error}>

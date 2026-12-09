@@ -45,8 +45,3 @@ export type UnifiedQueryOptions<
 
 export type UnifiedQueryResult<ResponsePayload, TError = Error> = UseQueryResult<ResponsePayload, TError>;
 
-/** Ranked reporter and profile queries are separate from signal category caches. */
-export const reporterQueryKeys = {
-    list: (limit: number, offset: number) => ['listReporters', limit, offset] as const,
-    detail: (id: string, limit: number, offset: number) => ['getReporter', id, limit, offset] as const,
-};
