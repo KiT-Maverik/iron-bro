@@ -484,9 +484,17 @@ export async function verifyRegistrationX(raw: unknown) {
     const ready = await db.transaction(async (tx) => {
         const row = await readDraft(tx, input);
         verifyProof(input.proof, row.id, row.emailVerifiedAt);
+        const replay = await claimReplay(tx, 'x/verify', input.idempotencyKey, {
+            registrationId: input.registrationId, accessToken: input.accessToken,
+            proof: input.proof, postId: input.postId,
+        }, row.id);
+        if (cachedResult(replay)) return { alreadyVerified: true as const, replay };
         if (!row.xStartedAt) throw unavailable();
         if (row.xVerifiedAt) {
-            if (row.xPostId === input.postId) return { alreadyVerified: true as const };
+            if (row.xPostId === input.postId) {
+                await saveReplay(tx, replay, { verified: true });
+                return { alreadyVerified: true as const, replay };
+            }
             throw new McpHttpError(409, 'X_ALREADY_VERIFIED', 'This registration has a verified post');
         }
         const [priorUse] = await tx.select({ postId: RegistrationUsedXPosts_Table.postId })
@@ -519,6 +527,7 @@ export async function verifyRegistrationX(raw: unknown) {
             alreadyVerified: false as const,
             emailVerifiedAt: row.emailVerifiedAt!,
             challenge: codeChallenge(row.id),
+            replay,
         };
     });
     if (ready.alreadyVerified) return { verified: true as const };
@@ -556,6 +565,7 @@ export async function verifyRegistrationX(raw: unknown) {
                 })
                 .where(eq(RegistrationDrafts_Table.id, row.id));
             await countStep(tx, row.source, 'xVerified', verifiedAt);
+            await saveReplay(tx, ready.replay, { verified: true });
         });
         return { verified: true as const }; // No agent principal, owner or key yet.
     } catch (error) {
@@ -576,6 +586,7 @@ export async function verifyRegistrationX(raw: unknown) {
                     isNull(RegistrationDrafts_Table.xVerifiedAt),
                 ),
             );
+        if (error instanceof McpHttpError) await failReplay(ready.replay, error);
         throw error;
     }
 }
