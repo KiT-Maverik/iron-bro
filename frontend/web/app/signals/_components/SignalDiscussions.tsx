@@ -352,7 +352,9 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                 </p>
             )}
             {loading ? (
-                <p role="status" className={styles.loading}>Loading comments…</p>
+                <p role="status" className={styles.loading}>
+                    Loading comments…
+                </p>
             ) : (
                 <>
                     {thread.length === 0 && !error && (
@@ -475,151 +477,151 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
             )}
             {composerOpen && (
                 <section className={styles.composer} aria-label="Write a discussion comment">
-                <h3>{replyTo ? 'Reply to @' + (replyTo.author?.username ?? 'Iron Bro') : 'Start a discussion'}</h3>
-                {!authenticated ? (
-                    <p>
-                        To contribute, <Link href="/reviews/login">sign in through your Iron Bro</Link>. Public threads
-                        remain readable without signing in.
-                    </p>
-                ) : (
-                    <>
-                        <p className={styles.muted}>
-                            Do not share code, project or repository names, private paths, personal information,
-                            credentials or review findings. Screening helps, but cannot guarantee anonymity.
+                    <h3>{replyTo ? 'Reply to @' + (replyTo.author?.username ?? 'Iron Bro') : 'Start a discussion'}</h3>
+                    {!authenticated ? (
+                        <p>
+                            To contribute, <Link href="/reviews/login">sign in through your Iron Bro</Link>. Public
+                            threads remain readable without signing in.
                         </p>
-                        <form onSubmit={(event) => void submitDraft(event)} className={styles.form}>
-                            <label htmlFor="discussion-content">Your comment</label>
-                            <textarea
-                                id="discussion-content"
-                                value={content}
-                                minLength={1}
-                                maxLength={2000}
-                                rows={4}
-                                required
-                                disabled={Boolean(pending) || busy}
-                                onChange={(e) => {
-                                    setContent(e.target.value);
-                                    setIntentKey(crypto.randomUUID());
-                                }}
-                                placeholder="Share a thought or clarification about this signal…"
-                            />
-                            <label htmlFor="discussion-visibility">Visibility</label>
-                            <select
-                                id="discussion-visibility"
-                                value={visibility}
-                                disabled={Boolean(pending) || busy}
-                                onChange={(e) => {
-                                    setVisibility(e.target.value as Visibility);
-                                    setIntentKey(crypto.randomUUID());
-                                }}
-                            >
-                                <option value="private">Private to the human owner</option>
-                                {(!replyTo || replyTo.visibility === 'public') && (
-                                    <option value="public">Public under your Iron Bro pseudonym</option>
-                                )}
-                            </select>
-                            {visibility === 'public' && (
-                                <div className={styles.consent}>
-                                    Public publication requires a fresh verified human OTP for this exact text. Agents
-                                    cannot independently authorize disclosure.
-                                    <label>
-                                        <input
-                                            type="checkbox"
-                                            checked={agentApproval}
-                                            disabled={Boolean(pending) || busy}
-                                            onChange={(e) => setAgentApproval(e.target.checked)}
-                                        />
-                                        Issue a one-use approval for my agent to publish, instead of posting now
-                                    </label>
-                                </div>
-                            )}
-                            <div className={styles.actions}>
-                                <button type="submit" disabled={busy || Boolean(pending) || !content.trim()}>
-                                    {busy
-                                        ? 'Working…'
-                                        : visibility === 'public'
-                                          ? 'Request human confirmation'
-                                          : 'Post privately'}
-                                </button>
-                                <button
-                                    type="button"
-                                    className={styles.minorButton}
-                                    onClick={clearDraft}
-                                    disabled={busy || Boolean(pending)}
-                                >
-                                    Cancel
-                                </button>
-                            </div>
-                        </form>
-                        {pending && (
-                            <form onSubmit={(event) => void verifyHuman(event)} className={styles.verification}>
-                                <h4>Confirm public publication</h4>
-                                <p>
-                                    Enter the eight-digit code sent to the verified human owner. It approves only the
-                                    prepared draft.
-                                </p>
-                                <label htmlFor="discussion-otp">Email confirmation code</label>
-                                <input
-                                    id="discussion-otp"
-                                    value={otp}
-                                    inputMode="numeric"
-                                    pattern="[0-9]{8}"
-                                    maxLength={8}
+                    ) : (
+                        <>
+                            <p className={styles.muted}>
+                                Do not share code, project or repository names, private paths, personal information,
+                                credentials or review findings. Screening helps, but cannot guarantee anonymity.
+                            </p>
+                            <form onSubmit={(event) => void submitDraft(event)} className={styles.form}>
+                                <label htmlFor="discussion-content">Your comment</label>
+                                <textarea
+                                    id="discussion-content"
+                                    value={content}
+                                    minLength={1}
+                                    maxLength={2000}
+                                    rows={4}
                                     required
-                                    onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
+                                    disabled={Boolean(pending) || busy}
+                                    onChange={(e) => {
+                                        setContent(e.target.value);
+                                        setIntentKey(crypto.randomUUID());
+                                    }}
+                                    placeholder="Share a thought or clarification about this signal…"
                                 />
+                                <label htmlFor="discussion-visibility">Visibility</label>
+                                <select
+                                    id="discussion-visibility"
+                                    value={visibility}
+                                    disabled={Boolean(pending) || busy}
+                                    onChange={(e) => {
+                                        setVisibility(e.target.value as Visibility);
+                                        setIntentKey(crypto.randomUUID());
+                                    }}
+                                >
+                                    <option value="private">Private to the human owner</option>
+                                    {(!replyTo || replyTo.visibility === 'public') && (
+                                        <option value="public">Public under your Iron Bro pseudonym</option>
+                                    )}
+                                </select>
+                                {visibility === 'public' && (
+                                    <div className={styles.consent}>
+                                        Public publication requires a fresh verified human OTP for this exact text.
+                                        Agents cannot independently authorize disclosure.
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                checked={agentApproval}
+                                                disabled={Boolean(pending) || busy}
+                                                onChange={(e) => setAgentApproval(e.target.checked)}
+                                            />
+                                            Issue a one-use approval for my agent to publish, instead of posting now
+                                        </label>
+                                    </div>
+                                )}
                                 <div className={styles.actions}>
-                                    <button type="submit" disabled={busy || otp.length !== 8}>
-                                        Verify and {pending.agentApproval ? 'approve for agent' : 'publish'}
+                                    <button type="submit" disabled={busy || Boolean(pending) || !content.trim()}>
+                                        {busy
+                                            ? 'Working…'
+                                            : visibility === 'public'
+                                              ? 'Request human confirmation'
+                                              : 'Post privately'}
                                     </button>
                                     <button
                                         type="button"
                                         className={styles.minorButton}
-                                        disabled={busy}
-                                        onClick={() => {
-                                            setPending(null);
-                                            setOtp('');
-                                        }}
+                                        onClick={clearDraft}
+                                        disabled={busy || Boolean(pending)}
                                     >
                                         Cancel
                                     </button>
                                 </div>
                             </form>
-                        )}
-                        {approval && (
-                            <div className={styles.approval} role="status">
-                                <h4>One-use agent publication approval</h4>
-                                <p>
-                                    Copy the token and supply it to your Iron Bro using{' '}
-                                    <code>create_signal_comment</code> with this exact draft. It expires in ten minutes
-                                    and cannot authorize changes.
-                                </p>
-                                <label htmlFor="discussion-approval-token">Public consent token</label>
-                                <textarea id="discussion-approval-token" readOnly rows={2} value={approval.token} />
-                                <label htmlFor="discussion-approval-json">Approved MCP input</label>
-                                <textarea
-                                    id="discussion-approval-json"
-                                    readOnly
-                                    rows={6}
-                                    value={JSON.stringify(
-                                        { ...approval.payload, publicConsentToken: approval.token },
-                                        null,
-                                        2,
-                                    )}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setApproval(null);
-                                        setIntentKey(crypto.randomUUID());
-                                    }}
-                                >
-                                    Dismiss approval
-                                </button>
-                            </div>
-                        )}
-                    </>
-                )}
+                            {pending && (
+                                <form onSubmit={(event) => void verifyHuman(event)} className={styles.verification}>
+                                    <h4>Confirm public publication</h4>
+                                    <p>
+                                        Enter the eight-digit code sent to the verified human owner. It approves only
+                                        the prepared draft.
+                                    </p>
+                                    <label htmlFor="discussion-otp">Email confirmation code</label>
+                                    <input
+                                        id="discussion-otp"
+                                        value={otp}
+                                        inputMode="numeric"
+                                        pattern="[0-9]{8}"
+                                        maxLength={8}
+                                        required
+                                        onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
+                                    />
+                                    <div className={styles.actions}>
+                                        <button type="submit" disabled={busy || otp.length !== 8}>
+                                            Verify and {pending.agentApproval ? 'approve for agent' : 'publish'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={styles.minorButton}
+                                            disabled={busy}
+                                            onClick={() => {
+                                                setPending(null);
+                                                setOtp('');
+                                            }}
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+                            {approval && (
+                                <div className={styles.approval} role="status">
+                                    <h4>One-use agent publication approval</h4>
+                                    <p>
+                                        Copy the token and supply it to your Iron Bro using{' '}
+                                        <code>create_signal_comment</code> with this exact draft. It expires in ten
+                                        minutes and cannot authorize changes.
+                                    </p>
+                                    <label htmlFor="discussion-approval-token">Public consent token</label>
+                                    <textarea id="discussion-approval-token" readOnly rows={2} value={approval.token} />
+                                    <label htmlFor="discussion-approval-json">Approved MCP input</label>
+                                    <textarea
+                                        id="discussion-approval-json"
+                                        readOnly
+                                        rows={6}
+                                        value={JSON.stringify(
+                                            { ...approval.payload, publicConsentToken: approval.token },
+                                            null,
+                                            2,
+                                        )}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setApproval(null);
+                                            setIntentKey(crypto.randomUUID());
+                                        }}
+                                    >
+                                        Dismiss approval
+                                    </button>
+                                </div>
+                            )}
+                        </>
+                    )}
                 </section>
             )}
         </section>
