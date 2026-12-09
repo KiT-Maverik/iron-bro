@@ -84,9 +84,18 @@ INSERT INTO review_session_statistics (review_session_id, parameter, value, coun
 SELECT id, 'userNote', 'provided', 1 FROM review_sessions WHERE name = 'privacy-notes-review';
 INSERT INTO review_session_statistics (review_session_id, parameter, value, count)
 SELECT id, 'checkStatus', 'served', 1 FROM review_sessions WHERE name = 'privacy-notes-review';
+INSERT INTO threshold_policies (user_id)
+SELECT id FROM users WHERE auth_issuer = 'privacy-notes-smoke';
+INSERT INTO threshold_rules (policy_user_id, position, kind, parameter, value, unit, operator, threshold)
+SELECT id, 0, 'statistic', 'userNote', 'provided', 'count', 'gte', 1
+FROM users WHERE auth_issuer = 'privacy-notes-smoke';
+INSERT INTO threshold_rules (policy_user_id, position, kind, parameter, value, unit, operator, threshold)
+SELECT id, 1, 'statistic', 'signalFeedback', 'ok', 'count', 'gte', 1
+FROM users WHERE auth_issuer = 'privacy-notes-smoke';
 SQL
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks WHERE user_note IS NOT NULL")" = 2
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_statistics WHERE parameter='userNote'")" = 2
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM threshold_rules WHERE parameter='userNote'")" = 1
 # Exact non-note key/value/count snapshots, including historical NULL feedback.
 checksum() {
   psql "$upgrade_url" -XAtc "
@@ -113,6 +122,9 @@ psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewNote
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM information_schema.columns WHERE table_name='review_checks' AND column_name IN ('user_note','signal_feedback_note')")" = 0
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_statistics WHERE parameter='userNote'")" = 0
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_session_statistics WHERE parameter='userNote'")" = 0
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM threshold_rules WHERE parameter='userNote'")" = 0
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM threshold_rules WHERE parameter='signalFeedback' AND value='ok' AND position=1")" = 1
+test "$(psql "$upgrade_url" -XAtc "SELECT revision FROM threshold_policies")" = 1
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks")" = 3
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks WHERE signal_feedback IS NULL")" = 2
 test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks WHERE agent_suggested_verdict='fix-now' AND human_validation='validated' AND model_provenance->>'codeOrigin'='ai'")" = 1
