@@ -451,12 +451,17 @@ export async function getSignalComments(
     }
     const [principal] = userId
         ? await db
-              .select({ ownerId: Ironbros_Table.ownerMeatbagId })
+              .select({
+                  ownerId: Ironbros_Table.ownerMeatbagId,
+                  claimedAt: Ironbros_Table.claimedAt,
+              })
               .from(Ironbros_Table)
               .where(eq(Ironbros_Table.userId, userId))
               .limit(1)
         : [];
-    const ownerId = principal?.ownerId ?? null;
+    // A valid browser session may outlive an ownership revocation. Never rely on
+    // the stored owner FK alone to authorize owner-private discussion history.
+    const ownerId = principal?.claimedAt ? (principal.ownerId ?? null) : null;
     const visibility: SQL =
         input.visibility === 'public'
             ? eq(SignalComments_Table.visibility, 'public')
