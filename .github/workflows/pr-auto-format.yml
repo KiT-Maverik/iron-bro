@@ -17,6 +17,11 @@ concurrency:
 
 jobs:
   format:
+    # Never push formatter commits into release or integration baselines.
+    if: >-
+      github.event.pull_request.head.ref != 'develop' &&
+      github.event.pull_request.head.ref != 'master' &&
+      !startsWith(github.event.pull_request.head.ref, 'integration/')
     name: PR Auto-format / fix
     runs-on: ubuntu-latest
     timeout-minutes: 15
