@@ -7,6 +7,8 @@ import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/securi
 import {
     WebSafeguardPolicy_UpdateRequest_Schema,
     WebSafeguardPolicies_Response_Schema,
+    WebReporterProfile_CreateRequest_Schema,
+    WebReporterProfile_UpdateRequest_Schema,
 } from '@iron-bro/contracts/api';
 import {
     currentIdentityVersion,
@@ -18,11 +20,6 @@ import {
     issueHumanStepUpChallenge,
     requireHumanStepUp,
 } from '../services/security/humanStepUp.service.js';
-import {
-    WebReporterProfile_CreateRequest_Schema,
-    WebReporterProfile_UpdateRequest_Schema,
-} from '@iron-bro/contracts/api';
-
 export const webSecurityGrantRouter = Router();
 /**
  * Authorization bearer is obtained exclusively from the HttpOnly web session
