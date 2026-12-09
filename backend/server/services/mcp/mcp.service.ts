@@ -35,9 +35,9 @@ import {
     isSafeProtectedSecurityWithheld,
     securityAuthorizationPath,
     protectedSecurityWithheldCheckIds,
-    effectiveRequiresHumanApproval,
 } from '../security/securityReportPolicy.js';
 import { lockSafeguardPolicyOwner, readSafeguardOverrides } from '../security/safeguardPolicy.service.js';
+import { resolveIssuedSafeguardChecks } from '../security/issuedCheckSafeguard.service.js';
 import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
 import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
 import { autoCompleteFrozenReview } from './reviewSession.service.js';
@@ -228,9 +228,8 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
         }
-        // Derive categories from trusted published issued signal records, never
-        // MCP flags. Lock the owner row before policy reads: policy updates
-        // serialize with report enforcement even when no override row exists.
+        // Use the persisted issued revision, never mutable catalog or MCP flags.
+        // Owner locks serialize policy changes even without override rows.
         const humanOwnerId = await lockSafeguardPolicyOwner(tx, userId, 'share', true);
         const persistedOverrides = await readSafeguardOverrides(tx, userId);
         // Legacy, migrated or temporarily unclaimed principals may continue
@@ -239,12 +238,9 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         const overrides = humanOwnerId
             ? persistedOverrides
             : new Map([...persistedOverrides].filter(([, enabled]) => enabled));
-        const issuedCategories = await tx
-            .select({ signalId: ReviewChecks_Table.signalId, category: Signals_Table.category })
-            .from(ReviewChecks_Table)
-            .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-            .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
-        const categories = new Map(issuedCategories.map((item) => [item.signalId, item.category]));
+        const issuedMetadata = await resolveIssuedSafeguardChecks(tx, session.id, overrides);
+        const categories = new Map(issuedMetadata.map((item) => [item.signalId, item.category]));
+        const safeguardBySignal = new Map(issuedMetadata.map((item) => [item.signalId, item.requiresHumanApproval]));
 
         const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks);
         // A security withheld result can bypass the ordinary withholding gate,
@@ -271,7 +267,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         const blockedSignalIds = input.checks
             .filter(
                 (check) =>
-                    effectiveRequiresHumanApproval(categories.get(check.signalId) ?? '', overrides) &&
+                    safeguardBySignal.get(check.signalId) === true &&
                     issued.get(check.signalId)?.checkStatus === 'served' &&
                     check.checkStatus !== 'withheld' &&
                     !scopedGrant.has(check.signalId),

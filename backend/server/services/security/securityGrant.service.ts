@@ -1,31 +1,20 @@
 import { and, eq } from 'drizzle-orm';
 import {
-    ReviewChecks_Table,
     SignalDeliveries_Table,
     ReviewSessions_Table,
-    Signals_Table,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { issueSecurityGrant, securityOwnerBinding } from './securityReportJwt.js';
-import { effectiveRequiresHumanApproval } from './securityReportPolicy.js';
+import { resolveIssuedSafeguardChecks } from './issuedCheckSafeguard.service.js';
 import { lockSafeguardPolicyOwner, readSafeguardOverrides } from './safeguardPolicy.service.js';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 async function scopedSecurityChecks(tx: Transaction, requestId: string, overrides: ReadonlyMap<string, boolean>) {
-    const pending = await tx
-        .select({
-            signalId: ReviewChecks_Table.signalId,
-            category: Signals_Table.category,
-            name: Signals_Table.name,
-            summary: Signals_Table.summary,
-        })
-        .from(ReviewChecks_Table)
-        .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-        .where(and(eq(ReviewChecks_Table.signalDeliveryId, requestId), eq(ReviewChecks_Table.checkStatus, 'served')));
-    return pending
-        .filter((item) => effectiveRequiresHumanApproval(item.category, overrides))
+    const issued = await resolveIssuedSafeguardChecks(tx, requestId, overrides);
+    return issued
+        .filter((item) => item.checkStatus === 'served' && item.requiresHumanApproval)
         .map(({ signalId, category, name, summary }) => ({ signalId, category, name, summary }));
 }
 
