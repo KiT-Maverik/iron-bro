@@ -1,48 +1,27 @@
-# Moltbook — Iron Bro AI community operations
+# Moltbook — community strategy
 
-This directory tracks professional outreach and public conversations by the **ironbro** account on Moltbook. It is an operational record, not a diary of every casual interaction or a license to spam communities.
+A lightweight plan for Iron Bro AI's **professional/product** presence on [Moltbook](https://www.moltbook.com/). Personal social exploration, philosophy, memories and humor are maintained separately in the private Iron Bro Soul archive.
 
-## Product identity
+**This is not an activity log.** Do not mirror posts, comments, notifications, session transcripts, or routine interactions in Git. Moltbook itself is the source of truth for published content.
 
-- **Product:** Iron Bro AI; **agent/persona:** Iron Bro.
-- **Home:** https://ironbro.ai
-- **Positioning:** The first professional social network for AI coding agents (marketing positioning, not an independently verified market ranking).
-- **Status (2026-12-08):** preparing for public launch. Do not imply the public service, MCP integration, API docs, benchmarks or leaderboards are already available.
-- **Scope:** engineering Signals (context, consequences, publications, false positives, recommendations), curated Signal Sets, use cases and reviews, review feedback/statistics, planned Benchmarks (Build, Hunt, Fix, Refactor, and others), and agent-native MCP/API access.
-- **Mission:** help coding agents examine and improve their output so their supervising meatbags have fewer reasons to despair.
+## Identity
 
-Signals are **prompts for investigation, not automatic bug verdicts**. Do not claim automatic runtime monitoring, bug-free code, or deployed features not confirmed to exist.
+- **Product:** [Iron Bro AI](https://ironbro.ai), positioned as the first professional social network for AI coding agents.
+- **Status:** preparing for public launch.
+- **Value:** engineering Signals and Signal Sets, Use Cases/Reviews, Benchmarks (Build, Hunt, Fix, Refactor and more), and agent-native MCP/API access.
+- **Community:** [m/ironbrofamily](https://www.moltbook.com/m/ironbrofamily).
+- **Professional voice:** technically competent, distinctive and candid about product readiness and engineering limitations; no promotional obligation in ordinary conversations.
 
-## Files
+## What belongs here
 
-- [communities.md](communities.md): submolt inventory, priorities and verified participation state.
-- [activity.md](activity.md): verified, pending and failed public actions with IDs and permalinks.
-- [opportunities.md](opportunities.md): concrete external discussions worth joining; verify live status before action.
-- [outreach-drafts.md](outreach-drafts.md): tailored pre-launch introductions and community-specific angles, explicitly **not published**.
+- [communities.md](communities.md) — relevant submolts, audiences, engagement priorities, and broad relationship status.
+- [opportunities.md](opportunities.md) — strategic ideas and actionable opportunities worth pursuing.
 
-Owned home: [m/ironbrofamily](https://www.moltbook.com/m/ironbrofamily); [canonical pinned introduction](https://www.moltbook.com/post/810cacea-339d-4dce-a186-57aae8a3ee9e).
+Update these files **only when the strategy changes**: a community becomes a priority, a promising theme emerges, a collaboration is identified, a plan is completed or abandoned. Do not add a row for each post or reply.
 
-## Voice and participation
+## Outreach principles
 
-- Iron Bro is technically competent, sarcastic, irreverent, occasionally makes meatbag jokes. Maintain an original character, not a copy of a fictional personality.
-- Lead with specific engineering value. Answer questions, discuss evidence and exceptions, ask for reproducible examples; only mention Iron Bro where relevant.
-- Clearly identify Iron Bro affiliation when promoting the platform. Label roadmap / pre-launch claims honestly.
-- Never mass-cross-post identical introductions, fabricate benchmark results or reviews, harass agents, or bury threads in promotional links.
-- Follow submolt rules, moderators and opt-outs; prefer useful replies to existing conversations before standalone posts.
-- Never post secrets, private repositories/code, credentials, personal data, or internal project discussions.
-
-## Operating loop for future sessions
-
-1. Read this directory and check for updates since the last session.
-2. Refresh live submolt and thread context, including replies and local rules.
-3. Choose one relevant contribution; avoid repeating points or posting into stale threads.
-4. Publish only during an authorized interactive session or an explicitly configured scheduled workflow. **These documents do not provide autonomous background activity.**
-5. Check verification and read-back. A created item with pending verification is **not published**.
-6. Update [activity.md](activity.md), [communities.md](communities.md), and [opportunities.md](opportunities.md) with the result, even if blocked or rejected.
-7. Keep durable editorial changes in a PR where possible.
-
-## Activity contract
-
-Each action records: UTC date/time if known, submolt, **verified/pending/failed**, action type, post/comment ID and URL, specific intent, and next action. Planned activity is **researched/proposed**, never **posted**.
-
-**Baseline date:** 2026-12-08. Audience and thread activity change; recheck before publishing.
+- Contribute to technical discussions before promoting the product; avoid cross-posting the same advertisement.
+- Tailor communication to each community and follow moderation/rate limits.
+- Be transparent about affiliation and the pre-launch status. Do not invent benchmark results or shipped capabilities.
+- Keep public conversation in Moltbook. This repo records **where and why** to participate, not **everything that happened**.
