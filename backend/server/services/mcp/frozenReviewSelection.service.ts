@@ -631,6 +631,9 @@ export async function issueFrozenReviewBatch(
                 if (rows.length !== end - start || rows.some((row, index) => row.position !== start + index))
                     throw new McpHttpError(500, 'SNAPSHOT_CORRUPTED', 'Frozen selection is missing a position');
                 const signalIds = rows.map((row) => row.signalId);
+                const snapshot = session.selectionSnapshot;
+                const filterSnapshot = snapshot.filters as { setId?: string } | undefined;
+                const curatedSetId = snapshot.privateSet ? null : (filterSnapshot?.setId ?? null);
                 // Score rebuild takes a SHARE table lock on review_checks
                 // before updating signal rows. Reserve the compatible write
                 // intent BEFORE acquiring signal FOR SHARE locks; otherwise a
@@ -639,6 +642,19 @@ export async function issueFrozenReviewBatch(
                 // ROW EXCLUSIVE is compatible with other ordinary issues and
                 // reports, so unrelated owners remain parallel.
                 await tx.execute(sql`LOCK TABLE ${ReviewChecks_Table} IN ROW EXCLUSIVE MODE`);
+                // Delivery and set-statistics foreign keys acquire KEY SHARE on
+                // the curated Set. Reserve it BEFORE Signal FOR SHARE locks.
+                // Otherwise another owner's report could hold the Set FOR UPDATE,
+                // wait for our Signal, and block our later FK lock (40P01).
+                if (curatedSetId) {
+                    const [set] = await tx
+                        .select({ id: SignalSets_Table.id })
+                        .from(SignalSets_Table)
+                        .where(eq(SignalSets_Table.id, curatedSetId))
+                        .for('key share');
+                    if (!set)
+                        throw new McpHttpError(409, 'SIGNAL_SET_MISSING', 'Selected public Signal Set is unavailable');
+                }
                 // Linearize publication against issuance. FOR SHARE waits for
                 // concurrent editors holding an UPDATE lock and blocks them
                 // until the check-to-revision mapping has committed.
@@ -655,9 +671,6 @@ export async function issueFrozenReviewBatch(
                         'SIGNAL_REVISION_UNAVAILABLE',
                         'A selected signal has no published revision; apply the revision migration before issuing',
                     );
-                const snapshot = session.selectionSnapshot;
-                const filterSnapshot = snapshot.filters as { setId?: string } | undefined;
-                const curatedSetId = snapshot.privateSet ? null : (filterSnapshot?.setId ?? null);
                 const [delivery] = await tx
                     .insert(SignalDeliveries_Table)
                     .values({
