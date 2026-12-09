@@ -65,6 +65,7 @@ jobs:
               run: npm ci --no-audit --no-fund
 
             - name: Check changed-file formatting
+              if: github.event.pull_request.draft == false
               env:
                   FORMAT_BASE_BRANCH: ${{ github.base_ref || 'develop' }}
               run: npm run ci:format:check
