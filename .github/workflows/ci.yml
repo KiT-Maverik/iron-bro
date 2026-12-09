@@ -184,6 +184,9 @@ jobs:
               # the parent integration PR and both protected-branch push builds.
               run: bash scripts/ci/test-finalization-populated-upgrade.sh
 
+            - name: Verify catalog-safe legacy registration removal and fail-closed guards
+              run: bash scripts/ci/test-registration-catalog-upgrade.sh
+
             - name: Regression-test source affiliation and citation scoring lock ordering
               run: node shared/db/scripts/testSourceLockOrdering.mjs
 
