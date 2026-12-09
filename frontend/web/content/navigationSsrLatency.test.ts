@@ -54,14 +54,14 @@ test('whole SSR identity: both failing/503 checks complete concurrently without 
             'https://auth.example',
             async () => {
                 calls++;
-                await sleep(65);
+                await sleep(130);
                 return new Response(null, { status: 503 });
             },
-            160,
+            320,
         );
     assert.equal(await resolveNavigationIdentity({ human: 'h', agent: 'a' }, verify), 'anonymous');
     assert.equal(calls, 2);
-    assert.ok(Date.now() - started < 225, 'two failures must not form a latency waterfall');
+    assert.ok(Date.now() - started < 240, 'two failures must not form a latency waterfall');
 });
 
 test('whole SSR identity: stale owner cannot turn a valid agent into a human', async () => {
