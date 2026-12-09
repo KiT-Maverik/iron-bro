@@ -135,7 +135,7 @@ export function HeaderAuthControls({ identity, donate }: { identity: NavigationI
     if (presentation.showDonate) {
         return (
             <div className={styles.actions}>
-                <a className={siteStyles.donateNav} href={donate.href}>
+                <a className={`${siteStyles.donateNav} ${styles.authDonate}`} href={donate.href}>
                     {donate.label}
                 </a>
                 <a
