@@ -9,7 +9,7 @@ const registrationId = '11111111-1111-4111-8111-111111111111';
 const accessToken = 'ibr_' + Buffer.alloc(32, 7).toString('base64url');
 const idempotencyKey = '22222222-2222-4222-8222-222222222222';
 const proof = 'ibproof_' + Buffer.alloc(32, 3).toString('base64url');
-const activationUrl = `https://ironbro.registration.test/register/${registrationId}?access=${accessToken}`;
+const activationUrl = `https://ironbro.registration.test/register/${registrationId}/${accessToken}`;
 const access = { registrationId, accessToken };
 
 function setup(mock: typeof fetch) {
@@ -150,6 +150,13 @@ test('reject malicious backend outputs and unsafe external or incomplete activat
         { registrationId, accessToken, activationUrl, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email', apiKey: 'ibak_secret' },
         { registrationId, accessToken, activationUrl: 'https://evil.example/register/' + registrationId + '?access=' + accessToken, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
         { registrationId, accessToken, activationUrl: 'https://ironbro.registration.test/register/' + registrationId, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, accessToken, activationUrl: 'https://ironbro.registration.test/register-wrong?foo=' + registrationId + '&bar=' + accessToken, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, accessToken, activationUrl: 'https://ironbro.registration.test/register/' + accessToken + '/' + registrationId, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, accessToken, activationUrl: activationUrl + '?redirect=/dashboard', expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, accessToken, activationUrl: activationUrl + '#fragment', expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, accessToken, activationUrl: activationUrl.replace('/register/', '/register%2F'), expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, accessToken, activationUrl: activationUrl.replace('ironbro.registration.test', 'user:pass@ironbro.registration.test'), expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, accessToken, activationUrl: activationUrl.replace('ironbro.registration.test', 'ironbro.registration.test:8443'), expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
     ]) {
         setup(async () => Response.json(malicious));
         const failure = await invokeRegistrationTool('register_ironbro', {
