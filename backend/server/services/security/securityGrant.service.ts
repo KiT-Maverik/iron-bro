@@ -1,5 +1,10 @@
 import { and, eq } from 'drizzle-orm';
-import { ReviewChecks_Table, SignalDeliveries_Table, Signals_Table, ReviewSessions_Table } from '@iron-bro/db/restricted';
+import {
+    ReviewChecks_Table,
+    SignalDeliveries_Table,
+    Signals_Table,
+    ReviewSessions_Table,
+} from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { issueSecurityGrant } from './securityReportJwt.js';

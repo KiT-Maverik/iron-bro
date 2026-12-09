@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { issueSecurityGrant, verifySecurityGrant, SECURITY_GRANT_TTL_SECONDS } from '../security/securityReportJwt.js';
-import { hasUnapprovedSecurityDisclosure, isProtectedSecurityWithheld, isSafeProtectedSecurityWithheld } from '../security/securityReportPolicy.js';
+import {
+    hasUnapprovedSecurityDisclosure,
+    isProtectedSecurityWithheld,
+    isSafeProtectedSecurityWithheld,
+} from '../security/securityReportPolicy.js';
 import { hasOrdinaryWithheld } from '../contribution/contributionPolicy.js';
 import { ReviewReport_Schema } from '@iron-bro/db/safe';
 import { Report_Input_Schema, Report_Output_Schema } from '@iron-bro/contracts/mcp';
@@ -154,12 +158,22 @@ test('report JSON contract and canonical validator accept JWT but not arbitrary 
 });
 
 test('standalone privacy branch fails closed on any non-withheld trusted SEC outcome', () => {
-    const categories = new Map([[signalId, 'SEC'], [otherSignalId, 'CDQ']]);
-    const issued = new Map([[signalId, { checkStatus: 'served' }], [otherSignalId, { checkStatus: 'served' }]]);
+    const categories = new Map([
+        [signalId, 'SEC'],
+        [otherSignalId, 'CDQ'],
+    ]);
+    const issued = new Map([
+        [signalId, { checkStatus: 'served' }],
+        [otherSignalId, { checkStatus: 'served' }],
+    ]);
     const checked = { signalId, checkStatus: 'checked' };
     assert.equal(hasUnapprovedSecurityDisclosure(categories, [checked], issued), true);
     assert.equal(
-        hasUnapprovedSecurityDisclosure(categories, [checked, { signalId: otherSignalId, checkStatus: 'checked' }], issued),
+        hasUnapprovedSecurityDisclosure(
+            categories,
+            [checked, { signalId: otherSignalId, checkStatus: 'checked' }],
+            issued,
+        ),
         true,
     );
     assert.equal(hasUnapprovedSecurityDisclosure(categories, [{ signalId, checkStatus: 'withheld' }], issued), false);
