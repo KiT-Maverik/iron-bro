@@ -24,7 +24,6 @@ export function ReviewShell({ children, title, subtitle }: { children: ReactNode
                     </header>
                     <nav aria-label="Review dashboard" className={styles.nav}>
                         <Link href="/reviews">My Reviews</Link>
-                        <Link href="/reviews/reporter">Reporter identity</Link>
                         <Link href="/reviews/profiles">Review Profiles</Link>
                         <Link href="/reviews/sets">Private Sets</Link>
                         <Link href="/reviews/compare">Compare reviews</Link>
