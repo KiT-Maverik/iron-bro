@@ -84,8 +84,14 @@ $content$;
 
 -- Row lock serializes competing editors and issue-time FOR SHARE reads.
 -- Compare the actual published JSON, not updated_at or mutable scores.
+-- Restricted curators can edit sources and allowed signal columns, but may
+-- not write the DB-owned pointer or revision rows. This narrowly-scoped
+-- publisher runs as its migration owner, with a fixed trusted search_path.
+-- Its inputs are only signal UUIDs, and its snapshot comes from DB rows.
 CREATE OR REPLACE FUNCTION ironbro_publish_signal_revision(p_signal_id uuid)
-RETURNS uuid LANGUAGE plpgsql AS $publish$
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $publish$
 DECLARE
     old_id uuid;
     old_number integer;
