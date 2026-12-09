@@ -42,5 +42,5 @@ jobs:
               uses: actions/upload-artifact@v6
               with:
                   name: modal-otp-playwright-artifacts
-                  path: test-results/
+                  path: frontend/web/test-results/
                   if-no-files-found: ignore
