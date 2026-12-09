@@ -4,11 +4,9 @@ import { after, before, test } from 'node:test';
 import supertest from 'supertest';
 import { apiModule, visitorRoute } from '@iron-bro/api';
 import {
-    GetReporter_Output_Schema,
     GetSignal_Output_Schema,
     GetSignalSet_Output_Schema,
     GetSignalStatistics_Output_Schema,
-    ListReporters_Output_Schema,
     PublicCatalogListSignals_Output_Schema,
     ListSignalSets_Output_Schema,
     WebLoginExchange_Output_Schema,
@@ -26,7 +24,6 @@ import { deliverReviewSignals } from './legacyIssuance.test.js';
 import { issueReviewCiToken } from './ciReviewToken.service.js';
 import { issueWebLoginCode } from '../webReviewAuth.service.js';
 import {
-    ReporterProfiles_Table,
     SignalSetMembers_Table,
     SignalSets_Table,
     Signals_Table,
@@ -41,7 +38,6 @@ if (!process.env.DATABASE_URL) throw new Error('HTTP contract integration requir
 const app = createApp();
 let signalId: string;
 let setId: string;
-let publicReporterId: string;
 let ownerUserId: string;
 
 before(async () => {
@@ -60,19 +56,6 @@ before(async () => {
         currentPeriodEnd: new Date(Date.now() + 86_400_000),
     });
 
-    const [profile] = await db
-        .insert(ReporterProfiles_Table)
-        .values({
-            userId: user.id,
-            firstName: 'Test',
-            lastName: 'Contributor',
-            linkedinId: 'http-test-contributor',
-            showOnLeaderboard: true,
-        })
-        .returning({ id: ReporterProfiles_Table.publicId });
-    if (!profile) throw new Error('Could not create integration contributor');
-    publicReporterId = profile.id;
-
     const [signal] = await db
         .insert(Signals_Table)
         .values({
@@ -89,7 +72,6 @@ before(async () => {
             recommendations: 'Use the canonical typed output',
             exceptions: 'Not applicable to untrusted input',
             reporter: null,
-            reporterUserId: user.id,
         })
         .returning({ id: Signals_Table.id });
     if (!signal) throw new Error('Could not create integration signal');
@@ -204,18 +186,11 @@ test('real HTTP signal index/detail/statistics and set responses match canonical
     assert.equal(GetSignalSet_Output_Schema.parse(set.body).id, setId);
 });
 
-test('real HTTP reporter list/detail respect opt-in privacy and shared output schemas', async () => {
-    const index = await supertest(app).get(`${apiModule.visitor}${visitorRoute.reporter.index}`);
-    assert.equal(index.status, 200);
-    const reporters = ListReporters_Output_Schema.parse(index.body);
-    assert.ok(reporters.reporters.some((reporter) => reporter.id === publicReporterId));
-
-    const detail = await supertest(app).get(`${apiModule.visitor}${visitorRoute.reporter.getById(publicReporterId)}`);
-    assert.equal(detail.status, 200);
-    const reporter = GetReporter_Output_Schema.parse(detail.body);
-    assert.equal(reporter.reporter.id, publicReporterId);
-    assert.ok(reporter.signals.some((signal) => signal.id === signalId));
-    assert.equal(Object.hasOwn(detail.body.reporter, 'userId'), false);
+test('retired human reporter directory is not exposed by visitor API', async () => {
+    const list = await supertest(app).get('/api/visitor/reporters');
+    const detail = await supertest(app).get('/api/visitor/reporters/00000000-0000-4000-8000-000000000001');
+    assert.equal(list.status, 404);
+    assert.equal(detail.status, 404);
 });
 
 test('authenticated browser review/auth endpoints match shared contracts and preserve owner/privacy boundaries', async () => {

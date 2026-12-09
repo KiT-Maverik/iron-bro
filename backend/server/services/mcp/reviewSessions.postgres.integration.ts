@@ -106,11 +106,11 @@ before(async () => {
     const [firstSignal] = await db
         .insert(Signals_Table)
         .values({
-            slug: 'integration-security-signal-primary',
+            slug: 'integration-general-signal-primary',
             name: 'DB integration signal',
             summary: 'Integration test catalog entry',
             source: 'human',
-            category: 'SEC',
+            category: 'CDQ',
             areas: ['backend'],
             languages: ['typescript'],
             problem: 'Test problem',
@@ -126,11 +126,11 @@ before(async () => {
     const [secondSignal] = await db
         .insert(Signals_Table)
         .values({
-            slug: 'integration-security-signal-secondary',
+            slug: 'integration-general-signal-secondary',
             name: 'Second DB integration signal',
             summary: 'Independent sampling candidate',
             source: 'human',
-            category: 'SEC',
+            category: 'CDQ',
             areas: ['backend'],
             languages: ['typescript'],
             problem: 'Second problem',
@@ -167,7 +167,7 @@ after(async () => {
 
 test('fresh-schema Free deliveries: same-key concurrency is idempotent, report gate is enforced, owner isolation holds', async () => {
     const key = randomUUID();
-    const intent = { category: 'SEC' as const, idempotencyKey: key, size: 1 };
+    const intent = { category: 'CDQ' as const, idempotencyKey: key, size: 1 };
     const [firstRaw, replayRaw] = await Promise.all([
         deliverSignals(intent, freeUser, false, 'new'),
         deliverSignals(intent, freeUser, false, 'new'),
@@ -312,7 +312,7 @@ test('private-created owner link follows enable → rotate → disable → reope
 test('two different concurrent Free keys yield one delivery, one REPORT_REQUIRED and stable replay', async () => {
     const firstKey = randomUUID();
     const secondKey = randomUUID();
-    const intent = { category: 'SEC' as const, size: 1 };
+    const intent = { category: 'CDQ' as const, size: 1 };
     const [beforeStat] = await db
         .select({ count: SignalStatistics_Table.count })
         .from(SignalStatistics_Table)
@@ -411,7 +411,7 @@ test('profiles enforce owner isolation, revision CAS and XOR filters in real SQL
         {
             name: 'Integration Review Profile',
             description: null,
-            config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
+            config: { category: 'CDQ', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
         },
         paidUser,
     );
@@ -453,7 +453,7 @@ test('profiles enforce owner isolation, revision CAS and XOR filters in real SQL
             expectedRevision: saved.profile.revision,
             name: 'Integration Review Profile',
             description: null,
-            config: { category: 'SEC', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
+            config: { category: 'CDQ', projectContext: { languages: ['python', 'typescript'] }, defaultSize: 1 },
         },
         paidUser,
     );
@@ -465,7 +465,7 @@ test('profiles enforce owner isolation, revision CAS and XOR filters in real SQL
                 expectedRevision: 1,
                 name: 'Stale update',
                 description: null,
-                config: { category: 'SEC' },
+                config: { category: 'CDQ' },
             },
             paidUser,
         ),
@@ -497,7 +497,7 @@ test('sampled Premium deliveries persist without repetition and exhaust a logica
     const review = await deliverSignals(
         {
             idempotencyKey: randomUUID(),
-            category: 'SEC',
+            category: 'CDQ',
             size: 1,
         },
         paidUser,
@@ -511,7 +511,7 @@ test('sampled Premium deliveries persist without repetition and exhaust a logica
     const next = await deliverSignals(
         {
             idempotencyKey: randomUUID(),
-            category: 'SEC',
+            category: 'CDQ',
             size: 1,
         },
         paidUser,
@@ -526,7 +526,7 @@ test('sampled Premium deliveries persist without repetition and exhaust a logica
         deliverSignals(
             {
                 idempotencyKey: randomUUID(),
-                category: 'SEC',
+                category: 'CDQ',
                 size: 1,
             },
             paidUser,
@@ -550,7 +550,7 @@ test('sampled Premium deliveries persist without repetition and exhaust a logica
 
 test('concurrent Free reporting and review completion never deadlock or finalize unreported checks', async () => {
     const issued = GetReviewSignals_Output_Schema.parse(
-        await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 1 }, freeUser, false, 'new'),
+        await deliverSignals({ idempotencyKey: randomUUID(), category: 'CDQ', size: 1 }, freeUser, false, 'new'),
     );
     const reviewSessionId = issued.reviewSessionId!;
     const [reportResult, completionResult] = await Promise.allSettled([
@@ -587,7 +587,7 @@ test('canonical source proposals deduplicate concurrent and trusted matching URL
             name: 'Reviewed bibliography proposal',
             summary: 'A submitted signal with an independent source',
             source: 'human',
-            category: 'SEC',
+            category: 'CDQ',
             areas: ['backend'],
             languages: ['typescript'],
             frameworks: [],
@@ -726,7 +726,7 @@ test('source lookup waits for the global scoring lock before locking Source rows
 
 test('multi-delivery review aggregates match canonical checks, rebuild and shared/finalized metrics', async () => {
     const first = await deliverSignals(
-        { idempotencyKey: randomUUID(), category: 'SEC', size: 1 },
+        { idempotencyKey: randomUUID(), category: 'CDQ', size: 1 },
         paidUser,
         true,
         'new',
@@ -734,7 +734,7 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
     const reviewSessionId = first.reviewSessionId!;
     assert.ok(first.pagination.nextCursor, 'need both distinct issued signal IDs');
     const next = await deliverSignals(
-        { idempotencyKey: randomUUID(), category: 'SEC', size: 1, cursor: first.pagination.nextCursor! },
+        { idempotencyKey: randomUUID(), category: 'CDQ', size: 1, cursor: first.pagination.nextCursor! },
         paidUser,
         true,
         reviewSessionId,
@@ -744,7 +744,7 @@ test('multi-delivery review aggregates match canonical checks, rebuild and share
     for (let n = 0; n < 3; n++) {
         repeats.push(
             await deliverSignals(
-                { idempotencyKey: randomUUID(), category: 'SEC', size: 1 },
+                { idempotencyKey: randomUUID(), category: 'CDQ', size: 1 },
                 paidUser,
                 true,
                 reviewSessionId,
@@ -937,7 +937,7 @@ test('historical signal-statistics SQL rebuild handles reported feedback and leg
 });
 
 test('partial reports persist distinct checks and reject conflicting facets or answers', async () => {
-    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 2 }, paidUser, true);
+    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'CDQ', size: 2 }, paidUser, true);
     assert.equal(delivered.signals.length, 2);
     const first = withheldCheck(delivered.signals[0]!.id);
     const second = { ...withheldCheck(delivered.signals[1]!.id), signalFeedback: 'not-evaluated' as const };
@@ -1027,7 +1027,7 @@ test('partial reports persist distinct checks and reject conflicting facets or a
 });
 
 test('legacy signal feedback NULL remains immutable on a completed context-only report', async () => {
-    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'SEC', size: 1 }, paidUser, true);
+    const delivered = await deliverSignals({ idempotencyKey: randomUUID(), category: 'CDQ', size: 1 }, paidUser, true);
     const id = delivered.signals[0]!.id;
     // Simulate a previously reported row written before feedback was mandatory.
     await db
@@ -1075,7 +1075,7 @@ test('existing CI tokens and new High Ground token issuance survive historical s
         await deliverSignals(
             {
                 idempotencyKey: randomUUID(),
-                category: 'SEC',
+                category: 'CDQ',
                 size: 1,
             },
             paidUser,
@@ -1168,7 +1168,7 @@ test('persisted signal and set scores update on first report and survive histori
         name: 'Independent scoring test',
         summary: 'Scoring test',
         source: 'human' as const,
-        category: 'SEC' as const,
+        category: 'CDQ' as const,
         areas: ['backend' as const],
         problem: 'Test problem',
         consequences: 'Test consequence',
@@ -1522,7 +1522,7 @@ test('concurrent set membership changes, report and score rebuild preserve curre
             name: 'Concurrency scoring signal',
             summary: 'Regression test for concurrent changes',
             source: 'human',
-            category: 'SEC',
+            category: 'CDQ',
             areas: ['backend'],
             problem: 'Test problem',
             consequences: 'Test consequence',
