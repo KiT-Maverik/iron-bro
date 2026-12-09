@@ -1,10 +1,8 @@
 -- Install on fresh Drizzle schema AFTER db:push (populated DB uses migrateDeliverySessionOwnership.sql).
 -- These deferred checks make the owner-key ledger a verified derivative of the
 -- session owner, not a second source of authorization.
-CREATE FUNCTION check_signal_delivery_owner_key() RETURNS trigger LANGUAGE plpgsql AS $owner_key$
-DECLARE delivery_id uuid;
+CREATE FUNCTION assert_signal_delivery_owner_key(delivery_id uuid) RETURNS void LANGUAGE plpgsql AS $owner_key$
 BEGIN
-    delivery_id := CASE WHEN TG_TABLE_NAME = 'signal_deliveries' THEN NEW.id ELSE NEW.signal_delivery_id END;
     IF NOT EXISTS (
         SELECT 1
         FROM signal_deliveries d
@@ -17,19 +15,33 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Delivery owner-key invariant violated' USING ERRCODE = '23514';
     END IF;
-    RETURN NEW;
 END;
 $owner_key$;
+
+-- Trigger functions are table-specific; a shared CASE over NEW's row fields
+-- fails to compile on PostgreSQL because the other table lacks that field.
+CREATE FUNCTION check_delivery_owner_key_from_delivery() RETURNS trigger LANGUAGE plpgsql AS $delivery_key$
+BEGIN
+    PERFORM assert_signal_delivery_owner_key(NEW.id);
+    RETURN NEW;
+END;
+$delivery_key$;
+CREATE FUNCTION check_delivery_owner_key_from_ledger() RETURNS trigger LANGUAGE plpgsql AS $ledger_key$
+BEGIN
+    PERFORM assert_signal_delivery_owner_key(NEW.signal_delivery_id);
+    RETURN NEW;
+END;
+$ledger_key$;
 
 CREATE CONSTRAINT TRIGGER signal_deliveries_owner_key_check
     AFTER INSERT OR UPDATE OF review_session_id, idempotency_key, is_premium, is_reported, agent_assignment_id
     ON signal_deliveries DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW EXECUTE FUNCTION check_signal_delivery_owner_key();
+    FOR EACH ROW EXECUTE FUNCTION check_delivery_owner_key_from_delivery();
 
 CREATE CONSTRAINT TRIGGER signal_delivery_owner_keys_integrity_check
     AFTER INSERT OR UPDATE ON signal_delivery_owner_keys
     DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW EXECUTE FUNCTION check_signal_delivery_owner_key();
+    FOR EACH ROW EXECUTE FUNCTION check_delivery_owner_key_from_ledger();
 
 -- An explicit ledger deletion without deleting its session/delivery must fail.
 CREATE FUNCTION protect_signal_delivery_owner_key_delete() RETURNS trigger LANGUAGE plpgsql AS $owner_key_delete$

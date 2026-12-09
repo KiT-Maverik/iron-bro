@@ -590,7 +590,7 @@ export async function issueFrozenReviewBatch(
                 if (session.createdTier === 'free' && !assignment) {
                     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${'free:' + userId}, 0))`);
                     const [pending] = await tx
-                        .select({ id: SignalDeliveries_Table.id })
+                        .select({ id: SignalDeliveryOwnerKeys_Table.signalDeliveryId })
                         .from(SignalDeliveryOwnerKeys_Table)
                         .where(
                             and(
