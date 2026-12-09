@@ -1,0 +1,245 @@
+import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { createDatabaseClient } from '@iron-bro/db/restricted';
+import { postgres } from '../../lib/postgres.js';
+import { McpHttpError } from './mcp.errors.js';
+
+type PgClient = Awaited<ReturnType<typeof postgres.pool.connect>>;
+type ConsentResult = { authorizationToken: string; expiresAt: string };
+const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+const denied = () => new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found or unavailable');
+const retryable = (error: unknown) =>
+    error instanceof Error && 'code' in error && (error.code === '40001' || error.code === '40P01');
+
+function hmac(namespace: string, value: string): string {
+    const secret = process.env.IRON_BRO_ANONYMIZATION_HMAC_KEY ?? '';
+    if (Buffer.byteLength(secret) < 32)
+        throw new McpHttpError(503, 'ANONYMIZATION_NOT_CONFIGURED', 'Privacy service is unavailable; contact an administrator.');
+    return createHmac('sha256', secret).update(namespace + ':' + value).digest('hex');
+}
+const sessionHash = (sessionId: string) => hmac('session', sessionId);
+const intentHash = (userId: string, key: string) => hmac('manual', userId + ':' + key);
+
+let externalLedger: ReturnType<typeof createDatabaseClient> | undefined;
+/**
+ * This MUST be an independently backed up PostgreSQL cluster outside the main
+ * application's PITR/restore domain. No startup DDL: provision it separately.
+ */
+function ledger() {
+    const connectionString = process.env.IRON_BRO_ANONYMIZATION_LEDGER_URL;
+    if (process.env.IRON_BRO_ANONYMIZATION_ENABLED !== '1' || !connectionString)
+        throw new McpHttpError(
+            503, 'ANONYMIZATION_LEDGER_UNAVAILABLE',
+            'Irreversible anonymization is disabled until a durable independent restore ledger is configured.',
+        );
+    return (externalLedger ??= createDatabaseClient({
+        connectionString, pool: { max: 2, statement_timeout: 10000, connectionTimeoutMillis: 5000 },
+    }));
+}
+async function durableTombstone(reviewSessionId: string) {
+    try {
+        await ledger().pool.query(
+            'INSERT INTO ironbro_anonymization_tombstones (session_hash) VALUES ($1) ON CONFLICT DO NOTHING',
+            [sessionHash(reviewSessionId)],
+        );
+    } catch {
+        // Never delete originals when the out-of-band tombstone cannot be made durable.
+        throw new McpHttpError(
+            503, 'ANONYMIZATION_LEDGER_UNAVAILABLE',
+            'The restore ledger is unavailable. No review records were deleted; retry later.',
+        );
+    }
+}
+
+/** Create a capability only AFTER a verified human one-time OTP in a web session. */
+export async function issueReviewAnonymizationConsent(
+    reviewSessionId: string,
+    userId: string,
+): Promise<ConsentResult> {
+    const [row] = (await postgres.pool.query<{ status: string }>(
+        'SELECT status FROM review_sessions WHERE id=$1 AND user_id=$2',
+        [reviewSessionId, userId],
+    )).rows;
+    if (!row) throw denied();
+    if (row.status === 'open')
+        throw new McpHttpError(409, 'REVIEW_NOT_CLOSED',
+            'Close the review with close_review before authorizing irreversible anonymization.');
+    // Configuration preflight before minting a one-use capability.
+    ledger();
+    const authorizationToken = 'ibanon_' + randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + 5 * 60_000);
+    await postgres.pool.query(
+        'INSERT INTO review_anonymization_consents(token_hash,user_id,review_session_id,expires_at) VALUES ($1,$2,$3,$4)',
+        [hash(authorizationToken), userId, reviewSessionId, expiresAt],
+    );
+    return { authorizationToken, expiresAt: expiresAt.toISOString() };
+}
+
+/**
+ * One transaction moves only whitelist columns. No owner/session/issuance
+ * receipt/model/project field survives in the anonymous fact table.
+ * The outer transaction locks the session; repeated deliveries remain separate.
+ */
+async function detachChecks(client: PgClient, reviewSessionId: string) {
+    await client.query(`INSERT INTO anonymous_review_checks (
+        signal_id,signal_revision_id,check_status,finding,user_verdict,
+        agent_suggested_verdict,fix_status,signal_feedback,human_validation,
+        served_on,checked_on,reported_on
+    )
+    SELECT c.signal_id,c.signal_revision_id,c.check_status,c.finding,c.user_verdict,
+        c.agent_suggested_verdict,c.fix_status,c.signal_feedback,c.human_validation,
+        c.served_on,c.checked_on,c.reported_on
+    FROM review_checks c
+    JOIN signal_deliveries d ON d.id=c.signal_delivery_id
+    WHERE d.review_session_id=$1`, [reviewSessionId]);
+    // Cascading FKs remove checks, deliveries, owner-key receipts, assignment,
+    // selection, lifecycle intents, review-local aggregates, CI credentials,
+    // consent capabilities and session share tokens. No global totals change.
+    const removed = await client.query('DELETE FROM review_sessions WHERE id=$1', [reviewSessionId]);
+    if (removed.rowCount !== 1) throw new Error('Anonymization invariant: session disappeared');
+}
+
+async function transaction<T>(operation: (client: PgClient) => Promise<T>): Promise<T> {
+    for (let retry = 0; retry < 4; retry++) {
+        const client = await postgres.pool.connect();
+        try {
+            await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
+            await client.query("SET LOCAL statement_timeout = '60000ms'");
+            const output = await operation(client);
+            await client.query('COMMIT');
+            return output;
+        } catch (error) {
+            await client.query('ROLLBACK').catch(() => undefined);
+            if (retryable(error) && retry < 3) continue;
+            throw error;
+        } finally {
+            client.release();
+        }
+    }
+    throw new McpHttpError(503, 'ANONYMIZATION_RETRY', 'Database contention; retry with the same idempotencyKey.');
+}
+
+/**
+ * Human consent is an independent browser OTP, never a model-generated confirm
+ * flag. Replay receipts contain only keyed hashes and expire operationally.
+ */
+export async function anonymizeReviewSession(
+    input: { reviewSessionId: string; idempotencyKey: string; authorizationToken?: string },
+    userId: string,
+): Promise<{ status: 'anonymized' }> {
+    const intent = intentHash(userId, input.idempotencyKey);
+    const target = sessionHash(input.reviewSessionId);
+    return transaction(async (client) => {
+        const receipt = await client.query<{ session_hash: string }>(
+            'SELECT session_hash FROM review_anonymization_receipts WHERE intent_hash=$1', [intent],
+        );
+        if (receipt.rows.length) {
+            if (receipt.rows[0]!.session_hash !== target)
+                throw new McpHttpError(409, 'IDEMPOTENCY_CONFLICT',
+                    'This idempotencyKey was used for another review. Start a new deliberate request.');
+            return { status: 'anonymized' } as const;
+        }
+        const locked = await client.query<{ status: string }>(
+            'SELECT status FROM review_sessions WHERE id=$1 AND user_id=$2 FOR UPDATE',
+            [input.reviewSessionId, userId],
+        );
+        if (!locked.rows.length) throw denied();
+        if (locked.rows[0]!.status === 'open')
+            throw new McpHttpError(409, 'REVIEW_NOT_CLOSED',
+                'Only completed or cancelled reviews can be anonymized. Call close_review first.');
+        if (!input.authorizationToken)
+            throw new McpHttpError(403, 'HUMAN_CONSENT_REQUIRED',
+                'The human owner must independently confirm anonymization by email at /reviews/anonymize?reviewSessionId=' +
+                    input.reviewSessionId + '; then paste the one-use authorizationToken.');
+        const consent = await client.query(
+            `SELECT token_hash FROM review_anonymization_consents
+             WHERE token_hash=$1 AND user_id=$2 AND review_session_id=$3 AND expires_at>now() FOR UPDATE`,
+            [hash(input.authorizationToken), userId, input.reviewSessionId],
+        );
+        if (!consent.rows.length)
+            throw new McpHttpError(403, 'HUMAN_CONSENT_INVALID',
+                'Consent token is invalid, expired or already used. Request a fresh human email confirmation.');
+        await durableTombstone(input.reviewSessionId);
+        await detachChecks(client, input.reviewSessionId);
+        await client.query(
+            'INSERT INTO review_anonymization_receipts(intent_hash,session_hash) VALUES ($1,$2)',
+            [intent, target],
+        );
+        return { status: 'anonymized' } as const;
+    });
+}
+
+/** Deployed scheduler invokes this idempotent worker; multiple replicas skip locked rows. */
+export async function anonymizeDueClosedReviews(max = 25): Promise<number> {
+    ledger();
+    let total = 0;
+    for (let index = 0; index < max; index++) {
+        const didWork = await transaction(async (client) => {
+            const eligible = await client.query<{ id: string }>(`
+                SELECT id FROM review_sessions
+                WHERE status IN ('completed','cancelled') AND anonymize_at <= now()
+                ORDER BY anonymize_at,id LIMIT 1 FOR UPDATE SKIP LOCKED
+            `);
+            if (!eligible.rows.length) return false;
+            const id = eligible.rows[0]!.id;
+            await durableTombstone(id);
+            await detachChecks(client, id);
+            return true;
+        });
+        if (!didWork) break;
+        total++;
+    }
+    return total;
+}
+
+/**
+ * REQUIRED startup gate for every enabled deployment, including restored PITR.
+ * Compare only HMACs; the external ledger has no raw session IDs. Refuse startup
+ * if any tombstone cannot be replayed before HTTP can expose restored raw data.
+ */
+export async function replayAnonymizationTombstones(): Promise<void> {
+    if (process.env.IRON_BRO_ANONYMIZATION_ENABLED !== '1') return;
+    ledger();
+    let cursor = '00000000-0000-0000-0000-000000000000';
+    while (true) {
+        const rows = await postgres.pool.query<{ id: string }>(
+            'SELECT id FROM review_sessions WHERE id>$1 ORDER BY id LIMIT 100', [cursor],
+        );
+        if (!rows.rows.length) break;
+        const lookup = new Map(rows.rows.map(({ id }) => [sessionHash(id), id]));
+        const found = await ledger().pool.query<{ session_hash: string }>(
+            'SELECT session_hash FROM ironbro_anonymization_tombstones WHERE session_hash = ANY($1::text[])',
+            [[...lookup.keys()]],
+        );
+        for (const item of found.rows) {
+            const id = lookup.get(item.session_hash);
+            if (!id) continue;
+            await transaction(async (client) => {
+                const locked = await client.query('SELECT id FROM review_sessions WHERE id=$1 FOR UPDATE', [id]);
+                if (locked.rows.length) await detachChecks(client, id);
+            });
+        }
+        cursor = rows.rows[rows.rows.length - 1]!.id;
+    }
+}
+
+/** Owner-only settings API. Browser step-up must be checked BEFORE calling. */
+export async function getAnonymizationDelay(userId: string) {
+    const result = await postgres.pool.query<{ anonymization_delay: string }>(
+        'SELECT anonymization_delay FROM ironbros WHERE user_id=$1', [userId],
+    );
+    if (!result.rows.length) throw denied();
+    return { anonymizationDelay: result.rows[0]!.anonymization_delay };
+}
+export async function updateAnonymizationDelay(
+    userId: string,
+    setting: { anonymizationDelay: string; expectedAnonymizationDelay: string },
+) {
+    const changed = await postgres.pool.query<{ anonymization_delay: string }>(
+        'UPDATE ironbros SET anonymization_delay=$1 WHERE user_id=$2 AND anonymization_delay=$3 RETURNING anonymization_delay',
+        [setting.anonymizationDelay, userId, setting.expectedAnonymizationDelay],
+    );
+    if (!changed.rows.length)
+        throw new McpHttpError(409, 'ANONYMIZATION_POLICY_CONFLICT',
+            'Preference changed or owner unavailable. Reload the current setting and obtain fresh owner confirmation.');
+    return { anonymizationDelay: changed.rows[0]!.anonymization_delay };
+}
