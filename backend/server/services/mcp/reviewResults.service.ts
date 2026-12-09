@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, count, eq, sql } from 'drizzle-orm';
 import {
     ReviewChecks_Table,
     ReviewSessions_Table,
@@ -22,7 +22,7 @@ import { getReviewSession } from './reviewSession.service.js';
  * It never accesses report bodies, project facets, owner account, share links or
  * the mutable live Signals_Table. Nothing here writes a delivery or any statistics.
  */
-export async function loadClosedReviewResults(reviewSessionId: string, userId: string) {
+async function requireClosedReviewOwner(reviewSessionId: string, userId: string) {
     const [owned] = await db
         .select({ id: ReviewSessions_Table.id, status: ReviewSessions_Table.status })
         .from(ReviewSessions_Table)
@@ -36,9 +36,13 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
             'Results are available only after completion or cancellation. Finish reports or follow close_review; do not bypass the close warning.',
         );
 
-    const rows = await db
+}
+
+/** SQL-side stable ordinal and LIMIT/OFFSET. Never materialize an entire review for MCP pages. */
+async function readOrderedReviewChecks(reviewSessionId: string, limit: number, offset: number) {
+    return db
         .select({
-            deliveryId: SignalDeliveries_Table.id,
+            deliveryOrdinal: sql<number>`dense_rank() over (order by ${SignalDeliveries_Table.createdAt}, ${SignalDeliveries_Table.id}) - 1`.mapWith(Number),
             signalId: ReviewChecks_Table.signalId,
             signalRevisionId: ReviewChecks_Table.signalRevisionId,
             revisionNumber: SignalRevisions_Table.revisionNumber,
@@ -69,41 +73,48 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
             asc(ReviewChecks_Table.servedAt),
             asc(ReviewChecks_Table.id),
         )
-        .limit(REVIEW_EXPORT_MAX_CHECKS + 1);
+        .limit(limit)
+        .offset(offset);
+}
 
+function toPortableCheck(row: Awaited<ReturnType<typeof readOrderedReviewChecks>>[number]): ReviewResultCheck {
+    if (row.signalRevisionId && row.revisionNumber === null)
+        throw new McpHttpError(
+            409,
+            'ISSUED_REVISION_UNAVAILABLE',
+            'A persisted issued revision could not be resolved. Do not substitute the current signal; contact support.',
+        );
+    return {
+        signalId: row.signalId,
+        signalRevisionId: row.signalRevisionId,
+        signalRevisionNumber: row.revisionNumber,
+        deliveryOrdinal: row.deliveryOrdinal,
+        checkStatus: row.checkStatus,
+        finding: row.finding,
+        userVerdict: row.userVerdict,
+        agentSuggestedVerdict: row.agentSuggestedVerdict,
+        fixStatus: row.fixStatus,
+        humanValidation: row.humanValidation,
+        signalFeedback: row.signalFeedback,
+        servedAt: row.servedAt.toISOString(),
+        checkedAt: row.checkedAt?.toISOString() ?? null,
+        reportedAt: row.reportedAt?.toISOString() ?? null,
+        analyticsDate: row.reportedAt?.toISOString().slice(0, 10) ?? null,
+    };
+}
+
+export async function loadClosedReviewResults(reviewSessionId: string, userId: string) {
+    await requireClosedReviewOwner(reviewSessionId, userId);
+    // Export v1 intentionally remains a *complete*, bounded snapshot.
+    // The paginated MCP endpoint below does NOT inherit this limit.
+    const rows = await readOrderedReviewChecks(reviewSessionId, REVIEW_EXPORT_MAX_CHECKS + 1, 0);
     if (rows.length > REVIEW_EXPORT_MAX_CHECKS)
         throw new McpHttpError(
             413,
             'REVIEW_TOO_LARGE',
             'This review exceeds the bounded offline format. Narrow the export size or use a future paginated format.',
         );
-    const deliveryOrder = new Map<string, number>();
-    const checks: ReviewResultCheck[] = rows.map((row) => {
-        if (row.signalRevisionId && row.revisionNumber === null)
-            throw new McpHttpError(
-                409,
-                'ISSUED_REVISION_UNAVAILABLE',
-                'A persisted issued revision could not be resolved. Do not substitute the current signal; contact support.',
-            );
-        if (!deliveryOrder.has(row.deliveryId)) deliveryOrder.set(row.deliveryId, deliveryOrder.size);
-        return {
-            signalId: row.signalId,
-            signalRevisionId: row.signalRevisionId,
-            signalRevisionNumber: row.revisionNumber,
-            deliveryOrdinal: deliveryOrder.get(row.deliveryId)!,
-            checkStatus: row.checkStatus,
-            finding: row.finding,
-            userVerdict: row.userVerdict,
-            agentSuggestedVerdict: row.agentSuggestedVerdict,
-            fixStatus: row.fixStatus,
-            humanValidation: row.humanValidation,
-            signalFeedback: row.signalFeedback,
-            servedAt: row.servedAt.toISOString(),
-            checkedAt: row.checkedAt?.toISOString() ?? null,
-            reportedAt: row.reportedAt?.toISOString() ?? null,
-            analyticsDate: row.reportedAt?.toISOString().slice(0, 10) ?? null,
-        };
-    });
+    const checks: ReviewResultCheck[] = rows.map(toPortableCheck);
     const { review } = await getReviewSession({ reviewSessionId }, userId);
     if (review.status === 'open')
         throw new McpHttpError(
@@ -136,15 +147,32 @@ export async function getReviewSessionResults(
     input: { reviewSessionId: string; page: number; pageSize: number },
     userId: string,
 ): Promise<GetReviewSessionResults_Output> {
-    const result = await loadClosedReviewResults(input.reviewSessionId, userId);
-    const start = (input.page - 1) * input.pageSize;
+    await requireClosedReviewOwner(input.reviewSessionId, userId);
+    // Count is a single database aggregate, not a fetched array of all checks.
+    const [totals] = await db
+        .select({ total: count() })
+        .from(ReviewChecks_Table)
+        .innerJoin(SignalDeliveries_Table, eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id))
+        .where(eq(SignalDeliveries_Table.reviewSessionId, input.reviewSessionId));
+    const total = totals?.total ?? 0;
+    const offset = (input.page - 1) * input.pageSize;
+    const [rows, summary] = await Promise.all([
+        readOrderedReviewChecks(input.reviewSessionId, input.pageSize, offset),
+        getReviewSession({ reviewSessionId: input.reviewSessionId }, userId),
+    ]);
+    if (summary.review.status === 'open')
+        throw new McpHttpError(
+            409,
+            'REVIEW_NOT_CLOSED',
+            'Review changed state; follow close_review before requesting results.',
+        );
     return {
-        review: result.review,
+        review: { ...summary.review, status: summary.review.status },
         page: input.page,
         pageSize: input.pageSize,
-        total: result.checks.length,
-        hasNextPage: start + input.pageSize < result.checks.length,
-        checks: result.checks.slice(start, start + input.pageSize),
+        total,
+        hasNextPage: offset + rows.length < total,
+        checks: rows.map(toPortableCheck),
     };
 }
 

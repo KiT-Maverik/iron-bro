@@ -27,6 +27,7 @@ let openId: string;
 let completedId: string;
 let signalId: string;
 let issuedRevisionId: string | null;
+let oversizedSignalIds: string[] = [];
 
 before(async () => {
     const owners = await db
@@ -145,6 +146,8 @@ after(async () => {
         // Do not let this test's catalog fixture alter later legacy selection tests.
         if (ownerId) await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.userId, ownerId));
         if (signalId) await db.delete(Signals_Table).where(eq(Signals_Table.id, signalId));
+        if (oversizedSignalIds.length)
+            await db.delete(Signals_Table).where(inArray(Signals_Table.id, oversizedSignalIds));
         if (ownerId && otherId) await db.delete(Users_Table).where(inArray(Users_Table.id, [ownerId, otherId]));
     } finally {
         await closeDatabaseConnection();
@@ -210,4 +213,104 @@ test('completed empty review has null score and a valid finite offline format', 
     assert.equal(result.review.score, null);
     assert.equal(result.review.issuedChecks, 0);
     assert.deepEqual(result.checks, []);
+});
+
+test('SQL pagination reads an oversized closed review without applying the complete-export cap', async () => {
+    // 20,001 checks exceeds v1 export's 20k limit. Reuse 100 signals across
+    // 201 distinct deliveries to exercise real SQL paging rather than mock arrays.
+    const extraSignals = await db
+        .insert(Signals_Table)
+        .values(
+            Array.from({ length: 99 }, (_, i): typeof Signals_Table.$inferInsert => ({
+                slug: 'review-pagination-' + i + '-' + randomUUID(),
+                name: 'SQL pagination test ' + i,
+                summary: 'Large completed review pagination regression',
+                source: 'human',
+                category: 'EFC',
+                areas: ['backend'],
+                languages: ['typescript'],
+                problem: 'Large review fixture problem',
+                consequences: 'Large review fixture consequences',
+                detection: 'Large review fixture detection',
+                recommendations: 'Large review fixture recommendation',
+                exceptions: 'Large review fixture exceptions',
+                reporter: null,
+            })),
+        )
+        .returning({ id: Signals_Table.id });
+    oversizedSignalIds = extraSignals.map((row) => row.id);
+    const identifiers = [signalId, ...oversizedSignalIds];
+    const [largeReview] = await db
+        .insert(ReviewSessions_Table)
+        .values({ userId: ownerId, status: 'cancelled', visibility: 'private' })
+        .returning({ id: ReviewSessions_Table.id });
+    const largeReviewId = largeReview!.id;
+    await db.transaction(async (tx) => {
+        const deliveries = await tx
+            .insert(SignalDeliveries_Table)
+            .values(
+                Array.from({ length: 201 }, (_, i) => ({
+                    reviewSessionId: largeReviewId,
+                    idempotencyKey: randomUUID(),
+                    issuanceFingerprint: i.toString(16).padStart(64, '0'),
+                    isPremium: true,
+                })),
+            )
+            .returning({
+                id: SignalDeliveries_Table.id,
+                idempotencyKey: SignalDeliveries_Table.idempotencyKey,
+            });
+        await tx.insert(SignalDeliveryOwnerKeys_Table).values(
+            deliveries.map((delivery) => ({
+                userId: ownerId,
+                signalDeliveryId: delivery.id,
+                idempotencyKey: delivery.idempotencyKey,
+                isPendingFree: false,
+            })),
+        );
+        const rows = deliveries.flatMap((delivery, i) =>
+            (i === 200 ? identifiers.slice(0, 1) : identifiers).map((id) => ({
+                signalDeliveryId: delivery.id,
+                signalId: id,
+                checkStatus: 'served' as const,
+                signalRevisionId: null,
+            })),
+        );
+        assert.equal(rows.length, 20001);
+        for (let offset = 0; offset < rows.length; offset += 500) {
+            await tx.insert(ReviewChecks_Table).values(rows.slice(offset, offset + 500));
+        }
+        await rebuildReviewSessionStatistics(tx, largeReviewId);
+    });
+
+    const before = await db
+        .select()
+        .from(ReviewSessionStatistics_Table)
+        .where(eq(ReviewSessionStatistics_Table.reviewSessionId, largeReviewId));
+
+    const first = await getReviewSessionResults({ reviewSessionId: largeReviewId, page: 1, pageSize: 1 }, ownerId);
+    assert.equal(first.total, 20001);
+    assert.equal(first.hasNextPage, true);
+    assert.equal(first.checks.length, 1);
+    assert.equal(first.checks[0]!.checkStatus, 'served');
+    assert.equal(first.checks[0]!.deliveryOrdinal, 0);
+
+    const last = await getReviewSessionResults({ reviewSessionId: largeReviewId, page: 101, pageSize: 200 }, ownerId);
+    assert.equal(last.total, 20001);
+    assert.equal(last.checks.length, 1);
+    assert.equal(last.hasNextPage, false);
+    assert.ok(last.checks[0]!.deliveryOrdinal >= 0);
+    assert.ok(last.checks[0]!.deliveryOrdinal < 201);
+    await assert.rejects(
+        exportClosedReviewJson(largeReviewId, ownerId),
+        (error: unknown) => error instanceof McpHttpError && error.status === 413 && error.code === 'REVIEW_TOO_LARGE',
+    );
+    assert.deepEqual(
+        await db
+            .select()
+            .from(ReviewSessionStatistics_Table)
+            .where(eq(ReviewSessionStatistics_Table.reviewSessionId, largeReviewId)),
+        before,
+        'read-only paginated calls and rejected export do not change statistics',
+    );
 });

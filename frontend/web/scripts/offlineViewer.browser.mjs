@@ -28,8 +28,11 @@ let next;
 let browser;
 let context;
 let backend;
+const nextOutput = [];
 const pageErrors = [];
 const failedRequests = [];
+const httpFailures = [];
+const consoleFailures = [];
 
 async function randomPort() {
     const server = createServer();
@@ -165,7 +168,7 @@ try {
     const nextPort = await randomPort();
     const url = 'http://127.0.0.1:' + nextPort;
     const nextBin = resolve(repoRoot, 'node_modules/next/dist/bin/next');
-    const output = [];
+    const output = nextOutput;
     next = spawn(process.execPath, [nextBin, 'start', '-p', String(nextPort), '-H', '127.0.0.1'], {
         cwd: webRoot,
         env: {
@@ -201,6 +204,8 @@ try {
     ]);
     const page = await context.newPage();
     page.on('pageerror', (error) => pageErrors.push(error.message.slice(0, 500)));
+    page.on('console', (message) => { if (message.type() === 'error') consoleFailures.push(message.text().slice(0, 500)); });
+    page.on('response', (response) => { if (response.status() >= 400) httpFailures.push({ status: response.status(), path: new URL(response.url()).pathname }); });
     page.on('requestfailed', (request) =>
         failedRequests.push({
             url: new URL(request.url()).pathname,
@@ -211,6 +216,9 @@ try {
     const response = await page.goto(url + '/reviews/viewer', { waitUntil: 'networkidle' });
     assert.equal(response?.status(), 200, 'authenticated offline viewer route should load');
     await page.getByRole('heading', { name: 'Open a local review export' }).waitFor();
+    // Next SSR renders disabled buttons before React attaches handlers. Never
+    // fire input events until the mounted client component confirms hydration.
+    await page.locator('[data-offline-viewer-ready="true"]').waitFor({ timeout: 20000 });
     assert.ok(authCalls >= 1, 'page auth is server-only and precedes local processing');
     // Hydration may need to finish resolving the authenticated RSC response.
     // Disconnect AFTER the client has demonstrably handled its first input.
@@ -292,6 +300,9 @@ try {
     console.error('Offline viewer browser acceptance failed:', error);
     if (typeof pageErrors !== 'undefined') console.error('Client-page errors:', pageErrors);
     if (typeof failedRequests !== 'undefined') console.error('Failed browser requests:', failedRequests);
+    console.error('HTTP errors:', httpFailures);
+    console.error('Console errors:', consoleFailures);
+    console.error('Next startup output (truncated):', nextOutput.slice(-10));
     process.exitCode = 1;
 } finally {
     await context?.close().catch(() => {});

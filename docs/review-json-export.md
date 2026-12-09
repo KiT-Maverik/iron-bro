@@ -76,3 +76,17 @@ pagination. Playwright is installed at an exact version in a disposable
 runner directory and launches the GitHub runner's preinstalled Chrome; no
 bundled browser installation is attempted. The application lockfile and deployed
 packages remain unchanged.
+
+## Results API pagination versus v1 export
+
+`get_review_session_results` is not capped at 20,000 checks. It executes an
+independent SQL `COUNT(*)` on issued checks and a bounded `LIMIT/OFFSET` page
+query. The delivery ordinal is a stable SQL `dense_rank` of
+`(delivery.created_at, delivery.id)`, preserving the exact export ordering
+across page boundaries, even when a delivery spans more than one page.
+Page size is 1–200 checks; no results read increments served or review counts.
+
+The **complete** `ironbro.review` v1 export intentionally retains its 20,000
+checks and 8 MiB limits. Reviews above this limit remain readable through
+MCP pages, but require a future explicitly versioned streaming export to
+download the full archive. The two operations must never share the export cap.
