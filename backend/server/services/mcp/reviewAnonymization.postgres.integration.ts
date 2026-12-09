@@ -217,47 +217,6 @@ test('open rejects, cross-owner cannot initiate, verified consent required; UTC 
     assert.equal(before.anonymous, 0);
 });
 
-test('real PostgreSQL owner results → v2 JSON → anonymization → closed access denial → preserved facts', async () => {
-    const { reviewSessionId } = await fixtureReview('off');
-    await closeReview(reviewSessionId);
-    await db.transaction(async (tx) => rebuildReviewSessionStatistics(tx, reviewSessionId));
-    const page = await getReviewSessionResults({ reviewSessionId, page: 1, pageSize: 10 }, owner);
-    assert.equal(page.total, 1);
-    assert.equal(page.review.status, 'cancelled');
-    assert.equal(page.checks.length, 1);
-    assert.match(page.checks[0]!.servedOn, /^\\d{4}-\\d{2}-\\d{2}$/);
-    assert.equal(page.checks[0]!.reportedOn, null);
-
-    const exportFile = readPortableReview(JSON.parse(await exportClosedReviewJson(reviewSessionId, owner)));
-    assert.equal(exportFile.version, 2);
-    assert.equal(exportFile.review.issuedChecks, page.total);
-    assert.equal(exportFile.review.pending, 1);
-    if (exportFile.version !== 2) throw new Error('Expected date-only v2 export');
-    assert.equal(exportFile.checks[0]!.servedOn, page.checks[0]!.servedOn);
-    assert.equal(exportFile.checks[0]!.signalRevisionId, revision);
-    await assert.rejects(
-        getReviewSessionResults({ reviewSessionId, page: 1, pageSize: 1 }, otherUser),
-        h('REVIEW_NOT_FOUND'),
-    );
-
-    const before = await counts(reviewSessionId);
-    const consent = await issueReviewAnonymizationConsent(reviewSessionId, owner, ownerHumanId);
-    await anonymizeReviewSession(
-        { reviewSessionId, idempotencyKey: randomUUID(), authorizationToken: consent.authorizationToken },
-        owner,
-    );
-    await assert.rejects(
-        getReviewSessionResults({ reviewSessionId, page: 1, pageSize: 10 }, owner),
-        h('REVIEW_NOT_FOUND'),
-    );
-    await assert.rejects(exportClosedReviewJson(reviewSessionId, owner), h('REVIEW_NOT_FOUND'));
-    const after = await counts(reviewSessionId);
-    assert.equal(after.sessions, 0);
-    assert.equal(after.live, 0);
-    assert.equal(after.anonymous, before.anonymous + 1);
-    assert.equal(after.revisionRows, before.revisionRows);
-});
-
 test('consented manual transfer is atomic, idempotent and global/revision counts remain invariant', async () => {
     const review = (
         await query<{ id: string }>(
@@ -651,4 +610,45 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
         if (oldEnv.pepper === undefined) delete process.env.IRON_BRO_CLAIM_OTP_PEPPER;
         else process.env.IRON_BRO_CLAIM_OTP_PEPPER = oldEnv.pepper;
     }
+});
+
+test('real PostgreSQL owner results → v2 JSON → anonymization → closed access denial → preserved facts', async () => {
+    const { reviewSessionId } = await fixtureReview('off');
+    await closeReview(reviewSessionId);
+    await db.transaction(async (tx) => rebuildReviewSessionStatistics(tx, reviewSessionId));
+    const page = await getReviewSessionResults({ reviewSessionId, page: 1, pageSize: 10 }, owner);
+    assert.equal(page.total, 1);
+    assert.equal(page.review.status, 'cancelled');
+    assert.equal(page.checks.length, 1);
+    assert.match(page.checks[0]!.servedOn, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(page.checks[0]!.reportedOn, null);
+
+    const exportFile = readPortableReview(JSON.parse(await exportClosedReviewJson(reviewSessionId, owner)));
+    assert.equal(exportFile.version, 2);
+    assert.equal(exportFile.review.issuedChecks, page.total);
+    assert.equal(exportFile.review.pending, 1);
+    if (exportFile.version !== 2) throw new Error('Expected date-only v2 export');
+    assert.equal(exportFile.checks[0]!.servedOn, page.checks[0]!.servedOn);
+    assert.equal(exportFile.checks[0]!.signalRevisionId, revision);
+    await assert.rejects(
+        getReviewSessionResults({ reviewSessionId, page: 1, pageSize: 1 }, otherUser),
+        h('REVIEW_NOT_FOUND'),
+    );
+
+    const before = await counts(reviewSessionId);
+    const consent = await issueReviewAnonymizationConsent(reviewSessionId, owner, ownerHumanId);
+    await anonymizeReviewSession(
+        { reviewSessionId, idempotencyKey: randomUUID(), authorizationToken: consent.authorizationToken },
+        owner,
+    );
+    await assert.rejects(
+        getReviewSessionResults({ reviewSessionId, page: 1, pageSize: 10 }, owner),
+        h('REVIEW_NOT_FOUND'),
+    );
+    await assert.rejects(exportClosedReviewJson(reviewSessionId, owner), h('REVIEW_NOT_FOUND'));
+    const after = await counts(reviewSessionId);
+    assert.equal(after.sessions, 0);
+    assert.equal(after.live, 0);
+    assert.equal(after.anonymous, before.anonymous + 1);
+    assert.equal(after.revisionRows, before.revisionRows);
 });
