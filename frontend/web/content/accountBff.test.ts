@@ -159,7 +159,7 @@ test('backend error codes and transport failures never echo key, digest or owner
         assert.equal(response.headers.get('cache-control'), 'private, no-store');
     }
     const disconnected = await handleAccountMutation(
-        mutation('generate'),
+        mutation('generate', { ironbroId, idempotencyKey }),
         context('generate'),
         deps(async () => {
             throw new Error('Private secret ' + apiKey);
