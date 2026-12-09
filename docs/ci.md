@@ -9,10 +9,10 @@
 
 The single **CI / Quality Gate** job name is deliberately stable across tiers so a branch protection rule can require the same check for draft and ready pull requests. A draft success is **not** production validation.
 
-| Trigger                                  | Tier               | Scope                                                                                                                     |
-| ---------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Draft PR into develop/master             | Draft FastGate     | Changed-line whitespace, workspace manifest/lockfile sanity                                                               |
-| Ready docs-only PR into develop/integration, or push to develop | Develop FastGate | Draft checks, npm ci, ordered shared builds, all workspace type checks and lint, backend HTTP smoke |
+| Trigger                                                                         | Tier               | Scope                                                                                                                     |
+| ------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Draft PR into develop/master                                                    | Draft FastGate     | Changed-line whitespace, workspace manifest/lockfile sanity                                                               |
+| Ready docs-only PR into develop/integration, or push to develop                 | Develop FastGate   | Draft checks, npm ci, ordered shared builds, all workspace type checks and lint, backend HTTP smoke                       |
 | Ready code PR into develop/integration, ready PR into master, or push to master | Production Quality | Develop checks, Prettier on every added/modified file, every discovered workspace test, backend and web production builds |
 
 PR transitions, edits, and branch updates retrigger CI. Concurrency cancellation prevents obsolete runs from accumulating for one PR/branch. A lightweight, tested file-impact classifier runs first; it preserves a full gate for unknown source paths and routes schema, backend, MCP and auth-impacting changes into the existing PostgreSQL integration job. A documentation-only ready PR does not consume a PostgreSQL runner. All master-bound PRs, explicit production-quality requests and develop/master pushes still run PostgreSQL integration regardless of changed paths.

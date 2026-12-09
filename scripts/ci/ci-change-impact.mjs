@@ -53,7 +53,5 @@ export function classifyChangedPaths(paths) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
     const paths = readFileSync(0, 'utf8').split('\0').filter(Boolean);
     const result = classifyChangedPaths(paths);
-    process.stdout.write(
-        `full_quality=${result.fullQuality}\ndb_related=${result.dbRelated}\n`,
-    );
+    process.stdout.write(`full_quality=${result.fullQuality}\ndb_related=${result.dbRelated}\n`);
 }

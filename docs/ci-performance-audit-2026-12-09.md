@@ -4,13 +4,13 @@ Baseline: `develop` at `3e7f43df837d84c1b50dfca38e01e09d29a80167`. Scope: all fo
 
 ## Current topology and real costs
 
-| Workflow / job | Trigger / purpose | Observed completed job |
-| --- | --- | --- |
-| `CI / Quality Gate` | All active PRs to develop/master; type-check, lint, smoke; production tier adds tests and builds | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48410538338): **193s** |
-| `CI / Review DB integration` | Master PRs, opt-in full-quality PRs, develop/master pushes; SQL migrations, PostgreSQL, MCP, curator roles | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48410538338): **163s** |
-| `Signal Database Integration / Fresh PostgreSQL Schema and Production Checks` | Broad paths including `frontend/web/**`; real-DB signal tests plus redundant full quality | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48410538442): **202s** |
-| `Authentication and account browser contracts` | Targeted auth/account/E2E paths; Chromium browser | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48409907594): **173s** |
-| `PR Auto-format / fix` | Transition from draft to ready; changed-file-only formatter | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48409792751): **29s** |
+| Workflow / job                                                                | Trigger / purpose                                                                                          | Observed completed job                                                                 |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `CI / Quality Gate`                                                           | All active PRs to develop/master; type-check, lint, smoke; production tier adds tests and builds           | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48410538338): **193s** |
+| `CI / Review DB integration`                                                  | Master PRs, opt-in full-quality PRs, develop/master pushes; SQL migrations, PostgreSQL, MCP, curator roles | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48410538338): **163s** |
+| `Signal Database Integration / Fresh PostgreSQL Schema and Production Checks` | Broad paths including `frontend/web/**`; real-DB signal tests plus redundant full quality                  | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48410538442): **202s** |
+| `Authentication and account browser contracts`                                | Targeted auth/account/E2E paths; Chromium browser                                                          | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48409907594): **173s** |
+| `PR Auto-format / fix`                                                        | Transition from draft to ready; changed-file-only formatter                                                | [#257 run](https://github.com/KiT-Maverik/iron-bro/actions/runs/48409792751): **29s**  |
 
 In the latest **100 workflow runs** fetched for the audit (a short, heavily #257-skewed sample), `Signal Database Integration` had **37 runs and 0 cancellations**, while `CI` had **46 runs and 26 cancellations**. The old Signal DB workflow did **not** declare concurrency cancellation; its repeated runs kept executing while newer revisions arrived. These are counts in a nonrepresentative activity window, not long-term failure/cancellation rates.
 
