@@ -1,6 +1,6 @@
-import { Router, type Request, type Response } from 'express';
+import { Router, type Response } from 'express';
 import { z } from 'zod';
-import { and, asc, eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { Signals_Table, SignalRevisions_Table } from '@iron-bro/db/restricted';
 import {
     CreateSignalComment_Input_Schema, GetSignalComments_Input_Schema,
@@ -22,7 +22,6 @@ import { McpHttpError } from '../services/mcp/mcp.errors.js';
 const getQuery = GetSignalComments_Input_Schema.omit({ visibility: true, limit: true }).extend({
     limit: z.coerce.number().int().min(1).max(50).default(20),
 }).strict();
-const idSchema = z.object({ signalId: z.uuid() }).strict();
 const humanRequest = z.object({
     payload: CreateSignalComment_Input_Schema,
 }).strict();

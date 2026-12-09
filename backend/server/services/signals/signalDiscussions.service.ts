@@ -41,7 +41,7 @@ export function validateDiscussionText(content: string): void {
             'Only short plain-text discussion of the signal is allowed. Remove code, HTML, links, paths, secrets, identifying data and project findings; then retry.');
 }
 
-async function actor(tx: Tx | typeof db, userId: string) {
+async function actor(tx: Tx, userId: string) {
     const [row] = await tx.select({
         id: Ironbros_Table.userId,
         ownerId: Ironbros_Table.ownerMeatbagId,
@@ -86,8 +86,6 @@ function parentReadable(parent: { visibility: string; authorIronbroId: string },
 
 async function checkRateLimit(tx: Tx, userId: string, ownerId: string) {
     // Serialize same-owner submissions across horizontally scaled workers.
-    await tx.select({ id: Ironbros_Table.userId }).from(Ironbros_Table)
-        .where(eq(Ironbros_Table.userId, userId)).for('update');
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${ownerId}), 36291)`);
     const hourAgo = new Date(Date.now() - 60 * 60_000);
     const dayAgo = new Date(Date.now() - 24 * 60 * 60_000);
@@ -107,7 +105,7 @@ export async function issuePublicCommentApproval(raw: CreateSignalComment_Input,
     if (input.visibility !== 'public')
         throw new McpHttpError(400, 'PUBLIC_APPROVAL_INVALID', 'Approval can only be issued for a public draft.');
     validateDiscussionText(input.content);
-    await actor(db, userId);
+    await db.transaction((tx) => actor(tx, userId));
     const token = 'ibpub_' + randomBytes(32).toString('base64url');
     const expiresAt = new Date(Date.now() + 10 * 60_000);
     await db.insert(SignalCommentApprovals_Table).values({
@@ -141,6 +139,10 @@ export async function createSignalComment(
     const intentHash = intentDigest(input);
     return db.transaction(async (tx) => {
         const writer = await actor(tx, userId);
+        // Serialize per-author retries before looking for a persisted key. This
+        // prevents a concurrent retry from consuming the same one-use approval.
+        await tx.select({ id: Ironbros_Table.userId }).from(Ironbros_Table)
+            .where(eq(Ironbros_Table.userId, userId)).for('update');
         const [existing] = await tx.select().from(SignalComments_Table)
             .where(and(eq(SignalComments_Table.authorIronbroId, userId),
                 eq(SignalComments_Table.idempotencyKey, input.idempotencyKey))).limit(1);
@@ -391,7 +393,7 @@ export async function voteSignalComment(raw: VoteSignalComment_Input, userId: st
 
 export async function deleteSignalComment(raw: DeleteSignalComment_Input, userId: string) {
     const input = DeleteSignalComment_Input_Schema.parse(raw);
-    await actor(db, userId);
+    await db.transaction((tx) => actor(tx, userId));
     const [deleted] = await db.update(SignalComments_Table)
         .set({ deletedAt: now(), content: '[deleted]', updatedAt: now() })
         .where(and(eq(SignalComments_Table.id, input.commentId),
