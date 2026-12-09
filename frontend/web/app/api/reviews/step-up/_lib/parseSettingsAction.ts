@@ -20,7 +20,10 @@ const delayField = (data: FormData, name: string): number | null => {
 };
 
 /** Normalize browser form input into the same strictly validated OTP payload as the API. */
-export function parseSettingsAction(kind: string, data: FormData): {
+export function parseSettingsAction(
+    kind: string,
+    data: FormData,
+): {
     action: 'safeguard-update' | 'anonymization-update';
     payload: Record<string, unknown>;
 } {

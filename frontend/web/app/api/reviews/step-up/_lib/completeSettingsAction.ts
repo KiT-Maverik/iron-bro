@@ -27,17 +27,17 @@ export async function completeSettingsAction(
     });
     if (!verified.ok) return null; // Invalid/expired/replayed challenge: never issue a PUT.
     const { stepUpToken } = verification.parse(await verified.json());
-    const path = action === 'safeguard-update'
-        ? '/api/web/security/safeguards'
-        : '/api/web/privacy/anonymization';
+    const path = action === 'safeguard-update' ? '/api/web/security/safeguards' : '/api/web/privacy/anonymization';
     const updated = await webFetch(path, {
         method: 'PUT',
         headers: { 'x-ironbro-human-stepup': stepUpToken, 'content-type': 'application/json' },
         body: JSON.stringify(payload),
     });
     if (!updated.ok) return null; // Expired/used proof or stale CAS: no success redirect.
-    const schema = action === 'safeguard-update'
-        ? WebSafeguardPolicies_Response_Schema : WebAnonymizationPreference_Response_Schema;
+    const schema =
+        action === 'safeguard-update'
+            ? WebSafeguardPolicies_Response_Schema
+            : WebAnonymizationPreference_Response_Schema;
     schema.parse(await updated.json());
     return action === 'safeguard-update' ? 'safeguard-updated' : 'anonymization-updated';
 }

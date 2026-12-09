@@ -66,7 +66,11 @@ export async function POST(request: NextRequest) {
     try {
         if (flow.action === 'safeguard-update' || flow.action === 'anonymization-update') {
             const completed = await completeSettingsAction(
-                flow.action, flow.payload, flow.challengeId, code, reviewWebFetch,
+                flow.action,
+                flow.payload,
+                flow.challengeId,
+                code,
+                reviewWebFetch,
             );
             if (!completed) return fail();
             const destination = flow.action === 'safeguard-update' ? '/reviews/security' : '/reviews/privacy';
