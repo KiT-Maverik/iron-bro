@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type R
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
-import { loginActions, type LoginMode } from './navigationLoginContract';
+import { type LoginMode } from './navigationLoginContract';
 import { Tab, TabPanel } from './TabPanel';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
@@ -196,10 +196,11 @@ export function HeaderAuthControls({
         // HttpOnly cookie has been committed by the same-origin BFF response.
         const close = window.setTimeout(() => {
             dialog.current?.close();
-            router.refresh();
+            if (mode === 'agent') router.push('/my-ironbro');
+            else router.refresh();
         }, 650);
         return () => window.clearTimeout(close);
-    }, [open, phase, router]);
+    }, [open, phase, mode, router]);
 
     useEffect(() => {
         const refresh = () => router.refresh();
@@ -311,6 +312,43 @@ export function HeaderAuthControls({
         if (inFlight.current) return;
         if (phase === 'email') void sendCode(false);
         else if (phase === 'code') void verifyCode();
+    };
+
+    const submitCredential = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (inFlight.current) return;
+        const form = new FormData(event.currentTarget);
+        const payload = mode === 'agent'
+            ? { key: String(form.get('key') ?? '') }
+            : { email: String(form.get('email') ?? ''), password: String(form.get('password') ?? '') };
+        inFlight.current = true;
+        setBusy(true);
+        setError('');
+        setNotice('');
+        try {
+            const result = await postOtp('/api/auth/modal-login/' + mode, payload);
+            if (!result.ok) {
+                const code = result.data.code;
+                setError(
+                    code === 'RATE_LIMITED'
+                        ? 'Too many requests. Please try again later.'
+                        : code === 'INVALID_CREDENTIALS'
+                          ? 'Invalid credentials. Check what you entered and try again.'
+                          : code === 'INVALID_REQUEST'
+                            ? 'Check the credentials you entered.'
+                            : 'The authentication service is unavailable. Please try again.',
+                );
+                return;
+            }
+            if (result.data.authenticated !== true) throw new Error('Invalid login confirmation');
+            setPhase('success');
+            setNotice('Signed in successfully. Updating navigation…');
+        } catch {
+            setError('The authentication service is unavailable. Please try again.');
+        } finally {
+            inFlight.current = false;
+            setBusy(false);
+        }
     };
 
     const trapTab = (event: KeyboardEvent<HTMLDialogElement>) => {
@@ -431,13 +469,12 @@ export function HeaderAuthControls({
                                     : `ironbro-login-tabs-tab-${mode === 'otp' ? 0 : mode === 'password' ? 1 : 2}`
                             }
                         >
-                        {mode === 'otp' ? (
-                            phase === 'success' ? (
-                                <p className={styles.status} role="status" aria-live="polite">
-                                    Signed in successfully. Updating navigation…
-                                </p>
-                            ) : (
-                                <form className={styles.form} onSubmit={submitOtp}>
+                        {phase === 'success' ? (
+                            <p className={styles.status} role="status" aria-live="polite">
+                                Signed in successfully. Updating navigation…
+                            </p>
+                        ) : mode === 'otp' ? (
+                            <form className={styles.form} onSubmit={submitOtp}>
                                     {phase === 'email' ? (
                                         <label className={styles.field}>
                                             Email
@@ -547,9 +584,8 @@ export function HeaderAuthControls({
                                         </div>
                                     )}
                                 </form>
-                            )
                         ) : (
-                            <form className={styles.form} method="post" action={loginActions[mode]}>
+                            <form className={styles.form} onSubmit={submitCredential}>
                                 {mode === 'agent' ? (
                                     <SecretField
                                         id="ironbro-agent-key"
@@ -583,8 +619,13 @@ export function HeaderAuthControls({
                                         maxLength={256}
                                     />
                                 )}
-                                <button className={styles.submit} type="submit">
-                                    Log in
+                                {error && (
+                                    <p id="ironbro-login-error" className={styles.error} role="alert" aria-live="assertive">
+                                        {error}
+                                    </p>
+                                )}
+                                <button className={styles.submit} type="submit" disabled={busy}>
+                                    {busy ? 'Please wait…' : 'Log in'}
                                 </button>
                             </form>
                         )}
