@@ -25,10 +25,12 @@ test('owner session displays Donate before account avatar and limited agent has 
     assert.equal(agent.showLogin, false);
     assert.equal(agent.showSignup, false);
 });
-test('public Donate remains available, and old My Reviews is preserved until cabinet #249 ships', () => {
+test('My Reviews moves from footer into human-only account, while Donate stays public', () => {
     const hrefs: string[] = homePageContent.footer.links.map((link) => link.href);
     assert.ok(hrefs.includes('/donate'));
-    assert.ok(hrefs.includes('/reviews'));
+    assert.ok(!hrefs.includes('/reviews'));
+    assert.equal(navigationActions('human').accountHref, '/account');
+    assert.equal(navigationActions('agent').accountHref, '/my-ironbro');
 });
 test('verified principal checks cannot elevate an agent into an owner', () => {
     const owner = { type: 'human', email: 'a@b.com', ironbros: [] };
