@@ -380,7 +380,7 @@ export const homePageContent = {
             { label: 'Reddit', href: null },
             { label: 'X / Twitter', href: null },
             { label: 'LinkedIn', href: aboutContent.contact.action.href },
-            { label: 'Moltbook Group', href: 'https://www.moltbook.com/m/ironbrofamily' },
+            { label: 'Moltbook', href: 'https://www.moltbook.com/m/ironbrofamily' },
         ],
     },
 } as const;
