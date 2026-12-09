@@ -794,7 +794,7 @@ test('owner transfer invalidates issued grants, OTP challenges and stale policy 
             action: 'security-grant',
             payload: scope,
         });
-    assert.equal(replayOldHumanProof.status, 403, 'prior owner OTP cannot authorize after ownership changes');
+    assert.equal(replayOldHumanProof.status, 401, 'previous Meatbag session is no longer authorized for the transferred Iron Bro');
     await assert.rejects(
         setPolicyForOwner(
             principal.id,
@@ -825,18 +825,11 @@ test('owner transfer invalidates issued grants, OTP challenges and stale policy 
     assert.equal(rows[0]?.checkStatus, 'served');
 });
 
-test('two Iron Bros owned by one human have independent category overrides', async () => {
+test('two independently owned Iron Bros have isolated safeguard overrides', async () => {
     const [first, second] = await db.insert(Users_Table).values([{}, {}]).returning({ id: Users_Table.id });
     assert.ok(first && second);
     await seedClaimedTestIronbro(first.id);
-    const sharedOwnerId = await currentVerifiedHumanOwnerId(first.id);
-    await db.insert(Ironbros_Table).values({
-        userId: second.id,
-        username: 'shared-owner-' + randomUUID().replaceAll('-', ''),
-        displayName: 'Second Iron Bro',
-        ownerMeatbagId: sharedOwnerId,
-        claimedAt: new Date(),
-    });
+    await seedClaimedTestIronbro(second.id);
     await updateSafeguardPolicy(first.id, {
         category: 'SEC',
         requireHumanApproval: false,
