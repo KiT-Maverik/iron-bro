@@ -40,7 +40,15 @@ This is email-OTP step-up, **not** OIDC reauthentication.
 
 At report time the service holds the delivery-row lock, then a shared lock on
 the Iron Bro owner row, and reads all category overrides inside that transaction.
-A policy PUT locks the same owner row exclusively. The effective policy at
+A policy PUT locks the same owner row exclusively. For a legacy or unclaimed
+principal without a verified human owner, ordinary non-SEC checks remain
+reportable under existing rules. Default SEC remains protected, even if a
+stale override from an earlier owner attempted to disable it. Enabled
+non-SEC overrides still block disclosures; there is no way to mint an owner
+grant until the Iron Bro is claimed by a verified human. The MCP ingress
+retains its existing `requireClaimedIronbro` admission gate; this report
+service compatibility rule protects historical or internal provisioned
+principals without bypassing MCP authentication. The effective policy at
 enforcement time wins, even for previously issued checks. A change never
 retroactively alters committed results/statistics. This also serializes absent
 default rows with updates, avoiding phantom override races.
@@ -83,7 +91,15 @@ policy; they do not receive SEC's exemption.
 - **#236:** When issuance switches to immutable signal revisions, source the
   trusted category from the frozen *issued* revision, not later catalog edits.
 - **#242:** Consume the backend schemas and step-up action; do not provide an MCP
-  pathway to disable safeguards.
+  pathway to disable safeguards. This PR updates the **existing authorization
+  page**, not the new account Security settings UI. The authorization page
+  displays real trusted categories, avoids removed name/LinkedIn consent
+  language, and explicitly distinguishes SEC withholding from the ordinary
+  withheld warning and potential 24-hour restriction.
+- **CI:** The integration branch CI workflow now includes the privacy base
+  (infrastructure PR #244). Production-quality unit/build/PostgreSQL checks
+  must pass before this PR becomes merge-ready; committed tests alone do
+  not establish correctness.
 
 Residual risk: an agent can still see findings locally. A one-hour grant is
 consent to record an observation, not confirmation of a vulnerability, anonymity
