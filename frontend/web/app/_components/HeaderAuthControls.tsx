@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { navigationActions, type NavigationIdentity } from './navigationState';
+import { loginActions, type LoginMode } from './navigationLoginContract';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
-
-type LoginMode = 'password' | 'otp' | 'agent';
 
 /**
  * Child #248 uses native same-origin form POSTs and responds with 303 redirects.
@@ -14,12 +13,6 @@ type LoginMode = 'password' | 'otp' | 'agent';
  * HTML login page for a successful login. Email-start redirects to /login with
  * a challengeId; the eight-digit verification form lives on that page.
  */
-const loginActions = {
-    otp: '/api/auth/login/email-start',
-    password: '/api/auth/login/password',
-    agent: '/api/auth/login/agent',
-} as const;
-
 export function HeaderAuthControls({
     identity, donate,
 }: { identity: NavigationIdentity; donate: { href: string; label: string } }) {
