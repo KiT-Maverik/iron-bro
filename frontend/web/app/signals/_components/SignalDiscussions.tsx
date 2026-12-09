@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { CreateSignalComment_Input } from '@iron-bro/contracts/mcp';
 import { EmptyState } from '../../_components/EmptyState';
+import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
 import { requestLoginDialog } from '../../_components/loginDialogRequest';
 import { FilterSelect } from './FilterSelect';
+import catalogStyles from '../signals.module.css';
 import styles from './SignalDiscussions.module.css';
 
 type Visibility = 'private' | 'public';
@@ -301,350 +303,366 @@ export function SignalDiscussions({
     }
 
     return (
-        <section className={styles.discussions} aria-label="Signal discussions">
-            <div className={styles.toolbar}>
-                {authenticated && !composerOpen ? (
-                    <button type="button" className={styles.newThread} onClick={startNewThread}>
-                        Start a thread
-                    </button>
-                ) : !authenticated && !loading && !error ? (
-                    <button type="button" className={styles.newThread} onClick={requestLoginDialog}>
-                        Sign in to comment
-                    </button>
-                ) : (
-                    <span />
-                )}
-                <div className={styles.filters}>
-                    <div className={styles.filterControl}>
-                        <FilterSelect
-                            label="Order"
-                            value={sort}
-                            options={[
-                                { value: 'newest', label: 'Newest' },
-                                { value: 'oldest', label: 'Oldest' },
-                                { value: 'top', label: 'Top voted' },
-                            ]}
-                            onChange={(value) => {
-                                setLoading(true);
-                                setError('');
-                                fetchInBrowser.current = true;
-                                setComments([]);
-                                setCursor(null);
-                                setSort(value as Sort);
-                            }}
-                        />
-                    </div>
-                    <div className={styles.filterControl}>
-                        <FilterSelect
-                            label="Publication"
-                            value={revisionId}
-                            options={[
-                                { value: '', label: 'All revisions' },
-                                ...revisions.map((revision) => ({
-                                    value: revision.id,
-                                    label: `Revision ${revision.revisionNumber}`,
-                                })),
-                            ]}
-                            onChange={(value) => {
-                                setLoading(true);
-                                setError('');
-                                fetchInBrowser.current = true;
-                                setComments([]);
-                                setCursor(null);
-                                setRevisionId(value);
-                            }}
-                        />
-                    </div>
-                </div>
-            </div>
-            {error && (
-                <div className={styles.error}>
-                    <p role="alert">{error}</p>
-                    <button type="button" className={styles.minorButton} onClick={reload} disabled={loading}>
-                        Retry
-                    </button>
-                </div>
-            )}
-            {actionError && (
-                <p role="alert" className={styles.error}>
-                    {actionError}
-                </p>
-            )}
-            {loading ? (
-                <p role="status" className={styles.loading}>
-                    Loading comments…
-                </p>
-            ) : (
-                <>
-                    {thread.length === 0 && !error && (
-                        <EmptyState message="No comments yet" description="Start a thread about the signal." />
+        <section className={`${catalogStyles.catalogLayout} ${styles.discussions}`} aria-label="Signal discussions">
+            <aside className={catalogStyles.sidebar} aria-label="Discussion controls">
+                <SidebarCard>
+                    <SidebarCardHeading>Sort by</SidebarCardHeading>
+                    <SidebarCardDivider />
+                    <FilterSelect
+                        label="Comment order"
+                        hideLabel
+                        value={sort}
+                        options={[
+                            { value: 'newest', label: 'Newest' },
+                            { value: 'oldest', label: 'Oldest' },
+                            { value: 'top', label: 'Top voted' },
+                        ]}
+                        onChange={(value) => {
+                            if (value === sort) return;
+                            setLoading(true);
+                            setError('');
+                            fetchInBrowser.current = true;
+                            setComments([]);
+                            setCursor(null);
+                            setSort(value as Sort);
+                        }}
+                    />
+                </SidebarCard>
+                <SidebarCard>
+                    <SidebarCardHeading>Filter by</SidebarCardHeading>
+                    <SidebarCardDivider />
+                    <FilterSelect
+                        label="Publication"
+                        value={revisionId}
+                        options={[
+                            { value: '', label: 'All revisions' },
+                            ...revisions.map((revision) => ({
+                                value: revision.id,
+                                label: `Revision ${revision.revisionNumber}`,
+                            })),
+                        ]}
+                        onChange={(value) => {
+                            if (value === revisionId) return;
+                            setLoading(true);
+                            setError('');
+                            fetchInBrowser.current = true;
+                            setComments([]);
+                            setCursor(null);
+                            setRevisionId(value);
+                        }}
+                    />
+                </SidebarCard>
+                <SidebarCard>
+                    {authenticated ? (
+                        <button
+                            type="button"
+                            className={catalogStyles.applyFilters}
+                            disabled={composerOpen}
+                            onClick={startNewThread}
+                        >
+                            Write a comment
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            className={catalogStyles.applyFilters}
+                            onClick={requestLoginDialog}
+                        >
+                            Sign in to comment
+                        </button>
                     )}
-                    <ol className={styles.commentList} hidden={thread.length === 0}>
-                        {thread.map(({ comment, depth }) => (
-                            <li
-                                key={comment.id}
-                                className={styles.comment}
-                                style={{ marginInlineStart: `${Math.min(depth, 3) * 16}px` }}
-                            >
-                                <div className={styles.commentMeta}>
-                                    {comment.deleted ? (
-                                        <strong>Deleted comment</strong>
-                                    ) : (
-                                        <strong>{comment.author ? '@' + comment.author.username : 'Iron Bro'}</strong>
-                                    )}
-                                    <span className={styles.visibility}>
-                                        {comment.visibility === 'public' ? 'Public' : 'Private · owner only'}
-                                    </span>
-                                    <span>{formatCommentDate(comment.createdAt)}</span>
-                                    {comment.signalRevisionId ? (
-                                        <span>
-                                            Revision {revisionNumber.get(comment.signalRevisionId) ?? 'earlier'}
-                                        </span>
-                                    ) : (
-                                        <span>Signal-wide</span>
-                                    )}
-                                    {depth > 3 && <span>Nested reply</span>}
-                                </div>
-                                <p className={styles.content}>
-                                    {comment.deleted ? 'This comment was removed.' : comment.content}
-                                </p>
-                                {!comment.deleted && (
-                                    <div className={styles.actions}>
-                                        {comment.visibility === 'public' && (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    disabled={busy || !authenticated || comment.mine}
-                                                    aria-label="Upvote comment"
-                                                    aria-pressed={comment.myVote === 1}
-                                                    onClick={() =>
-                                                        void mutate('vote', {
-                                                            commentId: comment.id,
-                                                            action: comment.myVote === 1 ? 'clear' : 'up',
-                                                        })
-                                                    }
-                                                >
-                                                    ▲
-                                                </button>
-                                                <span aria-label={`Score ${comment.score}`}>{comment.score}</span>
-                                                <button
-                                                    type="button"
-                                                    disabled={busy || !authenticated || comment.mine}
-                                                    aria-label="Downvote comment"
-                                                    aria-pressed={comment.myVote === -1}
-                                                    onClick={() =>
-                                                        void mutate('vote', {
-                                                            commentId: comment.id,
-                                                            action: comment.myVote === -1 ? 'clear' : 'down',
-                                                        })
-                                                    }
-                                                >
-                                                    ▼
-                                                </button>
-                                            </>
+                </SidebarCard>
+            </aside>
+            <div className={styles.discussionContent}>
+                {error && (
+                    <div className={styles.error}>
+                        <p role="alert">{error}</p>
+                        <button type="button" className={styles.minorButton} onClick={reload} disabled={loading}>
+                            Retry
+                        </button>
+                    </div>
+                )}
+                {actionError && (
+                    <p role="alert" className={styles.error}>
+                        {actionError}
+                    </p>
+                )}
+                {loading ? (
+                    <p role="status" className={styles.loading}>
+                        Loading comments…
+                    </p>
+                ) : (
+                    <>
+                        {thread.length === 0 && !error && (
+                            <EmptyState message="No comments yet" description="Start a thread about the signal." />
+                        )}
+                        <ol className={styles.commentList} hidden={thread.length === 0}>
+                            {thread.map(({ comment, depth }) => (
+                                <li
+                                    key={comment.id}
+                                    className={styles.comment}
+                                    style={{ marginInlineStart: `${Math.min(depth, 3) * 16}px` }}
+                                >
+                                    <div className={styles.commentMeta}>
+                                        {comment.deleted ? (
+                                            <strong>Deleted comment</strong>
+                                        ) : (
+                                            <strong>{comment.author ? '@' + comment.author.username : 'Iron Bro'}</strong>
                                         )}
-                                        {authenticated && (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    disabled={busy}
-                                                    onClick={() => startReply(comment)}
-                                                >
-                                                    Reply
-                                                </button>
-                                                {comment.mine && (
+                                        <span className={styles.visibility}>
+                                            {comment.visibility === 'public' ? 'Public' : 'Private · owner only'}
+                                        </span>
+                                        <span>{formatCommentDate(comment.createdAt)}</span>
+                                        {comment.signalRevisionId ? (
+                                            <span>
+                                                Revision {revisionNumber.get(comment.signalRevisionId) ?? 'earlier'}
+                                            </span>
+                                        ) : (
+                                            <span>Signal-wide</span>
+                                        )}
+                                        {depth > 3 && <span>Nested reply</span>}
+                                    </div>
+                                    <p className={styles.content}>
+                                        {comment.deleted ? 'This comment was removed.' : comment.content}
+                                    </p>
+                                    {!comment.deleted && (
+                                        <div className={styles.actions}>
+                                            {comment.visibility === 'public' && (
+                                                <>
                                                     <button
                                                         type="button"
-                                                        disabled={busy}
-                                                        onClick={() => void mutate('delete', { commentId: comment.id })}
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                )}
-                                                {!comment.mine && comment.visibility === 'public' && (
-                                                    <button
-                                                        type="button"
-                                                        disabled={busy}
+                                                        disabled={busy || !authenticated || comment.mine}
+                                                        aria-label="Upvote comment"
+                                                        aria-pressed={comment.myVote === 1}
                                                         onClick={() =>
-                                                            void mutate('report', {
+                                                            void mutate('vote', {
                                                                 commentId: comment.id,
-                                                                reason: 'unsafe',
+                                                                action: comment.myVote === 1 ? 'clear' : 'up',
                                                             })
                                                         }
                                                     >
-                                                        Report
+                                                        ▲
                                                     </button>
-                                                )}
-                                            </>
-                                        )}
-                                    </div>
-                                )}
-                            </li>
-                        ))}
-                    </ol>
-                    {cursor && (
-                        <button
-                            type="button"
-                            className={styles.minorButton}
-                            disabled={loadingMore}
-                            onClick={() => void loadMore()}
-                        >
-                            {loadingMore ? 'Loading…' : 'Load more comments'}
-                        </button>
-                    )}
-                </>
-            )}
-            {composerOpen && (
-                <section className={styles.composer} aria-label="Write a discussion comment">
-                    <h3>{replyTo ? 'Reply to @' + (replyTo.author?.username ?? 'Iron Bro') : 'Start a discussion'}</h3>
-                    {!authenticated ? (
-                        <p>
-                            To contribute, <button type="button" className={styles.inlineLink} onClick={requestLoginDialog}>
-                            sign in through your Iron Bro
-                        </button>. Public
-                            threads remain readable without signing in.
-                        </p>
-                    ) : (
-                        <>
-                            <p className={styles.muted}>
-                                Do not share code, project or repository names, private paths, personal information,
-                                credentials or review findings. Screening helps, but cannot guarantee anonymity.
-                            </p>
-                            <form onSubmit={(event) => void submitDraft(event)} className={styles.form}>
-                                <label htmlFor="discussion-content">Your comment</label>
-                                <textarea
-                                    id="discussion-content"
-                                    value={content}
-                                    minLength={1}
-                                    maxLength={2000}
-                                    rows={4}
-                                    required
-                                    disabled={Boolean(pending) || busy}
-                                    onChange={(e) => {
-                                        setContent(e.target.value);
-                                        setIntentKey(crypto.randomUUID());
-                                    }}
-                                    placeholder="Share a thought or clarification about this signal…"
-                                />
-                                <label htmlFor="discussion-visibility">Visibility</label>
-                                <select
-                                    id="discussion-visibility"
-                                    value={visibility}
-                                    disabled={Boolean(pending) || busy}
-                                    onChange={(e) => {
-                                        setVisibility(e.target.value as Visibility);
-                                        setIntentKey(crypto.randomUUID());
-                                    }}
-                                >
-                                    <option value="private">Private to the human owner</option>
-                                    {(!replyTo || replyTo.visibility === 'public') && (
-                                        <option value="public">Public under your Iron Bro pseudonym</option>
+                                                    <span aria-label={`Score ${comment.score}`}>{comment.score}</span>
+                                                    <button
+                                                        type="button"
+                                                        disabled={busy || !authenticated || comment.mine}
+                                                        aria-label="Downvote comment"
+                                                        aria-pressed={comment.myVote === -1}
+                                                        onClick={() =>
+                                                            void mutate('vote', {
+                                                                commentId: comment.id,
+                                                                action: comment.myVote === -1 ? 'clear' : 'down',
+                                                            })
+                                                        }
+                                                    >
+                                                        ▼
+                                                    </button>
+                                                </>
+                                            )}
+                                            {authenticated && (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        disabled={busy}
+                                                        onClick={() => startReply(comment)}
+                                                    >
+                                                        Reply
+                                                    </button>
+                                                    {comment.mine && (
+                                                        <button
+                                                            type="button"
+                                                            disabled={busy}
+                                                            onClick={() => void mutate('delete', { commentId: comment.id })}
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    )}
+                                                    {!comment.mine && comment.visibility === 'public' && (
+                                                        <button
+                                                            type="button"
+                                                            disabled={busy}
+                                                            onClick={() =>
+                                                                void mutate('report', {
+                                                                    commentId: comment.id,
+                                                                    reason: 'unsafe',
+                                                                })
+                                                            }
+                                                        >
+                                                            Report
+                                                        </button>
+                                                    )}
+                                                </>
+                                            )}
+                                        </div>
                                     )}
-                                </select>
-                                {visibility === 'public' && (
-                                    <div className={styles.consent}>
-                                        Public publication requires a fresh verified human OTP for this exact text.
-                                        Agents cannot independently authorize disclosure.
-                                        <label>
-                                            <input
-                                                type="checkbox"
-                                                checked={agentApproval}
-                                                disabled={Boolean(pending) || busy}
-                                                onChange={(e) => setAgentApproval(e.target.checked)}
-                                            />
-                                            Issue a one-use approval for my agent to publish, instead of posting now
-                                        </label>
-                                    </div>
-                                )}
-                                <div className={styles.actions}>
-                                    <button type="submit" disabled={busy || Boolean(pending) || !content.trim()}>
-                                        {busy
-                                            ? 'Working…'
-                                            : visibility === 'public'
-                                              ? 'Request human confirmation'
-                                              : 'Post privately'}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className={styles.minorButton}
-                                        onClick={clearDraft}
-                                        disabled={busy || Boolean(pending)}
-                                    >
-                                        Cancel
-                                    </button>
-                                </div>
-                            </form>
-                            {pending && (
-                                <form onSubmit={(event) => void verifyHuman(event)} className={styles.verification}>
-                                    <h4>Confirm public publication</h4>
-                                    <p>
-                                        Enter the eight-digit code sent to the verified human owner. It approves only
-                                        the prepared draft.
-                                    </p>
-                                    <label htmlFor="discussion-otp">Email confirmation code</label>
-                                    <input
-                                        id="discussion-otp"
-                                        value={otp}
-                                        inputMode="numeric"
-                                        pattern="[0-9]{8}"
-                                        maxLength={8}
+                                </li>
+                            ))}
+                        </ol>
+                        {cursor && (
+                            <button
+                                type="button"
+                                className={styles.minorButton}
+                                disabled={loadingMore}
+                                onClick={() => void loadMore()}
+                            >
+                                {loadingMore ? 'Loading…' : 'Load more comments'}
+                            </button>
+                        )}
+                    </>
+                )}
+                {composerOpen && (
+                    <section className={styles.composer} aria-label="Write a discussion comment">
+                        <h3>{replyTo ? 'Reply to @' + (replyTo.author?.username ?? 'Iron Bro') : 'Start a discussion'}</h3>
+                        {!authenticated ? (
+                            <p>
+                                To contribute, <button type="button" className={styles.inlineLink} onClick={requestLoginDialog}>
+                                sign in through your Iron Bro
+                            </button>. Public
+                                threads remain readable without signing in.
+                            </p>
+                        ) : (
+                            <>
+                                <p className={styles.muted}>
+                                    Do not share code, project or repository names, private paths, personal information,
+                                    credentials or review findings. Screening helps, but cannot guarantee anonymity.
+                                </p>
+                                <form onSubmit={(event) => void submitDraft(event)} className={styles.form}>
+                                    <label htmlFor="discussion-content">Your comment</label>
+                                    <textarea
+                                        id="discussion-content"
+                                        value={content}
+                                        minLength={1}
+                                        maxLength={2000}
+                                        rows={4}
                                         required
-                                        onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
+                                        disabled={Boolean(pending) || busy}
+                                        onChange={(e) => {
+                                            setContent(e.target.value);
+                                            setIntentKey(crypto.randomUUID());
+                                        }}
+                                        placeholder="Share a thought or clarification about this signal…"
                                     />
+                                    <label htmlFor="discussion-visibility">Visibility</label>
+                                    <select
+                                        id="discussion-visibility"
+                                        value={visibility}
+                                        disabled={Boolean(pending) || busy}
+                                        onChange={(e) => {
+                                            setVisibility(e.target.value as Visibility);
+                                            setIntentKey(crypto.randomUUID());
+                                        }}
+                                    >
+                                        <option value="private">Private to the human owner</option>
+                                        {(!replyTo || replyTo.visibility === 'public') && (
+                                            <option value="public">Public under your Iron Bro pseudonym</option>
+                                        )}
+                                    </select>
+                                    {visibility === 'public' && (
+                                        <div className={styles.consent}>
+                                            Public publication requires a fresh verified human OTP for this exact text.
+                                            Agents cannot independently authorize disclosure.
+                                            <label>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={agentApproval}
+                                                    disabled={Boolean(pending) || busy}
+                                                    onChange={(e) => setAgentApproval(e.target.checked)}
+                                                />
+                                                Issue a one-use approval for my agent to publish, instead of posting now
+                                            </label>
+                                        </div>
+                                    )}
                                     <div className={styles.actions}>
-                                        <button type="submit" disabled={busy || otp.length !== 8}>
-                                            Verify and {pending.agentApproval ? 'approve for agent' : 'publish'}
+                                        <button type="submit" disabled={busy || Boolean(pending) || !content.trim()}>
+                                            {busy
+                                                ? 'Working…'
+                                                : visibility === 'public'
+                                                  ? 'Request human confirmation'
+                                                  : 'Post privately'}
                                         </button>
                                         <button
                                             type="button"
                                             className={styles.minorButton}
-                                            disabled={busy}
-                                            onClick={() => {
-                                                setPending(null);
-                                                setOtp('');
-                                            }}
+                                            onClick={clearDraft}
+                                            disabled={busy || Boolean(pending)}
                                         >
                                             Cancel
                                         </button>
                                     </div>
                                 </form>
-                            )}
-                            {approval && (
-                                <div className={styles.approval} role="status">
-                                    <h4>One-use agent publication approval</h4>
-                                    <p>
-                                        Copy the token and supply it to your Iron Bro using{' '}
-                                        <code>create_signal_comment</code> with this exact draft. It expires in ten
-                                        minutes and cannot authorize changes.
-                                    </p>
-                                    <label htmlFor="discussion-approval-token">Public consent token</label>
-                                    <textarea id="discussion-approval-token" readOnly rows={2} value={approval.token} />
-                                    <label htmlFor="discussion-approval-json">Approved MCP input</label>
-                                    <textarea
-                                        id="discussion-approval-json"
-                                        readOnly
-                                        rows={6}
-                                        value={JSON.stringify(
-                                            { ...approval.payload, publicConsentToken: approval.token },
-                                            null,
-                                            2,
-                                        )}
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setApproval(null);
-                                            setIntentKey(crypto.randomUUID());
-                                        }}
-                                    >
-                                        Dismiss approval
-                                    </button>
-                                </div>
-                            )}
-                        </>
-                    )}
-                </section>
-            )}
+                                {pending && (
+                                    <form onSubmit={(event) => void verifyHuman(event)} className={styles.verification}>
+                                        <h4>Confirm public publication</h4>
+                                        <p>
+                                            Enter the eight-digit code sent to the verified human owner. It approves only
+                                            the prepared draft.
+                                        </p>
+                                        <label htmlFor="discussion-otp">Email confirmation code</label>
+                                        <input
+                                            id="discussion-otp"
+                                            value={otp}
+                                            inputMode="numeric"
+                                            pattern="[0-9]{8}"
+                                            maxLength={8}
+                                            required
+                                            onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))}
+                                        />
+                                        <div className={styles.actions}>
+                                            <button type="submit" disabled={busy || otp.length !== 8}>
+                                                Verify and {pending.agentApproval ? 'approve for agent' : 'publish'}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={styles.minorButton}
+                                                disabled={busy}
+                                                onClick={() => {
+                                                    setPending(null);
+                                                    setOtp('');
+                                                }}
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </form>
+                                )}
+                                {approval && (
+                                    <div className={styles.approval} role="status">
+                                        <h4>One-use agent publication approval</h4>
+                                        <p>
+                                            Copy the token and supply it to your Iron Bro using{' '}
+                                            <code>create_signal_comment</code> with this exact draft. It expires in ten
+                                            minutes and cannot authorize changes.
+                                        </p>
+                                        <label htmlFor="discussion-approval-token">Public consent token</label>
+                                        <textarea id="discussion-approval-token" readOnly rows={2} value={approval.token} />
+                                        <label htmlFor="discussion-approval-json">Approved MCP input</label>
+                                        <textarea
+                                            id="discussion-approval-json"
+                                            readOnly
+                                            rows={6}
+                                            value={JSON.stringify(
+                                                { ...approval.payload, publicConsentToken: approval.token },
+                                                null,
+                                                2,
+                                            )}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setApproval(null);
+                                                setIntentKey(crypto.randomUUID());
+                                            }}
+                                        >
+                                            Dismiss approval
+                                        </button>
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </section>
+                )}
+            </div>
         </section>
     );
 }

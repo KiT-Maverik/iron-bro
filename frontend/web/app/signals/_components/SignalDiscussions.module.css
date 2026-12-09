@@ -1,57 +1,13 @@
 .discussions {
-    display: grid;
-    gap: 20px;
     min-width: 0;
     padding-block: 8px 42px;
     color: #dbe7d9;
 }
-.toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 16px;
+.discussionContent {
+    display: grid;
+    align-content: start;
+    gap: 20px;
     min-width: 0;
-}
-.newThread {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid rgba(194, 250, 137, 0.4);
-    border-radius: 7px;
-    background: #203225;
-    color: #d5f4c5;
-    font: inherit;
-    font-size: 13px;
-    text-decoration: none;
-    cursor: pointer;
-}
-.newThread:hover {
-    background: #284e2a;
-}
-.filters {
-    display: flex;
-    flex: 0 1 auto;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-inline-start: auto;
-}
-.filterControl {
-    width: max-content;
-    max-width: 100%;
-}
-.filterControl label {
-    width: max-content;
-    max-width: 100%;
-}
-.filterControl select {
-    width: auto;
-    field-sizing: content;
-    max-width: min(45vw, 290px);
 }
 .loading {
     display: grid;
@@ -228,7 +184,7 @@
     border-radius: 7px;
     color: #ffd6b1;
 }
-.discussions a:not(.newThread) {
+.discussions a {
     color: #c2fa89;
 }
 .inlineLink {
@@ -251,17 +207,6 @@
     outline-offset: 2px;
 }
 @media (max-width: 620px) {
-    .toolbar {
-        gap: 14px;
-    }
-    .filters {
-        width: 100%;
-        justify-content: flex-end;
-        gap: 10px;
-    }
-    .filterControl select {
-        max-width: min(45vw, 240px);
-    }
     .composer {
         padding: 15px;
     }
