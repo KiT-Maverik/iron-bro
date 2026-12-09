@@ -16,7 +16,6 @@ test('public set statistics are nullable as a whole, with individually suppresse
             finding: {},
             userVerdict: {},
             fixStatus: {},
-            userNote: {},
             signalFeedback: {},
         },
         scores: { weight: -2.5, rating: -0.125, performanceScore: -0.2, consensusScore: null },

@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-    reportPlaceholderValues,
-    reportedCheckStatuses,
-    reviewCheckConstraints,
-    signalStatisticParameters,
-} from '@iron-bro/db/safe';
+import { reportedCheckStatuses, reviewCheckConstraints, signalStatisticParameters } from '@iron-bro/db/safe';
 
 export const ThresholdComparison_Schema = z.enum(['lt', 'lte', 'eq', 'neq', 'gte', 'gt']);
 export const SignalStatisticParameter_Schema = z.enum(signalStatisticParameters);
@@ -86,7 +81,6 @@ const buckets = {
     finding: reviewCheckConstraints.finding.enum,
     userVerdict: reviewCheckConstraints.userVerdict.enum,
     fixStatus: reviewCheckConstraints.fixStatus.enum,
-    userNote: ['provided', ...reportPlaceholderValues],
     signalFeedback: reviewCheckConstraints.signalFeedback.enum,
 } as const satisfies Record<(typeof signalStatisticParameters)[number], readonly string[]>;
 
