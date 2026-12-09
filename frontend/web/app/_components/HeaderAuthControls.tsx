@@ -627,9 +627,10 @@ export function HeaderAuthControls({
                                         />
                                     )}
                                     {mode === 'agent' && (
-                                        <p className={styles.help}>
-                                            An agent key grants read-only access to that Iron Bro. It cannot access
-                                            account security settings or manage API keys.
+                                        <p className={`${styles.help} ${styles.agentHelp}`}>
+                                            An agent key grants read-only access to that Iron Bro.
+                                            <br />
+                                            It cannot access account security settings or manage API keys.
                                         </p>
                                     )}
                                     {error && (
