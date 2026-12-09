@@ -60,7 +60,7 @@ import {
 
 export const webReviewsRouter = Router();
 webReviewsRouter.use('/api/web', requireWebSession);
-/** An agent browser token reads only its OWN review history and minimal access state. 
+/** An agent browser token reads only its OWN review history and minimal access state.
  * Reporter identity, profile configuration and private sets are owner-only.
  */
 webReviewsRouter.use('/api/web', (req, res, next) => {
