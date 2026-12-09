@@ -350,6 +350,43 @@ export async function getRegistrationStatus(raw: unknown) {
     };
 }
 
+/**
+ * Web-only recovery projection for a completed activation with an unacknowledged
+ * sealed key. Regular status stays 404 after completion, including with proof.
+ * The private SSR adapter may use this proof-bound exception to reopen the
+ * activation screen after a browser reload or lost activation response.
+ */
+export async function getRecoverableRegistrationStatusForWeb(raw: unknown) {
+    const input = proofInput.parse(raw);
+    return db.transaction(async (tx) => {
+        const row = await readDraft(tx, input, { allowCompleted: true });
+        verifyProof(input.proof, row.id, row.emailVerifiedAt);
+        if (
+            !row.completedAt ||
+            !row.xVerifiedAt ||
+            !row.activationEnvelope ||
+            !row.deliveryExpiresAt ||
+            row.deliveryExpiresAt <= new Date() ||
+            !row.activatedMeatbagId
+        )
+            throw unavailable();
+        const [owner] = await tx
+            .select({ email: Meatbags_Table.email })
+            .from(Meatbags_Table)
+            .where(eq(Meatbags_Table.id, row.activatedMeatbagId))
+            .limit(1);
+        if (!owner) throw unavailable();
+        return {
+            phase: 'activation' as const,
+            username: row.username,
+            displayName: row.displayName,
+            expiresAt: row.deliveryExpiresAt.toISOString(),
+            verifiedEmail: owner.email,
+            recovery: true as const,
+        };
+    });
+}
+
 /** Bounded OTP delivery; sends never occur while a DB row lock is held. */
 export async function sendRegistrationEmailOtp(raw: unknown) {
     const input = emailInput.parse(raw);
