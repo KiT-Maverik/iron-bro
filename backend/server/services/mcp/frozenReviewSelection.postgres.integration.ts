@@ -24,6 +24,7 @@ import {
     Users_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
+import { getContributionEntitlementInTransaction } from '../contribution/contribution.service.js';
 import { McpHttpError } from './mcp.errors.js';
 import {
     createFrozenReviewSelection,
@@ -1193,4 +1194,90 @@ test('legacy unknown issued checks are not falsely attributed to revision 1', as
     assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionNumber, null);
     assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionPublishedAt, null);
     await reportBatch(issued, owner);
+});
+
+test('owner-first concurrent report/next_batch and unrelated-owner issuance keep revisions and counters consistent', async () => {
+    const frozen = await newSelection(owner, {
+        setId: undefined,
+        signalIds: ids.signals.slice(0, 4),
+        parallelAgents: 2,
+        batchSize: 1,
+    });
+    const [assignmentA, assignmentB] = frozen.assignments!;
+    const first = await issueFrozenReviewBatch(frozen.reviewSessionId, owner, randomUUID(), assignmentA!.agentAssignmentId);
+    const secondKey = randomUUID();
+
+    // Actual report (owner -> scoring -> review) races another assignment's
+    // actual issuance (owner -> review -> immutable signal revision).
+    const [reported, second] = await Promise.all([
+        reportBatch(first, owner),
+        issueFrozenReviewBatch(frozen.reviewSessionId, owner, secondKey, assignmentB!.agentAssignmentId),
+    ]);
+    assert.equal(reported.isReported, true);
+    assert.equal(second.signalIds.length, 1);
+    assert.notEqual(second.requestId, first.requestId);
+
+    const countServed = async (signalId: string) => {
+        const [count] = await db
+            .select({ value: SignalStatistics_Table.count })
+            .from(SignalStatistics_Table)
+            .where(
+                and(
+                    eq(SignalStatistics_Table.signalId, signalId),
+                    eq(SignalStatistics_Table.parameter, 'delivery'),
+                    eq(SignalStatistics_Table.value, 'served'),
+                ),
+            );
+        return count?.value ?? 0;
+    };
+    const servedBeforeRetry = await countServed(second.signalIds[0]!);
+    const replay = await issueFrozenReviewBatch(frozen.reviewSessionId, owner, secondKey, assignmentB!.agentAssignmentId);
+    assert.deepEqual(replay, second);
+    assert.equal(await countServed(second.signalIds[0]!), servedBeforeRetry);
+
+    // Owner A holds a transaction lock; a second A issuance must wait for
+    // the owner BEFORE taking any scoring lock or touching its review.
+    // Unrelated B can issue DISJOINT signals in the meantime. This would
+    // time out with a global issuance scoring mutex.
+    const unrelated = await newSelection(another, {
+        setId: undefined,
+        signalIds: ids.signals.slice(10, 12),
+        batchSize: 2,
+    });
+    let unlockOwner!: () => void;
+    let ownerLocked!: () => void;
+    const blocker = new Promise<void>((resolve) => { unlockOwner = resolve; });
+    const acquired = new Promise<void>((resolve) => { ownerLocked = resolve; });
+    const held = db.transaction(async (tx) => {
+        await getContributionEntitlementInTransaction(tx, owner);
+        ownerLocked();
+        await blocker;
+    });
+    let pending: ReturnType<typeof issueFrozenReviewBatch> | undefined;
+    try {
+        await acquired;
+        const key = randomUUID();
+        pending = issueFrozenReviewBatch(frozen.reviewSessionId, owner, key, assignmentA!.agentAssignmentId);
+        let completedWhileLocked = false;
+        void pending.then(() => { completedWhileLocked = true; }, () => { completedWhileLocked = true; });
+        const unrelatedKey = randomUUID();
+        const result = await Promise.race([
+            issueFrozenReviewBatch(unrelated.reviewSessionId, another, unrelatedKey).then((value) => ({ value })),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
+        ]);
+        assert.ok(result, 'unrelated owner must not wait for this owner or a global issuance lock');
+        assert.equal(result.value.signalIds.length, 2);
+        assert.equal(completedWhileLocked, false, 'owner lock blocks this owner\'s next batch');
+    } finally {
+        unlockOwner();
+        await held;
+    }
+    const next = await pending!;
+    assert.equal(next.signalIds.length, 1);
+    const [check] = await db
+        .select({ revision: ReviewChecks_Table.signalRevisionId })
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, next.requestId));
+    assert.ok(check?.revision, 'the next batch still pins the exact published revision');
+    assert.equal(await countServed(next.signalIds[0]!), 1);
 });
