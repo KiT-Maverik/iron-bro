@@ -37,7 +37,7 @@ BEGIN
     ALTER TABLE signal_comments ADD CONSTRAINT signal_comments_revision_same_signal_fk
        FOREIGN KEY(signal_revision_id, signal_id) REFERENCES signal_revisions(id, signal_id) ON DELETE RESTRICT;
  END IF;
-END $$;
+END; $$;
 CREATE TABLE IF NOT EXISTS signal_comment_votes (
     comment_id uuid NOT NULL REFERENCES signal_comments(id) ON DELETE CASCADE,
     ironbro_id uuid NOT NULL REFERENCES ironbros(user_id) ON DELETE CASCADE,
