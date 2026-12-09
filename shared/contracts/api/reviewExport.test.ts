@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { calculatePortableReviewMetrics, readPortableReview } from './reviewExport';
+import { calculatePortableReviewMetrics, readPortableReview, ReviewExport_V1_Review_Schema } from './reviewExport';
 
 const uuid = '00000000-0000-4000-8000-000000000001';
 const date = '2026-12-09T12:00:00.000Z';
@@ -77,4 +78,33 @@ test('cancelled export preserves pending/skipped/withheld and observed score', (
     assert.throws(() =>
         readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], signalRevisionId: uuid }] }),
     );
+});
+
+test('committed v1 golden fixture remains readable independently of changing MCP schemas', () => {
+    // This fixture is a literal archived JSON document, NOT generated from current MCP wire schemas.
+    const file: unknown = JSON.parse(readFileSync(new URL('./fixtures/ironbro-review-v1.json', import.meta.url), 'utf8'));
+    const parsed = readPortableReview(file);
+    assert.equal(parsed.format, 'ironbro.review');
+    assert.equal(parsed.version, 1);
+    assert.equal(parsed.review.score, 50);
+    assert.equal(parsed.review.coverage, 0.4);
+    assert.equal(parsed.review.disclosureCompletion, 0.8);
+    assert.equal(parsed.review.pending, 1);
+    assert.equal(parsed.review.acceptedFindings, 1);
+    assert.equal(parsed.checks[0]?.signalRevisionNumber, 2);
+    assert.equal(parsed.checks[3]?.userVerdict, 'withheld');
+    const frozenKeys = Object.keys(ReviewExport_V1_Review_Schema.shape).sort();
+    assert.deepEqual(Object.keys(parsed.review).sort(), frozenKeys);
+    assert.throws(() => readPortableReview({
+        ...parsed, review: { ...parsed.review, aFutureMcpOnlyRequiredField: 'value' },
+    }));
+    assert.throws(() => readPortableReview({ ...parsed, format: 'another.product' }));
+    assert.throws(() => readPortableReview({ ...parsed, version: 2 }), /Unsupported review file version/);
+    assert.throws(() => readPortableReview({
+        ...parsed,
+        checks: [{ ...parsed.checks[0], signalId: '<script>alert(1)</script>' }, ...parsed.checks.slice(1)],
+    }));
+    assert.throws(() => readPortableReview({
+        ...parsed, review: { ...parsed.review, checked: 99 },
+    }), /totals/);
 });

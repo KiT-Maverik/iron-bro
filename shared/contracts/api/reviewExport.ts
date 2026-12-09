@@ -1,6 +1,4 @@
 import { z } from 'zod';
-import { ReviewSessionSummary_Schema } from '../mcp/reviewSessions';
-
 /** Durable offline format: intentionally independent of the current MCP request/response wire. */
 export const REVIEW_EXPORT_FORMAT = 'ironbro.review';
 export const REVIEW_EXPORT_VERSION = 1;
@@ -104,15 +102,45 @@ export const ReviewResultCheck_Schema = z
     });
 export type ReviewResultCheck = z.output<typeof ReviewResultCheck_Schema>;
 
+/**
+ * Immutable on-disk v1 summary contract (December 2026).
+ * DO NOT import, extend or infer this shape from the current MCP/DB schema.
+ * Future server schema/policy changes require a new export version and adapter.
+ */
+export const ReviewExport_V1_Review_Schema = z
+    .object({
+        reviewSessionId: z.uuid(),
+        status: z.enum(['completed', 'cancelled']),
+        visibility: z.enum(['private', 'unlisted']),
+        createdAt: z.iso.datetime(),
+        completedAt: z.iso.datetime().nullable(),
+        issuedDeliveries: z.number().int().nonnegative(),
+        issuedChecks: z.number().int().nonnegative(),
+        uniqueSignals: z.number().int().nonnegative(),
+        checked: z.number().int().nonnegative(),
+        skipped: z.number().int().nonnegative(),
+        withheld: z.number().int().nonnegative(),
+        pending: z.number().int().nonnegative(),
+        notFound: z.number().int().nonnegative(),
+        suspected: z.number().int().nonnegative(),
+        notApplicable: z.number().int().nonnegative(),
+        acceptedFindings: z.number().int().nonnegative(),
+        coverage: z.number().min(0).max(1).nullable(),
+        disclosureCompletion: z.number().min(0).max(1).nullable(),
+        score: z.number().min(0).max(100).nullable(),
+        scoreVersion: z.literal('observed-v1'),
+        scoreNumerator: z.number().int().nonnegative(),
+        scoreDenominator: z.number().int().nonnegative(),
+    })
+    .strict();
+
 export const ReviewExport_V1_Schema = z
     .object({
         format: z.literal(REVIEW_EXPORT_FORMAT),
         version: z.literal(REVIEW_EXPORT_VERSION),
         generatedAt: z.iso.datetime(),
         scorePolicyVersion: z.literal('observed-v1'),
-        review: ReviewSessionSummary_Schema.safeExtend({
-            status: z.enum(['completed', 'cancelled']),
-        }),
+        review: ReviewExport_V1_Review_Schema,
         checks: z.array(ReviewResultCheck_Schema).max(REVIEW_EXPORT_MAX_CHECKS),
     })
     .strict();

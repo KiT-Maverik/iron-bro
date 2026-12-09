@@ -1,8 +1,8 @@
-import type { ReviewSummary } from '../_lib/types';
+import type { ReviewStatsViewModel } from '../_lib/types';
 import { ratio } from '../_lib/types';
 import styles from '../reviews.module.css';
 
-export function ReviewStats({ review }: { review: ReviewSummary }) {
+export function ReviewStats({ review }: { review: ReviewStatsViewModel }) {
     return (
         <>
             <div className={styles.stats}>

@@ -56,3 +56,21 @@ larger-than-limit sessions; a future cursor/streaming format will be needed.
   checks. Check that no query modifies counters and that offline totals match.
 - Integration PR #233 must reconcile export-before-delete with #241 and run
   both fresh and populated migration/DB suites on its final integrated HEAD.
+
+## Permanent v1 schema + browser acceptance
+
+The v1 on-disk summary is defined explicitly by `ReviewExport_V1_Review_Schema`.
+Never extend it from `ReviewSessionSummary_Schema` or current MCP/DB types.
+The committed `shared/contracts/api/fixtures/ironbro-review-v1.json` is a
+golden archived document: future code must keep it readable unchanged.
+A new score policy or export field shape requires an explicit v2 schema and
+version dispatch/adapter while keeping v1 validation intact.
+
+CI's Production Quality Gate also launches the actual authenticated Next.js
+`/reviews/viewer` page in headless Chromium. A disposable mock backend is
+used only to authorize the initial server-side page request, and is then
+shut down. The test spies on browser requests and asserts that pasted/file
+JSON never leaves the browser; it tests XSS rejection, unsupported version,
+invalid payload, 8 MiB file/paste limits, labels, table semantics and keyboard
+pagination. Playwright is installed at an exact version in a disposable
+runner directory, so the app lockfile and deployed packages are unchanged.
