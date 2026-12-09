@@ -14,7 +14,11 @@ export async function resolveNavigationIdentity(
     if (!tokens.human && !tokens.agent) return 'anonymous';
 
     const checked = (kind: 'human' | 'agent', token: string | undefined): Promise<boolean> =>
-        token ? Promise.resolve().then(() => verify(kind, token)).catch(() => false) : Promise.resolve(false);
+        token
+            ? Promise.resolve()
+                  .then(() => verify(kind, token))
+                  .catch(() => false)
+            : Promise.resolve(false);
 
     // Kick off both checks before awaiting either: no 3 + 3-second waterfall.
     const human = checked('human', tokens.human);
