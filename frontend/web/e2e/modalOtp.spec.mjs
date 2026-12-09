@@ -18,7 +18,11 @@ test('modal OTP: invalid/expired code, success cookie and authenticated header w
 }) => {
     await openLogin(page);
     await page.getByLabel('Email', { exact: true }).fill('verified@example.com');
+    const sent = page.waitForResponse((response) => response.url().endsWith('/api/auth/modal-otp/start'));
     await page.getByRole('button', { name: 'Send one-time code' }).click();
+    const startResponse = await sent;
+    expect(startResponse.status()).toBe(200);
+    await expect(page.getByRole('dialog')).toBeVisible();
     const otp = page.getByLabel('Eight-digit email code');
     await expect(otp).toBeVisible();
     await expect(otp).toBeFocused();
