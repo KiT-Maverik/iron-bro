@@ -37,6 +37,38 @@ export const AnonymousReviewChecks_Table = pgTable(
             'anonymous_review_checks_status_valid',
             inArray(t.checkStatus, [...reviewCheckConstraints.checkStatus.enum]).inlineParams(),
         ),
+        check(
+            'anonymous_review_checks_finding_valid',
+            sql`${t.finding} IS NULL OR ${inArray(t.finding, [...reviewCheckConstraints.finding.enum]).inlineParams()}`,
+        ),
+        check(
+            'anonymous_review_checks_verdict_valid',
+            sql`${t.userVerdict} IS NULL OR ${inArray(t.userVerdict, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()} OR ${t.userVerdict} = 'confirmed'`,
+        ),
+        check(
+            'anonymous_review_checks_agent_valid',
+            sql`${t.agentSuggestedVerdict} IS NULL OR ${inArray(t.agentSuggestedVerdict, [...reviewCheckConstraints.agentSuggestedVerdict.enum]).inlineParams()}`,
+        ),
+        check(
+            'anonymous_review_checks_agent_checked',
+            sql`${t.agentSuggestedVerdict} IS NULL OR (${t.checkStatus} = 'checked' AND ${t.finding} = 'suspected' AND ${t.userVerdict} <> 'withheld')`,
+        ),
+        check(
+            'anonymous_review_checks_fix_valid',
+            sql`${t.fixStatus} IS NULL OR ${inArray(t.fixStatus, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()}`,
+        ),
+        check(
+            'anonymous_review_checks_feedback_valid',
+            sql`${t.signalFeedback} IS NULL OR ${inArray(t.signalFeedback, [...reviewCheckConstraints.signalFeedback.enum]).inlineParams()}`,
+        ),
+        check(
+            'anonymous_review_checks_validation_valid',
+            sql`${t.humanValidation} IS NULL OR ${inArray(t.humanValidation, [...reviewCheckConstraints.humanValidation.enum]).inlineParams()}`,
+        ),
+        check(
+            'anonymous_review_checks_validation_checked',
+            sql`${t.humanValidation} IS NULL OR ${t.checkStatus} = 'checked'`,
+        ),
         check('anonymous_review_checks_dates_valid', sql`${t.checkedOn} IS NULL OR ${t.checkedOn} >= ${t.servedOn}`),
         check(
             'anonymous_review_checks_reporting_valid',

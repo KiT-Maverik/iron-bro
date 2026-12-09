@@ -62,6 +62,26 @@ CREATE TABLE IF NOT EXISTS anonymous_review_checks (
   reported_on date,
   CONSTRAINT anonymous_review_checks_status_valid
     CHECK (check_status IN ('served','checked','skipped','withheld')),
+  CONSTRAINT anonymous_review_checks_finding_valid
+    CHECK (finding IS NULL OR finding IN ('not-found','suspected','not-applicable','skipped','withheld')),
+  CONSTRAINT anonymous_review_checks_verdict_valid
+    CHECK (user_verdict IS NULL OR user_verdict IN (
+      'fix-now','put-in-backlog','too-expensive-to-fix','false-positive','irrelevant',
+      'trivial','spam','not-worth-fixing','skipped','withheld','confirmed')),
+  CONSTRAINT anonymous_review_checks_agent_valid
+    CHECK (agent_suggested_verdict IS NULL OR agent_suggested_verdict IN ('fix-now','put-in-backlog','too-expensive-to-fix')),
+  CONSTRAINT anonymous_review_checks_agent_checked
+    CHECK (agent_suggested_verdict IS NULL OR
+      (check_status='checked' AND finding='suspected' AND user_verdict <> 'withheld')),
+  CONSTRAINT anonymous_review_checks_fix_valid
+    CHECK (fix_status IS NULL OR fix_status IN ('deferred','wont-fix','fixed','skipped','withheld')),
+  CONSTRAINT anonymous_review_checks_feedback_valid
+    CHECK (signal_feedback IS NULL OR signal_feedback IN (
+      'ok','incorrect','incorrect-classification','incomplete','unclear','duplicate','ai-slop','not-evaluated','withheld')),
+  CONSTRAINT anonymous_review_checks_validation_valid
+    CHECK (human_validation IS NULL OR human_validation IN ('validated','not-validated','withheld')),
+  CONSTRAINT anonymous_review_checks_validation_checked
+    CHECK (human_validation IS NULL OR check_status='checked'),
   CONSTRAINT anonymous_review_checks_dates_valid
     CHECK (checked_on IS NULL OR checked_on >= served_on),
   CONSTRAINT anonymous_review_checks_reporting_valid
