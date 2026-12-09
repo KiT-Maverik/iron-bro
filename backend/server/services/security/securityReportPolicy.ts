@@ -7,10 +7,7 @@ export function defaultRequiresHumanApproval(category: string): boolean {
     return category === SECURITY_SIGNAL_CATEGORY;
 }
 
-export function effectiveRequiresHumanApproval(
-    category: string,
-    overrides: ReadonlyMap<string, boolean>,
-): boolean {
+export function effectiveRequiresHumanApproval(category: string, overrides: ReadonlyMap<string, boolean>): boolean {
     return overrides.get(category) ?? defaultRequiresHumanApproval(category);
 }
 
