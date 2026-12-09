@@ -88,7 +88,12 @@ export async function verifyDatabaseConnection() {
                 'before starting the backend.',
         );
     }
-    if (!state.identityTableRemoved || !state.nullOnlyReporterChecks || !state.agentCreditFks || !state.noLegacyIdentityColumns) {
+    if (
+        !state.identityTableRemoved ||
+        !state.nullOnlyReporterChecks ||
+        !state.agentCreditFks ||
+        !state.noLegacyIdentityColumns
+    ) {
         throw new Error(
             'Incomplete identity privacy contract: remove legacy reporter profiles and PII columns; ' +
                 'validate null-only reporter constraints and agent credit foreign keys. ' +
