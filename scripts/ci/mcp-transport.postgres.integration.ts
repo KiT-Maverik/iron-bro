@@ -497,15 +497,14 @@ test('agent MCP security report remains blocked until separate verified human EM
         integration: randomBytes(32).toString('base64url'),
     });
     process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
-    const { issueWebLoginCode, exchangeWebLoginCode } =
-        await import('../../backend/server/services/webReviewAuth.service.js');
+    const { seedHumanTestSession } =
+        await import('../../backend/server/services/mcp/claimedAgent.fixture.js');
     const { issueSecurityGrant, securityOwnerBinding } =
         await import('../../backend/server/services/security/securityReportJwt.js');
     const { currentVerifiedHumanOwnerId } =
         await import('../../backend/server/services/security/humanStepUp.service.js');
     const ownerBinding = securityOwnerBinding(identity.id, await currentVerifiedHumanOwnerId(identity.id));
-    const loginCode = await issueWebLoginCode({}, identity.id);
-    const session = await exchangeWebLoginCode(loginCode.code);
+    const session = await seedHumanTestSession(identity.id);
     const webBearer = 'Bearer ' + session.token;
     const scope = { requestId: started.requestId, signalIds: [securitySignal.id] };
     const missingStepUp = await supertest(app)
