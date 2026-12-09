@@ -141,21 +141,3 @@ export const RegistrationActions_Table = pgTable(
 );
 
 export type RegistrationDraft_Select = typeof RegistrationDrafts_Table.$inferSelect;
-`,
-        ),
-        check(
-            'registration_actions_payload_hash_valid',
-            sql`${t.payloadHash} ~ '^[a-f0-9]{64}`,
-        ),
-        check('registration_actions_state_valid', sql`${t.state} IN ('pending','completed')`),
-    ],
-);
-
-export type RegistrationDraft_Select = typeof RegistrationDrafts_Table.$inferSelect;
-`,
-        ),
-        check('registration_actions_state_valid', sql`${t.state} IN ('pending','completed')`),
-    ],
-);
-
-export type RegistrationDraft_Select = typeof RegistrationDrafts_Table.$inferSelect;
