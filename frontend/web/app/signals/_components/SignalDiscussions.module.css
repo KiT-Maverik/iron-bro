@@ -54,7 +54,10 @@
     max-width: min(45vw, 290px);
 }
 .loading {
-    margin: 30px 0;
+    display: grid;
+    place-items: center;
+    min-height: 160px;
+    margin: 0;
     color: #a9b5a7;
     text-align: center;
     font-size: 14px;
@@ -227,6 +230,17 @@
 }
 .discussions a:not(.newThread) {
     color: #c2fa89;
+}
+.inlineLink {
+    display: inline;
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #c2fa89;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
 }
 .discussions button:focus-visible,
 .discussions a:focus-visible,

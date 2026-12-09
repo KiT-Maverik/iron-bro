@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
 import { loginActions, type LoginMode } from './navigationLoginContract';
+import { OPEN_LOGIN_DIALOG } from './loginDialogRequest';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
 
@@ -51,6 +52,7 @@ export function HeaderAuthControls({
     const router = useRouter();
     const presentation = navigationActions(identity);
     const trigger = useRef<HTMLButtonElement>(null);
+    const returnFocusTo = useRef<HTMLElement | null>(null);
     const dialog = useRef<HTMLDialogElement>(null);
     const firstField = useRef<HTMLInputElement>(null);
     const otpField = useRef<HTMLInputElement>(null);
@@ -68,6 +70,17 @@ export function HeaderAuthControls({
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
+
+    useEffect(() => {
+        if (presentation.showDonate) return;
+        const openFromPage = () => {
+            const activeElement = document.activeElement;
+            returnFocusTo.current = activeElement instanceof HTMLElement ? activeElement : null;
+            setOpen(true);
+        };
+        window.addEventListener(OPEN_LOGIN_DIALOG, openFromPage);
+        return () => window.removeEventListener(OPEN_LOGIN_DIALOG, openFromPage);
+    }, [presentation.showDonate]);
 
     const resetOtp = () => {
         pendingResendFocus.current = false;
@@ -287,7 +300,15 @@ export function HeaderAuthControls({
 
     return (
         <div className={styles.actions}>
-            <button ref={trigger} className={styles.loginButton} type="button" onClick={() => setOpen(true)}>
+            <button
+                ref={trigger}
+                className={styles.loginButton}
+                type="button"
+                onClick={() => {
+                    returnFocusTo.current = null;
+                    setOpen(true);
+                }}
+            >
                 Log in
             </button>
             <Link className={siteStyles.donateNav} href="/register">
@@ -309,7 +330,10 @@ export function HeaderAuthControls({
                         if (dialog.current?.open || inFlight.current) return;
                         setOpen(false);
                         resetOtp();
-                        trigger.current?.focus();
+                        const returnTarget = returnFocusTo.current;
+                        returnFocusTo.current = null;
+                        if (returnTarget?.isConnected) returnTarget.focus();
+                        else trigger.current?.focus();
                     }}
                 >
                     <div className={styles.dialogBody}>

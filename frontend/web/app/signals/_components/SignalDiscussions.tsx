@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { CreateSignalComment_Input } from '@iron-bro/contracts/mcp';
 import { EmptyState } from '../../_components/EmptyState';
+import { requestLoginDialog } from '../../_components/loginDialogRequest';
 import { FilterSelect } from './FilterSelect';
 import styles from './SignalDiscussions.module.css';
 
@@ -25,7 +25,7 @@ type Comment = {
     mine: boolean;
 };
 type Revision = { id: string; revisionNumber: number; publishedAt: string };
-type DiscussionResponse = {
+export type DiscussionResponse = {
     comments: Comment[];
     totalCount: number;
     publicCount: number;
@@ -89,15 +89,24 @@ export function flattenDiscussionThreads(comments: Comment[]) {
     return result;
 }
 
-export function SignalDiscussions({ signalId }: { signalId: string }) {
-    const [comments, setComments] = useState<Comment[]>([]);
-    const [revisions, setRevisions] = useState<Revision[]>([]);
-    const [cursor, setCursor] = useState<string | null>(null);
-    const [authenticated, setAuthenticated] = useState(false);
+export function SignalDiscussions({
+    signalId,
+    initialDiscussion = null,
+}: {
+    signalId: string;
+    initialDiscussion?: DiscussionResponse | null;
+}) {
+    const [comments, setComments] = useState<Comment[]>(initialDiscussion?.comments ?? []);
+    const [revisions, setRevisions] = useState<Revision[]>(initialDiscussion?.revisions ?? []);
+    const [cursor, setCursor] = useState<string | null>(initialDiscussion?.nextCursor ?? null);
+    const [authenticated, setAuthenticated] = useState(initialDiscussion?.viewerAuthenticated ?? false);
+    // Initial results were fetched on the server. Only user-triggered refreshes and
+    // filter changes should request them again in the browser.
+    const skipInitialFetch = useRef(initialDiscussion !== null);
     const [sort, setSort] = useState<Sort>('newest');
     const [revisionId, setRevisionId] = useState('');
     const [refresh, setRefresh] = useState(0);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(initialDiscussion === null);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
     const [actionError, setActionError] = useState('');
@@ -113,6 +122,10 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
     const [intentKey, setIntentKey] = useState(() => crypto.randomUUID());
 
     useEffect(() => {
+        if (skipInitialFetch.current) {
+            skipInitialFetch.current = false;
+            return;
+        }
         const controller = new AbortController();
         const query = new URLSearchParams({ signalId, sort, limit: String(LIMIT) });
         if (revisionId) query.set('revisionId', revisionId);
@@ -291,9 +304,9 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                         Start a thread
                     </button>
                 ) : !authenticated && !loading && !error ? (
-                    <Link href="/reviews/login" className={styles.newThread}>
+                    <button type="button" className={styles.newThread} onClick={requestLoginDialog}>
                         Sign in to comment
-                    </Link>
+                    </button>
                 ) : (
                     <span />
                 )}
@@ -480,7 +493,9 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                     <h3>{replyTo ? 'Reply to @' + (replyTo.author?.username ?? 'Iron Bro') : 'Start a discussion'}</h3>
                     {!authenticated ? (
                         <p>
-                            To contribute, <Link href="/reviews/login">sign in through your Iron Bro</Link>. Public
+                            To contribute, <button type="button" className={styles.inlineLink} onClick={requestLoginDialog}>
+                            sign in through your Iron Bro
+                        </button>. Public
                             threads remain readable without signing in.
                         </p>
                     ) : (

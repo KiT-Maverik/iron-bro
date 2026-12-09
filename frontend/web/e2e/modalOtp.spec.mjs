@@ -132,6 +132,25 @@ test('resend cooldown, change email, and focused return to OTP are kept inside d
     expect(stats.start).toBe(2);
 });
 
+test('a page-level sign-in request opens the shared modal and restores its initiating control', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+        const requestButton = document.createElement('button');
+        requestButton.id = 'external-login-trigger';
+        requestButton.textContent = 'Sign in to comment';
+        requestButton.onclick = () => window.dispatchEvent(new Event('ironbro:open-login-dialog'));
+        document.body.append(requestButton);
+        requestButton.focus();
+        requestButton.click();
+    });
+
+    await expect(page.getByRole('dialog', { name: 'Log in to Iron Bro' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close login dialog' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('#external-login-trigger')).toBeFocused();
+    await expect(page).toHaveURL('/');
+});
+
 test('Escape/Close restores trigger focus; Tab and Shift+Tab stay within the modal', async ({ page }) => {
     await openLogin(page);
     await page.keyboard.press('Shift+Tab');

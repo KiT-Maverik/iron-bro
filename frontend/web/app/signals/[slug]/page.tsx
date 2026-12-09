@@ -8,6 +8,7 @@ import { signalsPageContent } from '../../../content/signals.content';
 import { browserMocksEnabled, loadSignal } from '../../../seo/serverCatalog';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import { SignalDetail } from '../_components/SignalDetail';
+import { getInitialSignalDiscussion } from '../_components/initialDiscussion.server';
 import { resolveCatalogFilters, resolveCatalogPagination, catalogSearchQuery } from '../_utils/catalog';
 import siteStyles from '../../page.module.css';
 import styles from '../signals.module.css';
@@ -47,7 +48,12 @@ export default async function SignalPage({ params, searchParams }: PageProps) {
         // Old UUID links remain valid, but are consolidated under one indexed slug URL.
         if (slug !== signal.slug)
             permanentRedirect('/signals/' + encodeURIComponent(signal.slug) + (backQuery ? '?' + backQuery : ''));
-        detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
+        const initialDiscussion = await getInitialSignalDiscussion(signal.id);
+        detail = (
+            <HydrationBoundary state={dehydrate(queryClient)}>
+                <SignalDetail signalSlug={slug} backQuery={backQuery} initialDiscussion={initialDiscussion} />
+            </HydrationBoundary>
+        );
     }
 
     return (

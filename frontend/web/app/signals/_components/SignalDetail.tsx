@@ -8,12 +8,12 @@ import { PageHeader } from '../../_components/PageHeader';
 import { Tab, TabPanel } from '../../_components/TabPanel';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { SignalStatistics } from './SignalStatistics';
-import { SignalDiscussions } from './SignalDiscussions';
+import { SignalDiscussions, type DiscussionResponse } from './SignalDiscussions';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { buildSignalReviewPrompt } from '../../../content/signalReviewPrompt';
 import styles from '../signals.module.css';
 
-type Props = { signalSlug: string; backQuery?: string };
+type Props = { signalSlug: string; backQuery?: string; initialDiscussion?: DiscussionResponse | null };
 type SignalTab = 'info' | 'performance' | 'discussion';
 type Publication = PublicSignal['supportingPublications'][number];
 
@@ -82,7 +82,7 @@ function SupportingPublications({
     );
 }
 
-export function SignalDetail({ signalSlug, backQuery }: Props) {
+export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }: Props) {
     const [tab, setTab] = useState<SignalTab>('info');
     const backHref = backQuery ? '/signals?' + backQuery : '/signals';
     const { signal, getSignal: query } = useGetSignal(signalSlug);
@@ -242,7 +242,11 @@ export function SignalDetail({ signalSlug, backQuery }: Props) {
                 ) : tab === 'performance' ? (
                     <SignalStatistics statistics={signal.statistics} scores={signal.statistics?.scores} />
                 ) : (
-                    <SignalDiscussions signalId={signal.id} />
+                    <SignalDiscussions
+                        key={signal.id + (initialDiscussion?.viewerAuthenticated ? ':authenticated' : ':public')}
+                        signalId={signal.id}
+                        initialDiscussion={initialDiscussion}
+                    />
                 )}
             </div>
         </article>
