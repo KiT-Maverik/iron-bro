@@ -164,6 +164,8 @@ export function validatePortableReview(input: unknown): ReviewExportV1 {
     if ((result.review.status === 'completed') !== (result.review.completedAt !== null))
         throw new Error('Closed review lifecycle is inconsistent');
     const expected = calculatePortableReviewMetrics(result.checks);
+    if (result.review.status === 'completed' && expected.pending > 0)
+        throw new Error('Completed review cannot contain pending checks');
     for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
         if (result.review[key] !== expected[key]) throw new Error('Review totals do not match individual checks');
     }

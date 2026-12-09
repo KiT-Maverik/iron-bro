@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { before, after, test } from 'node:test';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import {
     ReviewChecks_Table,
     ReviewSessions_Table,
     ReviewSessionStatistics_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     SignalRevisions_Table,
     Signals_Table,
     Users_Table,
@@ -76,9 +77,10 @@ before(async () => {
     completedId = completed!.id;
 
     const now = new Date();
-    const deliveries = await db
-        .insert(SignalDeliveries_Table)
-        .values([
+    // Deferred owner-key integrity guards require the delivery AND its derived
+    // ledger entry in the SAME transaction, exactly like real issuance.
+    await db.transaction(async (tx) => {
+        const deliveries = await tx.insert(SignalDeliveries_Table).values([
             {
                 reviewSessionId: closedId,
                 idempotencyKey: randomUUID(),
@@ -94,31 +96,57 @@ before(async () => {
                 isReported: false,
                 createdAt: new Date(now.getTime() - 1000),
             },
-        ])
-        .returning({ id: SignalDeliveries_Table.id });
-    await db.insert(ReviewChecks_Table).values([
-        {
-            signalDeliveryId: deliveries[0]!.id,
-            signalId,
-            signalRevisionId: issuedRevisionId,
-            checkStatus: 'checked',
-            finding: 'not-found',
-            userVerdict: 'skipped',
-            fixStatus: 'skipped',
-            signalFeedback: 'ok',
-            checkedAt: now,
-            reportedAt: now,
-        },
-        {
-            signalDeliveryId: deliveries[1]!.id,
-            signalId,
-            signalRevisionId: null,
-            checkStatus: 'served',
-        },
-    ]);
-    await db.transaction(async (tx) => rebuildReviewSessionStatistics(tx, closedId));
+        ]).returning({
+            id: SignalDeliveries_Table.id,
+            idempotencyKey: SignalDeliveries_Table.idempotencyKey,
+        });
+        await tx.insert(SignalDeliveryOwnerKeys_Table).values([
+            {
+                userId: ownerId,
+                signalDeliveryId: deliveries[0]!.id,
+                idempotencyKey: deliveries[0]!.idempotencyKey,
+                isPendingFree: false,
+            },
+            {
+                userId: ownerId,
+                signalDeliveryId: deliveries[1]!.id,
+                idempotencyKey: deliveries[1]!.idempotencyKey,
+                isPendingFree: true,
+            },
+        ]);
+        await tx.insert(ReviewChecks_Table).values([
+            {
+                signalDeliveryId: deliveries[0]!.id,
+                signalId,
+                signalRevisionId: issuedRevisionId,
+                checkStatus: 'checked',
+                finding: 'not-found',
+                userVerdict: 'skipped',
+                fixStatus: 'skipped',
+                signalFeedback: 'ok',
+                checkedAt: now,
+                reportedAt: now,
+            },
+            {
+                signalDeliveryId: deliveries[1]!.id,
+                signalId,
+                signalRevisionId: null,
+                checkStatus: 'served',
+            },
+        ]);
+        await rebuildReviewSessionStatistics(tx, closedId);
+    });
 });
-after(async () => closeDatabaseConnection());
+after(async () => {
+    try {
+        // Do not let this test's catalog fixture alter later legacy selection tests.
+        if (ownerId) await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.userId, ownerId));
+        if (signalId) await db.delete(Signals_Table).where(eq(Signals_Table.id, signalId));
+        if (ownerId && otherId) await db.delete(Users_Table).where(inArray(Users_Table.id, [ownerId, otherId]));
+    } finally {
+        await closeDatabaseConnection();
+    }
+});
 
 test('closed owner reads deterministic pages and offline export without mutating review counters', async () => {
     const beforeStats = await db

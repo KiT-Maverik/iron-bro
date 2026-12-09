@@ -61,6 +61,7 @@ describe('MCP contract tools', () => {
             'get_private_sets',
             'get_review_profiles',
             'get_review_session',
+            'get_review_session_results',
             'get_sets',
             'get_thresholds',
             'next_batch',
