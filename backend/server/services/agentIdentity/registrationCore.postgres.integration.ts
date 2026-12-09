@@ -125,7 +125,8 @@ test('V2 draft remains inactive, verifies OTP and one X lookup, activates once a
 
 test('provider 429 does not consume an X user attempt, reused X IDs remain rejected after draft deletion', async () => {
     postId = '1' + (BigInt('0x' + randomBytes(8).toString('hex')) % 10n ** 18n).toString().padStart(18, '0');
-    const accessA = await createRegistration({ source: 'web', username: uniqueUsername(), displayName: 'X V2 First' });
+    const registrationA = await createRegistration({ source: 'web', username: uniqueUsername(), displayName: 'X V2 First' });
+    const accessA = { registrationId: registrationA.registrationId, accessToken: registrationA.accessToken };
     const email = uniqueUsername() + '@example.test';
     await sendRegistrationEmailOtp({ ...accessA, email });
     const { proof } = await verifyRegistrationEmailOtp({ ...accessA, code: lastOtp });
@@ -142,7 +143,8 @@ test('provider 429 does not consume an X user attempt, reused X IDs remain rejec
         .where(eq(RegistrationDrafts_Table.id, accessA.registrationId));
     assert.equal(before?.attempts, 0);
     await verifyRegistrationX({ ...accessA, proof, postId });
-    const accessB = await createRegistration({ source: 'web', username: uniqueUsername(), displayName: 'X V2 Second' });
+    const registrationB = await createRegistration({ source: 'web', username: uniqueUsername(), displayName: 'X V2 Second' });
+    const accessB = { registrationId: registrationB.registrationId, accessToken: registrationB.accessToken };
     await sendRegistrationEmailOtp({ ...accessB, email: uniqueUsername() + '@example.test' });
     const verifiedB = await verifyRegistrationEmailOtp({ ...accessB, code: lastOtp });
     postText = (await startRegistrationX({ ...accessB, proof: verifiedB.proof })).postText;
@@ -153,11 +155,12 @@ test('provider 429 does not consume an X user attempt, reused X IDs remain rejec
 });
 
 test('fixed one-hour expiry and idempotent cleanup preserve only aggregates', async () => {
-    const access = await createRegistration({
+    const registration = await createRegistration({
         source: 'mcp',
         username: uniqueUsername(),
         displayName: 'Expired V2 Draft',
     });
+    const access = { registrationId: registration.registrationId, accessToken: registration.accessToken };
     const past = new Date(Date.now() - 2 * 60 * 60_000);
     await db
         .update(RegistrationDrafts_Table)
