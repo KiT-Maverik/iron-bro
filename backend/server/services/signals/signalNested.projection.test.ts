@@ -20,7 +20,11 @@ test('published signals omit historical personal reporter attribution', () => {
 
 test('legacy identity JSONB cannot be serialized', () => {
     assert.throws(
-        () => projectSignalNested({ reporter: { firstName: 'Hidden', lastName: 'Human', linkedinId: 'hidden' }, supportingPublications: [] }),
+        () =>
+            projectSignalNested({
+                reporter: { firstName: 'Hidden', lastName: 'Human', linkedinId: 'hidden' },
+                supportingPublications: [],
+            }),
         z.ZodError,
     );
 });

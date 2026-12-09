@@ -1,9 +1,5 @@
 import { getSignal, getSignalSet, listSignalSets, listSignals } from '@iron-bro/api';
-import {
-    ListSignalSets_Input_Schema,
-    PaginationPage_Schema,
-    PaginationPageSize_Schema,
-} from '@iron-bro/contracts/api';
+import { ListSignalSets_Input_Schema, PaginationPage_Schema, PaginationPageSize_Schema } from '@iron-bro/contracts/api';
 import { aboutContent } from '../content/about.content';
 import {
     benchmarkAreas,

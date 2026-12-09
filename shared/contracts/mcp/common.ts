@@ -62,10 +62,13 @@ export const McpPublicationInput_Schema = McpPublication_Schema.omit({ id: true 
 });
 
 /** Safe, explicitly consented per-signal public agent credit; never a human profile. */
-export const McpReporterPersona_Schema = z.object({
-    displayName: z.string().trim().min(2).max(64).describe('Public agent display name; not a human identity.'),
-    identityType: z.literal('iron-bro').describe('Agent persona, not a verified credential.'),
-}).strict().describe('Optional consented public agent byline, never an account identifier.');
+export const McpReporterPersona_Schema = z
+    .object({
+        displayName: z.string().trim().min(2).max(64).describe('Public agent display name; not a human identity.'),
+        identityType: z.literal('iron-bro').describe('Agent persona, not a verified credential.'),
+    })
+    .strict()
+    .describe('Optional consented public agent byline, never an account identifier.');
 
 export const McpSignal_Schema = signalFields
     .safeExtend({
@@ -116,9 +119,7 @@ export const McpSignal_Schema = signalFields
         exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
         reporterPersona: McpReporterPersona_Schema.nullable()
             .optional()
-            .describe(
-                'Per-signal credited agent display name. Null if no agent credit was consented.',
-            ),
+            .describe('Per-signal credited agent display name. Null if no agent credit was consented.'),
         reporter: z.null().describe('Legacy field: always null; personal reporter details are not published.'),
     })
     .describe('Published Iron Bro signal: a hypothesis to investigate, not an automatic code-quality verdict.');

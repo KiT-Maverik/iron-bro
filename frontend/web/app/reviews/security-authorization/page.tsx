@@ -63,8 +63,8 @@ export default async function SecurityAuthorizationPage({
             <section className={styles.panel}>
                 <h2>What you are authorizing</h2>
                 <p className={styles.hint}>
-                    Security findings can expose confidential details even without repository identifiers. You control which
-                    signals in this specific review may be reported. Approval expires in one hour and never grants
+                    Security findings can expose confidential details even without repository identifiers. You control
+                    which signals in this specific review may be reported. Approval expires in one hour and never grants
                     account-wide permission or authorizes other reviews.
                 </p>
                 {error && (

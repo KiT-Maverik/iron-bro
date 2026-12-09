@@ -85,7 +85,6 @@ export type AddSignalApi_Response = z.output<typeof AddSignalApi_Response_Schema
 export type ProposeSignalPublicationApi_Request = z.input<typeof ProposeSignalPublicationApi_Request_Schema>;
 export type ProposeSignalPublicationApi_Response = z.output<typeof ProposeSignalPublicationApi_Response_Schema>;
 
-
 export const GetThresholdsApi_Request_Schema = GetThresholds_Input_Schema;
 export const GetThresholdsApi_Response_Schema = GetThresholds_Output_Schema;
 export const SetThresholdsApi_Request_Schema = SetThresholds_Input_Schema;
