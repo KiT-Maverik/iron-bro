@@ -19,10 +19,15 @@ export async function lockSafeguardPolicyOwner(
     mode: 'share' | 'update',
     allowUnclaimed = false,
 ): Promise<string | null> {
-    const [owner] = await tx.select({
-        ownerMeatbagId: Ironbros_Table.ownerMeatbagId,
-        claimedAt: Ironbros_Table.claimedAt,
-    }).from(Ironbros_Table).where(eq(Ironbros_Table.userId, userId)).for(mode).limit(1);
+    const [owner] = await tx
+        .select({
+            ownerMeatbagId: Ironbros_Table.ownerMeatbagId,
+            claimedAt: Ironbros_Table.claimedAt,
+        })
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.userId, userId))
+        .for(mode)
+        .limit(1);
     if (!owner?.ownerMeatbagId || !owner.claimedAt) {
         if (allowUnclaimed) return null;
         throw new McpHttpError(403, 'HUMAN_STEP_UP_UNAVAILABLE', 'This Iron Bro has no verified human owner');
@@ -31,10 +36,13 @@ export async function lockSafeguardPolicyOwner(
 }
 
 export async function readSafeguardOverrides(tx: Transaction, userId: string): Promise<Map<string, boolean>> {
-    const rows = await tx.select({
-        category: IronbroSafeguardPolicies_Table.category,
-        requireHumanApproval: IronbroSafeguardPolicies_Table.requireHumanApproval,
-    }).from(IronbroSafeguardPolicies_Table).where(eq(IronbroSafeguardPolicies_Table.ironbroId, userId));
+    const rows = await tx
+        .select({
+            category: IronbroSafeguardPolicies_Table.category,
+            requireHumanApproval: IronbroSafeguardPolicies_Table.requireHumanApproval,
+        })
+        .from(IronbroSafeguardPolicies_Table)
+        .where(eq(IronbroSafeguardPolicies_Table.ironbroId, userId));
     return new Map(rows.map((row) => [row.category, row.requireHumanApproval]));
 }
 
@@ -73,20 +81,27 @@ export async function updateSafeguardPolicy(
             throw new McpHttpError(409, 'POLICY_CONFLICT', 'Safeguard settings changed; refresh them and reconfirm');
         const defaultValue = defaultRequiresHumanApproval(input.category);
         if (input.requireHumanApproval === defaultValue) {
-            await tx.delete(IronbroSafeguardPolicies_Table).where(and(
-                eq(IronbroSafeguardPolicies_Table.ironbroId, userId),
-                eq(IronbroSafeguardPolicies_Table.category, input.category),
-            ));
+            await tx
+                .delete(IronbroSafeguardPolicies_Table)
+                .where(
+                    and(
+                        eq(IronbroSafeguardPolicies_Table.ironbroId, userId),
+                        eq(IronbroSafeguardPolicies_Table.category, input.category),
+                    ),
+                );
             overrides.delete(input.category);
         } else {
-            await tx.insert(IronbroSafeguardPolicies_Table).values({
-                ironbroId: userId,
-                category: input.category,
-                requireHumanApproval: input.requireHumanApproval,
-            }).onConflictDoUpdate({
-                target: [IronbroSafeguardPolicies_Table.ironbroId, IronbroSafeguardPolicies_Table.category],
-                set: { requireHumanApproval: input.requireHumanApproval, updatedAt: new Date() },
-            });
+            await tx
+                .insert(IronbroSafeguardPolicies_Table)
+                .values({
+                    ironbroId: userId,
+                    category: input.category,
+                    requireHumanApproval: input.requireHumanApproval,
+                })
+                .onConflictDoUpdate({
+                    target: [IronbroSafeguardPolicies_Table.ironbroId, IronbroSafeguardPolicies_Table.category],
+                    set: { requireHumanApproval: input.requireHumanApproval, updatedAt: new Date() },
+                });
             overrides.set(input.category, input.requireHumanApproval);
         }
         return describePolicies(userId, overrides);
