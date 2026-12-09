@@ -317,7 +317,7 @@ export const qaContent = {
         },
         {
             id: 'private-history',
-            category: 'access',
+            category: 'privacy',
             index: '37',
             question: 'Who can access my reviews: private versus unlisted?',
             answer: 'Review history and results are owner-scoped by default. Where review sharing is enabled, an unlisted share URL gives anyone who possesses it access to the shared view; treat that URL like a bearer credential, not as a public-searchable listing or a harmless private link. Do not put share URLs into public posts or logs. Visibility controls who can read an existing report; they do not cancel reporting, withhold submitted fields, or erase records.',
