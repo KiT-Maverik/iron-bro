@@ -105,25 +105,26 @@ export async function issuePublicCommentApproval(raw: CreateSignalComment_Input,
     if (input.visibility !== 'public')
         throw new McpHttpError(400, 'PUBLIC_APPROVAL_INVALID', 'Approval can only be issued for a public draft.');
     validateDiscussionText(input.content);
-    await db.transaction((tx) => actor(tx, userId));
+    const owner = await db.transaction((tx) => actor(tx, userId));
     const token = 'ibpub_' + randomBytes(32).toString('base64url');
     const expiresAt = new Date(Date.now() + 10 * 60_000);
     await db.insert(SignalCommentApprovals_Table).values({
         tokenHash: digest(token),
         authorIronbroId: userId,
+        ownerMeatbagId: owner.ownerId,
         contentDigest: intentDigest(input),
         expiresAt,
     });
     return { publicConsentToken: token, expiresAt: expiresAt.toISOString() };
 }
 
-async function consumePublicApproval(tx: Tx, token: string | undefined, userId: string, contentDigest: string) {
+async function consumePublicApproval(tx: Tx, token: string | undefined, userId: string, ownerId: string, contentDigest: string) {
     if (!token || !/^ibpub_[A-Za-z0-9_-]{43}$/.test(token))
         throw new McpHttpError(403, 'PUBLIC_CONSENT_REQUIRED',
             'Public agent posts need one-use human approval. Ask the verified owner to approve this exact draft via browser, then pass publicConsentToken.');
     const [approval] = await tx.select().from(SignalCommentApprovals_Table)
         .where(eq(SignalCommentApprovals_Table.tokenHash, digest(token))).for('update').limit(1);
-    if (!approval || approval.authorIronbroId !== userId || approval.contentDigest !== contentDigest ||
+    if (!approval || approval.authorIronbroId !== userId || approval.ownerMeatbagId !== ownerId || approval.contentDigest !== contentDigest ||
         approval.consumedAt || approval.expiresAt <= now())
         throw new McpHttpError(403, 'PUBLIC_CONSENT_INVALID',
             'Approval was expired, consumed or not bound to this draft. Ask the owner to approve the exact draft again.');
@@ -189,7 +190,7 @@ export async function createSignalComment(
         await verifyRevision(tx, signalId, revisionId);
         await checkRateLimit(tx, userId, writer.ownerId);
         if (input.visibility === 'public' && !verifiedHumanPublic)
-            await consumePublicApproval(tx, input.publicConsentToken, userId, intentHash);
+            await consumePublicApproval(tx, input.publicConsentToken, userId, writer.ownerId, intentHash);
         const [created] = await tx.insert(SignalComments_Table).values({
             signalId, signalRevisionId: revisionId, parentCommentId,
             authorIronbroId: userId, visibility: input.visibility,

@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Signals_Table } from './signal.table.js';
 import { SignalRevisions_Table } from './signalRevision.table.js';
-import { Ironbros_Table } from './agentIdentity.table.js';
+import { Ironbros_Table, Meatbags_Table } from './agentIdentity.table.js';
 
 /** Community discussion is independent of review sessions and immutable check attribution. */
 export const SignalComments_Table = pgTable('signal_comments', {
@@ -62,6 +62,7 @@ export const SignalCommentReports_Table = pgTable('signal_comment_reports', {
 export const SignalCommentApprovals_Table = pgTable('signal_comment_approvals', {
     tokenHash: text('token_hash').primaryKey(),
     authorIronbroId: uuid('author_ironbro_id').notNull().references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
+    ownerMeatbagId: uuid('owner_meatbag_id').notNull().references(() => Meatbags_Table.id, { onDelete: 'cascade' }),
     contentDigest: text('content_digest').notNull(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     consumedAt: timestamp('consumed_at', { withTimezone: true }),
