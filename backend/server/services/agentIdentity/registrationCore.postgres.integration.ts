@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
 import { eq } from 'drizzle-orm';
 import {
@@ -195,4 +195,112 @@ test('fixed one-hour expiry and idempotent cleanup preserve only aggregates', as
     assert.equal(again.expired, 0);
     const stats = await db.select().from(RegistrationFunnelDaily_Table);
     assert.ok(stats.some((row) => row.source === 'mcp' && row.expired >= 1));
+});
+
+
+test('durable create, send and OTP proof replay across concurrent retries', async () => {
+    const key = randomUUID();
+    const username = uniqueUsername();
+    const input = { source: 'mcp', username, displayName: 'Replay Draft', idempotencyKey: key };
+    const [first, second] = await Promise.all([createRegistration(input), createRegistration(input)]);
+    assert.deepEqual(first, second);
+    const access = { registrationId: first.registrationId, accessToken: first.accessToken };
+    assert.equal((await db.select().from(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, first.registrationId))).length, 1);
+    await assert.rejects(
+        createRegistration({ ...input, displayName: 'Different name' }),
+        (e: unknown) => e instanceof McpHttpError && e.code === 'IDEMPOTENCY_CONFLICT',
+    );
+    const email = username + '@example.test';
+    const sendKey = randomUUID();
+    const sent1 = await sendRegistrationEmailOtp({ ...access, email, idempotencyKey: sendKey });
+    const code = lastOtp;
+    const sent2 = await sendRegistrationEmailOtp({ ...access, email, idempotencyKey: sendKey });
+    assert.deepEqual(sent1, sent2);
+    await assert.rejects(
+        sendRegistrationEmailOtp({ ...access, email: 'different@example.test', idempotencyKey: sendKey }),
+        (e: unknown) => e instanceof McpHttpError && e.code === 'IDEMPOTENCY_CONFLICT',
+    );
+    const otpKey = randomUUID();
+    const verified1 = await verifyRegistrationEmailOtp({ ...access, code, idempotencyKey: otpKey });
+    const verified2 = await verifyRegistrationEmailOtp({ ...access, code, idempotencyKey: otpKey });
+    assert.deepEqual(verified1, verified2, 'lost OTP response must recover identical proof without a new email');
+    assert.ok(!('postText' in (await getRegistrationStatus(access))), 'status must not skip X-start milestone');
+    postText = (await startRegistrationX({ ...access, proof: verified1.proof })).postText;
+    postId = '1' + (BigInt('0x' + randomBytes(8).toString('hex')) % 10n ** 18n).toString().padStart(18, '0');
+    const verifyKey = randomUUID();
+    const before = lookups;
+    const x1 = await verifyRegistrationX({ ...access, proof: verified1.proof, postId, idempotencyKey: verifyKey });
+    const x2 = await verifyRegistrationX({ ...access, proof: verified1.proof, postId, idempotencyKey: verifyKey });
+    assert.deepEqual(x1, x2);
+    assert.equal(lookups, before + 1, 'replaying a paid lookup must not call X again');
+    const [activation1, activation2] = await Promise.all([
+        activateRegistrationForWeb({ ...access, proof: verified1.proof }),
+        activateRegistrationForWeb({ ...access, proof: verified1.proof }),
+    ]);
+    assert.deepEqual(activation1, activation2, 'concurrent activation creates one principal/key');
+});
+
+test('known used post is rejected before any paid X API call', async () => {
+    const username = uniqueUsername();
+    const initial = await createRegistration({ source: 'web', username, displayName: 'Known Post Abuse' });
+    const access = { registrationId: initial.registrationId, accessToken: initial.accessToken };
+    await sendRegistrationEmailOtp({ ...access, email: username + '@example.test' });
+    const verified = await verifyRegistrationEmailOtp({ ...access, code: lastOtp });
+    postText = (await startRegistrationX({ ...access, proof: verified.proof })).postText;
+    const before = lookups;
+    await assert.rejects(verifyRegistrationX({ ...access, proof: verified.proof, postId }), (e: unknown) =>
+        e instanceof McpHttpError && e.code === 'X_POST_REUSED');
+    assert.equal(lookups, before, 'known reused post must be rejected without billable lookup');
+});
+
+test('wrong OTP idempotency consumes only one attempt; new keys are not a bypass', async () => {
+    const username = uniqueUsername();
+    const initial = await createRegistration({ source: 'web', username, displayName: 'OTP Exhaustion' });
+    const access = { registrationId: initial.registrationId, accessToken: initial.accessToken };
+    await sendRegistrationEmailOtp({ ...access, email: username + '@example.test' });
+    const wrong = lastOtp === '00000000' ? '11111111' : '00000000';
+    const key = randomUUID();
+    for (let i = 0; i < 2; i++) {
+        await assert.rejects(
+            verifyRegistrationEmailOtp({ ...access, code: wrong, idempotencyKey: key }),
+            (e: unknown) => e instanceof McpHttpError && e.code === 'EMAIL_VERIFICATION_FAILED',
+        );
+    }
+    const [one] = await db.select({ attempts: RegistrationDrafts_Table.otpAttempts })
+        .from(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, access.registrationId));
+    assert.equal(one?.attempts, 1);
+    for (let i = 0; i < 4; i++) await assert.rejects(
+        verifyRegistrationEmailOtp({ ...access, code: wrong, idempotencyKey: randomUUID() }),
+        (e: unknown) => e instanceof McpHttpError && e.code === 'EMAIL_VERIFICATION_FAILED',
+    );
+    await assert.rejects(verifyRegistrationEmailOtp({ ...access, code: lastOtp }), (e: unknown) =>
+        e instanceof McpHttpError && e.code === 'EMAIL_VERIFICATION_FAILED');
+});
+
+test('private MCP bootstrap HTTP uses service key and never trusts supplied source', async () => {
+    process.env.IRON_BRO_REGISTRATION_V2_ENABLED = 'true';
+    process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
+    process.env.IRON_BRO_INTERNAL_API_KEY = 'a'.repeat(64);
+    process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.dev/';
+    const { createApp } = await import('../../app.js');
+    const supertest = (await import('supertest')).default;
+    const app = createApp();
+    const input = { username: uniqueUsername(), displayName: 'Private MCP', idempotencyKey: randomUUID() };
+    const unauthorized = await supertest(app).post('/api/mcp/auth/registration/create').send(input);
+    assert.equal(unauthorized.status, 401);
+    const trusted = { 'x-ironbro-internal-key': 'a'.repeat(64) };
+    const response = await supertest(app).post('/api/mcp/auth/registration/create').set(trusted).send(input);
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    assert.equal(response.body.step, 'email');
+    assert.equal(response.body.activationUrl,
+        'https://ironbro.dev/register/' + response.body.registrationId + '/' + response.body.accessToken);
+    assert.ok(!('apiKey' in response.body));
+    const status = await supertest(app).post('/api/mcp/auth/registration/status').set(trusted).send({
+        registrationId: response.body.registrationId, accessToken: response.body.accessToken,
+    });
+    assert.equal(status.status, 200);
+    assert.equal(status.body.step, 'email');
+    assert.deepEqual(Object.keys(status.body).sort(), ['activationUrl', 'expiresAt', 'step']);
+    const repeated = await supertest(app).post('/api/mcp/auth/registration/create').set(trusted).send(input);
+    assert.deepEqual(repeated.body, response.body);
 });
