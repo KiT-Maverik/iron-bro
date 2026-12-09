@@ -214,7 +214,7 @@ BEGIN
        OR (SELECT count(*) FROM signals s JOIN signal_revisions r
              ON r.id = s.published_revision_id WHERE s.slug='pre-v2-forward-upgrade-fixture'
              AND r.revision_number=1) <> 1
-       OR (SELECT count(*) FROM review_checks WHERE signal_revision_id IS NULL) <> 1
+       OR (SELECT count(*) FROM review_checks WHERE signal_revision_id IS NULL) <> 2
        OR (SELECT count(*) FROM contribution_restrictions) <> 0
        OR (SELECT count(*) FROM review_agent_assignments) <> 0
     THEN
