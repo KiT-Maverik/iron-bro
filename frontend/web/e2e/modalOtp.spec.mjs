@@ -12,7 +12,10 @@ async function openLogin(page) {
     await expect(page.getByRole('dialog', { name: 'Log in to Iron Bro' })).toBeVisible();
 }
 
-test('modal OTP: invalid/expired code, success cookie and authenticated header without navigation', async ({ page, request }) => {
+test('modal OTP: invalid/expired code, success cookie and authenticated header without navigation', async ({
+    page,
+    request,
+}) => {
     await openLogin(page);
     await page.getByLabel('Email', { exact: true }).fill('verified@example.com');
     await page.getByRole('button', { name: 'Send one-time code' }).click();
