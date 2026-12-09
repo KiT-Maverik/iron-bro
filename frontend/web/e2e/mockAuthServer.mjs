@@ -394,6 +394,27 @@ const server = createServer(async (req, res) => {
         return respond(res, 404, { code: 'NOT_FOUND' });
     }
 
+    if (req.url === '/api/web/owner/login/password') {
+        if (input.email !== 'verified@example.com' || input.password !== 'sample-password') {
+            return respond(res, 401, { code: 'INVALID_CREDENTIALS' });
+        }
+        passwordEnabled = true;
+        return respond(res, 200, {
+            scope: 'human',
+            token,
+            expiresAt: new Date(Date.now() + 60 * 60_000).toISOString(),
+        });
+    }
+    if (req.url === '/api/web/agent/login') {
+        if (input.key !== key) return respond(res, 401, { code: 'INVALID_CREDENTIALS' });
+        return respond(res, 200, {
+            scope: 'agent',
+            token: 'ibagent_' + 'b'.repeat(43),
+            expiresAt: new Date(Date.now() + 60 * 60_000).toISOString(),
+            ironbroId,
+        });
+    }
+
     if (req.url === '/api/web/owner/login/email/start') {
         counts.start++;
         if (input.email === 'slow@example.com') {
