@@ -626,6 +626,12 @@ export function HeaderAuthControls({
                                             maxLength={256}
                                         />
                                     )}
+                                    {mode === 'agent' && (
+                                        <p className={styles.help}>
+                                            An agent key grants read-only access to that Iron Bro. It cannot access
+                                            account security settings or manage API keys.
+                                        </p>
+                                    )}
                                     {error && (
                                         <p
                                             id="ironbro-login-error"
