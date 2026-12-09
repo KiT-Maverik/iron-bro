@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { identityFromSessionResponse, navigationActions } from '../app/_components/navigationState';
+import { resolveNavigationIdentity } from '../app/_components/navigationSessionResolver';
 import { homePageContent } from './home.content';
 
 test('anonymous header shows signup and login, not Donate or owner account', () => {
@@ -20,10 +21,10 @@ test('owner session displays Donate before account avatar and limited agent has 
     assert.equal(agent.showLogin, false);
     assert.equal(agent.showSignup, false);
 });
-test('the public footer has Donate, and My Reviews moves to account nav', () => {
+test('public Donate remains available, and old My Reviews is preserved until cabinet #249 ships', () => {
     const hrefs: string[] = homePageContent.footer.links.map((link) => link.href);
     assert.ok(hrefs.includes('/donate'));
-    assert.ok(!hrefs.includes('/reviews'));
+    assert.ok(hrefs.includes('/reviews'));
 });
 test('verified principal checks cannot elevate an agent into an owner', () => {
     const owner = { type: 'human', email: 'a@b.com', ironbros: [] };
@@ -34,4 +35,28 @@ test('verified principal checks cannot elevate an agent into an owner', () => {
     assert.equal(identityFromSessionResponse(owner, 'agent'), 'anonymous');
     assert.equal(identityFromSessionResponse({ type: 'human' }, 'human'), 'anonymous');
     assert.equal(identityFromSessionResponse(null, 'human'), 'anonymous');
+});
+
+test('SSR session selection checks the backend and never escalates an agent token', async () => {
+    const calls: string[] = [];
+    const verify = async (kind: 'human' | 'agent', token: string) => {
+        calls.push(kind + ':' + token);
+        return kind === 'agent' && token === 'valid-agent';
+    };
+    assert.equal(await resolveNavigationIdentity({ human: 'stale-owner', agent: 'valid-agent' }, verify), 'agent');
+    assert.deepEqual(calls, ['human:stale-owner', 'agent:valid-agent']);
+    assert.equal(await resolveNavigationIdentity({ human: 'invalid', agent: 'invalid' }, verify), 'anonymous');
+    assert.equal(await resolveNavigationIdentity({ agent: 'valid-agent' }, verify), 'agent');
+    assert.equal(await resolveNavigationIdentity({}, verify), 'anonymous');
+});
+test('SSR identity stays human only with valid owner verification, even when both cookies exist', async () => {
+    const calls: string[] = [];
+    const verify = async (kind: 'human' | 'agent') => { calls.push(kind); return true; };
+    assert.equal(await resolveNavigationIdentity({ human: 'valid-owner', agent: 'valid-agent' }, verify), 'human');
+    assert.deepEqual(calls, ['human']);
+});
+test('SSR verification failures fail closed rather than exposing account routes', async () => {
+    const fail = async () => { throw new Error('backend unavailable'); };
+    assert.equal(await resolveNavigationIdentity({ human: 'token' }, fail), 'anonymous');
+    assert.equal(await resolveNavigationIdentity({ agent: 'token' }, fail), 'anonymous');
 });
