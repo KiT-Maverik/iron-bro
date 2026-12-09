@@ -227,7 +227,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         const categories = new Map(issuedCategories.map((item) => [item.signalId, item.category]));
 
-        const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks, overrides);
+        const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks);
         // A security withheld result can bypass the ordinary withholding gate,
         // but only its checked outcome placeholders. Independent signal-feedback
         // withholding and projectContext facets remain ordinary disclosures.
