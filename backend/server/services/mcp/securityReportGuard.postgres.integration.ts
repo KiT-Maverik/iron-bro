@@ -12,6 +12,7 @@ import {
     SignalStatistics_Table,
     IronbroSafeguardPolicies_Table,
     Ironbros_Table,
+    Meatbags_Table,
 } from '@iron-bro/db/restricted';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
@@ -706,4 +707,40 @@ test('unclaimed agent cannot access or mutate human-owned safeguards', async () 
         listSafeguardPolicies(principal.id),
         (err: unknown) => (err as {code?: string}).code === 'HUMAN_STEP_UP_UNAVAILABLE',
     );
+});
+
+test('owner transfer invalidates issued grants and stale verified policy mutations', async () => {
+    const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(principal);
+    await seedClaimedTestIronbro(principal.id);
+    const oldOwner = await currentVerifiedHumanOwnerId(principal.id);
+    const delivery = await addDelivery(principal.id, [securityBlocked]);
+    const token = (await createSecurityGrant(delivery, [securityBlocked], principal.id)).token;
+    const [newOwner] = await db.insert(Meatbags_Table)
+        .values({ email: 'new-owner-' + randomUUID() + '@example.test' })
+        .returning({ id: Meatbags_Table.id });
+    assert.ok(newOwner);
+    await db.update(Ironbros_Table)
+        .set({ ownerMeatbagId: newOwner.id })
+        .where(eq(Ironbros_Table.userId, principal.id));
+    await assert.rejects(
+        setPolicyForOwner(principal.id, {
+            category: 'SEC', requireHumanApproval: false, expectedRequireHumanApproval: true,
+        }, oldOwner),
+        (err: unknown) => (err as { code?: string }).code === 'HUMAN_OWNER_CHANGED',
+    );
+    await assert.rejects(
+        issueGrantForOwner(delivery, [securityBlocked], principal.id, oldOwner),
+        (err: unknown) => (err as { code?: string }).code === 'HUMAN_OWNER_CHANGED',
+    );
+    const blocked = await saveReport({
+        requestId: delivery,
+        checks: [checked(securityBlocked)],
+        projectContext: context,
+        securityAuthorizationToken: token,
+    }, principal.id);
+    assert.deepEqual(blocked.securityBlocked?.signalIds, [securityBlocked]);
+    const rows = await db.select().from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
+    assert.equal(rows[0]?.checkStatus, 'served');
 });
