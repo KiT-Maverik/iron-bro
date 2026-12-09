@@ -57,3 +57,17 @@ export const SignalCommentReports_Table = pgTable('signal_comment_reports', {
     index('signal_comment_reports_comment_idx').on(t.commentId),
     check('signal_comment_reports_reason_valid', sql.raw("reason IN ('spam', 'unsafe', 'private-data', 'other')")),
 ]);
+
+/** One-use human-approved publication capability, bound to immutable draft intent. */
+export const SignalCommentApprovals_Table = pgTable('signal_comment_approvals', {
+    tokenHash: text('token_hash').primaryKey(),
+    authorIronbroId: uuid('author_ironbro_id').notNull().references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
+    contentDigest: text('content_digest').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    consumedAt: timestamp('consumed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+    index('signal_comment_approvals_author_idx').on(t.authorIronbroId),
+    check('signal_comment_approvals_hash_valid', sql.raw("token_hash ~ '^[a-f0-9]{64}$'")),
+    check('signal_comment_approvals_digest_valid', sql.raw("content_digest ~ '^[a-f0-9]{64}$'")),
+]);

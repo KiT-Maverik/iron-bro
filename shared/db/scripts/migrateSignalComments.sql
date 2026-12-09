@@ -58,6 +58,72 @@ CREATE TABLE IF NOT EXISTS signal_comment_reports (
 );
 CREATE INDEX IF NOT EXISTS signal_comment_reports_comment_idx ON signal_comment_reports(comment_id);
 
+CREATE TABLE IF NOT EXISTS signal_comment_approvals (
+    token_hash text PRIMARY KEY,
+    author_ironbro_id uuid NOT NULL REFERENCES ironbros(user_id) ON DELETE CASCADE,
+    content_digest text NOT NULL,
+    expires_at timestamptz NOT NULL,
+    consumed_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT signal_comment_approvals_hash_valid CHECK (token_hash ~ '^[a-f0-9]{64} and parent lifecycle even for non-application writers.
+CREATE OR REPLACE FUNCTION ironbro_comment_parent_guard() RETURNS trigger LANGUAGE plpgsql AS $body$
+DECLARE p RECORD;
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.parent_comment_id IS DISTINCT FROM OLD.parent_comment_id
+       OR NEW.signal_id IS DISTINCT FROM OLD.signal_id
+       OR NEW.author_ironbro_id IS DISTINCT FROM OLD.author_ironbro_id
+       OR NEW.signal_revision_id IS DISTINCT FROM OLD.signal_revision_id
+       OR NEW.visibility IS DISTINCT FROM OLD.visibility) THEN
+    RAISE EXCEPTION 'Comment identity and visibility cannot be changed' USING ERRCODE='23514';
+  END IF;
+  IF TG_OP = 'INSERT' AND NEW.parent_comment_id IS NOT NULL THEN
+    SELECT signal_id, visibility, deleted_at, hidden_at INTO p FROM signal_comments
+      WHERE id=NEW.parent_comment_id FOR SHARE;
+    IF NOT FOUND OR p.signal_id<>NEW.signal_id OR p.deleted_at IS NOT NULL
+       OR p.hidden_at IS NOT NULL OR (NEW.visibility='public' AND p.visibility='private') THEN
+      RAISE EXCEPTION 'Invalid or unavailable comment parent' USING ERRCODE='23514';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$body$;
+DROP TRIGGER IF EXISTS signal_comments_parent_guard ON signal_comments;
+CREATE TRIGGER signal_comments_parent_guard BEFORE INSERT OR UPDATE ON signal_comments
+  FOR EACH ROW EXECUTE FUNCTION ironbro_comment_parent_guard();
+COMMIT;
+-- Rollback is an operator decision: dropping these tables irreversibly loses discussion and votes.
+),
+    CONSTRAINT signal_comment_approvals_digest_valid CHECK (content_digest ~ '^[a-f0-9]{64} and parent lifecycle even for non-application writers.
+CREATE OR REPLACE FUNCTION ironbro_comment_parent_guard() RETURNS trigger LANGUAGE plpgsql AS $body$
+DECLARE p RECORD;
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.parent_comment_id IS DISTINCT FROM OLD.parent_comment_id
+       OR NEW.signal_id IS DISTINCT FROM OLD.signal_id
+       OR NEW.author_ironbro_id IS DISTINCT FROM OLD.author_ironbro_id
+       OR NEW.signal_revision_id IS DISTINCT FROM OLD.signal_revision_id
+       OR NEW.visibility IS DISTINCT FROM OLD.visibility) THEN
+    RAISE EXCEPTION 'Comment identity and visibility cannot be changed' USING ERRCODE='23514';
+  END IF;
+  IF TG_OP = 'INSERT' AND NEW.parent_comment_id IS NOT NULL THEN
+    SELECT signal_id, visibility, deleted_at, hidden_at INTO p FROM signal_comments
+      WHERE id=NEW.parent_comment_id FOR SHARE;
+    IF NOT FOUND OR p.signal_id<>NEW.signal_id OR p.deleted_at IS NOT NULL
+       OR p.hidden_at IS NOT NULL OR (NEW.visibility='public' AND p.visibility='private') THEN
+      RAISE EXCEPTION 'Invalid or unavailable comment parent' USING ERRCODE='23514';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$body$;
+DROP TRIGGER IF EXISTS signal_comments_parent_guard ON signal_comments;
+CREATE TRIGGER signal_comments_parent_guard BEFORE INSERT OR UPDATE ON signal_comments
+  FOR EACH ROW EXECUTE FUNCTION ironbro_comment_parent_guard();
+COMMIT;
+-- Rollback is an operator decision: dropping these tables irreversibly loses discussion and votes.
+)
+);
+CREATE INDEX IF NOT EXISTS signal_comment_approvals_author_idx ON signal_comment_approvals(author_ironbro_id);
+
 -- Enforce reply visibility and parent lifecycle even for non-application writers.
 CREATE OR REPLACE FUNCTION ironbro_comment_parent_guard() RETURNS trigger LANGUAGE plpgsql AS $body$
 DECLARE p RECORD;
