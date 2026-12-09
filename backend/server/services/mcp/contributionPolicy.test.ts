@@ -119,7 +119,6 @@ test('a trusted protected security result alone does not restrict; unrelated fac
         finding: 'withheld',
         userVerdict: 'withheld',
         fixStatus: 'withheld',
-        userNote: 'withheld',
         signalFeedback: 'ok',
     } as const;
     const security = {
@@ -146,7 +145,7 @@ test('a trusted protected security result alone does not restrict; unrelated fac
     );
 });
 
-test('checked, skipped, not-applicable, unknown and omitted optional notes do not restrict', () => {
+test('checked, skipped, not-applicable, unknown outcomes do not restrict', () => {
     const safe = {
         checks: [
             checked,
