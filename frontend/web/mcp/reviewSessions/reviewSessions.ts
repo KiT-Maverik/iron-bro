@@ -4,6 +4,7 @@ import {
     getCurrentReviewSession,
     getPendingSignals,
     closeReview,
+    anonymizeReviewSession,
     getReviewSession,
 } from '@iron-bro/api/mcp';
 import { MCP_TOOL_DEFINITIONS } from '@iron-bro/contracts/mcp';
@@ -12,6 +13,7 @@ import type {
     NextBatch_Input,
     GetPendingSignals_Input,
     CloseReview_Input,
+    AnonymizeReviewSession_Input,
     GetReviewSession_Input,
 } from '@iron-bro/contracts/mcp';
 import type { McpServer } from '@modelcontextprotocol/server';
@@ -35,6 +37,8 @@ export const handleGetPendingSignals = (input: GetPendingSignals_Input, ctx?: Mc
     invoke(() => getPendingSignals(input, requireMcpApiContext(ctx)));
 export const handleCloseReview = (input: CloseReview_Input, ctx?: McpInvocationContext) =>
     invoke(() => closeReview(input, requireMcpApiContext(ctx)));
+export const handleAnonymizeReviewSession = (input: AnonymizeReviewSession_Input, ctx?: McpInvocationContext) =>
+    invoke(() => anonymizeReviewSession(input, requireMcpApiContext(ctx)));
 export const handleGetReviewSession = (input: GetReviewSession_Input, ctx?: McpInvocationContext) =>
     invoke(() => getReviewSession(input, requireMcpApiContext(ctx)));
 
@@ -61,4 +65,9 @@ export function registerCloseReview(server: McpServer) {
 export function registerGetReviewSession(server: McpServer) {
     const tool = MCP_TOOL_DEFINITIONS.get_review_session;
     server.registerTool(tool.name, tool, (input, ctx) => handleGetReviewSession(input, ctx));
+}
+
+export function registerAnonymizeReviewSession(server: McpServer) {
+    const tool = MCP_TOOL_DEFINITIONS.anonymize_review_session;
+    server.registerTool(tool.name, tool, (input, ctx) => handleAnonymizeReviewSession(input, ctx));
 }

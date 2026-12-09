@@ -8,6 +8,7 @@ import {
     getCurrentReviewSessionRouter,
     getPendingSignalsRouter,
     closeReviewRouter,
+    anonymizeReviewSessionRouter,
     getReviewSessionRouter,
 } from './reviewSessions/reviewSessions.js';
 import { getThresholdsRouter, setThresholdsRouter } from './thresholds/thresholds.js';
@@ -38,6 +39,7 @@ mcpRouter.use(
     getCurrentReviewSessionRouter,
     getPendingSignalsRouter,
     closeReviewRouter,
+    anonymizeReviewSessionRouter,
     getReviewSessionRouter,
     getThresholdsRouter,
     setThresholdsRouter,

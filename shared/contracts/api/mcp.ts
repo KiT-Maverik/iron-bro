@@ -28,6 +28,8 @@ import {
     GetPendingSignals_Output_Schema,
     CloseReview_Input_Schema,
     CloseReview_Output_Schema,
+    AnonymizeReviewSession_Input_Schema,
+    AnonymizeReviewSession_Output_Schema,
     GetReviewSession_Input_Schema,
     GetReviewSession_Output_Schema,
     GetPrivateSets_Input_Schema,
@@ -142,6 +144,9 @@ export const GetCurrentReviewSessionApi_Request_Schema = GetCurrentReviewSession
 export const GetCurrentReviewSessionApi_Response_Schema = GetCurrentReviewSession_Output_Schema;
 export const GetPendingSignalsApi_Request_Schema = GetPendingSignals_Input_Schema;
 export const GetPendingSignalsApi_Response_Schema = GetPendingSignals_Output_Schema;
+export const AnonymizeReviewSessionApi_Request_Schema = AnonymizeReviewSession_Input_Schema;
+export const AnonymizeReviewSessionApi_Response_Schema = AnonymizeReviewSession_Output_Schema;
+export type AnonymizeReviewSessionApi_Request = z.input<typeof AnonymizeReviewSessionApi_Request_Schema>;
 export const CloseReviewApi_Request_Schema = CloseReview_Input_Schema;
 export const CloseReviewApi_Response_Schema = CloseReview_Output_Schema;
 export type StartReviewApi_Request = z.input<typeof StartReviewApi_Request_Schema>;

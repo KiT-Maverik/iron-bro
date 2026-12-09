@@ -41,6 +41,8 @@ export {
     GetPendingSignalsApi_Request_Schema,
     GetPendingSignalsApi_Response_Schema,
     CloseReviewApi_Request_Schema,
+    AnonymizeReviewSessionApi_Request_Schema,
+    AnonymizeReviewSessionApi_Response_Schema,
     CloseReviewApi_Response_Schema,
 } from './mcp';
 export type {
@@ -70,6 +72,7 @@ export type {
     GetCurrentReviewSessionApi_Request,
     GetPendingSignalsApi_Request,
     CloseReviewApi_Request,
+    AnonymizeReviewSessionApi_Request,
 } from './mcp';
 export * from './pagination';
 export * from './signals';
