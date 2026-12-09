@@ -97,7 +97,18 @@ const registrationV2Handler = createMcpHandler(registerRegistrationTools, {
     serverInfo: { name: 'iron-bro-registration', version: '0.2.0' },
 });
 
-export const POST = (request: Request) =>
-    process.env.IRON_BRO_REGISTRATION_V2_ENABLED === 'true'
-        ? registrationV2Handler(request)
-        : legacyHandler(request);
+/**
+ * Anonymous V2 MUST sit behind an operator-configured, shared edge/WAF
+ * rate-limit. Next.js in-memory counters are not reliable across replicas.
+ * This is a fail-closed deployment gate, NOT the rate-limit implementation.
+ */
+export const POST = (request: Request) => {
+    if (process.env.IRON_BRO_REGISTRATION_V2_ENABLED !== 'true') return legacyHandler(request);
+    if (process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED !== 'true') {
+        return Response.json(
+            { code: 'REGISTRATION_EDGE_PROTECTION_REQUIRED', message: 'Registration is not available' },
+            { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
+    }
+    return registrationV2Handler(request);
+};
