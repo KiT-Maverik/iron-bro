@@ -109,6 +109,7 @@ test('V2 draft remains inactive, verifies OTP and one X lookup, activates once a
 });
 
 test('provider 429 does not consume an X user attempt, reused X IDs remain rejected after draft deletion', async () => {
+    postId = '1' + (BigInt('0x' + randomBytes(8).toString('hex')) % 10n ** 18n).toString().padStart(18, '0');
     const accessA = await createRegistration({ source: 'web', username: uniqueUsername(), displayName: 'X V2 First' });
     const email = uniqueUsername() + '@example.test';
     await sendRegistrationEmailOtp({ ...accessA, email });
