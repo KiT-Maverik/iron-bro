@@ -1,0 +1,21 @@
+name: PR 248 Auth Validation
+on:
+  push:
+    branches:
+      - task/registration-04-auth
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run app:build:dependencies
+      - run: npm run code:check-types
+      - run: npm run -w @iron-bro/server test
