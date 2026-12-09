@@ -80,17 +80,22 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
             return delivery.id;
         });
 
+    // Drizzle wraps SQLSTATE inside cause; test the actual database error code.
+    const sqlState = (error: unknown): string | undefined => {
+        const current = error as { code?: string; cause?: { code?: string } };
+        return current.cause?.code ?? current.code;
+    };
     try {
         const sharedKey = randomUUID();
         const firstDelivery = await createDelivery(first.id, sharedKey);
         await assert.rejects(
             createDelivery(second.id, sharedKey),
-            (error: unknown) => (error as { code?: string }).code === '23505',
+            (error: unknown) => sqlState(error) === '23505',
             'a different review cannot reuse an issuance key for this owner',
         );
         await assert.rejects(
             createDelivery(second.id, randomUUID(), outsider.id),
-            (error: unknown) => (error as { code?: string }).code === '23514',
+            (error: unknown) => sqlState(error) === '23514',
             'direct DB writers cannot spoof the session owner in the derived ledger',
         );
 

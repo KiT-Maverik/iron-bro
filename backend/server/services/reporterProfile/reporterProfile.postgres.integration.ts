@@ -6,7 +6,6 @@ import {
     ReporterProfiles_Table,
     Signals_Table,
     Users_Table,
-    SignalDeliveries_Table,
     ReviewSessions_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
@@ -39,11 +38,9 @@ before(async () => {
 });
 
 after(async () => {
-    // Review history and deliveries explicitly RESTRICT owner deletion to avoid accidental loss.
-    // The disposable test owns these rows: remove checks via delivery CASCADE, then sessions,
-    // then the test-only accounts, then the published signal.
+    // Session CASCADE removes associated deliveries, checks, and owner-key receipts
+    // before deleting these disposable test-only accounts.
     if (issuedReaderIds.length) {
-        await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.userId, issuedReaderIds));
         await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, issuedReaderIds));
         await db.delete(Users_Table).where(inArray(Users_Table.id, issuedReaderIds));
     }

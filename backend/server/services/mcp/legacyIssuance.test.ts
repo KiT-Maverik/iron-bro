@@ -185,6 +185,11 @@ async function issueSignals(
                 await tx.execute(
                     sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${userId}:${idempotencyKey}`}, 0))`,
                 );
+                // Acquire the account-wide Free gate BEFORE the first MVCC read.
+                // REPEATABLE READ would otherwise retain a snapshot captured
+                // before waiting on another Free issuance's lock.
+                if (!isPremium)
+                    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`free:${userId}`}, 0))`);
                 const [prior] = await tx
                     .select({
                         issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
@@ -212,13 +217,6 @@ async function issueSignals(
                     if (!prior.issuanceResponse)
                         throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Original delivery receipt unavailable');
                     return parseReplayResponse(prior.issuanceResponse, kind);
-                }
-                // Serialize *different* keys for Free deliveries by account as well.
-                // Without this lock both requests may observe no pending delivery, and
-                // the loser crashes with a database unique-constraint error instead of
-                // an actionable REPORT_REQUIRED response.
-                if (!isPremium) {
-                    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`free:${userId}`}, 0))`);
                 }
                 const [user] = await tx
                     .select({ id: Users_Table.id })
@@ -531,7 +529,6 @@ async function issueSignals(
                         .values({
                             userId,
                             reviewProfileId: savedProfile?.id ?? null,
-                            isSyntheticLegacy: !reviewSessionId,
                             createdTier: isPremium ? 'premium' : 'free',
                             profileSnapshot:
                                 storedConfig && savedProfile
