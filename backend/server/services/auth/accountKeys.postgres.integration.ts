@@ -80,11 +80,11 @@ test('only human owner sees owned agents, review history and key metadata', asyn
     const agentSession = await signInAgentKey(agentKey);
     const [ownedReview] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: a.userId, name: 'Owned review' })
+        .values({ userId: a.userId, name: 'Owned review', createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
         .returning({ id: ReviewSessions_Table.id });
     const [foreignReview] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: b.userId, name: 'Private foreign review' })
+        .values({ userId: b.userId, name: 'Private foreign review', createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
         .returning({ id: ReviewSessions_Table.id });
     const server = express().use(express.json()).use(ownerAccountRouter);
     const own = await supertest(server)
