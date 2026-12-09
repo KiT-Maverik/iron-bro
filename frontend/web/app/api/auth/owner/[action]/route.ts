@@ -36,7 +36,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         }
         if (action === 'password') {
             const value = form.get('password');
-            const parsed = passwordChange.parse({ password: value === null ? null : value });
+            // Removing a password must be a deliberate explicit request, never an omitted field.
+            const remove = form.get('removePassword') === 'true';
+            const parsed = passwordChange.parse({ password: remove ? null : value });
             const result = await authBackend('/api/web/owner/password', parsed, token);
             if (!result.ok) {
                 return NextResponse.json({ code: result.status === 403 ? 'OWNER_STEPUP_REQUIRED' : 'PASSWORD_REJECTED' },

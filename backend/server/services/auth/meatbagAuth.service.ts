@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
-import { argon2idAsync } from '@noble/hashes/argon2';
 import { and, count, eq, gt, isNull, sql } from 'drizzle-orm';
 import {
+    AgentCredentials_Table,
     AgentWebSessions_Table,
     Ironbros_Table,
     MeatbagAuthRates_Table,
@@ -12,6 +12,7 @@ import {
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { verifyAgentKey } from '../agentIdentity/agentIdentity.service.js';
+import { hashPassword, verifyPassword } from './passwords.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
 /** Distinct, non-interchangeable principals: human ownership is not an agent scope. */
@@ -84,10 +85,10 @@ async function insertHumanSession(tx: Transaction, meatbagId: string, stepupAt: 
     await tx.insert(MeatbagSessions_Table).values({ meatbagId, tokenHash: digest(token), expiresAt, stepupAt });
     return { token, expiresAt: expiresAt.toISOString(), scope: 'human' as const };
 }
-async function insertAgentSession(ironbroId: string) {
+async function insertAgentSession(ironbroId: string, credentialId: string) {
     const token = randomToken('ibagent_');
     const expiresAt = new Date(Date.now() + AGENT_SESSION_MS);
-    await db.insert(AgentWebSessions_Table).values({ ironbroId, tokenHash: digest(token), expiresAt });
+    await db.insert(AgentWebSessions_Table).values({ ironbroId, credentialId, tokenHash: digest(token), expiresAt });
     return { token, expiresAt: expiresAt.toISOString(), scope: 'agent' as const, ironbroId };
 }
 
@@ -115,9 +116,16 @@ export async function authenticateAgentWeb(raw: string): Promise<AgentPrincipal>
         sessionId: AgentWebSessions_Table.id,
         ironbroId: AgentWebSessions_Table.ironbroId,
     }).from(AgentWebSessions_Table)
+        .innerJoin(AgentCredentials_Table, eq(AgentWebSessions_Table.credentialId, AgentCredentials_Table.id))
+        .innerJoin(Ironbros_Table, eq(AgentWebSessions_Table.ironbroId, Ironbros_Table.userId))
         .where(and(eq(AgentWebSessions_Table.tokenHash, digest(raw)),
+            eq(AgentWebSessions_Table.ironbroId, AgentCredentials_Table.userId),
             isNull(AgentWebSessions_Table.revokedAt),
+            isNull(AgentCredentials_Table.revokedAt),
             gt(AgentWebSessions_Table.expiresAt, new Date()),
+            sql`(${AgentCredentials_Table.expiresAt} IS NULL OR ${AgentCredentials_Table.expiresAt} > now())`,
+            sql`${Ironbros_Table.claimedAt} IS NOT NULL`,
+            sql`'ironbro:mcp' = ANY(${AgentCredentials_Table.scopes})`,
         )).limit(1);
     if (!record) throw invalid();
     return { type: 'agent', ...record };
@@ -214,37 +222,6 @@ export async function finishEmailOtp(id: string, code: string, purpose: Purpose,
     });
 }
 
-/** Password policy: non-trivial length, no whitespace-only or common passwords. */
-export function validateNewPassword(password: string): void {
-    const n = Buffer.byteLength(password, 'utf8');
-    const common = ['passwordpassword', '123456789012', 'qwertyqwerty', 'ironbroironbro'];
-    if (n < 12 || n > 256 || password.trim().length < 12 ||
-        !/[A-Za-z]/.test(password) || !/[^A-Za-z]/.test(password) ||
-        common.includes(password.toLowerCase()))
-        throw new McpHttpError(400, 'PASSWORD_WEAK', 'Use a longer, less predictable password (12–256 bytes)');
-}
-
-const hashOpts = { t: 3, m: 65536, p: 1, dkLen: 32, asyncTick: 20 };
-async function derive(password: string, salt: Buffer) {
-    return Buffer.from(await argon2idAsync(new TextEncoder().encode(password), salt, hashOpts));
-}
-export async function hashPassword(password: string): Promise<string> {
-    validateNewPassword(password);
-    const salt = randomBytes(16);
-    const hash = await derive(password, salt);
-    return '$argon2id$v=19$m=65536,t=3,p=1$' +
-        salt.toString('base64') + '$' + hash.toString('base64');
-}
-export async function verifyPassword(password: string, encoded: string): Promise<boolean> {
-    const match = /^\$argon2id\$v=19\$m=65536,t=3,p=1\$([A-Za-z0-9+/]{22}==?)\$([A-Za-z0-9+/]{43}=?)$/.exec(encoded);
-    if (!match) return false;
-    const salt = Buffer.from(match[1], 'base64');
-    const expected = Buffer.from(match[2], 'base64');
-    if (salt.length !== 16 || expected.length !== 32) return false;
-    const actual = await derive(password, salt);
-    return timingSafeEqual(expected, actual);
-}
-
 /** Passwordless accounts stay passwordless. Incorrect / unknown email responses are identical. */
 export async function signInWithPassword(emailRaw: string, password: string) {
     const email = normalizedEmail(emailRaw);
@@ -338,5 +315,13 @@ export async function agentSnapshot(ironbroId: string) {
 export async function signInAgentKey(rawKey: string) {
     const key = await verifyAgentKey(rawKey);
     if (!key.claimed || !key.scopes.includes('ironbro:mcp')) throw invalid();
-    return insertAgentSession(key.ironbroId);
+    const [credential] = await db.select({ id: AgentCredentials_Table.id })
+        .from(AgentCredentials_Table)
+        .where(and(eq(AgentCredentials_Table.userId, key.ironbroId),
+            eq(AgentCredentials_Table.keyHash, digest(rawKey)),
+            isNull(AgentCredentials_Table.revokedAt),
+            sql`(${AgentCredentials_Table.expiresAt} IS NULL OR ${AgentCredentials_Table.expiresAt} > now())`))
+        .limit(1);
+    if (!credential) throw invalid();
+    return insertAgentSession(key.ironbroId, credential.id);
 }

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
-import { Meatbags_Table, Ironbros_Table } from './agentIdentity.table';
+import { Meatbags_Table, Ironbros_Table, AgentCredentials_Table } from './agentIdentity.table';
 
 /** Human ownership is rooted in one verified Meatbag, not an individual Iron Bro. */
 export const MeatbagPasswords_Table = pgTable('meatbag_passwords', {
@@ -60,6 +60,7 @@ export const MeatbagAuthRates_Table = pgTable('meatbag_auth_rates', {
 export const AgentWebSessions_Table = pgTable('agent_web_sessions', {
     id: uuid('id').primaryKey().defaultRandom(),
     ironbroId: uuid('ironbro_id').notNull().references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
+    credentialId: uuid('credential_id').notNull().references(() => AgentCredentials_Table.id, { onDelete: 'cascade' }),
     tokenHash: text('token_hash').notNull(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),

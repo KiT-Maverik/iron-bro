@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS meatbag_auth_rates (
 CREATE TABLE IF NOT EXISTS agent_web_sessions (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     ironbro_id uuid NOT NULL REFERENCES ironbros(user_id) ON DELETE CASCADE,
+    credential_id uuid NOT NULL REFERENCES agent_credentials(id) ON DELETE CASCADE,
     token_hash text NOT NULL,
     expires_at timestamptz NOT NULL,
     revoked_at timestamptz,
