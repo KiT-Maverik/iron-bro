@@ -98,24 +98,28 @@ RETURNS trigger LANGUAGE plpgsql AS $function$
 DECLARE delay_setting text;
 DECLARE close_time timestamptz;
 BEGIN
-  IF OLD.status='open' AND NEW.status IN ('completed','cancelled') THEN
-    close_time := coalesce(NEW.completed_at,transaction_timestamp());
-    SELECT anonymization_delay INTO delay_setting FROM ironbros WHERE user_id=NEW.user_id;
-    NEW.closed_at := close_time;
-    NEW.anonymize_at := CASE delay_setting
-      WHEN '1h' THEN close_time + INTERVAL '1 hour'
-      WHEN '4h' THEN close_time + INTERVAL '4 hours'
-      WHEN '6h' THEN close_time + INTERVAL '6 hours'
-      WHEN '8h' THEN close_time + INTERVAL '8 hours'
-      WHEN '12h' THEN close_time + INTERVAL '12 hours'
-      WHEN '24h' THEN close_time + INTERVAL '24 hours'
-      ELSE NULL END;
-  END IF;
-  RETURN NEW;
+    -- Writers normally INSERT open reviews, but a canonical direct SQL writer
+    -- may create an already-completed/cancelled review. Both paths must receive
+    -- a closed_at value, or the lifecycle CHECK blocks otherwise valid history.
+    IF (TG_OP='INSERT' AND NEW.status IN ('completed','cancelled'))
+       OR (TG_OP='UPDATE' AND OLD.status='open' AND NEW.status IN ('completed','cancelled')) THEN
+        close_time := coalesce(NEW.completed_at,transaction_timestamp());
+        SELECT anonymization_delay INTO delay_setting FROM ironbros WHERE user_id=NEW.user_id;
+        NEW.closed_at := close_time;
+        NEW.anonymize_at := CASE delay_setting
+            WHEN '1h' THEN close_time + INTERVAL '1 hour'
+            WHEN '4h' THEN close_time + INTERVAL '4 hours'
+            WHEN '6h' THEN close_time + INTERVAL '6 hours'
+            WHEN '8h' THEN close_time + INTERVAL '8 hours'
+            WHEN '12h' THEN close_time + INTERVAL '12 hours'
+            WHEN '24h' THEN close_time + INTERVAL '24 hours'
+            ELSE NULL END;
+    END IF;
+    RETURN NEW;
 END $function$;
 DROP TRIGGER IF EXISTS review_sessions_snapshot_anonymization ON review_sessions;
 CREATE TRIGGER review_sessions_snapshot_anonymization
-BEFORE UPDATE OF status ON review_sessions FOR EACH ROW
+BEFORE INSERT OR UPDATE OF status ON review_sessions FOR EACH ROW
 EXECUTE FUNCTION ironbro_snapshot_anonymization_deadline();
 
 DO $closed$
