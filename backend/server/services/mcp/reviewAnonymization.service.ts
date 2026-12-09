@@ -2,6 +2,10 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { createDatabaseClient } from '@iron-bro/db/restricted';
 import { postgres } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
+import type {
+    WebAnonymizationPreference_Response,
+    WebAnonymizationPreference_UpdateRequest,
+} from '@iron-bro/contracts/api';
 
 // pg.Pool.connect() overloads: the last overload is callback-based and returns
 // void, so ReturnType<typeof connect> is NOT the Promise<PoolClient> overload.
@@ -298,4 +302,84 @@ export async function updateAnonymizationDelay(
             'Preference changed or owner unavailable. Reload the current setting and obtain fresh owner confirmation.',
         );
     return { anonymizationDelay: changed.rows[0]!.anonymization_delay };
+}
+
+/** The already-merged #242 contract is the only public representation: null|hours. */
+type DelayHours = WebAnonymizationPreference_UpdateRequest['autoAnonymizeAfterHours'];
+const asHours = (delay: string): DelayHours => {
+    switch (delay) {
+        case '1h': return 1;
+        case '4h': return 4;
+        case '6h': return 6;
+        case '8h': return 8;
+        case '12h': return 12;
+        case '24h': return 24;
+        default: return null;
+    }
+};
+const asStored = (hours: DelayHours) => hours === null ? 'off' : hours + 'h';
+type ScheduledReview = { id: string; name: string | null; status: 'completed' | 'cancelled'; anonymize_at: Date };
+async function readUpcoming(client: PgClient, userId: string) {
+    const rows = await client.query<ScheduledReview>(`
+        SELECT id,name,status,anonymize_at
+        FROM review_sessions WHERE user_id=$1
+          AND status IN ('completed','cancelled')
+          AND anonymize_at IS NOT NULL AND anonymize_at > now()
+        ORDER BY anonymize_at,id LIMIT 50
+    `, [userId]);
+    return rows.rows.map((review) => ({
+        reviewSessionId: review.id,
+        name: review.name,
+        status: review.status,
+        anonymizeAt: review.anonymize_at.toISOString(),
+    }));
+}
+export async function getAnonymizationPreference(userId: string): Promise<WebAnonymizationPreference_Response> {
+    const client = await postgres.pool.connect();
+    try {
+        await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        const row = await client.query<{ anonymization_delay: string; owner_meatbag_id: string | null }>(
+            'SELECT anonymization_delay,owner_meatbag_id FROM ironbros WHERE user_id=$1', [userId],
+        );
+        if (!row.rows[0]?.owner_meatbag_id)
+            throw new McpHttpError(403, 'HUMAN_STEP_UP_UNAVAILABLE',
+                'Claim this Iron Bro with a verified human owner to view private retention settings.');
+        const output: WebAnonymizationPreference_Response = {
+            ironbroId: userId,
+            autoAnonymizeAfterHours: asHours(row.rows[0].anonymization_delay),
+            upcomingClosedReviews: await readUpcoming(client, userId),
+        };
+        await client.query('COMMIT');
+        return output;
+    } catch (error) {
+        await client.query('ROLLBACK').catch(() => undefined);
+        throw error;
+    } finally { client.release(); }
+}
+export async function updateAnonymizationPreference(
+    userId: string,
+    input: WebAnonymizationPreference_UpdateRequest,
+    verifiedHumanOwnerId: string,
+): Promise<WebAnonymizationPreference_Response> {
+    return transaction(async (client) => {
+        const row = await client.query<{ anonymization_delay: string; owner_meatbag_id: string | null }>(
+            'SELECT anonymization_delay,owner_meatbag_id FROM ironbros WHERE user_id=$1 FOR UPDATE',
+            [userId],
+        );
+        if (!row.rows[0]?.owner_meatbag_id || row.rows[0].owner_meatbag_id !== verifiedHumanOwnerId)
+            throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED',
+                'Human owner changed or claim unavailable; authenticate and request fresh verification.');
+        if (asHours(row.rows[0].anonymization_delay) !== input.expectedAutoAnonymizeAfterHours)
+            throw new McpHttpError(409, 'ANONYMIZATION_POLICY_CONFLICT',
+                'Preference changed; reload Privacy settings before requesting a new confirmation.');
+        await client.query(
+            'UPDATE ironbros SET anonymization_delay=$1 WHERE user_id=$2 AND owner_meatbag_id=$3',
+            [asStored(input.autoAnonymizeAfterHours), userId, verifiedHumanOwnerId],
+        );
+        return {
+            ironbroId: userId,
+            autoAnonymizeAfterHours: input.autoAnonymizeAfterHours,
+            upcomingClosedReviews: await readUpcoming(client, userId),
+        };
+    });
 }

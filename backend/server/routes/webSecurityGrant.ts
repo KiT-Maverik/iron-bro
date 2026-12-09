@@ -4,10 +4,17 @@ import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAut
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
 import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
+import { getReviewSession } from '../services/mcp/reviewSession.service.js';
+import {
+    issueReviewAnonymizationConsent, getAnonymizationPreference, updateAnonymizationPreference,
+} from '../services/mcp/reviewAnonymization.service.js';
 import {
     WebSafeguardPolicy_UpdateRequest_Schema,
     WebSafeguardPolicies_Response_Schema,
     WebAnonymizationPreference_UpdateRequest_Schema,
+    WebAnonymizationPreference_Response_Schema,
+    ReviewAnonymizationConsent_Request_Schema,
+    ReviewAnonymizationConsent_Response_Schema,
 } from '@iron-bro/contracts/api';
 import {
     currentVerifiedHumanOwnerId,
@@ -25,6 +32,7 @@ export const webSecurityGrantRouter = Router();
  * GET mutation: cross-site form submissions cannot mint a token.
  */
 webSecurityGrantRouter.use('/api/web/security', requireWebSession);
+webSecurityGrantRouter.use('/api/web/privacy/anonymization', requireWebSession);
 const grantRequest = z
     .object({
         requestId: z.uuid(),
@@ -52,6 +60,7 @@ const stepUpChallengeRequest = z.discriminatedUnion('action', [
             payload: WebAnonymizationPreference_UpdateRequest_Schema,
         })
         .strict(),
+    z.object({ action: z.literal('review-anonymize'), payload: ReviewAnonymizationConsent_Request_Schema }).strict(),
 ]);
 const webSessionBearer = (req: WebAuthenticatedRequest): string =>
     (req.get('authorization') ?? '').replace(/^Bearer /, '');
@@ -126,6 +135,12 @@ webSecurityGrantRouter.post(
             // Validate the verified human owns this Iron Bro before issuing the OTP.
             await listSafeguardPolicies(req.webUserId!);
         }
+        if (action === 'review-anonymize') {
+            const review = await getReviewSession(payload, req.webUserId!);
+            if (review.review.status === 'open')
+                throw new McpHttpError(409, 'REVIEW_NOT_CLOSED',
+                    'Close the review with close_review before irreversible anonymization.');
+        }
         if (action === 'security-grant') {
             const { signals } = await getEligibleSecurityGrantSignals(payload.requestId, req.webUserId!);
             const available = new Set(signals.map((item) => item.signalId));
@@ -187,6 +202,41 @@ webSecurityGrantRouter.put(
         await requireHumanStepUp(stepUpToken(req), context);
         return WebSafeguardPolicies_Response_Schema.parse(
             await updateSafeguardPolicy(req.webUserId!, payload, context.humanOwnerId!),
+        );
+    }),
+);
+
+/** Canonical owner Privacy contract from merged #242. */
+webSecurityGrantRouter.get(
+    '/api/web/privacy/anonymization',
+    endpoint(async (req) => {
+        await ensureStepUpSupported(req.webUserId!);
+        return WebAnonymizationPreference_Response_Schema.parse(
+            await getAnonymizationPreference(req.webUserId!),
+        );
+    }),
+);
+webSecurityGrantRouter.put(
+    '/api/web/privacy/anonymization',
+    endpoint(async (req) => {
+        const payload = WebAnonymizationPreference_UpdateRequest_Schema.parse(req.body);
+        await ensureStepUpSupported(req.webUserId!);
+        const context = await securityStepUpContext(req, 'anonymization-update', payload);
+        await requireHumanStepUp(stepUpToken(req), context);
+        return WebAnonymizationPreference_Response_Schema.parse(
+            await updateAnonymizationPreference(req.webUserId!, payload, context.humanOwnerId!),
+        );
+    }),
+);
+webSecurityGrantRouter.post(
+    '/api/web/security/anonymization/consents',
+    endpoint(async (req) => {
+        const payload = ReviewAnonymizationConsent_Request_Schema.parse(req.body);
+        await ensureStepUpSupported(req.webUserId!);
+        const context = await securityStepUpContext(req, 'review-anonymize', payload);
+        await requireHumanStepUp(stepUpToken(req), context);
+        return ReviewAnonymizationConsent_Response_Schema.parse(
+            await issueReviewAnonymizationConsent(payload.reviewSessionId, req.webUserId!),
         );
     }),
 );
