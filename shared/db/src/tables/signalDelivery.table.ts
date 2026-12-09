@@ -18,7 +18,6 @@ import type { reportDisclosureValue } from '../constants/reviewSession.constrain
 
 import type { TechnologyFacetArray, TechnologyFacetKey } from '../constants/signal.constraints.js';
 
-import { Users_Table } from './user.table';
 import { SignalSets_Table } from './signalSet.table';
 import { ReviewSessions_Table } from './reviewSession.table';
 import { ReviewAgentAssignments_Table } from './reviewAgentAssignment.table';
@@ -41,15 +40,15 @@ export const SignalDeliveries_Table = pgTable(
     'signal_deliveries',
     {
         id: uuid('id').defaultRandom().primaryKey(),
-        userId: uuid('user_id')
+        /** Canonical ownership is review_sessions.user_id; every delivery belongs to a session. */
+        reviewSessionId: uuid('review_session_id')
             .notNull()
-            .references(() => Users_Table.id, { onDelete: 'restrict' }),
-        reviewSessionId: uuid('review_session_id').references(() => ReviewSessions_Table.id, { onDelete: 'set null' }),
+            .references(() => ReviewSessions_Table.id, { onDelete: 'cascade' }),
         /** Null for legacy and sequential deliveries. Never use as a bearer capability. */
         agentAssignmentId: uuid('agent_assignment_id'),
         reviewProfileId: uuid('review_profile_id').references(() => ReviewProfiles_Table.id, { onDelete: 'set null' }),
         selectionSnapshot: jsonb('selection_snapshot').$type<Record<string, unknown>>(),
-        /** Unique per account across all issuance tools, supplied by the caller. */
+        /** Account-wide uniqueness is enforced by signal_delivery_owner_keys. */
         idempotencyKey: uuid('idempotency_key').notNull(),
         /** Canonical request intent hash to reject a conflicting reuse of this key. */
         issuanceFingerprint: text('issuance_fingerprint').notNull(),
@@ -98,13 +97,12 @@ export const SignalDeliveries_Table = pgTable(
     },
     (table) => [
         index('signal_deliveries_created_at_idx').on(table.createdAt),
-        uniqueIndex('signal_deliveries_user_idempotency_uq').on(table.userId, table.idempotencyKey),
+        uniqueIndex('signal_deliveries_session_idempotency_uq').on(table.reviewSessionId, table.idempotencyKey),
         check('signal_deliveries_fingerprint_format', sql`${table.issuanceFingerprint} ~ '^[a-f0-9]{64}$'`),
         check(
             'signal_deliveries_issuance_response_object',
             sql`${table.issuanceResponse} IS NULL OR jsonb_typeof(${table.issuanceResponse}) = 'object'`,
         ),
-        index('signal_deliveries_user_id_idx').on(table.userId),
         index('signal_deliveries_review_session_idx').on(table.reviewSessionId),
         index('signal_deliveries_assignment_idx').on(table.agentAssignmentId),
         uniqueIndex('signal_deliveries_assignment_pending_uq')
@@ -114,18 +112,12 @@ export const SignalDeliveries_Table = pgTable(
             name: 'signal_deliveries_assignment_same_review_fk',
             columns: [table.reviewSessionId, table.agentAssignmentId],
             foreignColumns: [ReviewAgentAssignments_Table.reviewSessionId, ReviewAgentAssignments_Table.id],
-        }).onDelete('restrict'),
+        }).onDelete('no action'),
         check(
             'signal_deliveries_assignment_review_required',
             sql`${table.agentAssignmentId} IS NULL OR ${table.reviewSessionId} IS NOT NULL`,
         ),
         index('signal_deliveries_signal_set_id_idx').on(table.signalSetId),
-        /** A free account may hold only one pending delivery; premium deliveries do not block. */
-        uniqueIndex('signal_deliveries_user_pending_free_uq')
-            .on(table.userId)
-            .where(
-                sql`${table.isPremium} = false AND ${table.isReported} = false AND ${table.agentAssignmentId} IS NULL`,
-            ),
         check(
             'signal_deliveries_reported_at_consistent',
             sql`(${table.isReported} = (${table.reportedAt} IS NOT NULL))`,

@@ -20,6 +20,7 @@ import {
     SignalSetMembers_Table,
     Subscriptions_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     ReviewChecks_Table,
     ReviewSessionStatistics_Table,
     ReviewSessions_Table,
@@ -35,6 +36,7 @@ import {
     getReviewSessionRouter,
 } from '../../routes/mcp/reviewSessions/reviewSessions.js';
 import { reportRouter } from '../../routes/mcp/report/report.js';
+import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres integration tests require DATABASE_URL');
 
@@ -433,27 +435,39 @@ test('pre-v2 pending deliveries without frozen positions recover with a stable t
         .values({ userId: owner.id, createdTier: 'premium', visibility: 'private' })
         .returning({ id: ReviewSessions_Table.id });
     assert.ok(review);
-    const [delivery] = await db
-        .insert(SignalDeliveries_Table)
-        .values({
-            userId: owner.id,
-            reviewSessionId: review.id,
-            idempotencyKey: randomUUID(),
-            issuanceFingerprint: 'a'.repeat(64),
-            isPremium: true,
-        })
-        .returning({ id: SignalDeliveries_Table.id });
+    const deliveryKey = randomUUID();
+    const [delivery] = await db.transaction(async (tx) => {
+        const [created] = await tx
+            .insert(SignalDeliveries_Table)
+            .values({
+                reviewSessionId: review.id,
+                idempotencyKey: deliveryKey,
+                issuanceFingerprint: 'a'.repeat(64),
+                isPremium: true,
+            })
+            .returning({ id: SignalDeliveries_Table.id });
+        if (created)
+            await tx.insert(SignalDeliveryOwnerKeys_Table).values({
+                userId: owner.id,
+                idempotencyKey: deliveryKey,
+                signalDeliveryId: created.id,
+            });
+        return [created];
+    });
     assert.ok(delivery);
     // Both IDs also appear in other frozen sessions. Joining only by signalId
     // would accidentally borrow their positions or duplicate the legacy rows.
     const expected = [seededSignalIds[1]!, seededSignalIds[0]!];
-    await db.insert(ReviewChecks_Table).values(
-        expected.map((signalId, index) => ({
-            signalDeliveryId: delivery.id,
-            signalId,
-            servedAt: new Date(Date.parse('2026-01-01T00:00:00.000Z') + index * 1000),
-        })),
-    );
+    await db.transaction(async (tx) => {
+        await tx.insert(ReviewChecks_Table).values(
+            expected.map((signalId, index) => ({
+                signalDeliveryId: delivery.id,
+                signalId,
+                servedAt: new Date(Date.parse('2026-01-01T00:00:00.000Z') + index * 1000),
+            })),
+        );
+        await recordReviewIssuance(tx, review.id, expected);
+    });
     const beforeRecovery = await recoverySnapshot(review.id);
     const send = () =>
         supertest(appFor(owner.id)).post(mcpApiRoutes.getPendingSignals).send({ reviewSessionId: review.id });
