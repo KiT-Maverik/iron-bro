@@ -54,24 +54,29 @@ describe('MCP contract tools', () => {
             'add_signal',
             'close_review',
             'create_review_ci_token',
+            'create_signal_comment',
             'create_web_login_code',
             'delete_private_set',
+            'delete_signal_comment',
             'get_current_review_session',
             'get_pending_signals',
             'get_private_sets',
             'get_review_profiles',
             'get_review_session',
             'get_sets',
+            'get_signal_comments',
             'get_thresholds',
             'next_batch',
             'propose_signal_publication',
             'report',
+            'report_signal_comment',
             'revoke_review_ci_token',
             'save_private_set',
             'save_review_profile',
             'set_thresholds',
             'start_review',
             'submit_feedback',
+            'vote_signal_comment',
         ]);
         for (const tool of Object.values(MCP_TOOL_DEFINITIONS)) {
             assert.ok(tool.title.length > 5);
@@ -79,15 +84,28 @@ describe('MCP contract tools', () => {
             assert.ok(tool.inputSchema.description?.length);
             assert.ok(tool.outputSchema.description?.length);
 
-            for (const [name, field] of Object.entries(tool.inputSchema.shape)) {
-                assert.ok(field.description?.length, `${tool.name} input field ${name} has no description`);
+            // A discriminated-union discussion input is a strict object in
+            // each variant, even when the top-level JSON Schema uses anyOf.
+            const inputVariants = 'options' in tool.inputSchema
+                ? [...tool.inputSchema.options]
+                : [tool.inputSchema];
+            for (const variant of inputVariants) {
+                assert.ok('shape' in variant, `${tool.name} has no object input variant`);
+                if (!('shape' in variant)) continue;
+                for (const [name, field] of Object.entries(variant.shape)) {
+                    assert.ok(field.description?.length, `${tool.name} input field ${name} has no description`);
+                }
             }
             for (const [name, field] of Object.entries(tool.outputSchema.shape)) {
                 assert.ok(field.description?.length, `${tool.name} output field ${name} has no description`);
             }
             const inputJsonSchema = z.toJSONSchema(tool.inputSchema, { io: 'input' });
             const outputJsonSchema = z.toJSONSchema(tool.outputSchema, { io: 'output' });
-            assert.equal(inputJsonSchema.type, 'object');
+            if ('anyOf' in inputJsonSchema && Array.isArray(inputJsonSchema.anyOf)) {
+                assert.ok(inputJsonSchema.anyOf.every((variant) => variant.type === 'object'));
+            } else {
+                assert.equal(inputJsonSchema.type, 'object');
+            }
             assert.equal(outputJsonSchema.type, 'object');
         }
 
