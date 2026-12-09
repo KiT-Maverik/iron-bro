@@ -531,6 +531,7 @@ async function issueSignals(
                         .values({
                             userId,
                             reviewProfileId: savedProfile?.id ?? null,
+                            isSyntheticLegacy: !reviewSessionId,
                             createdTier: isPremium ? 'premium' : 'free',
                             profileSnapshot:
                                 storedConfig && savedProfile

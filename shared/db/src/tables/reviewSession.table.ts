@@ -1,5 +1,5 @@
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table';
 import { ReviewProfiles_Table } from './reviewProfile.table';
 
@@ -15,6 +15,8 @@ export const ReviewSessions_Table = pgTable(
         profileSnapshot: jsonb('profile_snapshot').$type<Record<string, unknown>>(),
         /** Immutable selection plan captured at creation. Null for pre-migration reviews. */
         selectionSnapshot: jsonb('selection_snapshot').$type<Record<string, unknown>>(),
+        /** Only private one-delivery placeholders created to preserve standalone legacy reports. */
+        isSyntheticLegacy: boolean('is_synthetic_legacy').notNull().default(false),
         /** Strict per-delivery size, separate from the total population cap. */
         batchSize: integer('batch_size').notNull().default(10),
         /** Creation idempotency is separate from per-delivery idempotency. */
@@ -63,6 +65,10 @@ export const ReviewSessions_Table = pgTable(
         check(
             'logical_reviews_selection_progress_valid',
             sql`${table.selectionCount} >= 0 AND ${table.nextPosition} >= 0 AND ${table.nextPosition} <= ${table.selectionCount}`,
+        ),
+        check(
+            'logical_reviews_synthetic_legacy_valid',
+            sql`NOT ${table.isSyntheticLegacy} OR ${table.selectionSnapshot} IS NULL`,
         ),
         check(
             'logical_reviews_selection_snapshot_object',

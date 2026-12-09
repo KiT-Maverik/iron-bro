@@ -27,6 +27,22 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
     END IF;
+    -- Legacy standalone sessions are explicit, so completed reports can release
+    -- their former account-level pending state without closing genuine legacy reviews.
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_sessions')
+          AND a.attname = 'is_synthetic_legacy'
+          AND a.atttypid = 'boolean'::regtype
+          AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('review_sessions')
+          AND c.conname = 'logical_reviews_synthetic_legacy_valid'
+          AND c.contype = 'c' AND c.convalidated
+    ) THEN
+        RAISE EXCEPTION 'Synthetic legacy session migration incomplete; apply migrateDeliverySessionOwnership.sql';
+    END IF;
     -- Every delivery must have exactly one session-owned account identity.
     IF EXISTS (
         SELECT 1 FROM pg_attribute a

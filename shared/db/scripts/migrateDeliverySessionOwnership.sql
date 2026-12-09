@@ -42,16 +42,23 @@ $preflight$;
 -- A synthetic session is deliberately 1:1 with every historical standalone
 -- delivery. Reusing its UUID makes backfill deterministic; existing issued IDs,
 -- checks, receipts, report state and timestamps are left untouched.
+ALTER TABLE review_sessions
+    ADD COLUMN is_synthetic_legacy boolean NOT NULL DEFAULT false;
+ALTER TABLE review_sessions
+    ADD CONSTRAINT logical_reviews_synthetic_legacy_valid
+    CHECK (NOT is_synthetic_legacy OR selection_snapshot IS NULL);
+
 CREATE TEMP TABLE _legacy_delivery_sessions ON COMMIT DROP AS
 SELECT id, user_id, is_premium, is_reported, created_at, reported_at
 FROM signal_deliveries WHERE review_session_id IS NULL;
 
 INSERT INTO review_sessions
-    (id, user_id, created_tier, status, visibility, created_at, updated_at, completed_at)
+    (id, user_id, created_tier, status, visibility, created_at, updated_at, completed_at, is_synthetic_legacy)
 SELECT id, user_id, CASE WHEN is_premium THEN 'premium' ELSE 'free' END,
        CASE WHEN is_reported THEN 'completed' ELSE 'open' END,
        'private', created_at, coalesce(reported_at, created_at),
-       CASE WHEN is_reported THEN reported_at ELSE NULL END
+       CASE WHEN is_reported THEN reported_at ELSE NULL END,
+       true
 FROM _legacy_delivery_sessions;
 
 UPDATE signal_deliveries SET review_session_id = id WHERE review_session_id IS NULL;
