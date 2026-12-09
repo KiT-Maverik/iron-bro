@@ -635,7 +635,6 @@ test('agent MCP security report remains blocked until separate verified human EM
 test('Canonical registration: anonymous MCP JSON-RPC → Next proxy → private Express → PostgreSQL', async () => {
     process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
     process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
-    process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
     process.env.IRON_BRO_REGISTRATION_SECRET = randomBytes(32).toString('hex');
     process.env.IRON_BRO_X_DAILY_LOOKUP_BUDGET = '1000';
     process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.mcp-pg-fixture.test';
