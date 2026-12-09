@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { issueSecurityGrant, verifySecurityGrant, SECURITY_GRANT_TTL_SECONDS } from '../security/securityReportJwt.js';
+import { issueSecurityGrant, verifySecurityGrant, securityOwnerBinding, SECURITY_GRANT_TTL_SECONDS } from '../security/securityReportJwt.js';
 import {
     isProtectedSecurityWithheld,
     isSafeProtectedSecurityWithheld,
@@ -21,7 +21,7 @@ const requestId = randomUUID();
 const signalId = randomUUID();
 const otherSignalId = randomUUID();
 const now = Date.now();
-const base = { userId, requestId, signalIds: [signalId] };
+const base = { userId, requestId, signalIds: [signalId], ownerBinding: securityOwnerBinding(userId, randomUUID()) };
 
 before(() => {
     process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({ old: oldKey, new: newKey });
@@ -43,6 +43,7 @@ test('one-hour signed JWT has narrow claims, verifies with rotated signing key a
     assert.equal(verified.requestId, requestId);
     assert.equal(verified.exp - verified.iat, SECURITY_GRANT_TTL_SECONDS);
     assert.equal(verified.v, 2);
+    assert.equal(verified.ownerBinding, base.ownerBinding);
     const payload = JSON.parse(Buffer.from(issued.token.split('.')[1]!, 'base64url').toString('utf8'));
     assert.equal(JSON.stringify(payload).includes('firstName'), false);
     assert.equal(JSON.stringify(payload).includes('finding'), false);
@@ -69,6 +70,7 @@ test('forged, modified, untrusted-alg, unknown-key, malformed, and duplicate sig
         head + '.' + corrupt({ ...payload, sub: randomUUID() }) + '.' + signature,
         head + '.' + corrupt({ ...payload, requestId: randomUUID() }) + '.' + signature,
         head + '.' + corrupt({ ...payload, signalIds: [signalId, otherSignalId] }) + '.' + signature,
+        head + '.' + corrupt({ ...payload, ownerBinding: randomBytes(32).toString('hex') }) + '.' + signature,
         corrupt({ ...header, alg: 'none' }) + '.' + body + '.' + signature,
         corrupt({ ...header, kid: 'untrusted' }) + '.' + body + '.' + signature,
         head + '.' + body + '.' + Buffer.from('x').toString('base64url'),
