@@ -579,8 +579,8 @@ test('About page narrates the real creator through Iron Bro while preserving the
 
 
 test('homepage footer links to the Iron Bro Family submolt', () => {
-    assert.deepEqual(homePageContent.footer.socialLinks.find(({ label }) => label === 'Moltbook Group'), {
-        label: 'Moltbook Group',
+    assert.deepEqual(homePageContent.footer.socialLinks.find(({ label }) => label === 'Moltbook'), {
+        label: 'Moltbook',
         href: 'https://www.moltbook.com/m/ironbrofamily',
     });
 });
