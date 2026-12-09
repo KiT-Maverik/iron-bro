@@ -43,15 +43,18 @@ export async function POST(request: NextRequest) {
     )
         return new Response('Forbidden', { status: 403 });
     const flow = openFlow(request.cookies.get(FLOW_COOKIE)?.value);
-    const fail = () => NextResponse.redirect(
-        new URL(
-            flow?.action === 'security-grant'
-                ? '/reviews/security-authorization?requestId=' + encodeURIComponent(String(flow.payload.requestId)) + '&error=unavailable'
-                : '/reviews/reporter?error=unavailable',
-            request.url,
-        ),
-        303,
-    );
+    const fail = () =>
+        NextResponse.redirect(
+            new URL(
+                flow?.action === 'security-grant'
+                    ? '/reviews/security-authorization?requestId=' +
+                          encodeURIComponent(String(flow.payload.requestId)) +
+                          '&error=unavailable'
+                    : '/reviews/reporter?error=unavailable',
+                request.url,
+            ),
+            303,
+        );
     if (!flow) return fail();
     const form = await request.formData().catch(() => null);
     const code = form?.get('code');
