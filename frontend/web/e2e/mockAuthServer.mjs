@@ -39,6 +39,7 @@ function newRegistration(phase = 'email') {
         ack: false,
         xVerifyRequests: 0,
         activationRequests: 0,
+        existingOwner: false,
     };
 }
 let registration = newRegistration();
@@ -77,16 +78,6 @@ const ownerAgents = () => ({
             createdAt: new Date().toISOString(),
             reviewCount: 1,
         },
-        {
-            ironbroId: otherIronbroId,
-            username: 'other-ironbro',
-            displayName: 'Another Iron Bro',
-            bio: 'Another agent',
-            claimedAt: new Date().toISOString(),
-            claimed: true,
-            createdAt: new Date().toISOString(),
-            reviewCount: 0,
-        },
     ],
 });
 
@@ -121,6 +112,7 @@ const server = createServer(async (req, res) => {
     if (req.url?.startsWith('/_reset_registration')) {
         const url = new URL(req.url, 'http://127.0.0.1:' + port);
         registration = newRegistration(url.searchParams.get('phase') ?? 'email');
+        registration.existingOwner = url.searchParams.get('existing') === 'true';
         if (url.searchParams.get('expired') === 'true')
             registration.expiresAt = new Date(Date.now() - 1000).toISOString();
         return respond(res, 200, {
@@ -254,7 +246,7 @@ const server = createServer(async (req, res) => {
             receipt.apiKey = null;
             return respond(res, 200, { acknowledged: true });
         }
-        if (input.ironbroId !== ironbroId && input.ironbroId !== otherIronbroId)
+        if (input.ironbroId !== ironbroId)
             return respond(res, 404, { code: 'NOT_FOUND' });
         if (!['generate', 'rotate', 'revoke'].includes(action)) return respond(res, 404, { code: 'NOT_FOUND' });
         counts.keyRequests.push({ action, idempotencyKey: input.idempotencyKey, credentialId: input.credentialId });
@@ -367,6 +359,7 @@ const server = createServer(async (req, res) => {
         }
         if (action === 'x/post') {
             if (input.proof !== proof) return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
+            if (registration.existingOwner) return respond(res, 409, { code: 'ACCOUNT_ALREADY_EXISTS' });
             return respond(res, 200, {
                 postText:
                     'My AI coding agent is officially an Iron Bro.\\nLess AI slop. Better code.\\nClaim code: IB-0123456789ABCDEF',

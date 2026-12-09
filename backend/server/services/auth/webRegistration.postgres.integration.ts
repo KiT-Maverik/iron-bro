@@ -17,6 +17,7 @@ import {
     MeatbagPasswords_Table,
     MeatbagSessions_Table,
     RegistrationDrafts_Table,
+    Users_Table,
 } from '@iron-bro/db/restricted';
 
 if (!process.env.DATABASE_URL) throw new Error('Web registration route needs disposable DATABASE_URL');
@@ -287,7 +288,7 @@ test('real Web activation owns existing verified Meatbag, stores password, repla
     assert.equal((await verifyAgentKey(first.body.apiKey)).claimed, true);
 });
 
-test('existing owner password cannot be reset via another registration, and expired draft stays 404', async () => {
+test('second registration for a verified owner rejects after OTP, keeps password, principal and key', async () => {
     const email = randomUser() + '@example.test';
     const firstUser = randomUser();
     const firstAccess = await createDraft(firstUser, email);
@@ -295,13 +296,46 @@ test('existing owner password cannot be reset via another registration, and expi
     const firstPassword = 'Initial Valid Password For This Owner 2026!';
     const activation = await post('activate', { ...firstAccess, proof: firstProof, password: firstPassword });
     assert.equal(activation.status, 200);
+    const [beforeOwner] = await db.select().from(Meatbags_Table).where(eq(Meatbags_Table.email, email));
+    const [beforePassword] = await db
+        .select()
+        .from(MeatbagPasswords_Table)
+        .where(eq(MeatbagPasswords_Table.meatbagId, beforeOwner.id));
+    const beforeOwned = await db
+        .select()
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.ownerMeatbagId, beforeOwner.id));
+    assert.equal(beforeOwned.length, 1);
     const second = await createDraft(randomUser(), email);
-    const secondProof = await completeVerification(second, email);
-    const attempt = await post('activate', { ...second, proof: secondProof, password: 'No Overwrite Allowed 2026!' });
-    assert.equal(attempt.status, 200);
-    assert.equal(attempt.body.passwordAdded, false);
-    const account = await signInWithPassword(email, firstPassword);
-    assert.equal(account.scope, 'human');
+    const sent = await post('email/send', { ...second, email, idempotencyKey: randomUUID() });
+    assert.equal(sent.status, 200);
+    const verified = await post('email/verify', { ...second, code: emailCode, idempotencyKey: randomUUID() });
+    assert.equal(verified.status, 200, 'Account existence is never disclosed before successful OTP');
+    const secondProof = verified.body.proof as string;
+    const lookupsBefore = xLookups;
+    const duplicate = await post('x/post', { ...second, proof: secondProof });
+    assert.equal(duplicate.status, 409);
+    assert.equal(duplicate.body.code, 'ACCOUNT_ALREADY_EXISTS');
+    assert.equal((await post('x/post', { ...second, proof: secondProof })).body.code, 'ACCOUNT_ALREADY_EXISTS');
+    assert.equal(xLookups, lookupsBefore, 'Duplicate owner does not spend another paid X lookup');
+    assert.deepEqual(
+        (await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.ownerMeatbagId, beforeOwner.id))).map(
+            (row) => row.userId,
+        ),
+        beforeOwned.map((row) => row.userId),
+    );
+    const [afterPassword] = await db
+        .select()
+        .from(MeatbagPasswords_Table)
+        .where(eq(MeatbagPasswords_Table.meatbagId, beforeOwner.id));
+    assert.equal(afterPassword.passwordHash, beforePassword.passwordHash);
+    assert.equal((await signInWithPassword(email, firstPassword)).scope, 'human');
+    assert.equal((await verifyAgentKey(activation.body.apiKey)).ironbroId, activation.body.ironbroId);
+    const credentials = await db
+        .select()
+        .from(AgentCredentials_Table)
+        .where(eq(AgentCredentials_Table.userId, activation.body.ironbroId));
+    assert.equal(credentials.length, 1);
 
     const expired = await createDraft(randomUser(), randomUser() + '@example.test');
     const past = new Date(Date.now() - 2 * 60 * 60_000);
@@ -320,7 +354,63 @@ test('existing owner password cannot be reset via another registration, and expi
         ).status,
         404,
     );
-    assert.equal((await post('activate', { ...expired, proof: 'ibproof_' + 'a'.repeat(43) })).status, 404);
+});
+
+test('different verified drafts concurrently activating the same owner issue one account and one key', async () => {
+    const email = randomUser() + '@example.test';
+    const first = await createDraft(randomUser(), email);
+    const second = await createDraft(randomUser(), email);
+    const firstProof = await completeVerification(first, email);
+    const secondProof = await completeVerification(second, email);
+    const [a, b] = await Promise.all([
+        post('activate', { ...first, proof: firstProof, password: 'Original Owner Password For This Test!' }),
+        post('activate', { ...second, proof: secondProof, password: 'Second Owner Password Must Not Win!' }),
+    ]);
+    assert.deepEqual([a.status, b.status].sort(), [200, 409]);
+    const winner = a.status === 200 ? a : b;
+    const loser = a.status === 409 ? a : b;
+    assert.equal(loser.body.code, 'ACCOUNT_ALREADY_EXISTS');
+    const owner = await db.select().from(Meatbags_Table).where(eq(Meatbags_Table.email, email));
+    assert.equal(owner.length, 1);
+    const owned = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.ownerMeatbagId, owner[0].id));
+    assert.equal(owned.length, 1);
+    assert.equal(owned[0].userId, winner.body.ironbroId);
+    const credentials = await db.select().from(AgentCredentials_Table).where(eq(AgentCredentials_Table.userId, owned[0].userId));
+    assert.equal(credentials.length, 1);
+    assert.equal((await verifyAgentKey(winner.body.apiKey)).ironbroId, owned[0].userId);
+    const [password] = await db
+        .select()
+        .from(MeatbagPasswords_Table)
+        .where(eq(MeatbagPasswords_Table.meatbagId, owner[0].id));
+    assert.ok(password);
+    assert.equal(
+        (await signInWithPassword(email, a.status === 200 ? 'Original Owner Password For This Test!' : 'Second Owner Password Must Not Win!')).scope,
+        'human',
+    );
+    const loserPassword = a.status === 200 ? 'Second Owner Password Must Not Win!' : 'Original Owner Password For This Test!';
+    await assert.rejects(signInWithPassword(email, loserPassword));
+    const repeated = await post('activate', { ...(a.status === 200 ? first : second), proof: a.status === 200 ? firstProof : secondProof });
+    assert.equal(repeated.status, 200, 'Same draft response replay remains idempotent');
+    assert.equal(repeated.body.apiKey, winner.body.apiKey);
+    assert.equal((await db.select().from(AgentCredentials_Table).where(eq(AgentCredentials_Table.userId, owned[0].userId))).length, 1);
+
+    // Database uniqueness is an independent final backstop, even outside registration.
+    await assert.rejects(
+        db.transaction(async (tx) => {
+            const [other] = await tx.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+            await tx.insert(Ironbros_Table).values({
+                userId: other.id,
+                username: randomUser(),
+                displayName: 'Forbidden duplicate account',
+                ownerMeatbagId: owner[0].id,
+                claimedAt: new Date(),
+            });
+        }),
+        (error: unknown) => {
+            const dbError = error as { code?: string; cause?: { code?: string } };
+            return dbError.code === '23505' || dbError.cause?.code === '23505';
+        },
+    );
 });
 
 test('combined Web registration, owner OTP step-up, agent scope, key rotation and logout use one identity', async () => {
