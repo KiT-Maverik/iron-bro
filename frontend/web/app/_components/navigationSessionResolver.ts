@@ -12,12 +12,16 @@ export async function resolveNavigationIdentity(
     if (tokens.human) {
         try {
             if (await verify('human', tokens.human)) return 'human';
-        } catch { /* fail closed */ }
+        } catch {
+            /* fail closed */
+        }
     }
     if (tokens.agent) {
         try {
             if (await verify('agent', tokens.agent)) return 'agent';
-        } catch { /* fail closed */ }
+        } catch {
+            /* fail closed */
+        }
     }
     return 'anonymous';
 }
