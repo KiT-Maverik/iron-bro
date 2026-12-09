@@ -2,11 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { before, after, test } from 'node:test';
 import { eq, sql } from 'drizzle-orm';
-import {
-    Sources_Table,
-    SignalProposalSources_Table,
-    Users_Table,
-} from '@iron-bro/db/restricted';
+import { Sources_Table, SignalProposalSources_Table, Users_Table } from '@iron-bro/db/restricted';
 import { SIGNAL_SCORING_LOCK_NAMESPACE, SIGNAL_SCORING_LOCK_KEY } from '@iron-bro/db/safe';
 import { AddSignal_Validation_Schema } from '@iron-bro/contracts/mcp';
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
@@ -20,13 +16,16 @@ let freeUser: string;
 const unavailable = (code: string) => (error: unknown) => error instanceof McpHttpError && error.code === code;
 
 before(async () => {
-    const [owner] = await db.insert(Users_Table)
+    const [owner] = await db
+        .insert(Users_Table)
         .values({ authIssuer: 'source-catalog-integration', authSubject: randomUUID() })
         .returning({ id: Users_Table.id });
     assert.ok(owner);
     freeUser = owner.id;
 });
-after(async () => { await closeDatabaseConnection(); });
+after(async () => {
+    await closeDatabaseConnection();
+});
 
 test('canonical source proposals deduplicate concurrent and trusted matching URLs', async () => {
     const url = 'https://example.org/integration-canonical-source';

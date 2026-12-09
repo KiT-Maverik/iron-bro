@@ -183,7 +183,10 @@ describe('MCP contract tools', () => {
         assert.equal(McpSignal_Schema.shape.reporterPersona.safeParse(persona).success, true);
         assert.equal(Object.hasOwn(McpSignal_Schema.shape, 'reporter'), false);
         for (const forbidden of ['firstName', 'lastName', 'linkedinId', 'userId', 'hasPublicProfile']) {
-            assert.equal(McpSignal_Schema.shape.reporterPersona.safeParse({ ...persona, [forbidden]: 'private' }).success, false);
+            assert.equal(
+                McpSignal_Schema.shape.reporterPersona.safeParse({ ...persona, [forbidden]: 'private' }).success,
+                false,
+            );
         }
         assert.equal(Object.hasOwn(MCP_TOOL_DEFINITIONS, 'get_reporter_profile'), false);
         assert.equal(Object.hasOwn(MCP_TOOL_DEFINITIONS, 'create_reporter_profile'), false);
@@ -331,10 +334,13 @@ describe('MCP contract tools', () => {
 
 describe('curated signal sets', () => {
     test('start_review selects a cross-category set without a category', () => {
-        assert.equal(StartReview_Input_Schema.safeParse({
-            idempotencyKey: deliveryKey,
-            setId: '00000000-0000-4000-8000-000000000044',
-        }).success, true);
+        assert.equal(
+            StartReview_Input_Schema.safeParse({
+                idempotencyKey: deliveryKey,
+                setId: '00000000-0000-4000-8000-000000000044',
+            }).success,
+            true,
+        );
         assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: '' }).success, false);
     });
 });

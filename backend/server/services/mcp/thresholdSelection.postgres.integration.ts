@@ -440,4 +440,3 @@ test('percent denominator excludes withheld and not-evaluated; 1/3 beats 33% wit
     assert.equal(await matches(ids[2]!, [bucket('finding', 'not-found', 'percent', 'gte', 1)]), false);
     assert.equal(await matches(ids[2]!, [bucket('finding', 'not-found', 'percent', 'lte', 0)]), true);
 });
-
