@@ -197,4 +197,3 @@ webReviewsRouter.delete(
         deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req)),
     ),
 );
-

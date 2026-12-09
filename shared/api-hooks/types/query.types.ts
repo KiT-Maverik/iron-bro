@@ -44,4 +44,3 @@ export type UnifiedQueryOptions<
 > = Omit<UseQueryOptions<ResponsePayload, ErrorResponse, ProcessedData, TQueryKey>, 'queryFn' | 'queryKey'>;
 
 export type UnifiedQueryResult<ResponsePayload, TError = Error> = UseQueryResult<ResponsePayload, TError>;
-
