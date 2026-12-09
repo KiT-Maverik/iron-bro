@@ -107,4 +107,33 @@ export const RegistrationFunnelDaily_Table = pgTable(
         ),
     ],
 );
+/**
+ * Persisted operation receipts. Only HMAC digests are indexed; responses with
+ * capabilities/OTP proofs are sealed and removed with the registration draft.
+ */
+export const RegistrationActions_Table = pgTable(
+    'registration_actions',
+    {
+        keyHash: text('key_hash').primaryKey(),
+        operation: text('operation').notNull(),
+        payloadHash: text('payload_hash').notNull(),
+        draftId: uuid('draft_id'),
+        state: text('state').$type<'pending' | 'completed'>().notNull(),
+        resultCiphertext: text('result_ciphertext'),
+        resultErrorCode: text('result_error_code'),
+        resultErrorStatus: integer('result_error_status'),
+        createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+        expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    },
+    (t) => [
+        index('registration_actions_draft_idx').on(t.draftId),
+        index('registration_actions_expiry_idx').on(t.expiresAt),
+        check('registration_actions_key_hash_valid', sql`${t.keyHash} ~ '^[a-f0-9]{64} = typeof RegistrationDrafts_Table.$inferSelect;
+`),
+        check('registration_actions_payload_hash_valid', sql`${t.payloadHash} ~ '^[a-f0-9]{64} = typeof RegistrationDrafts_Table.$inferSelect;
+`),
+        check('registration_actions_state_valid', sql`${t.state} IN ('pending','completed')`),
+    ],
+);
+
 export type RegistrationDraft_Select = typeof RegistrationDrafts_Table.$inferSelect;
