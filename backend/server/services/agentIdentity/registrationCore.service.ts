@@ -30,18 +30,28 @@ import { buildXClaimPost, fetchXPost, matchesXClaimPost, parseXPostUrl } from '.
  * The existing V1 claim functions remain only as compatibility for the old
  * transport until #246/#247 switch atomically at integration (#231).
  */
-const draftInput = z.object({
-    registrationId: z.uuid(),
-    accessToken: z.string().regex(/^ibr_[A-Za-z0-9_-]{43}$/),
-}).strict();
-const signupInput = z.object({
-    username: z.string().trim().regex(/^[a-z][a-z0-9-]{2,63}$/),
-    displayName: z.string().trim().min(2).max(64),
-    bio: z.string().trim().max(500).optional(),
-    source: z.enum(['web', 'mcp']),
-}).strict();
+const draftInput = z
+    .object({
+        registrationId: z.uuid(),
+        accessToken: z.string().regex(/^ibr_[A-Za-z0-9_-]{43}$/),
+    })
+    .strict();
+const signupInput = z
+    .object({
+        username: z
+            .string()
+            .trim()
+            .regex(/^[a-z][a-z0-9-]{2,63}$/),
+        displayName: z.string().trim().min(2).max(64),
+        bio: z.string().trim().max(500).optional(),
+        source: z.enum(['web', 'mcp']),
+    })
+    .strict();
 const emailInput = draftInput.extend({
-    email: z.email().max(254).transform((value) => value.trim().toLowerCase()),
+    email: z
+        .email()
+        .max(254)
+        .transform((value) => value.trim().toLowerCase()),
 });
 const codeInput = draftInput.extend({ code: z.string().regex(/^[0-9]{8}$/) });
 const proofInput = draftInput.extend({ proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/) });
@@ -62,15 +72,19 @@ function secretKey(): Buffer {
     return Buffer.from(secret, 'hex');
 }
 const derive = (purpose: string) => createHmac('sha256', secretKey()).update(purpose).digest();
-const mac = (purpose: string, value: string) =>
-    createHmac('sha256', derive(purpose)).update(value).digest('hex');
+const mac = (purpose: string, value: string) => createHmac('sha256', derive(purpose)).update(value).digest('hex');
 
 /** AES-256-GCM authenticated ciphertext, with a purpose-specific key. */
 function seal(value: string, purpose: string): string {
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', derive('seal:' + purpose), iv);
     const bytes = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-    return ['v1', iv.toString('base64url'), bytes.toString('base64url'), cipher.getAuthTag().toString('base64url')].join('.');
+    return [
+        'v1',
+        iv.toString('base64url'),
+        bytes.toString('base64url'),
+        cipher.getAuthTag().toString('base64url'),
+    ].join('.');
 }
 function unseal(envelope: string, purpose: string): string {
     const [version, rawIv, rawData, rawTag] = envelope.split('.');
@@ -85,7 +99,10 @@ function unseal(envelope: string, purpose: string): string {
 const codeHash = (id: string, code: string) => mac('otp', id + ':' + code);
 const codeChallenge = (id: string) => 'IB-' + mac('x-challenge', id).slice(0, 16).toUpperCase();
 const continuationProof = (id: string, at: Date) =>
-    'ibproof_' + createHmac('sha256', derive('email-proof')).update(id + ':' + at.toISOString()).digest('base64url');
+    'ibproof_' +
+    createHmac('sha256', derive('email-proof'))
+        .update(id + ':' + at.toISOString())
+        .digest('base64url');
 function verifyProof(proof: string, id: string, at: Date | null): void {
     if (!at) throw unavailable();
     const expected = Buffer.from(continuationProof(id, at), 'utf8');
@@ -94,10 +111,17 @@ function verifyProof(proof: string, id: string, at: Date | null): void {
 }
 
 async function readDraft(tx: Tx, access: DraftAccess, opts: { allowCompleted?: boolean } = {}) {
-    const [draft] = await tx.select().from(RegistrationDrafts_Table).where(and(
-        eq(RegistrationDrafts_Table.id, access.registrationId),
-        eq(RegistrationDrafts_Table.accessHash, sha256(access.accessToken)),
-    )).for('update').limit(1);
+    const [draft] = await tx
+        .select()
+        .from(RegistrationDrafts_Table)
+        .where(
+            and(
+                eq(RegistrationDrafts_Table.id, access.registrationId),
+                eq(RegistrationDrafts_Table.accessHash, sha256(access.accessToken)),
+            ),
+        )
+        .for('update')
+        .limit(1);
     if (!draft || (draft.completedAt && !opts.allowCompleted) || (!draft.completedAt && draft.expiresAt <= new Date()))
         throw unavailable();
     return draft;
@@ -133,19 +157,24 @@ export async function createRegistration(raw: unknown) {
     const accessToken = opaque('ibr_');
     const row = await db.transaction(async (tx) => {
         await tx.execute(sql.raw('SELECT pg_advisory_xact_lock(80213, 1217)'));
-        const [recent] = await tx.select({ total: count() }).from(RegistrationDrafts_Table)
+        const [recent] = await tx
+            .select({ total: count() })
+            .from(RegistrationDrafts_Table)
             .where(gt(RegistrationDrafts_Table.createdAt, new Date(createdAt.getTime() - 60 * 60_000)));
         if ((recent?.total ?? 0) >= 30)
             throw new McpHttpError(429, 'REGISTRATION_LIMIT', 'Registration is temporarily rate limited');
-        const [draft] = await tx.insert(RegistrationDrafts_Table).values({
-            username: input.username,
-            displayName: input.displayName,
-            bio: input.bio ?? null,
-            source: input.source,
-            accessHash: sha256(accessToken),
-            createdAt,
-            expiresAt,
-        }).returning({ id: RegistrationDrafts_Table.id });
+        const [draft] = await tx
+            .insert(RegistrationDrafts_Table)
+            .values({
+                username: input.username,
+                displayName: input.displayName,
+                bio: input.bio ?? null,
+                source: input.source,
+                accessHash: sha256(accessToken),
+                createdAt,
+                expiresAt,
+            })
+            .returning({ id: RegistrationDrafts_Table.id });
         if (!draft) throw new Error('Failed to create registration draft');
         await countStep(tx, input.source, 'started', createdAt);
         return draft;
@@ -161,23 +190,34 @@ export async function createRegistration(raw: unknown) {
 /** Read-only, capability-authenticated, non-PII projection. No sliding TTL. */
 export async function getRegistrationStatus(raw: unknown) {
     const input = draftInput.parse(raw);
-    const [draft] = await db.select({
-        id: RegistrationDrafts_Table.id,
-        accessHash: RegistrationDrafts_Table.accessHash,
-        expiresAt: RegistrationDrafts_Table.expiresAt,
-        completedAt: RegistrationDrafts_Table.completedAt,
-        emailStartedAt: RegistrationDrafts_Table.emailStartedAt,
-        emailVerifiedAt: RegistrationDrafts_Table.emailVerifiedAt,
-        xVerifiedAt: RegistrationDrafts_Table.xVerifiedAt,
-        username: RegistrationDrafts_Table.username,
-        displayName: RegistrationDrafts_Table.displayName,
-    }).from(RegistrationDrafts_Table).where(and(
-        eq(RegistrationDrafts_Table.id, input.registrationId),
-        eq(RegistrationDrafts_Table.accessHash, sha256(input.accessToken)),
-    )).limit(1);
+    const [draft] = await db
+        .select({
+            id: RegistrationDrafts_Table.id,
+            accessHash: RegistrationDrafts_Table.accessHash,
+            expiresAt: RegistrationDrafts_Table.expiresAt,
+            completedAt: RegistrationDrafts_Table.completedAt,
+            emailStartedAt: RegistrationDrafts_Table.emailStartedAt,
+            emailVerifiedAt: RegistrationDrafts_Table.emailVerifiedAt,
+            xVerifiedAt: RegistrationDrafts_Table.xVerifiedAt,
+            username: RegistrationDrafts_Table.username,
+            displayName: RegistrationDrafts_Table.displayName,
+        })
+        .from(RegistrationDrafts_Table)
+        .where(
+            and(
+                eq(RegistrationDrafts_Table.id, input.registrationId),
+                eq(RegistrationDrafts_Table.accessHash, sha256(input.accessToken)),
+            ),
+        )
+        .limit(1);
     if (!draft || draft.completedAt || draft.expiresAt <= new Date()) throw unavailable();
-    const phase = draft.xVerifiedAt ? 'activation' : draft.emailVerifiedAt ? 'x' :
-        draft.emailStartedAt ? 'email_code' : 'email';
+    const phase = draft.xVerifiedAt
+        ? 'activation'
+        : draft.emailVerifiedAt
+          ? 'x'
+          : draft.emailStartedAt
+            ? 'email_code'
+            : 'email';
     return {
         phase,
         username: draft.username,
@@ -192,7 +232,8 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
     const input = emailInput.parse(raw);
     const providerKey = process.env.IRON_BRO_RESEND_API_KEY;
     const from = process.env.IRON_BRO_EMAIL_FROM;
-    if (!providerKey || !from) throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'Email delivery is not configured');
+    if (!providerKey || !from)
+        throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'Email delivery is not configured');
     secretKey();
     const code = randomInt(0, 100_000_000).toString().padStart(8, '0');
     const digest = codeHash(input.registrationId, code);
@@ -236,9 +277,14 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
             signal: AbortSignal.timeout(5000),
             headers: { authorization: 'Bearer ' + providerKey, 'content-type': 'application/json' },
             body: JSON.stringify({
-                from, to: [input.email],
+                from,
+                to: [input.email],
                 subject: 'Verify your Iron Bro registration',
-                text: 'Your eight-digit code for @' + draft.username + ' is: ' + code +
+                text:
+                    'Your eight-digit code for @' +
+                    draft.username +
+                    ' is: ' +
+                    code +
                     '\nExpires in ten minutes. Ignore this email if you did not request it.',
             }),
         });
@@ -262,29 +308,39 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
 
 export async function verifyRegistrationEmailOtp(raw: unknown) {
     const input = codeInput.parse(raw);
-    return db.transaction(async (tx) => {
-        const row = await readDraft(tx, input);
-        const at = new Date();
-        if (!row.otpHash || !row.otpExpiresAt || row.otpExpiresAt <= at || row.otpAttempts >= 5)
-            throw new McpHttpError(401, 'EMAIL_VERIFICATION_FAILED', 'Invalid or expired verification code');
-        const expected = Buffer.from(row.otpHash, 'hex');
-        const actual = Buffer.from(codeHash(row.id, input.code), 'hex');
-        if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
-            await tx.update(RegistrationDrafts_Table).set({ otpAttempts: row.otpAttempts + 1 })
+    return db
+        .transaction(async (tx) => {
+            const row = await readDraft(tx, input);
+            const at = new Date();
+            if (!row.otpHash || !row.otpExpiresAt || row.otpExpiresAt <= at || row.otpAttempts >= 5)
+                throw new McpHttpError(401, 'EMAIL_VERIFICATION_FAILED', 'Invalid or expired verification code');
+            const expected = Buffer.from(row.otpHash, 'hex');
+            const actual = Buffer.from(codeHash(row.id, input.code), 'hex');
+            if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+                await tx
+                    .update(RegistrationDrafts_Table)
+                    .set({ otpAttempts: row.otpAttempts + 1 })
+                    .where(eq(RegistrationDrafts_Table.id, row.id));
+                // Throw *after* committing the consumed attempt.
+                return { error: true as const };
+            }
+            const verifiedAt = row.emailVerifiedAt ?? at;
+            await tx
+                .update(RegistrationDrafts_Table)
+                .set({
+                    emailVerifiedAt: verifiedAt,
+                    otpHash: null,
+                    otpExpiresAt: null,
+                })
                 .where(eq(RegistrationDrafts_Table.id, row.id));
-            // Throw *after* committing the consumed attempt.
-            return { error: true as const };
-        }
-        const verifiedAt = row.emailVerifiedAt ?? at;
-        await tx.update(RegistrationDrafts_Table).set({
-            emailVerifiedAt: verifiedAt, otpHash: null, otpExpiresAt: null,
-        }).where(eq(RegistrationDrafts_Table.id, row.id));
-        if (!row.emailVerifiedAt) await countStep(tx, row.source, 'emailVerified', at);
-        return { error: false as const, proof: continuationProof(row.id, verifiedAt) };
-    }).then((result) => {
-        if (result.error) throw new McpHttpError(401, 'EMAIL_VERIFICATION_FAILED', 'Invalid or expired verification code');
-        return { verified: true as const, proof: result.proof };
-    });
+            if (!row.emailVerifiedAt) await countStep(tx, row.source, 'emailVerified', at);
+            return { error: false as const, proof: continuationProof(row.id, verifiedAt) };
+        })
+        .then((result) => {
+            if (result.error)
+                throw new McpHttpError(401, 'EMAIL_VERIFICATION_FAILED', 'Invalid or expired verification code');
+            return { verified: true as const, proof: result.proof };
+        });
 }
 
 export async function startRegistrationX(raw: unknown) {
@@ -295,7 +351,9 @@ export async function startRegistrationX(raw: unknown) {
         const row = await readDraft(tx, input);
         verifyProof(input.proof, row.id, row.emailVerifiedAt);
         if (!row.xStartedAt)
-            await tx.update(RegistrationDrafts_Table).set({ xStartedAt: new Date() })
+            await tx
+                .update(RegistrationDrafts_Table)
+                .set({ xStartedAt: new Date() })
                 .where(eq(RegistrationDrafts_Table.id, row.id));
         return { postText: buildXClaimPost(codeChallenge(row.id)) };
     });
@@ -315,30 +373,40 @@ export async function verifyRegistrationX(raw: unknown) {
             if (row.xPostId === input.postId) return { alreadyVerified: true as const };
             throw new McpHttpError(409, 'X_ALREADY_VERIFIED', 'This registration has a verified post');
         }
-        if (row.xAttempts >= 5)
-            throw new McpHttpError(429, 'X_VERIFICATION_LIMIT', 'Too many X verification attempts');
+        if (row.xAttempts >= 5) throw new McpHttpError(429, 'X_VERIFICATION_LIMIT', 'Too many X verification attempts');
         if (row.xReservedUntil && row.xReservedUntil > at)
             throw new McpHttpError(409, 'X_VERIFICATION_IN_PROGRESS', 'A post verification is already in progress');
         // Serialize the billable global daily quota across all API workers.
         await tx.execute(sql.raw('SELECT pg_advisory_xact_lock(80213, 1218)'));
         const day = at.toISOString().slice(0, 10);
-        const usage = await tx.select({ count: RegistrationFunnelDaily_Table.xLookups })
+        const usage = await tx
+            .select({ count: RegistrationFunnelDaily_Table.xLookups })
             .from(RegistrationFunnelDaily_Table)
             .where(eq(RegistrationFunnelDaily_Table.day, day));
         if (usage.reduce((sum, value) => sum + value.count, 0) >= budget)
             throw new McpHttpError(429, 'X_DAILY_QUOTA', 'X verification budget exhausted; try tomorrow');
         await countStep(tx, row.source, 'xLookups', at);
-        await tx.update(RegistrationDrafts_Table).set({
-            xReservedPostId: input.postId, xReservedUntil: new Date(at.getTime() + 30_000),
-            xAttempts: row.xAttempts + 1,
-        }).where(eq(RegistrationDrafts_Table.id, row.id));
-        return { alreadyVerified: false as const, emailVerifiedAt: row.emailVerifiedAt!, challenge: codeChallenge(row.id) };
+        await tx
+            .update(RegistrationDrafts_Table)
+            .set({
+                xReservedPostId: input.postId,
+                xReservedUntil: new Date(at.getTime() + 30_000),
+                xAttempts: row.xAttempts + 1,
+            })
+            .where(eq(RegistrationDrafts_Table.id, row.id));
+        return {
+            alreadyVerified: false as const,
+            emailVerifiedAt: row.emailVerifiedAt!,
+            challenge: codeChallenge(row.id),
+        };
     });
     if (ready.alreadyVerified) return { verified: true as const };
     try {
         const post = await fetchXPost(input.postId);
-        if (post.createdAt.getTime() + 5000 < ready.emailVerifiedAt.getTime() ||
-            !matchesXClaimPost(post, ready.challenge))
+        if (
+            post.createdAt.getTime() + 5000 < ready.emailVerifiedAt.getTime() ||
+            !matchesXClaimPost(post, ready.challenge)
+        )
             throw new McpHttpError(422, 'X_POST_INVALID', 'Post does not match the registration challenge');
         await db.transaction(async (tx) => {
             const row = await readDraft(tx, input);
@@ -347,16 +415,25 @@ export async function verifyRegistrationX(raw: unknown) {
                 if (row.xPostId === input.postId) return;
                 throw new McpHttpError(409, 'X_ALREADY_VERIFIED', 'Registration has a different verified post');
             }
-            if (row.xReservedPostId !== input.postId || !row.xReservedUntil ||
-                row.xReservedUntil <= new Date()) throw unavailable();
-            const [inserted] = await tx.insert(RegistrationUsedXPosts_Table).values({ postId: post.id })
-                .onConflictDoNothing().returning({ postId: RegistrationUsedXPosts_Table.postId });
+            if (row.xReservedPostId !== input.postId || !row.xReservedUntil || row.xReservedUntil <= new Date())
+                throw unavailable();
+            const [inserted] = await tx
+                .insert(RegistrationUsedXPosts_Table)
+                .values({ postId: post.id })
+                .onConflictDoNothing()
+                .returning({ postId: RegistrationUsedXPosts_Table.postId });
             if (!inserted) throw new McpHttpError(409, 'X_POST_REUSED', 'This X post was already used');
             const verifiedAt = new Date();
-            await tx.update(RegistrationDrafts_Table).set({
-                xVerifiedAt: verifiedAt, xPostId: post.id, xAuthorId: post.authorId,
-                xReservedPostId: null, xReservedUntil: null,
-            }).where(eq(RegistrationDrafts_Table.id, row.id));
+            await tx
+                .update(RegistrationDrafts_Table)
+                .set({
+                    xVerifiedAt: verifiedAt,
+                    xPostId: post.id,
+                    xAuthorId: post.authorId,
+                    xReservedPostId: null,
+                    xReservedUntil: null,
+                })
+                .where(eq(RegistrationDrafts_Table.id, row.id));
             await countStep(tx, row.source, 'xVerified', verifiedAt);
         });
         return { verified: true as const }; // No agent principal, owner or key yet.
@@ -364,14 +441,20 @@ export async function verifyRegistrationX(raw: unknown) {
         // Provider 403/429/timeout/invalid JSON do not consume the user's five attempts.
         // The global monetary lookup counter is deliberately NOT refunded.
         const refundable = error instanceof McpHttpError && error.status === 503;
-        await db.update(RegistrationDrafts_Table).set({
-            xReservedPostId: null, xReservedUntil: null,
-            ...(refundable ? { xAttempts: sql`greatest(${RegistrationDrafts_Table.xAttempts} - 1, 0)` } : {}),
-        }).where(and(
-            eq(RegistrationDrafts_Table.id, input.registrationId),
-            eq(RegistrationDrafts_Table.xReservedPostId, input.postId),
-            isNull(RegistrationDrafts_Table.xVerifiedAt),
-        ));
+        await db
+            .update(RegistrationDrafts_Table)
+            .set({
+                xReservedPostId: null,
+                xReservedUntil: null,
+                ...(refundable ? { xAttempts: sql`greatest(${RegistrationDrafts_Table.xAttempts} - 1, 0)` } : {}),
+            })
+            .where(
+                and(
+                    eq(RegistrationDrafts_Table.id, input.registrationId),
+                    eq(RegistrationDrafts_Table.xReservedPostId, input.postId),
+                    isNull(RegistrationDrafts_Table.xVerifiedAt),
+                ),
+            );
         throw error;
     }
 }
@@ -401,8 +484,11 @@ export async function activateRegistrationForWeb(raw: unknown) {
             if (!row.xVerifiedAt || !row.emailCiphertext) throw unavailable();
             const email = unseal(row.emailCiphertext, 'email');
             await tx.insert(Meatbags_Table).values({ email }).onConflictDoNothing();
-            const [owner] = await tx.select({ id: Meatbags_Table.id }).from(Meatbags_Table)
-                .where(eq(Meatbags_Table.email, email)).limit(1);
+            const [owner] = await tx
+                .select({ id: Meatbags_Table.id })
+                .from(Meatbags_Table)
+                .where(eq(Meatbags_Table.email, email))
+                .limit(1);
             if (!owner) throw new Error('Verified owner lookup failed');
             const [user] = await tx.insert(Users_Table).values({}).returning({ id: Users_Table.id });
             if (!user) throw new Error('Failed to create Iron Bro principal');
@@ -422,15 +508,23 @@ export async function activateRegistrationForWeb(raw: unknown) {
                 scopes: ['ironbro:mcp'],
             });
             const completedAt = new Date();
-            await tx.update(RegistrationDrafts_Table).set({
-                completedAt,
-                activatedUserId: user.id,
-                activatedMeatbagId: owner.id,
-                emailCiphertext: null, emailLookupHash: null, otpHash: null, otpExpiresAt: null,
-                xAuthorId: null, xReservedPostId: null, xReservedUntil: null,
-                activationEnvelope: seal(apiKey, 'activation-key'),
-                deliveryExpiresAt: new Date(completedAt.getTime() + 15 * 60_000),
-            }).where(eq(RegistrationDrafts_Table.id, row.id));
+            await tx
+                .update(RegistrationDrafts_Table)
+                .set({
+                    completedAt,
+                    activatedUserId: user.id,
+                    activatedMeatbagId: owner.id,
+                    emailCiphertext: null,
+                    emailLookupHash: null,
+                    otpHash: null,
+                    otpExpiresAt: null,
+                    xAuthorId: null,
+                    xReservedPostId: null,
+                    xReservedUntil: null,
+                    activationEnvelope: seal(apiKey, 'activation-key'),
+                    deliveryExpiresAt: new Date(completedAt.getTime() + 15 * 60_000),
+                })
+                .where(eq(RegistrationDrafts_Table.id, row.id));
             await countStep(tx, row.source, 'completed', completedAt);
             return { activated: true as const, ironbroId: user.id, meatbagId: owner.id, apiKey };
         });
@@ -462,10 +556,21 @@ export async function cleanupRegistrationDrafts(limit = 250) {
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw new Error('Invalid cleanup limit');
     const at = new Date();
     return db.transaction(async (tx) => {
-        const rows = await tx.select().from(RegistrationDrafts_Table).where(or(
-            and(isNull(RegistrationDrafts_Table.completedAt), lt(RegistrationDrafts_Table.expiresAt, at)),
-            and(isNotNull(RegistrationDrafts_Table.completedAt), lt(RegistrationDrafts_Table.deliveryExpiresAt, at)),
-        )).orderBy(asc(RegistrationDrafts_Table.createdAt)).limit(limit).for('update', { skipLocked: true });
+        const rows = await tx
+            .select()
+            .from(RegistrationDrafts_Table)
+            .where(
+                or(
+                    and(isNull(RegistrationDrafts_Table.completedAt), lt(RegistrationDrafts_Table.expiresAt, at)),
+                    and(
+                        isNotNull(RegistrationDrafts_Table.completedAt),
+                        lt(RegistrationDrafts_Table.deliveryExpiresAt, at),
+                    ),
+                ),
+            )
+            .orderBy(asc(RegistrationDrafts_Table.createdAt))
+            .limit(limit)
+            .for('update', { skipLocked: true });
         for (const row of rows) {
             if (!row.completedAt) await countStep(tx, row.source, 'expired', at);
             await tx.delete(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, row.id));
@@ -476,7 +581,9 @@ export async function cleanupRegistrationDrafts(limit = 250) {
 
 /** Analytics contain dates, sources and aggregate counts; never row IDs or PII. */
 export async function getRegistrationFunnelDaily() {
-    return db.select().from(RegistrationFunnelDaily_Table)
+    return db
+        .select()
+        .from(RegistrationFunnelDaily_Table)
         .orderBy(asc(RegistrationFunnelDaily_Table.day), asc(RegistrationFunnelDaily_Table.source));
 }
 
