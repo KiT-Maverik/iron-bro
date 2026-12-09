@@ -168,7 +168,6 @@ done
 
 # Install current source affiliation and assignment guards after migrations.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
-psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
 
 # Strict canonical readiness and persisted data invariants after the upgrade.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
