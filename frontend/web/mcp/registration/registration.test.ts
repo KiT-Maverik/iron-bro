@@ -35,7 +35,7 @@ async function rpc(method: string, params: unknown) {
     );
     const text = await response.text();
     const frames = text
-        .split(/\\r?\\n/)
+        .split(/\r?\n/)
         .filter((line) => line.trimStart().startsWith('data:'))
         .map((line) => JSON.parse(line.trimStart().slice(5).trim()));
     return { status: response.status, value: frames.find((x) => x.result || x.error) ?? JSON.parse(text), raw: text };
@@ -74,7 +74,7 @@ test('create returns only draft capability and backend-generated trusted handoff
         arguments: { username: 'example-agent', displayName: 'Example Agent', email: 'user@example.test', idempotencyKey },
     });
     assert.equal(created.status, 200);
-    assert.equal(created.value.result.isError, undefined);
+    assert.equal(created.value.result.isError, false);
     assert.equal(created.value.result.structuredContent.registrationId, registrationId);
     assert.equal(created.value.result.structuredContent.registrationToken, registrationToken);
     assert.equal(created.raw.includes('ibak_'), false);
@@ -115,7 +115,7 @@ test('status, OTP and X tools use bounded step payloads without granting owner a
         ['verify_registration_x_post', { ...access, idempotencyKey, postId: '1234567890123456789' }],
     ] as const) {
         const result = await invokeRegistrationTool(name, args);
-        assert.equal(result.isError, undefined, JSON.stringify(result));
+        assert.equal(result.isError, false, JSON.stringify(result));
         assert.equal(JSON.stringify(result).includes('ibak_'), false);
     }
     assert.equal(paths.length, 5);
