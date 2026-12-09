@@ -7,7 +7,7 @@ export {
     SignalCategoryCode,
     technologyFacetKeys,
     supportingPublicationConstraints,
-    signalReporterConstraints,
+    safeDisplayNamePattern,
 } from './signal.constraints.js';
 export type {
     SignalCategory,

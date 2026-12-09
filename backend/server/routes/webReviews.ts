@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { signalReporterConstraints } from '@iron-bro/db/safe';
+import { safeDisplayNamePattern } from '@iron-bro/db/safe';
 import {
     SaveReviewProfile_Input_Schema,
     SavePrivateSet_Input_Schema,
@@ -57,13 +57,13 @@ const historyQuery = z
     .strict();
 const metadataSchema = z
     .object({
-        name: z.string().trim().min(1).max(120).regex(signalReporterConstraints.firstName.regex).nullable().optional(),
+        name: z.string().trim().min(1).max(120).regex(safeDisplayNamePattern).nullable().optional(),
         description: z
             .string()
             .trim()
             .min(1)
             .max(500)
-            .regex(signalReporterConstraints.firstName.regex)
+            .regex(safeDisplayNamePattern)
             .nullable()
             .optional(),
     })
