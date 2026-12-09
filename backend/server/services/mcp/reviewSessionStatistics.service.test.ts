@@ -51,9 +51,7 @@ test('review statistics respect explicit checked, skipped, withheld and human ou
 test('pending, unknown and empty reports produce no aggregate increments', () => {
     assert.deepEqual(collectReportedReviewBuckets([]), []);
     assert.deepEqual(
-        collectReportedReviewBuckets([
-            { checkStatus: 'served', finding: null, userVerdict: null, fixStatus: null },
-        ]),
+        collectReportedReviewBuckets([{ checkStatus: 'served', finding: null, userVerdict: null, fixStatus: null }]),
         [],
     );
 });

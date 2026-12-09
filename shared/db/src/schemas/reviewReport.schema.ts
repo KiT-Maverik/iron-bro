@@ -99,11 +99,7 @@ export const ReviewReportItem_Schema = z
             });
         }
         if (item.checkStatus === 'withheld') {
-            if (
-                item.finding !== 'withheld' ||
-                item.userVerdict !== 'withheld' ||
-                item.fixStatus !== 'withheld'
-            ) {
+            if (item.finding !== 'withheld' || item.userVerdict !== 'withheld' || item.fixStatus !== 'withheld') {
                 context.addIssue({
                     code: 'custom',
                     path: ['finding'],
@@ -114,11 +110,7 @@ export const ReviewReportItem_Schema = z
         }
 
         if (item.checkStatus === 'skipped') {
-            if (
-                item.finding !== 'skipped' ||
-                item.userVerdict !== 'skipped' ||
-                item.fixStatus !== 'skipped'
-            ) {
+            if (item.finding !== 'skipped' || item.userVerdict !== 'skipped' || item.fixStatus !== 'skipped') {
                 context.addIssue({
                     code: 'custom',
                     path: ['finding'],
@@ -138,8 +130,7 @@ export const ReviewReportItem_Schema = z
 
         if (
             item.finding !== 'suspected' &&
-            (!['skipped', 'withheld'].includes(item.userVerdict) ||
-                !['skipped', 'withheld'].includes(item.fixStatus))
+            (!['skipped', 'withheld'].includes(item.userVerdict) || !['skipped', 'withheld'].includes(item.fixStatus))
         ) {
             context.addIssue({
                 code: 'custom',

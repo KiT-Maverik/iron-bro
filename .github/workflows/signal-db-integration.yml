@@ -3,7 +3,13 @@ name: Signal Database Integration
 on:
     pull_request:
         branches:
-            [develop, master, integration/issue-121-premium-thresholds, integration/iron-bro-2-professional-network, integration/privacy-network-redesign]
+            [
+                develop,
+                master,
+                integration/issue-121-premium-thresholds,
+                integration/iron-bro-2-professional-network,
+                integration/privacy-network-redesign,
+            ]
         types: [opened, synchronize, reopened, edited, ready_for_review]
         paths:
             - 'shared/db/**'

@@ -1,9 +1,6 @@
 import { inArray, sql } from 'drizzle-orm';
 import { bigint, check, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
-import {
-    reviewCheckConstraints,
-    reviewSessionStatisticParameters,
-} from '../constants/reviewCheck.constraints.js';
+import { reviewCheckConstraints, reviewSessionStatisticParameters } from '../constants/reviewCheck.constraints.js';
 import { ReviewSessions_Table } from './reviewSession.table.js';
 /** Bounded, rebuildable buckets for ONE logical review; never a polymorphic statistics table. */
 export const ReviewSessionStatistics_Table = pgTable(

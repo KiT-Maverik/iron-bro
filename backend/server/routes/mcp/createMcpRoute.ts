@@ -43,7 +43,8 @@ export function createMcpRoute<S extends z.ZodType, O extends z.ZodType>(
                                 'Report notes were retired. Remove the named fields and retry with structured verdicts and signalFeedback.',
                             details: {
                                 fields: obsolete,
-                                nextStep: 'Omit userNote and signalFeedbackNote; use Signal Discussions separately for discussion.',
+                                nextStep:
+                                    'Omit userNote and signalFeedbackNote; use Signal Discussions separately for discussion.',
                             },
                         });
                         return;

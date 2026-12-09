@@ -40,9 +40,7 @@ export function classifyOrdinaryWithheld(
     const fieldPaths = [
         ...pendingFacets.map((f) => 'projectContext.' + f),
         ...pendingChecks.flatMap((check) => {
-            const fields = (
-                ['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'signalFeedback'] as const
-            ).filter(
+            const fields = (['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'signalFeedback'] as const).filter(
                 (field) =>
                     check[field] === 'withheld' &&
                     (field === 'signalFeedback' ||

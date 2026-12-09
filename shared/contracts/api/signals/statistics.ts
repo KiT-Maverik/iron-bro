@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-    reportedCheckStatuses,
-    reviewCheckConstraints,
-    signalStatisticParameters,
-} from '@iron-bro/db/safe';
+import { reportedCheckStatuses, reviewCheckConstraints, signalStatisticParameters } from '@iron-bro/db/safe';
 import { SignalId_Input_Schema } from './common';
 
 /** Independent, privacy-filtered public dimensions. Missing values are unknown, not zero. */

@@ -63,15 +63,17 @@ test('HTTP transport rejects missing required disclosure fields before database 
             .set('x-ironbro-user-id', '11111111-1111-4111-8111-111111111111')
             .send({
                 ...valid,
-                checks: [{
-                    signalId: '00000000-0000-4000-8000-000000000001',
-                    checkStatus: 'skipped',
-                    finding: 'skipped',
-                    userVerdict: 'skipped',
-                    fixStatus: 'skipped',
-                    signalFeedback: 'not-evaluated',
-                    [field]: 'private old note',
-                }],
+                checks: [
+                    {
+                        signalId: '00000000-0000-4000-8000-000000000001',
+                        checkStatus: 'skipped',
+                        finding: 'skipped',
+                        userVerdict: 'skipped',
+                        fixStatus: 'skipped',
+                        signalFeedback: 'not-evaluated',
+                        [field]: 'private old note',
+                    },
+                ],
             });
         assert.equal(response.status, 400);
         assert.equal(response.body.code, 'REPORT_FIELDS_REMOVED');
