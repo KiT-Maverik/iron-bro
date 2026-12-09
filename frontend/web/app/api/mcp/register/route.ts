@@ -1,10 +1,11 @@
 import { createMcpHandler } from 'mcp-handler';
 import { z } from 'zod';
+import { registerRegistrationTools } from '../../../../mcp/registration/registration';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const handler = createMcpHandler(
+const legacyHandler = createMcpHandler(
     (server) => {
         server.registerTool(
             'register_ironbro',
@@ -90,4 +91,24 @@ const handler = createMcpHandler(
     { serverInfo: { name: 'iron-bro-registration', version: '0.1.0' } },
 );
 
-export const POST = (request: Request) => handler(request);
+// Preserve the existing V1 transport until core #245, stepper #247 and their
+// integration tests land. A partial V2 deployment must not strand registrations.
+const registrationV2Handler = createMcpHandler(registerRegistrationTools, {
+    serverInfo: { name: 'iron-bro-registration', version: '0.2.0' },
+});
+
+/**
+ * Anonymous V2 MUST sit behind an operator-configured, shared edge/WAF
+ * rate-limit. Next.js in-memory counters are not reliable across replicas.
+ * This is a fail-closed deployment gate, NOT the rate-limit implementation.
+ */
+export const POST = (request: Request) => {
+    if (process.env.IRON_BRO_REGISTRATION_V2_ENABLED !== 'true') return legacyHandler(request);
+    if (process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED !== 'true') {
+        return Response.json(
+            { code: 'REGISTRATION_EDGE_PROTECTION_REQUIRED', message: 'Registration is not available' },
+            { status: 503, headers: { 'Cache-Control': 'no-store' } },
+        );
+    }
+    return registrationV2Handler(request);
+};

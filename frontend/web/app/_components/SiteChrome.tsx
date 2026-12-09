@@ -1,8 +1,11 @@
 import { homePageContent } from '../../content/home.content';
+import { HeaderAuthControls } from './HeaderAuthControls';
+import { getNavigationIdentity } from './navigationSession.server';
 import styles from '../page.module.css';
 
 /** Shared visual navigation: both pages reuse the homepage's canonical chrome data. */
-export function SiteHeader() {
+export async function SiteHeader() {
+    const identity = await getNavigationIdentity();
     const { navbar } = homePageContent;
 
     return (
@@ -20,9 +23,7 @@ export function SiteHeader() {
                         </a>
                     ))}
                 </div>
-                <a className={styles.donateNav} href={navbar.donate.href}>
-                    {navbar.donate.label}
-                </a>
+                <HeaderAuthControls identity={identity} donate={navbar.donate} />
             </nav>
         </header>
     );

@@ -13,6 +13,7 @@ fi
 case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
     pull_request:integration/iron-bro-2-professional-network:* | \
     pull_request:develop:* | \
+    pull_request:feat/claim-email-x-registration-funnel:* | \
     pull_request:master:* | \
     push::develop | \
     push::master) ;;
@@ -107,6 +108,8 @@ for migration in \
     migrateSources.sql \
     migrateAgentIdentity.sql \
     migrateRegistrationFunnel.sql \
+    migrateRegistrationDrafts.sql \
+    migrateMeatbagAuth.sql \
     migrateAgentVerdictConsensus.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
