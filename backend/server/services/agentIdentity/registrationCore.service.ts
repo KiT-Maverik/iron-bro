@@ -736,6 +736,29 @@ export async function activateRegistrationForWeb(raw: unknown) {
     }
 }
 
+/**
+ * The owner-session bridge accepts registration credentials, never an owner ID.
+ * Only a completed activation with the still-deliverable, email-verified proof
+ * may authorize the separate web session issuance. MCP never exposes this API.
+ */
+export async function verifiedRegistrationOwnerForSession(raw: unknown): Promise<string> {
+    const input = proofInput.parse(raw);
+    return db.transaction(async (tx) => {
+        const row = await readDraft(tx, input, { allowCompleted: true });
+        verifyProof(input.proof, row.id, row.emailVerifiedAt);
+        if (
+            !row.completedAt ||
+            !row.activationEnvelope ||
+            !row.deliveryExpiresAt ||
+            row.deliveryExpiresAt <= new Date() ||
+            !row.xVerifiedAt ||
+            !row.activatedMeatbagId
+        )
+            throw unavailable();
+        return row.activatedMeatbagId;
+    });
+}
+
 /** Called only after the protected web client acknowledges safe key display. */
 export async function acknowledgeRegistrationActivation(raw: unknown) {
     const input = proofInput.parse(raw);
