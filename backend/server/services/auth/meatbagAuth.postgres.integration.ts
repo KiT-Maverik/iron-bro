@@ -5,7 +5,7 @@ import express from 'express';
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
 import {
-    AgentCredentials_Table, Ironbros_Table, Meatbags_Table, MeatbagLoginOtps_Table,
+    AgentCredentials_Table, Ironbros_Table, Meatbags_Table, MeatbagAuthMailOutbox_Table, MeatbagLoginOtps_Table,
     MeatbagSessions_Table, ReviewSessions_Table, Users_Table,
 } from '@iron-bro/db/restricted';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
@@ -25,13 +25,14 @@ process.env.IRON_BRO_AUTH_MAIL_KEY = randomBytes(32).toString('base64url');
 process.env.IRON_BRO_INTERNAL_API_KEY = randomBytes(32).toString('hex');
 
 const emails: string[] = [];
+let providerResponse = 200;
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
     if (String(input) !== 'https://api.resend.com/emails') throw new Error('Unexpected external call');
     const message = JSON.parse(String(init?.body)) as { text: string };
     const otp = /code is ([0-9]{8})/.exec(message.text)?.[1] ?? '';
     emails.push(otp);
-    return new Response('{}', { status: 200 });
+    return new Response('{}', { status: providerResponse });
 };
 const records: { userId: string; meatbagId: string }[] = [];
 after(async () => {
@@ -133,6 +134,32 @@ test('invalid and expired OTP, five-attempt lockout, and independent client budg
         .send({ email: newAddr });
     assert.equal(result.status, 200);
     assert.equal(result.body.accepted, true);
+});
+
+test('Resend outage and unknown email are not visible during OTP request', async () => {
+    const address = 'outage-' + randomBytes(5).toString('hex') + '@example.test';
+    await createIdentity(address);
+    const unknownAddress = 'unknown-' + randomBytes(5).toString('hex') + '@example.test';
+    const before = emails.length;
+    const [known, unknown] = await Promise.all([
+        beginEmailLogin(address), beginEmailLogin(unknownAddress),
+    ]);
+    assert.equal(known.accepted, unknown.accepted);
+    assert.equal(emails.length, before, 'Neither start request must call mail provider');
+    providerResponse = 503;
+    assert.equal(await dispatchPendingAuthMail(), 1);
+    const [failed] = await db.select().from(MeatbagAuthMailOutbox_Table)
+        .where(eq(MeatbagAuthMailOutbox_Table.challengeId, known.challengeId));
+    assert.equal(failed.attempts, 1);
+    assert.equal(failed.sentAt, null);
+    await db.update(MeatbagAuthMailOutbox_Table).set({ nextAttemptAt: new Date(0) })
+        .where(eq(MeatbagAuthMailOutbox_Table.challengeId, known.challengeId));
+    providerResponse = 200;
+    assert.equal(await dispatchPendingAuthMail(), 1);
+    const [delivered] = await db.select().from(MeatbagAuthMailOutbox_Table)
+        .where(eq(MeatbagAuthMailOutbox_Table.challengeId, known.challengeId));
+    assert.ok(delivered.sentAt);
+    assert.equal((await dispatchPendingAuthMail()), 0, 'Unknown email cannot generate outbound mail');
 });
 
 test('agent credentials grant only own scoped web session and are invalidated by key revocation', async () => {
