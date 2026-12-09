@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { readPortableReview, REVIEW_EXPORT_MAX_BYTES, type ReviewExportV1 } from '@iron-bro/contracts/api';
 import { ReviewStats } from '../_components/ReviewStats';
 import styles from '../reviews.module.css';
@@ -15,7 +15,6 @@ export function OfflineReviewViewer() {
     const [reviewFile, setReviewFile] = useState<ReviewExportV1 | null>(null);
     const [message, setMessage] = useState<string | null>(null);
     const [paste, setPaste] = useState('');
-    const [interactive, setInteractive] = useState(false);
     const [page, setPage] = useState(1);
 
     function load(text: string) {
@@ -64,9 +63,6 @@ export function OfflineReviewViewer() {
         }
     }
 
-    // A hydration marker lets browser tests distinguish SSR HTML from event-bound UI.
-    useEffect(() => setInteractive(true), []);
-
     const checks = reviewFile?.checks ?? [];
     const pages = Math.max(1, Math.ceil(checks.length / PAGE_SIZE));
     const visible = checks.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -77,7 +73,15 @@ export function OfflineReviewViewer() {
 
     return (
         <>
-            <section className={styles.panel} data-offline-viewer-ready={interactive ? 'true' : 'false'}>
+            <section
+                className={styles.panel}
+                data-offline-viewer-ready="false"
+                ref={(node) => {
+                    // Callback refs run only when React commits the client component.
+                    // SSR HTML remains false; the browser acceptance test waits for true.
+                    if (node) node.dataset.offlineViewerReady = 'true';
+                }}
+            >
                 <h2>Open a local review export</h2>
                 <p className={styles.hint}>
                     JSON stays in your browser. Nothing is uploaded, logged or saved to browser storage by this viewer.
