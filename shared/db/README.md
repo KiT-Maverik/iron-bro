@@ -24,7 +24,25 @@ Drizzle ORM + PostgreSQL persistence for the Iron Bro signal catalog, moderated 
 | `subscriptions`             | Provider-backed paid entitlement snapshot                                                                          |
 | `signal_statistics`         | Lifetime issuance counts plus reported-result counts, grouped by signal, parameter and value                       |
 
-The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; standalone batches have `review_session_id=NULL`. Each issued delivery owns N review checks.
+The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible`, `currentBatchNumber`, `batchNumber`, `finish_review`) is obsolete. There are **no credits**. A review session may own multiple `signal_deliveries`; **every delivery has a mandatory session**. Historical standalone deliveries are migrated into private synthetic sessions with preserved UUID, owner, issuance receipt and report state. Account-wide key and pending Free uniqueness live in the derived `signal_delivery_owner_keys` ledger; authorization always follows the delivery's session owner. Each issued delivery owns N review checks.
+
+## Session-only delivery ownership (privacy integration)
+
+After the review/assignment and lifecycle migrations, rehearse the **forward-only** upgrade
+on a restored populated PostgreSQL copy, back up the production database, and run
+`psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateDeliverySessionOwnership.sql`
+**before deploying** the session-only backend. Verify
+`npm run -w @iron-bro/db db:verify`. Do not run Drizzle push against a
+populated database. The upgrade creates a private synthetic session per standalone
+legacy delivery, backfills session metrics from checks without modifying global
+issuance counts, migrates lifecycle intent pointers, and replaces the nullable
+parent FK with CASCADE. Existing session-owner mismatches stop the transaction
+for explicit reconciliation; the script is intentionally non-rerunnable and the
+read-only verification check is the rerun strategy. The ledger entries cascade
+with deliveries, so deleting a review erases its deliveries, checks, intent
+pointers, statistics, assignment records and idempotency receipts. Anonymization
+must still separately address user-owned profiles, credentials, restrictions,
+other account tables and backups; a session cascade is **not** full erasure.
 
 ## Canonical sources, affiliations and populated upgrades
 

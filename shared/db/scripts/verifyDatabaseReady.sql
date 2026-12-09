@@ -7,7 +7,7 @@ BEGIN
         'users','ironbros','meatbags','agent_credentials','agent_claims','human_stepups',
         'signals','signal_category_counters','sources','signal_sources',
         'signal_proposal_sources','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
-        'signal_deliveries','review_ci_tokens','review_checks','technology_aliases',
+        'signal_deliveries','signal_delivery_owner_keys','review_ci_tokens','review_checks','technology_aliases',
         'review_session_statistics','review_lifecycle_intents'
     ] LOOP
         IF to_regclass(required) IS NULL THEN
@@ -26,6 +26,23 @@ BEGIN
           AND c.contype = 'c' AND c.convalidated
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
+    END IF;
+    -- Every delivery must have exactly one session-owned account identity.
+    IF EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('signal_deliveries') AND a.attname = 'user_id'
+          AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('signal_deliveries') AND a.attname = 'review_session_id'
+          AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('signal_deliveries')
+          AND c.confrelid = to_regclass('review_sessions')
+          AND c.contype = 'f' AND c.confdeltype = 'c' AND c.convalidated
+    ) THEN
+        RAISE EXCEPTION 'Incomplete session-only delivery ownership; run migrateDeliverySessionOwnership.sql';
     END IF;
     -- Report minimization must erase the old company column.
     IF EXISTS (
@@ -141,7 +158,9 @@ BEGIN
         'signal_sources:signal_sources_acquire_scoring_lock_before_write',
         'signal_sources:signal_sources_affiliations_changed_after_write',
         'signal_sets:signal_sets_guard_affiliations_delete',
-        'signal_deliveries:signal_deliveries_owner_before_write',
+        'signal_deliveries:signal_deliveries_owner_key_check',
+        'signal_delivery_owner_keys:signal_delivery_owner_keys_integrity_check',
+        'signal_delivery_owner_keys:signal_delivery_owner_keys_delete_check',
         'review_ci_tokens:review_ci_tokens_owner_before_write'
     ] LOOP
         IF NOT EXISTS (

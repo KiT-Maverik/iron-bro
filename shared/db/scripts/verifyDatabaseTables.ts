@@ -44,6 +44,67 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error('Legacy company column is not allowed; apply migrateReportDataMinimization.sql');
     }
 
+    const deliveryOwnership = await client.query<{
+        direct_owner_removed: boolean;
+        mandatory_session: boolean;
+        cascade_session: boolean;
+        cascade_checks: boolean;
+        indexes_present: boolean;
+        triggers_present: boolean;
+        rows_consistent: boolean;
+    }>(`
+        SELECT
+            NOT EXISTS (
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = 'signal_deliveries'::regclass AND a.attname = 'user_id'
+                  AND a.attnum > 0 AND NOT a.attisdropped
+            ) AS direct_owner_removed,
+            EXISTS (
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = 'signal_deliveries'::regclass AND a.attname = 'review_session_id'
+                  AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+            ) AS mandatory_session,
+            EXISTS (
+                SELECT 1 FROM pg_constraint c
+                WHERE c.conrelid = 'signal_deliveries'::regclass
+                  AND c.confrelid = 'review_sessions'::regclass
+                  AND c.contype = 'f' AND c.confdeltype = 'c' AND c.convalidated
+            ) AS cascade_session,
+            EXISTS (
+                SELECT 1 FROM pg_constraint c
+                WHERE c.conrelid = 'review_checks'::regclass
+                  AND c.confrelid = 'signal_deliveries'::regclass
+                  AND c.contype = 'f' AND c.confdeltype = 'c' AND c.convalidated
+            ) AS cascade_checks,
+            (SELECT count(*) = 4 FROM pg_indexes WHERE schemaname = current_schema()
+              AND indexname IN (
+                'signal_delivery_owner_keys_user_key_uq',
+                'signal_delivery_owner_keys_delivery_uq',
+                'signal_delivery_owner_keys_pending_free_uq',
+                'signal_deliveries_session_idempotency_uq'
+              )) AS indexes_present,
+            (SELECT count(*) = 3 FROM pg_trigger tr
+              WHERE tr.tgenabled <> 'D' AND NOT tr.tgisinternal
+                AND tr.tgname IN (
+                  'signal_deliveries_owner_key_check',
+                  'signal_delivery_owner_keys_integrity_check',
+                  'signal_delivery_owner_keys_delete_check'
+                )
+                AND tr.tgrelid IN ('signal_deliveries'::regclass, 'signal_delivery_owner_keys'::regclass)
+            ) AS triggers_present,
+            NOT EXISTS (
+                SELECT 1 FROM signal_deliveries d
+                LEFT JOIN review_sessions r ON r.id = d.review_session_id
+                LEFT JOIN signal_delivery_owner_keys k ON k.signal_delivery_id = d.id
+                WHERE r.id IS NULL OR k.signal_delivery_id IS NULL OR k.user_id <> r.user_id
+                   OR k.idempotency_key <> d.idempotency_key
+                   OR k.is_pending_free IS DISTINCT FROM
+                      (NOT d.is_premium AND NOT d.is_reported AND d.agent_assignment_id IS NULL)
+            ) AS rows_consistent
+    `);
+    if (!Object.values(deliveryOwnership.rows[0] ?? {}).every(Boolean))
+        throw new Error('Incomplete session-only delivery ownership: run/reconcile migrateDeliverySessionOwnership.sql');
+
     const affiliationTriggers = await client.query<{ name: string }>(`
         SELECT required.name FROM (VALUES
             ('sources', 'sources_acquire_scoring_lock_before_write'),

@@ -155,6 +155,8 @@ ALTER TABLE signal_deliveries
     ADD CONSTRAINT signal_deliveries_review_session_id_fk
     FOREIGN KEY (review_session_id) REFERENCES review_sessions(id) ON DELETE CASCADE NOT VALID;
 ALTER TABLE signal_deliveries VALIDATE CONSTRAINT signal_deliveries_review_session_id_fk;
+-- Remove obsolete direct-owner trigger before dropping its referenced column.
+DROP TRIGGER IF EXISTS signal_deliveries_owner_before_write ON signal_deliveries;
 ALTER TABLE signal_deliveries DROP COLUMN user_id;
 
 -- The explicit script also protects any direct DB writer from accidentally
