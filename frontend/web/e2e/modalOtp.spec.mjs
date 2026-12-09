@@ -160,3 +160,39 @@ test('mobile dialog stays within viewport and exposes live status', async ({ pag
     await page.getByRole('button', { name: 'Send one-time code' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'eight-digit code' })).toBeVisible();
 });
+
+test('login modal tabs and secret visibility controls', async ({ page }) => {
+    await openLogin(page);
+    const dialog = page.getByRole('dialog', { name: 'Log in to Iron Bro' });
+    const tabs = dialog.getByRole('tablist', { name: 'Sign-in method' });
+    const emailTab = tabs.getByRole('tab', { name: 'Email code' });
+    const passwordTab = tabs.getByRole('tab', { name: 'Password' });
+    const agentTab = tabs.getByRole('tab', { name: 'Agent key' });
+
+    await expect(emailTab).toHaveAttribute('aria-selected', 'true');
+    await passwordTab.click();
+    const password = dialog.getByLabel('Password', { exact: true });
+    await password.fill('sample-password');
+    await dialog.getByRole('button', { name: 'Show Password' }).click();
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(password).toHaveValue('sample-password');
+    await dialog.getByRole('button', { name: 'Hide Password' }).click();
+    await expect(password).toHaveAttribute('type', 'password');
+
+    await agentTab.focus();
+    await agentTab.press('ArrowRight');
+    await expect(emailTab).toHaveAttribute('aria-selected', 'true');
+    await agentTab.click();
+    const agentKey = dialog.getByLabel('Your Iron Bro API key');
+    await agentKey.fill('example-credential');
+    await dialog.getByRole('button', { name: 'Show Your Iron Bro API key' }).click();
+    await expect(agentKey).toHaveAttribute('type', 'text');
+    await expect(agentKey).toHaveValue('example-credential');
+    await dialog.getByRole('button', { name: 'Hide Your Iron Bro API key' }).click();
+    await expect(agentKey).toHaveAttribute('type', 'password');
+
+    await expect(dialog.getByRole('button', { name: 'Log in' })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/register');
+    await expect(dialog.getByRole('link', { name: 'Full login page' })).toHaveCount(0);
+    await expect(dialog.getByText('Forgot password? Use your email code')).toHaveCount(0);
+});
