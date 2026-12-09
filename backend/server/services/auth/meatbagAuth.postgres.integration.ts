@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { after, test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
 import {
-    AgentCredentials_Table, Ironbros_Table, Meatbags_Table, Users_Table,
+    AgentCredentials_Table, Ironbros_Table, Meatbags_Table, MeatbagLoginOtps_Table,
+    MeatbagSessions_Table, ReviewSessions_Table, Users_Table,
 } from '@iron-bro/db/restricted';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import {
@@ -13,12 +14,15 @@ import {
     ownerSnapshot, revokeSession, signInAgentKey, signInWithPassword, startEmailOtp,
 } from './meatbagAuth.service.js';
 import { agentWebRouter } from '../../routes/agentWeb.js';
+import { dispatchPendingAuthMail } from './mailOutbox.js';
 import { meatbagAuthRouter } from '../../routes/meatbagAuth.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Auth integration requires disposable DATABASE_URL');
 process.env.IRON_BRO_CLAIM_OTP_PEPPER = randomBytes(32).toString('hex');
 process.env.IRON_BRO_RESEND_API_KEY = 'fake-resend';
 process.env.IRON_BRO_EMAIL_FROM = 'ironbro@example.test';
+process.env.IRON_BRO_AUTH_MAIL_KEY = randomBytes(32).toString('base64url');
+process.env.IRON_BRO_INTERNAL_API_KEY = randomBytes(32).toString('hex');
 
 const emails: string[] = [];
 const originalFetch = globalThis.fetch;
@@ -33,6 +37,7 @@ const records: { userId: string; meatbagId: string }[] = [];
 after(async () => {
     globalThis.fetch = originalFetch;
     for (const record of records.reverse()) {
+        await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.userId, record.userId));
         await db.delete(Ironbros_Table).where(eq(Ironbros_Table.userId, record.userId));
         await db.delete(Users_Table).where(eq(Users_Table.id, record.userId));
         await db.delete(Meatbags_Table).where(eq(Meatbags_Table.id, record.meatbagId));
@@ -63,7 +68,10 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     const unknown = await beginEmailLogin('missing-' + randomBytes(5).toString('hex') + '@example.test');
     assert.equal(unknown.accepted, true, 'Unknown addresses get the same non-enumerating response');
     await assert.rejects(finishEmailOtp(unknown.challengeId, '00000000', 'login'));
+    const beforeDelivery = emails.length;
     const started = await beginEmailLogin(email);
+    assert.equal(emails.length, beforeDelivery, 'Existing and unknown email HTTP paths do not call provider');
+    assert.equal(await dispatchPendingAuthMail(), 1);
     const code = emails.at(-1)!;
     assert.match(code, /^[0-9]{8}$/);
     const wrong = code === '00000000' ? '11111111' : '00000000';
@@ -81,6 +89,7 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     assert.equal((await ownerSnapshot(owner.meatbagId)).type, 'human');
 
     const stepup = await startEmailOtp(email, 'stepup', principal);
+    assert.equal(await dispatchPendingAuthMail(), 1);
     const refreshed = await finishEmailOtp(stepup.challengeId, emails.at(-1)!, 'stepup', success.token);
     await assert.rejects(authenticateHuman(success.token), 'Rotated token must be revoked');
     await assert.rejects(finishEmailOtp(stepup.challengeId, emails.at(-1)!, 'stepup', success.token));
@@ -95,9 +104,43 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     await revokeSession(changed.token);
 });
 
+test('invalid and expired OTP, five-attempt lockout, and independent client budgets', async () => {
+    const addr = 'attempts-' + randomBytes(5).toString('hex') + '@example.test';
+    await createIdentity(addr);
+    const challenge = await beginEmailLogin(addr);
+    assert.equal(await dispatchPendingAuthMail(), 1);
+    const correct = emails.at(-1)!;
+    const wrong = correct === '00000000' ? '11111111' : '00000000';
+    for (let i = 0; i < 5; i++)
+        await assert.rejects(finishEmailOtp(challenge.challengeId, wrong, 'login'));
+    await assert.rejects(finishEmailOtp(challenge.challengeId, correct, 'login'),
+        'Five failed attempts must prevent even a later correct code');
+    const expired = await beginEmailLogin(addr);
+    await db.update(MeatbagLoginOtps_Table).set({ expiresAt: new Date(0) })
+        .where(eq(MeatbagLoginOtps_Table.id, expired.challengeId));
+    await assert.rejects(finishEmailOtp(expired.challengeId, '00000000', 'login'));
+
+    const newAddr = 'unknown-' + randomBytes(6).toString('hex') + '@example.test';
+    const server = express().use(express.json()).use(meatbagAuthRouter);
+    const withoutAttestation = await supertest(server).post('/api/web/owner/login/email/start')
+        .send({ email: newAddr });
+    assert.equal(withoutAttestation.status, 403);
+    const secret = process.env.IRON_BRO_INTERNAL_API_KEY!;
+    const id = createHmac('sha256', secret).update('auth-client:203.0.113.42').digest('hex');
+    const sig = createHmac('sha256', secret).update('auth-client-proof:' + id).digest('hex');
+    const result = await supertest(server).post('/api/web/owner/login/email/start')
+        .set('x-ironbro-auth-client', id).set('x-ironbro-auth-client-sig', sig)
+        .send({ email: newAddr });
+    assert.equal(result.status, 200);
+    assert.equal(result.body.accepted, true);
+});
+
 test('agent credentials grant only own scoped web session and are invalidated by key revocation', async () => {
     const a = await createIdentity('agent-a-' + randomBytes(5).toString('hex') + '@example.test');
     const b = await createIdentity('agent-b-' + randomBytes(5).toString('hex') + '@example.test');
+    const [foreignReview] = await db.insert(ReviewSessions_Table).values({
+        userId: b.userId, name: 'Foreign private review',
+    }).returning({ id: ReviewSessions_Table.id });
     const agent = await signInAgentKey(a.key);
     assert.equal((await authenticateAgentWeb(agent.token)).ironbroId, a.userId);
     assert.notEqual((await authenticateAgentWeb(agent.token)).ironbroId, b.userId);
@@ -112,9 +155,27 @@ test('agent credentials grant only own scoped web session and are invalidated by
     const own = await supertest(server).get('/api/web/agent/me').set('authorization', 'Bearer ' + agent.token);
     assert.equal(own.status, 200);
     assert.equal(own.body.ironbroId, a.userId);
+    const ownList = await supertest(server).get('/api/web/agent/reviews')
+        .set('authorization', 'Bearer ' + agent.token);
+    assert.equal(ownList.status, 200);
+    assert.ok(!JSON.stringify(ownList.body).includes('Foreign private review'));
+    const stolenDetail = await supertest(server).get('/api/web/agent/reviews/' + foreignReview.id)
+        .set('authorization', 'Bearer ' + agent.token);
+    assert.equal(stolenDetail.status, 404, 'Foreign review IDs must be denied on backend route');
     const other = await supertest(server).get('/api/web/agent/me').set('authorization', 'Bearer ' + b.key);
     assert.equal(other.status, 401, 'Direct ibak bearer cannot be used as a scoped web session');
     await db.update(AgentCredentials_Table).set({ revokedAt: new Date() })
         .where(eq(AgentCredentials_Table.id, a.credentialId));
     await assert.rejects(authenticateAgentWeb(agent.token), 'Revoked key must invalidate derived session');
+});
+
+test('expired human bearer never authorizes even if its digest remains in DB', async () => {
+    const address = 'expiry-' + randomBytes(5).toString('hex') + '@example.test';
+    await createIdentity(address);
+    const challenge = await beginEmailLogin(address);
+    assert.equal(await dispatchPendingAuthMail(), 1);
+    const session = await finishEmailOtp(challenge.challengeId, emails.at(-1)!, 'login');
+    await db.update(MeatbagSessions_Table).set({ expiresAt: new Date(0) })
+        .where(eq(MeatbagSessions_Table.tokenHash, createHash('sha256').update(session.token).digest('hex')));
+    await assert.rejects(authenticateHuman(session.token));
 });
