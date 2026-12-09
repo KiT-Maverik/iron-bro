@@ -356,6 +356,23 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
         (await supertest(app).get('/api/web/agent/me').set('authorization', 'Bearer ' + agentBearer)).status,
         200,
     );
+    assert.equal(
+        (await supertest(app).post('/api/web/profiles').set('authorization', 'Bearer ' + agentBearer)
+            .send({ name: 'Agent must not change owner settings' })).status,
+        403,
+        'Restricted agent sessions cannot mutate browser review settings',
+    );
+    assert.equal(
+        (await supertest(app).post('/api/web/security/step-up-challenges')
+            .set('authorization', 'Bearer ' + agentBearer).send({})).status,
+        403,
+        'Restricted agent sessions cannot initiate human-only security grants',
+    );
+    assert.equal(
+        (await supertest(app).get('/api/web/reviews').set('authorization', 'Bearer ' + agentBearer)).status,
+        200,
+        'Restricted agent sessions retain own read-only review history',
+    );
 
     const [review] = await db.insert(ReviewSessions_Table)
         .values({ userId: ironbroId, name: 'Cross-feature registration review' })

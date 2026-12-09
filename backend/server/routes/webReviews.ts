@@ -60,6 +60,16 @@ import {
 
 export const webReviewsRouter = Router();
 webReviewsRouter.use('/api/web', requireWebSession);
+/** Agent web sessions are intentionally read-only; old ibweb_ mutation rights are gone. */
+webReviewsRouter.use('/api/web', (req, res, next) => {
+    const agent = (req as WebAuthenticatedRequest).webPrincipalType === 'agent';
+    const readOnlySearch = req.method === 'POST' && req.path === '/api/web/signals/search';
+    if (agent && req.method !== 'GET' && !readOnlySearch) {
+        res.status(403).json({ code: 'HUMAN_OWNER_REQUIRED', message: 'Owner sign-in required for changes' });
+        return;
+    }
+    next();
+});
 const uuid = z.uuid();
 const historyQuery = z
     .object({
