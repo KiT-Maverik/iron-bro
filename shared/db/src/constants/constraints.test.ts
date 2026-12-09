@@ -19,7 +19,6 @@ import {
     signalConstraints,
     technologyFacetKeys,
     supportingPublicationConstraints,
-    signalReporterConstraints,
 } from './signal.constraints.js';
 import type { Framework, KnownTechnologyFacetValue, Language, TechnologyFacetArray } from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
@@ -107,15 +106,12 @@ describe('reusable entity constraints', () => {
     });
 
     test('published signals and proposals share optional attribution field contracts', () => {
-        assert.equal(signalConstraints.reporter.type, 'object');
+        assert.equal(Object.hasOwn(signalConstraints, 'reporter'), false);
+        assert.equal(Object.hasOwn(signalProposalConstraints, 'reporter'), false);
         assert.equal(signalConstraints.supportingPublications.items.type, 'object');
-        assert.equal(signalProposalConstraints.reporter, signalConstraints.reporter);
         assert.equal(signalProposalConstraints.supportingPublications, signalConstraints.supportingPublications);
         assert.equal(signalProposalConstraints.architectureStyles, signalConstraints.architectureStyles);
         assert.equal(supportingPublicationConstraints.link.format, 'url');
-        assert.equal(signalReporterConstraints.linkedinId.minLength, 3);
-        assert.equal(signalReporterConstraints.linkedinId.maxLength, 100);
-        assert.equal(signalReporterConstraints.linkedinId.regex.test('john-smith-123'), true);
     });
 
     test('architecture styles are separate from the six required reporting facets', () => {
