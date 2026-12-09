@@ -23,6 +23,7 @@ export function ReviewShell({ children, title, subtitle }: { children: ReactNode
                         </form>
                     </header>
                     <nav aria-label="Review dashboard" className={styles.nav}>
+                        <Link href="/account">My Account</Link>
                         <Link href="/reviews">My Reviews</Link>
                         <Link href="/reviews/profiles">Review Profiles</Link>
                         <Link href="/reviews/sets">Private Sets</Link>
