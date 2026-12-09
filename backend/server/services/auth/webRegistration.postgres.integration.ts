@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
-import { after, test } from 'node:test';
+import { after, beforeEach, test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
@@ -58,16 +58,23 @@ const app = express()
     .use(agentWebRouter)
     .use(webReviewsRouter)
     .use(webSecurityGrantRouter);
-const clientId = createHmac('sha256', secret).update('auth-client:203.0.113.247').digest('hex');
-const clientSig = createHmac('sha256', secret)
-    .update('auth-client-proof:' + clientId)
-    .digest('hex');
 const internal = { 'x-ironbro-internal-key': secret };
-const headers = {
-    ...internal,
-    'x-ironbro-auth-client': clientId,
-    'x-ironbro-auth-client-sig': clientSig,
-};
+let headers: Record<string, string> = internal;
+// Each independent integration test acts as its own trusted browser client.
+// Keep the production per-client budget enabled; never suppress rate limiting.
+beforeEach(() => {
+    const clientId = createHmac('sha256', secret)
+        .update('auth-client:' + randomUUID())
+        .digest('hex');
+    const clientSig = createHmac('sha256', secret)
+        .update('auth-client-proof:' + clientId)
+        .digest('hex');
+    headers = {
+        ...internal,
+        'x-ironbro-auth-client': clientId,
+        'x-ironbro-auth-client-sig': clientSig,
+    };
+});
 
 function post(action: string, body: Record<string, unknown>) {
     return supertest(app)

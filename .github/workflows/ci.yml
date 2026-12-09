@@ -146,11 +146,13 @@ jobs:
               run: npm run app:build:dependencies
             - name: Install pinned temporary Chromium test runner
               # Playwright is E2E-only and does not need a runtime deployment dependency.
-              run: npm install --no-save --no-package-lock --no-audit --workspace=@iron-bro/web @playwright/test@1.55.0
+              run: |
+                  npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test@1.55.0
+                  node -e "require.resolve('@playwright/test')"
             - name: Install Chromium browser and system libraries
-              run: npm exec --workspace=@iron-bro/web -- playwright install --with-deps chromium
+              run: npm exec -- playwright install --with-deps chromium
             - name: Run actual Chromium browser coverage
-              run: npm exec --workspace=@iron-bro/web -- playwright test --config=e2e/playwright.config.mjs
+              run: npm exec -- playwright test --config=frontend/web/e2e/playwright.config.mjs
 
     postgres-integration:
         name: Review DB integration
