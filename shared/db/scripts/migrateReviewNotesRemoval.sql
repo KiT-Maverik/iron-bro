@@ -61,6 +61,49 @@ ALTER TABLE review_checks ADD CONSTRAINT review_checks_results_consistent CHECK 
 DELETE FROM signal_statistics WHERE parameter = 'userNote';
 DELETE FROM review_session_statistics WHERE parameter = 'userNote';
 
+-- Retired note-based filtering cannot keep pointing at deleted aggregates.
+-- Change only affected saved threshold policies; preserve all other rules and
+-- bump their revisions so stale clients must re-read after the migration.
+CREATE TEMP TABLE _affected_note_threshold_policies ON COMMIT DROP AS
+  SELECT DISTINCT policy_user_id FROM threshold_rules WHERE parameter = 'userNote';
+CREATE TEMP TABLE _threshold_survivors_before ON COMMIT DROP AS
+  SELECT * FROM threshold_rules WHERE parameter IS DISTINCT FROM 'userNote';
+DELETE FROM threshold_rules WHERE parameter = 'userNote';
+UPDATE threshold_policies
+SET revision = revision + 1, updated_at = now()
+WHERE user_id IN (SELECT policy_user_id FROM _affected_note_threshold_policies);
+
+ALTER TABLE threshold_rules DROP CONSTRAINT threshold_rules_dimensions_valid;
+ALTER TABLE threshold_rules ADD CONSTRAINT threshold_rules_dimensions_valid CHECK (
+  (
+    kind = 'score' AND metric IS NOT NULL
+    AND metric IN ('weight', 'rating', 'performanceScore', 'consensusScore')
+    AND parameter IS NULL AND value IS NULL AND unit IS NULL
+  ) OR (
+    kind = 'statistic' AND metric IS NULL AND parameter IS NOT NULL
+    AND value IS NOT NULL AND unit IN ('count', 'percent')
+    AND (
+         (parameter = 'delivery' AND value = 'served')
+      OR (parameter = 'checkStatus' AND value IN ('checked', 'skipped', 'withheld'))
+      OR (parameter = 'finding' AND value IN ('not-found', 'suspected', 'not-applicable', 'skipped', 'withheld'))
+      OR (parameter = 'userVerdict' AND value IN (
+        'fix-now', 'put-in-backlog', 'too-expensive-to-fix', 'false-positive',
+        'irrelevant', 'trivial', 'spam', 'not-worth-fixing', 'skipped', 'withheld'
+      ))
+      OR (parameter = 'fixStatus' AND value IN ('deferred', 'wont-fix', 'fixed', 'skipped', 'withheld'))
+      OR (parameter = 'signalFeedback' AND value IN (
+        'ok', 'incorrect', 'incorrect-classification', 'incomplete',
+        'unclear', 'duplicate', 'ai-slop', 'not-evaluated', 'withheld'
+      ))
+    )
+    AND (
+      unit = 'count'
+      OR (parameter <> 'delivery' AND value <> 'withheld'
+          AND NOT (parameter = 'signalFeedback' AND value = 'not-evaluated'))
+    )
+  )
+);
+
 ALTER TABLE signal_statistics
   DROP CONSTRAINT signal_statistics_parameter_valid,
   DROP CONSTRAINT signal_statistics_value_valid;
@@ -119,6 +162,13 @@ BEGIN
     (SELECT review_session_id, parameter, value, count FROM review_session_statistics EXCEPT SELECT * FROM _review_stats_before)
   ) THEN
     RAISE EXCEPTION 'Unexpected change in structured review aggregates';
+  END IF;
+  IF EXISTS (
+    (SELECT * FROM _threshold_survivors_before EXCEPT SELECT * FROM threshold_rules)
+    UNION ALL
+    (SELECT * FROM threshold_rules EXCEPT SELECT * FROM _threshold_survivors_before)
+  ) THEN
+    RAISE EXCEPTION 'Unexpected modification of surviving threshold rules';
   END IF;
 END
 $verification$;
