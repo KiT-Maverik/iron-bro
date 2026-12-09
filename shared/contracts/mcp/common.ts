@@ -145,6 +145,10 @@ export const McpSignal_Schema = signalFields
             'Contextual recommendations and tradeoffs to consider if the signal is relevant; not an executable fix plan.',
         ),
         exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
+        description: Signal_Select_Schema.shape.description.optional().describe('Optional additional published context.'),
+        signalRevisionId: z.uuid().nullable().optional().describe('Exact immutable issued revision UUID; null for legacy unknown history.'),
+        signalRevisionNumber: z.number().int().positive().nullable().optional().describe('Per-signal published revision number; null when unknown.'),
+        signalRevisionPublishedAt: z.iso.datetime().nullable().optional().describe('Publication timestamp of the issued revision; null for legacy unknown history.'),
         reporterPersona: McpReporterPersona_Schema.nullable()
             .optional()
             .describe(

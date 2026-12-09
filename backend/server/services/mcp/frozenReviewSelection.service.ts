@@ -623,6 +623,22 @@ export async function issueFrozenReviewBatch(
                 if (rows.length !== end - start || rows.some((row, index) => row.position !== start + index))
                     throw new McpHttpError(500, 'SNAPSHOT_CORRUPTED', 'Frozen selection is missing a position');
                 const signalIds = rows.map((row) => row.signalId);
+                // Linearize publication against issuance. FOR SHARE waits for
+                // concurrent editors holding an UPDATE lock and blocks them
+                // until the check-to-revision mapping has committed.
+                const published = await tx
+                    .select({ id: Signals_Table.id, revisionId: Signals_Table.publishedRevisionId })
+                    .from(Signals_Table)
+                    .where(inArray(Signals_Table.id, signalIds))
+                    .orderBy(asc(Signals_Table.id))
+                    .for('share');
+                const revisions = new Map(published.map(({ id, revisionId }) => [id, revisionId]));
+                if (published.length !== signalIds.length || signalIds.some((id) => !revisions.get(id)))
+                    throw new McpHttpError(
+                        409,
+                        'SIGNAL_REVISION_UNAVAILABLE',
+                        'A selected signal has no published revision; apply the revision migration before issuing',
+                    );
                 const snapshot = session.selectionSnapshot;
                 const filterSnapshot = snapshot.filters as { setId?: string } | undefined;
                 const curatedSetId = snapshot.privateSet ? null : (filterSnapshot?.setId ?? null);
@@ -643,7 +659,11 @@ export async function issueFrozenReviewBatch(
                 if (!delivery) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Delivery insert failed');
                 await tx
                     .insert(ReviewChecks_Table)
-                    .values(signalIds.map((signalId) => ({ signalDeliveryId: delivery.id, signalId })));
+                    .values(signalIds.map((signalId) => ({
+                        signalDeliveryId: delivery.id,
+                        signalId,
+                        signalRevisionId: revisions.get(signalId)!,
+                    })));
                 await recordReviewIssuance(tx, session.id, signalIds);
                 await tx
                     .insert(SignalStatistics_Table)
