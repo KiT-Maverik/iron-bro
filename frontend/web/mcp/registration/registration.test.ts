@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { POST } from '../../app/api/mcp/register/route';
+import { invokeRegistrationTool, registrationToolSpecs } from './registration';
+
+const previousEnv = { ...process.env };
+const originalFetch = globalThis.fetch;
+const registrationId = '11111111-1111-4111-8111-111111111111';
+const registrationToken = 'ibreg_' + Buffer.alloc(32, 7).toString('base64url');
+const idempotencyKey = '22222222-2222-4222-8222-222222222222';
+const activationUrl = `https://ironbro.registration.test/register/${registrationId}?access=${registrationToken}`;
+const access = { registrationId, registrationToken };
+
+function setup(mock: typeof fetch) {
+    process.env.IRON_BRO_REGISTRATION_V2_ENABLED = 'true';
+    process.env.IRON_BRO_BACKEND_URL = 'http://127.0.0.1:4000';
+    process.env.IRON_BRO_INTERNAL_API_KEY = '0123456789abcdef0123456789abcdef';
+    process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.registration.test';
+    globalThis.fetch = mock;
+}
+function resultBody(response: Awaited<ReturnType<typeof invokeRegistrationTool>>) {
+    return JSON.parse(response.content[0]!.text) as Record<string, unknown>;
+}
+async function rpc(method: string, params: unknown) {
+    const response = await POST(
+        new Request('https://ironbro.registration.test/api/mcp/register', {
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                accept: 'application/json, text/event-stream',
+                'mcp-protocol-version': '2025-06-18',
+            },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 17, method, params }),
+        }),
+    );
+    const text = await response.text();
+    const frames = text
+        .split(/\\r?\\n/)
+        .filter((line) => line.trimStart().startsWith('data:'))
+        .map((line) => JSON.parse(line.trimStart().slice(5).trim()));
+    return { status: response.status, value: frames.find((x) => x.result || x.error) ?? JSON.parse(text), raw: text };
+}
+after(() => {
+    globalThis.fetch = originalFetch;
+    for (const key of Object.keys(process.env)) if (!(key in previousEnv)) delete process.env[key];
+    Object.assign(process.env, previousEnv);
+});
+
+test('registration-only MCP lists no privileged tools and documents explicit public X consent', async () => {
+    setup(async () => { throw Error('Tools/list must not reach backend'); });
+    const listed = await rpc('tools/list', {});
+    assert.equal(listed.status, 200);
+    const names = listed.value.result.tools.map((tool: { name: string }) => tool.name);
+    assert.deepEqual(names.sort(), Object.keys(registrationToolSpecs).sort());
+    assert.equal(names.includes('report'), false);
+    assert.equal(names.includes('create_web_login_code'), false);
+    assert.match(registrationToolSpecs.get_registration_x_post.description, /MUST.*EXACT.*explicit approval/i);
+    assert.match(registrationToolSpecs.verify_registration_email_otp.description, /delegated legitimate mailbox access/i);
+    assert.match(registrationToolSpecs.get_registration_x_post.description, /does NOT publish/i);
+});
+
+test('create returns only draft capability and backend-generated trusted handoff, never ibak_', async () => {
+    const paths: string[] = [];
+    setup(async (input, init) => {
+        const url = new URL(String(input));
+        paths.push(url.pathname);
+        assert.equal(new Headers(init?.headers).get('x-ironbro-internal-key'), process.env.IRON_BRO_INTERNAL_API_KEY);
+        assert.equal(new Headers(init?.headers).get('authorization'), null);
+        assert.equal(JSON.parse(String(init?.body)).username, 'example-agent');
+        return Response.json({ registrationId, registrationToken, activationUrl, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' });
+    });
+    const created = await rpc('tools/call', {
+        name: 'register_ironbro',
+        arguments: { username: 'example-agent', displayName: 'Example Agent', email: 'user@example.test', idempotencyKey },
+    });
+    assert.equal(created.status, 200);
+    assert.equal(created.value.result.isError, undefined);
+    assert.equal(created.value.result.structuredContent.registrationId, registrationId);
+    assert.equal(created.value.result.structuredContent.registrationToken, registrationToken);
+    assert.equal(created.raw.includes('ibak_'), false);
+    assert.deepEqual(paths, ['/api/mcp/auth/registration/create']);
+});
+
+test('status, OTP and X tools use bounded step payloads without granting owner access', async () => {
+    const paths: string[] = [];
+    setup(async (input, init) => {
+        const path = new URL(String(input)).pathname;
+        paths.push(path);
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        assert.equal(body.registrationId, registrationId);
+        assert.equal(body.registrationToken, registrationToken);
+        switch (path) {
+            case '/api/mcp/auth/registration/status':
+                return Response.json({ step: 'x', expiresAt: '2026-12-09T16:00:00.000Z', activationUrl });
+            case '/api/mcp/auth/registration/email/send':
+                assert.equal(body.idempotencyKey, idempotencyKey);
+                return Response.json({ sent: true });
+            case '/api/mcp/auth/registration/email/verify':
+                assert.equal(body.code, '12345678');
+                return Response.json({ verified: true });
+            case '/api/mcp/auth/registration/x/post':
+                return Response.json({ postText: 'Immutable exact post with challenge' });
+            case '/api/mcp/auth/registration/x/verify':
+                assert.equal(body.postId, '1234567890123456789');
+                assert.equal(body.postUrl, undefined);
+                return Response.json({ verified: true });
+            default: throw Error('Unexpected backend route: ' + path);
+        }
+    });
+    for (const [name, args] of [
+        ['get_registration_status', access],
+        ['send_registration_email_otp', { ...access, idempotencyKey }],
+        ['verify_registration_email_otp', { ...access, idempotencyKey, code: '12345678' }],
+        ['get_registration_x_post', access],
+        ['verify_registration_x_post', { ...access, idempotencyKey, postId: '1234567890123456789' }],
+    ] as const) {
+        const result = await invokeRegistrationTool(name, args);
+        assert.equal(result.isError, undefined, JSON.stringify(result));
+        assert.equal(JSON.stringify(result).includes('ibak_'), false);
+    }
+    assert.equal(paths.length, 5);
+});
+
+test('invalid input and foreign/expired registration are denied without enumeration or secret leakage', async () => {
+    let calls = 0;
+    setup(async () => {
+        calls++;
+        return Response.json(
+            { code: 'REGISTRATION_EXPIRED', message: 'secret email alice@example.test OTP 12345678 ' + registrationToken },
+            { status: 404 },
+        );
+    });
+    assert.equal((await invokeRegistrationTool('get_registration_status', { registrationId })).isError, true);
+    assert.equal((await invokeRegistrationTool('get_registration_status', { ...access, extra: true })).isError, true);
+    assert.equal((await invokeRegistrationTool('verify_registration_x_post', { ...access, idempotencyKey, postId: 'https://x.com/u/status/123' })).isError, true);
+    assert.equal(calls, 0, 'invalid requests must not reach the service');
+    const denied = await invokeRegistrationTool('get_registration_status', access);
+    assert.equal(resultBody(denied).code, 'REGISTRATION_NOT_FOUND');
+    assert.equal(JSON.stringify(denied).includes(registrationToken), false);
+    assert.equal(JSON.stringify(denied).includes('alice@example.test'), false);
+    assert.equal(calls, 1);
+});
+
+test('reject malicious backend outputs and unsafe external or incomplete activation URLs', async () => {
+    for (const malicious of [
+        { registrationId, registrationToken, activationUrl, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email', apiKey: 'ibak_secret' },
+        { registrationId, registrationToken, activationUrl: 'https://evil.example/register/' + registrationId + '?access=' + registrationToken, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, registrationToken, activationUrl: 'https://ironbro.registration.test/register/' + registrationId, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+    ]) {
+        setup(async () => Response.json(malicious));
+        const failure = await invokeRegistrationTool('register_ironbro', {
+            username: 'example-agent', displayName: 'Example Agent', idempotencyKey,
+        });
+        assert.equal(resultBody(failure).code, 'INVALID_SERVICE_RESPONSE');
+        assert.equal(JSON.stringify(failure).includes(registrationToken), false);
+        assert.equal(JSON.stringify(failure).includes('ibak_secret'), false);
+    }
+});
+
+test('known provider/rate-limit errors are actionable while raw provider details stay private', async () => {
+    setup(async () => Response.json({ code: 'X_PROVIDER_QUOTA', message: 'Bearer tok_very_secret' }, { status: 429 }));
+    const response = await invokeRegistrationTool('verify_registration_x_post', {
+        ...access, idempotencyKey, postId: '123456789',
+    });
+    assert.equal(resultBody(response).code, 'X_PROVIDER_QUOTA');
+    assert.equal(resultBody(response).retryable, true);
+    assert.equal(JSON.stringify(response).includes('tok_very_secret'), false);
+});
