@@ -520,18 +520,26 @@ test('agent MCP security report remains blocked until separate verified human EM
         .where(eq(ReviewChecks_Table.signalDeliveryId, started.requestId));
     assert.equal(stillPending?.checkStatus, 'served', 'protected result is not auto-stored or withheld');
 
-    // An MCP key or MCP-derived browser session never proves human consent.
+    // The agent's ibak_ credential or ibagent_ browser session cannot prove
+    // human ownership. A separate ibh_ owner session and fresh email OTP are
+    // both necessary to authorize disclosure for this exact request.
     process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({
         integration: randomBytes(32).toString('base64url'),
     });
     process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
-    const { issueWebLoginCode, exchangeWebLoginCode } =
-        await import('../../backend/server/services/webReviewAuth.service.js');
+    const { issueTestOwnerWebSession, issueTestAgentWebSession } =
+        await import('../../backend/server/services/mcp/ownerWebSession.fixture.js');
     const { issueSecurityGrant } = await import('../../backend/server/services/security/securityReportJwt.js');
-    const loginCode = await issueWebLoginCode({}, identity.id);
-    const session = await exchangeWebLoginCode(loginCode.code);
-    const webBearer = 'Bearer ' + session.token;
     const scope = { requestId: started.requestId, signalIds: [securitySignal.id] };
+    const agentSession = await issueTestAgentWebSession(identity.id);
+    const agentDenied = await supertest(app)
+        .post('/api/web/security/authorizations')
+        .set('authorization', 'Bearer ' + agentSession.token)
+        .send(scope);
+    assert.equal(agentDenied.status, 403);
+    assert.equal(agentDenied.body.code, 'HUMAN_OWNER_REQUIRED');
+    const ownerSession = await issueTestOwnerWebSession(identity.id);
+    const webBearer = 'Bearer ' + ownerSession.token;
     const missingStepUp = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', webBearer)
