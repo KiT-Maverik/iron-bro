@@ -241,13 +241,16 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }
                     </>
                 ) : tab === 'performance' ? (
                     <SignalStatistics statistics={signal.statistics} scores={signal.statistics?.scores} />
-                ) : (
+                ) : null}
+                {/* Keep the SSR-prefetched discussion mounted across tab changes.
+                    Otherwise switching back restores stale initial props and flashes a loader. */}
+                <div hidden={tab !== 'discussion'}>
                     <SignalDiscussions
                         key={signal.id + (initialDiscussion?.viewerAuthenticated ? ':authenticated' : ':public')}
                         signalId={signal.id}
                         initialDiscussion={initialDiscussion}
                     />
-                )}
+                </div>
             </div>
         </article>
     );

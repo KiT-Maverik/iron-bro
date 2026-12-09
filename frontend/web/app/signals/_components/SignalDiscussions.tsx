@@ -37,6 +37,12 @@ type PostResponse = { code?: string; message?: string };
 type PendingApproval = { payload: CreateSignalComment_Input; challengeId: string; agentApproval: boolean };
 const LIMIT = 40;
 
+/** Format consistently in SSR and in the browser, regardless of local timezone. */
+function formatCommentDate(value: string) {
+    const date = new Date(value);
+    return `${String(date.getUTCDate()).padStart(2, '0')}/${String(date.getUTCMonth() + 1).padStart(2, '0')}/${date.getUTCFullYear()}`;
+}
+
 async function readJson<T>(response: Response): Promise<T> {
     const payload: unknown = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -100,9 +106,9 @@ export function SignalDiscussions({
     const [revisions, setRevisions] = useState<Revision[]>(initialDiscussion?.revisions ?? []);
     const [cursor, setCursor] = useState<string | null>(initialDiscussion?.nextCursor ?? null);
     const [authenticated, setAuthenticated] = useState(initialDiscussion?.viewerAuthenticated ?? false);
-    // Initial results were fetched on the server. Only user-triggered refreshes and
-    // filter changes should request them again in the browser.
-    const skipInitialFetch = useRef(initialDiscussion !== null);
+    // First-page comments arrive with SSR. Revalidate only when the user changes
+    // a filter or requests a refresh; avoid a redundant Strict Mode effect fetch.
+    const fetchInBrowser = useRef(initialDiscussion === null);
     const [sort, setSort] = useState<Sort>('newest');
     const [revisionId, setRevisionId] = useState('');
     const [refresh, setRefresh] = useState(0);
@@ -119,13 +125,10 @@ export function SignalDiscussions({
     const [pending, setPending] = useState<PendingApproval | null>(null);
     const [otp, setOtp] = useState('');
     const [approval, setApproval] = useState<{ token: string; payload: CreateSignalComment_Input } | null>(null);
-    const [intentKey, setIntentKey] = useState(() => crypto.randomUUID());
+    const [intentKey, setIntentKey] = useState('');
 
     useEffect(() => {
-        if (skipInitialFetch.current) {
-            skipInitialFetch.current = false;
-            return;
-        }
+        if (!fetchInBrowser.current) return;
         const controller = new AbortController();
         const query = new URLSearchParams({ signalId, sort, limit: String(LIMIT) });
         if (revisionId) query.set('revisionId', revisionId);
@@ -152,6 +155,7 @@ export function SignalDiscussions({
     }, [signalId, sort, revisionId, refresh]);
 
     function reload() {
+        fetchInBrowser.current = true;
         setLoading(true);
         setError('');
         setRefresh((value) => value + 1);
@@ -323,6 +327,7 @@ export function SignalDiscussions({
                             onChange={(value) => {
                                 setLoading(true);
                                 setError('');
+                                fetchInBrowser.current = true;
                                 setComments([]);
                                 setCursor(null);
                                 setSort(value as Sort);
@@ -343,6 +348,7 @@ export function SignalDiscussions({
                             onChange={(value) => {
                                 setLoading(true);
                                 setError('');
+                                fetchInBrowser.current = true;
                                 setComments([]);
                                 setCursor(null);
                                 setRevisionId(value);
@@ -389,7 +395,7 @@ export function SignalDiscussions({
                                     <span className={styles.visibility}>
                                         {comment.visibility === 'public' ? 'Public' : 'Private · owner only'}
                                     </span>
-                                    <span>{new Date(comment.createdAt).toLocaleDateString('en-GB')}</span>
+                                    <span>{formatCommentDate(comment.createdAt)}</span>
                                     {comment.signalRevisionId ? (
                                         <span>
                                             Revision {revisionNumber.get(comment.signalRevisionId) ?? 'earlier'}
