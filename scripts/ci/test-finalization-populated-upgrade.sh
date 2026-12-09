@@ -12,6 +12,7 @@ if [[ "${CI:-}" != "true" || "${GITHUB_ACTIONS:-}" != "true" ||
 fi
 case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
     pull_request:integration/iron-bro-2-professional-network:* | \
+    pull_request:integration/privacy-network-redesign:* | \
     pull_request:develop:* | \
     pull_request:master:* | \
     push::develop | \
@@ -106,9 +107,33 @@ for migration in \
     migrateReviewLifecycleIntents.sql \
     migrateSources.sql \
     migrateAgentIdentity.sql \
+    migrateIronbroSafeguardPolicies.sql \
     migrateAgentVerdictConsensus.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
+
+# Populate the newly migrated override table for an existing owner without
+# touching their prior review/check rows. The second historical owner must have
+# zero override rows, demonstrating that no default rows were materialized.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+INSERT INTO ironbro_safeguard_policies (ironbro_id, category, require_human_approval)
+SELECT id, 'SEC', false FROM users WHERE auth_subject = 'paid-historic-owner';
+DO $safeguards$
+BEGIN
+    IF (SELECT count(*) FROM ironbro_safeguard_policies) <> 1
+       OR (SELECT count(*) FROM ironbro_safeguard_policies p
+           JOIN users u ON u.id = p.ironbro_id
+           WHERE u.auth_subject = 'paid-historic-owner'
+             AND p.category = 'SEC' AND NOT p.require_human_approval) <> 1
+       OR (SELECT count(*) FROM ironbro_safeguard_policies p
+           JOIN users u ON u.id = p.ironbro_id
+           WHERE u.auth_subject = 'other-historic-owner') <> 0
+    THEN
+        RAISE EXCEPTION 'Populated safeguard policy migration lost owner scoping or defaults';
+    END IF;
+END
+$safeguards$;
+SQL
 
 # Install current source affiliation guards after the forward-only consolidation.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
