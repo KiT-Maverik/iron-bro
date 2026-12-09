@@ -505,7 +505,7 @@ test('concurrent distinct-key Premium issuance blocks until canonical reports ar
     assert.equal(second.nextPosition, 40);
 });
 
-test('one open owner review: distinct creation keys race safely, legacy review blocks creation', async () => {
+test('one open owner review: concurrent creation and preexisting open review are rejected', async () => {
     await retireFixture(owner);
     const [first, second] = await Promise.allSettled([
         createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
@@ -1183,21 +1183,22 @@ test('publication revisions are immutable, increasing and independently fetchabl
     );
 });
 
-test('legacy unknown issued checks are not falsely attributed to revision 1', async () => {
-    const row = ids.signals[41]!;
-    const receipt = await newSelection(owner, { setId: undefined, signalIds: [row] });
-    const issued = await issueFrozenReviewBatch(receipt.reviewSessionId, owner, randomUUID());
-    const [check] = await db
-        .select({ id: ReviewChecks_Table.id })
-        .from(ReviewChecks_Table)
-        .where(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId));
-    // Simulate a genuine pre-migration check, which never recorded issued text.
-    await db.update(ReviewChecks_Table).set({ signalRevisionId: null }).where(eq(ReviewChecks_Table.id, check!.id));
-    const pending = await getPendingReviewSignals({ reviewSessionId: receipt.reviewSessionId }, owner);
-    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionId, null);
-    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionNumber, null);
-    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionPublishedAt, null);
-    await reportBatch(issued, owner);
+test('issued checks require immutable revision identity; null writes fail at DB boundary', async () => {
+    const signalId = ids.signals[41]!;
+    const review = await newSelection(owner, { setId: undefined, signalIds: [signalId] });
+    const delivery = await issueFrozenReviewBatch(review.reviewSessionId, owner, randomUUID());
+    const [check] = await db.select({ id: ReviewChecks_Table.id, signalRevisionId: ReviewChecks_Table.signalRevisionId })
+        .from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
+    assert.ok(check?.signalRevisionId);
+    await assert.rejects(
+        db.update(ReviewChecks_Table)
+            .set({ signalRevisionId: null as unknown as string })
+            .where(eq(ReviewChecks_Table.id, check.id)),
+        'An issued revision must never become unknown',
+    );
+    const pending = await getPendingReviewSignals({ reviewSessionId: review.reviewSessionId }, owner);
+    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionId, check.signalRevisionId);
+    await reportBatch(delivery, owner);
 });
 
 test('owner-first concurrent report/next_batch and unrelated-owner issuance keep revisions and counters consistent', async () => {
