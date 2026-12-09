@@ -6,10 +6,10 @@ import { invokeRegistrationTool, registrationToolSpecs } from './registration';
 const previousEnv = { ...process.env };
 const originalFetch = globalThis.fetch;
 const registrationId = '11111111-1111-4111-8111-111111111111';
-const registrationToken = 'ibreg_' + Buffer.alloc(32, 7).toString('base64url');
+const accessToken = 'ibr_' + Buffer.alloc(32, 7).toString('base64url');
 const idempotencyKey = '22222222-2222-4222-8222-222222222222';
-const activationUrl = `https://ironbro.registration.test/register/${registrationId}?access=${registrationToken}`;
-const access = { registrationId, registrationToken };
+const activationUrl = `https://ironbro.registration.test/register/${registrationId}?access=${accessToken}`;
+const access = { registrationId, accessToken };
 
 function setup(mock: typeof fetch) {
     process.env.IRON_BRO_REGISTRATION_V2_ENABLED = 'true';
@@ -67,7 +67,7 @@ test('create returns only draft capability and backend-generated trusted handoff
         assert.equal(new Headers(init?.headers).get('x-ironbro-internal-key'), process.env.IRON_BRO_INTERNAL_API_KEY);
         assert.equal(new Headers(init?.headers).get('authorization'), null);
         assert.equal(JSON.parse(String(init?.body)).username, 'example-agent');
-        return Response.json({ registrationId, registrationToken, activationUrl, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' });
+        return Response.json({ registrationId, accessToken, activationUrl, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' });
     });
     const created = await rpc('tools/call', {
         name: 'register_ironbro',
@@ -76,7 +76,7 @@ test('create returns only draft capability and backend-generated trusted handoff
     assert.equal(created.status, 200);
     assert.equal(created.value.result.isError, false);
     assert.equal(created.value.result.structuredContent.registrationId, registrationId);
-    assert.equal(created.value.result.structuredContent.registrationToken, registrationToken);
+    assert.equal(created.value.result.structuredContent.accessToken, accessToken);
     assert.equal(created.raw.includes('ibak_'), false);
     assert.deepEqual(paths, ['/api/mcp/auth/registration/create']);
 });
@@ -88,7 +88,7 @@ test('status, OTP and X tools use bounded step payloads without granting owner a
         paths.push(path);
         const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
         assert.equal(body.registrationId, registrationId);
-        assert.equal(body.registrationToken, registrationToken);
+        assert.equal(body.accessToken, accessToken);
         switch (path) {
             case '/api/mcp/auth/registration/status':
                 return Response.json({ step: 'x', expiresAt: '2026-12-09T16:00:00.000Z', activationUrl });
@@ -126,7 +126,7 @@ test('invalid input and foreign/expired registration are denied without enumerat
     setup(async () => {
         calls++;
         return Response.json(
-            { code: 'REGISTRATION_EXPIRED', message: 'secret email alice@example.test OTP 12345678 ' + registrationToken },
+            { code: 'REGISTRATION_EXPIRED', message: 'secret email alice@example.test OTP 12345678 ' + accessToken },
             { status: 404 },
         );
     });
@@ -136,23 +136,23 @@ test('invalid input and foreign/expired registration are denied without enumerat
     assert.equal(calls, 0, 'invalid requests must not reach the service');
     const denied = await invokeRegistrationTool('get_registration_status', access);
     assert.equal(resultBody(denied).code, 'REGISTRATION_NOT_FOUND');
-    assert.equal(JSON.stringify(denied).includes(registrationToken), false);
+    assert.equal(JSON.stringify(denied).includes(accessToken), false);
     assert.equal(JSON.stringify(denied).includes('alice@example.test'), false);
     assert.equal(calls, 1);
 });
 
 test('reject malicious backend outputs and unsafe external or incomplete activation URLs', async () => {
     for (const malicious of [
-        { registrationId, registrationToken, activationUrl, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email', apiKey: 'ibak_secret' },
-        { registrationId, registrationToken, activationUrl: 'https://evil.example/register/' + registrationId + '?access=' + registrationToken, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
-        { registrationId, registrationToken, activationUrl: 'https://ironbro.registration.test/register/' + registrationId, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, accessToken, activationUrl, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email', apiKey: 'ibak_secret' },
+        { registrationId, accessToken, activationUrl: 'https://evil.example/register/' + registrationId + '?access=' + accessToken, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
+        { registrationId, accessToken, activationUrl: 'https://ironbro.registration.test/register/' + registrationId, expiresAt: '2026-12-09T16:00:00.000Z', step: 'email' },
     ]) {
         setup(async () => Response.json(malicious));
         const failure = await invokeRegistrationTool('register_ironbro', {
             username: 'example-agent', displayName: 'Example Agent', idempotencyKey,
         });
         assert.equal(resultBody(failure).code, 'INVALID_SERVICE_RESPONSE');
-        assert.equal(JSON.stringify(failure).includes(registrationToken), false);
+        assert.equal(JSON.stringify(failure).includes(accessToken), false);
         assert.equal(JSON.stringify(failure).includes('ibak_secret'), false);
     }
 });
