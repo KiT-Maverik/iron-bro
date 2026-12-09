@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-    reportedCheckStatuses,
-    reviewCheckConstraints,
-    signalStatisticParameters,
-} from '@iron-bro/db/safe';
+import { reportedCheckStatuses, reviewCheckConstraints, signalStatisticParameters } from '@iron-bro/db/safe';
 
 export const ThresholdComparison_Schema = z.enum(['lt', 'lte', 'eq', 'neq', 'gte', 'gt']);
 export const SignalStatisticParameter_Schema = z.enum(signalStatisticParameters);
