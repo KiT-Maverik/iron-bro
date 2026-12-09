@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { signalReporterConstraints } from '@iron-bro/db/safe';
+import { safeDisplayNamePattern } from '@iron-bro/db/safe';
 
 export const PrivateSet_Schema = z
     .object({
@@ -34,14 +34,14 @@ export const SavePrivateSet_Input_Schema = z
             .trim()
             .min(1)
             .max(120)
-            .regex(signalReporterConstraints.firstName.regex)
+            .regex(safeDisplayNamePattern)
             .describe('Private set name.'),
         description: z
             .string()
             .trim()
             .min(1)
             .max(500)
-            .regex(signalReporterConstraints.firstName.regex)
+            .regex(safeDisplayNamePattern)
             .nullable()
             .optional()
             .describe('Private optional description; null clears.'),

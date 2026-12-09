@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { signalConstraints, signalReporterConstraints } from '@iron-bro/db/safe';
+import { signalConstraints, safeDisplayNamePattern } from '@iron-bro/db/safe';
 import { McpProjectContext_Schema } from './common';
 
 export const SamplingMode_Schema = z.enum(['random', 'balanced', 'unexplored', 'regression']);
@@ -82,14 +82,14 @@ export const SaveReviewProfile_Input_Schema = z
             .trim()
             .min(1)
             .max(120)
-            .regex(signalReporterConstraints.firstName.regex)
+            .regex(safeDisplayNamePattern)
             .describe('Private profile display name.'),
         description: z
             .string()
             .trim()
             .min(1)
             .max(500)
-            .regex(signalReporterConstraints.firstName.regex)
+            .regex(safeDisplayNamePattern)
             .nullable()
             .optional()
             .describe('Optional private description; null clears it.'),
