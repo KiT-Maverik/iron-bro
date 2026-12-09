@@ -9,17 +9,19 @@ import { z } from 'zod';
  * Enable this surface only after its persistence/verification contracts land.
  */
 const registrationId = z.uuid().describe('UUID of this temporary registration; an ID by itself grants no access.');
-const registrationToken = z
+const accessToken = z
     .string()
-    .regex(/^ibreg_[A-Za-z0-9_-]{43}$/)
+    .regex(/^ibr_[A-Za-z0-9_-]{43}$/)
     .describe('Secret registration-only capability. Never log it or put it in a report.');
 const idempotencyKey = z.uuid().describe('Fresh UUID for a deliberate action; reuse with the SAME payload on retries.');
-const access = { registrationId, registrationToken };
+const access = { registrationId, accessToken };
 const action = { ...access, idempotencyKey };
 const step = z.enum(['details', 'email', 'email_code', 'x', 'activation']);
 const expiresAt = z.iso.datetime().describe('Fixed registration expiry: one hour after its creation.');
 const activationUrl = z.url().startsWith('https://').describe('Backend-generated HTTPS URL for web handoff and final activation.');
+const proof = z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/).describe('Email-OTP continuation proof. Keep private; it cannot activate an agent.');
 const inputAccess = z.object(access).strict().describe('Read progress using both the registration UUID and its secret capability.');
+const xAccess = z.object({ ...access, proof }).strict().describe('Read exact X text after verified email using the secret OTP proof.');
 const createInput = z
     .object({
         username: z.string().trim().regex(/^[a-z][a-z0-9-]{2,63}$/).describe('Proposed public Iron Bro username.'),
@@ -32,7 +34,7 @@ const createInput = z
 const createOutput = z
     .object({
         registrationId,
-        registrationToken,
+        accessToken,
         activationUrl,
         expiresAt,
         step: step.describe('Persisted next step after creation.'),
@@ -47,7 +49,10 @@ const statusOutput = z
     })
     .strict()
     .describe('Private progress and backend-generated web handoff; no email, OTP, or API key.');
-const sendInput = z.object(action).strict().describe('Send or resend a single email OTP subject to backend quotas.');
+const sendInput = z
+    .object({ ...action, email: z.email().max(254).describe('Mailbox selected by the user; no email is sent until this explicit tool call.') })
+    .strict()
+    .describe('Send or resend a single email OTP subject to backend quotas.');
 const sendOutput = z
     .object({ sent: z.literal(true).describe('The email provider accepted this OTP send request.') })
     .strict()
@@ -60,7 +65,7 @@ const verifyEmailInput = z
     .strict()
     .describe('Verify control of the candidate email with a delegated OTP.');
 const verifyEmailOutput = z
-    .object({ verified: z.literal(true).describe('The OTP was verified by the shared backend service.') })
+    .object({ verified: z.literal(true).describe('The OTP was verified by the shared backend service.'), proof })
     .strict()
     .describe('Email verification alone does not create an owner session or agent key.');
 const postOutput = z
@@ -70,7 +75,8 @@ const postOutput = z
 const verifyPostInput = z
     .object({
         ...action,
-        postId: z.string().regex(/^[0-9]{1,20}$/).describe('Decimal X post ID only, NOT a URL or an arbitrary HTTP resource.'),
+        proof,
+        postId: z.string().regex(/^[0-9]{10,20}$/).describe('Decimal X post ID only, NOT a URL or an arbitrary HTTP resource.'),
     })
     .strict()
     .describe('Ask the backend to verify a post published with explicit user permission.');
@@ -99,7 +105,7 @@ export const registrationToolSpecs = {
     send_registration_email_otp: {
         title: 'Send Iron Bro verification email',
         description:
-            'Tell the user before sending an OTP to the candidate mailbox. Do not assume access to their inbox; never scrape or request unapproved mailbox access. Backend enforces rate limits and idempotency. The code is delivered by email, not returned in this tool.',
+            'Tell the user before sending an OTP to the candidate mailbox. Do not assume access to their inbox; never scrape or request unapproved mailbox access. Backend enforces rate limits and idempotency. The candidate email is supplied for THIS call and kept only in the shared core service. The code is delivered by email, not returned in this tool.',
         inputSchema: sendInput,
         outputSchema: sendOutput,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: true },
@@ -107,7 +113,7 @@ export const registrationToolSpecs = {
     verify_registration_email_otp: {
         title: 'Verify Iron Bro email OTP',
         description:
-            'Submit an OTP only if the user supplied it or explicitly delegated legitimate mailbox access. Do NOT demand that a human personally type the code. The code is secret; do not include it in logs or reports. Email verification cannot activate the account by itself.',
+            'Submit an OTP only if the user supplied it or explicitly delegated legitimate mailbox access. Do NOT demand that a human personally type the code. The code and returned email continuation proof are secrets; do not include them in logs or reports. Pass the proof to the X tools. Email verification cannot activate the account by itself.',
         inputSchema: verifyEmailInput,
         outputSchema: verifyEmailOutput,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
@@ -115,15 +121,15 @@ export const registrationToolSpecs = {
     get_registration_x_post: {
         title: 'Get exact public X registration post',
         description:
-            'Read exact immutable X marketing text and one-time challenge from the backend. This tool does NOT publish. Before invoking ANY external X-connected publishing tool, MUST show the user the EXACT text and obtain explicit approval to publish it publicly. Earlier registration consent does NOT authorize public posting. If declined, use get_registration_status to hand off to the web.',
-        inputSchema: inputAccess,
+            'Using the email-OTP proof, read exact immutable X marketing text and one-time challenge from the backend. This tool does NOT publish. Before invoking ANY external X-connected publishing tool, MUST show the user the EXACT text and obtain explicit approval to publish it publicly. Earlier registration consent does NOT authorize public posting. If declined, use get_registration_status to hand off to the web.',
+        inputSchema: xAccess,
         outputSchema: postOutput,
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
     verify_registration_x_post: {
         title: 'Verify the approved X post ID',
         description:
-            'After a user-approved external X tool or the user has actually published the exact text, submit ONLY the decimal post ID. Never claim this tool posts on X or proves human presence. Verification uses the official X single-ID lookup, checks the exact text, handle boundary, URL and non-reuse. After success hand off to the protected web activation URL for one-time ibak_ delivery.',
+            'After a user-approved external X tool or the user has actually published the exact text, submit ONLY the decimal post ID and the email-OTP proof. Never claim this tool posts on X or proves human presence. Verification uses the official X single-ID lookup, checks the exact text, handle boundary, URL and non-reuse. After success hand off to the protected web activation URL for one-time ibak_ delivery.',
         inputSchema: verifyPostInput,
         outputSchema: verifyPostOutput,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: true },
@@ -141,6 +147,16 @@ const paths: Record<RegistrationOperation, string> = {
 };
 
 const errors: Record<string, { message: string; retryable: boolean }> = {
+    REGISTRATION_LIMIT: { message: 'Registration capacity limit reached; retry later.', retryable: true },
+    RESERVED_USERNAME: { message: 'Username is reserved; choose a different name.', retryable: false },
+    EMAIL_SEND_LIMIT: { message: 'Email sending quota reached for this registration.', retryable: false },
+    EMAIL_RETRY_LATER: { message: 'Wait for the email cooldown before another send.', retryable: true },
+    EMAIL_UNAVAILABLE: { message: 'The verification email could not be delivered; retry according to the send budget.', retryable: true },
+    EMAIL_VERIFICATION_FAILED: { message: 'Verification code is wrong, expired, or no longer usable. A new OTP may be needed.', retryable: false },
+    X_DAILY_QUOTA: { message: 'The daily X API verification budget was reached; retry on a later day if draft remains valid.', retryable: true },
+    X_ALREADY_VERIFIED: { message: 'A different X post has already verified this registration.', retryable: false },
+    X_VERIFICATION_IN_PROGRESS: { message: 'An X verification is already in progress. Retry the same request later.', retryable: true },
+    SERVICE_NOT_CONFIGURED: { message: 'The registration service is not configured. Use the web handoff when available.', retryable: true },
     REGISTRATION_DISABLED: { message: 'Registration is not enabled. Use the web flow when available.', retryable: false },
     REGISTRATION_RATE_LIMIT: { message: 'Registration rate limit reached. Retry after the service permits it.', retryable: true },
     USERNAME_TAKEN: { message: 'Username is unavailable. Select another username.', retryable: false },
@@ -163,7 +179,7 @@ function success(value: Record<string, unknown>) {
     return { isError: false as const, structuredContent: value, content: [{ type: 'text' as const, text: JSON.stringify(value) }] };
 }
 
-function trustedActivationUrl(value: string, registrationId: string, registrationToken: string): boolean {
+function trustedActivationUrl(value: string, registrationId: string, accessToken: string): boolean {
     try {
         const origin = new URL(process.env.IRON_BRO_PUBLIC_ORIGIN ?? '');
         const url = new URL(value);
@@ -175,7 +191,7 @@ function trustedActivationUrl(value: string, registrationId: string, registratio
             !url.hash &&
             url.pathname.startsWith('/register') &&
             url.href.includes(registrationId) &&
-            url.href.includes(registrationToken)
+            url.href.includes(accessToken)
         );
     } catch {
         return false;
@@ -227,9 +243,9 @@ export async function invokeRegistrationTool(name: RegistrationOperation, raw: u
             return fail('INVALID_SERVICE_RESPONSE', 'Registration service returned an unexpected result.', true);
         const data = output.data;
         if ('activationUrl' in data) {
-            const capability = parsed.data as { registrationId?: string; registrationToken?: string };
+            const capability = parsed.data as { registrationId?: string; accessToken?: string };
             const id = 'registrationId' in data ? data.registrationId : capability.registrationId;
-            const token = 'registrationToken' in data ? data.registrationToken : capability.registrationToken;
+            const token = 'accessToken' in data ? data.accessToken : capability.accessToken;
             if (!id || !token || !trustedActivationUrl(data.activationUrl, id, token))
                 return fail('INVALID_SERVICE_RESPONSE', 'Registration service returned an unexpected result.', true);
         }
