@@ -73,4 +73,6 @@ shut down. The test spies on browser requests and asserts that pasted/file
 JSON never leaves the browser; it tests XSS rejection, unsupported version,
 invalid payload, 8 MiB file/paste limits, labels, table semantics and keyboard
 pagination. Playwright is installed at an exact version in a disposable
-runner directory, so the app lockfile and deployed packages are unchanged.
+runner directory and launches the GitHub runner's preinstalled Chrome; no
+bundled browser installation is attempted. The application lockfile and deployed
+packages remain unchanged.

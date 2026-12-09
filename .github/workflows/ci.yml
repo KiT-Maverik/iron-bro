@@ -123,8 +123,11 @@ jobs:
                   set -euo pipefail
                   TEST_RUNNER="$(mktemp -d)"
                   npm install --prefix "$TEST_RUNNER" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
-                  "$TEST_RUNNER/node_modules/.bin/playwright" install --with-deps chromium
-                  PLAYWRIGHT_ENTRY="$TEST_RUNNER/node_modules/playwright/index.js" node frontend/web/scripts/offlineViewer.browser.mjs
+                  # GitHub-hosted ubuntu-26.04 already includes Google Chrome.
+                  # Playwright 1.56 cannot install bundled Chromium on this OS.
+                  CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+                  test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
+                  CHROME_EXECUTABLE="$CHROME_EXECUTABLE" PLAYWRIGHT_ENTRY="$TEST_RUNNER/node_modules/playwright/index.js" node frontend/web/scripts/offlineViewer.browser.mjs
 
     postgres-integration:
         name: Review DB integration

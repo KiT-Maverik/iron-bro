@@ -167,7 +167,12 @@ try {
         output.push(String(chunk).slice(0, 1000));
     });
     await waitFor(url);
-    browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+    assert.ok(process.env.CHROME_EXECUTABLE, 'CI must supply a real installed Chrome executable');
+    browser = await chromium.launch({
+        executablePath: process.env.CHROME_EXECUTABLE,
+        headless: true,
+        args: ['--no-sandbox'],
+    });
     context = await browser.newContext();
     await context.addCookies([
         {
