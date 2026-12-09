@@ -10,6 +10,9 @@ import {
 } from '@iron-bro/contracts/api';
 import {
     currentIdentityVersion,
+    currentVerifiedHumanOwnerId,
+    type StepUpAction,
+    type StepUpContext,
     ensureStepUpSupported,
     completeHumanStepUp,
     issueHumanStepUpChallenge,
@@ -72,6 +75,26 @@ const webSessionBearer = (req: WebAuthenticatedRequest): string =>
 const stepUpToken = (req: WebAuthenticatedRequest): string | undefined =>
     req.get('x-ironbro-human-stepup') || undefined;
 
+async function securityStepUpContext(
+    req: WebAuthenticatedRequest,
+    action: StepUpAction,
+    payload: unknown,
+): Promise<StepUpContext> {
+    const humanOwnerId = action === 'security-grant' || action === 'safeguard-update'
+        ? await currentVerifiedHumanOwnerId(req.webUserId!)
+        : undefined;
+    return {
+        userId: req.webUserId!,
+        sessionBearer: webSessionBearer(req),
+        action,
+        payload,
+        // Sensitive safeguard actions are bound to the current verified human,
+        // not to deprecated reporter-profile identity fields.
+        identityVersion: humanOwnerId ? 0 : await currentIdentityVersion(req.webUserId!),
+        humanOwnerId,
+    };
+}
+
 const endpoint =
     (operation: (req: WebAuthenticatedRequest) => Promise<unknown>) =>
     async (req: WebAuthenticatedRequest, res: Response) => {
@@ -114,13 +137,7 @@ webSecurityGrantRouter.post(
                     'Only pending security checks may be authorized',
                 );
         }
-        return issueHumanStepUpChallenge({
-            userId: req.webUserId!,
-            sessionBearer: webSessionBearer(req),
-            action,
-            payload,
-            identityVersion: await currentIdentityVersion(req.webUserId!),
-        });
+        return issueHumanStepUpChallenge(await securityStepUpContext(req, action, payload));
     }),
 );
 
@@ -139,13 +156,7 @@ webSecurityGrantRouter.post(
             payload: req.body?.payload,
         });
         await ensureStepUpSupported(req.webUserId!);
-        return completeHumanStepUp(challengeId, code, {
-            userId: req.webUserId!,
-            sessionBearer: webSessionBearer(req),
-            action,
-            payload,
-            identityVersion: await currentIdentityVersion(req.webUserId!),
-        });
+        return completeHumanStepUp(challengeId, code, await securityStepUpContext(req, action, payload));
     }),
 );
 
@@ -157,15 +168,9 @@ webSecurityGrantRouter.post(
     '/api/web/security/authorizations',
     endpoint(async (req) => {
         const payload = grantRequest.parse(req.body);
-        const version = await currentIdentityVersion(req.webUserId!);
-        await requireHumanStepUp(stepUpToken(req), {
-            userId: req.webUserId!,
-            sessionBearer: webSessionBearer(req),
-            action: 'security-grant',
-            payload,
-            identityVersion: version,
-        });
-        return createSecurityGrant(payload.requestId, payload.signalIds, req.webUserId!);
+        const context = await securityStepUpContext(req, 'security-grant', payload);
+        await requireHumanStepUp(stepUpToken(req), context);
+        return createSecurityGrant(payload.requestId, payload.signalIds, req.webUserId!, context.humanOwnerId!);
     }),
 );
 
@@ -181,13 +186,10 @@ webSecurityGrantRouter.put(
     endpoint(async (req) => {
         const payload = WebSafeguardPolicy_UpdateRequest_Schema.parse(req.body);
         await ensureStepUpSupported(req.webUserId!);
-        await requireHumanStepUp(stepUpToken(req), {
-            userId: req.webUserId!,
-            sessionBearer: webSessionBearer(req),
-            action: 'safeguard-update',
-            payload,
-            identityVersion: await currentIdentityVersion(req.webUserId!),
-        });
-        return WebSafeguardPolicies_Response_Schema.parse(await updateSafeguardPolicy(req.webUserId!, payload));
+        const context = await securityStepUpContext(req, 'safeguard-update', payload);
+        await requireHumanStepUp(stepUpToken(req), context);
+        return WebSafeguardPolicies_Response_Schema.parse(
+            await updateSafeguardPolicy(req.webUserId!, payload, context.humanOwnerId!),
+        );
     }),
 );
