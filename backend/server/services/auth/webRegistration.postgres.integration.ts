@@ -22,8 +22,7 @@ import {
 if (!process.env.DATABASE_URL) throw new Error('Web registration route needs disposable DATABASE_URL');
 
 const secret = randomBytes(32).toString('hex');
-process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED = 'true';
-process.env.IRON_BRO_REGISTRATION_V2_ENABLED = 'true';
+process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
 process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
 process.env.IRON_BRO_INTERNAL_API_KEY = secret;
 process.env.IRON_BRO_REGISTRATION_SECRET = randomBytes(32).toString('hex');
@@ -42,6 +41,8 @@ const { agentAuthRouter } = await import('../../routes/mcp/agentAuth/agentAuth.j
 const { meatbagAuthRouter } = await import('../../routes/meatbagAuth.js');
 const { ownerAccountRouter } = await import('../../routes/ownerAccount.js');
 const { agentWebRouter } = await import('../../routes/agentWeb.js');
+const { webReviewsRouter } = await import('../../routes/webReviews.js');
+const { webSecurityGrantRouter } = await import('../../routes/webSecurityGrant.js');
 const { dispatchPendingAuthMail } = await import('./mailOutbox.js');
 const { authenticateHuman, signInWithPassword } = await import('./meatbagAuth.service.js');
 const { verifyAgentKey } = await import('../agentIdentity/agentIdentity.service.js');
@@ -53,7 +54,9 @@ const app = express()
     .use(agentAuthRouter)
     .use(meatbagAuthRouter)
     .use(ownerAccountRouter)
-    .use(agentWebRouter);
+    .use(agentWebRouter)
+    .use(webReviewsRouter)
+    .use(webSecurityGrantRouter);
 const clientId = createHmac('sha256', secret).update('auth-client:203.0.113.247').digest('hex');
 const clientSig = createHmac('sha256', secret)
     .update('auth-client-proof:' + clientId)
@@ -245,7 +248,11 @@ test('real Web activation owns existing verified Meatbag, stores password, repla
     const replay = await post('activate', { ...access, proof, password });
     assert.equal(replay.status, 200, JSON.stringify(replay.body));
     assert.equal(replay.body.apiKey, first.body.apiKey, 'Lost-response retry must preserve the exact key');
-    assert.equal(replay.body.session.token, first.body.session.token, 'Lost-response retry cannot mint a second human session');
+    assert.equal(
+        replay.body.session.token,
+        first.body.session.token,
+        'Lost-response retry cannot mint a second human session',
+    );
     assert.equal(replay.body.ironbroId, first.body.ironbroId);
     assert.equal(replay.body.passwordAdded, false, 'A replay cannot overwrite the first password');
     const credentials = await db
@@ -348,16 +355,72 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
     assert.equal(agentLogin.status, 200, JSON.stringify(agentLogin.body));
     const agentBearer = agentLogin.body.token as string;
     assert.equal(
-        (await supertest(app).get('/api/web/owner/keys').set('authorization', 'Bearer ' + agentBearer)).status,
+        (
+            await supertest(app)
+                .get('/api/web/owner/keys')
+                .set('authorization', 'Bearer ' + agentBearer)
+        ).status,
         401,
         'The same registration key cannot open human-owner account settings',
     );
     assert.equal(
-        (await supertest(app).get('/api/web/agent/me').set('authorization', 'Bearer ' + agentBearer)).status,
+        (
+            await supertest(app)
+                .get('/api/web/agent/me')
+                .set('authorization', 'Bearer ' + agentBearer)
+        ).status,
         200,
     );
+    assert.equal(
+        (
+            await supertest(app)
+                .post('/api/web/profiles')
+                .set('authorization', 'Bearer ' + agentBearer)
+                .send({ name: 'Agent must not change owner settings' })
+        ).status,
+        403,
+        'Restricted agent sessions cannot mutate browser review settings',
+    );
+    assert.equal(
+        (
+            await supertest(app)
+                .post('/api/web/security/step-up-challenges')
+                .set('authorization', 'Bearer ' + agentBearer)
+                .send({})
+        ).status,
+        403,
+        'Restricted agent sessions cannot initiate human-only security grants',
+    );
+    assert.equal(
+        (
+            await supertest(app)
+                .get('/api/web/reviews')
+                .set('authorization', 'Bearer ' + agentBearer)
+        ).status,
+        200,
+        'Restricted agent sessions retain own read-only review history',
+    );
+    assert.equal(
+        (
+            await supertest(app)
+                .get('/api/web/reporter-profile')
+                .set('authorization', 'Bearer ' + agentBearer)
+        ).status,
+        403,
+        'A restricted agent session cannot read the human owner reporter identity',
+    );
+    assert.equal(
+        (
+            await supertest(app)
+                .get('/api/web/private-sets')
+                .set('authorization', 'Bearer ' + agentBearer)
+        ).status,
+        403,
+        'A restricted agent session cannot read owner-only private sets',
+    );
 
-    const [review] = await db.insert(ReviewSessions_Table)
+    const [review] = await db
+        .insert(ReviewSessions_Table)
         .values({ userId: ironbroId, name: 'Cross-feature registration review' })
         .returning({ id: ReviewSessions_Table.id });
     const history = await supertest(app)
@@ -382,7 +445,11 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
     assert.equal(stepupComplete.status, 200, JSON.stringify(stepupComplete.body));
     const steppedUpBearer = stepupComplete.body.token as string;
     assert.equal(
-        (await supertest(app).get('/api/web/owner/me').set('authorization', 'Bearer ' + ownerBearer)).status,
+        (
+            await supertest(app)
+                .get('/api/web/owner/me')
+                .set('authorization', 'Bearer ' + ownerBearer)
+        ).status,
         401,
         'OTP step-up invalidates the preceding owner session',
     );
@@ -398,7 +465,11 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
     assert.equal((await post('status', access)).status, 404);
     await assert.rejects(verifyAgentKey(originalKey), 'Rotated MCP key must be unusable');
     assert.equal(
-        (await supertest(app).get('/api/web/agent/me').set('authorization', 'Bearer ' + agentBearer)).status,
+        (
+            await supertest(app)
+                .get('/api/web/agent/me')
+                .set('authorization', 'Bearer ' + agentBearer)
+        ).status,
         401,
         'Derived agent web sessions are revoked with the old key',
     );
@@ -413,7 +484,11 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
         .send({});
     assert.equal(logout.status, 200);
     assert.equal(
-        (await supertest(app).get('/api/web/owner/me').set('authorization', 'Bearer ' + steppedUpBearer)).status,
+        (
+            await supertest(app)
+                .get('/api/web/owner/me')
+                .set('authorization', 'Bearer ' + steppedUpBearer)
+        ).status,
         401,
     );
     assert.equal((await post('ack', { ...access, proof })).status, 200);

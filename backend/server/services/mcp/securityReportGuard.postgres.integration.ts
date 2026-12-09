@@ -15,7 +15,7 @@ import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
 import { saveReport } from './mcp.service.js';
 import { createSecurityGrant } from '../security/securityGrant.service.js';
-import { issueWebLoginCode, exchangeWebLoginCode } from '../webReviewAuth.service.js';
+import { issueTestOwnerWebSession, issueTestAgentWebSession } from './ownerWebSession.fixture.js';
 import { issueSecurityGrant, verifySecurityGrant } from '../security/securityReportJwt.js';
 import { seedClaimedTestIronbro } from './claimedAgent.fixture.js';
 
@@ -187,15 +187,13 @@ test('grant API is browser-only, owner-scoped, subset-limited, no-store, and rev
         .post('/api/web/security/authorizations')
         .send({ requestId, signalIds: [securityBlocked] });
     assert.equal(bad.status, 401);
-    const strangerChallenge = await issueWebLoginCode({}, stranger);
-    const strangerSession = await exchangeWebLoginCode(strangerChallenge.code);
+    const strangerSession = await issueTestOwnerWebSession(stranger);
     const forbidden = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', 'Bearer ' + strangerSession.token)
         .send({ requestId, signalIds: [securityBlocked] });
     assert.equal(forbidden.status, 403, 'unverified web bearer cannot mint grants, even for another user');
-    const challenge = await issueWebLoginCode({}, owner);
-    const session = await exchangeWebLoginCode(challenge.code);
+    const session = await issueTestOwnerWebSession(owner);
     const list = await supertest(app)
         .get('/api/web/security/authorizations/' + requestId)
         .set('authorization', 'Bearer ' + session.token);
@@ -235,8 +233,7 @@ test('grant API is browser-only, owner-scoped, subset-limited, no-store, and rev
 
 test('MCP-only web bearer cannot mint authorization or remove/restore personal identity to bypass guard', async () => {
     const app = createApp();
-    const code = await issueWebLoginCode({}, owner);
-    const webSession = await exchangeWebLoginCode(code.code);
+    const webSession = await issueTestAgentWebSession(owner);
     const bearer = 'Bearer ' + webSession.token;
     const identityUpdate = {
         firstName: null,
@@ -248,7 +245,7 @@ test('MCP-only web bearer cannot mint authorization or remove/restore personal i
         .set('authorization', bearer)
         .send(identityUpdate);
     assert.equal(withoutProof.status, 403);
-    assert.equal(withoutProof.body.code, 'HUMAN_STEP_UP_REQUIRED');
+    assert.equal(withoutProof.body.code, 'HUMAN_OWNER_REQUIRED');
     const publishWithoutProof = await supertest(app)
         .patch('/api/web/reporter-profile')
         .set('authorization', bearer)
@@ -258,11 +255,7 @@ test('MCP-only web bearer cannot mint authorization or remove/restore personal i
     assert.equal(identity[0]?.firstName, 'Security');
     assert.equal(identity[0]?.lastName, 'Owner');
     const read = await supertest(app).get('/api/web/reporter-profile').set('authorization', bearer);
-    assert.equal(read.status, 200);
-    assert.equal(read.body.profile.firstName, null, 'an MCP-derived browser bearer must not disclose real names');
-    assert.equal(read.body.profile.lastName, null);
-    assert.equal(read.body.profile.hasPersonalIdentity, true);
-    assert.equal(read.body.profile.sensitiveFieldsRedacted, true);
+    assert.equal(read.status, 403, 'restricted agent browser tokens cannot inspect owner profile at all');
     const blocked = await saveReport(
         {
             requestId,
@@ -285,13 +278,12 @@ test('MCP-only web bearer cannot mint authorization or remove/restore personal i
         .set('x-ironbro-human-stepup', forgedProof)
         .send({ requestId, signalIds: [securityBlocked] });
     assert.equal(grant.status, 403, 'a valid issuer token for a different subject does not verify ownership');
-    assert.equal(grant.body.code, 'HUMAN_STEP_UP_REQUIRED');
+    assert.equal(grant.body.code, 'HUMAN_OWNER_REQUIRED');
 });
 
 test('email OTP step-up is bound to exact payload, browser session, owner and one-time use', async () => {
     const app = createApp();
-    const login = await issueWebLoginCode({}, owner);
-    const session = await exchangeWebLoginCode(login.code);
+    const session = await issueTestOwnerWebSession(owner);
     const bearer = 'Bearer ' + session.token;
     const scope = { requestId, signalIds: [securityBlocked] };
     const challenge = await supertest(app)
@@ -329,8 +321,7 @@ test('email OTP step-up is bound to exact payload, browser session, owner and on
         .set('x-ironbro-human-stepup', proof)
         .send({ requestId, signalIds: [securityWithheld] });
     assert.equal(alternateScope.status, 403);
-    const loginOther = await issueWebLoginCode({}, owner);
-    const otherSession = await exchangeWebLoginCode(loginOther.code);
+    const otherSession = await issueTestOwnerWebSession(owner);
     const crossSession = await supertest(app)
         .post('/api/web/security/authorizations')
         .set('authorization', 'Bearer ' + otherSession.token)
@@ -357,8 +348,7 @@ test('human reauthentication permits precise personal identity edit; MCP-only lo
     assert.ok(humanUser);
     const humanEmail = (await seedClaimedTestIronbro(humanUser.id)).email;
     await db.insert(ReporterProfiles_Table).values({ userId: humanUser.id });
-    const login = await issueWebLoginCode({}, humanUser.id);
-    const session = await exchangeWebLoginCode(login.code);
+    const session = await issueTestOwnerWebSession(humanUser.id);
     const bearer = 'Bearer ' + session.token;
     const payload = { firstName: 'Verified', lastName: 'Owner', linkedinId: null, consentToPersonalAttribution: true };
     const blocked = await supertest(app).patch('/api/web/reporter-profile').set('authorization', bearer).send(payload);

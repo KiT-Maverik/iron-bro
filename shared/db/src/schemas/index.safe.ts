@@ -37,9 +37,6 @@ export * from './generated/privateSignalSetMember.schema';
 
 export * from './generated/reviewCiToken.schema';
 
-export * from './generated/reviewWebLoginCode.schema';
-export * from './generated/reviewWebSession.schema';
-
 export * from './generated/platformFeedback.schema';
 
 export * from './generated/thresholdPolicy.schema';

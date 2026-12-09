@@ -24,8 +24,8 @@ import {
     verifyRegistrationX,
 } from './registrationCore.service.js';
 
-if (!process.env.DATABASE_URL) throw new Error('V2 registration tests require disposable DATABASE_URL');
-process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED = 'true';
+if (!process.env.DATABASE_URL) throw new Error('Canonical registration tests require disposable DATABASE_URL');
+process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
 process.env.IRON_BRO_REGISTRATION_SECRET = randomBytes(32).toString('hex');
 process.env.IRON_BRO_RESEND_API_KEY = 'mock-resend';
 process.env.IRON_BRO_EMAIL_FROM = 'ironbro@example.test';
@@ -70,9 +70,9 @@ after(async () => {
 });
 const uniqueUsername = () => 'v2test-' + randomBytes(5).toString('hex');
 
-test('V2 draft remains inactive, verifies OTP and one X lookup, activates once and recovers a lost response', async () => {
+test('Registration draft remains inactive, verifies OTP and one X lookup, activates once and recovers a lost response', async () => {
     const username = uniqueUsername();
-    const initial = await createRegistration({ source: 'mcp', username, displayName: 'V2 Test Iron Bro' });
+    const initial = await createRegistration({ source: 'mcp', username, displayName: 'Registration Test Iron Bro' });
     const { registrationId, accessToken } = initial;
     assert.match(registrationId, /^[0-9a-f-]{36}$/);
     assert.match(accessToken, /^ibr_[A-Za-z0-9_-]{43}$/);
@@ -152,7 +152,7 @@ test('provider 429 does not consume an X user attempt, reused X IDs remain rejec
     const registrationA = await createRegistration({
         source: 'web',
         username: uniqueUsername(),
-        displayName: 'X V2 First',
+        displayName: 'X First',
     });
     const accessA = { registrationId: registrationA.registrationId, accessToken: registrationA.accessToken };
     const email = uniqueUsername() + '@example.test';
@@ -174,7 +174,7 @@ test('provider 429 does not consume an X user attempt, reused X IDs remain rejec
     const registrationB = await createRegistration({
         source: 'web',
         username: uniqueUsername(),
-        displayName: 'X V2 Second',
+        displayName: 'X Second',
     });
     const accessB = { registrationId: registrationB.registrationId, accessToken: registrationB.accessToken };
     await sendRegistrationEmailOtp({ ...accessB, email: uniqueUsername() + '@example.test' });
@@ -190,7 +190,7 @@ test('fixed one-hour expiry and idempotent cleanup preserve only aggregates', as
     const registration = await createRegistration({
         source: 'mcp',
         username: uniqueUsername(),
-        displayName: 'Expired V2 Draft',
+        displayName: 'Expired Draft',
     });
     const access = { registrationId: registration.registrationId, accessToken: registration.accessToken };
     const past = new Date(Date.now() - 2 * 60 * 60_000);
@@ -312,7 +312,7 @@ test('wrong OTP idempotency consumes only one attempt; new keys are not a bypass
 });
 
 test('private MCP bootstrap HTTP uses service key and never trusts supplied source', async () => {
-    process.env.IRON_BRO_REGISTRATION_V2_ENABLED = 'true';
+    process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
     process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
     process.env.IRON_BRO_INTERNAL_API_KEY = 'a'.repeat(64);
     process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.dev/';

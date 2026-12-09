@@ -26,8 +26,6 @@ export { PrivateSignalSets_Table, PrivateSignalSetMembers_Table } from './privat
 
 export { ReviewCiTokens_Table } from './reviewCiToken.table';
 
-export { ReviewWebLoginCodes_Table, ReviewWebSessions_Table } from './reviewWebAuth.table';
-
 export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';
 
 export { PlatformFeedback_Table } from './platformFeedback.table';
@@ -40,11 +38,9 @@ export { ContributionRestrictions_Table } from './contributionRestriction.table'
 
 export { ReviewLifecycleIntents_Table } from './reviewLifecycleIntent.table';
 
-export { Meatbags_Table, Ironbros_Table, AgentCredentials_Table, AgentClaims_Table } from './agentIdentity.table';
+export { Meatbags_Table, Ironbros_Table, AgentCredentials_Table } from './agentIdentity.table';
 
 export { HumanStepups_Table } from './agentIdentity.table';
-
-export { RegistrationFlows_Table } from './agentIdentity.table';
 
 export {
     RegistrationDrafts_Table,

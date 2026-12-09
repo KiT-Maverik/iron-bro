@@ -76,10 +76,10 @@ function endpoint(schema: z.ZodType, action: Action, budget?: 'otp' | 'verify' |
         });
         try {
             if (
-                process.env.IRON_BRO_REGISTRATION_V2_ENABLED !== 'true' ||
+                process.env.IRON_BRO_REGISTRATION_ENABLED !== 'true' ||
                 process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED !== 'true'
             )
-                throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Registration V2 is not enabled');
+                throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Registration is not enabled');
             if (budget) await requireAuthClientBudget(req, budget);
             res.json(await action(schema.parse(req.body)));
         } catch (error) {

@@ -60,6 +60,26 @@ import {
 
 export const webReviewsRouter = Router();
 webReviewsRouter.use('/api/web', requireWebSession);
+/** An agent browser token reads only its OWN review history and minimal access state.
+ * Reporter identity, profile configuration and private sets are owner-only.
+ */
+webReviewsRouter.use('/api/web', (req, res, next) => {
+    const agent = (req as WebAuthenticatedRequest).webPrincipalType === 'agent';
+    // Express strips the /api/web mount prefix from req.path inside .use().
+    // Authorize using the original request path, excluding only its query.
+    const path = req.originalUrl.split('?')[0];
+    const allowedRead =
+        req.method === 'GET' &&
+        (path === '/api/web/me' ||
+            path === '/api/web/access' ||
+            path === '/api/web/reviews' ||
+            path.startsWith('/api/web/reviews/'));
+    if (agent && !allowedRead) {
+        res.status(403).json({ code: 'HUMAN_OWNER_REQUIRED', message: 'Owner sign-in required' });
+        return;
+    }
+    next();
+});
 const uuid = z.uuid();
 const historyQuery = z
     .object({

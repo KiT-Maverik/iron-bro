@@ -13,7 +13,7 @@ const activationUrl = `https://ironbro.registration.test/register/${registration
 const access = { registrationId, accessToken };
 
 function setup(mock: typeof fetch) {
-    process.env.IRON_BRO_REGISTRATION_V2_ENABLED = 'true';
+    process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
     process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
     process.env.IRON_BRO_BACKEND_URL = 'http://127.0.0.1:4000';
     process.env.IRON_BRO_INTERNAL_API_KEY = '0123456789abcdef0123456789abcdef';
@@ -48,7 +48,7 @@ after(() => {
     Object.assign(process.env, previousEnv);
 });
 
-test('anonymous V2 fails closed before MCP dispatch without external edge rate-limit approval', async () => {
+test('anonymous registration fails closed before MCP dispatch without external edge rate-limit approval', async () => {
     setup(async () => {
         throw Error('Unprotected anonymous registration must not contact backend');
     });

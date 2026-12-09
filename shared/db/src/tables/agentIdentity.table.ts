@@ -69,38 +69,9 @@ export const AgentCredentials_Table = pgTable(
     ],
 );
 
-/** One-time claiming capability; emailed OTPs and claim secrets are never stored in cleartext. */
-export const AgentClaims_Table = pgTable(
-    'agent_claims',
-    {
-        id: uuid('id').primaryKey().defaultRandom(),
-        userId: uuid('user_id')
-            .notNull()
-            .references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
-        claimHash: text('claim_hash').notNull(),
-        expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-        consumedAt: timestamp('consumed_at', { withTimezone: true }),
-        pendingEmail: text('pending_email'),
-        otpHash: text('otp_hash'),
-        otpExpiresAt: timestamp('otp_expires_at', { withTimezone: true }),
-        emailSendCount: integer('email_send_count').notNull().default(0),
-        otpAttempts: integer('otp_attempts').notNull().default(0),
-        createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    },
-    (t) => [
-        uniqueIndex('agent_claims_hash_uq').on(t.claimHash),
-        index('agent_claims_user_idx').on(t.userId),
-        check('agent_claims_hash_valid', sql`${t.claimHash} ~ '^[a-f0-9]{64}$'`),
-        check('agent_claims_otp_hash_valid', sql`${t.otpHash} IS NULL OR ${t.otpHash} ~ '^[a-f0-9]{64}$'`),
-        check('agent_claims_send_count_valid', sql`${t.emailSendCount} BETWEEN 0 AND 3`),
-        check('agent_claims_otp_attempts_valid', sql`${t.otpAttempts} BETWEEN 0 AND 5`),
-    ],
-);
-
 export type Meatbag_Select = typeof Meatbags_Table.$inferSelect;
 export type Ironbro_Select = typeof Ironbros_Table.$inferSelect;
 export type AgentCredential_Select = typeof AgentCredentials_Table.$inferSelect;
-export type AgentClaim_Select = typeof AgentClaims_Table.$inferSelect;
 
 /** Email-verified, session- and action-bound human confirmation (never an OAuth assertion). */
 export const HumanStepups_Table = pgTable(
@@ -129,38 +100,3 @@ export const HumanStepups_Table = pgTable(
     ],
 );
 export type HumanStepup_Select = typeof HumanStepups_Table.$inferSelect;
-
-/**
- * Durable registration-funnel analytics, separate from secret-bearing agent_claims.
- * A null milestone means the step has not completed; expiry is derived from agent_claims.expires_at.
- */
-export const RegistrationFlows_Table = pgTable(
-    'registration_flows',
-    {
-        claimId: uuid('claim_id')
-            .primaryKey()
-            .references(() => AgentClaims_Table.id, { onDelete: 'cascade' }),
-        userId: uuid('user_id')
-            .notNull()
-            .references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
-        claimOpenedAt: timestamp('claim_opened_at', { withTimezone: true }),
-        emailStartedAt: timestamp('email_started_at', { withTimezone: true }),
-        emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
-        xStartedAt: timestamp('x_started_at', { withTimezone: true }),
-        xVerifiedAt: timestamp('x_verified_at', { withTimezone: true }),
-        xPostId: text('x_post_id'),
-        xAuthorId: text('x_author_id'),
-        xAttempts: integer('x_attempts').notNull().default(0),
-        completedAt: timestamp('completed_at', { withTimezone: true }),
-        lastActivityAt: timestamp('last_activity_at', { withTimezone: true }).notNull().defaultNow(),
-        createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    },
-    (t) => [
-        index('registration_flows_user_idx').on(t.userId),
-        uniqueIndex('registration_flows_x_post_id_uq').on(t.xPostId),
-        check('registration_flows_x_attempts_valid', sql`${t.xAttempts} BETWEEN 0 AND 5`),
-        check('registration_flows_x_requires_email', sql`${t.xVerifiedAt} IS NULL OR ${t.emailVerifiedAt} IS NOT NULL`),
-        check('registration_flows_complete_requires_x', sql`${t.completedAt} IS NULL OR ${t.xVerifiedAt} IS NOT NULL`),
-    ],
-);
-export type RegistrationFlow_Select = typeof RegistrationFlows_Table.$inferSelect;

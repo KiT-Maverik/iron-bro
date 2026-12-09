@@ -2,21 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { authenticateMcpService } from '../authenticateMcp.js';
 import { McpHttpError } from '../../../services/mcp/mcp.errors.js';
-import {
-    agentSignupSchema,
-    claimEmailVerifySchema,
-    claimStartSchema,
-    claimStatusSchema,
-    claimXStartSchema,
-    claimXVerifySchema,
-    completeIronbroXClaim,
-    getIronbroClaimStatus,
-    registerIronbro,
-    startIronbroClaim,
-    startIronbroXClaim,
-    verifyIronbroClaimEmail,
-    verifyAgentKey,
-} from '../../../services/agentIdentity/agentIdentity.service.js';
+import { agentSignupSchema, verifyAgentKey } from '../../../services/agentIdentity/agentIdentity.service.js';
 
 import {
     createRegistration,
@@ -46,32 +32,8 @@ const route = (run: (raw: unknown) => Promise<unknown>) => async (req: Request, 
     }
 };
 agentAuthRouter.post(
-    '/auth/register',
-    route((raw) => registerIronbro(agentSignupSchema.parse(raw))),
-);
-agentAuthRouter.post(
     '/auth/verify-key',
     route((raw) => verifyAgentKey(z.object({ key: z.string() }).strict().parse(raw).key)),
-);
-agentAuthRouter.post(
-    '/auth/claim/start',
-    route((raw) => startIronbroClaim(claimStartSchema.parse(raw))),
-);
-agentAuthRouter.post(
-    '/auth/claim/status',
-    route((raw) => getIronbroClaimStatus(claimStatusSchema.parse(raw))),
-);
-agentAuthRouter.post(
-    '/auth/claim/email/verify',
-    route((raw) => verifyIronbroClaimEmail(claimEmailVerifySchema.parse(raw))),
-);
-agentAuthRouter.post(
-    '/auth/claim/x/start',
-    route((raw) => startIronbroXClaim(claimXStartSchema.parse(raw))),
-);
-agentAuthRouter.post(
-    '/auth/claim/x/verify',
-    route((raw) => completeIronbroXClaim(claimXVerifySchema.parse(raw))),
 );
 
 /**
@@ -79,7 +41,7 @@ agentAuthRouter.post(
  * but NO ironbro principal or ibak_ bearer exists yet. #246 is responsible
  * for the external MCP tool surface; these adapters own the trust boundary.
  */
-const v2CreateInput = z
+const registrationCreateInput = z
     .object({
         username: agentSignupSchema.shape.username,
         displayName: agentSignupSchema.shape.displayName,
@@ -87,16 +49,19 @@ const v2CreateInput = z
         idempotencyKey: z.uuid(),
     })
     .strict();
-const v2AccessInput = z
+const registrationAccessInput = z
     .object({
         registrationId: z.uuid(),
         accessToken: z.string().regex(/^ibr_[A-Za-z0-9_-]{43}$/),
     })
     .strict();
-const v2SendInput = v2AccessInput.extend({ email: z.email().max(254), idempotencyKey: z.uuid() });
-const v2OtpInput = v2AccessInput.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid() });
-const v2XInput = v2AccessInput.extend({ proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/) });
-const v2VerifyXInput = v2XInput.extend({
+const registrationSendInput = registrationAccessInput.extend({ email: z.email().max(254), idempotencyKey: z.uuid() });
+const registrationOtpInput = registrationAccessInput.extend({
+    code: z.string().regex(/^[0-9]{8}$/),
+    idempotencyKey: z.uuid(),
+});
+const registrationXInput = registrationAccessInput.extend({ proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/) });
+const registrationVerifyXInput = registrationXInput.extend({
     postId: z.string().regex(/^[0-9]{10,20}$/),
     idempotencyKey: z.uuid(),
 });
@@ -122,16 +87,16 @@ function registrationWebUrl(id: string, accessToken: string): string {
 const registrationRoute = (run: (raw: unknown) => Promise<unknown>) =>
     route(async (raw) => {
         if (
-            process.env.IRON_BRO_REGISTRATION_V2_ENABLED !== 'true' ||
+            process.env.IRON_BRO_REGISTRATION_ENABLED !== 'true' ||
             process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED !== 'true'
         )
-            throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Registration V2 is not enabled');
+            throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Registration is not enabled');
         return run(raw);
     });
 agentAuthRouter.post(
     '/auth/registration/create',
     registrationRoute(async (raw) => {
-        const input = v2CreateInput.parse(raw);
+        const input = registrationCreateInput.parse(raw);
         // The incoming service-authenticated request MUST NOT choose its own source.
         const draft = await createRegistration({ ...input, source: 'mcp' });
         return {
@@ -146,7 +111,7 @@ agentAuthRouter.post(
 agentAuthRouter.post(
     '/auth/registration/status',
     registrationRoute(async (raw) => {
-        const input = v2AccessInput.parse(raw);
+        const input = registrationAccessInput.parse(raw);
         const status = await getRegistrationStatus(input);
         return {
             step: status.phase,
@@ -157,17 +122,17 @@ agentAuthRouter.post(
 );
 agentAuthRouter.post(
     '/auth/registration/email/send',
-    registrationRoute(async (raw) => sendRegistrationEmailOtp(v2SendInput.parse(raw))),
+    registrationRoute(async (raw) => sendRegistrationEmailOtp(registrationSendInput.parse(raw))),
 );
 agentAuthRouter.post(
     '/auth/registration/email/verify',
-    registrationRoute(async (raw) => verifyRegistrationEmailOtp(v2OtpInput.parse(raw))),
+    registrationRoute(async (raw) => verifyRegistrationEmailOtp(registrationOtpInput.parse(raw))),
 );
 agentAuthRouter.post(
     '/auth/registration/x/post',
-    registrationRoute(async (raw) => startRegistrationX(v2XInput.parse(raw))),
+    registrationRoute(async (raw) => startRegistrationX(registrationXInput.parse(raw))),
 );
 agentAuthRouter.post(
     '/auth/registration/x/verify',
-    registrationRoute(async (raw) => verifyRegistrationX(v2VerifyXInput.parse(raw))),
+    registrationRoute(async (raw) => verifyRegistrationX(registrationVerifyXInput.parse(raw))),
 );

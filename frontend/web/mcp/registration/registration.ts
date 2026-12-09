@@ -5,8 +5,7 @@ import { z } from 'zod';
  * Registration-only MCP transport. This endpoint is deliberately separate from
  * the authenticated /api/mcp server and never issues an owner session or ibak_ key.
  *
- * Child #245 owns the authoritative service behind these private routes.
- * Enable this surface only after its persistence/verification contracts land.
+ * The authoritative shared registration service lives behind these private routes.
  */
 const registrationId = z.uuid().describe('UUID of this temporary registration; an ID by itself grants no access.');
 const accessToken = z
@@ -140,7 +139,7 @@ export const registrationToolSpecs = {
     send_registration_email_otp: {
         title: 'Send Iron Bro verification email',
         description:
-            'Tell the user before sending an OTP to the candidate mailbox. Do not assume access to their inbox; never scrape or request unapproved mailbox access. Backend must enforce quotas and replay-safe idempotency before V2 rollout. The candidate email is supplied for THIS call and kept only in the shared core service. The code is delivered by email, not returned in this tool.',
+            'Tell the user before sending an OTP to the candidate mailbox. Do not assume access to their inbox; never scrape or request unapproved mailbox access. Backend must enforce quotas and replay-safe idempotency before rollout. The candidate email is supplied for THIS call and kept only in the shared core service. The code is delivered by email, not returned in this tool.',
         inputSchema: sendInput,
         outputSchema: sendOutput,
         annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },

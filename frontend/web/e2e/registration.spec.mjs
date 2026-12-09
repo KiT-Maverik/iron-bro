@@ -13,6 +13,23 @@ test.beforeEach(async ({ request }) => {
     await request.get(api + '/_reset_registration');
 });
 
+test('retired seven-day claim pages and HTTP handlers are not accessible', async ({ request }) => {
+    const fakeToken = 'ibclaim_' + 'a'.repeat(43);
+    for (const path of ['/claim/' + fakeToken, '/claim/' + fakeToken + '/verify', '/claim/success']) {
+        const response = await request.get(path);
+        expect(response.status(), path).toBe(404);
+    }
+    for (const path of [
+        '/api/ironbro/claim/start',
+        '/api/ironbro/claim/email/verify',
+        '/api/ironbro/claim/x/start',
+        '/api/ironbro/claim/x/verify',
+    ]) {
+        const response = await request.post(path, { data: {} });
+        expect(response.status(), path).toBe(404);
+    }
+});
+
 test('web signup, OTP, X link stripping, password manager DOM and one-time key delivery', async ({ page, request }) => {
     await page.goto('/register');
     await dismissGreeting(page);
