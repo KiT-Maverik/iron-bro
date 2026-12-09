@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
-import { parseIdentityUpdate } from '../_lib/identityPayload';
 import { FLOW_COOKIE, sealFlow, type StepUpAction } from '../_lib/flow';
 
 export const runtime = 'nodejs';
@@ -15,7 +14,7 @@ const formText = (form: FormData, key: string) => {
 export async function POST(request: NextRequest) {
     if (request.headers.get('origin') !== request.nextUrl.origin) return new Response('Forbidden', { status: 403 });
     const destination = (code: string) =>
-        NextResponse.redirect(new URL('/reviews/reporter?error=' + code, request.url), 303);
+        NextResponse.redirect(new URL('/reviews?notice=security-' + code, request.url), 303);
     try {
         if (Number(request.headers.get('content-length') ?? 0) > 8192) return destination('invalid');
         const form = await request.formData();
@@ -28,13 +27,7 @@ export async function POST(request: NextRequest) {
             if (!signalIds.length || signalIds.length > 100 || new Set(signalIds).size !== signalIds.length)
                 throw new Error('Invalid scope');
             payload = { requestId, signalIds };
-        } else if (kind === 'identity-update') {
-            action = 'identity-update';
-            payload = parseIdentityUpdate(form);
-        } else if (kind === 'identity-read') {
-            action = 'identity-read';
-            payload = {};
-        } else throw new Error('Unsupported action');
+        } else throw new Error('Only security-grant step-up is supported');
 
         const response = await reviewWebFetch('/api/web/security/step-up-challenges', {
             method: 'POST',

@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
 import { FLOW_COOKIE, openFlow } from '../_lib/flow';
-import { WebReporterProfile_GetResponse_Schema } from '@iron-bro/contracts/api';
 
 export const runtime = 'nodejs';
 const verify = z.object({ stepUpToken: z.string().regex(/^ibhuman_[A-Za-z0-9_-]{43}$/) }).strict();
@@ -42,7 +41,7 @@ export async function POST(request: NextRequest) {
         Number(request.headers.get('content-length') ?? 0) > 4096
     )
         return new Response('Forbidden', { status: 403 });
-    const fail = () => NextResponse.redirect(new URL('/reviews/reporter?error=unavailable', request.url), 303);
+    const fail = () => NextResponse.redirect(new URL('/reviews?notice=security-unavailable', request.url), 303);
     const flow = openFlow(request.cookies.get(FLOW_COOKIE)?.value);
     if (!flow) return fail();
     const form = await request.formData().catch(() => null);
@@ -60,18 +59,16 @@ export async function POST(request: NextRequest) {
         });
         if (!checked.ok) return fail();
         const proof = verify.parse(await checked.json()).stepUpToken;
-        const isSecurity = flow.action === 'security-grant';
-        const isRead = flow.action === 'identity-read';
-        const response = await reviewWebFetch(
-            isSecurity ? '/api/web/security/authorizations' : '/api/web/reporter-profile',
-            {
-                method: isRead ? 'GET' : isSecurity || flow.action === 'identity-create' ? 'POST' : 'PATCH',
-                headers: { 'x-ironbro-human-stepup': proof, ...(isRead ? {} : { 'content-type': 'application/json' }) },
-                ...(isRead ? {} : { body: JSON.stringify(flow.payload) }),
+        const response = await reviewWebFetch('/api/web/security/authorizations', {
+            method: 'POST',
+            headers: {
+                'x-ironbro-human-stepup': proof,
+                'content-type': 'application/json',
             },
-        );
+            body: JSON.stringify(flow.payload),
+        });
         if (!response.ok) return fail();
-        if (isSecurity) {
+        {
             const result = grant.parse(await response.json());
             const selected = flow.payload.signalIds;
             if (
@@ -98,14 +95,6 @@ export async function POST(request: NextRequest) {
                 ),
             );
         }
-        if (isRead) {
-            const { profile } = WebReporterProfile_GetResponse_Schema.parse(await response.json());
-            const rows = (['firstName', 'lastName', 'linkedinId'] as const)
-                .map((key) => '<dt>' + escape(key) + '</dt><dd>' + escape(profile?.[key] ?? 'Not set') + '</dd>')
-                .join('');
-            return finish(page('Private identity verified', '<dl>' + rows + '</dl>'));
-        }
-        return finish(NextResponse.redirect(new URL('/reviews/reporter?updated=1', request.url), 303));
     } catch {
         return fail();
     }
