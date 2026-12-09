@@ -63,6 +63,11 @@ export const requireHumanReviewOwner: RequestHandler = async (req, res, next) =>
     privateResponseHeaders(res);
     const token = bearer(req);
     try {
+        if (token.startsWith('ibagent_')) {
+            await authenticateAgentWeb(token);
+            res.status(403).json({ code: 'HUMAN_OWNER_REQUIRED', message: 'Human owner session required' });
+            return;
+        }
         if (!token.startsWith('ibh_')) throw new Error('Human owner session required');
         const human = await authenticateHuman(token);
         const agentId = await ownedIronbro(human.meatbagId);
