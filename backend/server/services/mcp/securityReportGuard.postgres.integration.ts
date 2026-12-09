@@ -56,24 +56,28 @@ const addDelivery = async (userId: string, signalIds: string[]) => {
     return db.transaction(async (tx) => {
         // Retired standalone test path: every delivery is now owned by a
         // real, private session even when no frozen selection is present.
-        const [review] = await tx.insert(ReviewSessions_Table)
+        const [review] = await tx
+            .insert(ReviewSessions_Table)
             .values({ userId, createdTier: 'premium', visibility: 'private' })
             .returning({ id: ReviewSessions_Table.id });
         assert.ok(review);
         const key = randomUUID();
-        const [d] = await tx.insert(SignalDeliveries_Table).values({
-            reviewSessionId: review.id,
-            isPremium: true,
-            idempotencyKey: key,
-            issuanceFingerprint: randomBytes(32).toString('hex'),
-        }).returning({ id: SignalDeliveries_Table.id });
+        const [d] = await tx
+            .insert(SignalDeliveries_Table)
+            .values({
+                reviewSessionId: review.id,
+                isPremium: true,
+                idempotencyKey: key,
+                issuanceFingerprint: randomBytes(32).toString('hex'),
+            })
+            .returning({ id: SignalDeliveries_Table.id });
         assert.ok(d);
         await tx.insert(SignalDeliveryOwnerKeys_Table).values({
-            userId, idempotencyKey: key, signalDeliveryId: d.id,
+            userId,
+            idempotencyKey: key,
+            signalDeliveryId: d.id,
         });
-        await tx.insert(ReviewChecks_Table).values(
-            signalIds.map((signalId) => ({ signalDeliveryId: d.id, signalId })),
-        );
+        await tx.insert(ReviewChecks_Table).values(signalIds.map((signalId) => ({ signalDeliveryId: d.id, signalId })));
         await recordReviewIssuance(tx, review.id, signalIds);
         return d.id;
     });

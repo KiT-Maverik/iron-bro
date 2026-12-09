@@ -12,7 +12,9 @@ import { SignalDeliveries_Table } from './signalDelivery.table';
 export const SignalDeliveryOwnerKeys_Table = pgTable(
     'signal_delivery_owner_keys',
     {
-        userId: uuid('user_id').notNull().references(() => Users_Table.id, { onDelete: 'restrict' }),
+        userId: uuid('user_id')
+            .notNull()
+            .references(() => Users_Table.id, { onDelete: 'restrict' }),
         idempotencyKey: uuid('idempotency_key').notNull(),
         signalDeliveryId: uuid('signal_delivery_id')
             .notNull()

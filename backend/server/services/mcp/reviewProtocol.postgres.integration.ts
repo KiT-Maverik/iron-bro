@@ -446,11 +446,12 @@ test('pre-v2 pending deliveries without frozen positions recover with a stable t
                 isPremium: true,
             })
             .returning({ id: SignalDeliveries_Table.id });
-        if (created) await tx.insert(SignalDeliveryOwnerKeys_Table).values({
-            userId: owner.id,
-            idempotencyKey: deliveryKey,
-            signalDeliveryId: created.id,
-        });
+        if (created)
+            await tx.insert(SignalDeliveryOwnerKeys_Table).values({
+                userId: owner.id,
+                idempotencyKey: deliveryKey,
+                signalDeliveryId: created.id,
+            });
         return [created];
     });
     assert.ok(delivery);

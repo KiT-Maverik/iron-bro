@@ -103,7 +103,9 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             ) AS rows_consistent
     `);
     if (!Object.values(deliveryOwnership.rows[0] ?? {}).every(Boolean))
-        throw new Error('Incomplete session-only delivery ownership: run/reconcile migrateDeliverySessionOwnership.sql');
+        throw new Error(
+            'Incomplete session-only delivery ownership: run/reconcile migrateDeliverySessionOwnership.sql',
+        );
 
     const affiliationTriggers = await client.query<{ name: string }>(`
         SELECT required.name FROM (VALUES
