@@ -1,14 +1,21 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { issueSecurityGrant, verifySecurityGrant, SECURITY_GRANT_TTL_SECONDS } from '../security/securityReportJwt.js';
 import {
-    hasUnapprovedSecurityDisclosure,
+    issueSecurityGrant,
+    verifySecurityGrant,
+    securityOwnerBinding,
+    SECURITY_GRANT_TTL_SECONDS,
+} from '../security/securityReportJwt.js';
+import {
     isProtectedSecurityWithheld,
     isSafeProtectedSecurityWithheld,
+    defaultRequiresHumanApproval,
+    effectiveRequiresHumanApproval,
+    protectedSecurityWithheldCheckIds,
 } from '../security/securityReportPolicy.js';
+import { ReviewReport_Schema, signalCategoryCodeValues } from '@iron-bro/db/safe';
 import { hasOrdinaryWithheld } from '../contribution/contributionPolicy.js';
-import { ReviewReport_Schema } from '@iron-bro/db/safe';
 import { Report_Input_Schema, Report_Output_Schema } from '@iron-bro/contracts/mcp';
 
 const priorKeys = process.env.IRON_BRO_SECURITY_JWT_KEYS;
@@ -20,7 +27,7 @@ const requestId = randomUUID();
 const signalId = randomUUID();
 const otherSignalId = randomUUID();
 const now = Date.now();
-const base = { userId, requestId, signalIds: [signalId], identityVersion: 12345 };
+const base = { userId, requestId, signalIds: [signalId], ownerBinding: securityOwnerBinding(userId, randomUUID()) };
 
 before(() => {
     process.env.IRON_BRO_SECURITY_JWT_KEYS = JSON.stringify({ old: oldKey, new: newKey });
@@ -41,7 +48,8 @@ test('one-hour signed JWT has narrow claims, verifies with rotated signing key a
     assert.equal(verified.sub, userId);
     assert.equal(verified.requestId, requestId);
     assert.equal(verified.exp - verified.iat, SECURITY_GRANT_TTL_SECONDS);
-    assert.equal(verified.identityVersion, 12345);
+    assert.equal(verified.v, 2);
+    assert.equal(verified.ownerBinding, base.ownerBinding);
     const payload = JSON.parse(Buffer.from(issued.token.split('.')[1]!, 'base64url').toString('utf8'));
     assert.equal(JSON.stringify(payload).includes('firstName'), false);
     assert.equal(JSON.stringify(payload).includes('finding'), false);
@@ -68,6 +76,7 @@ test('forged, modified, untrusted-alg, unknown-key, malformed, and duplicate sig
         head + '.' + corrupt({ ...payload, sub: randomUUID() }) + '.' + signature,
         head + '.' + corrupt({ ...payload, requestId: randomUUID() }) + '.' + signature,
         head + '.' + corrupt({ ...payload, signalIds: [signalId, otherSignalId] }) + '.' + signature,
+        head + '.' + corrupt({ ...payload, ownerBinding: randomBytes(32).toString('hex') }) + '.' + signature,
         corrupt({ ...header, alg: 'none' }) + '.' + body + '.' + signature,
         corrupt({ ...header, kid: 'untrusted' }) + '.' + body + '.' + signature,
         head + '.' + body + '.' + Buffer.from('x').toString('base64url'),
@@ -157,38 +166,31 @@ test('report JSON contract and canonical validator accept JWT but not arbitrary 
     );
 });
 
-test('standalone privacy branch fails closed on any non-withheld trusted SEC outcome', () => {
+test('category defaults are stable; overrides affect only their category and SEC withheld exemption', () => {
+    for (const category of signalCategoryCodeValues)
+        assert.equal(defaultRequiresHumanApproval(category), category === 'SEC');
+    const overrides = new Map([
+        ['SEC', false],
+        ['CDQ', true],
+    ]);
+    assert.equal(effectiveRequiresHumanApproval('SEC', overrides), false);
+    assert.equal(effectiveRequiresHumanApproval('CDQ', overrides), true);
+    assert.equal(effectiveRequiresHumanApproval('ALY', overrides), false);
     const categories = new Map([
         [signalId, 'SEC'],
         [otherSignalId, 'CDQ'],
     ]);
-    const issued = new Map([
-        [signalId, { checkStatus: 'served' }],
-        [otherSignalId, { checkStatus: 'served' }],
-    ]);
-    const checked = { signalId, checkStatus: 'checked' };
-    assert.equal(hasUnapprovedSecurityDisclosure(categories, [checked], issued), true);
-    assert.equal(
-        hasUnapprovedSecurityDisclosure(
-            categories,
-            [checked, { signalId: otherSignalId, checkStatus: 'checked' }],
-            issued,
-        ),
-        true,
-    );
-    assert.equal(hasUnapprovedSecurityDisclosure(categories, [{ signalId, checkStatus: 'withheld' }], issued), false);
-    assert.equal(
-        hasUnapprovedSecurityDisclosure(categories, [{ signalId: otherSignalId, checkStatus: 'checked' }], issued),
-        false,
-    );
-    assert.equal(
-        hasUnapprovedSecurityDisclosure(new Map([[signalId, 'CDQ']]), [checked], issued),
-        false,
-        'never trust a caller-provided SEC classification',
-    );
-    assert.equal(
-        hasUnapprovedSecurityDisclosure(categories, [checked], new Map([[signalId, { checkStatus: 'skipped' }]])),
-        false,
-        'no new report can be disclosed for an unserved check',
+    const checks = [signalId, otherSignalId].map((id) => ({
+        signalId: id,
+        checkStatus: 'withheld',
+        finding: 'withheld',
+        userVerdict: 'withheld',
+        fixStatus: 'withheld',
+    }));
+    assert.deepEqual([...protectedSecurityWithheldCheckIds(categories, checks)], [signalId]);
+    assert.deepEqual(
+        [...protectedSecurityWithheldCheckIds(categories, checks)],
+        [signalId],
+        'SEC withheld exemption must not change when the owner changes the safeguard policy',
     );
 });
