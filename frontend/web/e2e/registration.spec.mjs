@@ -41,6 +41,26 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     await expect(page.getByRole('heading', { name: '3. Activate your Iron Bro' })).toBeVisible();
     stats = await (await request.get(api + '/_registration_stats')).json();
     expect(stats.xVerifyRequests).toBe(1);
+    // Exercise the *actual* Next BFF boundary, not just the mocked Express API.
+    const [, , registrationId, accessToken] = new URL(page.url()).pathname.split('/');
+    const activateUrl = 'http://127.0.0.1:3101/api/registration/activate';
+    const unauthenticated = await request.post(activateUrl, {
+        headers: { origin: 'http://127.0.0.1:3101', 'content-type': 'application/json' },
+        data: { registrationId, accessToken },
+    });
+    expect(unauthenticated.status()).toBe(401);
+    expect(unauthenticated.headers()['cache-control']).toContain('no-store');
+    expect(unauthenticated.headers()['referrer-policy']).toBe('no-referrer');
+    expect((await unauthenticated.json()).code).toBe('EMAIL_PROOF_REQUIRED');
+    const crossOrigin = await request.post(activateUrl, {
+        headers: { origin: 'https://attacker.example', 'content-type': 'application/json',
+            'sec-fetch-site': 'cross-site' },
+        data: { registrationId, accessToken },
+    });
+    expect(crossOrigin.status()).toBe(403);
+    expect(crossOrigin.headers()['cache-control']).toContain('no-store');
+    const beforeActivation = await (await request.get(api + '/_registration_stats')).json();
+    expect(beforeActivation.activationRequests).toBe(0);
     const verifiedEmail = page.locator('input#verified-email');
     const password = page.locator('input#new-password');
     await expect(verifiedEmail).toHaveAttribute('readonly', '');
@@ -53,12 +73,21 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     await password.fill('CorrectLongPassword$12345');
     await page.locator('input#confirm-password').fill('CorrectLongPassword$12345');
     const continuationUrl = page.url();
+    const activationResponse = page.waitForResponse((response) =>
+        response.url().endsWith('/api/registration/activate') && response.request().method() === 'POST',
+    );
+
     // Same-tick double-submit bypasses disabled-button rendering; only a synchronous
     // in-flight guard can prevent two activation HTTP calls / owner sessions.
     await page.locator('form').last().evaluate((form) => {
         form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
+    const activation = await activationResponse;
+    expect(activation.status()).toBe(200);
+    expect(activation.headers()['cache-control']).toContain('no-store');
+    expect(activation.headers()['referrer-policy']).toBe('no-referrer');
+    expect(activation.headers().vary).toContain('Cookie');
     await expect(page.getByRole('heading', { name: 'Iron Bro activated' })).toBeVisible();
     const activationStats = await (await request.get(api + '/_registration_stats')).json();
     expect(activationStats.activationRequests).toBe(1);
@@ -66,6 +95,11 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     const sessionCookie = cookies.find((cookie) => cookie.name === 'ironbro_meatbag_session');
     expect(sessionCookie).toBeDefined();
     expect(sessionCookie.httpOnly).toBe(true);
+    const verifiedProof = cookies.find((cookie) => cookie.name.includes('ironbro_registration_proof_'));
+    expect(verifiedProof).toBeDefined();
+    expect(verifiedProof.httpOnly).toBe(true);
+    expect(cookies.every((cookie) => !cookie.value.startsWith('ibak_'))).toBe(true);
+
     await expect(page.getByRole('region', { name: 'One-time API key' }).locator('code')).toHaveText(/^ibak_[A-Za-z0-9_-]{43}$/);
     const apiKeyText = await page.getByRole('region', { name: 'One-time API key' }).locator('code').textContent();
     expect(page.url()).not.toContain(apiKeyText);
@@ -89,6 +123,33 @@ test('agent-verified email resumes by fresh OTP without browser proof', async ({
     await page.getByLabel('Eight-digit code').fill(code);
     await page.getByRole('button', { name: 'Verify email' }).click();
     await expect(page.getByRole('heading', { name: '2. Publish verification on X' })).toBeVisible();
+});
+
+test('agent-verified-X resumes at activation only after browser re-verifies the owner email', async ({ page, request }) => {
+    const res = await request.get(api + '/_reset_registration?phase=activation');
+    const { registrationId, accessToken } = await res.json();
+    await page.goto('/register/' + registrationId + '/' + accessToken);
+    await dismissGreeting(page);
+    await expect(page.getByRole('heading', { name: 'Confirm email on this browser' })).toBeVisible();
+    await page.getByLabel('Verified Meatbag email').fill('verified@example.com');
+    await page.getByRole('button', { name: 'Send recovery code' }).click();
+    await page.getByLabel('Eight-digit code').fill(code);
+    await page.getByRole('button', { name: 'Verify email' }).click();
+    await expect(page.getByRole('heading', { name: '3. Activate your Iron Bro' })).toBeVisible();
+    expect((await (await request.get(api + '/_registration_stats')).json()).xVerifyRequests).toBe(0);
+    await expect(page.locator('input#verified-email')).toHaveValue('verified@example.com');
+    await page.getByRole('button', { name: 'Activate and reveal API key' }).click();
+    await expect(page.getByRole('heading', { name: 'Iron Bro activated' })).toBeVisible();
+    await expect(page.getByText('Email OTP sign-in is available.')).toBeVisible();
+});
+
+test('unknown and foreign capabilities both render a privacy-preserving 404', async ({ page, request }) => {
+    const res = await request.get(api + '/_reset_registration?phase=email');
+    const { registrationId } = await res.json();
+    const randomCapability = 'ibr_' + 'a'.repeat(43);
+    const response = await page.goto('/register/' + registrationId + '/' + randomCapability);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Registration link unavailable' })).toBeVisible();
 });
 
 test('expired capability returns uniform 404 before DB cleanup', async ({ page, request }) => {
