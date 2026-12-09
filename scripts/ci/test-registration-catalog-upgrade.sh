@@ -10,7 +10,6 @@ fi
 case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
     pull_request:integration/*:* | \
     pull_request:develop:* | \
-    pull_request:feat/claim-email-x-registration-funnel:* | \
     pull_request:master:* | \
     push::develop | push::master) ;;
     *) echo "Refusing unexpected branch/event for registration cleanup test" >&2; exit 1 ;;

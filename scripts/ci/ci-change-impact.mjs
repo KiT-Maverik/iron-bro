@@ -22,6 +22,8 @@ export function isDatabaseRelated(path) {
     return (
         path.startsWith('shared/db/') ||
         path.startsWith('shared/contracts/') ||
+        path.startsWith('shared/api/') ||
+        path.startsWith('shared/api-hooks/') ||
         path.startsWith('backend/server/') ||
         path.startsWith('tools/db-curator/') ||
         path.startsWith('frontend/web/mcp/') ||
@@ -30,6 +32,8 @@ export function isDatabaseRelated(path) {
         path.startsWith('frontend/web/app/account/') ||
         path.startsWith('frontend/web/app/reviews/') ||
         /^scripts\/ci\/(?:test-.*-upgrade\.sh|mcp-transport\.postgres\.integration\.ts)$/.test(path) ||
+        path === 'scripts/ci/ci-change-impact.mjs' ||
+        path === 'scripts/ci/ci-change-impact.test.mjs' ||
         path === '.github/workflows/ci.yml' ||
         path === '.github/workflows/signal-db-integration.yml' ||
         path === 'package.json' ||
