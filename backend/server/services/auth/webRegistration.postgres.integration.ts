@@ -242,7 +242,8 @@ test('existing owner password cannot be reset via another registration, and expi
     assert.equal(account.scope, 'human');
 
     const expired = await createDraft(randomUser(), randomUser() + '@example.test');
-    await db.update(RegistrationDrafts_Table).set({ createdAt: new Date(Date.now() - 2 * 60 * 60_000), expiresAt: new Date(Date.now() - 60 * 60_000) })
+    const past = new Date(Date.now() - 2 * 60 * 60_000);
+    await db.update(RegistrationDrafts_Table).set({ createdAt: past, expiresAt: new Date(past.getTime() + 60 * 60_000) })
         .where(eq(RegistrationDrafts_Table.id, expired.registrationId));
     assert.equal((await post('status', expired)).status, 404);
     assert.equal((await post('email/send', {
