@@ -3,7 +3,7 @@ name: Signal Database Integration
 on:
     pull_request:
         branches:
-            [develop, master, integration/issue-121-premium-thresholds, integration/iron-bro-2-professional-network]
+            [develop, master, integration/issue-121-premium-thresholds, integration/iron-bro-2-professional-network, integration/privacy-network-redesign]
         types: [opened, synchronize, reopened, edited, ready_for_review]
         paths:
             - 'shared/db/**'
@@ -80,6 +80,10 @@ jobs:
             - name: Forward-upgrade populated pre-137 schema (never production)
               if: github.event.pull_request.head.ref == 'feature/iron-bro-2-e-frozen-review-snapshot'
               run: bash scripts/ci/test-frozen-selection-upgrade.sh
+
+            - name: Verify populated review-note removal migration and rollback safety
+              if: github.event.pull_request.head.ref == 'task/privacy-network-02-report-minimization'
+              run: bash scripts/ci/test-review-notes-upgrade.sh
 
             - name: Run full workspace test suite
               run: npm test
