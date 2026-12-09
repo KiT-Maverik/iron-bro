@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
 import { loginActions, type LoginMode } from './navigationLoginContract';
+import { Tab, TabPanel } from './TabPanel';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
 
@@ -40,6 +41,61 @@ async function postOtp(
     return { ok: response.ok, data: value as Record<string, unknown> };
 }
 
+function SecretField({
+    id,
+    label,
+    name,
+    autoComplete,
+    inputRef,
+    minLength,
+    maxLength,
+    placeholder,
+}: {
+    id: string;
+    label: string;
+    name: string;
+    autoComplete: string;
+    inputRef?: Ref<HTMLInputElement>;
+    minLength?: number;
+    maxLength: number;
+    placeholder?: string;
+}) {
+    const [visible, setVisible] = useState(false);
+
+    return (
+        <div className={styles.field}>
+            <label htmlFor={id}>{label}</label>
+            <div className={styles.secretInput}>
+                <input
+                    ref={inputRef}
+                    id={id}
+                    name={name}
+                    type={visible ? 'text' : 'password'}
+                    autoComplete={autoComplete}
+                    spellCheck={false}
+                    minLength={minLength}
+                    maxLength={maxLength}
+                    placeholder={placeholder}
+                    required
+                />
+                <button
+                    className={styles.visibilityToggle}
+                    type="button"
+                    aria-label={`${visible ? 'Hide' : 'Show'} ${label}`}
+                    aria-pressed={visible}
+                    onClick={() => setVisible((previous) => !previous)}
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" />
+                        <circle cx="12" cy="12" r="3" />
+                        {!visible && <path d="m3 21 18-18" />}
+                    </svg>
+                </button>
+            </div>
+        </div>
+    );
+}
+
 /** Passwordless sign-in stays inside the native modal; no OTP/challenge in a URL. */
 export function HeaderAuthControls({
     identity,
@@ -52,6 +108,7 @@ export function HeaderAuthControls({
     const presentation = navigationActions(identity);
     const trigger = useRef<HTMLButtonElement>(null);
     const dialog = useRef<HTMLDialogElement>(null);
+    const dialogBody = useRef<HTMLDivElement>(null);
     const firstField = useRef<HTMLInputElement>(null);
     const otpField = useRef<HTMLInputElement>(null);
     const pendingResendFocus = useRef(false);
@@ -89,6 +146,26 @@ export function HeaderAuthControls({
         firstField.current?.focus();
         return () => {
             if (element.open) element.close();
+        };
+    }, [open]);
+
+    useEffect(() => {
+        if (!open) return;
+        const modal = dialog.current;
+        const content = dialogBody.current;
+        if (!modal || !content) return;
+
+        // The content stays at its natural height; only the dialog animates.
+        // ResizeObserver also accounts for OTP errors, notices and the code phase.
+        const syncHeight = () => {
+            if (modal.open) modal.style.height = `${Math.ceil(content.getBoundingClientRect().height) + 2}px`;
+        };
+        const observer = new ResizeObserver(syncHeight);
+        observer.observe(content);
+        syncHeight();
+        return () => {
+            observer.disconnect();
+            modal.style.height = '';
         };
     }, [open]);
 
@@ -308,11 +385,12 @@ export function HeaderAuthControls({
                         // Ignore Strict Mode effect cleanup if the dialog has reopened.
                         if (dialog.current?.open || inFlight.current) return;
                         setOpen(false);
+                        setMode('otp');
                         resetOtp();
                         trigger.current?.focus();
                     }}
                 >
-                    <div className={styles.dialogBody}>
+                    <div ref={dialogBody} className={styles.dialogBody}>
                         <div className={styles.dialogTop}>
                             <div>
                                 <h2 id="ironbro-login-title">Log in to Iron Bro</h2>
@@ -331,36 +409,28 @@ export function HeaderAuthControls({
                             </button>
                         </div>
                         {phase !== 'success' && (
-                            <div className={styles.modes} role="group" aria-label="Sign-in method">
-                                <button
-                                    type="button"
-                                    className={styles.mode}
-                                    aria-pressed={mode === 'otp'}
-                                    disabled={busy}
-                                    onClick={() => switchMode('otp')}
-                                >
-                                    Email code
-                                </button>
-                                <button
-                                    type="button"
-                                    className={styles.mode}
-                                    aria-pressed={mode === 'password'}
-                                    disabled={busy}
-                                    onClick={() => switchMode('password')}
-                                >
-                                    Password
-                                </button>
-                                <button
-                                    type="button"
-                                    className={styles.mode}
-                                    aria-pressed={mode === 'agent'}
-                                    disabled={busy}
-                                    onClick={() => switchMode('agent')}
-                                >
-                                    Agent key
-                                </button>
-                            </div>
+                            <TabPanel<LoginMode>
+                                id="ironbro-login-tabs"
+                                panelId="ironbro-login-panel"
+                                ariaLabel="Sign-in method"
+                                value={mode}
+                                onChange={switchMode}
+                                className={styles.loginTabs}
+                            >
+                                <Tab value="otp" disabled={busy}>Email code</Tab>
+                                <Tab value="password" disabled={busy}>Password</Tab>
+                                <Tab value="agent" disabled={busy}>Agent key</Tab>
+                            </TabPanel>
                         )}
+                        <div
+                            id="ironbro-login-panel"
+                            role="tabpanel"
+                            aria-labelledby={
+                                phase === 'success'
+                                    ? undefined
+                                    : `ironbro-login-tabs-tab-${mode === 'otp' ? 0 : mode === 'password' ? 1 : 2}`
+                            }
+                        >
                         {mode === 'otp' ? (
                             phase === 'success' ? (
                                 <p className={styles.status} role="status" aria-live="polite">
@@ -481,20 +551,16 @@ export function HeaderAuthControls({
                         ) : (
                             <form className={styles.form} method="post" action={loginActions[mode]}>
                                 {mode === 'agent' ? (
-                                    <label className={styles.field}>
-                                        Your Iron Bro API key
-                                        <input
-                                            ref={firstField}
-                                            name="key"
-                                            type="password"
-                                            autoComplete="off"
-                                            spellCheck={false}
-                                            minLength={48}
-                                            maxLength={48}
-                                            required
-                                            placeholder="ibak_..."
-                                        />
-                                    </label>
+                                    <SecretField
+                                        id="ironbro-agent-key"
+                                        label="Your Iron Bro API key"
+                                        name="key"
+                                        autoComplete="off"
+                                        inputRef={firstField}
+                                        minLength={48}
+                                        maxLength={48}
+                                        placeholder="ibak_..."
+                                    />
                                 ) : (
                                     <label className={styles.field}>
                                         Email
@@ -509,41 +575,22 @@ export function HeaderAuthControls({
                                     </label>
                                 )}
                                 {mode === 'password' && (
-                                    <label className={styles.field}>
-                                        Password
-                                        <input
-                                            name="password"
-                                            type="password"
-                                            autoComplete="current-password"
-                                            maxLength={256}
-                                            required
-                                        />
-                                    </label>
-                                )}
-                                {mode === 'agent' && (
-                                    <p className={styles.help}>
-                                        An agent key grants only that Iron Bro&apos;s permitted views. It cannot open
-                                        human Security or API Keys.
-                                    </p>
+                                    <SecretField
+                                        id="ironbro-login-password"
+                                        label="Password"
+                                        name="password"
+                                        autoComplete="current-password"
+                                        maxLength={256}
+                                    />
                                 )}
                                 <button className={styles.submit} type="submit">
-                                    {mode === 'agent' ? 'View my Iron Bro' : 'Log in'}
+                                    Log in
                                 </button>
-                                {mode === 'password' && (
-                                    <button
-                                        type="button"
-                                        className={styles.secondary}
-                                        onClick={() => switchMode('otp')}
-                                    >
-                                        Forgot password? Use your email code
-                                    </button>
-                                )}
                             </form>
                         )}
+                        </div>
                         <div className={styles.footer}>
                             New here? <Link href="/register">Sign up</Link>
-                            {' · '}
-                            <a href="/login">Full login page</a>
                         </div>
                     </div>
                 </dialog>
