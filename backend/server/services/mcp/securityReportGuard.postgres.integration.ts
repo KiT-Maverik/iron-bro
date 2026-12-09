@@ -608,7 +608,7 @@ test('owner-only safeguard settings require independent step-up and take effect 
     }, principal.id);
     assert.deepEqual(defaultBlocked.securityBlocked?.signalIds, [securityBlocked]);
 
-    const disable = { category: 'SEC', requireHumanApproval: false, expectedRequireHumanApproval: true };
+    const disable = { category: 'SEC' as const, requireHumanApproval: false, expectedRequireHumanApproval: true };
     const noHuman = await supertest(app).put('/api/web/security/safeguards')
         .set('authorization', bearer).send(disable);
     assert.equal(noHuman.status, 403);
@@ -640,7 +640,7 @@ test('owner-only safeguard settings require independent step-up and take effect 
     assert.deepEqual(afterDisable.acceptedSignalIds, [securityBlocked]);
 
     // New opt-in category is protected even when the check was issued BEFORE the change.
-    const enable = { category: 'CDQ', requireHumanApproval: true, expectedRequireHumanApproval: false };
+    const enable = { category: 'CDQ' as const, requireHumanApproval: true, expectedRequireHumanApproval: false };
     const enableProof = await verifiedStepUp(app, bearer, 'safeguard-update', enable, email);
     const enabled = await supertest(app).put('/api/web/security/safeguards')
         .set('authorization', bearer).set('x-ironbro-human-stepup', enableProof).send(enable);
