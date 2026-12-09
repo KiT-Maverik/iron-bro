@@ -2,6 +2,7 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 import { identityFromSessionResponse, type NavigationIdentity } from './navigationState';
+import { resolveNavigationIdentity } from './navigationSessionResolver';
 
 /**
  * These are #248's cookie names, with __Host- prefixes on HTTPS production.
@@ -37,9 +38,10 @@ async function verifySession(path: string, bearer: string, kind: 'human' | 'agen
 /** SSR identity comes only from an active server-verified #248 web session. */
 export async function getNavigationIdentity(): Promise<NavigationIdentity> {
     const jar = await cookies();
-    const human = jar.get(ownerCookie)?.value;
-    if (human && await verifySession('/api/web/owner/me', human, 'human')) return 'human';
-    const agent = jar.get(agentCookie)?.value;
-    if (agent && await verifySession('/api/web/agent/me', agent, 'agent')) return 'agent';
-    return 'anonymous';
+    return resolveNavigationIdentity(
+        { human: jar.get(ownerCookie)?.value, agent: jar.get(agentCookie)?.value },
+        (kind, token) => verifySession(
+            kind === 'human' ? '/api/web/owner/me' : '/api/web/agent/me', token, kind,
+        ),
+    );
 }
