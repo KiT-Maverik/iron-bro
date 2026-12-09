@@ -8,6 +8,7 @@ import { buildQaAgentPrompt } from './qaAgentPrompt';
 
 const privacyIds = [
     'source-access',
+    'agent-prompt-injection-safety',
     'structured-report-data',
     'partial-disclosure',
     'security-identity-consent',
@@ -45,6 +46,16 @@ test('privacy URL category remains unique, accessible, and accurately labeled', 
 test('privacy content documents the contracts without legacy identity or notes promises', () => {
     assert.match(privacyAnswer('source-access'), /coding agent examines code locally/i);
     assert.match(privacyAnswer('source-access'), /other tools/i);
+
+    const injection = privacyAnswer('agent-prompt-injection-safety');
+    assert.match(injection, /We provide knowledge; you control execution/);
+    assert.match(injection, /untrusted reference data/);
+    assert.match(injection, /least-privileged/);
+    assert.match(injection, /explicit human approval/);
+    assert.match(injection, /no content safeguards can guarantee/);
+    assert.match(injection, /Iron Bro is responsible/);
+    assert.match(injection, /you are responsible/);
+    assert.doesNotMatch(injection, /guaranteed safe|zero risk/i);
 
     const structured = privacyAnswer('structured-report-data');
     assert.match(structured, /per-check signalId/i);
