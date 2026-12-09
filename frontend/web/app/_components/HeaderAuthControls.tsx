@@ -1,0 +1,552 @@
+'use client';
+
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { navigationActions, type NavigationIdentity } from './navigationState';
+import { loginActions, type LoginMode } from './navigationLoginContract';
+import siteStyles from '../page.module.css';
+import styles from './HeaderAuthControls.module.css';
+
+type OtpPhase = 'email' | 'code' | 'success';
+type ModalOtpError = 'RATE_LIMITED' | 'INVALID_OR_EXPIRED_CODE' | 'INVALID_REQUEST' | 'AUTH_UNAVAILABLE';
+
+const startUrl = '/api/auth/modal-otp/start';
+const completeUrl = '/api/auth/modal-otp/complete';
+const RESEND_COOLDOWN_MS = 60_000;
+
+function failureMessage(code: string | undefined, operation: 'start' | 'complete'): string {
+    if (code === 'RATE_LIMITED') return 'Too many requests. Please try again later.';
+    if (code === 'INVALID_OR_EXPIRED_CODE') return 'The code is incorrect or expired. Try again or request a new one.';
+    if (code === 'INVALID_REQUEST')
+        return operation === 'start' ? 'Enter a valid email address.' : 'Enter the eight-digit code from your email.';
+    return 'The authentication service is unavailable. Please try again.';
+}
+
+async function postOtp(
+    url: string,
+    payload: Record<string, string>,
+): Promise<{ ok: boolean; data: Record<string, unknown> }> {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+        credentials: 'same-origin',
+        cache: 'no-store',
+        redirect: 'error',
+    });
+    const value: unknown = await response.json();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid authentication response');
+    return { ok: response.ok, data: value as Record<string, unknown> };
+}
+
+/** Passwordless sign-in stays inside the native modal; no OTP/challenge in a URL. */
+export function HeaderAuthControls({
+    identity,
+    donate,
+}: {
+    identity: NavigationIdentity;
+    donate: { href: string; label: string };
+}) {
+    const router = useRouter();
+    const presentation = navigationActions(identity);
+    const trigger = useRef<HTMLButtonElement>(null);
+    const dialog = useRef<HTMLDialogElement>(null);
+    const firstField = useRef<HTMLInputElement>(null);
+    const otpField = useRef<HTMLInputElement>(null);
+    const pendingResendFocus = useRef(false);
+    const inFlight = useRef(false);
+    const [open, setOpen] = useState(false);
+    const [mode, setMode] = useState<LoginMode>('otp');
+    const [phase, setPhase] = useState<OtpPhase>('email');
+    const [email, setEmail] = useState('');
+    const [code, setCode] = useState('');
+    const [challengeId, setChallengeId] = useState('');
+    const [expiresAt, setExpiresAt] = useState(0);
+    const [cooldownUntil, setCooldownUntil] = useState(0);
+    const [clock, setClock] = useState(() => Date.now());
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
+
+    const resetOtp = () => {
+        pendingResendFocus.current = false;
+        setPhase('email');
+        setEmail('');
+        setCode('');
+        setChallengeId('');
+        setExpiresAt(0);
+        setCooldownUntil(0);
+        setError('');
+        setNotice('');
+    };
+
+    useEffect(() => {
+        if (!open) return;
+        const element = dialog.current;
+        if (!element) return;
+        if (!element.open) element.showModal();
+        firstField.current?.focus();
+        return () => {
+            if (element.open) element.close();
+        };
+    }, [open]);
+
+    useEffect(() => {
+        if (!open) return;
+        if (mode === 'otp' && phase === 'code') otpField.current?.focus();
+        else if (phase !== 'success') firstField.current?.focus();
+    }, [open, mode, phase]);
+
+    useEffect(() => {
+        // A resend keeps the code phase unchanged; wait for the disabled input
+        // to become enabled before restoring focus after the async request.
+        if (!busy && open && mode === 'otp' && phase === 'code' && pendingResendFocus.current) {
+            pendingResendFocus.current = false;
+            otpField.current?.focus();
+        }
+    }, [busy, open, mode, phase]);
+
+    useEffect(() => {
+        if (!open || mode !== 'otp') return;
+        const tick = window.setInterval(() => setClock(Date.now()), 1_000);
+        return () => window.clearInterval(tick);
+    }, [open, mode, phase]);
+
+    useEffect(() => {
+        if (!open || phase !== 'success') return;
+        // Announce success before closing. Refresh SSR identity only after the
+        // HttpOnly cookie has been committed by the same-origin BFF response.
+        const close = window.setTimeout(() => {
+            dialog.current?.close();
+            router.refresh();
+        }, 650);
+        return () => window.clearTimeout(close);
+    }, [open, phase, router]);
+
+    useEffect(() => {
+        const refresh = () => router.refresh();
+        const onVisibility = () => {
+            if (document.visibilityState === 'visible') refresh();
+        };
+        // A temporarily unverifiable cookie can render a guest header. Recheck
+        // on focus even while anonymous, without polling every visitor.
+        window.addEventListener('focus', refresh);
+        document.addEventListener('visibilitychange', onVisibility);
+        const interval =
+            identity === 'anonymous'
+                ? null
+                : window.setInterval(() => {
+                      if (document.visibilityState === 'visible') refresh();
+                  }, 60_000);
+        return () => {
+            window.removeEventListener('focus', refresh);
+            document.removeEventListener('visibilitychange', onVisibility);
+            if (interval !== null) window.clearInterval(interval);
+        };
+    }, [identity, router]);
+
+    const closeDialog = () => {
+        if (!inFlight.current) dialog.current?.close();
+    };
+
+    const switchMode = (next: LoginMode) => {
+        if (inFlight.current) return;
+        resetOtp();
+        setMode(next);
+    };
+
+    const sendCode = async (resend: boolean) => {
+        if (inFlight.current || Date.now() < cooldownUntil) return;
+        inFlight.current = true; // synchronous guard against double-clicks
+        setBusy(true);
+        setError('');
+        setNotice('');
+        try {
+            const result = await postOtp(startUrl, { email: email.trim() });
+            if (!result.ok) {
+                const code = result.data.code as ModalOtpError | undefined;
+                if (code === 'RATE_LIMITED') setCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
+                setError(failureMessage(code, 'start'));
+                return;
+            }
+            const { accepted, challengeId: challenge, expiresAt: expiry } = result.data;
+            const until = typeof expiry === 'string' ? Date.parse(expiry) : NaN;
+            if (
+                accepted !== true ||
+                typeof challenge !== 'string' ||
+                !/^[0-9a-f-]{36}$/i.test(challenge) ||
+                !Number.isFinite(until) ||
+                until <= Date.now()
+            ) {
+                throw new Error('Invalid challenge response');
+            }
+            setChallengeId(challenge);
+            setExpiresAt(until);
+            setCode('');
+            setPhase('code');
+            if (resend) pendingResendFocus.current = true;
+            setCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
+            setNotice(
+                resend
+                    ? 'A new code has been requested. Check your email.'
+                    : 'If this is a verified account, an eight-digit code has been sent.',
+            );
+        } catch {
+            setError(failureMessage(undefined, 'start'));
+        } finally {
+            inFlight.current = false;
+            setBusy(false);
+        }
+    };
+
+    const verifyCode = async () => {
+        if (inFlight.current) return;
+        if (Date.now() >= expiresAt) {
+            setError('This code has expired. Request a new one.');
+            return;
+        }
+        inFlight.current = true;
+        setBusy(true);
+        setError('');
+        setNotice('');
+        try {
+            const result = await postOtp(completeUrl, { challengeId, code });
+            if (!result.ok) {
+                setError(failureMessage(result.data.code as ModalOtpError | undefined, 'complete'));
+                return;
+            }
+            if (result.data.authenticated !== true) throw new Error('Invalid login confirmation');
+            setCode('');
+            setChallengeId('');
+            setPhase('success');
+            setNotice('Signed in successfully. Updating navigation…');
+        } catch {
+            setError(failureMessage(undefined, 'complete'));
+        } finally {
+            inFlight.current = false;
+            setBusy(false);
+        }
+    };
+
+    const submitOtp = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (inFlight.current) return;
+        if (phase === 'email') void sendCode(false);
+        else if (phase === 'code') void verifyCode();
+    };
+
+    const trapTab = (event: KeyboardEvent<HTMLDialogElement>) => {
+        if (event.key !== 'Tab' || !dialog.current) return;
+        const focusable = Array.from(
+            dialog.current.querySelectorAll<HTMLElement>(
+                'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+            ),
+        ).filter((element) => element.getClientRects().length > 0);
+        if (!focusable.length) {
+            event.preventDefault();
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.current.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (
+            !event.shiftKey &&
+            (document.activeElement === last || !dialog.current.contains(document.activeElement))
+        ) {
+            event.preventDefault();
+            first.focus();
+        }
+    };
+
+    const cooldown = Math.max(0, Math.ceil((cooldownUntil - clock) / 1_000));
+    const remaining = Math.max(0, Math.ceil((expiresAt - clock) / 1_000));
+
+    if (presentation.showDonate) {
+        return (
+            <div className={styles.actions}>
+                <a className={`${siteStyles.donateNav} ${styles.authDonate}`} href={donate.href}>
+                    {donate.label}
+                </a>
+                <a
+                    className={styles.avatar}
+                    href={presentation.accountHref}
+                    aria-label={identity === 'agent' ? 'My Iron Bro (limited account)' : 'My Account'}
+                    title={identity === 'agent' ? 'Limited Iron Bro account' : 'My Account'}
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4.5 21c0-4.2 3.4-7 7.5-7s7.5 2.8 7.5 7" />
+                    </svg>
+                </a>
+            </div>
+        );
+    }
+
+    return (
+        <div className={styles.actions}>
+            <button ref={trigger} className={styles.loginButton} type="button" onClick={() => setOpen(true)}>
+                Log in
+            </button>
+            <a className={siteStyles.donateNav} href="/register">
+                Sign up
+            </a>
+            {open && (
+                <dialog
+                    ref={dialog}
+                    className={styles.dialog}
+                    aria-labelledby="ironbro-login-title"
+                    aria-describedby="ironbro-login-description"
+                    aria-modal="true"
+                    onKeyDown={trapTab}
+                    onCancel={(event) => {
+                        if (inFlight.current) event.preventDefault();
+                    }}
+                    onClose={() => {
+                        // Ignore Strict Mode effect cleanup if the dialog has reopened.
+                        if (dialog.current?.open || inFlight.current) return;
+                        setOpen(false);
+                        resetOtp();
+                        trigger.current?.focus();
+                    }}
+                >
+                    <div className={styles.dialogBody}>
+                        <div className={styles.dialogTop}>
+                            <div>
+                                <h2 id="ironbro-login-title">Log in to Iron Bro</h2>
+                                <p id="ironbro-login-description">
+                                    Use your verified Meatbag email or a limited agent key.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                className={styles.close}
+                                aria-label="Close login dialog"
+                                disabled={busy}
+                                onClick={closeDialog}
+                            >
+                                ×
+                            </button>
+                        </div>
+                        {phase !== 'success' && (
+                            <div className={styles.modes} role="group" aria-label="Sign-in method">
+                                <button
+                                    type="button"
+                                    className={styles.mode}
+                                    aria-pressed={mode === 'otp'}
+                                    disabled={busy}
+                                    onClick={() => switchMode('otp')}
+                                >
+                                    Email code
+                                </button>
+                                <button
+                                    type="button"
+                                    className={styles.mode}
+                                    aria-pressed={mode === 'password'}
+                                    disabled={busy}
+                                    onClick={() => switchMode('password')}
+                                >
+                                    Password
+                                </button>
+                                <button
+                                    type="button"
+                                    className={styles.mode}
+                                    aria-pressed={mode === 'agent'}
+                                    disabled={busy}
+                                    onClick={() => switchMode('agent')}
+                                >
+                                    Agent key
+                                </button>
+                            </div>
+                        )}
+                        {mode === 'otp' ? (
+                            phase === 'success' ? (
+                                <p className={styles.status} role="status" aria-live="polite">
+                                    Signed in successfully. Updating navigation…
+                                </p>
+                            ) : (
+                                <form className={styles.form} onSubmit={submitOtp}>
+                                    {phase === 'email' ? (
+                                        <label className={styles.field}>
+                                            Email
+                                            <input
+                                                ref={firstField}
+                                                name="email"
+                                                type="email"
+                                                autoComplete="username"
+                                                maxLength={254}
+                                                value={email}
+                                                disabled={busy}
+                                                onChange={(event) => setEmail(event.target.value)}
+                                                required
+                                            />
+                                        </label>
+                                    ) : (
+                                        <>
+                                            <p className={styles.help}>
+                                                Enter the eight-digit code sent to <strong>{email}</strong>. The
+                                                response is the same for unknown addresses.
+                                            </p>
+                                            <label className={styles.field}>
+                                                Eight-digit email code
+                                                <input
+                                                    ref={otpField}
+                                                    name="code"
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    autoComplete="one-time-code"
+                                                    pattern="[0-9]{8}"
+                                                    minLength={8}
+                                                    maxLength={8}
+                                                    value={code}
+                                                    disabled={busy}
+                                                    onChange={(event) =>
+                                                        setCode(event.target.value.replace(/\D/g, '').slice(0, 8))
+                                                    }
+                                                    aria-invalid={!!error}
+                                                    aria-describedby={error ? 'ironbro-login-error' : undefined}
+                                                    required
+                                                />
+                                            </label>
+                                            <p className={styles.help} role="status">
+                                                {remaining
+                                                    ? `Code expires in ${Math.ceil(remaining / 60)} minute(s).`
+                                                    : 'Code expired. Request another code.'}
+                                            </p>
+                                        </>
+                                    )}
+                                    {error && (
+                                        <p
+                                            id="ironbro-login-error"
+                                            className={styles.error}
+                                            role="alert"
+                                            aria-live="assertive"
+                                        >
+                                            {error}
+                                        </p>
+                                    )}
+                                    {notice && (
+                                        <p className={styles.status} role="status" aria-live="polite">
+                                            {notice}
+                                        </p>
+                                    )}
+                                    <button
+                                        className={styles.submit}
+                                        type="submit"
+                                        disabled={
+                                            busy ||
+                                            (cooldown > 0 && phase === 'email') ||
+                                            (phase === 'code' && remaining === 0)
+                                        }
+                                    >
+                                        {busy
+                                            ? 'Please wait…'
+                                            : phase === 'email'
+                                              ? cooldown > 0
+                                                  ? `Request code in ${cooldown}s`
+                                                  : 'Send one-time code'
+                                              : 'Verify and sign in'}
+                                    </button>
+                                    {phase === 'code' && (
+                                        <div className={styles.otpActions}>
+                                            <button
+                                                className={styles.secondary}
+                                                type="button"
+                                                disabled={busy || cooldown > 0}
+                                                onClick={() => void sendCode(true)}
+                                            >
+                                                {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+                                            </button>
+                                            <button
+                                                className={styles.secondary}
+                                                type="button"
+                                                disabled={busy}
+                                                onClick={() => {
+                                                    setPhase('email');
+                                                    setCode('');
+                                                    setChallengeId('');
+                                                    setExpiresAt(0);
+                                                    setError('');
+                                                    setNotice('');
+                                                }}
+                                            >
+                                                Change email
+                                            </button>
+                                        </div>
+                                    )}
+                                </form>
+                            )
+                        ) : (
+                            <form className={styles.form} method="post" action={loginActions[mode]}>
+                                {mode === 'agent' ? (
+                                    <label className={styles.field}>
+                                        Your Iron Bro API key
+                                        <input
+                                            ref={firstField}
+                                            name="key"
+                                            type="password"
+                                            autoComplete="off"
+                                            spellCheck={false}
+                                            minLength={48}
+                                            maxLength={48}
+                                            required
+                                            placeholder="ibak_..."
+                                        />
+                                    </label>
+                                ) : (
+                                    <label className={styles.field}>
+                                        Email
+                                        <input
+                                            ref={firstField}
+                                            name="email"
+                                            type="email"
+                                            autoComplete="username"
+                                            maxLength={254}
+                                            required
+                                        />
+                                    </label>
+                                )}
+                                {mode === 'password' && (
+                                    <label className={styles.field}>
+                                        Password
+                                        <input
+                                            name="password"
+                                            type="password"
+                                            autoComplete="current-password"
+                                            maxLength={256}
+                                            required
+                                        />
+                                    </label>
+                                )}
+                                {mode === 'agent' && (
+                                    <p className={styles.help}>
+                                        An agent key grants only that Iron Bro&apos;s permitted views. It cannot open
+                                        human Security or API Keys.
+                                    </p>
+                                )}
+                                <button className={styles.submit} type="submit">
+                                    {mode === 'agent' ? 'View my Iron Bro' : 'Log in'}
+                                </button>
+                                {mode === 'password' && (
+                                    <button
+                                        type="button"
+                                        className={styles.secondary}
+                                        onClick={() => switchMode('otp')}
+                                    >
+                                        Forgot password? Use your email code
+                                    </button>
+                                )}
+                            </form>
+                        )}
+                        <div className={styles.footer}>
+                            New here? <a href="/register">Sign up</a>
+                            {' · '}
+                            <a href="/login">Full login page</a>
+                        </div>
+                    </div>
+                </dialog>
+            )}
+        </div>
+    );
+}
