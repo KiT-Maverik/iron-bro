@@ -42,7 +42,7 @@ export async function queueAuthEmail(
         meatbagId,
         expiresAt,
         // Even unknown addresses perform identical authenticated encryption and one insert.
-        encryptedMessage: encrypt(JSON.stringify({ email, code })),
+        encryptedMessage: encrypt(JSON.stringify({ email: meatbagId ? email : 'unknown@invalid.invalid', code })),
     });
 }
 
@@ -54,11 +54,19 @@ export async function dispatchPendingAuthMail(): Promise<number> {
     // Lease one job under row lock; never hold DB transactions during provider I/O.
     const job = await db.transaction(async (tx) => {
         const [pending] = await tx
-            .select()
+            .select({
+                challengeId: MeatbagAuthMailOutbox_Table.challengeId,
+                encryptedMessage: MeatbagAuthMailOutbox_Table.encryptedMessage,
+                attempts: MeatbagAuthMailOutbox_Table.attempts,
+            })
             .from(MeatbagAuthMailOutbox_Table)
+            .innerJoin(MeatbagLoginOtps_Table,
+                eq(MeatbagAuthMailOutbox_Table.challengeId, MeatbagLoginOtps_Table.id))
             .where(
                 and(
                     sql`${MeatbagAuthMailOutbox_Table.meatbagId} IS NOT NULL`,
+                    isNull(MeatbagLoginOtps_Table.consumedAt),
+                    gt(MeatbagLoginOtps_Table.expiresAt, new Date()),
                     isNull(MeatbagAuthMailOutbox_Table.sentAt),
                     gt(MeatbagAuthMailOutbox_Table.expiresAt, new Date()),
                     lte(MeatbagAuthMailOutbox_Table.nextAttemptAt, new Date()),
