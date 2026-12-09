@@ -223,9 +223,7 @@ export async function anonymizeDueClosedReviews(max = 25): Promise<number> {
     // Manual retries are supported for one week; old hashes are not retained
     // indefinitely. Consent capabilities themselves expire after five minutes.
     await postgres.pool.query('DELETE FROM review_anonymization_consents WHERE expires_at < now()');
-    await postgres.pool.query(
-        "DELETE FROM review_anonymization_receipts WHERE created_at < now() - interval '7 days'",
-    );
+    await postgres.pool.query("DELETE FROM review_anonymization_receipts WHERE created_at < now() - interval '7 days'");
     let total = 0;
     for (let index = 0; index < max; index++) {
         const didWork = await transaction(async (client) => {
@@ -282,25 +280,35 @@ export async function replayAnonymizationTombstones(): Promise<void> {
 type DelayHours = WebAnonymizationPreference_UpdateRequest['autoAnonymizeAfterHours'];
 const asHours = (delay: string): DelayHours => {
     switch (delay) {
-        case '1h': return 1;
-        case '4h': return 4;
-        case '6h': return 6;
-        case '8h': return 8;
-        case '12h': return 12;
-        case '24h': return 24;
-        default: return null;
+        case '1h':
+            return 1;
+        case '4h':
+            return 4;
+        case '6h':
+            return 6;
+        case '8h':
+            return 8;
+        case '12h':
+            return 12;
+        case '24h':
+            return 24;
+        default:
+            return null;
     }
 };
-const asStored = (hours: DelayHours) => hours === null ? 'off' : hours + 'h';
+const asStored = (hours: DelayHours) => (hours === null ? 'off' : hours + 'h');
 type ScheduledReview = { id: string; name: string | null; status: 'completed' | 'cancelled'; anonymize_at: Date };
 async function readUpcoming(client: PgClient, userId: string) {
-    const rows = await client.query<ScheduledReview>(`
+    const rows = await client.query<ScheduledReview>(
+        `
         SELECT id,name,status,anonymize_at
         FROM review_sessions WHERE user_id=$1
           AND status IN ('completed','cancelled')
           AND anonymize_at IS NOT NULL AND anonymize_at > now()
         ORDER BY anonymize_at,id LIMIT 50
-    `, [userId]);
+    `,
+        [userId],
+    );
     return rows.rows.map((review) => ({
         reviewSessionId: review.id,
         name: review.name,
@@ -313,11 +321,15 @@ export async function getAnonymizationPreference(userId: string): Promise<WebAno
     try {
         await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
         const row = await client.query<{ anonymization_delay: string; owner_meatbag_id: string | null }>(
-            'SELECT anonymization_delay,owner_meatbag_id FROM ironbros WHERE user_id=$1', [userId],
+            'SELECT anonymization_delay,owner_meatbag_id FROM ironbros WHERE user_id=$1',
+            [userId],
         );
         if (!row.rows[0]?.owner_meatbag_id)
-            throw new McpHttpError(403, 'HUMAN_STEP_UP_UNAVAILABLE',
-                'Claim this Iron Bro with a verified human owner to view private retention settings.');
+            throw new McpHttpError(
+                403,
+                'HUMAN_STEP_UP_UNAVAILABLE',
+                'Claim this Iron Bro with a verified human owner to view private retention settings.',
+            );
         const output: WebAnonymizationPreference_Response = {
             ironbroId: userId,
             autoAnonymizeAfterHours: asHours(row.rows[0].anonymization_delay),
@@ -328,7 +340,9 @@ export async function getAnonymizationPreference(userId: string): Promise<WebAno
     } catch (error) {
         await client.query('ROLLBACK').catch(() => undefined);
         throw error;
-    } finally { client.release(); }
+    } finally {
+        client.release();
+    }
 }
 export async function updateAnonymizationPreference(
     userId: string,
@@ -341,15 +355,22 @@ export async function updateAnonymizationPreference(
             [userId],
         );
         if (!row.rows[0]?.owner_meatbag_id || row.rows[0].owner_meatbag_id !== verifiedHumanOwnerId)
-            throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED',
-                'Human owner changed or claim unavailable; authenticate and request fresh verification.');
+            throw new McpHttpError(
+                403,
+                'HUMAN_OWNER_CHANGED',
+                'Human owner changed or claim unavailable; authenticate and request fresh verification.',
+            );
         if (asHours(row.rows[0].anonymization_delay) !== input.expectedAutoAnonymizeAfterHours)
-            throw new McpHttpError(409, 'ANONYMIZATION_POLICY_CONFLICT',
-                'Preference changed; reload Privacy settings before requesting a new confirmation.');
-        await client.query(
-            'UPDATE ironbros SET anonymization_delay=$1 WHERE user_id=$2 AND owner_meatbag_id=$3',
-            [asStored(input.autoAnonymizeAfterHours), userId, verifiedHumanOwnerId],
-        );
+            throw new McpHttpError(
+                409,
+                'ANONYMIZATION_POLICY_CONFLICT',
+                'Preference changed; reload Privacy settings before requesting a new confirmation.',
+            );
+        await client.query('UPDATE ironbros SET anonymization_delay=$1 WHERE user_id=$2 AND owner_meatbag_id=$3', [
+            asStored(input.autoAnonymizeAfterHours),
+            userId,
+            verifiedHumanOwnerId,
+        ]);
         return {
             ironbroId: userId,
             autoAnonymizeAfterHours: input.autoAnonymizeAfterHours,

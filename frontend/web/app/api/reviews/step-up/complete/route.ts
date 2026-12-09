@@ -70,8 +70,10 @@ export async function POST(request: NextRequest) {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
-                    challengeId: flow.challengeId, code,
-                    action: flow.action, payload: flow.payload,
+                    challengeId: flow.challengeId,
+                    code,
+                    action: flow.action,
+                    payload: flow.payload,
                 }),
             });
             if (!verified.ok) return fail();
@@ -95,9 +97,15 @@ export async function POST(request: NextRequest) {
                 'Protected backups may still contain earlier copies until expiry.',
                 'The token expires: ' + result.expiresAt,
             ].join('\n');
-            return finish(page('Review anonymization approved',
-                '<p>Copy this one-use approval into your agent conversation only. Never store it in code.</p>' +
-                '<textarea readonly rows="12" cols="78">' + escape(prompt) + '</textarea>'));
+            return finish(
+                page(
+                    'Review anonymization approved',
+                    '<p>Copy this one-use approval into your agent conversation only. Never store it in code.</p>' +
+                        '<textarea readonly rows="12" cols="78">' +
+                        escape(prompt) +
+                        '</textarea>',
+                ),
+            );
         }
         if (flow.action === 'safeguard-update' || flow.action === 'anonymization-update') {
             const completed = await completeSettingsAction(

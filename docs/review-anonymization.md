@@ -97,7 +97,7 @@ fails, the local transaction rolls back, but the tombstone remains. Subsequent
 startup/recovery replay may **complete the already-human-authorized deletion**
 without another MCP call, including after the caller received a transient
 error. Do not promise that a failed operation remains undeleted: the actual
-contract is privacy-preserving *eventual completion*. The independently
+contract is privacy-preserving _eventual completion_. The independently
 durable ledger must not be removed or rolled back to mask a local failure.
 Any client may retry the same idempotency key, but must not equate a transient
 failure to revocation of granted deletion consent. A successful idempotency

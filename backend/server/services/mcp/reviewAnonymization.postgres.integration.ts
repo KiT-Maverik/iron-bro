@@ -276,10 +276,14 @@ test('delay is captured on cancellation and cannot be changed retroactively', as
         )
     ).rows[0]!;
     assert.equal((snapshot.anonymize_at.getTime() - snapshot.closed_at.getTime()) / 3600000, 1);
-    await updateAnonymizationPreference(owner, {
-        expectedAutoAnonymizeAfterHours: 1,
-        autoAnonymizeAfterHours: 24,
-    }, ownerHumanId);
+    await updateAnonymizationPreference(
+        owner,
+        {
+            expectedAutoAnonymizeAfterHours: 1,
+            autoAnonymizeAfterHours: 24,
+        },
+        ownerHumanId,
+    );
     assert.equal((await getAnonymizationPreference(owner)).autoAnonymizeAfterHours, 24);
     const after = (
         await query<{ anonymize_at: Date }>('SELECT anonymize_at FROM review_sessions WHERE id=$1', [reviewSessionId])
@@ -447,15 +451,24 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
     const initial = await supertest(app).get(api).set(auth(firstBearer));
     assert.equal(initial.status, 200);
     assert.deepEqual(WebAnonymizationPreference_Response_Schema.parse(initial.body), {
-        ironbroId: owner, autoAnonymizeAfterHours: null, upcomingClosedReviews: [],
+        ironbroId: owner,
+        autoAnonymizeAfterHours: null,
+        upcomingClosedReviews: [],
     });
     const otherInitial = await supertest(app).get(api).set(auth(secondBearer));
     assert.equal(otherInitial.status, 200);
     assert.equal(otherInitial.body.ironbroId, otherUser);
     assert.equal(otherInitial.body.autoAnonymizeAfterHours, null);
-    assert.equal((await supertest(app).put(api).set(auth(firstBearer)).send({
-        autoAnonymizeAfterHours: 4, expectedAutoAnonymizeAfterHours: null,
-    })).status, 403, 'a browser bearer cannot change preferences without human OTP');
+    assert.equal(
+        (
+            await supertest(app).put(api).set(auth(firstBearer)).send({
+                autoAnonymizeAfterHours: 4,
+                expectedAutoAnonymizeAfterHours: null,
+            })
+        ).status,
+        403,
+        'a browser bearer cannot change preferences without human OTP',
+    );
 
     const oldEnv = {
         apiKey: process.env.IRON_BRO_RESEND_API_KEY,
@@ -496,12 +509,14 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
         const proof = await approve(payload);
         // Another Iron Bro, though it belongs to the same Meatbag, cannot
         // consume the proof scoped to this web session and Iron Bro ID.
-        const wrongSession = await supertest(app).put(api)
+        const wrongSession = await supertest(app)
+            .put(api)
             .set(auth(secondBearer))
             .set('x-ironbro-human-stepup', proof)
             .send(payload);
         assert.equal(wrongSession.status, 403);
-        const changed = await supertest(app).put(api)
+        const changed = await supertest(app)
+            .put(api)
             .set(auth(firstBearer))
             .set('x-ironbro-human-stepup', proof)
             .send(payload);
@@ -511,13 +526,16 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
         // Pre-existing completed/cancelled reviews retain their close-time
         // snapshot: enabling a timer never retroactively modifies them.
         const oldClosed = await query<{ anonymize_at: Date | null }>(
-            'SELECT anonymize_at FROM review_sessions WHERE id=$1', [historical.reviewSessionId],
+            'SELECT anonymize_at FROM review_sessions WHERE id=$1',
+            [historical.reviewSessionId],
         );
         assert.equal(oldClosed.rows[0]?.anonymize_at, null);
-        const planned = (await query<{ id: string }>(
-            "INSERT INTO review_sessions(user_id,name,created_tier,status,visibility) VALUES ($1,'Future-close review','premium','open','private') RETURNING id",
-            [owner],
-        )).rows[0]!.id;
+        const planned = (
+            await query<{ id: string }>(
+                "INSERT INTO review_sessions(user_id,name,created_tier,status,visibility) VALUES ($1,'Future-close review','premium','open','private') RETURNING id",
+                [owner],
+            )
+        ).rows[0]!.id;
         await closeReview(planned);
         const schedule = await supertest(app).get(api).set(auth(firstBearer));
         assert.equal(schedule.status, 200);
@@ -528,21 +546,32 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
         assert.equal(upcoming.status, 'cancelled');
         assert.equal(upcoming.name, 'Future-close review');
         assert.match(upcoming.anonymizeAt, /^\d{4}-\d{2}-\d{2}T/);
-        const stored = (await query<{ closed_at: Date; anonymize_at: Date }>(
-            'SELECT closed_at,anonymize_at FROM review_sessions WHERE id=$1', [planned],
-        )).rows[0]!;
-        assert.equal(stored.anonymize_at.getTime()-stored.closed_at.getTime(), 4*60*60*1000);
-        assert.equal(values.upcomingClosedReviews.some((row) =>
-            row.reviewSessionId === historical.reviewSessionId), false);
+        const stored = (
+            await query<{ closed_at: Date; anonymize_at: Date }>(
+                'SELECT closed_at,anonymize_at FROM review_sessions WHERE id=$1',
+                [planned],
+            )
+        ).rows[0]!;
+        assert.equal(stored.anonymize_at.getTime() - stored.closed_at.getTime(), 4 * 60 * 60 * 1000);
+        assert.equal(
+            values.upcomingClosedReviews.some((row) => row.reviewSessionId === historical.reviewSessionId),
+            false,
+        );
 
         // Must still validate against the latest value *after* OTP approval.
         const staleProof = await approve(payload);
-        const stale = await supertest(app).put(api).set(auth(firstBearer))
-            .set('x-ironbro-human-stepup', staleProof).send(payload);
+        const stale = await supertest(app)
+            .put(api)
+            .set(auth(firstBearer))
+            .set('x-ironbro-human-stepup', staleProof)
+            .send(payload);
         assert.equal(stale.status, 409);
         assert.equal(stale.body.code, 'ANONYMIZATION_POLICY_CONFLICT');
-        const replay = await supertest(app).put(api).set(auth(firstBearer))
-            .set('x-ironbro-human-stepup', proof).send(payload);
+        const replay = await supertest(app)
+            .put(api)
+            .set(auth(firstBearer))
+            .set('x-ironbro-human-stepup', proof)
+            .send(payload);
         assert.equal(replay.status, 403, 'an already-consumed proof cannot be replayed');
         const otherSchedule = await supertest(app).get(api).set(auth(secondBearer));
         assert.equal(otherSchedule.body.upcomingClosedReviews.length, 0);

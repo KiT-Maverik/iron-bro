@@ -6,7 +6,9 @@ import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../service
 import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
 import { getReviewSession } from '../services/mcp/reviewSession.service.js';
 import {
-    issueReviewAnonymizationConsent, getAnonymizationPreference, updateAnonymizationPreference,
+    issueReviewAnonymizationConsent,
+    getAnonymizationPreference,
+    updateAnonymizationPreference,
 } from '../services/mcp/reviewAnonymization.service.js';
 import {
     WebSafeguardPolicy_UpdateRequest_Schema,
@@ -138,8 +140,11 @@ webSecurityGrantRouter.post(
         if (action === 'review-anonymize') {
             const review = await getReviewSession(payload, req.webUserId!);
             if (review.review.status === 'open')
-                throw new McpHttpError(409, 'REVIEW_NOT_CLOSED',
-                    'Close the review with close_review before irreversible anonymization.');
+                throw new McpHttpError(
+                    409,
+                    'REVIEW_NOT_CLOSED',
+                    'Close the review with close_review before irreversible anonymization.',
+                );
         }
         if (action === 'security-grant') {
             const { signals } = await getEligibleSecurityGrantSignals(payload.requestId, req.webUserId!);
@@ -211,9 +216,7 @@ webSecurityGrantRouter.get(
     '/api/web/privacy/anonymization',
     endpoint(async (req) => {
         await ensureStepUpSupported(req.webUserId!);
-        return WebAnonymizationPreference_Response_Schema.parse(
-            await getAnonymizationPreference(req.webUserId!),
-        );
+        return WebAnonymizationPreference_Response_Schema.parse(await getAnonymizationPreference(req.webUserId!));
     }),
 );
 webSecurityGrantRouter.put(
