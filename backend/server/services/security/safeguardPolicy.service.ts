@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { Ironbros_Table, IronbroSafeguardPolicies_Table } from '@iron-bro/db/restricted';
-import { signalCategoryCodeValues, signalCategoryLabels, type SignalCategory } from '@iron-bro/db/safe';
+import { signalCategoryCodeValues, signalCategoryLabels } from '@iron-bro/db/safe';
 import type { WebSafeguardPolicy_UpdateRequest, WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
