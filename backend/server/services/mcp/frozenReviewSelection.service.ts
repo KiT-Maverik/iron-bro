@@ -43,8 +43,8 @@ import {
 } from './reviewAssignments.service.js';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type FrozenInput = Omit<McpSignalQuery, 'cursor'> & {
-    /** Optional exact caller-ordered catalog selection, distinct from scalar signalId. */
+type FrozenInput = Omit<McpSignalQuery, 'cursor' | 'signalId'> & {
+    /** Optional exact caller-ordered catalog selection. */
     signalIds?: string[];
     idempotencyKey: string;
     batchSize?: number;
@@ -121,14 +121,11 @@ export async function createFrozenReviewSelection(
         sampling,
         ...raw
     } = input;
-    if (raw.signalId !== undefined && explicitSignalIds !== undefined)
-        throw new McpHttpError(400, 'INVALID_FILTERS', 'Choose signalId or signalIds, never both');
     if (explicitSignalIds && sampling)
         throw new McpHttpError(400, 'INVALID_FILTERS', 'Exact signalIds cannot be combined with sampling');
     if (explicitSignalIds && selectionLimit !== null && selectionLimit < explicitSignalIds.length)
         throw new McpHttpError(400, 'INVALID_SELECTION_LIMIT', 'selectionLimit cannot truncate explicit signalIds');
-    // Keep historical scalar fingerprints byte-for-byte stable. Only new list
-    // intents include signalIds; deduplicated lists replay under the same key.
+    // Canonicalize explicit ordered IDs before computing replay fingerprints.
     const fingerprint = issuanceFingerprint({
         queryIntent: {
             ...raw,
@@ -142,11 +139,11 @@ export async function createFrozenReviewSelection(
         isPremium,
     });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
-    if (!explicitSignalIds && !raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
+    if (!explicitSignalIds && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
         throw new McpHttpError(
             400,
             'FILTER_REQUIRED',
-            'Specify a category, area, set, signal, signalIds, or Review Profile',
+            'Specify a category, area, set, signalIds, or Review Profile',
         );
     if (sampling && !isPremium)
         throw new McpHttpError(

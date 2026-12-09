@@ -262,9 +262,8 @@ test('explicit selection rejects any missing or filter-mismatched member without
     }
 });
 
-test('explicit list disallows sampling, scalar coexistence and silent selectionLimit truncation', async () => {
+test('explicit list disallows sampling and silent selectionLimit truncation', async () => {
     const pairs = [
-        [{ signalIds: [ids.signals[0]], signalId: ids.signals[1] }, 'INVALID_FILTERS'],
         [{ signalIds: [ids.signals[0]], sampling: { mode: 'random' } }, 'INVALID_FILTERS'],
         [{ signalIds: [ids.signals[0], ids.signals[1]], selectionLimit: 1 }, 'INVALID_SELECTION_LIMIT'],
         [{ signalIds: [] }, 'INVALID_FILTERS'],
@@ -275,7 +274,7 @@ test('explicit list disallows sampling, scalar coexistence and silent selectionL
         await assert.rejects(newSelection(owner, { setId: undefined, ...options }), isCode(code));
 });
 
-test('explicit idempotency uses canonical first-occurrence order without changing scalar replay', async () => {
+test('explicit idempotency uses canonical first-occurrence order and supports singleton replay', async () => {
     await retireFixture(owner);
     const [a, b] = ids.signals;
     const key = randomUUID();
@@ -295,11 +294,11 @@ test('explicit idempotency uses canonical first-occurrence order without changin
         snapshot.map((item) => item.signalId),
         [a, b],
     );
-    const scalarKey = randomUUID();
+    const singletonKey = randomUUID();
     await retireFixture(owner);
-    const scalar = await createFrozenReviewSelection({ signalId: a, idempotencyKey: scalarKey }, owner, true);
-    const scalarReplay = await createFrozenReviewSelection({ signalId: a, idempotencyKey: scalarKey }, owner, true);
-    assert.equal(scalarReplay.reviewSessionId, scalar.reviewSessionId);
+    const singleton = await createFrozenReviewSelection({ signalIds: [a], idempotencyKey: singletonKey }, owner, true);
+    const replaySingleton = await createFrozenReviewSelection({ signalIds: [a], idempotencyKey: singletonKey }, owner, true);
+    assert.equal(replaySingleton.reviewSessionId, singleton.reviewSessionId);
 });
 
 test('distributed explicit selection partitions exactly the caller ordered unique population', async () => {
