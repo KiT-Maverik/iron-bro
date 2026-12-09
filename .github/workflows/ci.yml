@@ -82,6 +82,14 @@ jobs:
 
             # Run before build: Next.js rewrites the tracked next-env.d.ts during
             # production compilation, which must not affect source formatting.
+            - name: Diagnose SQL schema in checkout
+              if: steps.tier.outputs.value == 'production'
+              run: |
+                  echo "HEAD source:"
+                  git show HEAD:shared/db/src/tables/registrationDraft.table.ts | sed -n '136,151p'
+                  echo "Working tree source:"
+                  sed -n '136,151p' shared/db/src/tables/registrationDraft.table.ts
+
             - name: Check changed-file formatting
               if: steps.tier.outputs.value == 'production'
               env:
