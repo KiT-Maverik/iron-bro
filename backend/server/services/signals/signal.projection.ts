@@ -65,7 +65,12 @@ export function projectSignalNested<T extends { reporterPersona?: unknown; suppo
 ) {
     if (Object.hasOwn(signal, 'reporter'))
         throw new z.ZodError([
-            { code: 'unrecognized_keys', keys: ['reporter'], path: [], message: 'Retired reporter identity field cannot be published' },
+            {
+                code: 'unrecognized_keys',
+                keys: ['reporter'],
+                path: [],
+                message: 'Retired reporter identity field cannot be published',
+            },
         ]);
     return {
         ...signal,
