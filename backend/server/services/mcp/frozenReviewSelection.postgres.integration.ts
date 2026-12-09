@@ -1239,6 +1239,7 @@ test('owner-first concurrent report/next_batch and unrelated-owner issuance keep
     // the owner BEFORE taking any scoring lock or touching its review.
     // Unrelated B can issue DISJOINT signals in the meantime. This would
     // time out with a global issuance scoring mutex.
+    const nextSignalCountBefore = await countServed(ids.signals[1]!);
     const unrelated = await newSelection(another, {
         setId: undefined,
         signalIds: ids.signals.slice(10, 12),
@@ -1279,5 +1280,5 @@ test('owner-first concurrent report/next_batch and unrelated-owner issuance keep
         .from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, next.requestId));
     assert.ok(check?.revision, 'the next batch still pins the exact published revision');
-    assert.equal(await countServed(next.signalIds[0]!), 1);
+    assert.equal(await countServed(next.signalIds[0]!), nextSignalCountBefore + 1);
 });
