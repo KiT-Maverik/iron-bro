@@ -5,6 +5,7 @@ import {
     getPendingSignals,
     closeReview,
     getReviewSession,
+    getReviewSessionResults,
 } from '@iron-bro/api/mcp';
 import { MCP_TOOL_DEFINITIONS } from '@iron-bro/contracts/mcp';
 import type {
@@ -13,6 +14,7 @@ import type {
     GetPendingSignals_Input,
     CloseReview_Input,
     GetReviewSession_Input,
+    GetReviewSessionResults_Input,
 } from '@iron-bro/contracts/mcp';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { mcpToolFailure, mcpToolSuccess, requireMcpApiContext, type McpInvocationContext } from '../toolTransport';
@@ -38,6 +40,13 @@ export const handleCloseReview = (input: CloseReview_Input, ctx?: McpInvocationC
 export const handleGetReviewSession = (input: GetReviewSession_Input, ctx?: McpInvocationContext) =>
     invoke(() => getReviewSession(input, requireMcpApiContext(ctx)));
 
+export const handleGetReviewSessionResults = (input: GetReviewSessionResults_Input, ctx?: McpInvocationContext) =>
+    invoke(() => getReviewSessionResults(input, requireMcpApiContext(ctx)));
+
+export function registerGetReviewSessionResults(server: McpServer) {
+    const tool = MCP_TOOL_DEFINITIONS.get_review_session_results;
+    server.registerTool(tool.name, tool, (input, ctx) => handleGetReviewSessionResults(input, ctx));
+}
 export function registerStartReview(server: McpServer) {
     const tool = MCP_TOOL_DEFINITIONS.start_review;
     server.registerTool(tool.name, tool, (input, ctx) => handleStartReview(input, ctx));

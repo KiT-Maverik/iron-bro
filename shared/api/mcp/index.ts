@@ -17,6 +17,8 @@ import {
     GetPendingSignalsApi_Response_Schema,
     CloseReviewApi_Request_Schema,
     CloseReviewApi_Response_Schema,
+    GetReviewSessionResultsApi_Request_Schema,
+    GetReviewSessionResultsApi_Response_Schema,
     GetReviewSessionApi_Request_Schema,
     GetReviewSessionApi_Response_Schema,
     GetPrivateSetsApi_Request_Schema,
@@ -52,6 +54,7 @@ import type {
     GetCurrentReviewSessionApi_Request,
     GetPendingSignalsApi_Request,
     CloseReviewApi_Request,
+    GetReviewSessionResultsApi_Request,
     GetReviewSessionApi_Request,
     GetPrivateSetsApi_Request,
     SavePrivateSetApi_Request,
@@ -128,6 +131,13 @@ export const getReviewSession = (input: GetReviewSessionApi_Request, context: Mc
         mcpApiRoutes.getReviewSession,
         GetReviewSessionApi_Request_Schema.parse(input),
         GetReviewSessionApi_Response_Schema,
+    );
+export const getReviewSessionResults = (input: GetReviewSessionResultsApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getReviewSessionResults,
+        GetReviewSessionResultsApi_Request_Schema.parse(input),
+        GetReviewSessionResultsApi_Response_Schema,
     );
 export const getPrivateSets = (input: GetPrivateSetsApi_Request, context: McpApiContext) =>
     postMcpApi(

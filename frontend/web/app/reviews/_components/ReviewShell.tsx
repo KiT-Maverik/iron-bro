@@ -27,6 +27,7 @@ export function ReviewShell({ children, title, subtitle }: { children: ReactNode
                         <Link href="/reviews/profiles">Review Profiles</Link>
                         <Link href="/reviews/sets">Private Sets</Link>
                         <Link href="/reviews/compare">Compare reviews</Link>
+                        <Link href="/reviews/viewer">Offline JSON viewer</Link>
                     </nav>
                     {children}
                 </div>

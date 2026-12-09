@@ -16,6 +16,7 @@ export {
     registerGetPendingSignals,
     registerCloseReview,
     registerGetReviewSession,
+    registerGetReviewSessionResults,
 } from './reviewSessions/reviewSessions';
 
 export { registerGetPrivateSets, registerSavePrivateSet, registerDeletePrivateSet } from './privateSets/privateSets';

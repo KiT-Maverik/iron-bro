@@ -24,6 +24,7 @@ import {
     GetReviewSession_Input_Schema,
     GetReviewSession_Output_Schema,
 } from './reviewSessions';
+import { GetReviewSessionResults_Input_Schema, GetReviewSessionResults_Output_Schema } from './reviewResults';
 import {
     GetPrivateSets_Input_Schema,
     GetPrivateSets_Output_Schema,
@@ -178,6 +179,15 @@ export const MCP_TOOL_DEFINITIONS = {
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
 
+    get_review_session_results: {
+        name: 'get_review_session_results',
+        title: 'Read completed or cancelled review check outcomes',
+        description:
+            'Authenticated, owner-only and strictly READ-ONLY. Paginate checks in a completed or cancelled review; this does not issue signals, report findings or change served/stats. Each result refers to the revision ACTUALLY issued; null revision means historical unknown, never current content. Pending/skipped/withheld remain distinct. INVALID_ARGUMENTS (400): fix UUID/page/pageSize; REVIEW_NOT_FOUND (404): resource missing or not owned, use your own review ID; REVIEW_NOT_CLOSED (409): finish reports or follow close_review human-consent warnings first; ISSUED_REVISION_UNAVAILABLE or REVIEW_STATISTICS_MISMATCH (409): ask support to repair history; REVIEW_TOO_LARGE (413): review exceeds bounded results format; INTERNAL_ERROR (500): transient backend issue, retry after recovery. Never include project data or tokens.',
+        inputSchema: GetReviewSessionResults_Input_Schema,
+        outputSchema: GetReviewSessionResults_Output_Schema,
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    },
     get_private_sets: {
         name: 'get_private_sets',
         title: 'Read my private signal collections',
