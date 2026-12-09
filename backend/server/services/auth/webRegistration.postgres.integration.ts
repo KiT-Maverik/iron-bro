@@ -373,6 +373,18 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
         200,
         'Restricted agent sessions retain own read-only review history',
     );
+    assert.equal(
+        (await supertest(app).get('/api/web/reporter-profile')
+            .set('authorization', 'Bearer ' + agentBearer)).status,
+        403,
+        'A restricted agent session cannot read the human owner reporter identity',
+    );
+    assert.equal(
+        (await supertest(app).get('/api/web/private-sets')
+            .set('authorization', 'Bearer ' + agentBearer)).status,
+        403,
+        'A restricted agent session cannot read owner-only private sets',
+    );
 
     const [review] = await db.insert(ReviewSessions_Table)
         .values({ userId: ironbroId, name: 'Cross-feature registration review' })
