@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { ReportCheck_Schema, Report_Input_Schema } from '@iron-bro/contracts/mcp';
+
 import { qaContent } from './qa.content';
 import { buildQaAgentPrompt } from './qaAgentPrompt';
 
@@ -45,21 +47,59 @@ test('privacy content documents the contracts without legacy identity or notes p
     assert.match(privacyAnswer('source-access'), /other tools/i);
 
     const structured = privacyAnswer('structured-report-data');
-    assert.match(structured, /signal IDs/i);
-    assert.match(structured, /model provenance/i);
-    assert.match(structured, /bounded technology facets/i);
+    assert.match(structured, /per-check signalId/i);
+    assert.match(structured, /optional per-check modelProvenance/i);
+    assert.match(structured, /all six bounded technology facets/i);
+    assert.match(structured, /Human validation is not an accepted MCP report input field/i);
     assert.match(structured, /userNote and signalFeedbackNote fields are rejected/);
     assert.match(structured, /not a current universal guarantee/i);
 
     assert.match(privacyAnswer('partial-disclosure'), /24 hours/);
     assert.match(privacyAnswer('partial-disclosure'), /private review or an unlisted link does not mean/);
-    assert.match(privacyAnswer('security-identity-consent'), /trusted SEC/i);
-    assert.match(privacyAnswer('security-identity-consent'), /one-time Security step-up/i);
-    assert.doesNotMatch(privacyAnswer('security-identity-consent'), /public personal profile.*trigger/i);
+    const safeguard = privacyAnswer('security-identity-consent');
+    assert.match(safeguard, /trusted SEC/i);
+    assert.match(safeguard, /one-time Security step-up/i);
+    assert.match(safeguard, /one-use human OTP\/step-up proof/i);
+    assert.match(safeguard, /one-hour\) JWT grant/i);
+    assert.match(safeguard, /JWT is not consumed on first use/i);
+    assert.match(safeguard, /changed owner invalidates the grant/i);
+    assert.doesNotMatch(safeguard, /one-use grant|single-use JWT|grant is consumed on first use/i);
+    assert.doesNotMatch(safeguard, /public personal profile.*trigger/i);
 
     const shared = privacyAnswer('private-history');
     assert.match(shared, /bearer credential/i);
     assert.match(shared, /owner-scoped/i);
+});
+
+test('the Q&A report-input field list matches the strict MCP schema, not database-only analytics', () => {
+    assert.deepEqual(Object.keys(ReportCheck_Schema.shape).sort(), [
+        'signalId',
+        'checkStatus',
+        'finding',
+        'userVerdict',
+        'agentSuggestedVerdict',
+        'fixStatus',
+        'signalFeedback',
+        'modelProvenance',
+    ].sort());
+    assert.equal('humanValidation' in ReportCheck_Schema.shape, false);
+    assert.deepEqual(Object.keys(Report_Input_Schema.shape).sort(), [
+        'requestId',
+        'checks',
+        'projectContext',
+        'idempotencyKey',
+        'securityAuthorizationToken',
+    ].sort());
+    const validSkippedCheck = {
+        signalId: '00000000-0000-4000-8000-000000000001',
+        checkStatus: 'skipped',
+        finding: 'skipped',
+        userVerdict: 'skipped',
+        fixStatus: 'skipped',
+        signalFeedback: 'not-evaluated',
+    };
+    assert.equal(ReportCheck_Schema.safeParse(validSkippedCheck).success, true);
+    assert.equal(ReportCheck_Schema.safeParse({ ...validSkippedCheck, humanValidation: 'validated' }).success, false);
 });
 
 test('unreleased privacy features and backup risks are labeled without fictional guarantees', () => {
