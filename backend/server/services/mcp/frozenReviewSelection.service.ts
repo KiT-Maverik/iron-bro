@@ -665,13 +665,13 @@ export async function issueFrozenReviewBatch(
                     })
                     .returning({ id: SignalDeliveries_Table.id });
                 if (!delivery) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Delivery insert failed');
-                await tx
-                    .insert(ReviewChecks_Table)
-                    .values(signalIds.map((signalId) => ({
+                await tx.insert(ReviewChecks_Table).values(
+                    signalIds.map((signalId) => ({
                         signalDeliveryId: delivery.id,
                         signalId,
                         signalRevisionId: revisions.get(signalId)!,
-                    })));
+                    })),
+                );
                 await recordReviewIssuance(tx, session.id, signalIds);
                 await tx
                     .insert(SignalStatistics_Table)

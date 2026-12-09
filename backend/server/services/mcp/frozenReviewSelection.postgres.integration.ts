@@ -1038,7 +1038,11 @@ test('issued text is revision-pinned; later edits affect only not-yet-issued pos
     const firstId = selected[0]!;
     const lastId = selected[10]!;
     const original = await db
-        .select({ id: Signals_Table.id, detection: Signals_Table.detection, revisionId: Signals_Table.publishedRevisionId })
+        .select({
+            id: Signals_Table.id,
+            detection: Signals_Table.detection,
+            revisionId: Signals_Table.publishedRevisionId,
+        })
         .from(Signals_Table)
         .where(inArray(Signals_Table.id, [firstId, lastId]));
     const initial = new Map(original.map((row) => [row.id, row]));
@@ -1047,12 +1051,16 @@ test('issued text is revision-pinned; later edits affect only not-yet-issued pos
     await db.update(Signals_Table).set({ detection: beforeIssue }).where(eq(Signals_Table.id, firstId));
     const [published] = await db
         .select({ id: Signals_Table.publishedRevisionId })
-        .from(Signals_Table).where(eq(Signals_Table.id, firstId));
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, firstId));
     assert.notEqual(published!.id, initial.get(firstId)!.revisionId);
 
     const issuanceKey = randomUUID();
     const first = await issueFrozenReviewBatch(frozen.reviewSessionId, owner, issuanceKey);
-    const issued = await nextReviewBatch({ reviewSessionId: frozen.reviewSessionId, idempotencyKey: issuanceKey }, owner);
+    const issued = await nextReviewBatch(
+        { reviewSessionId: frozen.reviewSessionId, idempotencyKey: issuanceKey },
+        owner,
+    );
     assert.equal(issued.status, 'delivery');
     assert.equal(issued.signals[0]?.detection, beforeIssue);
     assert.equal(issued.signals[0]?.signalRevisionId, published!.id);
@@ -1062,34 +1070,46 @@ test('issued text is revision-pinned; later edits affect only not-yet-issued pos
     const futureText = 'New version for not-yet-issued final position';
     await db.update(Signals_Table).set({ detection: afterIssue }).where(eq(Signals_Table.id, firstId));
     await db.update(Signals_Table).set({ detection: futureText }).where(eq(Signals_Table.id, lastId));
-    const [statBefore] = await db.select({ count: SignalStatistics_Table.count })
+    const [statBefore] = await db
+        .select({ count: SignalStatistics_Table.count })
         .from(SignalStatistics_Table)
-        .where(and(
-            eq(SignalStatistics_Table.signalId, firstId),
-            eq(SignalStatistics_Table.parameter, 'delivery'),
-            eq(SignalStatistics_Table.value, 'served'),
-        ));
+        .where(
+            and(
+                eq(SignalStatistics_Table.signalId, firstId),
+                eq(SignalStatistics_Table.parameter, 'delivery'),
+                eq(SignalStatistics_Table.value, 'served'),
+            ),
+        );
     const pending = await getPendingReviewSignals({ reviewSessionId: frozen.reviewSessionId }, owner);
     assert.equal(pending.deliveries[0]?.signals[0]?.detection, beforeIssue);
     assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionId, published!.id);
-    const retried = await nextReviewBatch({ reviewSessionId: frozen.reviewSessionId, idempotencyKey: issuanceKey }, owner);
+    const retried = await nextReviewBatch(
+        { reviewSessionId: frozen.reviewSessionId, idempotencyKey: issuanceKey },
+        owner,
+    );
     assert.equal(retried.requestId, first.requestId);
     assert.equal(retried.signals[0]?.detection, beforeIssue);
-    const [statAfter] = await db.select({ count: SignalStatistics_Table.count })
+    const [statAfter] = await db
+        .select({ count: SignalStatistics_Table.count })
         .from(SignalStatistics_Table)
-        .where(and(
-            eq(SignalStatistics_Table.signalId, firstId),
-            eq(SignalStatistics_Table.parameter, 'delivery'),
-            eq(SignalStatistics_Table.value, 'served'),
-        ));
+        .where(
+            and(
+                eq(SignalStatistics_Table.signalId, firstId),
+                eq(SignalStatistics_Table.parameter, 'delivery'),
+                eq(SignalStatistics_Table.value, 'served'),
+            ),
+        );
     assert.equal(statAfter?.count, statBefore?.count, 'pure recovery/replay must not increment served counters');
 
-    const beforeMetadata = await db.select({ id: SignalRevisions_Table.id })
-        .from(SignalRevisions_Table).where(eq(SignalRevisions_Table.signalId, firstId));
-    await db.update(Signals_Table).set({ weight: 77, rating: 0.5 })
-        .where(eq(Signals_Table.id, firstId));
-    const afterMetadata = await db.select({ id: SignalRevisions_Table.id })
-        .from(SignalRevisions_Table).where(eq(SignalRevisions_Table.signalId, firstId));
+    const beforeMetadata = await db
+        .select({ id: SignalRevisions_Table.id })
+        .from(SignalRevisions_Table)
+        .where(eq(SignalRevisions_Table.signalId, firstId));
+    await db.update(Signals_Table).set({ weight: 77, rating: 0.5 }).where(eq(Signals_Table.id, firstId));
+    const afterMetadata = await db
+        .select({ id: SignalRevisions_Table.id })
+        .from(SignalRevisions_Table)
+        .where(eq(SignalRevisions_Table.signalId, firstId));
     assert.deepEqual(afterMetadata, beforeMetadata, 'scores and weight must not publish new text');
 
     await reportBatch(first, owner);
@@ -1116,9 +1136,11 @@ test('publication revisions are immutable, increasing and independently fetchabl
     assert.equal(before?.number, 1, 'fresh fixture signal was initially published as revision 1');
 
     const updatedTexts = ['Concurrent editorial change A', 'Concurrent editorial change B'];
-    await Promise.all(updatedTexts.map((detection) =>
-        db.update(Signals_Table).set({ detection }).where(eq(Signals_Table.id, signalId)),
-    ));
+    await Promise.all(
+        updatedTexts.map((detection) =>
+            db.update(Signals_Table).set({ detection }).where(eq(Signals_Table.id, signalId)),
+        ),
+    );
     const versions = await db
         .select({
             id: SignalRevisions_Table.id,
@@ -1133,8 +1155,10 @@ test('publication revisions are immutable, increasing and independently fetchabl
         [1, 2, 3],
         'concurrent publishers must not fork, skip, or overwrite revision numbering',
     );
-    const [currentSignal] = await db.select({ id: Signals_Table.publishedRevisionId })
-        .from(Signals_Table).where(eq(Signals_Table.id, signalId));
+    const [currentSignal] = await db
+        .select({ id: Signals_Table.publishedRevisionId })
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, signalId));
     assert.equal(currentSignal?.id, versions[2]?.id);
     const revision1 = await getPublishedSignalRevision({ id: signalId, revisionNumber: 1 });
     const revision3 = await getPublishedSignalRevision({ id: signalId, revisionNumber: 3 });
@@ -1163,8 +1187,7 @@ test('legacy unknown issued checks are not falsely attributed to revision 1', as
         .from(ReviewChecks_Table)
         .where(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId));
     // Simulate a genuine pre-migration check, which never recorded issued text.
-    await db.update(ReviewChecks_Table).set({ signalRevisionId: null })
-        .where(eq(ReviewChecks_Table.id, check!.id));
+    await db.update(ReviewChecks_Table).set({ signalRevisionId: null }).where(eq(ReviewChecks_Table.id, check!.id));
     const pending = await getPendingReviewSignals({ reviewSessionId: receipt.reviewSessionId }, owner);
     assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionId, null);
     assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionNumber, null);

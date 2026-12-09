@@ -14,7 +14,7 @@ from each newly served `review_check` to `signal_revisions.id`.
 3. Fresh databases created by `db:push` require the same installer, which
    `db:init:fresh` now invokes after the existing source installer.
 
-The migration seeds revision 1 from each *currently published* signal, with
+The migration seeds revision 1 from each _currently published_ signal, with
 the current supporting bibliography. Existing `review_checks.signal_revision_id`
 remains **NULL**: older text was never captured, so it cannot be attributed
 truthfully to revision 1. Future anonymous checks must carry this nullable

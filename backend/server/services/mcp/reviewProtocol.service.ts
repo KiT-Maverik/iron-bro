@@ -1,5 +1,10 @@
 import { and, eq, inArray } from 'drizzle-orm';
-import { ReviewChecks_Table, ReviewSessions_Table, SignalRevisions_Table, Signals_Table } from '@iron-bro/db/restricted';
+import {
+    ReviewChecks_Table,
+    ReviewSessions_Table,
+    SignalRevisions_Table,
+    Signals_Table,
+} from '@iron-bro/db/restricted';
 import {
     StartReview_Output_Schema,
     NextBatch_Output_Schema,
@@ -41,18 +46,20 @@ async function issuedSignals(requestId: string, signalIds: string[]) {
         .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
         .leftJoin(SignalRevisions_Table, eq(ReviewChecks_Table.signalRevisionId, SignalRevisions_Table.id))
         .where(
-            and(
-                eq(ReviewChecks_Table.signalDeliveryId, requestId),
-                inArray(ReviewChecks_Table.signalId, signalIds),
-            ),
+            and(eq(ReviewChecks_Table.signalDeliveryId, requestId), inArray(ReviewChecks_Table.signalId, signalIds)),
         );
-    const map = new Map(rows.map((row) => {
-        const { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent, ...live } = row;
-        return [live.id, projectIssuedSignalRevision(
-            { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent },
-            live,
-        )] as const;
-    }));
+    const map = new Map(
+        rows.map((row) => {
+            const { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent, ...live } = row;
+            return [
+                live.id,
+                projectIssuedSignalRevision(
+                    { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent },
+                    live,
+                ),
+            ] as const;
+        }),
+    );
     const ordered = signalIds.map((id) => map.get(id));
     if (ordered.some((signal) => !signal))
         throw new McpHttpError(409, 'ISSUED_SIGNAL_MISSING', 'An issued check or signal is no longer available');
@@ -101,7 +108,12 @@ export async function startReview(input: StartReview_Input, userId: string) {
         reviewSessionId: review.reviewSessionId,
         batchSize: review.batchSize,
         selectionCount: review.selectionCount,
-        ...(firstBatch ? { requestId: firstBatch.requestId, signals: await issuedSignals(firstBatch.requestId, firstBatch.signalIds) } : {}),
+        ...(firstBatch
+            ? {
+                  requestId: firstBatch.requestId,
+                  signals: await issuedSignals(firstBatch.requestId, firstBatch.signalIds),
+              }
+            : {}),
         assignments,
         progress: current,
         ...(review.sharePath ? { sharePath: review.sharePath } : {}),

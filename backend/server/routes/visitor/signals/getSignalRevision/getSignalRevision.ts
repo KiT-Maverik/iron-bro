@@ -14,9 +14,7 @@ getSignalRevisionRouter.get(
         const input = GetSignalRevision_Input_Schema.safeParse({
             id: request.params.id,
             revisionNumber:
-                typeof rawVersion === 'string' && /^[1-9][0-9]{0,9}$/.test(rawVersion)
-                    ? Number(rawVersion)
-                    : NaN,
+                typeof rawVersion === 'string' && /^[1-9][0-9]{0,9}$/.test(rawVersion) ? Number(rawVersion) : NaN,
         });
         if (!input.success) {
             response.status(400).json({

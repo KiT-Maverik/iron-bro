@@ -94,7 +94,9 @@ export async function verifyDatabaseConnection() {
         );
     }
     if (!state.signalRevisionsReady) {
-        throw new Error('Signal publication revisions are not installed; apply shared/db/scripts/migrateSignalRevisions.sql before deployment');
+        throw new Error(
+            'Signal publication revisions are not installed; apply shared/db/scripts/migrateSignalRevisions.sql before deployment',
+        );
     }
     if (!state.reporterUnlinkGuards) {
         throw new Error('Incomplete reporter privacy migration: installReporterAttributionPrivacy.sql is required');

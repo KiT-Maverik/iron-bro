@@ -153,7 +153,10 @@ export async function getPendingAssignmentChecks(reviewSessionId: string, userId
                 )
                 .where(
                     and(
-                        inArray(ReviewChecks_Table.signalDeliveryId, deliveries.map(({ requestId }) => requestId)),
+                        inArray(
+                            ReviewChecks_Table.signalDeliveryId,
+                            deliveries.map(({ requestId }) => requestId),
+                        ),
                         eq(ReviewChecks_Table.checkStatus, 'served'),
                     ),
                 )
@@ -163,21 +166,30 @@ export async function getPendingAssignmentChecks(reviewSessionId: string, userId
                     asc(ReviewChecks_Table.servedAt),
                     asc(ReviewChecks_Table.signalId),
                 );
-            const pending = new Map(deliveries.map(({ requestId }) => [
-                requestId,
-                { requestId, signals: [] as ReturnType<typeof projectIssuedSignalRevision>[] },
-            ]));
+            const pending = new Map(
+                deliveries.map(({ requestId }) => [
+                    requestId,
+                    { requestId, signals: [] as ReturnType<typeof projectIssuedSignalRevision>[] },
+                ]),
+            );
             for (const row of checks) {
                 const {
-                    requestId, position: _position,
-                    signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent,
+                    requestId,
+                    position: _position,
+                    signalRevisionId,
+                    revisionNumber,
+                    revisionPublishedAt,
+                    revisionContent,
                     ...live
                 } = row;
                 const group = pending.get(requestId);
-                if (group) group.signals.push(projectIssuedSignalRevision(
-                    { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent },
-                    live,
-                ));
+                if (group)
+                    group.signals.push(
+                        projectIssuedSignalRevision(
+                            { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent },
+                            live,
+                        ),
+                    );
             }
             // Preserve an outstanding delivery even if all its checks were
             // handled but mandatory project-context disclosure remains absent.
