@@ -512,8 +512,6 @@ export async function issueFrozenReviewBatch(
                             : 'This review was closed; start a new review to continue',
                         { reviewSessionId: session.id, status: session.status },
                     );
-                if (!session.selectionSnapshot)
-                    throw new McpHttpError(409, 'REVIEW_NOT_FROZEN', 'This review predates frozen selection');
                 // Existing work remains resumable during a later contribution restriction.
                 const [anyAssignment] = await tx
                     .select({ id: ReviewAgentAssignments_Table.id })

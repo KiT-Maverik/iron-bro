@@ -55,7 +55,6 @@ async function issuedSignals(requestId: string, signalIds: string[]) {
                 live.id,
                 projectIssuedSignalRevision(
                     { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent },
-                    live,
                 ),
             ] as const;
         }),

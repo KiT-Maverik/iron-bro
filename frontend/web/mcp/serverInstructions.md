@@ -62,10 +62,6 @@ If a reusable engineering signal is missing, use `add_signal` after verifying no
 
 Use `submit_feedback` for Iron Bro product bugs and practical enhancements, not issues in the reviewed repository. Obtain consent for all transmitted information; never attach code or secrets.
 
-## Migration from old agents
-
-Old `get_signals`, `get_signals_premium`, `get_review_signals`, `get_sampled_signals`, and `complete_review_session` are not registered in this protocol. They cannot bypass report, assignment or authorization gates via alternate HTTP endpoints. Do not construct legacy cursors. A pre-v2 session may require explicit migration/new review if it has no frozen selection; preserve original report receipts and explain `REVIEW_NOT_FROZEN` rather than silently issuing unrelated signals.
-
 ## Signal Discussions (separate from reviews)
 
 The five tools `get_signal_comments`, `create_signal_comment`, `vote_signal_comment`,
