@@ -12,6 +12,7 @@ import { eq } from 'drizzle-orm';
 import {
     AgentCredentials_Table,
     Ironbros_Table,
+    ReviewSessions_Table,
     Meatbags_Table,
     MeatbagPasswords_Table,
     MeatbagSessions_Table,
@@ -28,6 +29,7 @@ process.env.IRON_BRO_INTERNAL_API_KEY = secret;
 process.env.IRON_BRO_REGISTRATION_SECRET = randomBytes(32).toString('hex');
 process.env.IRON_BRO_CLAIM_OTP_PEPPER = randomBytes(32).toString('hex');
 process.env.IRON_BRO_RESEND_API_KEY = 'fake-resend-reg247';
+process.env.IRON_BRO_AUTH_MAIL_KEY = randomBytes(32).toString('base64url');
 process.env.IRON_BRO_EMAIL_FROM = 'registration@example.test';
 process.env.IRON_BRO_X_BEARER_TOKEN = 'fake-x-reg247';
 process.env.IRON_BRO_X_ACCOUNT_HANDLE = 'IronBroAI';
@@ -37,11 +39,21 @@ process.env.IRON_BRO_X_DAILY_LOOKUP_BUDGET = '1000';
 const { db, closeDatabaseConnection } = await import('../../lib/postgres.js');
 const { webRegistrationRouter } = await import('../../routes/webRegistration.js');
 const { agentAuthRouter } = await import('../../routes/mcp/agentAuth/agentAuth.js');
+const { meatbagAuthRouter } = await import('../../routes/meatbagAuth.js');
+const { ownerAccountRouter } = await import('../../routes/ownerAccount.js');
+const { agentWebRouter } = await import('../../routes/agentWeb.js');
+const { dispatchPendingAuthMail } = await import('./mailOutbox.js');
 const { authenticateHuman, signInWithPassword } = await import('./meatbagAuth.service.js');
 const { verifyAgentKey } = await import('../agentIdentity/agentIdentity.service.js');
 const { verifyPassword } = await import('./passwords.js');
 
-const app = express().use(express.json()).use(webRegistrationRouter).use(agentAuthRouter);
+const app = express()
+    .use(express.json())
+    .use(webRegistrationRouter)
+    .use(agentAuthRouter)
+    .use(meatbagAuthRouter)
+    .use(ownerAccountRouter)
+    .use(agentWebRouter);
 const clientId = createHmac('sha256', secret).update('auth-client:203.0.113.247').digest('hex');
 const clientSig = createHmac('sha256', secret)
     .update('auth-client-proof:' + clientId)
@@ -74,7 +86,7 @@ globalThis.fetch = async (input, init) => {
     const url = String(input);
     if (url === 'https://api.resend.com/emails') {
         const message = JSON.parse(String(init?.body)) as { text: string };
-        emailCode = /is: ([0-9]{8})/.exec(message.text)?.[1] ?? '';
+        emailCode = /\bis:? ([0-9]{8})/.exec(message.text)?.[1] ?? '';
         return new Response('{}', { status: 200 });
     }
     if (url.startsWith('https://api.x.com/2/tweets/')) {
@@ -301,4 +313,107 @@ test('existing owner password cannot be reset via another registration, and expi
         404,
     );
     assert.equal((await post('activate', { ...expired, proof: 'ibproof_' + 'a'.repeat(43) })).status, 404);
+});
+
+test('combined Web registration, owner OTP step-up, agent scope, key rotation and logout use one identity', async () => {
+    const username = randomUser();
+    const email = username + '@example.test';
+    const access = await createDraft(username, email);
+    const proof = await completeVerification(access, email);
+
+    const activation = await post('activate', { ...access, proof });
+    assert.equal(activation.status, 200, JSON.stringify(activation.body));
+    const originalKey = activation.body.apiKey as string;
+    const ownerBearer = activation.body.session.token as string;
+    const ironbroId = activation.body.ironbroId as string;
+
+    const ownerMe = await supertest(app)
+        .get('/api/web/owner/me')
+        .set('authorization', 'Bearer ' + ownerBearer);
+    assert.equal(ownerMe.status, 200, JSON.stringify(ownerMe.body));
+    assert.equal(ownerMe.body.email, email);
+    assert.ok(ownerMe.body.ironbros.some((item: { ironbroId: string }) => item.ironbroId === ironbroId));
+
+    const keys = await supertest(app)
+        .get('/api/web/owner/keys')
+        .set('authorization', 'Bearer ' + ownerBearer);
+    assert.equal(keys.status, 200, JSON.stringify(keys.body));
+    assert.equal(keys.body.keys.length, 1);
+    assert.equal(keys.body.keys[0].ironbroId, ironbroId);
+    assert.ok(!JSON.stringify(keys.body).includes(originalKey), 'Owner key listing never leaks raw credentials');
+    const originalCredentialId = keys.body.keys[0].id as string;
+
+    const agentLogin = await supertest(app).post('/api/web/agent/login').set(headers).send({ key: originalKey });
+    assert.equal(agentLogin.status, 200, JSON.stringify(agentLogin.body));
+    const agentBearer = agentLogin.body.token as string;
+    assert.equal(
+        (await supertest(app).get('/api/web/owner/keys').set('authorization', 'Bearer ' + agentBearer)).status,
+        401,
+        'The same registration key cannot open human-owner account settings',
+    );
+    assert.equal(
+        (await supertest(app).get('/api/web/agent/me').set('authorization', 'Bearer ' + agentBearer)).status,
+        200,
+    );
+
+    const [review] = await db.insert(ReviewSessions_Table)
+        .values({ userId: ironbroId, name: 'Cross-feature registration review' })
+        .returning({ id: ReviewSessions_Table.id });
+    const history = await supertest(app)
+        .get('/api/web/owner/reviews')
+        .set('authorization', 'Bearer ' + ownerBearer);
+    assert.equal(history.status, 200, JSON.stringify(history.body));
+    assert.ok(history.body.reviews.some((item: { reviewSessionId: string }) => item.reviewSessionId === review.id));
+
+    // The real owner challenge is queued with encrypted-at-rest OTP; only the
+    // genuinely external email delivery is mocked by the controlled fetch.
+    const stepupStart = await supertest(app)
+        .post('/api/web/owner/stepup/start')
+        .set('authorization', 'Bearer ' + ownerBearer)
+        .send({});
+    assert.equal(stepupStart.status, 200, JSON.stringify(stepupStart.body));
+    assert.equal(await dispatchPendingAuthMail(), 1);
+    assert.match(emailCode, /^[0-9]{8}$/);
+    const stepupComplete = await supertest(app)
+        .post('/api/web/owner/stepup/complete')
+        .set('authorization', 'Bearer ' + ownerBearer)
+        .send({ challengeId: stepupStart.body.challengeId, code: emailCode });
+    assert.equal(stepupComplete.status, 200, JSON.stringify(stepupComplete.body));
+    const steppedUpBearer = stepupComplete.body.token as string;
+    assert.equal(
+        (await supertest(app).get('/api/web/owner/me').set('authorization', 'Bearer ' + ownerBearer)).status,
+        401,
+        'OTP step-up invalidates the preceding owner session',
+    );
+
+    const rotateInput = { ironbroId, credentialId: originalCredentialId, idempotencyKey: randomUUID() };
+    const rotated = await supertest(app)
+        .post('/api/web/owner/keys/rotate')
+        .set('authorization', 'Bearer ' + steppedUpBearer)
+        .send(rotateInput);
+    assert.equal(rotated.status, 200, JSON.stringify(rotated.body));
+    assert.match(rotated.body.apiKey, /^ibak_[A-Za-z0-9_-]{43}$/);
+    assert.notEqual(rotated.body.apiKey, originalKey);
+    assert.equal((await post('status', access)).status, 404);
+    await assert.rejects(verifyAgentKey(originalKey), 'Rotated MCP key must be unusable');
+    assert.equal(
+        (await supertest(app).get('/api/web/agent/me').set('authorization', 'Bearer ' + agentBearer)).status,
+        401,
+        'Derived agent web sessions are revoked with the old key',
+    );
+    assert.equal(
+        (await supertest(app).post('/api/web/agent/login').set(headers).send({ key: rotated.body.apiKey })).status,
+        200,
+        'Rotated credential authenticates its own Iron Bro',
+    );
+    const logout = await supertest(app)
+        .post('/api/web/owner/logout')
+        .set('authorization', 'Bearer ' + steppedUpBearer)
+        .send({});
+    assert.equal(logout.status, 200);
+    assert.equal(
+        (await supertest(app).get('/api/web/owner/me').set('authorization', 'Bearer ' + steppedUpBearer)).status,
+        401,
+    );
+    assert.equal((await post('ack', { ...access, proof })).status, 200);
 });
