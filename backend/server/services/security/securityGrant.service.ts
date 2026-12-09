@@ -1,6 +1,5 @@
 import { and, eq } from 'drizzle-orm';
 import {
-    ReporterProfiles_Table,
     ReviewChecks_Table,
     SignalDeliveries_Table,
     Signals_Table,
@@ -8,7 +7,7 @@ import {
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { issueSecurityGrant } from './securityReportJwt.js';
-import { hasPersonalIdentity, SECURITY_SIGNAL_CATEGORY } from './securityReportPolicy.js';
+import { SECURITY_SIGNAL_CATEGORY } from './securityReportPolicy.js';
 
 async function scopedSecurityChecks(executor: Parameters<Parameters<typeof db.transaction>[0]>[0], requestId: string) {
     return executor
@@ -35,17 +34,6 @@ export async function getEligibleSecurityGrantSignals(requestId: string, userId:
         .where(and(eq(SignalDeliveries_Table.id, requestId), eq(SignalDeliveries_Table.userId, userId)))
         .limit(1);
     if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-    const [profile] = await db
-        .select({
-            firstName: ReporterProfiles_Table.firstName,
-            lastName: ReporterProfiles_Table.lastName,
-            linkedinId: ReporterProfiles_Table.linkedinId,
-        })
-        .from(ReporterProfiles_Table)
-        .where(eq(ReporterProfiles_Table.userId, userId))
-        .limit(1);
-    if (!hasPersonalIdentity(profile))
-        throw new McpHttpError(409, 'PERSONAL_IDENTITY_REQUIRED', 'No personal identity is attached');
     const signals = await db.transaction(async (tx) => scopedSecurityChecks(tx, requestId));
     return { requestId, signals: signals.map(({ signalId, name, summary }) => ({ signalId, name, summary })) };
 }
@@ -69,21 +57,6 @@ export async function createSecurityGrant(
             .for('update')
             .limit(1);
         if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
-        const [profile] = await tx
-            .select({
-                firstName: ReporterProfiles_Table.firstName,
-                lastName: ReporterProfiles_Table.lastName,
-                linkedinId: ReporterProfiles_Table.linkedinId,
-                updatedAt: ReporterProfiles_Table.updatedAt,
-            })
-            .from(ReporterProfiles_Table)
-            .where(eq(ReporterProfiles_Table.userId, userId))
-            .for('share')
-            .limit(1);
-        if (!hasPersonalIdentity(profile))
-            throw new McpHttpError(409, 'PERSONAL_IDENTITY_REQUIRED', 'No personal identity is attached');
-        if (verifiedIdentityVersion !== undefined && profile!.updatedAt.getTime() !== verifiedIdentityVersion)
-            throw new McpHttpError(409, 'HUMAN_STEP_UP_REQUIRED', 'Identity changed since reauthentication');
         const available = await scopedSecurityChecks(tx, requestId);
         const allowed = new Set(available.map((check) => check.signalId));
         if (
@@ -100,7 +73,7 @@ export async function createSecurityGrant(
             userId,
             requestId,
             signalIds,
-            identityVersion: profile!.updatedAt.getTime(),
+            identityVersion: verifiedIdentityVersion ?? 0,
         });
         return { ...grant, requestId, signalIds };
     });

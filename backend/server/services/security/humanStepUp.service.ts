@@ -1,10 +1,10 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { and, count, eq, gt, isNull, sql } from 'drizzle-orm';
-import { HumanStepups_Table, Ironbros_Table, Meatbags_Table, ReporterProfiles_Table } from '@iron-bro/db/restricted';
+import { HumanStepups_Table, Ironbros_Table, Meatbags_Table } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
-export type StepUpAction = 'security-grant' | 'identity-create' | 'identity-update' | 'identity-read';
+export type StepUpAction = 'security-grant';
 export interface StepUpContext {
     userId: string;
     sessionBearer: string;
@@ -49,13 +49,9 @@ function contextHash(context: StepUpContext): string {
         }),
     );
 }
-export async function currentIdentityVersion(userId: string): Promise<number> {
-    const [row] = await db
-        .select({ updatedAt: ReporterProfiles_Table.updatedAt })
-        .from(ReporterProfiles_Table)
-        .where(eq(ReporterProfiles_Table.userId, userId))
-        .limit(1);
-    return row?.updatedAt.getTime() ?? 0;
+/** Legacy revision binding: no reporter profile exists. #238 will supply security-policy versioning. */
+export async function currentIdentityVersion(_userId: string): Promise<number> {
+    return 0;
 }
 
 /** An MCP-generated web login is not human authentication: a claimed email must be verified separately. */

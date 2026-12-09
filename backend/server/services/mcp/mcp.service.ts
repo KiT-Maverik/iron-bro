@@ -11,7 +11,6 @@ import {
     Signals_Table,
     SignalStatistics_Table,
     Users_Table,
-    ReporterProfiles_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import {
@@ -28,15 +27,10 @@ import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { collectStatisticIncrements, matchesReportFacet, matchesReportedAnswer } from './report-statistics.js';
 import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
-import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.service.js';
 import { recordReviewReport } from './reviewSessionStatistics.service.js';
-import { verifySecurityGrant } from '../security/securityReportJwt.js';
 import {
-    hasPersonalIdentity,
     isSafeProtectedSecurityWithheld,
-    securityAuthorizationPath,
     protectedSecurityWithheldCheckIds,
-    SECURITY_SIGNAL_CATEGORY,
 } from '../security/securityReportPolicy.js';
 import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
 import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
@@ -216,69 +210,20 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
         }
-        // Security category and personal identity must be derived from trusted DB rows,
-        // never inferred from an agent's declaration. The whole classification is read
-        // before any report, statistics, or delivery-context mutation.
-        const [identity] = await tx
-            .select({
-                firstName: ReporterProfiles_Table.firstName,
-                lastName: ReporterProfiles_Table.lastName,
-                linkedinId: ReporterProfiles_Table.linkedinId,
-                updatedAt: ReporterProfiles_Table.updatedAt,
-            })
-            .from(ReporterProfiles_Table)
-            .where(eq(ReporterProfiles_Table.userId, userId))
-            .for('share')
-            .limit(1);
-        const isIdentified = hasPersonalIdentity(identity);
+        // Security-category withholding remains category-derived, never human-identity derived.
+        // Companion #238 owns the replacement category-based authorization policy.
         const issuedCategories = await tx
-            .select({
-                signalId: ReviewChecks_Table.signalId,
-                category: Signals_Table.category,
-            })
+            .select({ signalId: ReviewChecks_Table.signalId, category: Signals_Table.category })
             .from(ReviewChecks_Table)
             .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
             .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         const categories = new Map(issuedCategories.map((item) => [item.signalId, item.category]));
-
         const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks);
-        // A security withheld result can bypass the ordinary withholding gate,
-        // but only its checked outcome placeholders. Independent signal-feedback
-        // withholding and projectContext facets remain ordinary disclosures.
         for (const check of input.checks) {
-            if (protectedWithheldIds.has(check.signalId) && !isSafeProtectedSecurityWithheld(check)) {
-                throw new McpHttpError(
-                    400,
-                    'INVALID_ARGUMENTS',
-                    'Protected security withheld cannot contain result notes',
-                );
-            }
+            if (protectedWithheldIds.has(check.signalId) && !isSafeProtectedSecurityWithheld(check))
+                throw new McpHttpError(400, 'INVALID_ARGUMENTS', 'Security withheld checks cannot contain result notes. Remove notes or submit a non-withheld outcome.');
         }
-        const capability = verifySecurityGrant(input.securityAuthorizationToken);
-        const scopedGrant =
-            isIdentified &&
-            identity &&
-            capability &&
-            capability.sub === userId &&
-            capability.requestId === session.id &&
-            capability.identityVersion === identity.updatedAt.getTime()
-                ? new Set(capability.signalIds)
-                : new Set<string>();
-        const blockedSignalIds = input.checks
-            .filter(
-                (check) =>
-                    isIdentified &&
-                    categories.get(check.signalId) === SECURITY_SIGNAL_CATEGORY &&
-                    issued.get(check.signalId)?.checkStatus === 'served' &&
-                    check.checkStatus !== 'withheld' &&
-                    !scopedGrant.has(check.signalId),
-            )
-            .map((check) => check.signalId);
-        const blockedSet = new Set(blockedSignalIds);
-        const acceptedChecks = input.checks.filter((check) => !blockedSet.has(check.signalId));
-        // Rejected outcomes stay exclusively in the caller's transient context:
-        // no pending queue, auto-withheld record, row insert or statistical credit.
-
+        const acceptedChecks = input.checks;
         const protectedSecuritySignalIds = protectedWithheldIds;
         const ordinary = classifyOrdinaryWithheld(
             acceptedChecks,
@@ -457,16 +402,6 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             acceptedSignalIds: acceptedChecks
                 .filter((check) => acceptOrdinary || !pendingOrdinaryIds.has(check.signalId))
                 .map((check) => check.signalId),
-            ...(blockedSignalIds.length
-                ? {
-                      securityBlocked: {
-                          code: 'SECURITY_REPORTING_BLOCKED' as const,
-                          requestId: session.id,
-                          signalIds: blockedSignalIds,
-                          authorizationPath: securityAuthorizationPath(session.id),
-                      },
-                  }
-                : {}),
             missingProjectContext: technologyFacetKeys.filter((k) => !(k in updated.projectContext)),
         } satisfies ReportApi_Response;
         return {
@@ -522,13 +457,6 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string): 
         .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
         .map(([, source]) => source);
     await checkIdentityExists(db, userId);
-    if (attributeToMyAccount && !(await getReporterProfilePresence(userId))) {
-        throw new McpHttpError(
-            409,
-            'REPORTER_PROFILE_REQUIRED',
-            'Create a reporter profile before opting into account attribution',
-        );
-    }
     return db.transaction(async (tx) => {
         const [created] = await tx
             .insert(SignalProposals_Table)

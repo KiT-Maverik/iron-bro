@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import {
     Sources_Table,
-    ReporterProfiles_Table,
     SignalProposalSources_Table,
     SignalProposals_Table,
     SignalPublicationProposals_Table,
@@ -127,20 +126,6 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
             }
         }
 
-        if (input.attributeToMyAccount) {
-            const [profile] = await tx
-                .select({ userId: ReporterProfiles_Table.userId })
-                .from(ReporterProfiles_Table)
-                .where(eq(ReporterProfiles_Table.userId, userId))
-                .limit(1);
-            if (!profile)
-                throw new McpHttpError(
-                    409,
-                    'REPORTER_PROFILE_REQUIRED',
-                    'Create a reporter profile before enabling attribution',
-                );
-        }
-
         const [duplicate] = await tx
             .select({ id: SignalPublicationProposals_Table.id })
             .from(SignalPublicationProposals_Table)
@@ -172,7 +157,7 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
             .insert(SignalPublicationProposals_Table)
             .values({
                 userId,
-                reporterProfileUserId: input.attributeToMyAccount ? userId : null,
+                creditedIronbroUserId: input.attributeToMyAccount ? userId : null,
                 signalId: input.signalId ?? null,
                 signalProposalId: input.signalProposalId ?? null,
                 publication: normalized,

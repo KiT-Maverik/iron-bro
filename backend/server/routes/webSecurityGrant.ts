@@ -10,10 +10,6 @@ import {
     issueHumanStepUpChallenge,
     requireHumanStepUp,
 } from '../services/security/humanStepUp.service.js';
-import {
-    WebReporterProfile_CreateRequest_Schema,
-    WebReporterProfile_UpdateRequest_Schema,
-} from '@iron-bro/contracts/api';
 
 export const webSecurityGrantRouter = Router();
 /**
@@ -30,32 +26,7 @@ const grantRequest = z
     .strict()
     .refine((input) => new Set(input.signalIds).size === input.signalIds.length);
 
-const stepUpChallengeRequest = z.discriminatedUnion('action', [
-    z
-        .object({
-            action: z.literal('security-grant'),
-            payload: grantRequest,
-        })
-        .strict(),
-    z
-        .object({
-            action: z.literal('identity-read'),
-            payload: z.object({}).strict(),
-        })
-        .strict(),
-    z
-        .object({
-            action: z.literal('identity-create'),
-            payload: WebReporterProfile_CreateRequest_Schema,
-        })
-        .strict(),
-    z
-        .object({
-            action: z.literal('identity-update'),
-            payload: WebReporterProfile_UpdateRequest_Schema,
-        })
-        .strict(),
-]);
+const stepUpChallengeRequest = z.object({ action: z.literal('security-grant'), payload: grantRequest }).strict();
 const webSessionBearer = (req: WebAuthenticatedRequest): string =>
     (req.get('authorization') ?? '').replace(/^Bearer /, '');
 const stepUpToken = (req: WebAuthenticatedRequest): string | undefined =>
