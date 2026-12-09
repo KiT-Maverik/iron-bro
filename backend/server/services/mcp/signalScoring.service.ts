@@ -10,7 +10,6 @@ import {
     SIGNAL_SCORING_LOCK_KEY,
 } from '@iron-bro/db/safe';
 import {
-    ReviewChecks_Table,
     SignalSetMembers_Table,
     SignalSets_Table,
     SignalStatistics_Table,
@@ -19,6 +18,20 @@ import {
 } from '@iron-bro/db/restricted';
 import type { db } from '../../lib/postgres.js';
 import type { ReportedCheck } from './report-statistics.js';
+
+
+/** The only scoring-input projection; one row per issued check, across both lifecycles. */
+const reviewFacts = sql`(
+    SELECT signal_id, check_status, finding, user_verdict, fix_status, agent_suggested_verdict FROM review_checks
+    UNION ALL
+    SELECT signal_id, check_status, finding, user_verdict, fix_status, agent_suggested_verdict FROM anonymous_review_checks
+) AS review_facts`;
+const consensusEligibility = sql`
+    review_facts.check_status = 'checked'
+    AND review_facts.finding = 'suspected'
+    AND review_facts.agent_suggested_verdict IN (${sql.join(positiveReviewVerdicts.map((verdict) => sql`${verdict}`), sql`, `)})
+    AND review_facts.user_verdict IN (${sql.join(substantiveReviewVerdicts.map((verdict) => sql`${verdict}`), sql`, `)})
+`;
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type ScoringLocks = { signalIds: string[]; setIds: string[] };
@@ -90,24 +103,15 @@ export async function updateReportedScores(
     // This runs under the shared scoring and Signal row locks used by other scores.
     const comparisons = await tx
         .select({
-            signalId: ReviewChecks_Table.signalId,
+            signalId: sql<string>`review_facts.signal_id`,
             comparable: sql<number>`COUNT(*)::integer`.mapWith(Number),
-            matched:
-                sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.agentSuggestedVerdict} = ${ReviewChecks_Table.userVerdict})::integer`.mapWith(
-                    Number,
-                ),
+            matched: sql<number>`COUNT(*) FILTER (
+                WHERE review_facts.agent_suggested_verdict = review_facts.user_verdict
+            )::integer`.mapWith(Number),
         })
-        .from(ReviewChecks_Table)
-        .where(
-            and(
-                inArray(ReviewChecks_Table.signalId, locks.signalIds),
-                eq(ReviewChecks_Table.checkStatus, 'checked'),
-                eq(ReviewChecks_Table.finding, 'suspected'),
-                inArray(ReviewChecks_Table.agentSuggestedVerdict, [...positiveReviewVerdicts]),
-                inArray(ReviewChecks_Table.userVerdict, [...substantiveReviewVerdicts]),
-            ),
-        )
-        .groupBy(ReviewChecks_Table.signalId);
+        .from(reviewFacts)
+        .where(and(inArray(sql<string>`review_facts.signal_id`, locks.signalIds), consensusEligibility))
+        .groupBy(sql`review_facts.signal_id`);
     const consensus = new Map(
         comparisons.map((row) => [row.signalId, calculateConsensusScore(row.matched, row.comparable)]),
     );
@@ -145,54 +149,46 @@ export async function rebuildSignalScores(database: typeof db): Promise<void> {
         await tx.execute(
             sql`SELECT pg_advisory_xact_lock(${SIGNAL_SCORING_LOCK_NAMESPACE}, ${SIGNAL_SCORING_LOCK_KEY})`,
         );
-        await tx.execute(sql`LOCK TABLE review_checks, signal_set_members IN SHARE MODE`);
+        await tx.execute(sql`LOCK TABLE review_checks, anonymous_review_checks, signal_set_members IN SHARE MODE`);
+
         const weight = sql<number>`CASE
-            WHEN ${ReviewChecks_Table.checkStatus} = 'skipped' THEN ${SIGNAL_SCORING_POINTS.skipped}
-            WHEN ${ReviewChecks_Table.checkStatus} <> 'checked' THEN 0
-            WHEN ${ReviewChecks_Table.userVerdict} = 'false-positive' THEN ${SIGNAL_SCORING_POINTS.falsePositive}
-            WHEN ${ReviewChecks_Table.userVerdict} = 'irrelevant' THEN ${SIGNAL_SCORING_POINTS.irrelevant}
-            WHEN ${ReviewChecks_Table.userVerdict} = 'trivial' THEN ${SIGNAL_SCORING_POINTS.trivial}
-            WHEN ${ReviewChecks_Table.userVerdict} = 'not-worth-fixing' THEN ${SIGNAL_SCORING_POINTS.notWorthFixing}
-            WHEN ${ReviewChecks_Table.userVerdict} = 'confirmed' AND ${ReviewChecks_Table.fixStatus} = 'fixed'
+            WHEN review_facts.check_status = 'skipped' THEN ${SIGNAL_SCORING_POINTS.skipped}
+            WHEN review_facts.check_status <> 'checked' THEN 0
+            WHEN review_facts.user_verdict = 'false-positive' THEN ${SIGNAL_SCORING_POINTS.falsePositive}
+            WHEN review_facts.user_verdict = 'irrelevant' THEN ${SIGNAL_SCORING_POINTS.irrelevant}
+            WHEN review_facts.user_verdict = 'trivial' THEN ${SIGNAL_SCORING_POINTS.trivial}
+            WHEN review_facts.user_verdict = 'not-worth-fixing' THEN ${SIGNAL_SCORING_POINTS.notWorthFixing}
+            WHEN review_facts.user_verdict = 'confirmed' AND review_facts.fix_status = 'fixed'
                 THEN ${SIGNAL_SCORING_POINTS.fixed}
-            WHEN ${ReviewChecks_Table.userVerdict} = 'confirmed' AND ${ReviewChecks_Table.fixStatus} = 'wont-fix'
+            WHEN review_facts.user_verdict = 'confirmed' AND review_facts.fix_status = 'wont-fix'
                 THEN ${SIGNAL_SCORING_POINTS.legacyWontFix}
-            WHEN ${ReviewChecks_Table.userVerdict} = 'confirmed' THEN ${SIGNAL_SCORING_POINTS.legacyConfirmed}
-            WHEN ${ReviewChecks_Table.userVerdict} IN ('fix-now','put-in-backlog','too-expensive-to-fix')
-                AND ${ReviewChecks_Table.fixStatus} = 'fixed' THEN ${SIGNAL_SCORING_POINTS.fixed}
-            WHEN ${ReviewChecks_Table.userVerdict} IN ('fix-now','put-in-backlog','too-expensive-to-fix')
+            WHEN review_facts.user_verdict = 'confirmed' THEN ${SIGNAL_SCORING_POINTS.legacyConfirmed}
+            WHEN review_facts.user_verdict IN ('fix-now','put-in-backlog','too-expensive-to-fix')
+                AND review_facts.fix_status = 'fixed' THEN ${SIGNAL_SCORING_POINTS.fixed}
+            WHEN review_facts.user_verdict IN ('fix-now','put-in-backlog','too-expensive-to-fix')
                 THEN ${SIGNAL_SCORING_POINTS.accepted}
             ELSE 0 END`;
         const totals = await tx
             .select({
-                signalId: ReviewChecks_Table.signalId,
+                signalId: sql<string>`review_facts.signal_id`,
                 weight: sql<number>`COALESCE(SUM(${weight}), 0)::integer`.mapWith(Number),
-                evaluated:
-                    sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.checkStatus} IN ('checked','skipped'))::integer`.mapWith(
-                        Number,
-                    ),
+                evaluated: sql<number>`COUNT(*) FILTER (
+                    WHERE review_facts.check_status IN ('checked','skipped')
+                )::integer`.mapWith(Number),
             })
-            .from(ReviewChecks_Table)
-            .groupBy(ReviewChecks_Table.signalId);
+            .from(reviewFacts)
+            .groupBy(sql`review_facts.signal_id`);
         const comparisonRows = await tx
             .select({
-                signalId: ReviewChecks_Table.signalId,
+                signalId: sql<string>`review_facts.signal_id`,
                 comparable: sql<number>`COUNT(*)::integer`.mapWith(Number),
-                matched:
-                    sql<number>`COUNT(*) FILTER (WHERE ${ReviewChecks_Table.agentSuggestedVerdict} = ${ReviewChecks_Table.userVerdict})::integer`.mapWith(
-                        Number,
-                    ),
+                matched: sql<number>`COUNT(*) FILTER (
+                    WHERE review_facts.agent_suggested_verdict=review_facts.user_verdict
+                )::integer`.mapWith(Number),
             })
-            .from(ReviewChecks_Table)
-            .where(
-                and(
-                    eq(ReviewChecks_Table.checkStatus, 'checked'),
-                    eq(ReviewChecks_Table.finding, 'suspected'),
-                    inArray(ReviewChecks_Table.agentSuggestedVerdict, [...positiveReviewVerdicts]),
-                    inArray(ReviewChecks_Table.userVerdict, [...substantiveReviewVerdicts]),
-                ),
-            )
-            .groupBy(ReviewChecks_Table.signalId);
+            .from(reviewFacts)
+            .where(consensusEligibility)
+            .groupBy(sql`review_facts.signal_id`);
         const comparisonScores = new Map(
             comparisonRows.map((row) => [row.signalId, calculateConsensusScore(row.matched, row.comparable)]),
         );
