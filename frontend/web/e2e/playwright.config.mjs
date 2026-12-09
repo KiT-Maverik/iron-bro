@@ -7,7 +7,7 @@ const mockAuthKey = 'modal-otp-e2e-fixture-only-key-not-for-production-2026';
 
 export default defineConfig({
     testDir: '.',
-    testMatch: 'modalOtp.spec.mjs',
+    testMatch: ['modalOtp.spec.mjs', 'account.spec.mjs'],
     workers: 1,
     retries: 0,
     timeout: 30_000,
