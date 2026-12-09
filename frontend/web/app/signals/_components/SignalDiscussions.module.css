@@ -9,6 +9,16 @@
     gap: 20px;
     min-width: 0;
 }
+.demoNote {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px dashed rgba(194, 250, 137, 0.25);
+    border-radius: 7px;
+    color: #aabda7;
+    background: rgba(194, 250, 137, 0.035);
+    font-size: 12px;
+    line-height: 1.5;
+}
 .loading {
     display: grid;
     place-items: center;

@@ -9,11 +9,17 @@ import { Tab, TabPanel } from '../../_components/TabPanel';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { SignalStatistics } from './SignalStatistics';
 import { SignalDiscussions, type DiscussionResponse } from './SignalDiscussions';
+import { createDiscussionDemo } from './discussionDemo';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { buildSignalReviewPrompt } from '../../../content/signalReviewPrompt';
 import styles from '../signals.module.css';
 
-type Props = { signalSlug: string; backQuery?: string; initialDiscussion?: DiscussionResponse | null };
+type Props = {
+    signalSlug: string;
+    backQuery?: string;
+    initialDiscussion?: DiscussionResponse | null;
+    discussionDemo?: boolean;
+};
 type SignalTab = 'info' | 'performance' | 'discussion';
 type Publication = PublicSignal['supportingPublications'][number];
 
@@ -82,8 +88,8 @@ function SupportingPublications({
     );
 }
 
-export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }: Props) {
-    const [tab, setTab] = useState<SignalTab>('info');
+export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null, discussionDemo = false }: Props) {
+    const [tab, setTab] = useState<SignalTab>(discussionDemo ? 'discussion' : 'info');
     const backHref = backQuery ? '/signals?' + backQuery : '/signals';
     const { signal, getSignal: query } = useGetSignal(signalSlug);
 
@@ -115,6 +121,7 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }
 
     if (!signal) return null;
 
+    const discussionData = discussionDemo && !initialDiscussion ? createDiscussionDemo(signal.id) : initialDiscussion;
     const details = [
         { title: copy.detail.fields.description, body: signal.description },
         { title: copy.detail.fields.problem, body: signal.problem },
@@ -246,9 +253,10 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }
                     Otherwise switching back restores stale initial props and flashes a loader. */}
                 <div hidden={tab !== 'discussion'}>
                     <SignalDiscussions
-                        key={signal.id + (initialDiscussion?.viewerAuthenticated ? ':authenticated' : ':public')}
+                        key={signal.id + (discussionData?.viewerAuthenticated ? ':authenticated' : ':public')}
                         signalId={signal.id}
-                        initialDiscussion={initialDiscussion}
+                        initialDiscussion={discussionData}
+                        discussionDemo={discussionDemo}
                     />
                 </div>
             </div>

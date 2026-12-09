@@ -5,6 +5,7 @@ import type { CreateSignalComment_Input } from '@iron-bro/contracts/mcp';
 import { EmptyState } from '../../_components/EmptyState';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
 import { requestLoginDialog } from '../../_components/loginDialogRequest';
+import { createDiscussionDemo } from './discussionDemo';
 import { FilterSelect } from './FilterSelect';
 import catalogStyles from '../signals.module.css';
 import styles from './SignalDiscussions.module.css';
@@ -100,9 +101,11 @@ export function flattenDiscussionThreads(comments: Comment[]) {
 export function SignalDiscussions({
     signalId,
     initialDiscussion = null,
+    discussionDemo = false,
 }: {
     signalId: string;
     initialDiscussion?: DiscussionResponse | null;
+    discussionDemo?: boolean;
 }) {
     const [comments, setComments] = useState<Comment[]>(initialDiscussion?.comments ?? []);
     const [revisions, setRevisions] = useState<Revision[]>(initialDiscussion?.revisions ?? []);
@@ -130,7 +133,7 @@ export function SignalDiscussions({
     const [intentKey, setIntentKey] = useState('');
 
     useEffect(() => {
-        if (!fetchInBrowser.current) return;
+        if (discussionDemo || !fetchInBrowser.current) return;
         const controller = new AbortController();
         const query = new URLSearchParams({ signalId, sort, limit: String(LIMIT) });
         if (revisionId) query.set('revisionId', revisionId);
@@ -154,9 +157,15 @@ export function SignalDiscussions({
                 if (!controller.signal.aborted) setLoading(false);
             });
         return () => controller.abort();
-    }, [signalId, sort, revisionId, refresh]);
+    }, [signalId, sort, revisionId, refresh, discussionDemo]);
 
     function reload() {
+        if (discussionDemo) {
+            setComments(createDiscussionDemo(signalId, sort, revisionId).comments);
+            setError('');
+            setLoading(false);
+            return;
+        }
         fetchInBrowser.current = true;
         setLoading(true);
         setError('');
@@ -236,7 +245,7 @@ export function SignalDiscussions({
     }
     async function submitDraft(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!content.trim() || busy) return;
+        if (discussionDemo || !content.trim() || busy) return;
         setActionError('');
         setBusy(true);
         const payload = draftPayload();
@@ -258,7 +267,7 @@ export function SignalDiscussions({
     }
     async function verifyHuman(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!pending || busy) return;
+        if (discussionDemo || !pending || busy) return;
         setActionError('');
         setBusy(true);
         try {
@@ -289,7 +298,7 @@ export function SignalDiscussions({
         }
     }
     async function mutate(action: 'vote' | 'delete' | 'report', payload: unknown) {
-        if (busy) return;
+        if (discussionDemo || busy) return;
         setBusy(true);
         setActionError('');
         try {
@@ -319,11 +328,15 @@ export function SignalDiscussions({
                         ]}
                         onChange={(value) => {
                             if (value === sort) return;
-                            setLoading(true);
                             setError('');
-                            fetchInBrowser.current = true;
-                            setComments([]);
-                            setCursor(null);
+                            if (discussionDemo) {
+                                setComments(createDiscussionDemo(signalId, value as Sort, revisionId).comments);
+                            } else {
+                                setLoading(true);
+                                fetchInBrowser.current = true;
+                                setComments([]);
+                                setCursor(null);
+                            }
                             setSort(value as Sort);
                         }}
                     />
@@ -343,11 +356,15 @@ export function SignalDiscussions({
                         ]}
                         onChange={(value) => {
                             if (value === revisionId) return;
-                            setLoading(true);
                             setError('');
-                            fetchInBrowser.current = true;
-                            setComments([]);
-                            setCursor(null);
+                            if (discussionDemo) {
+                                setComments(createDiscussionDemo(signalId, sort, value).comments);
+                            } else {
+                                setLoading(true);
+                                fetchInBrowser.current = true;
+                                setComments([]);
+                                setCursor(null);
+                            }
                             setRevisionId(value);
                         }}
                     />
@@ -374,6 +391,11 @@ export function SignalDiscussions({
                 </SidebarCard>
             </aside>
             <div className={styles.discussionContent}>
+                {discussionDemo && (
+                    <p className={styles.demoNote} role="status">
+                        Preview comments — development-only sample data. Posting and moderation are disabled.
+                    </p>
+                )}
                 {error && (
                     <div className={styles.error}>
                         <p role="alert">{error}</p>
@@ -431,7 +453,7 @@ export function SignalDiscussions({
                                                 <>
                                                     <button
                                                         type="button"
-                                                        disabled={busy || !authenticated || comment.mine}
+                                                        disabled={busy || discussionDemo || !authenticated || comment.mine}
                                                         aria-label="Upvote comment"
                                                         aria-pressed={comment.myVote === 1}
                                                         onClick={() =>
@@ -446,7 +468,7 @@ export function SignalDiscussions({
                                                     <span aria-label={`Score ${comment.score}`}>{comment.score}</span>
                                                     <button
                                                         type="button"
-                                                        disabled={busy || !authenticated || comment.mine}
+                                                        disabled={busy || discussionDemo || !authenticated || comment.mine}
                                                         aria-label="Downvote comment"
                                                         aria-pressed={comment.myVote === -1}
                                                         onClick={() =>
@@ -472,7 +494,7 @@ export function SignalDiscussions({
                                                     {comment.mine && (
                                                         <button
                                                             type="button"
-                                                            disabled={busy}
+                                                            disabled={busy || discussionDemo}
                                                             onClick={() => void mutate('delete', { commentId: comment.id })}
                                                         >
                                                             Delete
@@ -481,7 +503,7 @@ export function SignalDiscussions({
                                                     {!comment.mine && comment.visibility === 'public' && (
                                                         <button
                                                             type="button"
-                                                            disabled={busy}
+                                                            disabled={busy || discussionDemo}
                                                             onClick={() =>
                                                                 void mutate('report', {
                                                                     commentId: comment.id,
@@ -574,7 +596,7 @@ export function SignalDiscussions({
                                         </div>
                                     )}
                                     <div className={styles.actions}>
-                                        <button type="submit" disabled={busy || Boolean(pending) || !content.trim()}>
+                                        <button type="submit" disabled={busy || discussionDemo || Boolean(pending) || !content.trim()}>
                                             {busy
                                                 ? 'Working…'
                                                 : visibility === 'public'

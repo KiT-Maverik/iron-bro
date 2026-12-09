@@ -138,6 +138,20 @@ to the same database the running backend uses. Review prerequisites and back up
 an existing database before any migration; do not assume missing tables can be
 safely recreated by restarting the service.
 
+#### Development-only discussion component preview
+
+To inspect the Discussion UI against hardcoded example comments, open any
+**existing** signal route with `?discussionDemo=1`, for example
+`/signals/my-signal-slug?discussionDemo=1`, while running Next.js in
+`development` mode. The Discussion tab opens automatically with six
+illustrative entries (threads, votes, private notes, both revisions and a
+deleted comment). Sort and Publication controls operate entirely on this
+in-memory fixture; posting, voting and moderation are disabled. A small
+preview label distinguishes the fixtures from real data.
+
+This mode is **opt-in and disabled in production**. Remove the query parameter
+to restore actual database-backed comments, including the ordinary empty state.
+
 **Database boundary:** This UI lists only signals actually returned from the
 PostgreSQL-backed public API. Markdown drafts in the `signals/` directory are
 **not automatically imported into the database**; an empty category is an
