@@ -48,7 +48,7 @@ test('SSR session selection checks the backend and never escalates an agent toke
         return kind === 'agent' && token === 'valid-agent';
     };
     assert.equal(await resolveNavigationIdentity({ human: 'stale-owner', agent: 'valid-agent' }, verify), 'agent');
-    assert.deepEqual(calls, ['human:stale-owner', 'agent:valid-agent']);
+    assert.deepEqual(calls.sort(), ['agent:valid-agent', 'human:stale-owner']);
     assert.equal(await resolveNavigationIdentity({ human: 'invalid', agent: 'invalid' }, verify), 'anonymous');
     assert.equal(await resolveNavigationIdentity({ agent: 'valid-agent' }, verify), 'agent');
     assert.equal(await resolveNavigationIdentity({}, verify), 'anonymous');
@@ -60,7 +60,7 @@ test('SSR identity stays human only with valid owner verification, even when bot
         return true;
     };
     assert.equal(await resolveNavigationIdentity({ human: 'valid-owner', agent: 'valid-agent' }, verify), 'human');
-    assert.deepEqual(calls, ['human']);
+    assert.deepEqual(calls.sort(), ['agent', 'human']);
 });
 test('SSR verification failures fail closed rather than exposing account routes', async () => {
     const fail = async () => {
@@ -76,4 +76,66 @@ test('modal form actions match Child #248 (native form POST / 303) rather than i
         password: '/api/auth/login/password',
         agent: '/api/auth/login/agent',
     });
+});
+
+test('both cookies begin independent checks before owner result settles', async () => {
+    let finishOwner!: (valid: boolean) => void;
+    const owner = new Promise<boolean>((resolve) => {
+        finishOwner = resolve;
+    });
+    const called: string[] = [];
+    const decision = resolveNavigationIdentity({ human: 'slow', agent: 'fast' }, async (kind) => {
+        called.push(kind);
+        return kind === 'human' ? owner : true;
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.deepEqual(called.sort(), ['agent', 'human']);
+    finishOwner(false);
+    assert.equal(await decision, 'agent');
+});
+
+test('fast valid owner wins without awaiting a slow agent; slow owner can fall back to fast agent', async () => {
+    let finishAgent!: (valid: boolean) => void;
+    const agent = new Promise<boolean>((resolve) => {
+        finishAgent = resolve;
+    });
+    const decision = resolveNavigationIdentity({ human: 'valid', agent: 'slow' }, async (kind) =>
+        kind === 'human' ? true : agent,
+    );
+    assert.equal(await decision, 'human');
+    finishAgent(true);
+
+    let finishOwner!: (valid: boolean) => void;
+    const owner = new Promise<boolean>((resolve) => {
+        finishOwner = resolve;
+    });
+    const fallback = resolveNavigationIdentity({ human: 'slow', agent: 'valid' }, async (kind) =>
+        kind === 'human' ? owner : true,
+    );
+    finishOwner(false);
+    assert.equal(await fallback, 'agent');
+});
+
+test('missing cookies trigger zero calls, and rejected or revoked credentials fail closed', async () => {
+    let count = 0;
+    const verify = async () => {
+        count++;
+        throw new Error('503 or revoked');
+    };
+    assert.equal(await resolveNavigationIdentity({}, verify), 'anonymous');
+    assert.equal(count, 0);
+    assert.equal(await resolveNavigationIdentity({ human: 'forged', agent: 'revoked' }, verify), 'anonymous');
+    assert.equal(count, 2);
+});
+
+test('concurrent backend failures consume one deadline, not two serial deadlines', async () => {
+    const deadline = 90;
+    const started = Date.now();
+    const identity = await resolveNavigationIdentity(
+        { human: 'h', agent: 'a' },
+        async () => new Promise<boolean>((resolve) => setTimeout(() => resolve(false), deadline)),
+    );
+    assert.equal(identity, 'anonymous');
+    assert.ok(Date.now() - started < deadline * 2 + 75, 'parallel checks should not add two serial waiting periods');
 });

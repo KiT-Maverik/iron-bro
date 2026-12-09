@@ -204,3 +204,38 @@
     order: 0;
     margin-left: 0;
 }
+
+/* OTP controls stay reachable on narrow and mobile viewports. */
+.otpActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+.close:disabled,
+.mode:disabled,
+.secondary:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+.field input:focus-visible,
+.submit:focus-visible,
+.secondary:focus-visible,
+.close:focus-visible,
+.mode:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+@media (max-width: 490px) {
+    .dialogBody {
+        padding: 18px;
+    }
+    .dialogTop h2 {
+        font-size: 21px;
+    }
+    .otpActions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
