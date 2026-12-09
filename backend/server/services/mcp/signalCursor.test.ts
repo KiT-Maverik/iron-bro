@@ -20,7 +20,10 @@ const filters = McpSignalQuery_Schema.parse({
 });
 
 test('active catalog search query requires bounded cursor and rejects retired exclusions', () => {
-    assert.equal(McpSignalQuery_Schema.safeParse({ ...filters, exclude: ['00000000-0000-4000-8000-000000000001'] }).success, false);
+    assert.equal(
+        McpSignalQuery_Schema.safeParse({ ...filters, exclude: ['00000000-0000-4000-8000-000000000001'] }).success,
+        false,
+    );
     assert.equal(McpSignalQuery_Schema.safeParse({ ...filters, cursor: '' }).success, false);
     assert.equal(McpSignalQuery_Schema.safeParse({ ...filters, cursor: 'x'.repeat(513) }).success, false);
     assert.equal(McpSignalQuery_Schema.safeParse({ ...filters, size: 11 }).success, false);
@@ -107,7 +110,7 @@ test('exact-signal cursors are bound to the selected signal UUID', () => {
     const secondId = '00000000-0000-4000-8000-000000000102';
     const exact = McpSignalQuery_Schema.parse({
         signalId: firstId,
-        });
+    });
     assert.notEqual(signalFilterHash(exact), signalFilterHash({ ...exact, signalId: secondId }));
     const cursor = makeSignalCursor(exact, position(1));
     assert.deepEqual(readSignalCursor({ ...exact, cursor }), position(1));
@@ -121,7 +124,7 @@ test('set-only cursors can be paginated and cannot switch sets', () => {
     const request = McpSignalQuery_Schema.parse({
         setId: '00000000-0000-4000-8000-000000000044',
         size: 2,
-        });
+    });
     const cursor = makeSignalCursor(request, position(1));
     assert.deepEqual(readSignalCursor({ ...request, cursor }), position(1));
     assert.throws(
