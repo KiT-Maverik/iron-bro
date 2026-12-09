@@ -114,6 +114,10 @@ done
 # Install current source affiliation guards after the forward-only consolidation.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
 
+# Published snapshot requires the canonical recommendations column; the
+# legacy pre-v2 fixture still has remediation. Migrate before revision backfill.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRecommendations.sql
+
 # Backfill published revision 1 after source links and all legacy shape conversions.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
 
