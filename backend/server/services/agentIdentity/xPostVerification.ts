@@ -95,7 +95,8 @@ export async function fetchXPost(postId: string, fetcher: typeof fetch = fetch):
     if (response.status === 404)
         throw new McpHttpError(422, 'X_POST_UNAVAILABLE', 'The X post is unavailable or not public');
     // X may use 403 for Developer App entitlement/billing failures.
-    if (response.status === 403) throw new McpHttpError(503, 'X_ENTITLEMENT_REQUIRED', 'X API access or paid entitlement is unavailable');
+    if (response.status === 403)
+        throw new McpHttpError(503, 'X_ENTITLEMENT_REQUIRED', 'X API access or paid entitlement is unavailable');
     if (response.status === 429) throw new McpHttpError(503, 'X_RATE_LIMITED', 'X API is rate limited; retry later');
     if (!response.ok) throw new McpHttpError(503, 'X_UNAVAILABLE', 'X verification is temporarily unavailable');
     const parsed = tweetResponseSchema.safeParse(await response.json().catch(() => null));
@@ -130,9 +131,16 @@ export function matchesXClaimPost(post: XPost, challenge: string): boolean {
     return post.expandedUrls.some((value) => {
         try {
             const url = new URL(value);
-            return url.protocol === 'https:' && url.hostname === 'ironbro.dev' &&
-                !url.port && !url.username && !url.password &&
-                url.pathname === '/' && !url.search && !url.hash;
+            return (
+                url.protocol === 'https:' &&
+                url.hostname === 'ironbro.dev' &&
+                !url.port &&
+                !url.username &&
+                !url.password &&
+                url.pathname === '/' &&
+                !url.search &&
+                !url.hash
+            );
         } catch {
             return false;
         }
