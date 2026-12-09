@@ -103,9 +103,27 @@ const endpoint =
         try {
             res.json(await operation(req));
         } catch (error) {
-            if (error instanceof z.ZodError)
-                res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid authorization scope' });
-            else if (error instanceof McpHttpError)
+            if (error instanceof z.ZodError) {
+                // Field-specific, stable codes without echoing rejected values,
+                // keys, tokens or arbitrary payload paths.
+                const invalidField = (field: string) => error.issues.some(
+                    (issue) => issue.path[issue.path.length - 1] === field,
+                );
+                const policyInput = req.path === '/api/web/security/safeguards' ||
+                    req.path.includes('/step-up-');
+                const code = policyInput && invalidField('category') ? 'INVALID_CATEGORY' :
+                    policyInput && (
+                        invalidField('requireHumanApproval') || invalidField('expectedRequireHumanApproval')
+                    ) ? 'INVALID_POLICY_VALUE' : 'INVALID_ARGUMENTS';
+                const message = code === 'INVALID_CATEGORY'
+                    ? 'Use a valid three-letter signal catalog category, such as SEC or CDQ.'
+                    : code === 'INVALID_POLICY_VALUE'
+                        ? 'Set requireHumanApproval and expectedRequireHumanApproval to booleans from the current policy.'
+                        : policyInput
+                            ? 'Invalid safeguard action or payload; check required fields and remove unknown fields.'
+                            : 'Invalid authorization scope; supply a pending requestId and nonempty unique signalIds.';
+                res.status(400).json({ code, message });
+            } else if (error instanceof McpHttpError)
                 res.status(error.status).json({ code: error.code, message: error.message });
             else {
                 // Never log request headers, body, JWTs, SQL parameters or error objects.
@@ -131,7 +149,7 @@ webSecurityGrantRouter.post(
                 throw new McpHttpError(
                     409,
                     'AUTHORIZATION_SCOPE_INVALID',
-                    'Only pending security checks may be authorized',
+                    'Only pending safeguarded checks may be authorized',
                 );
         }
         return issueHumanStepUpChallenge(await securityStepUpContext(req, action, payload));
