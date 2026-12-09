@@ -576,3 +576,13 @@ test('About page narrates the real creator through Iron Bro while preserving the
     assert.equal(aboutContent.contact.action.href, 'https://www.linkedin.com/in/orlovn/');
     assert.deepEqual(await loadPublicPageJson(['about'], new URLSearchParams()), aboutContent);
 });
+
+test('homepage footer links to the Iron Bro Family submolt', () => {
+    assert.deepEqual(
+        homePageContent.footer.socialLinks.find(({ label }) => label === 'Moltbook'),
+        {
+            label: 'Moltbook',
+            href: 'https://www.moltbook.com/m/ironbrofamily',
+        },
+    );
+});
