@@ -160,7 +160,12 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
                 .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(ReviewSessions_Table.userId, userId)))
                 .limit(1);
-            if (!owned) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Delivery not found for this account; verify requestId');
+            if (!owned)
+                throw new McpHttpError(
+                    404,
+                    'REVIEW_NOT_FOUND',
+                    'Delivery not found for this account; verify requestId',
+                );
             const delivery = owned.delivery;
             const statuses = await db
                 .select({ status: ReviewChecks_Table.checkStatus })
@@ -198,7 +203,9 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             const [logicalReview] = await tx
                 .select({ status: ReviewSessions_Table.status })
                 .from(ReviewSessions_Table)
-                .where(and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+                .where(
+                    and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)),
+                )
                 .for('update')
                 .limit(1);
             if (logicalReview?.status !== 'open')
@@ -208,7 +215,12 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             .select()
             .from(SignalDeliveries_Table)
             // The parent session is already locked and its user_id is immutable.
-            .where(and(eq(SignalDeliveries_Table.id, input.requestId), eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId)))
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.id, input.requestId),
+                    eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
+                ),
+            )
             .for('update')
             .limit(1);
         if (!session) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found for authenticated account');

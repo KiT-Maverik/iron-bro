@@ -191,7 +191,10 @@ async function issueSignals(
                         issuanceResponse: SignalDeliveries_Table.issuanceResponse,
                     })
                     .from(SignalDeliveryOwnerKeys_Table)
-                    .innerJoin(SignalDeliveries_Table, eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                    .innerJoin(
+                        SignalDeliveries_Table,
+                        eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                    )
                     .where(
                         and(
                             eq(SignalDeliveryOwnerKeys_Table.userId, userId),
@@ -261,10 +264,21 @@ async function issueSignals(
                         throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified premium subscription required');
                 } else {
                     const [pending] = await tx
-                        .select({ id: SignalDeliveries_Table.id, projectContext: SignalDeliveries_Table.projectContext })
+                        .select({
+                            id: SignalDeliveries_Table.id,
+                            projectContext: SignalDeliveries_Table.projectContext,
+                        })
                         .from(SignalDeliveryOwnerKeys_Table)
-                        .innerJoin(SignalDeliveries_Table, eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id))
-                        .where(and(eq(SignalDeliveryOwnerKeys_Table.userId, userId), eq(SignalDeliveryOwnerKeys_Table.isPendingFree, true)))
+                        .innerJoin(
+                            SignalDeliveries_Table,
+                            eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                        )
+                        .where(
+                            and(
+                                eq(SignalDeliveryOwnerKeys_Table.userId, userId),
+                                eq(SignalDeliveryOwnerKeys_Table.isPendingFree, true),
+                            ),
+                        )
                         .limit(1);
                     if (pending) {
                         const checks = await tx
@@ -454,7 +468,10 @@ async function issueSignals(
                             eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
                         )
                         .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-                        .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+                        .innerJoin(
+                            ReviewSessions_Table,
+                            eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id),
+                        )
                         .where(
                             and(
                                 eq(ReviewSessions_Table.userId, userId),

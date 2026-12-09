@@ -337,7 +337,10 @@ export async function createFrozenReviewSelection(
                                 eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
                             )
                             .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-                            .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+                            .innerJoin(
+                                ReviewSessions_Table,
+                                eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id),
+                            )
                             .where(
                                 and(
                                     eq(ReviewSessions_Table.userId, userId),
@@ -472,7 +475,10 @@ export async function issueFrozenReviewBatch(
                         issuanceResponse: SignalDeliveries_Table.issuanceResponse,
                     })
                     .from(SignalDeliveryOwnerKeys_Table)
-                    .innerJoin(SignalDeliveries_Table, eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                    .innerJoin(
+                        SignalDeliveries_Table,
+                        eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                    )
                     .where(
                         and(
                             eq(SignalDeliveryOwnerKeys_Table.userId, userId),
