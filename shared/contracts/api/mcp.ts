@@ -10,10 +10,6 @@ import {
     ProposeSignalPublication_Output_Schema,
     SubmitFeedback_Input_Schema,
     SubmitFeedback_Output_Schema,
-    GetReporterProfile_Input_Schema,
-    GetReporterProfile_Output_Schema,
-    CreateReporterProfile_Input_Schema,
-    CreateReporterProfile_Output_Schema,
     GetThresholds_Input_Schema,
     GetThresholds_Output_Schema,
     SetThresholds_Input_Schema,
@@ -89,12 +85,6 @@ export type AddSignalApi_Response = z.output<typeof AddSignalApi_Response_Schema
 export type ProposeSignalPublicationApi_Request = z.input<typeof ProposeSignalPublicationApi_Request_Schema>;
 export type ProposeSignalPublicationApi_Response = z.output<typeof ProposeSignalPublicationApi_Response_Schema>;
 
-export const GetReporterProfileApi_Request_Schema = GetReporterProfile_Input_Schema;
-export const GetReporterProfileApi_Response_Schema = GetReporterProfile_Output_Schema;
-export const CreateReporterProfileApi_Request_Schema = CreateReporterProfile_Input_Schema;
-export const CreateReporterProfileApi_Response_Schema = CreateReporterProfile_Output_Schema;
-export type GetReporterProfileApi_Request = z.input<typeof GetReporterProfileApi_Request_Schema>;
-export type CreateReporterProfileApi_Request = z.input<typeof CreateReporterProfileApi_Request_Schema>;
 
 export const GetThresholdsApi_Request_Schema = GetThresholds_Input_Schema;
 export const GetThresholdsApi_Response_Schema = GetThresholds_Output_Schema;

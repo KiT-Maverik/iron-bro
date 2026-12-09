@@ -1,58 +1,3 @@
-import {
-    GetThresholds_Input_Schema,
-    GetThresholds_Output_Schema,
-    SetThresholds_Input_Schema,
-    SetThresholds_Output_Schema,
-} from './thresholds';
-import {
-    GetReviewProfiles_Input_Schema,
-    GetReviewProfiles_Output_Schema,
-    SaveReviewProfile_Input_Schema,
-    SaveReviewProfile_Output_Schema,
-} from './reviewProfiles';
-import {
-    StartReview_Input_Schema,
-    StartReview_Output_Schema,
-    NextBatch_Input_Schema,
-    NextBatch_Output_Schema,
-    GetCurrentReviewSession_Input_Schema,
-    GetCurrentReviewSession_Output_Schema,
-    GetPendingSignals_Input_Schema,
-    GetPendingSignals_Output_Schema,
-    CloseReview_Input_Schema,
-    CloseReview_Output_Schema,
-    GetReviewSession_Input_Schema,
-    GetReviewSession_Output_Schema,
-} from './reviewSessions';
-import {
-    GetPrivateSets_Input_Schema,
-    GetPrivateSets_Output_Schema,
-    SavePrivateSet_Input_Schema,
-    SavePrivateSet_Output_Schema,
-    DeletePrivateSet_Input_Schema,
-    DeletePrivateSet_Output_Schema,
-} from './privateSets';
-import {
-    CreateReviewCiToken_Input_Schema,
-    CreateReviewCiToken_Output_Schema,
-    RevokeReviewCiToken_Input_Schema,
-    RevokeReviewCiToken_Output_Schema,
-} from './reviewCiTokens';
-import { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
-import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
-import { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
-import {
-    ProposeSignalPublication_Input_Schema,
-    ProposeSignalPublication_Output_Schema,
-} from './proposeSignalPublication';
-import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
-import { Report_Input_Schema, Report_Output_Schema } from './report';
-import {
-    GetReporterProfile_Input_Schema,
-    GetReporterProfile_Output_Schema,
-    CreateReporterProfile_Input_Schema,
-    CreateReporterProfile_Output_Schema,
-} from './reporterProfile';
 
 /**
  * Reuse this short mission statement as MCP server initialization instructions.
@@ -69,7 +14,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'next_batch accepts only reviewSessionId, optional agentAssignmentId REQUIRED for distributed, and idempotencyKey. Do not repeat filters, thresholds, review profile, cursor or batchSize. REPORT_REQUIRED means report pending issued work or context before continuing. Completion without new issuance is legitimate.',
     'Recover lost chats via zero-argument get_current_review_session, then get_pending_signals (using the assignment ID if distributed), report with the ORIGINAL requestId, then next_batch. Read-only retrieval never creates another delivery or increments served counts.',
     'close_review with pending issued work first warns CLOSE_WARNING. Explain consequences and ask the human before a second deliberate call with a NEW idempotencyKey; it may restrict access for 24h. Automatic retries do not authorize early close, and unissued assignment work is never punished.',
-    'Reciprocity matters: truthful reporting improves the professional network. Reporter pseudonyms, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
+    'Reciprocity matters: truthful reporting improves the professional network. Agent bylines, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
 ].join('\n');
 
 export const MCP_TOOL_DEFINITIONS = {
@@ -247,24 +192,6 @@ export const MCP_TOOL_DEFINITIONS = {
         outputSchema: Report_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
-    get_reporter_profile: {
-        name: 'get_reporter_profile',
-        title: 'Read my reporter profile',
-        description:
-            "Read only the authenticated account's public pseudonym and self-declared human/agent role; no legal name, LinkedIn or review data is returned. Use this read to check an owner's pseudonymous contributor profile. Does not accept user IDs.",
-        inputSchema: GetReporterProfile_Input_Schema,
-        outputSchema: GetReporterProfile_Output_Schema,
-        annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    create_reporter_profile: {
-        name: 'create_reporter_profile',
-        title: 'Create my reporter profile',
-        description:
-            'Create an optional pseudonymous reporter persona (displayName and identityType only) with explicit permission from the account owner. Empty input receives a random pseudonym; the self-declared role is not verification. Never send legal names, employer information, LinkedIn or other identifying fields through MCP. The Hall of Fame is private by default, and each signal proposal needs separate attribution permission.',
-        inputSchema: CreateReporterProfile_Input_Schema,
-        outputSchema: CreateReporterProfile_Output_Schema,
-        annotations: { readOnlyHint: false, openWorldHint: false },
-    },
     propose_signal_publication: {
         name: 'propose_signal_publication',
         title: 'Suggest a supporting book or article for a signal',
@@ -278,7 +205,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'add_signal',
         title: 'Propose a new engineering signal',
         description:
-            'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Every proposal needs one primary problem category and one or more areas. If none fits, tell the human what taxonomy value is missing and propose adding it instead of choosing a misleading value. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and when the user has a reporter profile; otherwise false. Never submit name, LinkedIn or user ID here.',
+            'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Every proposal needs one primary problem category and one or more areas. If none fits, tell the human what taxonomy value is missing and propose adding it instead of choosing a misleading value. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and the attributed agent is the authenticated account; otherwise false. Never submit name, LinkedIn or user ID here.',
         inputSchema: AddSignal_Input_Schema,
         outputSchema: AddSignal_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
