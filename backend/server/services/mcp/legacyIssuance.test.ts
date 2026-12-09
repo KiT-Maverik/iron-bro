@@ -15,6 +15,7 @@ import {
     createReportRequiredError,
     ReviewChecks_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     ReviewProfiles_Table,
     ReviewSessions_Table,
     PrivateSignalSets_Table,
@@ -189,11 +190,12 @@ async function issueSignals(
                         issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
                         issuanceResponse: SignalDeliveries_Table.issuanceResponse,
                     })
-                    .from(SignalDeliveries_Table)
+                    .from(SignalDeliveryOwnerKeys_Table)
+                    .innerJoin(SignalDeliveries_Table, eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id))
                     .where(
                         and(
-                            eq(SignalDeliveries_Table.userId, userId),
-                            eq(SignalDeliveries_Table.idempotencyKey, idempotencyKey),
+                            eq(SignalDeliveryOwnerKeys_Table.userId, userId),
+                            eq(SignalDeliveryOwnerKeys_Table.idempotencyKey, idempotencyKey),
                         ),
                     )
                     .limit(1);
@@ -259,15 +261,10 @@ async function issueSignals(
                         throw new McpHttpError(403, 'PREMIUM_REQUIRED', 'Verified premium subscription required');
                 } else {
                     const [pending] = await tx
-                        .select()
-                        .from(SignalDeliveries_Table)
-                        .where(
-                            and(
-                                eq(SignalDeliveries_Table.userId, userId),
-                                eq(SignalDeliveries_Table.isPremium, false),
-                                eq(SignalDeliveries_Table.isReported, false),
-                            ),
-                        )
+                        .select({ id: SignalDeliveries_Table.id, projectContext: SignalDeliveries_Table.projectContext })
+                        .from(SignalDeliveryOwnerKeys_Table)
+                        .innerJoin(SignalDeliveries_Table, eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id))
+                        .where(and(eq(SignalDeliveryOwnerKeys_Table.userId, userId), eq(SignalDeliveryOwnerKeys_Table.isPendingFree, true)))
                         .limit(1);
                     if (pending) {
                         const checks = await tx
@@ -457,9 +454,10 @@ async function issueSignals(
                             eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
                         )
                         .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                        .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
                         .where(
                             and(
-                                eq(SignalDeliveries_Table.userId, userId),
+                                eq(ReviewSessions_Table.userId, userId),
                                 ...(savedProfile ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)] : []),
                                 ...predicates,
                             ),
@@ -507,8 +505,10 @@ async function issueSignals(
                     );
 
                 let sharePath: string | undefined;
-                if (reviewSessionId === 'new') {
-                    const token = isPremium ? null : randomBytes(32).toString('hex');
+                if (reviewSessionId === 'new' || !logicalReview) {
+                    // Retired standalone test issuers now create an internal legacy
+                    // session: every issued delivery must have a durable owner.
+                    const token = reviewSessionId === 'new' && !isPremium ? randomBytes(32).toString('hex') : null;
                     const [created] = await tx
                         .insert(ReviewSessions_Table)
                         .values({
@@ -530,12 +530,11 @@ async function issueSignals(
                 const [session] = await tx
                     .insert(SignalDeliveries_Table)
                     .values({
-                        userId,
                         isPremium,
                         idempotencyKey,
                         issuanceFingerprint: fingerprint,
                         signalSetId: privateSetId ? null : (effective.setId ?? null),
-                        reviewSessionId: logicalReview?.id ?? null,
+                        reviewSessionId: logicalReview!.id,
                         reviewProfileId: savedProfile?.id ?? null,
                         selectionSnapshot: {
                             filters: effective,
@@ -545,7 +544,13 @@ async function issueSignals(
                         },
                     })
                     .returning({ id: SignalDeliveries_Table.id });
-                if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create review session');
+                if (!session) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not create delivery');
+                await tx.insert(SignalDeliveryOwnerKeys_Table).values({
+                    userId,
+                    idempotencyKey,
+                    signalDeliveryId: session.id,
+                    isPendingFree: !isPremium,
+                });
                 await tx.insert(ReviewChecks_Table).values(
                     signals.map((s) => ({
                         signalDeliveryId: session.id,
@@ -584,7 +589,7 @@ async function issueSignals(
                 const outbound = createDeliveryResult(kind, common, {
                     isPremium,
                     thresholds,
-                    reviewSessionId: logicalReview?.id,
+                    reviewSessionId: reviewSessionId ? logicalReview?.id : undefined,
                     sharePath,
                     ...(samplingMetadata
                         ? {
