@@ -45,3 +45,21 @@ export { Meatbags_Table, Ironbros_Table, AgentCredentials_Table, AgentClaims_Tab
 export { HumanStepups_Table } from './agentIdentity.table';
 
 export { RegistrationFlows_Table } from './agentIdentity.table';
+
+export {
+    RegistrationDrafts_Table,
+    RegistrationUsedXPosts_Table,
+    RegistrationFunnelDaily_Table,
+} from './registrationDraft.table';
+
+export { RegistrationActions_Table } from './registrationDraft.table';
+
+export {
+    MeatbagPasswords_Table,
+    MeatbagSessions_Table,
+    MeatbagLoginOtps_Table,
+    MeatbagAuthRates_Table,
+    AgentWebSessions_Table,
+} from './meatbagAuth.table';
+
+export { MeatbagAuthMailOutbox_Table } from './meatbagAuth.table';
