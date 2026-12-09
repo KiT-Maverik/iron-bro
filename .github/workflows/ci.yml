@@ -5,7 +5,7 @@ on:
         branches: [develop, master]
     pull_request:
         branches:
-            [develop, master, integration/issue-121-premium-thresholds, integration/iron-bro-2-professional-network]
+            [develop, master, feat/claim-email-x-registration-funnel, integration/issue-121-premium-thresholds, integration/iron-bro-2-professional-network]
         types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
 
 permissions:
