@@ -18,15 +18,35 @@ const access = { registrationId, accessToken };
 const action = { ...access, idempotencyKey };
 const step = z.enum(['details', 'email', 'email_code', 'x', 'activation']);
 const expiresAt = z.iso.datetime().describe('Fixed registration expiry: one hour after its creation.');
-const activationUrl = z.url().refine((value) => value.startsWith('https://')).describe('Backend-generated HTTPS URL for web handoff and final activation.');
-const proof = z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/).describe('Email-OTP continuation proof. Keep private; it cannot activate an agent.');
-const inputAccess = z.object(access).strict().describe('Read progress using both the registration UUID and its secret capability.');
-const xAccess = z.object({ ...access, proof }).strict().describe('Read exact X text after verified email using the secret OTP proof.');
+const activationUrl = z
+    .url()
+    .refine((value) => value.startsWith('https://'))
+    .describe('Backend-generated HTTPS URL for web handoff and final activation.');
+const proof = z
+    .string()
+    .regex(/^ibproof_[A-Za-z0-9_-]{43}$/)
+    .describe('Email-OTP continuation proof. Keep private; it cannot activate an agent.');
+const inputAccess = z
+    .object(access)
+    .strict()
+    .describe('Read progress using both the registration UUID and its secret capability.');
+const xAccess = z
+    .object({ ...access, proof })
+    .strict()
+    .describe('Read exact X text after verified email using the secret OTP proof.');
 const createInput = z
     .object({
-        username: z.string().trim().regex(/^[a-z][a-z0-9-]{2,63}$/).describe('Proposed public Iron Bro username.'),
+        username: z
+            .string()
+            .trim()
+            .regex(/^[a-z][a-z0-9-]{2,63}$/)
+            .describe('Proposed public Iron Bro username.'),
         displayName: z.string().trim().min(2).max(64).describe('Proposed public display name.'),
-        email: z.email().max(254).optional().describe('Candidate email supplied by the owner; may instead be entered on the web.'),
+        email: z
+            .email()
+            .max(254)
+            .optional()
+            .describe('Candidate email supplied by the owner; may instead be entered on the web.'),
         idempotencyKey,
     })
     .strict()
@@ -50,7 +70,13 @@ const statusOutput = z
     .strict()
     .describe('Private progress and backend-generated web handoff; no email, OTP, or API key.');
 const sendInput = z
-    .object({ ...action, email: z.email().max(254).describe('Mailbox selected by the user; no email is sent until this explicit tool call.') })
+    .object({
+        ...action,
+        email: z
+            .email()
+            .max(254)
+            .describe('Mailbox selected by the user; no email is sent until this explicit tool call.'),
+    })
     .strict()
     .describe('Send or resend a single email OTP subject to backend quotas.');
 const sendOutput = z
@@ -60,7 +86,10 @@ const sendOutput = z
 const verifyEmailInput = z
     .object({
         ...action,
-        code: z.string().regex(/^[0-9]{8}$/).describe('One-time eight-digit OTP, only if mailbox access was delegated.'),
+        code: z
+            .string()
+            .regex(/^[0-9]{8}$/)
+            .describe('One-time eight-digit OTP, only if mailbox access was delegated.'),
     })
     .strict()
     .describe('Verify control of the candidate email with a delegated OTP.');
@@ -69,14 +98,19 @@ const verifyEmailOutput = z
     .strict()
     .describe('Email verification alone does not create an owner session or agent key.');
 const postOutput = z
-    .object({ postText: z.string().min(1).max(1000).describe('Immutable exact public X text including challenge and handle.') })
+    .object({
+        postText: z.string().min(1).max(1000).describe('Immutable exact public X text including challenge and handle.'),
+    })
     .strict()
     .describe('Suggested post text ONLY; this tool never publishes on X.');
 const verifyPostInput = z
     .object({
         ...action,
         proof,
-        postId: z.string().regex(/^[0-9]{10,20}$/).describe('Decimal X post ID only, NOT a URL or an arbitrary HTTP resource.'),
+        postId: z
+            .string()
+            .regex(/^[0-9]{10,20}$/)
+            .describe('Decimal X post ID only, NOT a URL or an arbitrary HTTP resource.'),
     })
     .strict()
     .describe('Ask the backend to verify a post published with explicit user permission.');
@@ -152,24 +186,63 @@ const errors: Record<string, { message: string; retryable: boolean }> = {
     RESERVED_USERNAME: { message: 'Username is reserved; choose a different name.', retryable: false },
     EMAIL_SEND_LIMIT: { message: 'Email sending quota reached for this registration.', retryable: false },
     EMAIL_RETRY_LATER: { message: 'Wait for the email cooldown before another send.', retryable: true },
-    EMAIL_UNAVAILABLE: { message: 'The verification email could not be delivered; retry according to the send budget.', retryable: true },
-    EMAIL_VERIFICATION_FAILED: { message: 'Verification code is wrong, expired, or no longer usable. A new OTP may be needed.', retryable: false },
-    X_DAILY_QUOTA: { message: 'The daily X API verification budget was reached; retry on a later day if draft remains valid.', retryable: true },
+    EMAIL_UNAVAILABLE: {
+        message: 'The verification email could not be delivered; retry according to the send budget.',
+        retryable: true,
+    },
+    EMAIL_VERIFICATION_FAILED: {
+        message: 'Verification code is wrong, expired, or no longer usable. A new OTP may be needed.',
+        retryable: false,
+    },
+    X_DAILY_QUOTA: {
+        message: 'The daily X API verification budget was reached; retry on a later day if draft remains valid.',
+        retryable: true,
+    },
     X_ALREADY_VERIFIED: { message: 'A different X post has already verified this registration.', retryable: false },
-    X_VERIFICATION_IN_PROGRESS: { message: 'An X verification is already in progress. Retry the same request later.', retryable: true },
-    SERVICE_NOT_CONFIGURED: { message: 'The registration service is not configured. Use the web handoff when available.', retryable: true },
-    REGISTRATION_DISABLED: { message: 'Registration is not enabled. Use the web flow when available.', retryable: false },
-    REGISTRATION_RATE_LIMIT: { message: 'Registration rate limit reached. Retry after the service permits it.', retryable: true },
+    X_VERIFICATION_IN_PROGRESS: {
+        message: 'An X verification is already in progress. Retry the same request later.',
+        retryable: true,
+    },
+    SERVICE_NOT_CONFIGURED: {
+        message: 'The registration service is not configured. Use the web handoff when available.',
+        retryable: true,
+    },
+    REGISTRATION_DISABLED: {
+        message: 'Registration is not enabled. Use the web flow when available.',
+        retryable: false,
+    },
+    REGISTRATION_RATE_LIMIT: {
+        message: 'Registration rate limit reached. Retry after the service permits it.',
+        retryable: true,
+    },
     USERNAME_TAKEN: { message: 'Username is unavailable. Select another username.', retryable: false },
     EMAIL_REQUIRED: { message: 'Provide an email through the secure web registration step.', retryable: false },
-    EMAIL_RATE_LIMIT: { message: 'Too many email requests. Follow the retry guidance or use the web handoff.', retryable: true },
+    EMAIL_RATE_LIMIT: {
+        message: 'Too many email requests. Follow the retry guidance or use the web handoff.',
+        retryable: true,
+    },
     EMAIL_CODE_INVALID: { message: 'The code is invalid. Confirm it before retrying.', retryable: false },
-    EMAIL_CODE_EXPIRED: { message: 'The code expired. Request a new email code if the draft is still active.', retryable: false },
-    X_POST_INVALID: { message: 'The X post text, challenge, author, or time does not match. Inspect the exact required text.', retryable: false },
+    EMAIL_CODE_EXPIRED: {
+        message: 'The code expired. Request a new email code if the draft is still active.',
+        retryable: false,
+    },
+    X_POST_INVALID: {
+        message: 'The X post text, challenge, author, or time does not match. Inspect the exact required text.',
+        retryable: false,
+    },
     X_POST_REUSED: { message: 'This X post has already been used for another registration.', retryable: false },
-    X_VERIFICATION_LIMIT: { message: 'The X verification attempt limit was reached. Use the web handoff.', retryable: false },
-    X_PROVIDER_UNAVAILABLE: { message: 'X verification is temporarily unavailable; retry with the same idempotency key.', retryable: true },
-    X_PROVIDER_QUOTA: { message: 'X verification quota is exhausted. Follow the web handoff or retry when available.', retryable: true },
+    X_VERIFICATION_LIMIT: {
+        message: 'The X verification attempt limit was reached. Use the web handoff.',
+        retryable: false,
+    },
+    X_PROVIDER_UNAVAILABLE: {
+        message: 'X verification is temporarily unavailable; retry with the same idempotency key.',
+        retryable: true,
+    },
+    X_PROVIDER_QUOTA: {
+        message: 'X verification quota is exhausted. Follow the web handoff or retry when available.',
+        retryable: true,
+    },
     REGISTRATION_NOT_READY: { message: 'Finish the preceding registration step first.', retryable: false },
 };
 type Failure = { isError: true; content: Array<{ type: 'text'; text: string }> };
@@ -177,7 +250,11 @@ function fail(code: string, message: string, retryable: boolean): Failure {
     return { isError: true, content: [{ type: 'text', text: JSON.stringify({ code, message, retryable }) }] };
 }
 function success(value: Record<string, unknown>) {
-    return { isError: false as const, structuredContent: value, content: [{ type: 'text' as const, text: JSON.stringify(value) }] };
+    return {
+        isError: false as const,
+        structuredContent: value,
+        content: [{ type: 'text' as const, text: JSON.stringify(value) }],
+    };
 }
 
 function trustedActivationUrl(value: string, registrationId: string, accessToken: string): boolean {
@@ -241,9 +318,17 @@ export async function invokeRegistrationTool(name: RegistrationOperation, raw: u
             }
             if (code && Object.hasOwn(errors, code)) return fail(code, errors[code]!.message, errors[code]!.retryable);
             if (response.status === 429)
-                return fail('RATE_LIMITED', 'Registration request is rate limited. Retry only after the limit resets.', true);
+                return fail(
+                    'RATE_LIMITED',
+                    'Registration request is rate limited. Retry only after the limit resets.',
+                    true,
+                );
             if (response.status === 400 || response.status === 422)
-                return fail('REGISTRATION_REJECTED', 'The registration step could not be accepted. Review its inputs.', false);
+                return fail(
+                    'REGISTRATION_REJECTED',
+                    'The registration step could not be accepted. Review its inputs.',
+                    false,
+                );
             return fail('REGISTRATION_UNAVAILABLE', 'Registration service is temporarily unavailable.', true);
         }
         const json: unknown = await response.json();
@@ -268,7 +353,9 @@ export async function invokeRegistrationTool(name: RegistrationOperation, raw: u
 /** This server has no authenticated agent tools and must never share a session with /api/mcp. */
 export function registerRegistrationTools(server: McpServer): void {
     const c = registrationToolSpecs;
-    server.registerTool('register_ironbro', c.register_ironbro, (input) => invokeRegistrationTool('register_ironbro', input));
+    server.registerTool('register_ironbro', c.register_ironbro, (input) =>
+        invokeRegistrationTool('register_ironbro', input),
+    );
     server.registerTool('get_registration_status', c.get_registration_status, (input) =>
         invokeRegistrationTool('get_registration_status', input),
     );
