@@ -120,7 +120,6 @@ for migration in \
     migrateReviewLifecycleIntents.sql \
     migrateSignalSetType.sql \
     migrateSources.sql \
-    migrateThresholdPolicies.sql \
     migrateAgentIdentity.sql \
     migrateSignalPublicationProposals.sql \
     migratePlatformFeedback.sql \
