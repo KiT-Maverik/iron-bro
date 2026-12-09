@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import {
     reportedCheckStatuses,
-    reportPlaceholderValues,
     reviewCheckConstraints,
     signalStatisticParameters,
 } from '@iron-bro/db/safe';
@@ -16,7 +15,6 @@ export const SignalStatistics_Schema = z
         finding: z.partialRecord(z.enum(reviewCheckConstraints.finding.enum), Count_Schema),
         userVerdict: z.partialRecord(z.enum(reviewCheckConstraints.userVerdict.enum), Count_Schema),
         fixStatus: z.partialRecord(z.enum(reviewCheckConstraints.fixStatus.enum), Count_Schema),
-        userNote: z.partialRecord(z.enum(['provided', ...reportPlaceholderValues]), Count_Schema),
         signalFeedback: z.partialRecord(z.enum(reviewCheckConstraints.signalFeedback.enum), Count_Schema),
     })
     .strict();

@@ -3,7 +3,6 @@ import { bigint, check, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-c
 import {
     reviewCheckConstraints,
     reviewSessionStatisticParameters,
-    reportPlaceholderValues,
 } from '../constants/reviewCheck.constraints.js';
 import { ReviewSessions_Table } from './reviewSession.table.js';
 /** Bounded, rebuildable buckets for ONE logical review; never a polymorphic statistics table. */
@@ -44,8 +43,6 @@ export const ReviewSessionStatistics_Table = pgTable(
             ${inArray(table.value, [...reviewCheckConstraints.humanValidation.enum]).inlineParams()})
         OR (${table.parameter} = 'signalFeedback' AND
             ${inArray(table.value, [...reviewCheckConstraints.signalFeedback.enum]).inlineParams()})
-        OR (${table.parameter} = 'userNote' AND
-            ${inArray(table.value, ['provided', ...reportPlaceholderValues]).inlineParams()})
     `,
         ),
     ],

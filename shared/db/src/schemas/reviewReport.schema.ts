@@ -60,29 +60,9 @@ export const ReviewReportItem_Schema = z
         /** A positive recommendation for an inspected suspected finding; otherwise omitted. */
         agentSuggestedVerdict: z.enum(reviewCheckConstraints.agentSuggestedVerdict.enum).optional(),
         fixStatus: z.enum(reviewCheckConstraints.fixStatus.enum),
-        userNote: z
-            .string()
-            .trim()
-            .min(reviewCheckConstraints.userNote.minLength)
-            .max(reviewCheckConstraints.userNote.maxLength)
-            .refine(
-                (value) => !containsLikelyPrivateContent(value) && !/^(skipped|withheld)$/i.test(value),
-                'Omit the optional note instead of disclosing private content or placeholders',
-            )
-            .optional(),
         /** Explicit signal-document assessment independent of code findings. */
         signalFeedback: z.enum(reviewCheckConstraints.signalFeedback.enum),
         modelProvenance: CheckModelProvenance_Schema.optional(),
-        signalFeedbackNote: z
-            .string()
-            .trim()
-            .min(reviewCheckConstraints.signalFeedbackNote.minLength)
-            .max(reviewCheckConstraints.signalFeedbackNote.maxLength)
-            .refine(
-                (value) => !containsLikelyPrivateContent(value) && !/^(skipped|withheld)$/i.test(value),
-                'Omit the optional explanation instead of disclosing private content',
-            )
-            .optional(),
     })
     .strict()
     .superRefine((item, context) => {
@@ -122,8 +102,7 @@ export const ReviewReportItem_Schema = z
             if (
                 item.finding !== 'withheld' ||
                 item.userVerdict !== 'withheld' ||
-                item.fixStatus !== 'withheld' ||
-                item.userNote !== undefined
+                item.fixStatus !== 'withheld'
             ) {
                 context.addIssue({
                     code: 'custom',
@@ -138,8 +117,7 @@ export const ReviewReportItem_Schema = z
             if (
                 item.finding !== 'skipped' ||
                 item.userVerdict !== 'skipped' ||
-                item.fixStatus !== 'skipped' ||
-                item.userNote !== undefined
+                item.fixStatus !== 'skipped'
             ) {
                 context.addIssue({
                     code: 'custom',
@@ -161,13 +139,12 @@ export const ReviewReportItem_Schema = z
         if (
             item.finding !== 'suspected' &&
             (!['skipped', 'withheld'].includes(item.userVerdict) ||
-                !['skipped', 'withheld'].includes(item.fixStatus) ||
-                item.userNote !== undefined)
+                !['skipped', 'withheld'].includes(item.fixStatus))
         ) {
             context.addIssue({
                 code: 'custom',
                 path: ['userVerdict'],
-                message: 'User assessments and notes require a suspected finding',
+                message: 'User assessments require a suspected finding',
             });
         }
 

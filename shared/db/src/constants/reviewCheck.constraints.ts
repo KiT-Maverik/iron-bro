@@ -28,7 +28,6 @@ export const reviewCheckConstraints = {
         enum: positiveReviewVerdicts,
     },
     fixStatus: { type: 'string', enum: ['deferred', 'wont-fix', 'fixed', ...reportPlaceholderValues] as const },
-    userNote: { type: 'string', minLength: 1, maxLength: 2000 },
     /** Agent assessment of the signal document itself, independent of the code-review finding. */
     signalFeedback: {
         type: 'string',
@@ -44,7 +43,6 @@ export const reviewCheckConstraints = {
             'withheld',
         ] as const,
     },
-    signalFeedbackNote: { type: 'string', minLength: 1, maxLength: 2000 },
     /** Whether a person independently checked this particular finding; null until collected. */
     humanValidation: { type: 'string', enum: ['validated', 'not-validated', 'withheld'] as const },
 } as const satisfies RefinementConfig;
@@ -55,7 +53,6 @@ export const reviewStatisticParameters = [
     'finding',
     'userVerdict',
     'fixStatus',
-    'userNote',
     'signalFeedback',
 ] as const;
 
@@ -72,7 +69,6 @@ export const reviewSessionStatisticParameters = [
     'fixStatus',
     'humanValidation',
     'signalFeedback',
-    'userNote',
 ] as const;
 
 /**

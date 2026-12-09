@@ -2,7 +2,6 @@ import { sql, inArray } from 'drizzle-orm';
 import { bigint, check, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
 
 import {
-    reportPlaceholderValues,
     reportedCheckStatuses,
     reviewCheckConstraints,
     signalStatisticParameters,
@@ -40,8 +39,6 @@ export const SignalStatistics_Table = pgTable(
                 ${inArray(table.value, [...reviewCheckConstraints.userVerdict.enum]).inlineParams()})
             OR (${table.parameter} = 'fixStatus' AND
                 ${inArray(table.value, [...reviewCheckConstraints.fixStatus.enum]).inlineParams()})
-            OR (${table.parameter} = 'userNote' AND
-                ${inArray(table.value, ['provided', ...reportPlaceholderValues]).inlineParams()})
             OR (${table.parameter} = 'signalFeedback' AND
                 ${inArray(table.value, [...reviewCheckConstraints.signalFeedback.enum]).inlineParams()})
         `,
