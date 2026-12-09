@@ -49,6 +49,7 @@ function SecretField({
     minLength,
     maxLength,
     placeholder,
+    pattern,
 }: {
     id: string;
     label: string;
@@ -57,6 +58,7 @@ function SecretField({
     minLength?: number;
     maxLength: number;
     placeholder?: string;
+    pattern?: string;
 }) {
     const [visible, setVisible] = useState(false);
 
@@ -73,6 +75,7 @@ function SecretField({
                     minLength={minLength}
                     maxLength={maxLength}
                     placeholder={placeholder}
+                    pattern={pattern}
                     required
                 />
                 <button
@@ -112,6 +115,7 @@ export function HeaderAuthControls({
     const [mode, setMode] = useState<LoginMode>('otp');
     const [phase, setPhase] = useState<OtpPhase>('email');
     const [email, setEmail] = useState('');
+    const [credentialsValid, setCredentialsValid] = useState(false);
     const [code, setCode] = useState('');
     const [challengeId, setChallengeId] = useState('');
     const [expiresAt, setExpiresAt] = useState(0);
@@ -123,6 +127,7 @@ export function HeaderAuthControls({
 
     const resetOtp = () => {
         setPhase('email');
+        setCredentialsValid(false);
         setEmail('');
         setCode('');
         setChallengeId('');
@@ -298,14 +303,14 @@ export function HeaderAuthControls({
 
     const submitOtp = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (inFlight.current) return;
+        if (inFlight.current || !event.currentTarget.checkValidity() || !otpReady) return;
         if (phase === 'email') void sendCode(false);
         else if (phase === 'code') void verifyCode();
     };
 
     const submitCredential = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (inFlight.current) return;
+        if (inFlight.current || !credentialsValid || !event.currentTarget.checkValidity()) return;
         const form = new FormData(event.currentTarget);
         const payload: Record<string, string> =
             mode === 'agent'
@@ -368,6 +373,7 @@ export function HeaderAuthControls({
 
     const cooldown = Math.max(0, Math.ceil((cooldownUntil - clock) / 1_000));
     const remaining = Math.max(0, Math.ceil((expiresAt - clock) / 1_000));
+    const otpReady = phase === 'email' ? /^[^\s@]+@[^\s@]+$/.test(email.trim()) && cooldown === 0 : /^[0-9]{8}$/.test(code) && remaining > 0;
 
     if (presentation.showDonate) {
         return (
@@ -421,7 +427,7 @@ export function HeaderAuthControls({
                     <div ref={dialogBody} className={styles.dialogBody}>
                         <div className={styles.dialogTop}>
                             <div>
-                                <h2 id="ironbro-login-title">Log in to Iron Bro</h2>
+                                <h2 id="ironbro-login-title">Log in</h2>
                                 <p id="ironbro-login-description">
                                     Use your verified meatbag email or a limited agent key.
                                 </p>
@@ -538,9 +544,7 @@ export function HeaderAuthControls({
                                         className={styles.submit}
                                         type="submit"
                                         disabled={
-                                            busy ||
-                                            (cooldown > 0 && phase === 'email') ||
-                                            (phase === 'code' && remaining === 0)
+                                            busy || !otpReady
                                         }
                                     >
                                         {busy
@@ -580,7 +584,13 @@ export function HeaderAuthControls({
                                     )}
                                 </form>
                             ) : (
-                                <form className={styles.form} onSubmit={submitCredential}>
+                                <form
+                                    key={mode}
+                                    className={styles.form}
+                                    onSubmit={submitCredential}
+                                    onInput={(event) => setCredentialsValid(event.currentTarget.checkValidity())}
+                                    onChange={(event) => setCredentialsValid(event.currentTarget.checkValidity())}
+                                >
                                     {mode === 'agent' ? (
                                         <SecretField
                                             id="ironbro-agent-key"
@@ -589,6 +599,7 @@ export function HeaderAuthControls({
                                             autoComplete="off"
                                             minLength={48}
                                             maxLength={48}
+                                            pattern="ibak_[A-Za-z0-9_\\-]{43}"
                                             placeholder="ibak_..."
                                         />
                                     ) : (
@@ -629,7 +640,7 @@ export function HeaderAuthControls({
                                             {error}
                                         </p>
                                     )}
-                                    <button className={styles.submit} type="submit" disabled={busy}>
+                                    <button className={styles.submit} type="submit" disabled={busy || !credentialsValid}>
                                         {busy ? 'Please wait…' : 'Log in'}
                                     </button>
                                 </form>
