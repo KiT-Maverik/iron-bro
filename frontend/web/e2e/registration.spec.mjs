@@ -54,8 +54,8 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     await page.locator('input#confirm-password').fill('CorrectLongPassword$12345');
     await page.getByRole('button', { name: 'Activate and reveal API key' }).click();
     await expect(page.getByRole('heading', { name: 'Iron Bro activated' })).toBeVisible();
-    await expect(page.locator('code')).toHaveText(/^ibak_[A-Za-z0-9_-]{43}$/);
-    const apiKeyText = await page.locator('code').textContent();
+    await expect(page.getByRole('region', { name: 'One-time API key' }).locator('code')).toHaveText(/^ibak_[A-Za-z0-9_-]{43}$/);
+    const apiKeyText = await page.getByRole('region', { name: 'One-time API key' }).locator('code').textContent();
     expect(page.url()).not.toContain(apiKeyText);
     await expect(page.getByText('Initial password configured.')).toBeVisible();
     await page.getByLabel('I have safely saved my API key.').check();
