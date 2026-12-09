@@ -1,4 +1,4 @@
-name: Modal OTP browser contract
+name: Authentication and account browser contracts
 
 on:
     pull_request:
@@ -10,6 +10,8 @@ on:
             - 'frontend/web/app/_components/HeaderAuthControls.module.css'
             - 'frontend/web/app/api/auth/modal-otp/**'
             - 'frontend/web/e2e/**'
+            - 'frontend/web/app/account/**'
+            - 'frontend/web/app/api/account/**'
             - '.github/workflows/modal-otp-browser.yml'
 
 permissions:
@@ -42,6 +44,6 @@ jobs:
               if: failure()
               uses: actions/upload-artifact@v6
               with:
-                  name: modal-otp-playwright-artifacts
+                  name: auth-account-playwright-artifacts
                   path: frontend/web/test-results/
                   if-no-files-found: ignore

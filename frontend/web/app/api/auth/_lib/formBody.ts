@@ -1,5 +1,10 @@
 export function sameOriginForm(request: { headers: Headers; nextUrl: { origin: string } }): boolean {
-    return request.headers.get('origin') === request.nextUrl.origin;
+    const host = request.headers.get('host');
+    const expected = host ? `${new URL(request.nextUrl.origin).protocol}//${host}` : request.nextUrl.origin;
+    return (
+        request.headers.get('origin') === expected &&
+        !['cross-site', 'same-site'].includes(request.headers.get('sec-fetch-site') ?? '')
+    );
 }
 
 export class AuthBodyError extends Error {

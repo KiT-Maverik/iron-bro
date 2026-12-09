@@ -43,4 +43,25 @@ test('enforces exact same-origin on auth mutations', () => {
     assert.equal(sameOriginForm({ nextUrl: url, headers: new Headers() }), false);
     assert.equal(sameOriginForm({ nextUrl: url, headers: new Headers({ origin: 'https://attacker.test' }) }), false);
     assert.equal(sameOriginForm({ nextUrl: url, headers: new Headers({ origin: 'https://ironbro.dev' }) }), true);
+    assert.equal(
+        sameOriginForm({
+            nextUrl: { origin: 'http://localhost:3000' },
+            headers: new Headers({ host: '127.0.0.1:3101', origin: 'http://127.0.0.1:3101' }),
+        }),
+        true,
+    );
+    assert.equal(
+        sameOriginForm({
+            nextUrl: { origin: 'http://localhost:3000' },
+            headers: new Headers({ host: '127.0.0.1:3101', origin: 'http://evil.test' }),
+        }),
+        false,
+    );
+    assert.equal(
+        sameOriginForm({
+            nextUrl: url,
+            headers: new Headers({ origin: 'https://ironbro.dev', 'sec-fetch-site': 'same-site' }),
+        }),
+        false,
+    );
 });
