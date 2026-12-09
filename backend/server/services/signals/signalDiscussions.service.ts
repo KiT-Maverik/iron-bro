@@ -69,7 +69,7 @@ async function actor(tx: Tx, userId: string) {
             'CLAIM_REQUIRED',
             'A human-claimed Iron Bro is required. Complete ownership verification first.',
         );
-    return row;
+    return { ...row, ownerId: row.ownerId! };
 }
 
 function intentDigest(input: CommentInput) {
@@ -362,7 +362,7 @@ function viewerVoteSql(userId: string | null): SQL<number> {
     return userId
         ? sql<number>`COALESCE((SELECT v.value FROM signal_comment_votes v
         WHERE v.comment_id = signal_comments.id AND v.ironbro_id = ${userId}::uuid), 0)::integer`
-        : sql.raw('0::integer');
+        : sql<number>`0::integer`;
 }
 
 async function projectSingle(tx: Tx, id: string, userId: string) {
