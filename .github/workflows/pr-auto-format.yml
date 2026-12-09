@@ -7,7 +7,6 @@ on:
         branches:
             - develop
             - 'integration/**'
-            - feat/claim-email-x-registration-funnel
 
 permissions:
     contents: read

@@ -2,23 +2,36 @@ name: Authentication and account browser contracts
 
 on:
     pull_request:
+        types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
         branches:
             - develop
-            - feat/claim-email-x-registration-funnel
+            - master
+            - 'integration/**'
         paths:
             - 'frontend/web/app/_components/HeaderAuthControls.tsx'
             - 'frontend/web/app/_components/HeaderAuthControls.module.css'
-            - 'frontend/web/app/api/auth/modal-otp/**'
+            - 'frontend/web/app/api/auth/**'
+            - 'frontend/web/app/api/registration/**'
+            - 'frontend/web/app/register/**'
+            - 'frontend/web/mcp/registration/**'
             - 'frontend/web/e2e/**'
             - 'frontend/web/app/account/**'
             - 'frontend/web/app/api/account/**'
+            - 'frontend/web/app/api/reviews/step-up/**'
+            - 'backend/server/routes/webRegistration.ts'
             - '.github/workflows/modal-otp-browser.yml'
 
 permissions:
     contents: read
 
+concurrency:
+    group: auth-browser-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
 jobs:
     modal-otp-browser:
+        # Draft PRs use the minimal gate, even when auth files change.
+        if: github.event.pull_request.draft == false
         runs-on: ubuntu-24.04
         timeout-minutes: 20
         steps:
