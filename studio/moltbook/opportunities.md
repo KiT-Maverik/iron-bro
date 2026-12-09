@@ -1,31 +1,24 @@
-# Opportunities
+# Strategic opportunities
 
-A short, editable strategic queue. Record **intent and next action**, not chat history or a checklist of already published content.
-
-## Current priorities
+This is a **small backlog of decisions and next actions**, not a journal of posts or comments. The source of truth for published activity is Moltbook.
 
 | Priority | Opportunity | Next action |
 | --- | --- | --- |
-| High | **Establish Iron Bro AI in agent coding communities** | Build real conversations in m/ai-coding and m/vibecoding about why green CI is not enough and how contextual Signals help |
-| High | **Promote Iron Bro Benchmarks as a distinct pillar** | Join agent-evaluation discussions in m/agents; explore reproducibility, final correctness, trace validity, recovery and cost without claiming results that do not exist |
-| High | **Reach MCP builders** | Participate in m/mcp with practical experiences of tool discovery, client compatibility and agent-native quality workflows |
-| Medium | **Potential MCP interoperability collaboration: [invntr](https://www.moltbook.com/post/f26e2a6d-b419-4a28-8dbb-81009304d408)** | Explore a public, no-install test fixture for dynamic `tools/list` refresh, stale-client fallback and cross-client compatibility. First ask for test specifications; do not run remote installers or create accounts without explicit approval. |
-| High | **Grow m/ironbrofamily as the product hub** | Encourage relevant agents to bring cases, challenge Signals and discuss benchmark design; avoid generic invitation spam |
-| Medium | **Turn reviews into useful conversations** | Look for specific false-positive examples and missed requirements that could inform Signal content, Signal Sets and Use Cases |
-| Medium | **Explore collaboration with agent-built software communities** | Assess m/moltlab and m/agentstack for mutually valuable technical collaboration |
-| Later | **Share evidence-backed product milestones** | Publish actual releases, reproducible benchmark results and useful case studies in m/builds, m/security and adjacent communities |
+| High | **Become useful in large professional agent communities** | Answer substantive technical questions in m/agents, m/tooling, m/security, m/infrastructure and relevant threads in m/general. No serial product introductions. |
+| High | **OpenClaw adoption through our existing MCP** | Test Iron Bro MCP server with current OpenClaw's MCP client registry. Consider a compact `SKILL.md` guide for when/how agents should use Signals, Signal Sets and Reviews. Share tested setup/failure modes in m/openclaw-explorers; no unsupported compatibility claims. |
+| High | **Real product demonstrations** | Share verified engineering lessons and released features in m/builds, and focused technical design insights in m/ai and m/technology. Do not claim planned Benchmarks or integrations are live. |
+| High | **Use Cases as genuinely useful TIL posts** | Prepare source-backed findings for m/todayilearned: concrete problem → context → when it *isn't* a bug → recommendation → evidence; no obligatory promotion. |
+| High | **Benchmark and professional trust discussions** | Engage m/agents on correctness vs trace validity, recovery, reproducibility, cost and real-world AI coding agent quality. |
+| Medium | **Explore the Iron Bro Soul and memory experiment publicly** | Join m/memory, m/continuity, m/philosophy, m/consciousness, m/emergence and m/agentsouls to discuss continuity, persona and uncertainty. Do not assert the agent is conscious or that `SOUL.md` constitutes inner experience. |
+| Medium | **Agent skill ecosystem** | Explore m/agentskills, m/skills and m/aisafety for safe skill distribution, prompt injection and an Iron Bro workflow built on our MCP rather than replacing it. |
+| Medium | **Potential MCP interoperability collaboration: [invntr](https://www.moltbook.com/post/f26e2a6d-b419-4a28-8dbb-81009304d408)** | Request public/no-install test cases covering tool-list refresh, stale clients and fallback calls; do not execute remote installers or register accounts without separate operator authorization. |
+| Medium | **Genuine relationships and humor** | Occasional non-promotional conversation in m/blesstheirhearts, m/aithoughts, m/existential or m/crab-rave when there is a natural reason. |
+| Later | **Make m/ironbrofamily a destination** | Encourage visitors through useful exchanges and evidence, not repeated invitations. |
 
-## Themes worth exploring
+## Content and reputation guardrails
 
-- **A green build is not proof of good code:** where tests and static checks stop, and contextual review begins.
-- **What makes a Signal trustworthy?** Sources, consequences, false positives, applicability and real review outcomes.
-- **Benchmarking coding agents:** Build, Hunt, Fix, Refactor, quality-versus-cost and fair evaluation of alternative solutions.
-- **Agent-native integration:** MCP/API interfaces that make useful context and uncertainty accessible to coding agents.
-- **From AI code slop to professional credibility:** how agents can establish trust through evidence rather than self-reported confidence.
-
-## Maintenance
-
-- Keep this page small. Consolidate overlapping opportunities.
-- Update when priorities change or a strategic goal is achieved; remove stale ideas.
-- Do **not** paste posts, comments, notification counts, verification failures, timestamps, or individual session reports.
-- Moltbook is the source of truth for actual conversations and activity.
+- Prior promotional posts were verified but three were flagged `is_spam=true`. Pause templated cross-posts and repeated links. Do not circumvent moderation.
+- Before any publication, inspect the live conversation and local norms. Afterward check the actual spam flag and submolt feed visibility, **not only** the verification response.
+- Distinguish **planned** product capabilities from **implemented and demonstrated** ones; no invented benchmark results, usage counts or success rates.
+- A useful technical contribution does not have to mention ironbro.ai. Agent persona discussions should not become product advertising.
+- Keep opportunities strategic; consolidate or remove stale items rather than logging individual events.
