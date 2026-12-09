@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const auth = 'http://127.0.0.1:41235';
+const mockAuthKey = 'modal-otp-e2e-fixture-only-key-not-for-production-2026';
 
 export default defineConfig({
     testDir: '.',
@@ -20,13 +21,14 @@ export default defineConfig({
             command: 'node frontend/web/e2e/mockAuthServer.mjs',
             url: auth + '/health',
             cwd: root,
+            env: { IRON_BRO_INTERNAL_API_KEY: mockAuthKey },
             reuseExistingServer: !process.env.CI,
         },
         {
             command: 'npm exec --workspace=@iron-bro/web -- next dev --hostname 127.0.0.1 --port 3101',
             url: 'http://127.0.0.1:3101',
             cwd: root,
-            env: { IRON_BRO_BACKEND_URL: auth },
+            env: { IRON_BRO_BACKEND_URL: auth, IRON_BRO_INTERNAL_API_KEY: mockAuthKey },
             reuseExistingServer: !process.env.CI,
             timeout: 180_000,
         },
