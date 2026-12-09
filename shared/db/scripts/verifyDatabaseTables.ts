@@ -44,6 +44,17 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error('Legacy company column is not allowed; apply migrateReportDataMinimization.sql');
     }
 
+    const legacyReviewNotes = await client.query<{ name: string }>(`
+        SELECT a.attname AS name
+        FROM pg_catalog.pg_attribute a
+        WHERE a.attrelid = 'review_checks'::regclass
+          AND a.attname IN ('user_note', 'signal_feedback_note')
+          AND a.attnum > 0 AND NOT a.attisdropped
+    `);
+    if (legacyReviewNotes.rows.length) {
+        throw new Error('Retired review text columns remain; apply migrateReviewNotesRemoval.sql');
+    }
+
     const affiliationTriggers = await client.query<{ name: string }>(`
         SELECT required.name FROM (VALUES
             ('sources', 'sources_acquire_scoring_lock_before_write'),
