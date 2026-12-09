@@ -8,10 +8,10 @@ import { NextResponse, type NextRequest } from 'next/server';
  * setSessionCookie from api/auth/_lib/session.ts (#248), removing this shim.
  * The protocol and secure JSON routes can remain independent.
  */
-export const OWNER_COOKIE = process.env.NODE_ENV === 'production'
-    ? '__Host-ironbro_meatbag_session' : 'ironbro_meatbag_session';
-export const AGENT_COOKIE = process.env.NODE_ENV === 'production'
-    ? '__Host-ironbro_agent_session' : 'ironbro_agent_session';
+export const OWNER_COOKIE =
+    process.env.NODE_ENV === 'production' ? '__Host-ironbro_meatbag_session' : 'ironbro_meatbag_session';
+export const AGENT_COOKIE =
+    process.env.NODE_ENV === 'production' ? '__Host-ironbro_agent_session' : 'ironbro_agent_session';
 
 /** Bound actual streamed bytes even for chunked requests without Content-Length. */
 export async function boundedJson(request: NextRequest): Promise<unknown> {
@@ -68,9 +68,10 @@ export function privateJson(payload: unknown, status = 200): NextResponse {
 }
 
 export function setSessionCookie(response: NextResponse, token: string, expiresAt: string): void {
-    const seconds = Math.max(0, Math.min(7 * 24 * 60 * 60, Math.floor(
-        (new Date(expiresAt).getTime() - Date.now()) / 1000,
-    )));
+    const seconds = Math.max(
+        0,
+        Math.min(7 * 24 * 60 * 60, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000)),
+    );
     if (seconds < 1) throw new Error('Session already expired');
     response.cookies.set(OWNER_COOKIE, token, {
         httpOnly: true,
