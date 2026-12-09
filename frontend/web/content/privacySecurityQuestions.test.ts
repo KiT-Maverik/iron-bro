@@ -63,7 +63,7 @@ test('privacy content documents the contracts without legacy identity or notes p
     assert.match(structured, /all six bounded technology facets/i);
     assert.match(structured, /Human validation is not an accepted MCP report input field/i);
     assert.match(structured, /userNote and signalFeedbackNote fields are rejected/);
-    assert.match(structured, /not a current universal guarantee/i);
+    assert.match(structured, /UTC-day precision/i);
 
     assert.match(privacyAnswer('partial-disclosure'), /24 hours/);
     assert.match(privacyAnswer('partial-disclosure'), /private review or an unlisted link does not mean/);
@@ -113,9 +113,10 @@ test('the Q&A report-input field list matches the strict MCP schema, not databas
     assert.equal(ReportCheck_Schema.safeParse({ ...validSkippedCheck, humanValidation: 'validated' }).success, false);
 });
 
-test('unreleased privacy features and backup risks are labeled without fictional guarantees', () => {
+test('integrated but undeployed privacy features and backup risks are labeled without fictional guarantees', () => {
     for (const id of ['review-anonymization', 'offline-review-export', 'signal-discussions']) {
-        assert.match(privacyAnswer(id), /planned|not yet/i, id);
+        assert.match(privacyAnswer(id), /implemented in this integration/i, id);
+        assert.match(privacyAnswer(id), /not yet deployed|not yet released/i, id);
     }
     const anonymization = privacyAnswer('review-anonymization');
     assert.match(anonymization, /completed or cancelled/i);
@@ -125,7 +126,7 @@ test('unreleased privacy features and backup risks are labeled without fictional
 
     const backup = privacyAnswer('backup-retention');
     assert.match(backup, /not remove its prior copies from existing backups/i);
-    assert.match(backup, /must be verified/i);
+    assert.match(backup, /unverified release gates/i);
     assert.doesNotMatch(backup, /backups (?:are|will be) purged within \d+ days/i);
     assert.match(privacyAnswer('offline-review-export'), /browser without uploading/i);
     assert.match(privacyAnswer('signal-discussions'), /not structured review reports/i);
