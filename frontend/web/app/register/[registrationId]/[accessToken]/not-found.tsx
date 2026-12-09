@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from '../../registration.module.css';
 
 export default function RegistrationNotFound() {
@@ -5,7 +6,7 @@ export default function RegistrationNotFound() {
         <h1>Registration link unavailable</h1>
         <p>This registration may have expired, been completed, or the link may be invalid. For security, all of those cases return the same page.</p>
         <p>If activation succeeded but you lost your API key, sign in with verified email and rotate the key under My Account.</p>
-        <a href="/login" className={styles.secondary}>Sign in</a>
-        <p><a href="/register">Start a new registration</a></p>
+        <Link href="/login" className={styles.secondary}>Sign in</Link>
+        <p><Link href="/register">Start a new registration</Link></p>
     </div></main>;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import styles from '../../registration.module.css';
 import { parseXPostId } from '../../_utils/xPostUrl';
 
@@ -46,6 +47,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     const [code, setCode] = useState('');
     const [postText, setPostText] = useState('');
     const [postUrl, setPostUrl] = useState('');
+    const [hasXAttempt, setHasXAttempt] = useState(false);
     const [password, setPassword] = useState('');
     const [confirm, setConfirm] = useState('');
     const [apiKey, setApiKey] = useState('');
@@ -58,6 +60,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     const mutationId = useRef(crypto.randomUUID());
     const lastXAttempt = useRef<{ postId: string; key: string } | null>(null);
     const pair = { ...access };
+    const router = useRouter();
     const active = status.step === 'email' || status.step === 'email_code' ? 0 : status.step === 'x' ? 1 : 2;
     const mustRecover = (status.step === 'x' || status.step === 'activation') && !status.verifiedEmail;
     async function refresh() {
@@ -92,7 +95,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     useEffect(() => {
         if (status.step !== 'x' || !status.verifiedEmail || postText) return;
         let active = true;
-        request('x/post', pair).then(result => { if (active) setPostText(result.postText); })
+        request('x/post', { registrationId: access.registrationId, accessToken: access.accessToken }).then(result => { if (active) setPostText(result.postText); })
             .catch(e => { if (active) setError(e instanceof Error ? e.message : 'Could not prepare X text'); });
         return () => { active = false; };
     }, [status.step, status.verifiedEmail, postText, access.registrationId, access.accessToken]);
@@ -104,6 +107,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
         await act(async () => {
             if (!lastXAttempt.current || lastXAttempt.current.postId !== postId)
                 lastXAttempt.current = { postId, key: crypto.randomUUID() };
+            setHasXAttempt(true);
             await request('x/verify', { ...pair, postId, idempotencyKey: lastXAttempt.current.key });
             await refresh();
         });
@@ -124,7 +128,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     async function acknowledge() {
         await act(async () => {
             await request('ack', pair);
-            window.location.assign('/account');
+            router.push('/account');
         });
     }
     const expiredAt = new Date(status.expiresAt);
@@ -208,11 +212,11 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                 <label htmlFor="post-url">Link to your published X post</label>
                 <input id="post-url" type="url" autoComplete="off" required maxLength={500}
                     placeholder="https://x.com/yourhandle/status/1234567890123456789"
-                    value={postUrl} onChange={e => { setPostUrl(e.target.value); lastXAttempt.current = null; }} />
+                    value={postUrl} onChange={e => { setPostUrl(e.target.value); lastXAttempt.current = null; setHasXAttempt(false); }} />
                 <button className={styles.primary} disabled={busy || !postText}>Verify public post</button>
             </form>
-            {lastXAttempt.current && <button className={styles.secondary} type="button"
-                onClick={() => { lastXAttempt.current = null; setError('You can submit a fresh verification attempt.'); }}
+            {hasXAttempt && <button className={styles.secondary} type="button"
+                onClick={() => { lastXAttempt.current = null; setHasXAttempt(false); setError('You can submit a fresh verification attempt.'); }}
                 disabled={busy}>Start a fresh verification attempt</button>}
         </section> : <section>
             <h2>3. Activate your Iron Bro</h2>

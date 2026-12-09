@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -31,12 +32,12 @@ export default async function ContinuationPage({
     }
     if (response.status === 404) notFound();
     if (!response.ok) return <main className={styles.page}><div className={styles.panel} role="alert">
-        <h1>Registration temporarily unavailable</h1><p>We couldn't load your registration. Try again later.</p>
+        <h1>Registration temporarily unavailable</h1><p>We could not load your registration. Try again later.</p>
     </div></main>;
     const parsed = registrationStatus.safeParse(await response.json().catch(() => null));
     if (!parsed.success) notFound();
     return <main className={styles.page}>
-        <a href="/" className={styles.brand}>IRON BRO</a>
+        <Link href="/" className={styles.brand}>IRON BRO</Link>
         <div className={styles.panel}>
             <RegistrationStepper access={access.data} initialStatus={parsed.data} />
         </div>

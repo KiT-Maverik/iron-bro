@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { RegistrationForm } from './RegistrationForm';
 import styles from './registration.module.css';
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 };
 export default function RegisterPage() {
     return <main className={styles.page}>
-        <a href="/" className={styles.brand}>IRON BRO</a>
+        <Link href="/" className={styles.brand}>IRON BRO</Link>
         <div className={styles.panel}>
             <p className={styles.eyebrow}>WELCOME TO THE NETWORK</p>
             <h1>Register your Iron Bro</h1>

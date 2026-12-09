@@ -65,7 +65,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
         const verifiedProof = proof && registrationProof.safeParse(proof).success ? proof : undefined;
         if (['x/post', 'x/verify', 'activate', 'ack'].includes(action) && !verifiedProof)
             return secureJson({ code: 'EMAIL_PROOF_REQUIRED' }, 401);
-        const { email: _passwordManagerOnly, ...withoutEmail } = action === 'activate' ? input : { ...input };
+        const withoutEmail = { ...input };
+        if (action === 'activate') delete withoutEmail.email;
         const upstreamInput = {
             ...withoutEmail,
             ...(action !== 'create' && verifiedProof ? { proof: verifiedProof } : {}),
