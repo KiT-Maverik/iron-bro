@@ -3,6 +3,7 @@
 > **Target architecture, not current shipped behavior.** This integration branch initially contains the older MCP-first, 7-day claim flow. Implement this contract through the six child PRs described in https://github.com/KiT-Maverik/iron-bro/pull/231. Until the children land, `docs/agent-authentication.md` documents the **existing** V1 implementation, not the intended final feature.
 
 ## Invariants
+
 - Two entry points, **one backend state machine**: `/register` (human) and `register_ironbro` (MCP). A delegated agent may fill details, trigger email OTP, submit an OTP it is legitimately authorized to read, and verify a public X post it was authorized to publish. MCP tool descriptions instruct the agent to obtain explicit user consent **before any public X posting**; prose instructions are not cryptographic proof of consent or human presence.
 - A draft holds the proposed Iron Bro username, display name and candidate email plus timestamps; do **not** create a new fully active `users`/`ironbros` principal merely for an abandoned draft. Reuse an existing verified Meatbag on completion, never create duplicate owners for the same verified email. Preserve existing user/agent IDs, review history and credentials during populated migrations.
 - Registration `id` is a UUID database identifier, **not a credential**. Issued registration URLs use that ID plus an independently generated high-entropy capability. Store only its hash, never return another user's draft data, and avoid secrets in analytics/logs/telemetry. Return 404 for nonexistent, unauthorized, completed, expired or physically deleted registrations; all write endpoints independently enforce the same checks. Secrets can be shared with the user's chosen agent, so never claim they prove a human operated the browser.
@@ -14,6 +15,7 @@
 - Every new MCP tool and API mutation has explicit schemas, stable machine-readable error codes and actionable retry guidance, no enumeration/secret leakage, consistent idempotency/timeout/replay behavior. Post-commit response loss must not irreversibly strand the user without a recoverable API credential.
 
 ## Integration dependencies and ownership
+
 1. Registration Core owns new draft schema/state machine, transaction boundaries, TTL cleanup, aggregate retention, populated-DB migrations, X/email core validation and baseline integration tests.
 2. MCP child owns registration-facing tool surfaces, error/descriptions/consent contract, not SQL schema.
 3. Web Registration child owns public form/stepper, canonical X share/copy UX, web-only activation and one-time key display; coordinates sessions with Human Authentication.
@@ -24,4 +26,5 @@
 **Cross-project blocker:** Privacy integration #233, especially #234 (removes `reporter_profiles`) and #242 (owner Privacy/Security UI), changes the same identity surface. Do not recreate `ReporterProfiles_Table` in updated registration. Agree which integration lands first and coordinate migrations, account-route ownership and required regression tests before merging either parent.
 
 ## Deployment gate
+
 Run complete fresh + populated PostgreSQL upgrade tests, app builds, integration tests for web/MCP/OTP/X/auth/rotation, concurrency and replay/expiry tests, browser password-manager acceptance, and an operator-controlled live X API smoke test with valid paid credentials. Never claim mocked tests verify production X access. PR #231 remains unmerged until dependent children, privacy reconciliation and full CI/review complete.
