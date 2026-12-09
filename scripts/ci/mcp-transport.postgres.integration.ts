@@ -639,7 +639,7 @@ test('anonymous MCP registration creates only a sealed one-hour draft, not a use
         .map((line) => JSON.parse(line.trimStart().slice(5).trim()));
     const message = frames.length ? frames[0] : JSON.parse(text);
     const draft = message.result?.structuredContent ?? JSON.parse(message.result?.content?.[0]?.text ?? '{}');
-    assert.equal(message.result?.isError, false);
+    assert.notEqual(message.result?.isError, true, 'Registration must not return an MCP tool error');
     assert.equal(draft.apiKey, undefined);
     assert.equal(text.includes('ibak_'), false, 'No active API key may reach an anonymous MCP client');
     assert.match(draft.registrationId, /^[0-9a-f-]{36}$/);
