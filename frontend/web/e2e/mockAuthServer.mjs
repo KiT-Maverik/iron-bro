@@ -35,6 +35,7 @@ function newRegistration(phase = 'email') {
         displayName: 'Example Bro',
         email: 'verified@example.com',
         completed: false,
+        recoveryExpiresAt: null,
         ack: false,
         xVerifyRequests: 0,
         activationRequests: 0,
@@ -325,6 +326,23 @@ const server = createServer(async (req, res) => {
         if (!verifiedAccess(input)) return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
         const action = req.url.replace('/api/web/registration/', '');
         const advanced = registration.phase === 'x' || registration.phase === 'activation';
+        if (action === 'recovery/status') {
+            if (
+                !registration.completed ||
+                input.proof !== proof ||
+                !registration.recoveryExpiresAt ||
+                Date.parse(registration.recoveryExpiresAt) <= Date.now()
+            )
+                return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
+            return respond(res, 200, {
+                step: 'activation',
+                username: registration.username,
+                displayName: registration.displayName,
+                expiresAt: registration.recoveryExpiresAt,
+                verifiedEmail: registration.email,
+                recovery: true,
+            });
+        }
         if (action === 'status') {
             if (registration.completed) return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
             return respond(res, 200, {
@@ -366,6 +384,7 @@ const server = createServer(async (req, res) => {
             if (input.proof !== proof || registration.phase !== 'activation')
                 return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
             registration.completed = true;
+            registration.recoveryExpiresAt ??= new Date(Date.now() + 15 * 60_000).toISOString();
             return respond(res, 200, {
                 activated: true,
                 ironbroId: '78bbcb6e-15eb-4b0e-aaf1-477ad837e929',
