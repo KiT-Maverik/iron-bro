@@ -1,0 +1,242 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { after, before, test } from 'node:test';
+import { postgres, closeDatabaseConnection } from '../../lib/postgres.js';
+import {
+    anonymizeDueClosedReviews,
+    anonymizeReviewSession,
+    closeAnonymizationLedgerConnection,
+    issueReviewAnonymizationConsent,
+    replayAnonymizationTombstones,
+    getAnonymizationDelay,
+    updateAnonymizationDelay,
+} from './reviewAnonymization.service.js';
+import { McpHttpError } from './mcp.errors.js';
+
+/** Real disposable PostgreSQL integration, including a physically separate TEST DB for tombstones.
+ * Production MUST use a separately restored cluster, not this CI configuration.
+ */
+if (!process.env.DATABASE_URL) throw new Error('Anonymization PostgreSQL integration requires DATABASE_URL');
+if (!process.env.IRON_BRO_ANONYMIZATION_LEDGER_URL)
+    throw new Error('Anonymization PostgreSQL integration requires an external test ledger');
+
+let owner = '';
+let otherUser = '';
+let signal = '';
+let revision = '';
+const h = (value: string) => (error: unknown) => error instanceof McpHttpError && error.code === value;
+const query = <T extends Record<string, unknown> = Record<string, unknown>>(
+    sql: string,
+    params: unknown[] = [],
+) => postgres.pool.query<T>(sql, params);
+
+before(async () => {
+    owner = (await query<{ id: string }>(
+        'INSERT INTO users(auth_issuer,auth_subject) VALUES ($1,$2) RETURNING id',
+        ['anonymization-regression', randomUUID()],
+    )).rows[0]!.id;
+    otherUser = (await query<{ id: string }>(
+        'INSERT INTO users(auth_issuer,auth_subject) VALUES ($1,$2) RETURNING id',
+        ['anonymization-regression', randomUUID()],
+    )).rows[0]!.id;
+    const ownerHuman = (await query<{ id: string }>(
+        'INSERT INTO meatbags(email) VALUES ($1) RETURNING id',
+        [randomUUID() + '@integration.example'],
+    )).rows[0]!.id;
+    await query(
+        "INSERT INTO ironbros(user_id,username,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Anon Test Owner',$3,now())",
+        [owner, 'anon-' + randomUUID().replaceAll('-', ''), ownerHuman],
+    );
+    signal = (await query<{ id: string }>(`
+        INSERT INTO signals(
+            slug,name,summary,source,category,areas,problem,consequences,detection,recommendations,exceptions
+        ) VALUES($1,'Anonymization regression','Fixture','human','EFC',
+            ARRAY['backend']::signal_area[], 'P','C','D','R','E') RETURNING id
+    `, ['anon-fixture-' + randomUUID()])).rows[0]!.id;
+    revision = (await query<{ published_revision_id: string }>(
+        'SELECT published_revision_id FROM signals WHERE id=$1', [signal],
+    )).rows[0]!.published_revision_id;
+    assert.ok(revision, 'published revision must have been created');
+});
+
+after(async () => {
+    await closeAnonymizationLedgerConnection();
+    await closeDatabaseConnection();
+});
+
+async function fixtureReview(delay: 'off' | '1h' | '24h' = 'off') {
+    await query('UPDATE ironbros SET anonymization_delay=$1 WHERE user_id=$2', [delay, owner]);
+    const reviewSessionId = (await query<{ id: string }>(`
+        INSERT INTO review_sessions(user_id,name,created_tier,status,visibility)
+        VALUES ($1,'Anon integration','premium','open','private') RETURNING id
+    `, [owner])).rows[0]!.id;
+    const key = randomUUID();
+    const requestId = (await query<{ id: string }>(`
+        INSERT INTO signal_deliveries(review_session_id,idempotency_key,issuance_fingerprint,
+            is_premium,is_reported,project_context)
+        VALUES($1,$2,$3,true,false,'{}'::jsonb) RETURNING id
+    `, [reviewSessionId, key, 'a'.repeat(64)])).rows[0]!.id;
+    await query(
+        'INSERT INTO signal_delivery_owner_keys(user_id,idempotency_key,signal_delivery_id,is_pending_free) VALUES ($1,$2,$3,false)',
+        [owner, key, requestId],
+    );
+    await query(
+        "INSERT INTO review_checks(signal_delivery_id,signal_id,signal_revision_id,check_status) VALUES($1,$2,$3,'served')",
+        [requestId, signal, revision],
+    );
+    await query(`
+        INSERT INTO signal_statistics(signal_id,parameter,value,count)
+        VALUES($1,'delivery','served',1)
+        ON CONFLICT(signal_id,parameter,value)
+        DO UPDATE SET count=signal_statistics.count + 1
+    `, [signal]);
+    return { reviewSessionId, requestId };
+}
+async function closeReview(id: string) {
+    await query("UPDATE review_sessions SET status='cancelled',completed_at=NULL WHERE id=$1", [id]);
+}
+async function counts(id: string) {
+    const [live, anon, sessions, delivered] = await Promise.all([
+        query<{ n: number }>(`
+            SELECT count(*)::int n FROM review_checks c JOIN signal_deliveries d
+            ON d.id=c.signal_delivery_id WHERE d.review_session_id=$1
+        `, [id]),
+        query<{ n: number }>('SELECT count(*)::int n FROM anonymous_review_checks WHERE signal_id=$1', [signal]),
+        query<{ n: number }>('SELECT count(*)::int n FROM review_sessions WHERE id=$1', [id]),
+        query<{ n: number }>('SELECT count(*)::int n FROM signal_revision_check_counts WHERE signal_id=$1', [signal]),
+    ]);
+    return { live: live.rows[0]!.n, anonymous: anon.rows[0]!.n, sessions: sessions.rows[0]!.n,
+        revisionRows: delivered.rows[0]!.n };
+}
+
+test('open rejects, cross-owner cannot initiate, verified consent required; UTC dates retained', async () => {
+    const review = await fixtureReview();
+    await assert.rejects(anonymizeReviewSession({
+        reviewSessionId: review.reviewSessionId, idempotencyKey: randomUUID(),
+    }, owner), h('REVIEW_NOT_CLOSED'));
+    await closeReview(review.reviewSessionId);
+    await assert.rejects(anonymizeReviewSession({
+        reviewSessionId: review.reviewSessionId, idempotencyKey: randomUUID(),
+    }, otherUser), h('REVIEW_NOT_FOUND'));
+    await assert.rejects(anonymizeReviewSession({
+        reviewSessionId: review.reviewSessionId, idempotencyKey: randomUUID(),
+    }, owner), h('HUMAN_CONSENT_REQUIRED'));
+    const before = await counts(review.reviewSessionId);
+    assert.equal(before.sessions, 1);
+    assert.equal(before.live, 1);
+    assert.equal(before.anonymous, 0);
+});
+
+test('consented manual transfer is atomic, idempotent and global/revision counts remain invariant', async () => {
+    const review = (await query<{ id: string }>(
+        "SELECT id FROM review_sessions WHERE user_id=$1 AND status='cancelled' ORDER BY created_at DESC LIMIT 1",
+        [owner],
+    )).rows[0]!.id;
+    const consent = await issueReviewAnonymizationConsent(review, owner);
+    const key = randomUUID();
+    const action = { reviewSessionId: review, idempotencyKey: key, authorizationToken: consent.authorizationToken };
+    assert.deepEqual(await anonymizeReviewSession(action, owner), { status: 'anonymized' });
+    assert.deepEqual(await anonymizeReviewSession(action, owner), { status: 'anonymized' });
+    await assert.rejects(anonymizeReviewSession({
+        ...action, idempotencyKey: randomUUID(),
+    }, owner), h('REVIEW_NOT_FOUND'));
+    const result = await counts(review);
+    assert.equal(result.sessions, 0);
+    assert.equal(result.live, 0);
+    assert.equal(result.anonymous, 1);
+    assert.equal(result.revisionRows, 1);
+    const revisionCount = await query<{ issued: number }>(
+        'SELECT issued FROM signal_revision_check_counts WHERE signal_id=$1 AND signal_revision_id=$2',
+        [signal, revision],
+    );
+    assert.equal(revisionCount.rows[0]?.issued, 1);
+    const stats = await query<{ count: string }>(
+        "SELECT count FROM signal_statistics WHERE signal_id=$1 AND parameter='delivery' AND value='served'",
+        [signal],
+    );
+    assert.equal(Number(stats.rows[0]?.count), 1, 'global served aggregate survives detachment');
+    const dates = await query<{ served_on: string; checked_on: string | null; reported_on: string | null }>(
+        'SELECT served_on::text,checked_on::text,reported_on::text FROM anonymous_review_checks WHERE signal_id=$1',
+        [signal],
+    );
+    assert.match(dates.rows[0]!.served_on, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(dates.rows[0]!.checked_on, null);
+    assert.equal(dates.rows[0]!.reported_on, null);
+    const deleted = await query<{ n: number }>('SELECT count(*)::int n FROM review_anonymization_consents WHERE review_session_id=$1', [review]);
+    assert.equal(deleted.rows[0]?.n, 0);
+});
+
+test('delay is captured on cancellation and cannot be changed retroactively', async () => {
+    const { reviewSessionId } = await fixtureReview('1h');
+    await closeReview(reviewSessionId);
+    const snapshot = (await query<{ closed_at: Date; anonymize_at: Date }>(
+        'SELECT closed_at,anonymize_at FROM review_sessions WHERE id=$1',
+        [reviewSessionId],
+    )).rows[0]!;
+    assert.equal((snapshot.anonymize_at.getTime() - snapshot.closed_at.getTime()) / 3600000, 1);
+    await updateAnonymizationDelay(owner, {
+        expectedAnonymizationDelay: '1h', anonymizationDelay: '24h',
+    });
+    assert.equal((await getAnonymizationDelay(owner)).anonymizationDelay, '24h');
+    const after = (await query<{ anonymize_at: Date }>(
+        'SELECT anonymize_at FROM review_sessions WHERE id=$1', [reviewSessionId],
+    )).rows[0]!;
+    assert.deepEqual(after.anonymize_at, snapshot.anonymize_at);
+    const consent = await issueReviewAnonymizationConsent(reviewSessionId, owner);
+    await query("UPDATE review_sessions SET anonymize_at=now()-interval '1 second' WHERE id=$1", [reviewSessionId]);
+    const manual = anonymizeReviewSession({
+        reviewSessionId, authorizationToken: consent.authorizationToken, idempotencyKey: randomUUID(),
+    }, owner);
+    const scheduled = anonymizeDueClosedReviews(10);
+    const outcomes = await Promise.allSettled([manual, scheduled]);
+    assert.equal(outcomes.some((entry) => entry.status === 'fulfilled'), true);
+    const current = await counts(reviewSessionId);
+    assert.equal(current.sessions, 0);
+    assert.equal(current.live, 0);
+    assert.equal(current.anonymous, 2, 'concurrent processing must not duplicate an anonymous check');
+    assert.equal(current.revisionRows, 1, 'signal/revision union groups both checks in one bucket');
+    const revisionCount = await query<{ issued: number }>(
+        'SELECT issued FROM signal_revision_check_counts WHERE signal_id=$1 AND signal_revision_id=$2', [signal,revision],
+    );
+    assert.equal(revisionCount.rows[0]?.issued, 2);
+});
+
+test('restore replay deletes restored originals when a tombstone exists after rollback', async () => {
+    const { reviewSessionId } = await fixtureReview('off');
+    await closeReview(reviewSessionId);
+    const consent = await issueReviewAnonymizationConsent(reviewSessionId, owner);
+    // Deliberate failure AFTER copying anonymous facts but BEFORE transaction commit.
+    await query(`CREATE OR REPLACE FUNCTION anon_regression_fail_delete()
+        RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF OLD.id = '${reviewSessionId}'::uuid THEN
+                RAISE EXCEPTION 'Injected rollback';
+            END IF;
+            RETURN OLD;
+        END $$`);
+    await query(`CREATE TRIGGER anon_regression_delete_failure
+        BEFORE DELETE ON review_sessions FOR EACH ROW EXECUTE FUNCTION anon_regression_fail_delete()`);
+    try {
+        await assert.rejects(anonymizeReviewSession({
+            reviewSessionId, authorizationToken: consent.authorizationToken,
+            idempotencyKey: randomUUID(),
+        }, owner));
+    } finally {
+        await query('DROP TRIGGER anon_regression_delete_failure ON review_sessions');
+        await query('DROP FUNCTION anon_regression_fail_delete()');
+    }
+    const rolledBack = await counts(reviewSessionId);
+    assert.equal(rolledBack.sessions, 1);
+    assert.equal(rolledBack.live, 1);
+    assert.equal(rolledBack.anonymous, 2);
+    await replayAnonymizationTombstones();
+    await replayAnonymizationTombstones();
+    const replayed = await counts(reviewSessionId);
+    assert.equal(replayed.sessions, 0);
+    assert.equal(replayed.live, 0);
+    assert.equal(replayed.anonymous, 3);
+    const total = await query<{ issued: number }>(
+        'SELECT issued FROM signal_revision_check_counts WHERE signal_id=$1', [signal],
+    );
+    assert.equal(total.rows[0]?.issued, 3);
+});
