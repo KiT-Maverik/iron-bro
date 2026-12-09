@@ -25,4 +25,3 @@ export { registerGetPrivateSets, registerSavePrivateSet, registerDeletePrivateSe
 
 export { registerCreateReviewCiToken, registerRevokeReviewCiToken } from './reviewCiTokens/reviewCiTokens';
 
-export { registerCreateWebLoginCode } from './webLogin/webLogin';

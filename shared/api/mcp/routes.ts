@@ -7,7 +7,6 @@ export const mcpApiRoutes = {
     getPrivateSets: `${mcpApiBase}/private-sets`,
     savePrivateSet: `${mcpApiBase}/private-sets/save`,
     deletePrivateSet: `${mcpApiBase}/private-sets/delete`,
-    createWebLoginCode: `${mcpApiBase}/web-login-code`,
     startReview: `${mcpApiBase}/reviews/start`,
     nextBatch: `${mcpApiBase}/reviews/next-batch`,
     getCurrentReviewSession: `${mcpApiBase}/reviews/current`,
