@@ -250,7 +250,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                 throw new McpHttpError(
                     400,
                     'INVALID_ARGUMENTS',
-                    'Protected security withheld cannot contain result notes',
+                    'Protected security withheld requires checkStatus, finding, userVerdict and fixStatus all withheld',
                 );
             }
         }
