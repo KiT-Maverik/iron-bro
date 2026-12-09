@@ -226,10 +226,18 @@ export async function createRegistration(raw: unknown) {
     const input = signupInput.parse(raw);
     if (['admin', 'api', 'system', 'support', 'ironbro'].includes(input.username))
         throw new McpHttpError(400, 'RESERVED_USERNAME', 'Username is reserved');
-    const createdAt = new Date();
-    const expiresAt = new Date(createdAt.getTime() + 60 * 60_000);
-    const accessToken = opaque('ibr_');
-    const row = await db.transaction(async (tx) => {
+    return db.transaction(async (tx) => {
+        const replay = await claimReplay(tx, 'create', input.idempotencyKey, {
+            username: input.username, displayName: input.displayName,
+            bio: input.bio ?? null, email: input.email, source: input.source,
+        });
+        const restored = cachedResult<{
+            registrationId: string; accessToken: string; registrationPath: string; expiresAt: string
+        }>(replay);
+        if (restored) return restored;
+        const createdAt = new Date();
+        const expiresAt = new Date(createdAt.getTime() + 60 * 60_000);
+        const accessToken = opaque('ibr_');
         await tx.execute(sql.raw('SELECT pg_advisory_xact_lock(80213, 1217)'));
         const [recent] = await tx
             .select({ total: count() })
@@ -244,21 +252,24 @@ export async function createRegistration(raw: unknown) {
                 displayName: input.displayName,
                 bio: input.bio ?? null,
                 source: input.source,
+                emailCiphertext: input.email ? seal(input.email, 'email') : null,
+                emailLookupHash: input.email ? mac('email-lookup', input.email) : null,
                 accessHash: sha256(accessToken),
-                createdAt,
-                expiresAt,
-            })
-            .returning({ id: RegistrationDrafts_Table.id });
+                createdAt, expiresAt,
+            }).returning({ id: RegistrationDrafts_Table.id });
         if (!draft) throw new Error('Failed to create registration draft');
         await countStep(tx, input.source, 'started', createdAt);
-        return draft;
+        const result = {
+            registrationId: draft.id, accessToken,
+            registrationPath: '/register/' + draft.id + '/' + accessToken,
+            expiresAt: expiresAt.toISOString(),
+        };
+        await saveReplay(tx, replay, result);
+        if (replay?.kind === 'new') await tx.update(RegistrationActions_Table)
+            .set({ draftId: draft.id, expiresAt })
+            .where(eq(RegistrationActions_Table.keyHash, replay.keyHash));
+        return result;
     });
-    return {
-        registrationId: row.id,
-        accessToken,
-        registrationPath: '/register/' + row.id + '/' + accessToken,
-        expiresAt: expiresAt.toISOString(),
-    };
 }
 
 /** Read-only, capability-authenticated, non-PII projection. No sliding TTL. */
