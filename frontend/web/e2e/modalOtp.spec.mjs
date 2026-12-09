@@ -4,7 +4,6 @@ const authOrigin = 'http://127.0.0.1:41235';
 test.beforeEach(async ({ request }) => {
     await request.get(authOrigin + '/_reset');
 });
-test.describe.configure({ mode: 'serial' });
 
 async function openLogin(page) {
     await page.goto('/');
