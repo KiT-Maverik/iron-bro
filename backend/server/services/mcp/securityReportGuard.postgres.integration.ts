@@ -21,7 +21,7 @@ import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
 import { saveReport } from './mcp.service.js';
 import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
-import { createSecurityGrant as issueGrantForOwner } from '../security/securityGrant.service.js';
+import { createSecurityGrant as issueGrantForOwner, getEligibleSecurityGrantSignals } from '../security/securityGrant.service.js';
 import { currentVerifiedHumanOwnerId } from '../security/humanStepUp.service.js';
 import {
     listSafeguardPolicies,
@@ -1024,4 +1024,52 @@ test('safeguard API rejects invalid category, boolean values and unknown fields 
         });
     assert.equal(challenge.status, 400);
     assert.equal(challenge.body.code, 'INVALID_CATEGORY');
+});
+
+test('session-owned grant and report paths reject foreign IDs and preserve owner-scoped replay after #237', async () => {
+    const [subject, foreign] = await db.insert(Users_Table).values([{}, {}]).returning({ id: Users_Table.id });
+    assert.ok(subject && foreign);
+    await seedClaimedTestIronbro(subject.id);
+    await seedClaimedTestIronbro(foreign.id);
+    const delivery = await addDelivery(subject.id, [securityBlocked, ordinary]);
+    const reportKey = randomUUID();
+    const report = {
+        requestId: delivery,
+        idempotencyKey: reportKey,
+        checks: [checked(ordinary)],
+        projectContext: context,
+    };
+
+    await assert.rejects(
+        saveReport(report, foreign.id),
+        (error: unknown) => (error as { code?: string }).code === 'REVIEW_NOT_FOUND',
+    );
+    await assert.rejects(
+        getEligibleSecurityGrantSignals(delivery, foreign.id),
+        (error: unknown) => (error as { code?: string }).code === 'REVIEW_NOT_FOUND',
+    );
+    await assert.rejects(
+        issueGrantForOwner(delivery, [securityBlocked], foreign.id, await currentVerifiedHumanOwnerId(foreign.id)),
+        (error: unknown) => (error as { code?: string }).code === 'REVIEW_NOT_FOUND',
+    );
+
+    const partial = await saveReport(report, subject.id);
+    assert.deepEqual(partial.acceptedSignalIds, [ordinary]);
+    assert.equal(partial.isReported, false);
+    const candidates = await getEligibleSecurityGrantSignals(delivery, subject.id);
+    assert.deepEqual(candidates.signals.map((item) => item.signalId), [securityBlocked]);
+    const humanOwnerId = await currentVerifiedHumanOwnerId(subject.id);
+    const { token } = await issueGrantForOwner(delivery, [securityBlocked], subject.id, humanOwnerId);
+    const complete = await saveReport({
+        requestId: delivery,
+        idempotencyKey: randomUUID(),
+        checks: [checked(securityBlocked)],
+        projectContext: context,
+        securityAuthorizationToken: token,
+    }, subject.id);
+    assert.equal(complete.isReported, true);
+    const repeated = await saveReport(report, subject.id);
+    assert.equal(repeated.isReported, true);
+    const rows = await db.select().from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
+    assert.equal(rows.filter((row) => row.checkStatus !== 'served').length, 2);
 });
