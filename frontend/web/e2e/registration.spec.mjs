@@ -30,7 +30,7 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
 
     await page.getByLabel('Link to your published X post').fill('https://x.com.evil.test/person/status/' + postId);
     await page.getByRole('button', { name: 'Verify public post' }).click();
-    await expect(page.getByRole('alert')).toContainText('Paste a public HTTPS');
+    await expect(page.getByRole('alert').first()).toContainText('Paste a public HTTPS');
     let stats = await (await request.get(api + '/_registration_stats')).json();
     expect(stats.xVerifyRequests).toBe(0);
 
