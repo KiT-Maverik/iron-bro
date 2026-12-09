@@ -1,0 +1,291 @@
+/**
+ * #247 private Web transport integration, not a mock of registration business logic.
+ * Runs only against disposable CI PostgreSQL after schema initialization. The
+ * only mocked dependencies are Resend and X's remote HTTP APIs.
+ */
+import assert from 'node:assert/strict';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { after, test } from 'node:test';
+import express from 'express';
+import supertest from 'supertest';
+import { eq } from 'drizzle-orm';
+import {
+    AgentCredentials_Table,
+    Ironbros_Table,
+    Meatbags_Table,
+    MeatbagPasswords_Table,
+    MeatbagSessions_Table,
+    RegistrationDrafts_Table,
+} from '@iron-bro/db/restricted';
+
+if (!process.env.DATABASE_URL) throw new Error('Web registration route needs disposable DATABASE_URL');
+
+const secret = randomBytes(32).toString('hex');
+process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED = 'true';
+process.env.IRON_BRO_REGISTRATION_V2_ENABLED = 'true';
+process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
+process.env.IRON_BRO_INTERNAL_API_KEY = secret;
+process.env.IRON_BRO_REGISTRATION_SECRET = randomBytes(32).toString('hex');
+process.env.IRON_BRO_CLAIM_OTP_PEPPER = randomBytes(32).toString('hex');
+process.env.IRON_BRO_RESEND_API_KEY = 'fake-resend-reg247';
+process.env.IRON_BRO_EMAIL_FROM = 'registration@example.test';
+process.env.IRON_BRO_X_BEARER_TOKEN = 'fake-x-reg247';
+process.env.IRON_BRO_X_ACCOUNT_HANDLE = 'IronBroAI';
+process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.dev/';
+process.env.IRON_BRO_X_DAILY_LOOKUP_BUDGET = '1000';
+
+const { db, closeDatabaseConnection } = await import('../../lib/postgres.js');
+const { webRegistrationRouter } = await import('../../routes/webRegistration.js');
+const { agentAuthRouter } = await import('../../routes/mcp/agentAuth/agentAuth.js');
+const { authenticateHuman, signInWithPassword } = await import('./meatbagAuth.service.js');
+const { verifyAgentKey } = await import('../agentIdentity/agentIdentity.service.js');
+const { verifyPassword } = await import('./passwords.js');
+
+const app = express().use(express.json()).use(webRegistrationRouter).use(agentAuthRouter);
+const clientId = createHmac('sha256', secret).update('auth-client:203.0.113.247').digest('hex');
+const clientSig = createHmac('sha256', secret)
+    .update('auth-client-proof:' + clientId)
+    .digest('hex');
+const internal = { 'x-ironbro-internal-key': secret };
+const headers = {
+    ...internal,
+    'x-ironbro-auth-client': clientId,
+    'x-ironbro-auth-client-sig': clientSig,
+};
+
+function post(action: string, body: Record<string, unknown>) {
+    return supertest(app)
+        .post('/api/web/registration/' + action)
+        .set(headers)
+        .send(body);
+}
+function randomUser() {
+    return 'web-reg-' + randomBytes(5).toString('hex');
+}
+function postId() {
+    return '1' + (BigInt('0x' + randomBytes(8).toString('hex')) % 10n ** 18n).toString().padStart(18, '0');
+}
+let emailCode = '';
+let canonicalPost = '';
+let requestedPostId = '';
+let xLookups = 0;
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    if (url === 'https://api.resend.com/emails') {
+        const message = JSON.parse(String(init?.body)) as { text: string };
+        emailCode = /is: ([0-9]{8})/.exec(message.text)?.[1] ?? '';
+        return new Response('{}', { status: 200 });
+    }
+    if (url.startsWith('https://api.x.com/2/tweets/')) {
+        xLookups++;
+        assert.ok(url.includes(requestedPostId), 'Only the approved fixed X lookup endpoint is called');
+        return new Response(
+            JSON.stringify({
+                data: {
+                    id: requestedPostId,
+                    text: canonicalPost,
+                    author_id: '123456789',
+                    created_at: new Date(Date.now() + 1000).toISOString(),
+                    entities: { urls: [{ expanded_url: 'https://ironbro.dev/' }] },
+                },
+            }),
+            { status: 200 },
+        );
+    }
+    throw new Error('Unexpected external provider request: ' + url);
+};
+
+after(async () => {
+    globalThis.fetch = originalFetch;
+    await closeDatabaseConnection();
+});
+
+async function createDraft(username: string, email: string) {
+    const created = await post('create', {
+        username,
+        displayName: 'Registration Transport Test',
+        email,
+        idempotencyKey: randomUUID(),
+    });
+    assert.equal(created.status, 200, JSON.stringify(created.body));
+    assert.match(created.body.activationUrl, /^https:\/\/ironbro\.dev\/register\/[a-f0-9-]+\/ibr_/);
+    assert.equal(created.headers['cache-control'], 'private, no-store');
+    assert.equal(created.headers['referrer-policy'], 'no-referrer');
+    const access = {
+        registrationId: created.body.registrationId as string,
+        accessToken: created.body.accessToken as string,
+    };
+    assert.match(access.accessToken, /^ibr_[A-Za-z0-9_-]{43}$/);
+    return access;
+}
+async function completeVerification(access: { registrationId: string; accessToken: string }, email: string) {
+    const sent = await post('email/send', { ...access, email, idempotencyKey: randomUUID() });
+    assert.equal(sent.status, 200, JSON.stringify(sent.body));
+    assert.match(emailCode, /^[0-9]{8}$/);
+    const verified = await post('email/verify', { ...access, code: emailCode, idempotencyKey: randomUUID() });
+    assert.equal(verified.status, 200, JSON.stringify(verified.body));
+    const proof = verified.body.proof as string;
+    assert.match(proof, /^ibproof_[A-Za-z0-9_-]{43}$/);
+    const started = await post('x/post', { ...access, proof });
+    assert.equal(started.status, 200, JSON.stringify(started.body));
+    canonicalPost = started.body.postText as string;
+    requestedPostId = postId();
+    const countBefore = xLookups;
+    const x = await post('x/verify', { ...access, proof, postId: requestedPostId, idempotencyKey: randomUUID() });
+    assert.equal(x.status, 200, JSON.stringify(x.body));
+    assert.equal(xLookups, countBefore + 1);
+    return proof;
+}
+
+test('real private Express route enforces trusted-client and capability/proof boundaries before issuing secrets', async () => {
+    const username = randomUser();
+    const email = username + '@example.test';
+
+    const noServiceKey = await supertest(app).post('/api/web/registration/create').send({
+        username,
+        displayName: 'Test Iron Bro',
+        email,
+        idempotencyKey: randomUUID(),
+    });
+    assert.equal(noServiceKey.status, 401);
+    const noClient = await supertest(app)
+        .post('/api/web/registration/create')
+        .set(internal)
+        .send({ username, displayName: 'Test Iron Bro', email, idempotencyKey: randomUUID() });
+    assert.equal(noClient.status, 403);
+
+    const access = await createDraft(username, email);
+    const invalid = { ...access, accessToken: 'ibr_' + 'z'.repeat(43) };
+    assert.equal((await post('status', invalid)).status, 404);
+    assert.equal((await post('activate', { ...access, proof: 'ibproof_' + 'x'.repeat(43) })).status, 404);
+    assert.equal((await post('activate', access)).status, 400);
+    assert.equal((await post('status', access)).body.step, 'email');
+    assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0);
+
+    const sent = await post('email/send', { ...access, email, idempotencyKey: randomUUID() });
+    assert.equal(sent.status, 200);
+    const verified = await post('email/verify', { ...access, code: emailCode, idempotencyKey: randomUUID() });
+    assert.equal(verified.status, 200);
+    const proof = verified.body.proof as string;
+    assert.equal((await post('activate', { ...access, proof })).status, 404, 'OTP alone cannot activate');
+    const canonical = await post('x/post', { ...access, proof });
+    assert.equal(canonical.status, 200);
+    canonicalPost = canonical.body.postText as string;
+    requestedPostId = postId();
+    assert.equal(
+        (await post('x/verify', { ...access, proof, postId: requestedPostId, idempotencyKey: randomUUID() })).status,
+        200,
+    );
+    assert.equal((await post('activate', { ...access, proof: 'ibproof_' + 'x'.repeat(43) })).status, 404);
+    const untrustedActivation = await supertest(app)
+        .post('/api/web/registration/activate')
+        .send({ ...access, proof });
+    assert.equal(untrustedActivation.status, 401);
+    assert.equal(
+        (
+            await supertest(app)
+                .post('/auth/registration/activate')
+                .set(internal)
+                .send({ ...access, proof })
+        ).status,
+        404,
+        'MCP registration surface must not expose protected Web activation',
+    );
+    assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0);
+});
+
+test('real Web activation owns existing verified Meatbag, stores password, replays same key and acknowledges', async () => {
+    const username = randomUser();
+    const email = username + '@example.test';
+    const [preexistingOwner] = await db.insert(Meatbags_Table).values({ email }).returning({ id: Meatbags_Table.id });
+    const access = await createDraft(username, email);
+    const proof = await completeVerification(access, email);
+    const ownerBefore = await db
+        .select()
+        .from(MeatbagSessions_Table)
+        .where(eq(MeatbagSessions_Table.meatbagId, preexistingOwner.id));
+    assert.equal(ownerBefore.length, 0, 'No owner session before Web activation');
+    const verifiedStatus = await post('status', { ...access, proof });
+    assert.equal(verifiedStatus.status, 200);
+    assert.equal(verifiedStatus.body.step, 'activation');
+    assert.equal(verifiedStatus.body.verifiedEmail, email);
+    const password = 'Sufficiently Strong Registration Passphrase 2026!';
+    const first = await post('activate', { ...access, proof, password });
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    assert.equal(first.headers['cache-control'], 'private, no-store');
+    assert.equal(first.headers['referrer-policy'], 'no-referrer');
+    assert.match(first.body.apiKey, /^ibak_[A-Za-z0-9_-]{43}$/);
+    assert.match(first.body.session.token, /^ibh_[A-Za-z0-9_-]{43}$/);
+    assert.equal(first.body.passwordAdded, true);
+    assert.equal((await authenticateHuman(first.body.session.token)).meatbagId, preexistingOwner.id);
+    const key = await verifyAgentKey(first.body.apiKey);
+    assert.equal(key.claimed, true);
+    const [ownerRecord] = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username));
+    assert.equal(ownerRecord.ownerMeatbagId, preexistingOwner.id);
+    const [stored] = await db
+        .select()
+        .from(MeatbagPasswords_Table)
+        .where(eq(MeatbagPasswords_Table.meatbagId, preexistingOwner.id));
+    assert.ok(stored && (await verifyPassword(password, stored.passwordHash)));
+    assert.equal((await signInWithPassword(email, password)).scope, 'human');
+
+    const replay = await post('activate', { ...access, proof, password });
+    assert.equal(replay.status, 200, JSON.stringify(replay.body));
+    assert.equal(replay.body.apiKey, first.body.apiKey, 'Lost-response retry must preserve the exact key');
+    assert.equal(replay.body.ironbroId, first.body.ironbroId);
+    assert.equal(replay.body.passwordAdded, false, 'A replay cannot overwrite the first password');
+    const credentials = await db
+        .select()
+        .from(AgentCredentials_Table)
+        .where(eq(AgentCredentials_Table.userId, first.body.ironbroId));
+    assert.equal(credentials.length, 1, 'Replay must not create another agent/key');
+    assert.equal((await post('status', access)).status, 404, 'Completed status is concealed even before cleanup');
+    const acknowledged = await post('ack', { ...access, proof });
+    assert.equal(acknowledged.status, 200);
+    assert.equal(acknowledged.body.acknowledged, true);
+    assert.equal((await post('activate', { ...access, proof })).status, 404);
+    assert.equal((await post('ack', { ...access, proof })).status, 404);
+    assert.equal(
+        (await db.select().from(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, access.registrationId)))
+            .length,
+        0,
+    );
+    assert.equal((await verifyAgentKey(first.body.apiKey)).claimed, true);
+});
+
+test('existing owner password cannot be reset via another registration, and expired draft stays 404', async () => {
+    const email = randomUser() + '@example.test';
+    const firstUser = randomUser();
+    const firstAccess = await createDraft(firstUser, email);
+    const firstProof = await completeVerification(firstAccess, email);
+    const firstPassword = 'Initial Valid Password For This Owner 2026!';
+    const activation = await post('activate', { ...firstAccess, proof: firstProof, password: firstPassword });
+    assert.equal(activation.status, 200);
+    const second = await createDraft(randomUser(), email);
+    const secondProof = await completeVerification(second, email);
+    const attempt = await post('activate', { ...second, proof: secondProof, password: 'No Overwrite Allowed 2026!' });
+    assert.equal(attempt.status, 200);
+    assert.equal(attempt.body.passwordAdded, false);
+    const account = await signInWithPassword(email, firstPassword);
+    assert.equal(account.scope, 'human');
+
+    const expired = await createDraft(randomUser(), randomUser() + '@example.test');
+    const past = new Date(Date.now() - 2 * 60 * 60_000);
+    await db
+        .update(RegistrationDrafts_Table)
+        .set({ createdAt: past, expiresAt: new Date(past.getTime() + 60 * 60_000) })
+        .where(eq(RegistrationDrafts_Table.id, expired.registrationId));
+    assert.equal((await post('status', expired)).status, 404);
+    assert.equal(
+        (
+            await post('email/send', {
+                ...expired,
+                email: randomUser() + '@example.test',
+                idempotencyKey: randomUUID(),
+            })
+        ).status,
+        404,
+    );
+    assert.equal((await post('activate', { ...expired, proof: 'ibproof_' + 'a'.repeat(43) })).status, 404);
+});
