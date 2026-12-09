@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import {
     Users_Table,
     Meatbags_Table,
@@ -82,7 +82,13 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
             })),
         )
         .returning({ id: Signals_Table.id, revisionId: Signals_Table.publishedRevisionId });
-    const [signal, other] = signals;
+    // The AFTER INSERT publication trigger updates signals.published_revision_id
+    // after INSERT RETURNING. Reload the canonical row to observe the new revision.
+    const published = await db.select({
+        id: Signals_Table.id,
+        revisionId: Signals_Table.publishedRevisionId,
+    }).from(Signals_Table).where(inArray(Signals_Table.id, signals.map((signal) => signal.id)));
+    const [signal, other] = signals.map((item) => published.find((row) => row.id === item.id)!);
     assert.ok(signal?.revisionId && other?.revisionId);
 
     const privateKey = id();
