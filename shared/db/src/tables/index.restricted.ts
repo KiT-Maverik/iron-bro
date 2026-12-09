@@ -45,3 +45,7 @@ export { Meatbags_Table, Ironbros_Table, AgentCredentials_Table, AgentClaims_Tab
 export { HumanStepups_Table } from './agentIdentity.table';
 
 export { IronbroSafeguardPolicies_Table } from './ironbroSafeguardPolicy.table';
+
+export { SignalComments_Table, SignalCommentVotes_Table, SignalCommentReports_Table } from './signalComment.table.js';
+
+export { SignalCommentApprovals_Table } from './signalComment.table.js';
