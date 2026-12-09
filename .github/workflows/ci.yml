@@ -133,7 +133,7 @@ jobs:
         name: Review DB integration
         # Full-quality PRs, ALL master-bound release PRs and post-merge
         # develop/master pushes: disposable PostgreSQL only, never production.
-        # The populated pre-v2 gate must survive #154 -> #132 -> develop/master.
+        # A catalog-preserving prelaunch contract gate replaces the obsolete pre-v2 reviews migration.
         if: >-
             (github.event_name == 'pull_request' &&
              (github.base_ref == 'master' ||
@@ -197,10 +197,8 @@ jobs:
               run: SOURCES_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:sources
             - name: Regression-test populated Consensus migration
               run: CONSENSUS_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" node --test shared/db/scripts/testAgentVerdictConsensusMigration.mjs
-            - name: Forward-upgrade populated pre-v2 Iron Bro data to v2 (disposable database)
-              # Always when this production-quality PostgreSQL job runs, including
-              # the parent integration PR and both protected-branch push builds.
-              run: bash scripts/ci/test-finalization-populated-upgrade.sh
+            - name: Verify prelaunch cleanup refuses historical data and preserves catalog on disposable PostgreSQL
+              run: bash scripts/ci/test-prelaunch-contract.sh
 
             - name: Regression-test source affiliation and citation scoring lock ordering
               run: node shared/db/scripts/testSourceLockOrdering.mjs
