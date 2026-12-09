@@ -140,11 +140,7 @@ export async function createFrozenReviewSelection(
     });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
     if (!explicitSignalIds && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
-        throw new McpHttpError(
-            400,
-            'FILTER_REQUIRED',
-            'Specify a category, area, set, signalIds, or Review Profile',
-        );
+        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signalIds, or Review Profile');
     if (sampling && !isPremium)
         throw new McpHttpError(
             403,

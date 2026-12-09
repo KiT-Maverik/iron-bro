@@ -14,12 +14,22 @@ const check = (checkStatus: 'checked' | 'served' | 'skipped' | 'withheld', findi
     checkStatus,
     finding,
     userVerdict:
-        checkStatus === 'checked' ? (finding === 'not-found' ? 'skipped' : 'fix-now')
-        : checkStatus === 'served' ? null : checkStatus,
+        checkStatus === 'checked'
+            ? finding === 'not-found'
+                ? 'skipped'
+                : 'fix-now'
+            : checkStatus === 'served'
+              ? null
+              : checkStatus,
     agentSuggestedVerdict: null,
     fixStatus:
-        checkStatus === 'checked' ? (finding === 'not-found' ? 'skipped' : 'fixed')
-        : checkStatus === 'served' ? null : checkStatus,
+        checkStatus === 'checked'
+            ? finding === 'not-found'
+                ? 'skipped'
+                : 'fixed'
+            : checkStatus === 'served'
+              ? null
+              : checkStatus,
     humanValidation: null,
     signalFeedback: checkStatus === 'served' ? null : 'ok',
     servedOn: day,
@@ -59,17 +69,19 @@ test('single export contract preserves cancelled, pending, skipped and withheld 
     assert.throws(() => readPortableReview({ ...exportFile, version: 1 }));
     assert.throws(() => readPortableReview({ ...exportFile, version: 2 }));
     assert.throws(() => readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], finding: '<img>' }] }));
-    assert.throws(() => readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], signalRevisionId: uuid }] }));
-    assert.throws(() => readPortableReview({
-        ...exportFile,
-        checks: checks.map((row, i) => i === 0 ? { ...row, servedOn: '2026-12-10' } : row),
-    }));
+    assert.throws(() =>
+        readPortableReview({ ...exportFile, checks: [...checks, { ...checks[0], signalRevisionId: uuid }] }),
+    );
+    assert.throws(() =>
+        readPortableReview({
+            ...exportFile,
+            checks: checks.map((row, i) => (i === 0 ? { ...row, servedOn: '2026-12-10' } : row)),
+        }),
+    );
 });
 
 test('golden current archive remains strict and independent of MCP contract evolution', () => {
-    const file: unknown = JSON.parse(
-        readFileSync(new URL('./fixtures/ironbro-review.json', import.meta.url), 'utf8'),
-    );
+    const file: unknown = JSON.parse(readFileSync(new URL('./fixtures/ironbro-review.json', import.meta.url), 'utf8'));
     const parsed = readPortableReview(file);
     assert.equal(parsed.format, 'ironbro.review');
     assert.equal('version' in parsed, false);
@@ -85,9 +97,11 @@ test('golden current archive remains strict and independent of MCP contract evol
     assert.throws(() => readPortableReview({ ...parsed, review: { ...parsed.review, futureField: true } }));
     assert.throws(() => readPortableReview({ ...parsed, format: 'another.product' }));
     assert.throws(() => readPortableReview({ ...parsed, version: 2030 }));
-    assert.throws(() => readPortableReview({
-        ...parsed,
-        checks: [{ ...parsed.checks[0], signalId: '<script>alert(1)</script>' }, ...parsed.checks.slice(1)],
-    }));
+    assert.throws(() =>
+        readPortableReview({
+            ...parsed,
+            checks: [{ ...parsed.checks[0], signalId: '<script>alert(1)</script>' }, ...parsed.checks.slice(1)],
+        }),
+    );
     assert.throws(() => readPortableReview({ ...parsed, review: { ...parsed.review, checked: 99 } }), /totals/);
 });

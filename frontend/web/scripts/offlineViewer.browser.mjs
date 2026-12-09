@@ -18,9 +18,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_ENTRY || 'playwright');
 const webRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const repoRoot = resolve(webRoot, '../..');
-const golden = JSON.parse(
-    readFileSync(resolve(repoRoot, 'shared/contracts/api/fixtures/ironbro-review.json'), 'utf8'),
-);
+const golden = JSON.parse(readFileSync(resolve(repoRoot, 'shared/contracts/api/fixtures/ironbro-review.json'), 'utf8'));
 const json = JSON.stringify(golden);
 const marker = golden.checks[0].signalId;
 let authCalls = 0;

@@ -162,8 +162,14 @@ describe('MCP contract tools', () => {
     });
 
     test('start_review uses only signalIds and rejects the retired scalar signalId', () => {
-        assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: deliveryKey, signalIds: [pendingId] }).success, true);
-        assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: deliveryKey, signalId: pendingId }).success, false);
+        assert.equal(
+            StartReview_Input_Schema.safeParse({ idempotencyKey: deliveryKey, signalIds: [pendingId] }).success,
+            true,
+        );
+        assert.equal(
+            StartReview_Input_Schema.safeParse({ idempotencyKey: deliveryKey, signalId: pendingId }).success,
+            false,
+        );
     });
 
     test('all three delivery tools accept an exact UUID signalId and reject non-UUID identifiers', () => {

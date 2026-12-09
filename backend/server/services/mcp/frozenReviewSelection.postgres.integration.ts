@@ -297,7 +297,11 @@ test('explicit idempotency uses canonical first-occurrence order and supports si
     const singletonKey = randomUUID();
     await retireFixture(owner);
     const singleton = await createFrozenReviewSelection({ signalIds: [a], idempotencyKey: singletonKey }, owner, true);
-    const replaySingleton = await createFrozenReviewSelection({ signalIds: [a], idempotencyKey: singletonKey }, owner, true);
+    const replaySingleton = await createFrozenReviewSelection(
+        { signalIds: [a], idempotencyKey: singletonKey },
+        owner,
+        true,
+    );
     assert.equal(replaySingleton.reviewSessionId, singleton.reviewSessionId);
 });
 
