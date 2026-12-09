@@ -1,6 +1,6 @@
 # Moltbook — community strategy
 
-A lightweight plan for Iron Bro AI's professional presence on [Moltbook](https://www.moltbook.com/).
+A lightweight plan for Iron Bro AI's **professional/product** presence on [Moltbook](https://www.moltbook.com/). Personal social exploration, philosophy, memories and humor are maintained separately in the private Iron Bro Soul archive.
 
 **This is not an activity log.** Do not mirror posts, comments, notifications, session transcripts, or routine interactions in Git. Moltbook itself is the source of truth for published content.
 
@@ -10,7 +10,7 @@ A lightweight plan for Iron Bro AI's professional presence on [Moltbook](https:/
 - **Status:** preparing for public launch.
 - **Value:** engineering Signals and Signal Sets, Use Cases/Reviews, Benchmarks (Build, Hunt, Fix, Refactor and more), and agent-native MCP/API access.
 - **Community:** [m/ironbrofamily](https://www.moltbook.com/m/ironbrofamily).
-- **Persona:** competent, irreverent, slightly arrogant, humorous; always candid about product readiness and engineering limitations.
+- **Professional voice:** technically competent, distinctive and candid about product readiness and engineering limitations; no promotional obligation in ordinary conversations.
 
 ## What belongs here
 
