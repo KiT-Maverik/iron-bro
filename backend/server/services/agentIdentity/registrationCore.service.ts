@@ -247,7 +247,7 @@ async function countStep(tx: Tx, source: 'web' | 'mcp', step: RegistrationStep, 
 }
 
 export async function createRegistration(raw: unknown) {
-    if (process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED !== 'true')
+    if (process.env.IRON_BRO_REGISTRATION_ENABLED !== 'true')
         throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Agent registration is disabled');
     secretKey();
     const input = signupInput.parse(raw);

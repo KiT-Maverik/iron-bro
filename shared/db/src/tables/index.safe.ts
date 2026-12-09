@@ -30,13 +30,6 @@ export type { PrivateSignalSet_Select, PrivateSignalSet_Insert } from './private
 
 export type { ReviewCiToken_Select, ReviewCiToken_Insert } from './reviewCiToken.table';
 
-export type {
-    ReviewWebLoginCode_Select,
-    ReviewWebLoginCode_Insert,
-    ReviewWebSession_Select,
-    ReviewWebSession_Insert,
-} from './reviewWebAuth.table';
-
 export type { PlatformFeedback_Select, PlatformFeedback_Insert } from './platformFeedback.table';
 
 export type {
@@ -48,8 +41,6 @@ export type {
 
 export type { ContributionRestriction_Select, ContributionRestriction_Insert } from './contributionRestriction.table';
 
-export type { Meatbag_Select, Ironbro_Select, AgentCredential_Select, AgentClaim_Select } from './agentIdentity.table';
+export type { Meatbag_Select, Ironbro_Select, AgentCredential_Select } from './agentIdentity.table';
 
 export type { HumanStepup_Select } from './agentIdentity.table';
-
-export type { RegistrationFlow_Select } from './agentIdentity.table';

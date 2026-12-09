@@ -4,7 +4,7 @@ DO $owner$
 DECLARE required text;
 BEGIN
     FOREACH required IN ARRAY ARRAY[
-        'users','ironbros','meatbags','agent_credentials','agent_claims','registration_flows','human_stepups',
+        'users','ironbros','meatbags','agent_credentials','human_stepups',
         'registration_drafts','registration_used_x_posts','registration_funnel_daily','registration_actions',
         'signals','signal_category_counters','sources','signal_sources',
         'signal_proposal_sources','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
@@ -28,6 +28,14 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
     END IF;
+    -- No fallback schema: the dedicated forward cleanup must run on existing installations.
+    FOREACH required IN ARRAY ARRAY[
+        'agent_claims','registration_flows','review_web_login_codes','review_web_sessions'
+    ] LOOP
+        IF to_regclass(required) IS NOT NULL THEN
+            RAISE EXCEPTION 'Legacy authentication table % still exists; apply removeLegacyRegistration.sql', required;
+        END IF;
+    END LOOP;
     -- Report minimization must erase the old company column.
     IF EXISTS (
         SELECT 1 FROM pg_attribute a

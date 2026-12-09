@@ -1,5 +1,5 @@
--- Explicit, forward-only registration V2 migration. Compatible with populated V1 DBs.
--- Existing users, ironbros, credentials, agent_claims and registration_flows remain untouched.
+-- Explicit, forward-only migration for the single one-hour registration state machine.
+-- Preserve existing catalog data, users, ironbros and credentials.
 -- Always back up production PostgreSQL. Never use db:push on a populated database.
 BEGIN;
 CREATE TABLE IF NOT EXISTS registration_drafts (
@@ -51,11 +51,6 @@ CREATE TABLE IF NOT EXISTS registration_used_x_posts (
     post_id text PRIMARY KEY,
     verified_at timestamptz NOT NULL DEFAULT now()
 );
--- Preserve V1 post identifiers so a V1 public post cannot validate a V2 draft.
-INSERT INTO registration_used_x_posts(post_id)
-SELECT DISTINCT x_post_id FROM registration_flows WHERE x_post_id IS NOT NULL
-ON CONFLICT (post_id) DO NOTHING;
-
 CREATE TABLE IF NOT EXISTS registration_funnel_daily (
     day date NOT NULL,
     source text NOT NULL,
