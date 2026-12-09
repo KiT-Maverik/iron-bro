@@ -1199,9 +1199,9 @@ test('legacy unknown issued checks are not falsely attributed to revision 1', as
 test('owner-first concurrent report/next_batch and unrelated-owner issuance keep revisions and counters consistent', async () => {
     const frozen = await newSelection(owner, {
         setId: undefined,
-        signalIds: ids.signals.slice(0, 4),
+        signalIds: ids.signals.slice(0, 22),
         parallelAgents: 2,
-        batchSize: 1,
+        batchSize: 10,
     });
     const [assignmentA, assignmentB] = frozen.assignments!;
     const first = await issueFrozenReviewBatch(
@@ -1219,7 +1219,7 @@ test('owner-first concurrent report/next_batch and unrelated-owner issuance keep
         issueFrozenReviewBatch(frozen.reviewSessionId, owner, secondKey, assignmentB!.agentAssignmentId),
     ]);
     assert.equal(reported.isReported, true);
-    assert.equal(second.signalIds.length, 1);
+    assert.equal(second.signalIds.length, 10);
     assert.notEqual(second.requestId, first.requestId);
 
     const countServed = async (signalId: string) => {
@@ -1249,11 +1249,11 @@ test('owner-first concurrent report/next_batch and unrelated-owner issuance keep
     // the owner BEFORE taking any scoring lock or touching its review.
     // Unrelated B can issue DISJOINT signals in the meantime. This would
     // time out with a global issuance scoring mutex.
-    const nextSignalCountBefore = await countServed(ids.signals[1]!);
+    const nextSignalCountBefore = await countServed(ids.signals[10]!);
     const unrelated = await newSelection(another, {
         setId: undefined,
-        signalIds: ids.signals.slice(10, 12),
-        batchSize: 2,
+        signalIds: ids.signals.slice(30, 32),
+        batchSize: 10,
     });
     let unlockOwner!: () => void;
     let ownerLocked!: () => void;
