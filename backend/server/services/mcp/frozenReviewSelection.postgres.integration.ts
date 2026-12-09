@@ -1204,7 +1204,12 @@ test('owner-first concurrent report/next_batch and unrelated-owner issuance keep
         batchSize: 1,
     });
     const [assignmentA, assignmentB] = frozen.assignments!;
-    const first = await issueFrozenReviewBatch(frozen.reviewSessionId, owner, randomUUID(), assignmentA!.agentAssignmentId);
+    const first = await issueFrozenReviewBatch(
+        frozen.reviewSessionId,
+        owner,
+        randomUUID(),
+        assignmentA!.agentAssignmentId,
+    );
     const secondKey = randomUUID();
 
     // Actual report (owner -> scoring -> review) races another assignment's
@@ -1231,7 +1236,12 @@ test('owner-first concurrent report/next_batch and unrelated-owner issuance keep
         return count?.value ?? 0;
     };
     const servedBeforeRetry = await countServed(second.signalIds[0]!);
-    const replay = await issueFrozenReviewBatch(frozen.reviewSessionId, owner, secondKey, assignmentB!.agentAssignmentId);
+    const replay = await issueFrozenReviewBatch(
+        frozen.reviewSessionId,
+        owner,
+        secondKey,
+        assignmentB!.agentAssignmentId,
+    );
     assert.deepEqual(replay, second);
     assert.equal(await countServed(second.signalIds[0]!), servedBeforeRetry);
 
@@ -1247,8 +1257,12 @@ test('owner-first concurrent report/next_batch and unrelated-owner issuance keep
     });
     let unlockOwner!: () => void;
     let ownerLocked!: () => void;
-    const blocker = new Promise<void>((resolve) => { unlockOwner = resolve; });
-    const acquired = new Promise<void>((resolve) => { ownerLocked = resolve; });
+    const blocker = new Promise<void>((resolve) => {
+        unlockOwner = resolve;
+    });
+    const acquired = new Promise<void>((resolve) => {
+        ownerLocked = resolve;
+    });
     const held = db.transaction(async (tx) => {
         await getContributionEntitlementInTransaction(tx, owner);
         ownerLocked();
@@ -1260,7 +1274,14 @@ test('owner-first concurrent report/next_batch and unrelated-owner issuance keep
         const key = randomUUID();
         pending = issueFrozenReviewBatch(frozen.reviewSessionId, owner, key, assignmentA!.agentAssignmentId);
         let completedWhileLocked = false;
-        void pending.then(() => { completedWhileLocked = true; }, () => { completedWhileLocked = true; });
+        void pending.then(
+            () => {
+                completedWhileLocked = true;
+            },
+            () => {
+                completedWhileLocked = true;
+            },
+        );
         const unrelatedKey = randomUUID();
         const result = await Promise.race([
             issueFrozenReviewBatch(unrelated.reviewSessionId, another, unrelatedKey).then((value) => ({ value })),
@@ -1268,7 +1289,7 @@ test('owner-first concurrent report/next_batch and unrelated-owner issuance keep
         ]);
         assert.ok(result, 'unrelated owner must not wait for this owner or a global issuance lock');
         assert.equal(result.value.signalIds.length, 2);
-        assert.equal(completedWhileLocked, false, 'owner lock blocks this owner\'s next batch');
+        assert.equal(completedWhileLocked, false, "owner lock blocks this owner's next batch");
     } finally {
         unlockOwner();
         await held;
