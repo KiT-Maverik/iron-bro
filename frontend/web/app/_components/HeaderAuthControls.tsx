@@ -53,6 +53,7 @@ export function HeaderAuthControls({
     const dialog = useRef<HTMLDialogElement>(null);
     const firstField = useRef<HTMLInputElement>(null);
     const otpField = useRef<HTMLInputElement>(null);
+    const pendingResendFocus = useRef(false);
     const inFlight = useRef(false);
     const [open, setOpen] = useState(false);
     const [mode, setMode] = useState<LoginMode>('otp');
@@ -68,6 +69,7 @@ export function HeaderAuthControls({
     const [notice, setNotice] = useState('');
 
     const resetOtp = () => {
+        pendingResendFocus.current = false;
         setPhase('email');
         setEmail('');
         setCode('');
@@ -94,6 +96,15 @@ export function HeaderAuthControls({
         if (mode === 'otp' && phase === 'code') otpField.current?.focus();
         else if (phase !== 'success') firstField.current?.focus();
     }, [open, mode, phase]);
+
+    useEffect(() => {
+        // A resend keeps the code phase unchanged; wait for the disabled input
+        // to become enabled before restoring focus after the async request.
+        if (!busy && open && mode === 'otp' && phase === 'code' && pendingResendFocus.current) {
+            pendingResendFocus.current = false;
+            otpField.current?.focus();
+        }
+    }, [busy, open, mode, phase]);
 
     useEffect(() => {
         if (!open || mode !== 'otp') return;
@@ -173,6 +184,7 @@ export function HeaderAuthControls({
             setExpiresAt(until);
             setCode('');
             setPhase('code');
+            if (resend) pendingResendFocus.current = true;
             setCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
             setNotice(
                 resend
