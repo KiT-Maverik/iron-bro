@@ -13,13 +13,20 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
  * This makes absent overrides safe from phantom/default-row races. Policy at
  * report enforcement time wins, including for checks issued earlier.
  */
-export async function lockSafeguardPolicyOwner(tx: Transaction, userId: string, mode: 'share' | 'update') {
+export async function lockSafeguardPolicyOwner(
+    tx: Transaction,
+    userId: string,
+    mode: 'share' | 'update',
+    allowUnclaimed = false,
+): Promise<string | null> {
     const [owner] = await tx.select({
         ownerMeatbagId: Ironbros_Table.ownerMeatbagId,
         claimedAt: Ironbros_Table.claimedAt,
     }).from(Ironbros_Table).where(eq(Ironbros_Table.userId, userId)).for(mode).limit(1);
-    if (!owner?.ownerMeatbagId || !owner.claimedAt)
+    if (!owner?.ownerMeatbagId || !owner.claimedAt) {
+        if (allowUnclaimed) return null;
         throw new McpHttpError(403, 'HUMAN_STEP_UP_UNAVAILABLE', 'This Iron Bro has no verified human owner');
+    }
     return owner.ownerMeatbagId;
 }
 
