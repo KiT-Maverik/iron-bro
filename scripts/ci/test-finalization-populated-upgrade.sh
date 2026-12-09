@@ -12,8 +12,8 @@ if [[ "${CI:-}" != "true" || "${GITHUB_ACTIONS:-}" != "true" ||
 fi
 case "${GITHUB_EVENT_NAME:-}:${GITHUB_BASE_REF:-}:${GITHUB_REF_NAME:-}" in
     pull_request:integration/iron-bro-2-professional-network:* | \
-    pull_request:develop:* | \
     pull_request:integration/privacy-network-redesign:* | \
+    pull_request:develop:* | \
     pull_request:master:* | \
     push::develop | \
     push::master) ;;
@@ -174,6 +174,13 @@ test "$(psql "$upgrade_url" -XAtc 'SELECT count(*) FROM ironbro_safeguard_polici
 # Install current source affiliation and assignment guards after migrations.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
 
+# Published snapshot requires the canonical recommendations column; the
+# legacy pre-v2 fixture still has remediation. Migrate before revision backfill.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRecommendations.sql
+
+# Backfill published revision 1 after source links and all legacy shape conversions.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
+
 # Strict canonical readiness and persisted data invariants after the upgrade.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
 DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
@@ -225,6 +232,10 @@ BEGIN
             AND signal_id=(SELECT id FROM signals WHERE slug='pre-v2-forward-upgrade-fixture')) <> 1
        OR (SELECT count(*) FROM information_schema.columns
             WHERE table_name='signal_deliveries' AND column_name='company') <> 0
+       OR (SELECT count(*) FROM signals s JOIN signal_revisions r
+             ON r.id = s.published_revision_id WHERE s.slug='pre-v2-forward-upgrade-fixture'
+             AND r.revision_number=1) <> 1
+       OR (SELECT count(*) FROM review_checks WHERE signal_revision_id IS NULL) <> 2
        OR (SELECT count(*) FROM contribution_restrictions) <> 0
        OR (SELECT count(*) FROM review_agent_assignments) <> 0
     THEN
