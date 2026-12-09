@@ -477,6 +477,25 @@ test('score/consensus rebuild includes mixed anonymous and live facts without dr
  * Mocks only the outbound email transport; no bypassing the step-up or policy
  * service, and no stubbed persistence. The same owner has two independent bots.
  */
+test('disabled anonymization never exposes an inactive retention timer or accepts preferences', async () => {
+    const original = process.env.IRON_BRO_ANONYMIZATION_ENABLED;
+    process.env.IRON_BRO_ANONYMIZATION_ENABLED = '0';
+    try {
+        await assert.rejects(getAnonymizationPreference(owner), h('ANONYMIZATION_LEDGER_UNAVAILABLE'));
+        await assert.rejects(
+            updateAnonymizationPreference(
+                owner,
+                { autoAnonymizeAfterHours: 1, expectedAutoAnonymizeAfterHours: null },
+                ownerHumanId,
+            ),
+            h('ANONYMIZATION_LEDGER_UNAVAILABLE'),
+        );
+    } finally {
+        if (original === undefined) delete process.env.IRON_BRO_ANONYMIZATION_ENABLED;
+        else process.env.IRON_BRO_ANONYMIZATION_ENABLED = original;
+    }
+});
+
 test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ownership', async () => {
     const app = createApp();
     const issueBrowserSession = async (userId: string) => {

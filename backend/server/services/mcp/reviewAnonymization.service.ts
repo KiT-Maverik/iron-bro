@@ -280,6 +280,13 @@ export async function replayAnonymizationTombstones(): Promise<void> {
     }
 }
 
+/** Never expose or accept a retention timer while its destructive worker is disabled. */
+function requireOperationalAnonymization() {
+    ledger();
+    // Guard the same HMAC secret which the worker/replay needs to address tombstones.
+    hmac('configuration-check', 'ready');
+}
+
 /** The already-merged #242 contract is the only public representation: null|hours. */
 type DelayHours = WebAnonymizationPreference_UpdateRequest['autoAnonymizeAfterHours'];
 const asHours = (delay: string): DelayHours => {
@@ -321,6 +328,7 @@ async function readUpcoming(client: PgClient, userId: string) {
     }));
 }
 export async function getAnonymizationPreference(userId: string): Promise<WebAnonymizationPreference_Response> {
+    requireOperationalAnonymization();
     const client = await postgres.pool.connect();
     try {
         await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
@@ -353,6 +361,7 @@ export async function updateAnonymizationPreference(
     input: WebAnonymizationPreference_UpdateRequest,
     verifiedHumanOwnerId: string,
 ): Promise<WebAnonymizationPreference_Response> {
+    requireOperationalAnonymization();
     return transaction(async (client) => {
         const row = await client.query<{ anonymization_delay: string; owner_meatbag_id: string | null }>(
             'SELECT anonymization_delay,owner_meatbag_id FROM ironbros WHERE user_id=$1 FOR UPDATE',
