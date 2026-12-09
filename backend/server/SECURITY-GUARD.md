@@ -89,7 +89,7 @@ policy; they do not receive SEC's exemption.
   #234 must preserve or replace that helper with a neutral account revision
   without turning off verification.
 - **#236:** When issuance switches to immutable signal revisions, source the
-  trusted category from the frozen *issued* revision, not later catalog edits.
+  trusted category from the frozen _issued_ revision, not later catalog edits.
 - **#242:** Consume the backend schemas and step-up action; do not provide an MCP
   pathway to disable safeguards. This PR updates the **existing authorization
   page**, not the new account Security settings UI. The authorization page
