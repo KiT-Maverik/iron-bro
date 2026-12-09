@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { z } from 'zod';
 import { Signals_Table } from '@iron-bro/db/restricted';
 import { McpSignal_Schema } from '@iron-bro/contracts/mcp';
 import { supportingPublicationsProjection } from './supportingPublications.projection.js';
@@ -62,6 +63,10 @@ export const signalSummaryProjection = {
 export function projectSignalNested<T extends { reporterPersona?: unknown; supportingPublications: unknown }>(
     signal: T,
 ) {
+    if (Object.hasOwn(signal, 'reporter'))
+        throw new z.ZodError([
+            { code: 'unrecognized_keys', keys: ['reporter'], path: [], message: 'Retired reporter identity field cannot be published' },
+        ]);
     return {
         ...signal,
         reporterPersona: McpSignal_Schema.shape.reporterPersona.parse(signal.reporterPersona),

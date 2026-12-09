@@ -276,7 +276,6 @@ export const homePageContent = {
                             'recommendations',
                             'exceptions',
                             'supportingPublications',
-                            'reporter',
                             'reporterPersona',
                             'description',
                             'signalRevisionId',

@@ -12,8 +12,8 @@ const publication = {
 };
 
 test('published signals omit historical personal reporter attribution', () => {
-    const signal = projectSignalNested({ reporter: null, supportingPublications: [publication] });
-    assert.equal(signal.reporter, null);
+    const signal = projectSignalNested({ supportingPublications: [publication] });
+    assert.equal(Object.hasOwn(signal, 'reporter'), false);
     assert.deepEqual(signal.supportingPublications, [publication]);
     assert.equal(Object.hasOwn(signal, 'userId'), false);
 });
@@ -33,7 +33,6 @@ test('unexpected keys in persisted source JSONB are rejected rather than leaked'
     assert.throws(
         () =>
             projectSignalNested({
-                reporter: null,
                 supportingPublications: [{ ...publication, secretAuditNote: 'internal-only' }],
             }),
         z.ZodError,
