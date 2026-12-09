@@ -141,7 +141,8 @@ export async function autoCompleteFrozenReview(
         .from(ReviewSessions_Table)
         .where(eq(ReviewSessions_Table.id, reviewSessionId))
         .limit(1);
-    if (!session || session.status !== 'open' || (!session.selectionSnapshot && !session.isSyntheticLegacy)) return false;
+    if (!session || session.status !== 'open' || (!session.selectionSnapshot && !session.isSyntheticLegacy))
+        return false;
     const assignments = await tx
         .select({
             nextPosition: ReviewAgentAssignments_Table.nextPosition,
