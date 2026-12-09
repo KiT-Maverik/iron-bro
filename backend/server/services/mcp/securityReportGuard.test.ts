@@ -169,11 +169,17 @@ test('report JSON contract and canonical validator accept JWT but not arbitrary 
 test('category defaults are stable; overrides affect only their category and SEC withheld exemption', () => {
     for (const category of signalCategoryCodeValues)
         assert.equal(defaultRequiresHumanApproval(category), category === 'SEC');
-    const overrides = new Map([['SEC', false], ['CDQ', true]]);
+    const overrides = new Map([
+        ['SEC', false],
+        ['CDQ', true],
+    ]);
     assert.equal(effectiveRequiresHumanApproval('SEC', overrides), false);
     assert.equal(effectiveRequiresHumanApproval('CDQ', overrides), true);
     assert.equal(effectiveRequiresHumanApproval('ALY', overrides), false);
-    const categories = new Map([[signalId, 'SEC'], [otherSignalId, 'CDQ']]);
+    const categories = new Map([
+        [signalId, 'SEC'],
+        [otherSignalId, 'CDQ'],
+    ]);
     const checks = [signalId, otherSignalId].map((id) => ({
         signalId: id,
         checkStatus: 'withheld',
@@ -182,6 +188,9 @@ test('category defaults are stable; overrides affect only their category and SEC
         fixStatus: 'withheld',
     }));
     assert.deepEqual([...protectedSecurityWithheldCheckIds(categories, checks)], [signalId]);
-    assert.deepEqual([...protectedSecurityWithheldCheckIds(categories, checks)], [signalId],
-        'SEC withheld exemption must not change when the owner changes the safeguard policy');
+    assert.deepEqual(
+        [...protectedSecurityWithheldCheckIds(categories, checks)],
+        [signalId],
+        'SEC withheld exemption must not change when the owner changes the safeguard policy',
+    );
 });
