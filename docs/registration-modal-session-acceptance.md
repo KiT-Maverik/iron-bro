@@ -13,7 +13,8 @@ full OTP path without navigating to `/login`, invalid/expired code recovery,
 one-session cookie, refresh to authenticated Donate/account navigation, resend
 cooldown, double-click protection, busy Escape protection, focus trap/restore,
 mobile dialog bounds and announcements. The mock never stores a real OTP or
-credential. No browser test must assume that an `ibak_` key is a human token.
+credential. It rejects unsigned or invalid HMAC attestations for both OTP
+endpoints, mirroring the merged #248 trusted-client requirement. No browser test must assume that an `ibak_` key is a human token.
 
 CI runs the separate `modal-otp-browser.yml` workflow on this child's changes.
 For local reproducibility from the repository root:
@@ -62,9 +63,15 @@ while preserving the concurrent bound, fail-closed behavior and response-time
 test. Header guest fallback may degrade availability but cannot grant owner
 privileges.
 
-At parent #231 integration replace the temporary server-only JSON BFF backend
-adapter/cookie constants with #248's canonical `authBackend`,
-`setSessionCookie`, `OWNER_COOKIE` and `AGENT_COOKIE` helper; then run
-**real** end-to-end credential issuance, session revocation and browser checks
-against the merged #248 implementation. That live cross-child E2E is **not**
-claimed by the mock-backed browser suite.
+After #248 merged into parent #231, this child was merged forward from
+the **current parent HEAD**. The modal OTP route now imports #248's canonical
+server-only `authBackend`, `authClientHeaders(request)`, `OWNER_COOKIE` and
+`AGENT_COOKIE`. Login start and completion send signed trusted-client HMAC
+proofs; the temporary duplicate backend adapter was deleted. Session switching
+reuses #248's canonical `revokeBeforeSessionSwitch` and best-effort revokes
+the new session on *any* old-token revocation failure.
+
+Before #231 release, run **real** end-to-end credential issuance, session
+revocation, Cloudflare trusted-edge and browser checks against the integrated
+auth backend. That live provider and external edge E2E is **not** claimed by
+this child's mock-backed browser suite.
