@@ -1,3 +1,52 @@
+import {
+    GetThresholds_Input_Schema,
+    GetThresholds_Output_Schema,
+    SetThresholds_Input_Schema,
+    SetThresholds_Output_Schema,
+} from './thresholds';
+import {
+    GetReviewProfiles_Input_Schema,
+    GetReviewProfiles_Output_Schema,
+    SaveReviewProfile_Input_Schema,
+    SaveReviewProfile_Output_Schema,
+} from './reviewProfiles';
+import {
+    StartReview_Input_Schema,
+    StartReview_Output_Schema,
+    NextBatch_Input_Schema,
+    NextBatch_Output_Schema,
+    GetCurrentReviewSession_Input_Schema,
+    GetCurrentReviewSession_Output_Schema,
+    GetPendingSignals_Input_Schema,
+    GetPendingSignals_Output_Schema,
+    CloseReview_Input_Schema,
+    CloseReview_Output_Schema,
+    GetReviewSession_Input_Schema,
+    GetReviewSession_Output_Schema,
+} from './reviewSessions';
+import {
+    GetPrivateSets_Input_Schema,
+    GetPrivateSets_Output_Schema,
+    SavePrivateSet_Input_Schema,
+    SavePrivateSet_Output_Schema,
+    DeletePrivateSet_Input_Schema,
+    DeletePrivateSet_Output_Schema,
+} from './privateSets';
+import {
+    CreateReviewCiToken_Input_Schema,
+    CreateReviewCiToken_Output_Schema,
+    RevokeReviewCiToken_Input_Schema,
+    RevokeReviewCiToken_Output_Schema,
+} from './reviewCiTokens';
+import { CreateWebLoginCode_Input_Schema, CreateWebLoginCode_Output_Schema } from './webLogin';
+import { AddSignal_Input_Schema, AddSignal_Output_Schema } from './addSignal';
+import { SubmitFeedback_Input_Schema, SubmitFeedback_Output_Schema } from './submitFeedback';
+import {
+    ProposeSignalPublication_Input_Schema,
+    ProposeSignalPublication_Output_Schema,
+} from './proposeSignalPublication';
+import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
+import { Report_Input_Schema, Report_Output_Schema } from './report';
 
 /**
  * Reuse this short mission statement as MCP server initialization instructions.
@@ -10,7 +59,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Sequential start_review returns the first real delivery. Distributed start_review with parallelAgents 2–64 gives assignment handles and copyable commands but issues NO signals; each agent calls next_batch with its own agentAssignmentId for first delivery. Assignment IDs are not bearer secrets.',
     'Report issued checks with their original requestId, real check outcomes and independent signalFeedback plus all six projectContext facets. Ask the human for informed disclosure consent. Do not send source code, secrets, project identities, private paths or personally identifying data; never assume a generated-model identity.',
     'Ordinary withheld in ANY required projectContext or check field triggers WITHHELD_WARNING on first deliberate report intent. Explain 24-hour Ainakin Slopwalker consequences and ask the owner whether to proceed. A second distinct idempotencyKey with unchanged warned scope is deliberate; the SAME key on transport retry replays the warning, NEVER consent.',
-    'Security-classified withheld check results are accepted without restriction; unrelated context withheld is not exempt. Protected non-withheld security findings require a human-copied signed, scoped JWT from the official web authorization flow. Never forge human permission. Mixed reports identify accepted and blocked checks; retry only unresolved requestId+signalId.',
+    'Security-classified withheld check results are accepted without restriction; unrelated context withheld is not exempt. Security outcomes follow the separate category-based authorization policy; do not assert consent or invent findings.',
     'next_batch accepts only reviewSessionId, optional agentAssignmentId REQUIRED for distributed, and idempotencyKey. Do not repeat filters, thresholds, review profile, cursor or batchSize. REPORT_REQUIRED means report pending issued work or context before continuing. Completion without new issuance is legitimate.',
     'Recover lost chats via zero-argument get_current_review_session, then get_pending_signals (using the assignment ID if distributed), report with the ORIGINAL requestId, then next_batch. Read-only retrieval never creates another delivery or increments served counts.',
     'close_review with pending issued work first warns CLOSE_WARNING. Explain consequences and ask the human before a second deliberate call with a NEW idempotencyKey; it may restrict access for 24h. Automatic retries do not authorize early close, and unissued assignment work is never punished.',

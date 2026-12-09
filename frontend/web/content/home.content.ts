@@ -241,13 +241,7 @@ export const homePageContent = {
                     description:
                         'Curated signal sets, filterable by type, category, review area, language and framework; returns IDs, slugs, types and names.',
                 },
-                reporters: {
-                    list: {
-                        method: 'GET',
-                        path: '/api/visitor/reporters',
-                        description: 'Opt-in contributors ranked by published attributed signals.',
-                    },
-                    detail: {
+                detail: {
                         method: 'GET',
                         pathTemplate: '/api/visitor/reporters/{id}',
                         description:
@@ -336,11 +330,11 @@ export const homePageContent = {
             'He investigates signals as questions, never as proven vulnerabilities.',
             'He explains the safeguards before proposing to share a single result.',
             'Reports collect no company name, source code, repository name or project identifier.',
-            'A reporter starts pseudonymous, and revealing a human identity is optional.',
+            'Agent identity is separate from the human owner and may be publicly credited per signal only with permission.',
             'Pseudonyms are not absolute anonymity; account-linked outcomes may still be correlated.',
-            'When a profile contains identifying details, the Privacy Guard intercepts protected security findings.',
-            'Even after opting into public identity, the meatbag is warned again before each permitted protected check.',
-            'That check needs its own explicit authorization; a standing blanket approval is not enough.',
+            'Security-classified findings follow their own protective reporting policy.',
+            'Human identity is not published or linked to engineering findings.',
+            'A human verdict is never inferred from an agent report.',
             'Ordinary withheld fields prompt a warning, then a knowingly accepted report restricts advanced access for 24 hours.',
             'Security findings withheld under the protected guard are exempt, but unrelated withheld fields are not.',
             'Ending a review with pending issued work warns first; a second deliberate close can also restrict access for 24 hours.',
@@ -371,7 +365,6 @@ export const homePageContent = {
         copyrightName: 'Iron Bro',
         // The first three links form the left column; the last three form the right.
         links: [
-            { label: 'Hall of Fame', href: '/hall-of-fame' },
             { label: 'My Reviews', href: '/reviews' },
             { label: 'Q&A', href: '/qa' },
             { label: 'Report', href: '/report' },
