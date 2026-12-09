@@ -28,11 +28,8 @@ import { McpHttpError } from './mcp.errors.js';
 import { collectStatisticIncrements, matchesReportFacet, matchesReportedAnswer } from './report-statistics.js';
 import { lockReportedScoreRows, updateReportedScores } from './signalScoring.service.js';
 import { recordReviewReport } from './reviewSessionStatistics.service.js';
-import { verifySecurityGrant } from '../security/securityReportJwt.js';
 import {
     isSafeProtectedSecurityWithheld,
-    securityAuthorizationPath,
-    SECURITY_SIGNAL_CATEGORY,
     protectedSecurityWithheldCheckIds,
 } from '../security/securityReportPolicy.js';
 import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
@@ -226,20 +223,10 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             if (protectedWithheldIds.has(check.signalId) && !isSafeProtectedSecurityWithheld(check))
                 throw new McpHttpError(400, 'INVALID_ARGUMENTS', 'Security withheld checks cannot contain result notes. Remove notes or submit a non-withheld outcome.');
         }
-        // No human profile or identifying data controls this category-wide gate.
-        // The verified email owner authorizes exact requestId+signalId scope, otherwise
-        // only fully withheld security checks may be recorded. #238 may refine policy.
-        const grant = verifySecurityGrant(input.securityAuthorizationToken);
-        const authorizedSignalIds = grant && grant.sub === userId && grant.requestId === session.id &&
-            grant.identityVersion === 0 ? new Set(grant.signalIds) : new Set<string>();
-        const blockedSignalIds = input.checks.filter((check) =>
-            categories.get(check.signalId) === SECURITY_SIGNAL_CATEGORY &&
-            issued.get(check.signalId)?.checkStatus === 'served' &&
-            check.checkStatus !== 'withheld' &&
-            !authorizedSignalIds.has(check.signalId),
-        ).map((check) => check.signalId);
-        const blockedSet = new Set(blockedSignalIds);
-        const acceptedChecks = input.checks.filter((check) => !blockedSet.has(check.signalId));
+        // No personal-identity-based SEC blocking: companion #238 will own the
+        // replacement category-only authorization. Do not deploy this branch
+        // by itself before the integration PR includes that policy.
+        const acceptedChecks = input.checks;
         const protectedSecuritySignalIds = protectedWithheldIds;
         const ordinary = classifyOrdinaryWithheld(
             acceptedChecks,
@@ -418,14 +405,6 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             acceptedSignalIds: acceptedChecks
                 .filter((check) => acceptOrdinary || !pendingOrdinaryIds.has(check.signalId))
                 .map((check) => check.signalId),
-            ...(blockedSignalIds.length ? {
-                securityBlocked: {
-                    code: 'SECURITY_REPORTING_BLOCKED' as const,
-                    requestId: session.id,
-                    signalIds: blockedSignalIds,
-                    authorizationPath: securityAuthorizationPath(session.id),
-                },
-            } : {}),
             missingProjectContext: technologyFacetKeys.filter((k) => !(k in updated.projectContext)),
         } satisfies ReportApi_Response;
         return {

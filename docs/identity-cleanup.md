@@ -6,7 +6,7 @@
 - `ironbros`: public agent pseudonym and owner-scoped MCP credentials. Credits require explicit consent **for each signal/citation proposal**.
 - Review and report records retain opaque `users.id` ownership; no human name, LinkedIn handle or personal profile is used for attribution or security decisions.
 - The old `reporter_profiles`, public reporters API, Hall of Fame and personal-name/LinkedIn signal fields are retired. The old URLs return 404.
-- Protected SEC findings use a category-based, signed, narrowly scoped authorization from the verified human owner, **not** a reporter profile. Category policy refinement is tracked separately by PR #238.
+- No personal identity is consulted by SEC reporting. The **replacement** category-based gate is owned by companion #238 and MUST be merged into the integration branch before deployment. #234 alone is not deployable.
 
 ## Existing, populated PostgreSQL (forward-only)
 
