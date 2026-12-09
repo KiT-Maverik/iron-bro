@@ -22,6 +22,7 @@ git worktree add --detach "$legacy_dir" "origin/$GITHUB_BASE_REF"
   psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
   psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
   psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
+  psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
 )
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO users (auth_issuer, auth_subject)
