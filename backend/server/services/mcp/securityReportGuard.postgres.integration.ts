@@ -766,3 +766,25 @@ test('owner transfer invalidates issued grants, OTP challenges and stale policy 
         .where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
     assert.equal(rows[0]?.checkStatus, 'served');
 });
+
+test('two Iron Bros owned by one human have independent category overrides', async () => {
+    const [first, second] = await db.insert(Users_Table).values([{}, {}]).returning({ id: Users_Table.id });
+    assert.ok(first && second);
+    await seedClaimedTestIronbro(first.id);
+    const sharedOwnerId = await currentVerifiedHumanOwnerId(first.id);
+    await db.insert(Ironbros_Table).values({
+        userId: second.id,
+        username: 'shared-owner-' + randomUUID().replaceAll('-', ''),
+        displayName: 'Second Iron Bro',
+        ownerMeatbagId: sharedOwnerId,
+        claimedAt: new Date(),
+    });
+    await updateSafeguardPolicy(first.id, {
+        category: 'SEC', requireHumanApproval: false, expectedRequireHumanApproval: true,
+    });
+    const firstPolicies = await listSafeguardPolicies(first.id);
+    const secondPolicies = await listSafeguardPolicies(second.id);
+    assert.equal(firstPolicies.policies.find((item) => item.category === 'SEC')?.requireHumanApproval, false);
+    assert.equal(secondPolicies.policies.find((item) => item.category === 'SEC')?.requireHumanApproval, true);
+    assert.equal(secondPolicies.policies.find((item) => item.category === 'SEC')?.override, null);
+});
