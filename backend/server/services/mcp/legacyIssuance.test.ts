@@ -2,7 +2,7 @@
  * Legacy callers below have NO registered MCP/HTTP entrypoints. Migrate these
  * assertions to review-first endpoints before removing this test fixture.
  */
-import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { supportingPublicationsProjection } from '../signals/supportingPublications.projection.js';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
@@ -558,10 +558,23 @@ async function issueSignals(
                     signalDeliveryId: session.id,
                     isPendingFree: !isPremium,
                 });
+                // Test-only historical issuance helper: a NEW check is not legacy.
+                // Persist the actual current published revision rather than NULL,
+                // which now correctly means an unknowable pre-migration issuance.
+                const published = await tx
+                    .select({ id: Signals_Table.id, revisionId: Signals_Table.publishedRevisionId })
+                    .from(Signals_Table)
+                    .where(inArray(Signals_Table.id, signals.map((signal) => signal.id)))
+                    .for('share');
+                const revisionIds = new Map(published.map((row) => [row.id, row.revisionId]));
+                if (signals.some((signal) => !revisionIds.get(signal.id))) {
+                    throw new Error('Legacy integration fixture must persist issued signal revisions');
+                }
                 await tx.insert(ReviewChecks_Table).values(
                     signals.map((s) => ({
                         signalDeliveryId: session.id,
                         signalId: s.id,
+                        signalRevisionId: revisionIds.get(s.id)!,
                     })),
                 );
                 // Logical review aggregates share this issuance transaction; standalone batches are excluded.

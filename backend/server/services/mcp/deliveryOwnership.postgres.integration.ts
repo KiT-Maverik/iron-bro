@@ -79,9 +79,16 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
                 idempotencyKey: key,
                 signalDeliveryId: delivery.id,
             });
+            const [published] = await tx
+                .select({ revisionId: Signals_Table.publishedRevisionId })
+                .from(Signals_Table)
+                .where(eq(Signals_Table.id, signal.id))
+                .for('share');
+            assert.ok(published?.revisionId, 'new delivery must capture its published revision');
             await tx.insert(ReviewChecks_Table).values({
                 signalDeliveryId: delivery.id,
                 signalId: signal.id,
+                signalRevisionId: published.revisionId,
             });
             await recordReviewIssuance(tx, reviewSessionId, [signal.id]);
             return delivery.id;
