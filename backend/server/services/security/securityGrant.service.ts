@@ -18,10 +18,7 @@ async function scopedSecurityChecks(tx: Transaction, requestId: string, override
         })
         .from(ReviewChecks_Table)
         .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-        .where(and(
-            eq(ReviewChecks_Table.signalDeliveryId, requestId),
-            eq(ReviewChecks_Table.checkStatus, 'served'),
-        ));
+        .where(and(eq(ReviewChecks_Table.signalDeliveryId, requestId), eq(ReviewChecks_Table.checkStatus, 'served')));
     return pending
         .filter((item) => effectiveRequiresHumanApproval(item.category, overrides))
         .map(({ signalId, category, name, summary }) => ({ signalId, category, name, summary }));
@@ -47,7 +44,10 @@ export async function getEligibleSecurityGrantSignals(requestId: string, userId:
  * step-up is consumed by the web route. Delivery -> owner locks match report.
  */
 export async function createSecurityGrant(
-    requestId: string, signalIds: string[], userId: string, expectedHumanOwnerId: string,
+    requestId: string,
+    signalIds: string[],
+    userId: string,
+    expectedHumanOwnerId: string,
 ) {
     return db.transaction(async (tx) => {
         const [delivery] = await tx
@@ -63,13 +63,21 @@ export async function createSecurityGrant(
         const overrides = await readSafeguardOverrides(tx, userId);
         const available = await scopedSecurityChecks(tx, requestId, overrides);
         const allowed = new Set(available.map((check) => check.signalId));
-        if (!signalIds.length || new Set(signalIds).size !== signalIds.length ||
-            signalIds.some((id) => !allowed.has(id)))
+        if (
+            !signalIds.length ||
+            new Set(signalIds).size !== signalIds.length ||
+            signalIds.some((id) => !allowed.has(id))
+        )
             throw new McpHttpError(
-                409, 'AUTHORIZATION_SCOPE_INVALID', 'Only pending safeguarded checks may be authorized',
+                409,
+                'AUTHORIZATION_SCOPE_INVALID',
+                'Only pending safeguarded checks may be authorized',
             );
         const grant = issueSecurityGrant({
-            userId, requestId, signalIds, ownerBinding: securityOwnerBinding(userId, humanOwnerId),
+            userId,
+            requestId,
+            signalIds,
+            ownerBinding: securityOwnerBinding(userId, humanOwnerId),
         });
         return { ...grant, requestId, signalIds };
     });
