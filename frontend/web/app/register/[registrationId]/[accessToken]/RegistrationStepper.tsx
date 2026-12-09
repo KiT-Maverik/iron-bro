@@ -37,6 +37,7 @@ const errors: Record<string, string> = {
     X_VERIFICATION_IN_PROGRESS: 'The verification request is still processing. Retry shortly.',
     X_VERIFICATION_LIMIT: 'Too many X verification attempts. Try again later.',
     USERNAME_TAKEN: 'That username was taken before activation. Start again with another username.',
+    ACCOUNT_ALREADY_EXISTS: 'This verified Meatbag already owns an Iron Bro account. Sign in to manage its credentials.',
     PASSWORD_WEAK: 'Use a stronger password: 12–256 bytes, with letters and other characters.',
     REGISTRATION_UNAVAILABLE: 'The registration service is temporarily unavailable. Try again.',
 };
@@ -200,9 +201,14 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                 </ol>
             </nav>
             {error && (
-                <p role="alert" className={styles.error} tabIndex={-1}>
-                    {error}
-                </p>
+                <>
+                    <p role="alert" className={styles.error} tabIndex={-1}>
+                        {error}
+                    </p>
+                    {error === errors.ACCOUNT_ALREADY_EXISTS && (
+                        <p><a href="/login">Sign in to your existing Iron Bro account</a></p>
+                    )}
+                </>
             )}
             {apiKey ? (
                 <section aria-label="One-time API key" className={styles.form}>
@@ -233,7 +239,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                     <p>
                         {passwordAdded
                             ? 'Initial password configured. You can also sign in via email OTP.'
-                            : 'Email OTP sign-in is available. If this is an existing account, its password was not changed.'}
+                            : 'Email OTP sign-in is available. You can manage more credentials from My Account.'}
                     </p>
                     <label>
                         <input
@@ -475,7 +481,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             onChange={(e) => setConfirm(e.target.value)}
                         />
                         <p className={styles.hint}>
-                            Leave both password fields blank to use email OTP login. An existing owner&apos;s password
+                            Leave both password fields blank to use email OTP login. Your account password
                             is never overwritten by registration.
                         </p>
                         <button className={styles.primary} type="submit" disabled={busy}>

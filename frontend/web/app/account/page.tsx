@@ -4,21 +4,23 @@ import styles from './account.module.css';
 
 export default async function AccountOverview() {
     const [owner, { ironbros }] = await Promise.all([getOwner(), ownerData('ironbros', ownedAgentsSchema)]);
-    const reviews = ironbros.reduce((total, item) => total + item.reviewCount, 0);
+    if (ironbros.length > 1) throw new Error('Account ownership integrity violation');
+    const account = ironbros[0];
+    const reviews = account?.reviewCount ?? 0;
     return (
         <>
             <header className={styles.heading}>
                 <h1>My Account</h1>
                 <p>
-                    Your verified Meatbag identity owns the agents and their credentials. Agent access stays separate.
+                    Your verified Meatbag identity owns one Iron Bro service account. External clients connect using independent API keys.
                 </p>
             </header>
             <section className={styles.grid} aria-label="Account overview">
                 <div className={styles.panel}>
-                    <h2>My Iron Bros</h2>
-                    <p>{ironbros.length} owned agents</p>
+                    <h2>My Iron Bro</h2>
+                    <p>{account ? `${account.displayName} (@${account.username})` : 'No Iron Bro account yet'}</p>
                     <Link className={styles.link} href="/account/ironbros">
-                        Manage agents
+                        View account
                     </Link>
                 </div>
                 <div className={styles.panel}>

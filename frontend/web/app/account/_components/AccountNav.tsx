@@ -5,7 +5,7 @@ import styles from '../account.module.css';
 
 const links = [
     ['/account', 'Overview'],
-    ['/account/ironbros', 'My Iron Bros'],
+    ['/account/ironbros', 'My Iron Bro'],
     ['/account/reviews', 'My Reviews'],
     ['/account/api-keys', 'API Keys'],
     ['/account/security', 'Security'],

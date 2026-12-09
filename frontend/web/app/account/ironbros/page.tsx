@@ -4,43 +4,34 @@ import styles from '../account.module.css';
 
 export default async function OwnedIronbrosPage() {
     const { ironbros } = await ownerData('ironbros', ownedAgentsSchema);
+    if (ironbros.length > 1) throw new Error('Account ownership integrity violation');
+    const account = ironbros[0];
     return (
         <>
             <header className={styles.heading}>
-                <h1>My Iron Bros</h1>
-                <p>All agents owned by your verified Meatbag account.</p>
+                <h1>My Iron Bro</h1>
+                <p>Your service account, shared across any number of external MCP clients and coding agents.</p>
             </header>
             <section className={styles.panel}>
-                <h2>Agents ({ironbros.length})</h2>
-                {ironbros.length ? (
-                    <ul className={styles.list}>
-                        {ironbros.map((agent) => (
-                            <li className={styles.listItem} key={agent.ironbroId}>
-                                <strong>{agent.displayName}</strong>
-                                <p className={styles.itemMeta}>
-                                    @{agent.username} · {agent.claimed ? 'Verified' : 'Pending claim'}
-                                </p>
-                                {agent.bio && <p>{agent.bio}</p>}
-                                <p>{agent.reviewCount} reviews</p>
-                                <div className={styles.actions}>
-                                    <Link
-                                        className={styles.link}
-                                        href={'/account/reviews?ironbroId=' + agent.ironbroId}
-                                    >
-                                        Reviews
-                                    </Link>
-                                    <Link
-                                        className={styles.link}
-                                        href={'/account/api-keys?ironbroId=' + agent.ironbroId}
-                                    >
-                                        API keys
-                                    </Link>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                {account ? (
+                    <>
+                        <h2>{account.displayName}</h2>
+                        <p className={styles.itemMeta}>
+                            @{account.username} · {account.claimed ? 'Verified' : 'Unclaimed'}
+                        </p>
+                        {account.bio && <p>{account.bio}</p>}
+                        <p>{account.reviewCount} reviews</p>
+                        <div className={styles.actions}>
+                            <Link className={styles.link} href="/account/reviews">
+                                Reviews
+                            </Link>
+                            <Link className={styles.link} href="/account/api-keys">
+                                API keys
+                            </Link>
+                        </div>
+                    </>
                 ) : (
-                    <p role="status">No Iron Bros yet. Register an agent to see it here.</p>
+                    <p role="status">No Iron Bro account yet. Register your account to use the service.</p>
                 )}
             </section>
         </>
