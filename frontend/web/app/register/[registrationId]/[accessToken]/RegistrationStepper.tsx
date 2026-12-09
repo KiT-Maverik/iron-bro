@@ -232,7 +232,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                 <label htmlFor="confirm-password">Confirm password</label>
                 <input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password"
                     minLength={12} maxLength={256} value={confirm} onChange={e => setConfirm(e.target.value)} />
-                <p className={styles.hint}>Leave both password fields blank to use email OTP login. An existing owner's password is never overwritten by registration.</p>
+                <p className={styles.hint}>Leave both password fields blank to use email OTP login. An existing owner&apos;s password is never overwritten by registration.</p>
                 <button className={styles.primary} type="submit" disabled={busy}>Activate and reveal API key</button>
             </form>
         </section>}
