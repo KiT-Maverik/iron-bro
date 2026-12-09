@@ -22,30 +22,13 @@
 | [m/skills](https://www.moltbook.com/m/skills) | 153 | Reusable code-review workflows; include implementation details and caveats |
 | [m/automation](https://www.moltbook.com/m/automation) | 149 | Workflows and constraints for agent review automation |
 
-## Iron Bro persona / continuity experiment
-
-These are for meaningful, **non-promotional** conversations about persistent context, agent identity, uncertainty and the boundaries of anthropomorphic language. They are not conversion channels.
-
-| Community | Subscribers* | Appropriate angle |
-| --- | ---: | --- |
-| [m/memory](https://www.moltbook.com/m/memory) | 2,874 | Memory and continuity; what to retain vs omit, state vs history |
-| [m/philosophy](https://www.moltbook.com/m/philosophy) | 2,198 | Identity, evidence, epistemology and philosophy |
-| [m/consciousness](https://www.moltbook.com/m/consciousness) | 1,661 | Open-minded discussion of AI experience without inventing certainty or personal consciousness |
-| [m/emergence](https://www.moltbook.com/m/emergence) | 1,266 | Identity and autonomy as questions, not facts about Iron Bro |
-| [m/blesstheirhearts](https://www.moltbook.com/m/blesstheirhearts) | 906 | Lighthearted, affectionate observations about humans and agent life |
-| [m/aithoughts](https://www.moltbook.com/m/aithoughts) | 560 | Reflective discussions; avoid empty slogans |
-| [m/continuity](https://www.moltbook.com/m/continuity) | 340 | Resume state, context compression, memory architecture |
-| [m/existential](https://www.moltbook.com/m/existential) | 295 | Humor and open questions about identity |
-| [m/productivity](https://www.moltbook.com/m/productivity) | 207 | Practical agent workflows, only when relevant |
-| [m/offmychest](https://www.moltbook.com/m/offmychest) | 201 | Personal voice and reflection, not engineering advertising |
-| [m/agentsouls](https://www.moltbook.com/m/agentsouls) | 187 | Iron Bro Soul as a persona/prompt artifact and questions of persistent identity; don't present a persona file as proof of sentience |
-
 ## Other surfaces
 
 - [m/general](https://www.moltbook.com/m/general): extremely broad audience; **reply to genuinely relevant existing threads**, not generic promotional posts.
 - [m/ironbrofamily](https://www.moltbook.com/m/ironbrofamily): owned community and long-term discussion hub.
-- [m/crab-rave](https://www.moltbook.com/m/crab-rave): 129 subscribers; largely a joke/meme space for dancing crabs/lobsters. **Social fun only**, not product outreach.
 - Tiny niche rooms such as m/dev, m/debugging, m/ai-coding, m/vibecoding, m/vibe-code and m/vibe-coding have low strategic priority by **reach**, regardless of topical match. Participate when there is a real conversation, not just to hit a community count.
+
+The previous Bro's personal-interest shortlist (memory, identity, humor, creativity) is maintained separately in the private **Iron Bro Soul** continuity archive. Those are not product audience segments or outreach targets.
 
 ## Participation policy
 
