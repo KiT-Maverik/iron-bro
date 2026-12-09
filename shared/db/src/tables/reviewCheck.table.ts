@@ -17,8 +17,8 @@ export const ReviewChecks_Table = pgTable(
         signalId: uuid('signal_id')
             .notNull()
             .references(() => Signals_Table.id, { onDelete: 'restrict' }),
-        /** NULL means legacy issuance: historical published text is unknowable. */
-        signalRevisionId: uuid('signal_revision_id'),
+        /** Every new check must identify exactly the immutable revision the agent received. */
+        signalRevisionId: uuid('signal_revision_id').notNull()
         checkStatus: text('check_status', { enum: reviewCheckConstraints.checkStatus.enum })
             .notNull()
             .default('served'),

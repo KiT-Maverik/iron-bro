@@ -14,7 +14,7 @@ export const AnonymousReviewChecks_Table = pgTable(
         signalId: uuid('signal_id')
             .notNull()
             .references(() => Signals_Table.id, { onDelete: 'restrict' }),
-        signalRevisionId: uuid('signal_revision_id').references(() => SignalRevisions_Table.id, {
+        signalRevisionId: uuid('signal_revision_id').notNull().references(() => SignalRevisions_Table.id, {
             onDelete: 'restrict',
         }),
         checkStatus: text('check_status', { enum: reviewCheckConstraints.checkStatus.enum }).notNull(),
