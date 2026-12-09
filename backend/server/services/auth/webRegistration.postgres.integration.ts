@@ -4,7 +4,7 @@
  * only mocked dependencies are Resend and X's remote HTTP APIs.
  */
 import assert from 'node:assert/strict';
-import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
@@ -164,7 +164,7 @@ test('real private Express route enforces trusted-client and capability/proof bo
     assert.equal(canonical.status, 200);
     canonicalPost = canonical.body.postText as string;
     requestedPostId = postId();
-    assert.equal((await post('x/verify', { ...access, proof, postId: requestedPostId })).status, 200);
+    assert.equal((await post('x/verify', { ...access, proof, postId: requestedPostId, idempotencyKey: randomUUID() })).status, 200);
     assert.equal((await post('activate', { ...access, proof: 'ibproof_' + 'x'.repeat(43) })).status, 404);
     const untrustedActivation = await supertest(app)
         .post('/api/web/registration/activate').send({ ...access, proof });
@@ -242,7 +242,7 @@ test('existing owner password cannot be reset via another registration, and expi
     assert.equal(account.scope, 'human');
 
     const expired = await createDraft(randomUser(), randomUser() + '@example.test');
-    await db.update(RegistrationDrafts_Table).set({ expiresAt: new Date(0) })
+    await db.update(RegistrationDrafts_Table).set({ createdAt: new Date(Date.now() - 2 * 60 * 60_000), expiresAt: new Date(Date.now() - 60 * 60_000) })
         .where(eq(RegistrationDrafts_Table.id, expired.registrationId));
     assert.equal((await post('status', expired)).status, 404);
     assert.equal((await post('email/send', {
