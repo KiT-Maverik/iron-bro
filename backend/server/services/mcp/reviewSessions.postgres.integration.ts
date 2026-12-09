@@ -895,6 +895,9 @@ test('historical signal-statistics SQL rebuild handles reported feedback and leg
             finding text, user_verdict text, fix_status text,
             signal_feedback text
         )`);
+        await client.query(`CREATE TEMP TABLE anonymous_review_checks AS
+            SELECT signal_id, check_status, finding, user_verdict, fix_status, signal_feedback
+            FROM public.anonymous_review_checks WHERE false`);
         await client.query(`CREATE TEMP TABLE signal_statistics (
             signal_id uuid, parameter text, value text, count bigint
         )`);
@@ -931,7 +934,9 @@ test('historical signal-statistics SQL rebuild handles reported feedback and leg
         );
     } finally {
         await client.query('ROLLBACK');
-        await client.query('DROP TABLE IF EXISTS signal_statistics; DROP TABLE IF EXISTS review_checks');
+        await client.query(
+            'DROP TABLE IF EXISTS signal_statistics; DROP TABLE IF EXISTS review_checks; DROP TABLE IF EXISTS anonymous_review_checks',
+        );
         client.release();
     }
 });

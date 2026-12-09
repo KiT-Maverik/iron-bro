@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { db, postgres, closeDatabaseConnection } from '../../lib/postgres.js';
-import { SIGNAL_SCORING_POINTS } from '@iron-bro/db/safe';
+import { SIGNAL_SCORING_POINTS, calculateConsensusScore } from '@iron-bro/db/safe';
 import { rebuildSignalScores } from './signalScoring.service.js';
 import {
     anonymizeDueClosedReviews,
@@ -26,6 +26,7 @@ let owner = '';
 let otherUser = '';
 let signal = '';
 let revision = '';
+let ownerHumanId = '';
 const h = (value: string) => (error: unknown) => error instanceof McpHttpError && error.code === value;
 const query = <T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params: unknown[] = []) =>
     postgres.pool.query<T>(sql, params);
@@ -48,6 +49,7 @@ before(async () => {
             randomUUID() + '@integration.example',
         ])
     ).rows[0]!.id;
+    ownerHumanId = ownerHuman;
     await query(
         "INSERT INTO ironbros(user_id,username,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Anon Test Owner',$3,now())",
         [owner, 'anon-' + randomUUID().replaceAll('-', ''), ownerHuman],
@@ -72,6 +74,19 @@ before(async () => {
 });
 
 after(async () => {
+
+    // The postgres suite runs fixtures from multiple test files against the
+    // SAME ephemeral DB. Do not let this file's published signal, live reviews
+    // or anonymous facts pollute the older sampling/statistics fixtures.
+    await query('DELETE FROM anonymous_review_checks WHERE signal_id=$1', [signal]);
+    await query('DELETE FROM review_sessions WHERE user_id=$1', [owner]);
+    await query('DELETE FROM signal_statistics WHERE signal_id=$1', [signal]);
+    await query('UPDATE signals SET published_revision_id=NULL WHERE id=$1', [signal]);
+    await query('DELETE FROM signal_revisions WHERE signal_id=$1', [signal]);
+    await query('DELETE FROM signals WHERE id=$1', [signal]);
+    await query('DELETE FROM ironbros WHERE user_id=$1', [owner]);
+    await query('DELETE FROM meatbags WHERE id=$1', [ownerHumanId]);
+    await query('DELETE FROM users WHERE id=$1 OR id=$2', [owner, otherUser]);
     await closeAnonymizationLedgerConnection();
     await closeDatabaseConnection();
 });
@@ -262,7 +277,10 @@ test('delay is captured on cancellation and cannot be changed retroactively', as
     ).rows[0]!;
     assert.deepEqual(after.anonymize_at, snapshot.anonymize_at);
     const consent = await issueReviewAnonymizationConsent(reviewSessionId, owner);
-    await query("UPDATE review_sessions SET anonymize_at=now()-interval '1 second' WHERE id=$1", [reviewSessionId]);
+    await query(
+        "UPDATE review_sessions SET closed_at=now()-interval '2 hours',anonymize_at=now()-interval '1 hour' WHERE id=$1",
+        [reviewSessionId],
+    );
     const manual = anonymizeReviewSession(
         {
             reviewSessionId,
@@ -371,7 +389,7 @@ test('score/consensus rebuild includes mixed anonymous and live facts without dr
         )
     ).rows[0]!;
     assert.equal(score.weight, 2 * SIGNAL_SCORING_POINTS.accepted);
-    assert.equal(score.consensus_score, 100);
+    assert.equal(score.consensus_score, calculateConsensusScore(2, 2));
     // Rebuilding twice cannot alter scores or double-count anonymized rows.
     await rebuildSignalScores(db);
     const same = (
