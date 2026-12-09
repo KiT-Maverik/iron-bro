@@ -1,5 +1,7 @@
 # Meatbag account / credential management (#249)
 
+> **Product-model clarification (post-#249):** An Iron Bro is a **service account consuming our signal data**, not an AI agent identity or runtime. The Meatbag owns that account; an arbitrary number of external MCP clients/AI agents may use it, with one or more independently revocable API keys. The intended rule is **one Meatbag → one Iron Bro account**. The routes and joins below describe the **currently implemented, more permissive 1:N schema**, not a claim that 1:1 is enforced. See [canonical product model](./product-account-model.md). Do not create per-agent Iron Bro accounts to represent multiple tools or instances.
+
 This child is based on the verified #231 integration checkpoint. It reuses the existing
 #248 human owner session (`ibh_`), OTP step-up (5 minutes), password and logout.
 No `ibak_`, `ibagent_` or legacy `ibweb_` may authenticate an owner API.
@@ -8,7 +10,7 @@ No `ibak_`, `ibagent_` or legacy `ibweb_` may authenticate an owner API.
 
 - SSR UI: `/account`, `/account/ironbros`, `/account/reviews`,
   `/account/reviews/:id`, `/account/api-keys`, `/account/security`.
-  Existing `/reviews` URLs still exist and retain their existing V1 authentication.
+  Existing `/reviews` URLs still exist, but since #254 use canonical owner/limited-session authentication rather than retired V1 login.
 - Backend: `GET /api/web/owner/{ironbros,reviews,keys}` and
   `GET /api/web/owner/reviews/:id`. Human session is verified server-side
   and all lists/details join `ironbros.owner_meatbag_id`; browser-provided IDs
@@ -30,7 +32,7 @@ No `ibak_`, `ibagent_` or legacy `ibweb_` may authenticate an owner API.
 
 - A new `ibak_` key has 256 random bits. Only its SHA-256 digest and
   non-secret prefix live in `agent_credentials`.
-- Generate creates an additional independent key. Rotate inserts a fresh key
+- Generate creates an additional independent credential **for the same Iron Bro account**, not another agent identity or instance. Rotate inserts a fresh key
   and revokes the selected previous key and its derived `agent_web_sessions`
   **in one PostgreSQL transaction**. Revoke is monotonic.
 - Owner row locks serialize conflicting concurrent operations, backed by unique
