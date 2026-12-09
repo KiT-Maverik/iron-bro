@@ -146,5 +146,7 @@ export type {
     CloseReview_Input,
 } from './reviewSessions';
 
+export * from './signalDiscussions';
+
 export { AnonymizeReviewSession_Input_Schema, AnonymizeReviewSession_Output_Schema } from './reviewSessions';
 export type { AnonymizeReviewSession_Input, AnonymizeReviewSession_Output } from './reviewSessions';

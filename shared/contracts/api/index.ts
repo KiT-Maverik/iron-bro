@@ -85,4 +85,26 @@ export * from './webReviews';
 export * from './safeguardPolicies';
 export * from './anonymizationPreference';
 
+export {
+    CreateSignalCommentApi_Request_Schema,
+    CreateSignalCommentApi_Response_Schema,
+    GetSignalCommentsApi_Request_Schema,
+    GetSignalCommentsApi_Response_Schema,
+    VoteSignalCommentApi_Request_Schema,
+    VoteSignalCommentApi_Response_Schema,
+    DeleteSignalCommentApi_Request_Schema,
+    DeleteSignalCommentApi_Response_Schema,
+    ReportSignalCommentApi_Request_Schema,
+    ReportSignalCommentApi_Response_Schema,
+} from './mcp';
+export type {
+    CreateSignalComment_Input,
+    CreateSignalComment_Output,
+    GetSignalComments_Input,
+    GetSignalComments_Output,
+    VoteSignalComment_Input,
+    DeleteSignalComment_Input,
+    ReportSignalComment_Input,
+} from '../mcp/signalDiscussions';
+
 export * from './anonymization';

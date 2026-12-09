@@ -208,6 +208,62 @@ export const closeReview = (input: CloseReviewApi_Request, context: McpApiContex
         CloseReviewApi_Response_Schema,
     );
 
+import {
+    CreateSignalCommentApi_Request_Schema,
+    CreateSignalCommentApi_Response_Schema,
+    GetSignalCommentsApi_Request_Schema,
+    GetSignalCommentsApi_Response_Schema,
+    VoteSignalCommentApi_Request_Schema,
+    VoteSignalCommentApi_Response_Schema,
+    DeleteSignalCommentApi_Request_Schema,
+    DeleteSignalCommentApi_Response_Schema,
+    ReportSignalCommentApi_Request_Schema,
+    ReportSignalCommentApi_Response_Schema,
+} from '@iron-bro/contracts/api';
+import type {
+    CreateSignalComment_Input,
+    GetSignalComments_Input,
+    VoteSignalComment_Input,
+    DeleteSignalComment_Input,
+    ReportSignalComment_Input,
+} from '@iron-bro/contracts/mcp';
+
+export const createSignalComment = (input: CreateSignalComment_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.createSignalComment,
+        CreateSignalCommentApi_Request_Schema.parse(input),
+        CreateSignalCommentApi_Response_Schema,
+    );
+export const getSignalComments = (input: GetSignalComments_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getSignalComments,
+        GetSignalCommentsApi_Request_Schema.parse(input),
+        GetSignalCommentsApi_Response_Schema,
+    );
+export const voteSignalComment = (input: VoteSignalComment_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.voteSignalComment,
+        VoteSignalCommentApi_Request_Schema.parse(input),
+        VoteSignalCommentApi_Response_Schema,
+    );
+export const deleteSignalComment = (input: DeleteSignalComment_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.deleteSignalComment,
+        DeleteSignalCommentApi_Request_Schema.parse(input),
+        DeleteSignalCommentApi_Response_Schema,
+    );
+export const reportSignalComment = (input: ReportSignalComment_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.reportSignalComment,
+        ReportSignalCommentApi_Request_Schema.parse(input),
+        ReportSignalCommentApi_Response_Schema,
+    );
+
 export const anonymizeReviewSession = (input: AnonymizeReviewSessionApi_Request, context: McpApiContext) =>
     postMcpApi(
         context,
