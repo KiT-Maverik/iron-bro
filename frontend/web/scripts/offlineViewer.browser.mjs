@@ -105,18 +105,15 @@ function browserChecks(page) {
 async function pasteFile(page, value) {
     const input = page.getByLabel('Or paste review JSON');
     const button = page.getByRole('button', { name: 'View pasted JSON' });
-    // SSR markup can be visible before React attaches input handlers. The button's
-    // enabled state is a real client-hydration signal, unlike DOMContentLoaded.
-    for (let attempt = 0; attempt < 20; attempt++) {
-        await input.fill(value);
-        if (await button.isEnabled()) {
-            await button.click();
-            return;
-        }
-        await page.waitForTimeout(150);
-        await input.fill('');
-    }
-    throw new Error('Offline viewer input did not hydrate into an interactive client component');
+    await input.fill(value);
+    // React state updates asynchronously after the DOM input event. Do not
+    // clear/refill the field while the onChange update is still pending.
+    await page.waitForFunction(() => {
+        const control = [...document.querySelectorAll('button')]
+            .find((element) => element.textContent?.trim() === 'View pasted JSON');
+        return control !== undefined && !control.disabled;
+    }, null, { timeout: 15000 });
+    await button.click();
 }
 async function expectAlert(page, text) {
     const alert = page.getByRole('alert');
