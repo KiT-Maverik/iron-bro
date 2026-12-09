@@ -35,14 +35,13 @@ export function OfflineReviewViewer() {
                 error instanceof Error &&
                 [
                     'Not an Iron Bro review file',
-                    'Unsupported review file version. Use a viewer that supports this version.',
                     'Unsupported score policy',
                     'Review totals do not match individual checks',
                     'Closed review lifecycle is inconsistent',
                     'Delivery sequence is incomplete',
                 ].includes(error.message)
                     ? error.message
-                    : 'Invalid or incompatible review JSON. Check the file and schema version.';
+                    : 'Invalid or incompatible review JSON. Check the file and schema.';
             setMessage(safe);
         }
     }
@@ -95,11 +94,7 @@ export function OfflineReviewViewer() {
                     </label>
                     <label className={styles.field}>
                         Or paste review JSON
-                        <textarea
-                            ref={pasteRef}
-                            rows={5}
-                            placeholder="Paste a versioned ironbro.review JSON document"
-                        />
+                        <textarea ref={pasteRef} rows={5} placeholder="Paste an ironbro.review JSON document" />
                     </label>
                     <button
                         type="button"
@@ -125,8 +120,8 @@ export function OfflineReviewViewer() {
                         <h2>Offline review summary</h2>
                         <p className={styles.hint}>
                             {reviewFile.review.status} · exported {new Date(reviewFile.generatedAt).toUTCString()} ·
-                            format {reviewFile.format} v{reviewFile.version}. Metrics below were recomputed and verified
-                            against every check. No universal code-quality certification is implied.
+                            format {reviewFile.format}. Metrics below were recomputed and verified against every check.
+                            No universal code-quality certification is implied.
                         </p>
                         <ReviewStats review={reviewFile.review} />
                     </section>
@@ -192,11 +187,7 @@ export function OfflineReviewViewer() {
                                                     <td>{check.userVerdict ?? '—'}</td>
                                                     <td>{check.agentSuggestedVerdict ?? '—'}</td>
                                                     <td>{check.signalFeedback ?? '—'}</td>
-                                                    <td>
-                                                        {'reportedOn' in check
-                                                            ? (check.reportedOn ?? '—')
-                                                            : (check.analyticsDate ?? '—')}
-                                                    </td>
+                                                    <td>{check.reportedOn ?? '—'}</td>
                                                 </tr>
                                             ))}
                                         </tbody>

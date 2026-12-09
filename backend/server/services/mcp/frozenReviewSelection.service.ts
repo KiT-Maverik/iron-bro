@@ -43,8 +43,8 @@ import {
 } from './reviewAssignments.service.js';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type FrozenInput = Omit<McpSignalQuery, 'cursor'> & {
-    /** Optional exact caller-ordered catalog selection, distinct from scalar signalId. */
+type FrozenInput = Omit<McpSignalQuery, 'cursor' | 'signalId'> & {
+    /** Optional exact caller-ordered catalog selection. */
     signalIds?: string[];
     idempotencyKey: string;
     batchSize?: number;
@@ -121,14 +121,11 @@ export async function createFrozenReviewSelection(
         sampling,
         ...raw
     } = input;
-    if (raw.signalId !== undefined && explicitSignalIds !== undefined)
-        throw new McpHttpError(400, 'INVALID_FILTERS', 'Choose signalId or signalIds, never both');
     if (explicitSignalIds && sampling)
         throw new McpHttpError(400, 'INVALID_FILTERS', 'Exact signalIds cannot be combined with sampling');
     if (explicitSignalIds && selectionLimit !== null && selectionLimit < explicitSignalIds.length)
         throw new McpHttpError(400, 'INVALID_SELECTION_LIMIT', 'selectionLimit cannot truncate explicit signalIds');
-    // Keep historical scalar fingerprints byte-for-byte stable. Only new list
-    // intents include signalIds; deduplicated lists replay under the same key.
+    // Canonicalize explicit ordered IDs before computing replay fingerprints.
     const fingerprint = issuanceFingerprint({
         queryIntent: {
             ...raw,
@@ -142,12 +139,8 @@ export async function createFrozenReviewSelection(
         isPremium,
     });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
-    if (!explicitSignalIds && !raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
-        throw new McpHttpError(
-            400,
-            'FILTER_REQUIRED',
-            'Specify a category, area, set, signal, signalIds, or Review Profile',
-        );
+    if (!explicitSignalIds && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
+        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signalIds, or Review Profile');
     if (sampling && !isPremium)
         throw new McpHttpError(
             403,
@@ -197,7 +190,7 @@ export async function createFrozenReviewSelection(
                 if (parallelAgents > 1) await requireContributionCapability(tx, userId, 'review:create-distributed');
                 // #132 requires at most one open logical review per owner. A single
                 // review can later own multiple distributed agent assignments (#146).
-                // Check legacy open sessions as well as newly frozen sessions.
+                // All sessions are frozen at creation.
                 const [active] = await tx
                     .select({ id: ReviewSessions_Table.id })
                     .from(ReviewSessions_Table)
@@ -519,8 +512,6 @@ export async function issueFrozenReviewBatch(
                             : 'This review was closed; start a new review to continue',
                         { reviewSessionId: session.id, status: session.status },
                     );
-                if (!session.selectionSnapshot)
-                    throw new McpHttpError(409, 'REVIEW_NOT_FROZEN', 'This review predates frozen selection');
                 // Existing work remains resumable during a later contribution restriction.
                 const [anyAssignment] = await tx
                     .select({ id: ReviewAgentAssignments_Table.id })

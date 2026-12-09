@@ -26,7 +26,7 @@ let closedId: string;
 let openId: string;
 let completedId: string;
 let signalId: string;
-let issuedRevisionId: string | null;
+let issuedRevisionId: string;
 let oversizedSignalIds: string[] = [];
 
 before(async () => {
@@ -54,7 +54,6 @@ before(async () => {
             detection: 'Fixture detection',
             recommendations: 'Fixture recommendation',
             exceptions: 'Fixture exceptions',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     signalId = signal!.id;
@@ -63,14 +62,21 @@ before(async () => {
         .from(SignalRevisions_Table)
         .where(eq(SignalRevisions_Table.signalId, signalId))
         .limit(1);
-    issuedRevisionId = revision?.id ?? null;
+    assert.ok(revision, 'Published fixture must have an immutable revision');
+    issuedRevisionId = revision.id;
 
     const [closed, open, completed] = await db
         .insert(ReviewSessions_Table)
         .values([
-            { userId: ownerId, status: 'cancelled', visibility: 'private' },
-            { userId: ownerId, status: 'open', visibility: 'private' },
-            { userId: ownerId, status: 'completed', completedAt: new Date(), visibility: 'private' },
+            { userId: ownerId, status: 'cancelled', visibility: 'private', selectionSnapshot: {} },
+            { userId: ownerId, status: 'open', visibility: 'private', selectionSnapshot: {} },
+            {
+                userId: ownerId,
+                status: 'completed',
+                completedAt: new Date(),
+                visibility: 'private',
+                selectionSnapshot: {},
+            },
         ])
         .returning({ id: ReviewSessions_Table.id });
     closedId = closed!.id;
@@ -134,7 +140,7 @@ before(async () => {
             {
                 signalDeliveryId: deliveries[1]!.id,
                 signalId,
-                signalRevisionId: null,
+                signalRevisionId: issuedRevisionId,
                 checkStatus: 'served',
             },
         ]);
@@ -143,7 +149,7 @@ before(async () => {
 });
 after(async () => {
     try {
-        // Do not let this test's catalog fixture alter later legacy selection tests.
+        // Remove this test's catalog fixture before other integration tests.
         if (ownerId) await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.userId, ownerId));
         if (signalId) await db.delete(Signals_Table).where(eq(Signals_Table.id, signalId));
         if (oversizedSignalIds.length)
@@ -169,7 +175,7 @@ test('closed owner reads deterministic pages and offline export without mutating
     const second = await getReviewSessionResults({ reviewSessionId: closedId, page: 2, pageSize: 1 }, ownerId);
     assert.equal(second.hasNextPage, false);
     assert.equal(second.checks[0]!.checkStatus, 'served');
-    assert.equal(second.checks[0]!.signalRevisionId, null);
+    assert.equal(second.checks[0]!.signalRevisionId, issuedRevisionId);
     assert.equal(second.checks[0]!.reportedOn, null);
     const exportFile = readPortableReview(JSON.parse(await exportClosedReviewJson(closedId, ownerId)));
     assert.equal(exportFile.review.status, 'cancelled');
@@ -216,7 +222,7 @@ test('completed empty review has null score and a valid finite offline format', 
 });
 
 test('SQL pagination reads an oversized closed review without applying the complete-export cap', async () => {
-    // 20,001 checks exceeds v1 export's 20k limit. Reuse 50 signals across
+    // 20,001 checks exceeds export's 20k limit. Reuse 50 signals across
     // 401 distinct deliveries to exercise real SQL paging rather than mock arrays.
     const extraSignals = await db
         .insert(Signals_Table)
@@ -234,15 +240,20 @@ test('SQL pagination reads an oversized closed review without applying the compl
                 detection: 'Large review fixture detection',
                 recommendations: 'Large review fixture recommendation',
                 exceptions: 'Large review fixture exceptions',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });
     oversizedSignalIds = extraSignals.map((row) => row.id);
     const identifiers = [signalId, ...oversizedSignalIds];
+    const publishedRevisions = await db
+        .select({ signalId: SignalRevisions_Table.signalId, id: SignalRevisions_Table.id })
+        .from(SignalRevisions_Table)
+        .where(inArray(SignalRevisions_Table.signalId, identifiers));
+    const revisionBySignal = new Map(publishedRevisions.map((row) => [row.signalId, row.id]));
+    assert.equal(revisionBySignal.size, identifiers.length, 'Every issued signal must have a revision');
     const [largeReview] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: ownerId, status: 'cancelled', visibility: 'private' })
+        .values({ userId: ownerId, status: 'cancelled', visibility: 'private', selectionSnapshot: {} })
         .returning({ id: ReviewSessions_Table.id });
     const largeReviewId = largeReview!.id;
     await db.transaction(async (tx) => {
@@ -273,7 +284,7 @@ test('SQL pagination reads an oversized closed review without applying the compl
                 signalDeliveryId: delivery.id,
                 signalId: id,
                 checkStatus: 'served' as const,
-                signalRevisionId: null,
+                signalRevisionId: revisionBySignal.get(id)!,
             })),
         );
         assert.equal(rows.length, 20001);

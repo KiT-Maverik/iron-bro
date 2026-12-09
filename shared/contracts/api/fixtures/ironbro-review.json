@@ -1,6 +1,5 @@
 {
     "format": "ironbro.review",
-    "version": 1,
     "generatedAt": "2026-12-09T12:30:00.000Z",
     "scorePolicyVersion": "observed-v1",
     "review": {
@@ -40,10 +39,9 @@
             "fixStatus": "skipped",
             "humanValidation": null,
             "signalFeedback": "ok",
-            "servedAt": "2026-12-09T11:05:00.000Z",
-            "checkedAt": "2026-12-09T11:35:00.000Z",
-            "reportedAt": "2026-12-09T11:35:00.000Z",
-            "analyticsDate": "2026-12-09"
+            "servedOn": "2026-12-09",
+            "checkedOn": "2026-12-09",
+            "reportedOn": "2026-12-09"
         },
         {
             "signalId": "00000000-0000-4000-8000-000000000002",
@@ -57,15 +55,14 @@
             "fixStatus": "deferred",
             "humanValidation": "validated",
             "signalFeedback": "incomplete",
-            "servedAt": "2026-12-09T11:05:00.000Z",
-            "checkedAt": "2026-12-09T11:35:00.000Z",
-            "reportedAt": "2026-12-09T11:35:00.000Z",
-            "analyticsDate": "2026-12-09"
+            "servedOn": "2026-12-09",
+            "checkedOn": "2026-12-09",
+            "reportedOn": "2026-12-09"
         },
         {
             "signalId": "00000000-0000-4000-8000-000000000003",
-            "signalRevisionId": null,
-            "signalRevisionNumber": null,
+            "signalRevisionId": "00000000-0000-4000-8000-000000000103",
+            "signalRevisionNumber": 1,
             "deliveryOrdinal": 0,
             "checkStatus": "skipped",
             "finding": "skipped",
@@ -74,15 +71,14 @@
             "fixStatus": "skipped",
             "humanValidation": null,
             "signalFeedback": "ok",
-            "servedAt": "2026-12-09T11:05:00.000Z",
-            "checkedAt": null,
-            "reportedAt": "2026-12-09T11:35:00.000Z",
-            "analyticsDate": "2026-12-09"
+            "servedOn": "2026-12-09",
+            "checkedOn": null,
+            "reportedOn": "2026-12-09"
         },
         {
             "signalId": "00000000-0000-4000-8000-000000000004",
-            "signalRevisionId": null,
-            "signalRevisionNumber": null,
+            "signalRevisionId": "00000000-0000-4000-8000-000000000104",
+            "signalRevisionNumber": 1,
             "deliveryOrdinal": 1,
             "checkStatus": "withheld",
             "finding": "withheld",
@@ -91,10 +87,9 @@
             "fixStatus": "withheld",
             "humanValidation": null,
             "signalFeedback": "withheld",
-            "servedAt": "2026-12-09T11:05:00.000Z",
-            "checkedAt": null,
-            "reportedAt": "2026-12-09T11:35:00.000Z",
-            "analyticsDate": "2026-12-09"
+            "servedOn": "2026-12-09",
+            "checkedOn": null,
+            "reportedOn": "2026-12-09"
         },
         {
             "signalId": "00000000-0000-4000-8000-000000000001",
@@ -108,10 +103,9 @@
             "fixStatus": null,
             "humanValidation": null,
             "signalFeedback": null,
-            "servedAt": "2026-12-09T11:05:00.000Z",
-            "checkedAt": null,
-            "reportedAt": null,
-            "analyticsDate": null
+            "servedOn": "2026-12-09",
+            "checkedOn": null,
+            "reportedOn": null
         }
     ]
 }

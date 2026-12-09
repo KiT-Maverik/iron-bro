@@ -8,8 +8,8 @@ import {
 import {
     REVIEW_EXPORT_MAX_BYTES,
     REVIEW_EXPORT_MAX_CHECKS,
-    validatePortableReviewV2,
-    type ReviewExportV2,
+    validatePortableReview,
+    type PortableReviewExport,
     type ReviewResultCheck,
 } from '@iron-bro/contracts/api';
 import type { GetReviewSessionResults_Output } from '@iron-bro/contracts/mcp';
@@ -80,7 +80,7 @@ async function readOrderedReviewChecks(reviewSessionId: string, limit: number, o
 }
 
 function toPortableCheck(row: Awaited<ReturnType<typeof readOrderedReviewChecks>>[number]): ReviewResultCheck {
-    if (row.signalRevisionId && row.revisionNumber === null)
+    if (row.revisionNumber === null)
         throw new McpHttpError(
             409,
             'ISSUED_REVISION_UNAVAILABLE',
@@ -106,7 +106,7 @@ function toPortableCheck(row: Awaited<ReturnType<typeof readOrderedReviewChecks>
 
 export async function loadClosedReviewResults(reviewSessionId: string, userId: string) {
     await requireClosedReviewOwner(reviewSessionId, userId);
-    // Export v1 intentionally remains a *complete*, bounded snapshot.
+    // The complete export is intentionally bounded.
     // The paginated MCP endpoint below does NOT inherit this limit.
     const rows = await readOrderedReviewChecks(reviewSessionId, REVIEW_EXPORT_MAX_CHECKS + 1, 0);
     if (rows.length > REVIEW_EXPORT_MAX_CHECKS)
@@ -123,11 +123,10 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
             'REVIEW_NOT_CLOSED',
             'Review changed state; finish the existing close protocol before requesting results.',
         );
-    let result: ReviewExportV2;
+    let result: PortableReviewExport;
     try {
-        result = validatePortableReviewV2({
+        result = validatePortableReview({
             format: 'ironbro.review',
-            version: 2,
             generatedAt: new Date().toISOString(),
             scorePolicyVersion: 'observed-v1',
             review: { ...review, status: review.status },
@@ -138,7 +137,7 @@ export async function loadClosedReviewResults(reviewSessionId: string, userId: s
         throw new McpHttpError(
             409,
             'REVIEW_STATISTICS_MISMATCH',
-            'Historical review totals cannot be reproduced from the persisted checks. Reconciliation is required before export.',
+            'Review totals cannot be reproduced from the persisted checks. Reconciliation is required before export.',
         );
     }
     return result;

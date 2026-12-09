@@ -8,7 +8,6 @@ import { McpPublicationInput_Schema } from './common';
 const authoring = SignalProposalAuthoring_Schema.omit({
     id: true,
     reporterUserId: true,
-    reporter: true,
     status: true,
     approvedSignalId: true,
     createdAt: true,

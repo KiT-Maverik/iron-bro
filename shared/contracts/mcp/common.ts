@@ -33,7 +33,6 @@ const signalFields = Signal_Select_Schema.pick({
     detection: true,
     recommendations: true,
     exceptions: true,
-    reporter: true,
 });
 
 /**
@@ -140,7 +139,6 @@ export const McpSignal_Schema = signalFields
         reporterPersona: McpReporterPersona_Schema.nullable()
             .optional()
             .describe('Per-signal credited agent display name. Null if no agent credit was consented.'),
-        reporter: z.null().describe('Legacy field: always null; personal reporter details are not published.'),
     })
     .describe('Published Iron Bro signal: a hypothesis to investigate, not an automatic code-quality verdict.');
 
@@ -165,7 +163,6 @@ type SignalMcpProjection = Pick<
     | 'detection'
     | 'recommendations'
     | 'exceptions'
-    | 'reporter'
 > & {
     code: string;
     supportingPublications: z.infer<typeof McpPublication_Schema>[];
@@ -267,48 +264,6 @@ export const McpSignalQuery_Schema = z
     .strict()
     .describe('Find signals relevant to the project without uploading source code.');
 
-export const McpSignalDelivery_Schema = z
-    .object({
-        requestId: SignalDelivery_Select_Schema.shape.id.describe(
-            'Server-issued delivery requestId UUID (not logical reviewSessionId); keep it for later reporting of these exact signals.',
-        ),
-        effectiveFilters: McpSignalQuery_Schema.omit({ reviewProfileId: true, cursor: true })
-            .optional()
-            .describe(
-                'Final effective filters, present ONLY when request explicitly includes both reviewProfileId and projectContext. Omitted otherwise.',
-            ),
-        isPremium: SignalDelivery_Select_Schema.shape.isPremium.describe(
-            'Server-recorded subscription entitlement for this delivery; clients cannot choose it.',
-        ),
-        signals: z
-            .array(McpSignal_Schema)
-            .max(10)
-            .describe(
-                'Signals issued in this delivery. Investigate each before reporting a checked, skipped or withheld outcome.',
-            ),
-        pagination: z
-            .object({
-                totalMatches: z
-                    .number()
-                    .int()
-                    .nonnegative()
-                    .describe(
-                        'Exact count of signals matching signalId/set/category and technology filters, independent of cursor.',
-                    ),
-                hasMore: z.boolean().describe('Whether a next page currently exists for the same filters.'),
-                nextCursor: z
-                    .string()
-                    .nullable()
-                    .describe(
-                        'Opaque continuation token for the next page, or null when exhausted. Do not construct a token.',
-                    ),
-            })
-            .strict()
-            .describe('Pagination metadata. A next Free delivery still requires the previous delivery to be reported.'),
-    })
-    .strict()
-    .describe('Signal delivery from Iron Bro with an ID for follow-up reporting.');
-
 export const McpTechnologyFacet_Schema = z
     .enum(technologyFacetKeys)
     .describe('One of the six technology facets that can be reported or explicitly withheld.');
@@ -321,4 +276,3 @@ export const McpIsPremium_Schema: z.ZodType<SignalDelivery_Select['isPremium']> 
 export type McpSignal = z.infer<typeof McpSignal_Schema>;
 export type McpProjectContext = z.infer<typeof McpProjectContext_Schema>;
 export type McpSignalQuery = z.infer<typeof McpSignalQuery_Schema>;
-export type McpSignalDelivery = z.infer<typeof McpSignalDelivery_Schema>;

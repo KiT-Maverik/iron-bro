@@ -8,20 +8,16 @@ import { ReportApi_Request_Schema } from '../api/mcp';
 
 import { AddSignal_Input_Schema, AddSignal_Validation_Schema } from './addSignal';
 import { McpSignal_Schema } from './common';
-import { GetSignals_Input_Schema, GetSignals_Output_Schema } from './getSignals';
-import { GetSignalsPremium_Input_Schema, GetSignalsPremium_Output_Schema } from './getSignalsPremium';
 import { Report_Input_Schema, Report_Validation_Schema } from './report';
 import { ReportRequired_Error_Schema } from './reportRequired';
 import { IRON_BRO_MCP_INSTRUCTIONS, MCP_TOOL_DEFINITIONS } from './tools';
 import {
-    GetReviewSignals_Input_Schema,
     StartReview_Input_Schema,
     NextBatch_Input_Schema,
     GetCurrentReviewSession_Input_Schema,
     GetPendingSignals_Input_Schema,
     CloseReview_Input_Schema,
 } from './reviewSessions';
-import { GetSampledSignals_Input_Schema } from './getSampledSignals';
 
 const pendingId = '11111111-1111-4111-8111-111111111111';
 const deliveryKey = '22222222-2222-4222-8222-222222222222';
@@ -118,123 +114,15 @@ describe('MCP contract tools', () => {
         assert.match(IRON_BRO_MCP_INSTRUCTIONS, /withheld/i);
     });
 
-    test('get_signals cannot be used to assert user identity or premium entitlement', () => {
-        // JSON-Schema tool inputs leave both filters optional; the backend rejects neither supplied.
-        assert.equal(GetSignals_Input_Schema.safeParse({}).success, false);
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey }).success, true);
+    test('start_review uses only signalIds and rejects the retired scalar signalId', () => {
         assert.equal(
-            GetSignals_Input_Schema.safeParse({ idempotencyKey: 'not-a-uuid', category: 'SEC' }).success,
-            false,
-        );
-        assert.equal(
-            GetSignals_Input_Schema.safeParse({
-                idempotencyKey: deliveryKey,
-                setId: '00000000-0000-4000-8000-000000000044',
-            }).success,
+            StartReview_Input_Schema.safeParse({ idempotencyKey: deliveryKey, signalIds: [pendingId] }).success,
             true,
         );
         assert.equal(
-            GetSignals_Input_Schema.safeParse({
-                idempotencyKey: deliveryKey,
-                category: 'EFC',
-                projectContext: { languages: ['brand-new-language'] },
-                size: 10,
-            }).success,
-            true,
-        );
-        assert.equal(
-            GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'EFC', userId: pendingId })
-                .success,
+            StartReview_Input_Schema.safeParse({ idempotencyKey: deliveryKey, signalId: pendingId }).success,
             false,
         );
-        assert.equal(
-            GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'EFC', isPremium: true })
-                .success,
-            false,
-        );
-        assert.equal(
-            GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, category: 'EFC', size: 1000 }).success,
-            false,
-        );
-        assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(false).success, true);
-        assert.equal(GetSignals_Output_Schema.shape.isPremium.safeParse(true).success, false);
-        assert.equal(GetSignalsPremium_Output_Schema.shape.isPremium.safeParse(true).success, true);
-    });
-
-    test('all three delivery tools accept an exact UUID signalId and reject non-UUID identifiers', () => {
-        for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema, GetReviewSignals_Input_Schema]) {
-            const extras = schema === GetReviewSignals_Input_Schema ? { reviewSessionId: 'new' } : {};
-            const input = { ...extras, signalId: pendingId, idempotencyKey: deliveryKey, size: 1 };
-            assert.equal(schema.safeParse(input).success, true);
-            assert.equal(schema.safeParse({ ...input, signalId: 'not-a-uuid' }).success, false);
-            assert.equal(schema.safeParse({ ...input, signalId: null }).success, false);
-        }
-    });
-
-    test('free and premium accept one category and optional review area', () => {
-        const categories = signalConstraints.category.enum;
-        const areas = signalConstraints.areas.items.enum;
-        assert.equal(categories.length, 13);
-        assert.equal(areas.length, 23);
-        for (const schema of [GetSignals_Input_Schema, GetSignalsPremium_Input_Schema]) {
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey }).success, true);
-            assert.equal(
-                schema.safeParse({ idempotencyKey: deliveryKey, setId: '00000000-0000-4000-8000-000000000044' })
-                    .success,
-                true,
-            );
-            assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area: 'mcp' }).success, true);
-            assert.equal(
-                schema.safeParse({
-                    idempotencyKey: deliveryKey,
-                    category: 'ARC',
-                    area: 'frontend',
-                    setId: '00000000-0000-4000-8000-000000000044',
-                }).success,
-                true,
-            );
-            for (const category of categories)
-                assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category }).success, true);
-            for (const area of areas)
-                assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area }).success, true);
-            for (const invalid of [[], ['security'], 'frontend', null, 'unknown']) {
-                assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, category: invalid }).success, false);
-            }
-            for (const invalid of [[], ['mcp'], 'ai-engineering', null, 'unknown']) {
-                assert.equal(schema.safeParse({ idempotencyKey: deliveryKey, area: invalid }).success, false);
-            }
-            assert.equal(
-                schema.safeParse({ idempotencyKey: deliveryKey, categories: ['architecture'] }).success,
-                false,
-            );
-            assert.equal(
-                schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', size: 10000 }).success,
-                false,
-            );
-            assert.equal(
-                schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', exclude: ['AR-001'] }).success,
-                false,
-            );
-            assert.equal(
-                schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', architectureStyles: [] }).success,
-                true,
-            );
-            assert.equal(
-                schema.safeParse({ idempotencyKey: deliveryKey, category: 'ARC', architectureStyles: ['other'] })
-                    .success,
-                true,
-            );
-            const json = z.toJSONSchema(schema, { io: 'input' });
-            const properties = json.properties as Record<string, Record<string, unknown>>;
-            assert.equal(properties.category.type, 'string');
-            assert.equal(properties.area.type, 'string');
-            assert.deepEqual(properties.category.enum, [...categories]);
-            assert.deepEqual(properties.area.enum, [...areas]);
-            assert.equal(json.required?.includes('idempotencyKey') ?? false, true);
-            assert.equal(json.required?.includes('category') ?? false, false);
-            assert.equal(json.required?.includes('area') ?? false, false);
-            assert.equal(properties.size.maximum, 10);
-        }
     });
 
     test('add_signal requires explicit attribution decisions and rejects moderation fields', () => {
@@ -290,26 +178,16 @@ describe('MCP contract tools', () => {
         assert.equal(AddSignal_Input_Schema.safeParse({ ...valid, category: 'engineering-efficiency' }).success, false);
     });
 
-    test('public agent byline is optional; neither free nor premium delivery advertises reporter profiles', () => {
+    test('public agent byline cannot contain human identity fields', () => {
         const persona = { displayName: 'Iron Bro Alpha', identityType: 'iron-bro' };
         assert.equal(McpSignal_Schema.shape.reporterPersona.safeParse(persona).success, true);
-        assert.equal(McpSignal_Schema.shape.reporter.safeParse(null).success, true);
-        assert.equal(McpSignal_Schema.shape.reporter.safeParse({ firstName: 'Private' }).success, false);
+        assert.equal(Object.hasOwn(McpSignal_Schema.shape, 'reporter'), false);
         for (const forbidden of ['firstName', 'lastName', 'linkedinId', 'userId', 'hasPublicProfile']) {
             assert.equal(
                 McpSignal_Schema.shape.reporterPersona.safeParse({ ...persona, [forbidden]: 'private' }).success,
                 false,
             );
         }
-        const base = {
-            requestId: pendingId,
-            signals: [],
-            pagination: { totalMatches: 0, hasMore: false, nextCursor: null },
-        };
-        assert.equal(GetSignals_Output_Schema.safeParse({ ...base, isPremium: false }).success, true);
-        assert.equal(GetSignalsPremium_Output_Schema.safeParse({ ...base, isPremium: true }).success, true);
-        assert.equal(Object.hasOwn(GetSignals_Output_Schema.shape, 'hasReporterProfile'), false);
-        assert.equal(Object.hasOwn(GetSignalsPremium_Output_Schema.shape, 'hasReporterProfile'), false);
         assert.equal(Object.hasOwn(MCP_TOOL_DEFINITIONS, 'get_reporter_profile'), false);
         assert.equal(Object.hasOwn(MCP_TOOL_DEFINITIONS, 'create_reporter_profile'), false);
     });
@@ -455,43 +333,15 @@ describe('MCP contract tools', () => {
 });
 
 describe('curated signal sets', () => {
-    test('both review tiers accept a cross-category set ID without a category', () => {
+    test('start_review selects a cross-category set without a category', () => {
         assert.equal(
-            GetSignals_Input_Schema.safeParse({
+            StartReview_Input_Schema.safeParse({
                 idempotencyKey: deliveryKey,
                 setId: '00000000-0000-4000-8000-000000000044',
             }).success,
             true,
         );
-        assert.equal(
-            GetSignalsPremium_Input_Schema.safeParse({
-                idempotencyKey: deliveryKey,
-                setId: '00000000-0000-4000-8000-000000000044',
-            }).success,
-            true,
-        );
-        assert.equal(GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: '' }).success, false);
-        assert.equal(
-            GetSignals_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: 'x'.repeat(129) }).success,
-            false,
-        );
-    });
-});
-
-describe('retry-safe issuance contracts', () => {
-    test('each tool requires a UUID, including new reviews and sampled requests', () => {
-        for (const schema of [
-            GetSignals_Input_Schema,
-            GetSignalsPremium_Input_Schema,
-            GetReviewSignals_Input_Schema,
-            GetSampledSignals_Input_Schema,
-        ]) {
-            const reviewScoped = schema === GetReviewSignals_Input_Schema || schema === GetSampledSignals_Input_Schema;
-            const base = { category: 'SEC', ...(reviewScoped ? { reviewSessionId: 'new' } : {}) };
-            assert.equal(schema.safeParse(base).success, false);
-            assert.equal(schema.safeParse({ ...base, idempotencyKey: deliveryKey }).success, true);
-            assert.equal(schema.safeParse({ ...base, idempotencyKey: 'invalid' }).success, false);
-        }
+        assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: deliveryKey, setId: '' }).success, false);
     });
 });
 

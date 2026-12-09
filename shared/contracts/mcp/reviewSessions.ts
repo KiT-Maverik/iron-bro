@@ -1,46 +1,7 @@
 import { z } from 'zod';
-import { AppliedThresholds_Schema } from './thresholds';
 import { ReviewBatchSize_Schema } from './reviewBatchSize';
 import { McpSignal_Schema } from './common';
-import { McpSignalQuery_Schema, McpSignalDelivery_Schema, McpIdempotencyKey_Schema } from './common';
-
-export const GetReviewSignals_Input_Schema = McpSignalQuery_Schema.safeExtend({
-    idempotencyKey: McpIdempotencyKey_Schema,
-    batchSize: ReviewBatchSize_Schema.optional().describe(
-        'Fixed signals per delivery; defaults to 10 when creating a review. Ignored on continuation; frozen session value is authoritative.',
-    ),
-    selectionLimit: z
-        .number()
-        .int()
-        .positive()
-        .max(20000)
-        .optional()
-        .describe('Optional cap on the entire frozen selection, not a batch size. Only used when creating a review.'),
-    reviewSessionId: z
-        .union([z.literal('new'), z.uuid()])
-        .describe(
-            'REQUIRED: "new" starts a logical review with its first nonempty delivery; an existing UUID resumes your owned OPEN review. Never silently create from a nonexistent UUID.',
-        ),
-}).describe('Get a delivery within a durable Free or Premium review, subject to the standard Free reporting rule.');
-
-export const GetReviewSignals_Output_Schema = McpSignalDelivery_Schema.safeExtend({
-    signals: z
-        .array(McpSignal_Schema)
-        .max(50)
-        .describe('One actual delivery of up to the frozen review batchSize, not the entire selection.'),
-    thresholds: AppliedThresholds_Schema.optional().describe(
-        'Present for verified Premium review batches; never for Free.',
-    ),
-    reviewSessionId: z.uuid().describe('Logical multi-batch review UUID, distinct from report requestId.'),
-    sharePath: z
-        .string()
-        .optional()
-        .describe(
-            'Unlisted share capability path returned only when a new link-sharing review is created; keep it securely.',
-        ),
-}).describe(
-    'Signals and both logical reviewSessionId and delivery requestId. Every Free batch still requires one completed report.',
-);
+import { McpSignalQuery_Schema, McpIdempotencyKey_Schema } from './common';
 
 export const ReviewSessionSummary_Schema = z
     .object({
@@ -126,25 +87,8 @@ export const GetReviewSession_Output_Schema = z
     .strict()
     .describe('Machine-readable review results suitable for caller-defined CI thresholds; no universal pass/fail.');
 
-export const CompleteReviewSession_Input_Schema = z
-    .object({
-        reviewSessionId: z.uuid().describe('Review UUID to finalize; repeated completion is idempotent.'),
-    })
-    .strict()
-    .describe(
-        'Finalize your logical review. Outstanding Free deliveries MUST be fully reported first; Premium pending results remain distinct and never count as passing. Finalization blocks subsequent reports to freeze the score.',
-    );
-export const CompleteReviewSession_Output_Schema = GetReviewSession_Output_Schema.describe(
-    'Finalized, immutable observed review summary; score may be null.',
-);
-
-export type GetReviewSignals_Input = z.input<typeof GetReviewSignals_Input_Schema>;
 export type GetReviewSession_Input = z.input<typeof GetReviewSession_Input_Schema>;
-export type CompleteReviewSession_Input = z.input<typeof CompleteReviewSession_Input_Schema>;
-
-export type GetReviewSignals_Output = z.output<typeof GetReviewSignals_Output_Schema>;
 export type GetReviewSession_Output = z.output<typeof GetReviewSession_Output_Schema>;
-export type CompleteReviewSession_Output = z.output<typeof CompleteReviewSession_Output_Schema>;
 
 /**
  * Iron Bro 2.0 review-first wire protocol. Selection parameters exist only on
@@ -153,13 +97,13 @@ export type CompleteReviewSession_Output = z.output<typeof CompleteReviewSession
 export const EXPLICIT_REVIEW_SIGNAL_IDS_LIMIT = 100;
 export const ExplicitReviewSignalIds_Schema = z.array(z.uuid()).min(1).max(EXPLICIT_REVIEW_SIGNAL_IDS_LIMIT);
 
-export const StartReview_Input_Schema = McpSignalQuery_Schema.omit({ cursor: true, size: true })
+export const StartReview_Input_Schema = McpSignalQuery_Schema.omit({ cursor: true, size: true, signalId: true })
     .safeExtend({
         idempotencyKey: McpIdempotencyKey_Schema.describe(
             'Unique UUID for an intentional review start; reuse identical key on transport retry.',
         ),
         signalIds: ExplicitReviewSignalIds_Schema.optional().describe(
-            'Exact ordered list of 1–100 published catalog signal UUIDs; duplicates are removed by first occurrence. Alternative to legacy signalId; never combine the two. All IDs must satisfy supplied filters, profile and threshold policies or the whole start fails. Incompatible with sampling.',
+            'Exact ordered list of 1–100 published catalog signal UUIDs; duplicates are removed by first occurrence. All IDs must satisfy supplied filters, profile and threshold policies or the whole start fails. Incompatible with sampling.',
         ),
         batchSize: ReviewBatchSize_Schema.optional().describe(
             'One of 10, 20, 30, 40, 50; default 10. Number of checks in one issued batch.',
@@ -188,12 +132,6 @@ export const StartReview_Input_Schema = McpSignalQuery_Schema.omit({ cursor: tru
             .describe('Optional backend-owned seeded sampling strategy, gated by eligibility.'),
     })
     .superRefine((input, ctx) => {
-        if (input.signalIds !== undefined && input.signalId !== undefined)
-            ctx.addIssue({
-                code: 'custom',
-                path: ['signalIds'],
-                message: 'signalIds and signalId are mutually exclusive',
-            });
         if (input.signalIds !== undefined && input.sampling !== undefined)
             ctx.addIssue({
                 code: 'custom',

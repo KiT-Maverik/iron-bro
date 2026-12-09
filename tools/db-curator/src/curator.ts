@@ -196,7 +196,6 @@ export async function assertRestrictedRole(client: QueryClient): Promise<void> {
  */
 function curatorReadColumns(table: IndexTable): string {
     const allowed = Object.values(INDEX_COLUMNS[table]) as string[];
-    if (table === 'signals') allowed.push('reporter');
     return [...new Set(allowed)].map((column) => quoted(column)).join(', ');
 }
 
@@ -392,12 +391,7 @@ async function executeChange(
         if (file.table === 'signal_sets' && field === 'sourceRef') continue;
         const name = columns[field];
         if (!name) throw new Error('Unapproved column: ' + field);
-        const resolved =
-            field in ID_TABLES
-                ? await getReferenceId(client, ids, field, String(value))
-                : field === 'reporter' && value !== null
-                  ? JSON.stringify(value)
-                  : value;
+        const resolved = field in ID_TABLES ? await getReferenceId(client, ids, field, String(value)) : value;
         entries.push([name, resolved]);
     }
     if (file.operation === 'insert') {

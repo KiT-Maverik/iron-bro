@@ -2,15 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { McpSignal_Schema } from './common.js';
 
-test('public signal identity rejects personal reporter JSONB', () => {
-    assert.equal(McpSignal_Schema.shape.reporter.parse(null), null);
-    for (const reporter of [
-        { firstName: 'Someone', lastName: 'Private', linkedinId: 'someone' },
-        { displayName: 'Someone', publicId: 'internal-user-id' },
-        { firstName: null },
-    ]) {
-        assert.equal(McpSignal_Schema.shape.reporter.safeParse(reporter).success, false);
-    }
+test('public MCP signals expose no retired reporter field or human identity contract', () => {
+    assert.equal(Object.hasOwn(McpSignal_Schema.shape, 'reporter'), false);
+    assert.equal(Object.hasOwn(McpSignal_Schema.shape, 'reporterUserId'), false);
+    assert.equal(Object.hasOwn(McpSignal_Schema.shape, 'reporterPersona'), true);
 });
 
 test('public agent credit contains no account or human-identity fields', () => {

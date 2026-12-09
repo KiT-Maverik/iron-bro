@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import {
-    SignalAttribution_Schema,
-    SignalReporter_Schema,
-    SignalSupportingPublication_Schema,
-} from './signalAttribution.schema.js';
+import { SignalAttribution_Schema, SignalSupportingPublication_Schema } from './signalAttribution.schema.js';
 
 const publication = {
     title: 'A published software-engineering study',
@@ -19,41 +15,16 @@ const reporter = {
 };
 
 describe('signal attribution schemas', () => {
-    test('requires BOTH decisions but allows explicit null for unavailable attribution', () => {
+    test('requires one explicit supporting-publication decision and rejects human reporter fields', () => {
         assert.equal(SignalAttribution_Schema.safeParse({}).success, false);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null }).success, false);
-        assert.equal(SignalAttribution_Schema.safeParse({ reporter: null }).success, false);
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: undefined, reporter: null }).success,
-            false,
-        );
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: undefined }).success,
-            false,
-        );
-
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [], reporter: null }).success, false);
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: null }).success,
-            true,
-        );
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter: null }).success,
-            true,
-        );
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter }).success, false);
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter }).success,
-            false,
-        );
-
-        const missing = SignalAttribution_Schema.safeParse({});
-        assert.equal(missing.success, false);
-        if (!missing.success) {
-            assert.deepEqual(missing.error.issues.map((issue) => issue.path.join('.')).sort(), [
-                'reporter',
-                'supportingPublications',
-            ]);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null }).success, true);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [] }).success, false);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [publication] }).success, true);
+        for (const forbidden of [null, reporter, { firstName: 'Ada' }, {}]) {
+            assert.equal(
+                SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: forbidden }).success,
+                false,
+            );
         }
     });
 
@@ -87,34 +58,13 @@ describe('signal attribution schemas', () => {
         );
     });
 
-    test('refuses legacy named reporter identity, contact details and account IDs', () => {
-        assert.equal(SignalReporter_Schema.safeParse(null).success, true);
-        for (const identity of [
-            reporter,
-            { firstName: 'Ada', lastName: 'Lovelace' },
-            { linkedinId: 'ada-lovelace' },
-            { displayName: 'Hidden human', userId: '00000000-0000-4000-8000-000000000001' },
-            {},
-            [],
-        ]) {
-            assert.equal(SignalReporter_Schema.safeParse(identity).success, false);
-            assert.equal(
-                SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter: identity })
-                    .success,
-                false,
-            );
-        }
-    });
-
     test('normalizes surrounding whitespace without changing metadata semantics', () => {
         const result = SignalAttribution_Schema.parse({
             supportingPublications: [
                 { type: 'article', title: '  Research paper  ', url: '  https://example.org/paper  ' },
             ],
-            reporter: null,
         });
         assert.equal(result.supportingPublications?.[0].title, 'Research paper');
         assert.equal(result.supportingPublications?.[0].url, 'https://example.org/paper');
-        assert.equal(result.reporter, null);
     });
 });

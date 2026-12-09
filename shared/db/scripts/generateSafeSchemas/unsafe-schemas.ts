@@ -31,16 +31,6 @@ import { fromTable } from './utils/fromTable';
 
 // Drizzle's generic JSONB schema accepts arbitrary JSON values. Override JSONB columns
 // with structural schemas so the generated contracts match the persisted domain types.
-// Stronger authoring-time attribution validation remains in SignalAttribution_Schema.
-const attributionOverrides = {
-    insert: {
-        reporter: z.null().optional(),
-    },
-    select: {
-        reporter: z.null(),
-    },
-};
-
 // Persisted JSONB payloads have stricter types than Drizzle's generic JSON union.
 const objectSnapshot = z.record(z.string(), z.unknown());
 const profileConfig = z
@@ -74,7 +64,7 @@ const modelProvenanceStructure = z
     .strict();
 
 // All persisted entities are inputs to the Drizzle-to-Zod generator.
-export const Signal_Schemas = fromTable('Signal', Signals_Table, attributionOverrides);
+export const Signal_Schemas = fromTable('Signal', Signals_Table);
 export const SignalSet_Schemas = fromTable('SignalSet', SignalSets_Table);
 export const Source_Schemas = fromTable('Source', Sources_Table);
 export const ReviewSessionStatistic_Schemas = fromTable('ReviewSessionStatistic', ReviewSessionStatistics_Table);
@@ -83,9 +73,9 @@ export const ReviewAgentAssignment_Schemas = fromTable('ReviewAgentAssignment', 
 export const ReviewSession_Schemas = fromTable('ReviewSession', ReviewSessions_Table, {
     insert: {
         profileSnapshot: objectSnapshot.nullable().optional(),
-        selectionSnapshot: objectSnapshot.nullable().optional(),
+        selectionSnapshot: objectSnapshot,
     },
-    select: { profileSnapshot: objectSnapshot.nullable(), selectionSnapshot: objectSnapshot.nullable() },
+    select: { profileSnapshot: objectSnapshot.nullable(), selectionSnapshot: objectSnapshot },
 });
 export const SignalDelivery_Schemas = fromTable('SignalDelivery', SignalDeliveries_Table, {
     insert: {
@@ -103,7 +93,7 @@ export const ReviewCheck_Schemas = fromTable('ReviewCheck', ReviewChecks_Table, 
     select: { modelProvenance: modelProvenanceStructure.nullable() },
 });
 export const User_Schemas = fromTable('User', Users_Table);
-export const SignalProposal_Schemas = fromTable('SignalProposal', SignalProposals_Table, attributionOverrides);
+export const SignalProposal_Schemas = fromTable('SignalProposal', SignalProposals_Table);
 export const Subscription_Schemas = fromTable('Subscription', Subscriptions_Table);
 
 export const PrivateSignalSet_Schemas = fromTable('PrivateSignalSet', PrivateSignalSets_Table);

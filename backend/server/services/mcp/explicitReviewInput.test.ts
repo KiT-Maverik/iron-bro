@@ -6,10 +6,10 @@ import { StartReview_Input_Schema, McpSignalQuery_Schema } from '@iron-bro/contr
 const [a, b] = [randomUUID(), randomUUID()];
 const key = randomUUID();
 
-test('start_review accepts one or multiple explicit UUIDs; legacy scalar stays valid', () => {
+test('start_review accepts one or multiple explicit UUIDs; retired scalar is rejected', () => {
     assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [a] }).success, true);
     assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [a, b, a] }).success, true);
-    assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalId: a }).success, true);
+    assert.equal(StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalId: a }).success, false);
     assert.equal(
         StartReview_Input_Schema.safeParse({ idempotencyKey: key, signalIds: [a], batchSize: 10 }).success,
         true,

@@ -1,11 +1,5 @@
-export {
-    McpSignal_Schema,
-    McpProjectContext_Schema,
-    McpSignalQuery_Schema,
-    McpSignalDelivery_Schema,
-    McpTechnologyFacet_Schema,
-} from './common';
-export type { McpSignal, McpProjectContext, McpSignalQuery, McpSignalDelivery } from './common';
+export { McpSignal_Schema, McpProjectContext_Schema, McpSignalQuery_Schema, McpTechnologyFacet_Schema } from './common';
+export type { McpSignal, McpProjectContext, McpSignalQuery } from './common';
 
 export { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 export type { GetSets_Input, GetSets_Output } from './getSets';
@@ -39,7 +33,6 @@ export type {
 } from './reviewProfiles';
 
 // Only review-first schemas are supported in the public MCP contract surface.
-// Retired issuance/completion schemas are deliberately isolated to testing/legacy.
 export {
     GetReviewSession_Input_Schema,
     GetReviewSession_Output_Schema,

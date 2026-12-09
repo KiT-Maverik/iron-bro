@@ -81,7 +81,7 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
 
     const deliveryOwnership = await client.query<{
         direct_owner_removed: boolean;
-        synthetic_marker: boolean;
+        synthetic_marker_absent: boolean;
         mandatory_session: boolean;
         cascade_session: boolean;
         cascade_checks: boolean;
@@ -90,17 +90,15 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         rows_consistent: boolean;
     }>(`
         SELECT
-            EXISTS (
+            NOT EXISTS (
                 SELECT 1 FROM pg_attribute a
                 WHERE a.attrelid = 'review_sessions'::regclass AND a.attname = 'is_synthetic_legacy'
-                  AND a.atttypid = 'boolean'::regtype AND a.attnotnull
                   AND a.attnum > 0 AND NOT a.attisdropped
             ) AND EXISTS (
-                SELECT 1 FROM pg_constraint c
-                WHERE c.conrelid = 'review_sessions'::regclass
-                  AND c.conname = 'logical_reviews_synthetic_legacy_valid'
-                  AND c.contype = 'c' AND c.convalidated
-            ) AS synthetic_marker,
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = 'review_sessions'::regclass AND a.attname = 'selection_snapshot'
+                  AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
+            ) AS synthetic_marker_absent,
             NOT EXISTS (
                 SELECT 1 FROM pg_attribute a
                 WHERE a.attrelid = 'signal_deliveries'::regclass AND a.attname = 'user_id'
@@ -310,7 +308,7 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
     const identityPrivacy = await client.query<{
         has_legacy_table: boolean;
         has_agent_credit: boolean;
-        has_personal_json: boolean;
+        retired_reporter_columns: boolean;
     }>(`
         SELECT
             to_regclass(format('%I.reporter_profiles', current_schema())) IS NOT NULL AS has_legacy_table,
@@ -320,13 +318,14 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
                   AND t.relname='signal_publication_proposals'
                   AND a.attname='credited_ironbro_user_id' AND a.attnum>0 AND NOT a.attisdropped
             ) AS has_agent_credit,
-            EXISTS(SELECT 1 FROM signals WHERE reporter IS NOT NULL)
-               OR EXISTS(SELECT 1 FROM signal_proposals WHERE reporter IS NOT NULL) AS has_personal_json
+            EXISTS(SELECT 1 FROM information_schema.columns
+              WHERE table_schema=current_schema() AND table_name IN ('signals','signal_proposals')
+              AND column_name='reporter') AS retired_reporter_columns
     `);
     if (
         identityPrivacy.rows[0]?.has_legacy_table ||
         !identityPrivacy.rows[0]?.has_agent_credit ||
-        identityPrivacy.rows[0]?.has_personal_json
+        identityPrivacy.rows[0]?.retired_reporter_columns
     )
         throw new Error(
             'Incomplete identity privacy migration. Apply migrateRemoveReporterProfilesExpand.sql then migrateRemoveReporterProfilesContract.sql after rollout; no personal reporter JSON may remain.',
@@ -340,18 +339,20 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error(
             'Legacy personal identity FK remains in platform_feedback; complete identity privacy contract migration.',
         );
-    const privacyConstraints = await client.query<{ present: string }>(`
-        SELECT c.conname AS present FROM pg_constraint c
-        JOIN pg_class t ON t.oid = c.conrelid
-        WHERE t.relnamespace = current_schema()::regnamespace
-          AND ((t.relname='signals' AND c.conname='signals_reporter_null')
-            OR (t.relname='signal_proposals' AND c.conname='signal_proposals_reporter_null'))
-          AND c.contype='c' AND c.convalidated
+    const retiredReviewContract = await client.query<{ invalid: boolean }>(`
+        SELECT
+            EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema=current_schema() AND table_name='review_sessions'
+              AND column_name='is_synthetic_legacy')
+            OR EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema=current_schema() AND table_name IN ('review_checks','anonymous_review_checks')
+              AND column_name='signal_revision_id' AND is_nullable='YES')
+            OR EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema=current_schema() AND table_name='review_sessions'
+              AND column_name='selection_snapshot' AND is_nullable='YES') AS invalid
     `);
-    if (new Set(privacyConstraints.rows.map((row) => row.present)).size !== 2)
-        throw new Error(
-            'Missing immutable null-only signal reporter constraints; finish migrateRemoveReporterProfilesContract.sql.',
-        );
+    if (retiredReviewContract.rows[0]?.invalid)
+        throw new Error('Prelaunch review contract cleanup is incomplete; run migrateRemovePrelaunchLegacy.sql');
 
     const consensusColumns = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name) AS (

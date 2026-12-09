@@ -173,11 +173,20 @@ test(
             const published = await db.query<{ id: string; index: number }>(publishSql, ['ARC']);
             const id = published.rows[0]!.id;
             assert.equal(published.rows[0]!.index, 1);
+            // Current checks MUST pin a concrete immutable issued revision.
+            const [revision] = (
+                await db.query<{ id: string }>(
+                    "INSERT INTO signal_revisions(signal_id,revision_number,content) VALUES($1,1,'{}'::jsonb) RETURNING id",
+                    [id],
+                )
+            ).rows;
+            assert.ok(revision);
+
             const user = await db.query<{ id: string }>(
                 "INSERT INTO users(auth_issuer,auth_subject) VALUES('test','sample') RETURNING id",
             );
             const session = await db.query<{ id: string }>(
-                'INSERT INTO review_sessions(user_id) VALUES ($1) RETURNING id',
+                "INSERT INTO review_sessions(user_id,selection_snapshot) VALUES ($1,'{}'::jsonb) RETURNING id",
                 [user.rows[0]!.id],
             );
             // Review checks belong to a delivery, and deliveries belong to the logical review.
@@ -186,10 +195,10 @@ test(
                     'VALUES($1,$2,$3) RETURNING id',
                 [session.rows[0]!.id, randomUUID(), 'a'.repeat(64)],
             );
-            await db.query('INSERT INTO review_checks(signal_delivery_id,signal_id) VALUES($1,$2)', [
-                delivery.rows[0]!.id,
-                id,
-            ]);
+            await db.query(
+                'INSERT INTO review_checks(signal_delivery_id,signal_id,signal_revision_id) VALUES($1,$2,$3)',
+                [delivery.rows[0]!.id, id, revision.id],
+            );
             await db.query(
                 "INSERT INTO signal_statistics(signal_id,parameter,value,count) VALUES($1,'delivery','served',1)",
                 [id],
@@ -218,10 +227,10 @@ test(
             );
             assert.deepEqual(Object.values(result.rows[0]!), [id, id, id, id]);
             await assert.rejects(
-                db.query('INSERT INTO review_checks(signal_delivery_id,signal_id) VALUES($1,$2)', [
-                    delivery.rows[0]!.id,
-                    '11111111-1111-4111-8111-111111111111',
-                ]),
+                db.query(
+                    'INSERT INTO review_checks(signal_delivery_id,signal_id,signal_revision_id) VALUES($1,$2,$3)',
+                    [delivery.rows[0]!.id, '11111111-1111-4111-8111-111111111111', revision.id],
+                ),
                 /foreign key/i,
             );
             await assert.rejects(db.query(bootstrapSql), /empty signals table/);

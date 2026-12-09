@@ -161,7 +161,6 @@ before(async () => {
                 detection: 'Inspect the corresponding code and test behavioral evidence before reporting',
                 recommendations: 'Apply the smallest safe fix if the owner confirms a relevant finding',
                 exceptions: 'Context, constraints and deliberate trade-offs may justify this pattern',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });
@@ -262,9 +261,8 @@ test('explicit selection rejects any missing or filter-mismatched member without
     }
 });
 
-test('explicit list disallows sampling, scalar coexistence and silent selectionLimit truncation', async () => {
+test('explicit list disallows sampling and silent selectionLimit truncation', async () => {
     const pairs = [
-        [{ signalIds: [ids.signals[0]], signalId: ids.signals[1] }, 'INVALID_FILTERS'],
         [{ signalIds: [ids.signals[0]], sampling: { mode: 'random' } }, 'INVALID_FILTERS'],
         [{ signalIds: [ids.signals[0], ids.signals[1]], selectionLimit: 1 }, 'INVALID_SELECTION_LIMIT'],
         [{ signalIds: [] }, 'INVALID_FILTERS'],
@@ -275,7 +273,7 @@ test('explicit list disallows sampling, scalar coexistence and silent selectionL
         await assert.rejects(newSelection(owner, { setId: undefined, ...options }), isCode(code));
 });
 
-test('explicit idempotency uses canonical first-occurrence order without changing scalar replay', async () => {
+test('explicit idempotency uses canonical first-occurrence order and supports singleton replay', async () => {
     await retireFixture(owner);
     const [a, b] = ids.signals;
     const key = randomUUID();
@@ -295,11 +293,15 @@ test('explicit idempotency uses canonical first-occurrence order without changin
         snapshot.map((item) => item.signalId),
         [a, b],
     );
-    const scalarKey = randomUUID();
+    const singletonKey = randomUUID();
     await retireFixture(owner);
-    const scalar = await createFrozenReviewSelection({ signalId: a, idempotencyKey: scalarKey }, owner, true);
-    const scalarReplay = await createFrozenReviewSelection({ signalId: a, idempotencyKey: scalarKey }, owner, true);
-    assert.equal(scalarReplay.reviewSessionId, scalar.reviewSessionId);
+    const singleton = await createFrozenReviewSelection({ signalIds: [a], idempotencyKey: singletonKey }, owner, true);
+    const replaySingleton = await createFrozenReviewSelection(
+        { signalIds: [a], idempotencyKey: singletonKey },
+        owner,
+        true,
+    );
+    assert.equal(replaySingleton.reviewSessionId, singleton.reviewSessionId);
 });
 
 test('distributed explicit selection partitions exactly the caller ordered unique population', async () => {
@@ -503,7 +505,7 @@ test('concurrent distinct-key Premium issuance blocks until canonical reports ar
     assert.equal(second.nextPosition, 40);
 });
 
-test('one open owner review: distinct creation keys race safely, legacy review blocks creation', async () => {
+test('one open owner review: concurrent creation and preexisting open review are rejected', async () => {
     await retireFixture(owner);
     const [first, second] = await Promise.allSettled([
         createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
@@ -536,15 +538,18 @@ test('one open owner review: distinct creation keys race safely, legacy review b
         },
     );
     await retireFixture(owner);
-    const [legacy] = await db
+    const [preexisting] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: owner })
+        .values({ userId: owner, selectionSnapshot: { filters: { setId: publicSet } } })
         .returning({ id: ReviewSessions_Table.id });
     await assert.rejects(
         createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
         isCode('REVIEW_ALREADY_OPEN'),
     );
-    await db.update(ReviewSessions_Table).set({ status: 'cancelled' }).where(eq(ReviewSessions_Table.id, legacy!.id));
+    await db
+        .update(ReviewSessions_Table)
+        .set({ status: 'cancelled' })
+        .where(eq(ReviewSessions_Table.id, preexisting!.id));
 });
 
 test('50-signal batches remain valid complete projections with a bounded serialization footprint', async () => {
@@ -573,7 +578,6 @@ test('50-signal batches remain valid complete projections with a bounded seriali
         detection: signal.detection,
         recommendations: signal.recommendations,
         exceptions: signal.exceptions,
-        reporter: signal.reporter,
         supportingPublications: [],
     }));
     const validated = McpSignal_Schema.array().length(50).parse(projection);
@@ -1178,21 +1182,25 @@ test('publication revisions are immutable, increasing and independently fetchabl
     );
 });
 
-test('legacy unknown issued checks are not falsely attributed to revision 1', async () => {
-    const row = ids.signals[41]!;
-    const receipt = await newSelection(owner, { setId: undefined, signalIds: [row] });
-    const issued = await issueFrozenReviewBatch(receipt.reviewSessionId, owner, randomUUID());
+test('issued checks require immutable revision identity; null writes fail at DB boundary', async () => {
+    const signalId = ids.signals[41]!;
+    const review = await newSelection(owner, { setId: undefined, signalIds: [signalId] });
+    const delivery = await issueFrozenReviewBatch(review.reviewSessionId, owner, randomUUID());
     const [check] = await db
-        .select({ id: ReviewChecks_Table.id })
+        .select({ id: ReviewChecks_Table.id, signalRevisionId: ReviewChecks_Table.signalRevisionId })
         .from(ReviewChecks_Table)
-        .where(eq(ReviewChecks_Table.signalDeliveryId, issued.requestId));
-    // Simulate a genuine pre-migration check, which never recorded issued text.
-    await db.update(ReviewChecks_Table).set({ signalRevisionId: null }).where(eq(ReviewChecks_Table.id, check!.id));
-    const pending = await getPendingReviewSignals({ reviewSessionId: receipt.reviewSessionId }, owner);
-    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionId, null);
-    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionNumber, null);
-    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionPublishedAt, null);
-    await reportBatch(issued, owner);
+        .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
+    assert.ok(check?.signalRevisionId);
+    await assert.rejects(
+        db
+            .update(ReviewChecks_Table)
+            .set({ signalRevisionId: null as unknown as string })
+            .where(eq(ReviewChecks_Table.id, check.id)),
+        'An issued revision must never become unknown',
+    );
+    const pending = await getPendingReviewSignals({ reviewSessionId: review.reviewSessionId }, owner);
+    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionId, check.signalRevisionId);
+    await reportBatch(delivery, owner);
 });
 
 test('owner-first concurrent report/next_batch and unrelated-owner issuance keep revisions and counters consistent', async () => {

@@ -36,21 +36,26 @@ BEGIN
     THEN
         RAISE EXCEPTION 'Signal revisions not installed; apply migrateSignalRevisions.sql';
     END IF;
-    -- Legacy standalone sessions are explicit, so completed reports can release
-    -- their former account-level pending state without closing genuine legacy reviews.
-    IF NOT EXISTS (
+    -- Prelaunch contract: every review is frozen; no synthetic historical sessions.
+    IF EXISTS (
         SELECT 1 FROM pg_attribute a
-        WHERE a.attrelid = to_regclass('review_sessions')
-          AND a.attname = 'is_synthetic_legacy'
-          AND a.atttypid = 'boolean'::regtype
+        WHERE a.attrelid = to_regclass('review_sessions') AND a.attname = 'is_synthetic_legacy'
+          AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_sessions') AND a.attname = 'selection_snapshot'
+          AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_checks') AND a.attname = 'signal_revision_id'
           AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
     ) OR NOT EXISTS (
         SELECT 1 FROM pg_constraint c
         WHERE c.conrelid = to_regclass('review_sessions')
-          AND c.conname = 'logical_reviews_synthetic_legacy_valid'
+          AND c.conname = 'logical_reviews_selection_snapshot_object'
           AND c.contype = 'c' AND c.convalidated
     ) THEN
-        RAISE EXCEPTION 'Synthetic legacy session migration incomplete; apply migrateDeliverySessionOwnership.sql';
+        RAISE EXCEPTION 'Prelaunch review contract incomplete; apply migrateRemovePrelaunchLegacy.sql';
     END IF;
     -- Every delivery must have exactly one session-owned account identity.
     IF EXISTS (
@@ -110,15 +115,13 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Agent attribution column is missing: run migrateRemoveReporterProfilesExpand.sql';
     END IF;
-    IF EXISTS (SELECT 1 FROM signals WHERE reporter IS NOT NULL)
-       OR EXISTS (SELECT 1 FROM signal_proposals WHERE reporter IS NOT NULL) THEN
-        RAISE EXCEPTION 'Legacy personal signal reporter JSON remains; complete privacy cleanup';
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid=to_regclass('signals')
-        AND conname='signals_reporter_null' AND convalidated)
-       OR NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid=to_regclass('signal_proposals')
-        AND conname='signal_proposals_reporter_null' AND convalidated) THEN
-        RAISE EXCEPTION 'Reporter JSONB must be permanently null; finish migrateRemoveReporterProfilesContract.sql';
+    -- Retired null-only human reporter JSON is not part of the current schema.
+    IF EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid IN (to_regclass('signals'), to_regclass('signal_proposals'))
+          AND a.attname = 'reporter' AND a.attnum > 0 AND NOT a.attisdropped
+    ) THEN
+        RAISE EXCEPTION 'Legacy reporter columns remain; apply migrateRemovePrelaunchLegacy.sql';
     END IF;
     IF EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('platform_feedback')
         AND a.attname='reporter_profile_user_id' AND a.attnum>0 AND NOT a.attisdropped) THEN
@@ -223,6 +226,8 @@ BEGIN
       OR to_regclass('review_anonymization_receipts') IS NULL
       OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='review_checks'::regclass
            AND attname='served_on' AND atttypid='date'::regtype AND attnotnull AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='anonymous_review_checks'::regclass
+           AND attname='signal_revision_id' AND attnotnull AND attnum>0 AND NOT attisdropped)
       OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='ironbros'::regclass
            AND attname='anonymization_delay' AND attnum>0 AND NOT attisdropped)
       OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='review_sessions'::regclass

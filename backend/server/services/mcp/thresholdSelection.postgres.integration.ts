@@ -22,12 +22,6 @@ import {
     SignalDeliveries_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
-import {
-    deliverFreeSignals,
-    deliverPremiumSignals,
-    deliverReviewSignals,
-    deliverSampledSignals,
-} from './legacyIssuance.test.js';
 import { listReviewProfileSignals } from '../signals/reviewProfileSignals.service.js';
 import { getThresholds, setThresholds } from './threshold.service.js';
 import { saveReviewProfile } from './reviewProfile.service.js';
@@ -53,11 +47,6 @@ const fixtures = {
     reviewProfiles: [] as string[],
     deliveries: [] as string[],
     reviews: [] as string[],
-};
-const trackDelivery = <T extends { requestId: string; reviewSessionId?: string }>(receipt: T): T => {
-    fixtures.deliveries.push(receipt.requestId);
-    if (receipt.reviewSessionId) fixtures.reviews.push(receipt.reviewSessionId);
-    return receipt;
 };
 
 const score = (
@@ -126,7 +115,6 @@ before(async () => {
                 detection: 'Test detection',
                 recommendations: 'Test remediation',
                 exceptions: 'Test exceptions',
-                reporter: null,
                 weight: index - 1,
                 rating,
                 performanceScore: rating,
@@ -451,149 +439,4 @@ test('percent denominator excludes withheld and not-evaluated; 1/3 beats 33% wit
     assert.equal(await matches(ids[1]!, [bucket('finding', 'not-found', 'percent', 'eq', 0)]), true);
     assert.equal(await matches(ids[2]!, [bucket('finding', 'not-found', 'percent', 'gte', 1)]), false);
     assert.equal(await matches(ids[2]!, [bucket('finding', 'not-found', 'percent', 'lte', 0)]), true);
-});
-
-test('Premium issuance, review, sampling and search use eligible universe; Free bypasses', async () => {
-    assert.deepEqual(await getThresholds({}, owner), { revision: 0, rules: [] });
-    await setThresholds({ expectedRevision: 0, rules: [score('rating', 'gte', 1)] }, owner);
-    await setThresholds({ expectedRevision: 0, rules: [score('rating', 'lte', 0)] }, another);
-    // Private-set membership and owner authorization remain intact before
-    // intersecting the saved signal rules. The set itself is never modified.
-    const [privateSet] = await db
-        .insert(PrivateSignalSets_Table)
-        .values({ userId: owner, name: 'Owner threshold private fixture' })
-        .returning({ id: PrivateSignalSets_Table.id });
-    assert.ok(privateSet);
-    fixtures.privateSets.push(privateSet.id);
-    await db.insert(PrivateSignalSetMembers_Table).values([
-        { setId: privateSet.id, signalId: ids[0]! },
-        { setId: privateSet.id, signalId: ids[1]! },
-    ]);
-    const privateDelivery = trackDelivery(
-        await deliverPremiumSignals({ idempotencyKey: randomUUID(), setId: privateSet.id, size: 10 }, owner),
-    );
-    assert.equal(privateDelivery.pagination.totalMatches, 1);
-    assert.equal(privateDelivery.signals[0]?.id, ids[1]);
-    await assert.rejects(
-        deliverPremiumSignals({ idempotencyKey: randomUUID(), setId: privateSet.id }, another),
-        (e: unknown) => e instanceof McpHttpError && e.code === 'SIGNAL_SET_NOT_FOUND',
-    );
-
-    // An authorized Review Profile remains the source of stack defaults.
-    // Explicit matching arrays XOR-toggle them off; threshold rules still apply.
-    const profile = await saveReviewProfile(
-        {
-            name: 'Threshold selection profile',
-            config: { setId, projectContext: { languages: ['typescript'] } },
-        },
-        owner,
-    );
-    fixtures.reviewProfiles.push(profile.profile.id);
-    const inherited = trackDelivery(
-        await deliverPremiumSignals(
-            { idempotencyKey: randomUUID(), reviewProfileId: profile.profile.id, size: 10 },
-            owner,
-        ),
-    );
-    assert.equal(inherited.pagination.totalMatches, 1);
-    assert.equal(inherited.signals[0]?.id, ids[1]);
-    const xor = trackDelivery(
-        await deliverPremiumSignals(
-            {
-                idempotencyKey: randomUUID(),
-                reviewProfileId: profile.profile.id,
-                projectContext: { languages: ['typescript'] },
-                size: 10,
-            },
-            owner,
-        ),
-    );
-    assert.equal(xor.pagination.totalMatches, 2);
-    assert.equal(xor.signals.length, 2);
-    assert.equal(xor.thresholds?.revision, 1);
-    assert.ok(xor.effectiveFilters);
-
-    const firstRequest = input();
-    const first = trackDelivery(await deliverPremiumSignals(firstRequest, owner));
-    assert.equal(first.thresholds?.revision, 1);
-    assert.equal(first.thresholds?.applied, true);
-    assert.equal(first.pagination.totalMatches, 2);
-    assert.equal(first.pagination.hasMore, true);
-    assert.ok(first.pagination.nextCursor);
-    assert.ok(!first.signals.some((s) => s.id === ids[0]));
-
-    const ownerSearch = await listReviewProfileSignals({ setId, size: 10 }, owner);
-    assert.equal(ownerSearch.totalCount, 2);
-    assert.equal(ownerSearch.signals.length, 2);
-    assert.equal(ownerSearch.thresholds?.revision, 1);
-    const anotherSearch = await listReviewProfileSignals({ setId }, another);
-    assert.equal(anotherSearch.totalCount, 1);
-    assert.equal(anotherSearch.signals[0]?.id, ids[0]);
-    const freeSearch = await listReviewProfileSignals({ setId }, free);
-    assert.equal(freeSearch.totalCount, 3);
-    assert.deepEqual(freeSearch.thresholds, { applied: false, revision: 0, rules: [] });
-    // New accounts begin on The High Ground regardless of old subscription state.
-
-    const freeDelivery = trackDelivery(await deliverFreeSignals(input(10), owner));
-    assert.equal(freeDelivery.pagination.totalMatches, 3);
-    assert.equal(freeDelivery.signals.length, 3);
-    const review = trackDelivery(await deliverReviewSignals(input(10), owner, true, 'new'));
-    assert.equal(review.thresholds?.revision, 1);
-    assert.equal(review.pagination.totalMatches, 2);
-    assert.equal(review.signals.length, 2);
-    for (const mode of ['random', 'balanced', 'unexplored', 'regression'] as const) {
-        const batch = trackDelivery(await deliverSampledSignals(input(10), owner, 'new', { mode, seed: randomUUID() }));
-        assert.equal(batch.sampling.candidateCount, 2, mode);
-        assert.equal(batch.signals.length, 2, mode);
-        assert.equal(batch.thresholds?.revision, 1, mode);
-    }
-
-    const [servedBefore] = await db
-        .select({ count: SignalStatistics_Table.count })
-        .from(SignalStatistics_Table)
-        .where(
-            and(
-                eq(SignalStatistics_Table.signalId, first.signals[0]!.id),
-                eq(SignalStatistics_Table.parameter, 'delivery'),
-                eq(SignalStatistics_Table.value, 'served'),
-            ),
-        );
-    await setThresholds({ expectedRevision: 1, rules: [score('rating', 'lte', 0)] }, owner);
-    assert.deepEqual(
-        await deliverPremiumSignals(firstRequest, owner),
-        first,
-        'original replay survives policy revision',
-    );
-    const [servedAfter] = await db
-        .select({ count: SignalStatistics_Table.count })
-        .from(SignalStatistics_Table)
-        .where(
-            and(
-                eq(SignalStatistics_Table.signalId, first.signals[0]!.id),
-                eq(SignalStatistics_Table.parameter, 'delivery'),
-                eq(SignalStatistics_Table.value, 'served'),
-            ),
-        );
-    assert.equal(servedBefore?.count, servedAfter?.count, 'no double-count on replay');
-
-    await assert.rejects(
-        deliverPremiumSignals({ ...input(), cursor: first.pagination.nextCursor! }, owner),
-        (e: unknown) => e instanceof McpHttpError && e.code === 'INVALID_CURSOR',
-    );
-    const fresh = trackDelivery(await deliverPremiumSignals(input(10), owner));
-    assert.equal(fresh.pagination.totalMatches, 1);
-    assert.equal(fresh.signals[0]?.id, ids[0]);
-    assert.equal(fresh.thresholds?.revision, 2);
-
-    await db.update(Subscriptions_Table).set({ status: 'canceled' }).where(eq(Subscriptions_Table.userId, owner));
-    await assert.rejects(
-        deliverPremiumSignals(input(), owner),
-        (e: unknown) => e instanceof McpHttpError && e.code === 'PREMIUM_REQUIRED',
-    );
-    // Subscription cancellation is not a contribution downgrade. Only an
-    // active contribution restriction removes High Ground capabilities.
-    const afterSubscriptionCancellation = await listReviewProfileSignals({ setId }, owner);
-    assert.equal(afterSubscriptionCancellation.totalCount, 1);
-    assert.equal(afterSubscriptionCancellation.thresholds?.revision, 2);
-    assert.equal(afterSubscriptionCancellation.thresholds?.applied, true);
 });

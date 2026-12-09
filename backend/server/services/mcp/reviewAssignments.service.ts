@@ -180,15 +180,17 @@ export async function getPendingAssignmentChecks(reviewSessionId: string, userId
                     revisionNumber,
                     revisionPublishedAt,
                     revisionContent,
-                    ...live
+                    ..._live
                 } = row;
                 const group = pending.get(requestId);
                 if (group)
                     group.signals.push(
-                        projectIssuedSignalRevision(
-                            { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent },
-                            live,
-                        ),
+                        projectIssuedSignalRevision({
+                            signalRevisionId,
+                            revisionNumber,
+                            revisionPublishedAt,
+                            revisionContent,
+                        }),
                     );
             }
             // Preserve an outstanding delivery even if all its checks were

@@ -3,7 +3,6 @@ import {
     Source_Insert_Schema,
     Signal_Insert_Schema,
     SignalSet_Insert_Schema,
-    SignalReporter_Schema,
     signalAreaValues,
     signalCategoryCodeValues,
 } from '@iron-bro/db/safe';
@@ -51,7 +50,6 @@ const signalFields = Signal_Insert_Schema.omit({
         detection: requiredText,
         recommendations: requiredText,
         exceptions: requiredText,
-        reporter: SignalReporter_Schema.nullable().optional(),
     })
     .strict();
 
@@ -172,7 +170,6 @@ export const COLUMNS: Record<TableName, Record<string, string>> = {
         detection: 'detection',
         recommendations: 'recommendations',
         exceptions: 'exceptions',
-        reporter: 'reporter',
     },
     signal_sets: { slug: 'slug', name: 'name', description: 'description', type: 'type', sourceRef: 'source_id' },
     sources: {

@@ -43,7 +43,6 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
             detection: 'Compare session and derived owner-key records',
             recommendations: 'Use session-scoped authorization with relational integrity',
             exceptions: 'None for production deliveries',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     assert.ok(signal);
@@ -51,7 +50,13 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
     const [first, second] = await db
         .insert(ReviewSessions_Table)
         .values(
-            [0, 1].map(() => ({ userId: owner.id, createdTier: 'premium' as const, visibility: 'private' as const })),
+            [0, 1].map((position) => ({
+                userId: owner.id,
+                createdTier: 'premium' as const,
+                visibility: 'private' as const,
+                status: position === 0 ? ('open' as const) : ('cancelled' as const),
+                selectionSnapshot: {},
+            })),
         )
         .returning({ id: ReviewSessions_Table.id });
     assert.ok(first && second);
@@ -136,7 +141,7 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
         await assert.rejects(getReviewSession({ reviewSessionId: first.id }, outsider.id), notFound);
 
         // Report is accepted only for the joined session owner, and exact
-        // first-write replay is non-mutating while the session is still open.
+        // first-write replay remains non-mutating after auto-completion.
         const accepted = await saveReport(report, owner.id);
         assert.equal(accepted.isReported, true);
         assert.deepEqual(await saveReport(report, owner.id), accepted);
@@ -158,8 +163,7 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
             .returning({ id: ReviewLifecycleIntents_Table.id });
         assert.ok(warning);
 
-        await db.update(ReviewSessions_Table).set({ status: 'cancelled' }).where(eq(ReviewSessions_Table.id, first.id));
-        // Closing a review cannot release its used account-wide issuance key.
+        // Automatic completion cannot release its used account-wide issuance key.
         await assert.rejects(
             createDelivery(second.id, sharedKey),
             (error: unknown) => sqlState(error) === '23505',

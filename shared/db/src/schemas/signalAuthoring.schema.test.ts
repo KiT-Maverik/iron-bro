@@ -4,13 +4,11 @@ import { describe, test } from 'node:test';
 import { SignalAuthoring_Schema, SignalProposalAuthoring_Schema } from './signalAuthoring.schema.js';
 
 describe('signal and proposal creation contracts', () => {
-    test('both attribution decisions are mandatory; named human reporter details are rejected', () => {
+    test('supporting publications decision is mandatory; obsolete reporter field is absent', () => {
         for (const schema of [SignalAuthoring_Schema, SignalProposalAuthoring_Schema]) {
-            for (const name of ['supportingPublications', 'reporter'] as const) {
-                const field = schema.shape[name];
-                assert.equal(field.safeParse(undefined).success, false, `${name} must not be omitted`);
-                assert.equal(field.safeParse(null).success, true, `${name} must allow deliberate null`);
-            }
+            const field = schema.shape.supportingPublications;
+            assert.equal(field.safeParse(undefined).success, false);
+            assert.equal(field.safeParse(null).success, true);
             assert.equal(schema.shape.supportingPublications.safeParse([]).success, false);
             assert.equal(
                 schema.shape.supportingPublications.safeParse(
@@ -20,18 +18,10 @@ describe('signal and proposal creation contracts', () => {
                 ).success,
                 true,
             );
-            assert.equal(
-                schema.shape.reporter.safeParse({
-                    firstName: 'Ada',
-                    lastName: 'Lovelace',
-                    linkedinId: 'ada-lovelace',
-                }).success,
-                false,
-            );
         }
     });
 
-    test('signal authoring requires both explicit decisions at full-object validation', () => {
+    test('signal authoring requires explicit publication decision at full-object validation', () => {
         const base = {
             slug: 'noisy-ci-logs',
             category: 'ARC',
@@ -50,7 +40,6 @@ describe('signal and proposal creation contracts', () => {
             SignalAuthoring_Schema.safeParse({
                 ...base,
                 supportingPublications: null,
-                reporter: null,
             }).success,
             true,
         );
@@ -67,7 +56,6 @@ describe('signal and proposal creation contracts', () => {
                 SignalAuthoring_Schema.safeParse({
                     ...base,
                     supportingPublications: null,
-                    reporter: null,
                     ...forbidden,
                 }).success,
                 false,

@@ -53,10 +53,7 @@ async function issuedSignals(requestId: string, signalIds: string[]) {
             const { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent, ...live } = row;
             return [
                 live.id,
-                projectIssuedSignalRevision(
-                    { signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent },
-                    live,
-                ),
+                projectIssuedSignalRevision({ signalRevisionId, revisionNumber, revisionPublishedAt, revisionContent }),
             ] as const;
         }),
     );

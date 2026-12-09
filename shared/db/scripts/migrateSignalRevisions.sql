@@ -1,6 +1,6 @@
 -- Apply to populated databases BEFORE deploying revision-aware application code:
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
--- Existing checks intentionally remain NULL: historical issued text cannot be inferred.
+-- Prelaunch cleanup requires zero historical checks; every issued check records a revision.
 -- Fresh schema: run this after db:push and the other bootstrap installers.
 -- Idempotent DDL/backfill, transactional; no revision-number resets.
 BEGIN;
@@ -68,7 +68,6 @@ RETURNS jsonb LANGUAGE sql VOLATILE AS $content$
         'detection', s.detection,
         'recommendations', s.recommendations,
         'exceptions', s.exceptions,
-        'reporter', NULL,
         'reporterPersona', NULL,
         'supportingPublications', COALESCE((
             SELECT jsonb_agg(
@@ -213,7 +212,7 @@ BEGIN
 END;
 $backfill$;
 
--- A non-materialized query surface; NULL revision is an explicit legacy/unknown bucket.
+-- A non-materialized revision reporting surface.
 CREATE OR REPLACE VIEW signal_revision_check_counts AS
 SELECT signal_id, signal_revision_id,
        count(*)::integer AS issued,

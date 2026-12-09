@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import {
-    GetSignals_Input_Schema,
-    GetSignals_Output_Schema,
-    GetSignalsPremium_Input_Schema,
-    GetSignalsPremium_Output_Schema,
-} from '@iron-bro/contracts/testing/legacy';
+import { McpSignalQuery_Schema } from '@iron-bro/contracts/mcp';
 import { McpHttpError } from './mcp.errors.js';
 import { createSignalPage, makeSignalCursor, readSignalCursor, signalFilterHash } from './signalCursor.js';
 
@@ -16,8 +11,7 @@ const position = (index: number) => ({
     id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
 });
 
-const filters = GetSignals_Input_Schema.parse({
-    idempotencyKey: '11111111-1111-4111-8111-111111111111',
+const filters = McpSignalQuery_Schema.parse({
     category: 'ARC',
     area: 'backend',
     size: 2,
@@ -25,15 +19,14 @@ const filters = GetSignals_Input_Schema.parse({
     projectContext: { languages: ['typescript', 'javascript'], frameworks: ['react'] },
 });
 
-test('free and premium inputs share a bounded cursor, and exclude is not accepted', () => {
-    assert.deepEqual(GetSignalsPremium_Input_Schema.parse({ ...filters }), filters);
+test('active catalog search query requires bounded cursor and rejects retired exclusions', () => {
     assert.equal(
-        GetSignals_Input_Schema.safeParse({ ...filters, exclude: ['00000000-0000-4000-8000-000000000001'] }).success,
+        McpSignalQuery_Schema.safeParse({ ...filters, exclude: ['00000000-0000-4000-8000-000000000001'] }).success,
         false,
     );
-    assert.equal(GetSignalsPremium_Input_Schema.safeParse({ ...filters, cursor: '' }).success, false);
-    assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, cursor: 'x'.repeat(513) }).success, false);
-    assert.equal(GetSignals_Input_Schema.safeParse({ ...filters, size: 11 }).success, false);
+    assert.equal(McpSignalQuery_Schema.safeParse({ ...filters, cursor: '' }).success, false);
+    assert.equal(McpSignalQuery_Schema.safeParse({ ...filters, cursor: 'x'.repeat(513) }).success, false);
+    assert.equal(McpSignalQuery_Schema.safeParse({ ...filters, size: 11 }).success, false);
 });
 
 test('cursor round-trips, preserves stable ID ordering, and allows a different page size', () => {
@@ -112,22 +105,11 @@ test('paginates with size+1, returns exact matching count, and ends on final pag
     assert.deepEqual(empty.pagination, { totalMatches: 0, hasMore: false, nextCursor: null });
 });
 
-test('both tool output contracts require metadata and reject inconsistent types', () => {
-    const schema = GetSignals_Output_Schema.shape.pagination;
-    const premiumSchema = GetSignalsPremium_Output_Schema.shape.pagination;
-    const page = { totalMatches: 27, hasMore: true, nextCursor: 'opaque-token' };
-    assert.deepEqual(schema.parse(page), page);
-    assert.deepEqual(premiumSchema.parse(page), page);
-    assert.equal(schema.safeParse({ totalMatches: -1, hasMore: true, nextCursor: null }).success, false);
-    assert.equal(premiumSchema.safeParse({ totalMatches: 27, hasMore: 'yes', nextCursor: null }).success, false);
-});
-
-test('exact-signal cursors are tied to signalId without changing legacy general-query hashes', () => {
+test('exact-signal cursors are bound to the selected signal UUID', () => {
     const firstId = '00000000-0000-4000-8000-000000000101';
     const secondId = '00000000-0000-4000-8000-000000000102';
-    const exact = GetSignals_Input_Schema.parse({
+    const exact = McpSignalQuery_Schema.parse({
         signalId: firstId,
-        idempotencyKey: '11111111-1111-4111-8111-111111111111',
     });
     assert.notEqual(signalFilterHash(exact), signalFilterHash({ ...exact, signalId: secondId }));
     const cursor = makeSignalCursor(exact, position(1));
@@ -139,10 +121,9 @@ test('exact-signal cursors are tied to signalId without changing legacy general-
 });
 
 test('set-only cursors can be paginated and cannot switch sets', () => {
-    const request = GetSignals_Input_Schema.parse({
+    const request = McpSignalQuery_Schema.parse({
         setId: '00000000-0000-4000-8000-000000000044',
         size: 2,
-        idempotencyKey: '11111111-1111-4111-8111-111111111111',
     });
     const cursor = makeSignalCursor(request, position(1));
     assert.deepEqual(readSignalCursor({ ...request, cursor }), position(1));
@@ -152,7 +133,7 @@ test('set-only cursors can be paginated and cannot switch sets', () => {
     );
 });
 
-test('Premium cursor binds owner policy identity and monotonic revision, not page size', () => {
+test('Owner policy cursor binds policy identity and monotonic revision, not page size', () => {
     const oldPolicy = { ...filters, thresholdPolicyFingerprint: 'owner-a:1' };
     const cursor = makeSignalCursor(oldPolicy, position(2));
     assert.deepEqual(readSignalCursor({ ...oldPolicy, size: 10, cursor }), position(2));
