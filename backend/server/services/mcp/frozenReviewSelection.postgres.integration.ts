@@ -580,8 +580,7 @@ test('50-signal batches remain valid complete projections with a bounded seriali
         exceptions: signal.exceptions,
         supportingPublications: [],
     }));
-    const validated = projection; // Validate actual immutable revision payloads below, not the partial live catalog projection.
-    assert.equal(validated.length, 50);
+    const validated = McpSignal_Schema.array().length(50).parse(projection);
     const bytes = Buffer.byteLength(JSON.stringify(validated), 'utf8');
     assert.ok(bytes < 512_000, '50-signal context payload exceeded regression bound: ' + bytes);
 });
