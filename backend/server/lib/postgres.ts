@@ -135,7 +135,9 @@ export async function verifyDatabaseConnection() {
         );
     }
     if (!state.reviewContractReady) {
-        throw new Error('Prelaunch review contract incomplete: require frozen selections, issued revisions and no synthetic history. Apply migrateRemovePrelaunchLegacy.sql');
+        throw new Error(
+            'Prelaunch review contract incomplete: require frozen selections, issued revisions and no synthetic history. Apply migrateRemovePrelaunchLegacy.sql',
+        );
     }
     if (!state.thresholdPolicies || !state.thresholdRules) {
         throw new Error(
