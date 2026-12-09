@@ -14,6 +14,7 @@ import {
     Ironbros_Table,
     Meatbags_Table,
 } from '@iron-bro/db/restricted';
+import { Report_Input_Schema } from '@iron-bro/contracts/mcp';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { createApp } from '../../app.js';
 import { saveReport } from './mcp.service.js';
@@ -509,7 +510,7 @@ test('new valid scoped token commits only once under parallel replay; subsequent
     assert.equal(afterRetry.find((row) => row.value === 'checked')?.count, 1);
 });
 
-test('default SEC blocks even pseudonymous Iron Bros; explicit override enables reporting', async () => {
+test('default SEC blocks even pseudonymous Iron Bros; explicit override enables reporting; retired notes fail closed', async () => {
     const request = await addDelivery(anonymous, [securityBlocked]);
     const initiallyBlocked = await saveReport(
         { requestId: request, checks: [checked(securityBlocked)], projectContext: context },
@@ -528,18 +529,12 @@ test('default SEC blocks even pseudonymous Iron Bros; explicit override enables 
     assert.equal(success.isReported, true);
     assert.equal(success.securityBlocked, undefined);
     const otherRequest = await addDelivery(owner, [securityWithheld]);
-    await assert.rejects(
-        () =>
-            saveReport(
-                {
-                    requestId: otherRequest,
-                    checks: [{ ...withheld(securityWithheld), signalFeedbackNote: 'sensitive note' }],
-                    projectContext: context,
-                },
-                owner,
-            ),
-        (error: unknown) => error instanceof Error && error.message.includes('Protected security withheld'),
-    );
+    const obsoletePayload = {
+        requestId: otherRequest,
+        checks: [{ ...withheld(securityWithheld), signalFeedbackNote: 'sensitive note' }],
+        projectContext: context,
+    };
+    assert.equal(Report_Input_Schema.safeParse(obsoletePayload).success, false);
     const rows = await db
         .select()
         .from(ReviewChecks_Table)
