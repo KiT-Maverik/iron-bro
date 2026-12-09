@@ -22,5 +22,10 @@ export const mcpApiRoutes = {
     report: `${mcpApiBase}/report`,
     addSignal: `${mcpApiBase}/proposals`,
     proposeSignalPublication: `${mcpApiBase}/proposals/publications`,
+    createSignalComment: `${mcpApiBase}/discussions/create`,
+    getSignalComments: `${mcpApiBase}/discussions/list`,
+    voteSignalComment: `${mcpApiBase}/discussions/vote`,
+    deleteSignalComment: `${mcpApiBase}/discussions/delete`,
+    reportSignalComment: `${mcpApiBase}/discussions/report`,
     submitFeedback: `${mcpApiBase}/platform-feedback`,
 } as const;

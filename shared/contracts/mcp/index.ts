@@ -145,3 +145,5 @@ export type {
     GetPendingSignals_Input,
     CloseReview_Input,
 } from './reviewSessions';
+
+export * from './signalDiscussions';
