@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { readPortableReview, REVIEW_EXPORT_MAX_BYTES, type ReviewExportV1 } from '@iron-bro/contracts/api';
 import { ReviewStats } from '../_components/ReviewStats';
 import styles from '../reviews.module.css';
@@ -14,7 +14,7 @@ const PAGE_SIZE = 50;
 export function OfflineReviewViewer() {
     const [reviewFile, setReviewFile] = useState<ReviewExportV1 | null>(null);
     const [message, setMessage] = useState<string | null>(null);
-    const [paste, setPaste] = useState('');
+    const pasteRef = useRef<HTMLTextAreaElement>(null);
     const [page, setPage] = useState(1);
 
     function load(text: string) {
@@ -28,7 +28,7 @@ export function OfflineReviewViewer() {
             const parsed: unknown = JSON.parse(text);
             setReviewFile(readPortableReview(parsed));
             setMessage(null);
-            setPaste('');
+            if (pasteRef.current) pasteRef.current.value = '';
         } catch (error) {
             // Do not echo rejected JSON or Zod issues; they may include sensitive values.
             const safe =
@@ -96,17 +96,19 @@ export function OfflineReviewViewer() {
                     <label className={styles.field}>
                         Or paste review JSON
                         <textarea
-                            value={paste}
+                            ref={pasteRef}
                             rows={5}
-                            onChange={(event) => setPaste(event.currentTarget.value)}
                             placeholder="Paste a versioned ironbro.review JSON document"
                         />
                     </label>
                     <button
                         type="button"
                         className={styles.button}
-                        disabled={!paste.trim()}
-                        onClick={() => load(paste)}
+                        onClick={() => {
+                            const value = pasteRef.current?.value ?? '';
+                            if (value.trim()) load(value);
+                            else setMessage('Paste review JSON before opening the file.');
+                        }}
                     >
                         View pasted JSON
                     </button>
