@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
-import { parseIdentityUpdate } from '../_lib/identityPayload';
 import { FLOW_COOKIE, sealFlow, type StepUpAction } from '../_lib/flow';
+import { parseSettingsAction } from '../_lib/parseSettingsAction';
 
 export const runtime = 'nodejs';
 const uuid = z.uuid();
@@ -14,12 +14,20 @@ const formText = (form: FormData, key: string) => {
 
 export async function POST(request: NextRequest) {
     if (request.headers.get('origin') !== request.nextUrl.origin) return new Response('Forbidden', { status: 403 });
-    const destination = (code: string) =>
-        NextResponse.redirect(new URL('/reviews/reporter?error=' + code, request.url), 303);
+    let kind = '';
+    const destination = (code: string) => {
+        const base =
+            kind === 'safeguard-update'
+                ? '/reviews/security'
+                : kind === 'anonymization-update'
+                  ? '/reviews/privacy'
+                  : '/reviews';
+        return NextResponse.redirect(new URL(base + '?notice=security-' + code, request.url), 303);
+    };
     try {
         if (Number(request.headers.get('content-length') ?? 0) > 8192) return destination('invalid');
         const form = await request.formData();
-        const kind = formText(form, 'kind');
+        kind = formText(form, 'kind');
         let action: StepUpAction, payload: Record<string, unknown>;
         if (kind === 'security-grant') {
             action = 'security-grant';
@@ -28,13 +36,12 @@ export async function POST(request: NextRequest) {
             if (!signalIds.length || signalIds.length > 100 || new Set(signalIds).size !== signalIds.length)
                 throw new Error('Invalid scope');
             payload = { requestId, signalIds };
-        } else if (kind === 'identity-update') {
-            action = 'identity-update';
-            payload = parseIdentityUpdate(form);
-        } else if (kind === 'identity-read') {
-            action = 'identity-read';
-            payload = {};
-        } else throw new Error('Unsupported action');
+        } else if (kind === 'safeguard-update' || kind === 'anonymization-update') {
+            ({ action, payload } = parseSettingsAction(kind, form));
+        } else if (kind === 'review-anonymize') {
+            action = 'review-anonymize';
+            payload = { reviewSessionId: uuid.parse(formText(form, 'reviewSessionId')) };
+        } else throw new Error('Unsupported step-up action');
 
         const response = await reviewWebFetch('/api/web/security/step-up-challenges', {
             method: 'POST',

@@ -1,5 +1,4 @@
 import type { ArchitectureStyleArray, TechnologyFacetArray } from '../constants/signal.constraints.js';
-import type { SignalReporter } from '../schemas/signalAttribution.schema.js';
 
 import { inArray, sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm/pg-core';
@@ -7,7 +6,7 @@ import { check, index, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm
 import { signalProposalConstraints } from '../constants/signalProposal.constraints.js';
 
 import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from './signal.table';
-import { ReporterProfiles_Table } from './reporterProfile.table';
+import { Ironbros_Table } from './agentIdentity.table';
 
 /** Editorial inbox; proposals never become published signals without approval. */
 export const SignalProposals_Table = pgTable(
@@ -62,10 +61,7 @@ export const SignalProposals_Table = pgTable(
         detection: text('detection').notNull(),
         recommendations: text('recommendations').notNull(),
         exceptions: text('exceptions').notNull(),
-        /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
-        /** Historical attribution snapshots are preserved; new submissions use the profile link. */
-        reporter: jsonb('reporter').$type<SignalReporter>(),
-        reporterUserId: uuid('reporter_user_id').references(() => ReporterProfiles_Table.userId, {
+        reporterUserId: uuid('reporter_user_id').references(() => Ironbros_Table.userId, {
             onDelete: 'set null',
         }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -82,10 +78,6 @@ export const SignalProposals_Table = pgTable(
         check(
             'signal_proposals_status_valid',
             inArray(table.status, [...signalProposalConstraints.status.enum]).inlineParams(),
-        ),
-        check(
-            'signal_proposals_reporter_object',
-            sql`${table.reporter} IS NULL OR jsonb_typeof(${table.reporter}) = 'object'`,
         ),
         check(
             'signal_proposals_source_valid',

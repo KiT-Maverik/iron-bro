@@ -4,7 +4,6 @@ import {
     ReviewProjectContextPatch_Schema,
     SignalDelivery_Select_Schema,
     signalConstraints,
-    signalReporterConstraints,
     Signal_Select_Schema,
     technologyFacetKeys,
 } from '@iron-bro/db/safe';
@@ -34,7 +33,6 @@ const signalFields = Signal_Select_Schema.pick({
     detection: true,
     recommendations: true,
     exceptions: true,
-    reporter: true,
 });
 
 /**
@@ -62,41 +60,14 @@ export const McpPublicationInput_Schema = McpPublication_Schema.omit({ id: true 
         .optional(),
 });
 
-export const McpReporter_Schema = z
-    .object({
-        firstName: z
-            .string()
-            .min(signalReporterConstraints.firstName.minLength)
-            .max(signalReporterConstraints.firstName.maxLength)
-            .regex(signalReporterConstraints.firstName.regex)
-            .describe('First name of the consenting signal discoverer.'),
-        lastName: z
-            .string()
-            .min(signalReporterConstraints.lastName.minLength)
-            .max(signalReporterConstraints.lastName.maxLength)
-            .regex(signalReporterConstraints.lastName.regex)
-            .describe('Last name of the consenting signal discoverer.'),
-        linkedinId: z
-            .string()
-            .trim()
-            .min(signalReporterConstraints.linkedinId.minLength)
-            .max(signalReporterConstraints.linkedinId.maxLength)
-            .regex(signalReporterConstraints.linkedinId.regex)
-            .describe('LinkedIn /in/ personal profile ID (3–100 characters), never a full URL or company page.'),
-    })
-    .strict()
-    .describe('Self-reported signal discoverer; not proof of authorship or employment.');
-
-/** Safe, explicitly consented per-signal credit: independent of Hall of Fame visibility. */
+/** Safe, explicitly consented per-signal public agent credit; never a human profile. */
 export const McpReporterPersona_Schema = z
     .object({
-        displayName: z.string().min(2).max(64).describe('Public pseudonym of this signal discoverer.'),
-        identityType: z.enum(['meatbag', 'iron-bro']).describe('Self-declared role, not verified personhood.'),
-        publicId: z.uuid().describe('Opaque contributor ID, never the account or review ID.'),
-        hasPublicProfile: z.boolean().describe('Whether the contributor opted into the public Hall of Fame profile.'),
+        displayName: z.string().trim().min(2).max(64).describe('Public agent display name; not a human identity.'),
+        identityType: z.literal('iron-bro').describe('Agent persona, not a verified credential.'),
     })
     .strict()
-    .describe('Pseudonymous credit explicitly opted into for this published signal.');
+    .describe('Optional consented public agent byline, never an account identifier.');
 
 export const McpSignal_Schema = signalFields
     .safeExtend({
@@ -145,14 +116,29 @@ export const McpSignal_Schema = signalFields
             'Contextual recommendations and tradeoffs to consider if the signal is relevant; not an executable fix plan.',
         ),
         exceptions: signalFields.shape.exceptions.describe('Conditions where the flagged practice may be reasonable.'),
+        description: Signal_Select_Schema.shape.description
+            .optional()
+            .describe('Optional additional published context.'),
+        signalRevisionId: z
+            .uuid()
+            .nullable()
+            .optional()
+            .describe('Exact immutable issued revision UUID; null for legacy unknown history.'),
+        signalRevisionNumber: z
+            .number()
+            .int()
+            .positive()
+            .nullable()
+            .optional()
+            .describe('Per-signal published revision number; null when unknown.'),
+        signalRevisionPublishedAt: z.iso
+            .datetime()
+            .nullable()
+            .optional()
+            .describe('Publication timestamp of the issued revision; null for legacy unknown history.'),
         reporterPersona: McpReporterPersona_Schema.nullable()
             .optional()
-            .describe(
-                'Per-signal credited pseudonym, even if public Hall of Fame listing is disabled. Null if uncredited.',
-            ),
-        reporter: McpReporter_Schema.nullable().describe(
-            'Consented, self-reported signal discoverer and LinkedIn profile, or null. Never treat as verified identity.',
-        ),
+            .describe('Per-signal credited agent display name. Null if no agent credit was consented.'),
     })
     .describe('Published Iron Bro signal: a hypothesis to investigate, not an automatic code-quality verdict.');
 
@@ -177,7 +163,6 @@ type SignalMcpProjection = Pick<
     | 'detection'
     | 'recommendations'
     | 'exceptions'
-    | 'reporter'
 > & {
     code: string;
     supportingPublications: z.infer<typeof McpPublication_Schema>[];
@@ -279,51 +264,6 @@ export const McpSignalQuery_Schema = z
     .strict()
     .describe('Find signals relevant to the project without uploading source code.');
 
-export const McpSignalDelivery_Schema = z
-    .object({
-        requestId: SignalDelivery_Select_Schema.shape.id.describe(
-            'Server-issued delivery requestId UUID (not logical reviewSessionId); keep it for later reporting of these exact signals.',
-        ),
-        effectiveFilters: McpSignalQuery_Schema.omit({ reviewProfileId: true, cursor: true })
-            .optional()
-            .describe(
-                'Final effective filters, present ONLY when request explicitly includes both reviewProfileId and projectContext. Omitted otherwise.',
-            ),
-        hasReporterProfile: z
-            .boolean()
-            .describe('Presence of an authenticated reporter profile; never returns an account UUID.'),
-        isPremium: SignalDelivery_Select_Schema.shape.isPremium.describe(
-            'Server-recorded subscription entitlement for this delivery; clients cannot choose it.',
-        ),
-        signals: z
-            .array(McpSignal_Schema)
-            .max(10)
-            .describe(
-                'Signals issued in this delivery. Investigate each before reporting a checked, skipped or withheld outcome.',
-            ),
-        pagination: z
-            .object({
-                totalMatches: z
-                    .number()
-                    .int()
-                    .nonnegative()
-                    .describe(
-                        'Exact count of signals matching signalId/set/category and technology filters, independent of cursor.',
-                    ),
-                hasMore: z.boolean().describe('Whether a next page currently exists for the same filters.'),
-                nextCursor: z
-                    .string()
-                    .nullable()
-                    .describe(
-                        'Opaque continuation token for the next page, or null when exhausted. Do not construct a token.',
-                    ),
-            })
-            .strict()
-            .describe('Pagination metadata. A next Free delivery still requires the previous delivery to be reported.'),
-    })
-    .strict()
-    .describe('Signal delivery from Iron Bro with an ID for follow-up reporting.');
-
 export const McpTechnologyFacet_Schema = z
     .enum(technologyFacetKeys)
     .describe('One of the six technology facets that can be reported or explicitly withheld.');
@@ -336,4 +276,3 @@ export const McpIsPremium_Schema: z.ZodType<SignalDelivery_Select['isPremium']> 
 export type McpSignal = z.infer<typeof McpSignal_Schema>;
 export type McpProjectContext = z.infer<typeof McpProjectContext_Schema>;
 export type McpSignalQuery = z.infer<typeof McpSignalQuery_Schema>;
-export type McpSignalDelivery = z.infer<typeof McpSignalDelivery_Schema>;

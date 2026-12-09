@@ -19,15 +19,14 @@ describe('Scripts', () => {
                 cwd: packageRoot,
             });
 
-            assert.match(stdout, /Generated 42 standalone Zod schemas\./);
-            assert.match(stdout, /Wrote 21 generated schema files to/);
+            assert.match(stdout, /Generated 40 standalone Zod schemas\./);
+            assert.match(stdout, /Wrote 20 generated schema files to/);
 
             for (const [fileName, entityName] of [
                 ['signal.schema.ts', 'Signal'],
                 ['signalSet.schema.ts', 'SignalSet'],
                 ['source.schema.ts', 'Source'],
                 ['reviewSessionStatistic.schema.ts', 'ReviewSessionStatistic'],
-                ['reporterProfile.schema.ts', 'ReporterProfile'],
                 ['reviewSession.schema.ts', 'ReviewSession'],
                 ['reviewSessionSignal.schema.ts', 'ReviewSessionSignal'],
                 ['reviewAgentAssignment.schema.ts', 'ReviewAgentAssignment'],
@@ -53,7 +52,7 @@ describe('Scripts', () => {
                 assert.match(content, /\.strict\(\);/);
 
                 if (entityName === 'Signal' || entityName === 'SignalProposal') {
-                    for (const field of ['category', 'areas', 'architectureStyles', 'reporter']) {
+                    for (const field of ['category', 'areas', 'architectureStyles']) {
                         assert.ok(content.includes(field), `Missing ${field} from generated ${entityName} schema`);
                     }
                 }
@@ -126,7 +125,6 @@ describe('Scripts', () => {
                         'skipped',
                         'userVerdict',
                         'fixStatus',
-                        'userNote',
                         'deferred',
                         'wont-fix',
                         'fixed',
@@ -138,7 +136,7 @@ describe('Scripts', () => {
                     ]) {
                         assert.ok(content.includes(field), `Missing ${field} from generated review-check schema`);
                     }
-                    assert.doesNotMatch(content, /userDecision|resolution|'pending'/);
+                    assert.doesNotMatch(content, /userDecision|resolution|'pending'|userNote|signalFeedbackNote/);
                 }
                 if (entityName === 'User') {
                     for (const field of ['authIssuer', 'authSubject']) {
@@ -162,15 +160,7 @@ describe('Scripts', () => {
                 }
 
                 if (entityName === 'PlatformFeedback') {
-                    for (const field of [
-                        'userId',
-                        'reporterProfileUserId',
-                        'type',
-                        'status',
-                        'message',
-                        'messageHash',
-                        'idempotencyKey',
-                    ]) {
+                    for (const field of ['userId', 'type', 'status', 'message', 'messageHash', 'idempotencyKey']) {
                         assert.ok(content.includes(field), `Missing ${field} from platform feedback schema`);
                     }
                 }

@@ -67,9 +67,14 @@ SQL
 }
 before="$(catalog_fingerprint)"
 [[ -n "$before" ]] || { echo "Missing catalog fixture" >&2; exit 1; }
+# Read-only operator preflight accepts an intact catalog-only database.
+psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/preflightCrossIntegration.sql >/dev/null
 
 # An old user must block migration BEFORE any table is dropped.
 psql "$database_url" -X -v ON_ERROR_STOP=1 -c 'INSERT INTO users DEFAULT VALUES'
+if psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/preflightCrossIntegration.sql >/dev/null 2>&1; then
+    echo "SECURITY FAILURE: read-only preflight accepted historical identities" >&2; exit 1
+fi
 if psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/removeLegacyRegistration.sql >/dev/null 2>&1; then
     echo "SECURITY FAILURE: cleanup accepted populated users" >&2; exit 1
 fi
@@ -79,6 +84,9 @@ psql "$database_url" -X -v ON_ERROR_STOP=1 -c 'DELETE FROM users'
 
 # Even without a user, a pending old claim must abort without touching data.
 psql "$database_url" -X -v ON_ERROR_STOP=1 -c 'INSERT INTO agent_claims DEFAULT VALUES'
+if psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/preflightCrossIntegration.sql >/dev/null 2>&1; then
+    echo "SECURITY FAILURE: read-only preflight accepted legacy claims" >&2; exit 1
+fi
 if psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/removeLegacyRegistration.sql >/dev/null 2>&1; then
     echo "SECURITY FAILURE: cleanup accepted populated claims" >&2; exit 1
 fi

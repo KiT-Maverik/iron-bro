@@ -24,8 +24,15 @@ export async function verifyDatabaseConnection() {
         setTypeCheck: boolean;
         thresholdPolicies: boolean;
         thresholdRules: boolean;
-        reporterUnlinkGuards: boolean;
+        identityTableRemoved: boolean;
+        retiredReporterColumnsRemoved: boolean;
+        reviewContractReady: boolean;
+        agentCreditFks: boolean;
+        noLegacyIdentityColumns: boolean;
+        signalRevisionsReady: boolean;
         registrationDrafts: boolean;
+        meatbagAuthReady: boolean;
+        ownerUnique: boolean;
     }>(`
         SELECT
             to_regclass('signal_category_counters') IS NOT NULL AS counters,
@@ -59,35 +66,140 @@ export async function verifyDatabaseConnection() {
             ) AS "setTypeCheck",
             to_regclass('threshold_policies') IS NOT NULL AS "thresholdPolicies",
             to_regclass('threshold_rules') IS NOT NULL AS "thresholdRules",
+            (
+                to_regclass('signal_revisions') IS NOT NULL
+                AND to_regclass('signal_revision_check_counts') IS NOT NULL
+                AND EXISTS (SELECT 1 FROM pg_attribute a
+                    WHERE a.attrelid = to_regclass('signals')
+                      AND a.attname = 'published_revision_id' AND NOT a.attisdropped)
+                AND EXISTS (SELECT 1 FROM pg_constraint c
+                    WHERE c.conrelid = to_regclass('signals')
+                      AND c.conname = 'signals_published_revision_fk' AND c.convalidated)
+                AND (SELECT count(*) = 4 FROM pg_trigger tr
+                    WHERE (tr.tgrelid, tr.tgname) IN (
+                        (to_regclass('signals'), 'signals_publish_revision_after_write'),
+                        (to_regclass('signal_revisions'), 'signal_revisions_immutable_before_write'),
+                        (to_regclass('signal_sources'), 'signal_sources_publish_revision_after_write'),
+                        (to_regclass('sources'), 'sources_publish_revision_after_write')
+                    )
+                    AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal)
+            ) AS "signalRevisionsReady",
             (to_regclass('registration_drafts') IS NOT NULL AND
              to_regclass('registration_used_x_posts') IS NOT NULL AND
              to_regclass('registration_funnel_daily') IS NOT NULL AND
              to_regclass('registration_actions') IS NOT NULL) AS "registrationDrafts",
-            (SELECT count(*) = 2 FROM pg_trigger tr
-              JOIN pg_class tbl ON tbl.oid = tr.tgrelid
-              WHERE tbl.relname IN ('signals', 'signal_proposals')
-                AND (tbl.relname, tr.tgname) IN (
-                    ('signals', 'signals_scrub_reporter_on_unlink'),
-                    ('signal_proposals', 'signal_proposals_scrub_reporter_on_unlink'))
-                AND tr.tgenabled <> 'D' AND NOT tr.tgisinternal) AS "reporterUnlinkGuards"
+            (to_regclass('meatbag_passwords') IS NOT NULL AND
+             to_regclass('meatbag_sessions') IS NOT NULL AND
+             to_regclass('meatbag_login_otps') IS NOT NULL AND
+             to_regclass('meatbag_auth_rates') IS NOT NULL AND
+             to_regclass('agent_web_sessions') IS NOT NULL AND
+             to_regclass('meatbag_auth_mail_outbox') IS NOT NULL AND
+             to_regclass('account_key_actions') IS NOT NULL) AS "meatbagAuthReady",
+            EXISTS (
+                SELECT 1 FROM pg_index i
+                JOIN pg_class t ON t.oid = i.indrelid
+                WHERE t.relname = 'ironbros'
+                  AND i.indexrelid = to_regclass('ironbros_owner_meatbag_uq')
+                  AND i.indisunique AND i.indisvalid AND i.indisready
+            ) AS "ownerUnique",
+            to_regclass('reporter_profiles') IS NULL AS "identityTableRemoved",
+            NOT EXISTS (
+                SELECT 1 FROM pg_attribute a JOIN pg_class t ON t.oid = a.attrelid
+                WHERE t.relname IN ('signals', 'signal_proposals')
+                  AND a.attname = 'reporter' AND a.attnum > 0 AND NOT a.attisdropped
+            ) AS "retiredReporterColumnsRemoved",
+            (
+                NOT EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_sessions')
+                    AND a.attname='is_synthetic_legacy' AND a.attnum>0 AND NOT a.attisdropped)
+                AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_sessions')
+                    AND a.attname='selection_snapshot' AND a.attnotnull AND a.attnum>0 AND NOT a.attisdropped)
+                AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_checks')
+                    AND a.attname='signal_revision_id' AND a.attnotnull AND a.attnum>0 AND NOT a.attisdropped)
+                AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('anonymous_review_checks')
+                    AND a.attname='signal_revision_id' AND a.attnotnull AND a.attnum>0 AND NOT a.attisdropped)
+            ) AS "reviewContractReady",
+            (SELECT count(DISTINCT t.relname) = 3 FROM pg_constraint c
+              JOIN pg_class t ON t.oid = c.conrelid
+              WHERE t.relname IN ('signals', 'signal_proposals', 'signal_publication_proposals')
+                AND c.contype='f' AND c.convalidated
+                AND c.confrelid=to_regclass('ironbros')) AS "agentCreditFks",
+            NOT EXISTS (
+                SELECT 1 FROM pg_attribute a JOIN pg_class t ON t.oid=a.attrelid
+                WHERE a.attnum>0 AND NOT a.attisdropped
+                  AND ((t.relname='platform_feedback' AND a.attname='reporter_profile_user_id')
+                    OR (t.relname='signal_publication_proposals' AND a.attname='reporter_profile_user_id'))
+            ) AS "noLegacyIdentityColumns"
     `);
     const state = rows[0];
-    if (!state?.registrationDrafts && process.env.IRON_BRO_REGISTRATION_V2_ENABLED === 'true') {
-        throw new Error('Registration V2 schema missing: explicitly apply migrateRegistrationDrafts.sql');
-    }
-    if (!state.counters || !state.allocate || !state.immutable) {
+    if (!state?.counters || !state.allocate || !state.immutable) {
         throw new Error(
             'Incomplete signal schema: the category counter and both signal index triggers must be installed. ' +
                 'Apply the fresh Drizzle baseline followed by shared/db/scripts/installSignalIndexAllocation.sql ' +
                 'before starting the backend.',
         );
     }
-    if (!state.reporterUnlinkGuards) {
-        throw new Error('Incomplete reporter privacy migration: installReporterAttributionPrivacy.sql is required');
+    if (!state.registrationDrafts || !state.meatbagAuthReady || !state.ownerUnique) {
+        throw new Error(
+            'Canonical registration, owner sessions, account-key receipts and 1:1 ownership constraints missing. ' +
+                'Apply migrateRegistrationDrafts.sql, migrateMeatbagAuth.sql, migrateAccountKeys.sql and ' +
+                'migrateIronbroOwnership.sql after migrateAgentIdentity.sql before serving HTTP/MCP.',
+        );
+    }
+    if (!state.signalRevisionsReady) {
+        throw new Error(
+            'Signal publication revisions are not installed; apply shared/db/scripts/migrateSignalRevisions.sql before deployment',
+        );
+    }
+    if (
+        !state.identityTableRemoved ||
+        !state.retiredReporterColumnsRemoved ||
+        !state.agentCreditFks ||
+        !state.noLegacyIdentityColumns
+    ) {
+        throw new Error(
+            'Incomplete identity privacy contract: remove legacy reporter profiles and PII columns; ' +
+                'validate absence of retired reporter columns and agent credit foreign keys. ' +
+                'Apply migrateRemovePrelaunchLegacy.sql after the identity privacy migration before starting the backend.',
+        );
+    }
+    if (!state.reviewContractReady) {
+        throw new Error(
+            'Prelaunch review contract incomplete: require frozen selections, issued revisions and no synthetic history. Apply migrateRemovePrelaunchLegacy.sql',
+        );
     }
     if (!state.thresholdPolicies || !state.thresholdRules) {
         throw new Error(
             'Incomplete signal threshold schema: apply the additive threshold policy migration before deployment.',
+        );
+    }
+
+    // The check-level DATE migration and its anonymous fact view must be fully
+    // installed before any new reporting or live-storage anonymization is served.
+    const privacy = await postgres.pool.query<{ ready: boolean }>(`
+        SELECT
+            to_regclass('anonymous_review_checks') IS NOT NULL
+            AND to_regclass('review_anonymization_consents') IS NOT NULL
+            AND to_regclass('review_anonymization_receipts') IS NOT NULL
+            AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_checks')
+                AND a.attname='served_on' AND a.atttypid='date'::regtype AND a.attnotnull
+                AND a.attnum>0 AND NOT a.attisdropped)
+            AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('ironbros')
+                AND a.attname='anonymization_delay' AND a.attnotnull AND a.attnum>0 AND NOT a.attisdropped)
+            AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_sessions')
+                AND a.attname='closed_at' AND a.attnum>0 AND NOT a.attisdropped)
+            AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_sessions')
+                AND a.attname='anonymize_at' AND a.attnum>0 AND NOT a.attisdropped)
+            AND EXISTS (SELECT 1 FROM pg_trigger tr
+                WHERE tr.tgrelid=to_regclass('review_sessions')
+                AND tr.tgname='review_sessions_snapshot_anonymization' AND tr.tgenabled <> 'D')
+            AND position('anonymous_review_checks' in
+                coalesce(pg_get_viewdef(to_regclass('signal_revision_check_counts')), '')) > 0
+            AS ready
+    `);
+    if (!privacy.rows[0]?.ready) {
+        throw new Error(
+            'Incomplete review anonymization schema: apply migrateReviewAnonymization.sql ' +
+                'after signal revisions before deploying report/MCP code.',
         );
     }
     if (!state.setTypeColumn || !state.setTypeCheck) {

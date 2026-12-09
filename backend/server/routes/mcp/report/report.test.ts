@@ -46,19 +46,6 @@ test('HTTP transport rejects missing required disclosure fields before database 
         { ...valid, company: 'ACME' },
         { ...valid, projectContext: undefined },
         { ...valid, projectContext: { languages: 'withheld' } },
-        {
-            ...valid,
-            checks: [
-                {
-                    signalId: '00000000-0000-4000-8000-000000000001',
-                    checkStatus: 'skipped',
-                    finding: 'skipped',
-                    userVerdict: 'skipped',
-                    fixStatus: 'skipped',
-                    userNote: 'skipped',
-                },
-            ],
-        },
     ];
     for (const input of cases) {
         const response = await supertest(createApp())
@@ -68,6 +55,30 @@ test('HTTP transport rejects missing required disclosure fields before database 
             .send(input);
         assert.equal(response.status, 400);
         assert.equal(response.body.code, 'INVALID_ARGUMENTS');
+    }
+    for (const field of ['userNote', 'signalFeedbackNote']) {
+        const response = await supertest(createApp())
+            .post(mcpApiRoutes.report)
+            .set('x-ironbro-internal-key', key)
+            .set('x-ironbro-user-id', '11111111-1111-4111-8111-111111111111')
+            .send({
+                ...valid,
+                checks: [
+                    {
+                        signalId: '00000000-0000-4000-8000-000000000001',
+                        checkStatus: 'skipped',
+                        finding: 'skipped',
+                        userVerdict: 'skipped',
+                        fixStatus: 'skipped',
+                        signalFeedback: 'not-evaluated',
+                        [field]: 'private old note',
+                    },
+                ],
+            });
+        assert.equal(response.status, 400);
+        assert.equal(response.body.code, 'REPORT_FIELDS_REMOVED');
+        assert.deepEqual(response.body.details.fields, [`checks[0].${field}`]);
+        assert.doesNotMatch(JSON.stringify(response.body), /private old note/);
     }
 });
 

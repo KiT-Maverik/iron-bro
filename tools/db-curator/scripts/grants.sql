@@ -34,7 +34,7 @@ REVOKE SELECT ON signals, signal_sets, sources,
 GRANT SELECT (id, slug, "index", name, summary, source, category, areas,
     architecture_styles, languages, frameworks, runtimes, ecosystems,
     tools, agent_environments, description, problem, consequences, detection,
-    recommendations, exceptions, reporter, weight, rating, performance_score,
+    recommendations, exceptions, weight, rating, performance_score,
     created_at, updated_at) ON signals TO iron_bro_curator;
 GRANT SELECT ON signal_sets, sources TO iron_bro_curator;
 GRANT SELECT (set_id, signal_id) ON signal_set_members TO iron_bro_curator;
@@ -43,12 +43,12 @@ GRANT SELECT (signal_id, source_id) ON signal_sources TO iron_bro_curator;
 GRANT INSERT (
     slug, name, summary, source, category, areas, architecture_styles,
     languages, frameworks, runtimes, ecosystems, tools, agent_environments,
-    description, problem, consequences, detection, recommendations, exceptions, reporter
+    description, problem, consequences, detection, recommendations, exceptions
 ) ON signals TO iron_bro_curator;
 GRANT UPDATE (
     name, summary, source, areas, architecture_styles,
     languages, frameworks, runtimes, ecosystems, tools, agent_environments,
-    description, problem, consequences, detection, recommendations, exceptions, reporter, updated_at
+    description, problem, consequences, detection, recommendations, exceptions, updated_at
 ) ON signals TO iron_bro_curator;
 
 GRANT INSERT (slug, name, description, type, source_id) ON signal_sets TO iron_bro_curator;

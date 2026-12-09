@@ -5,9 +5,6 @@ export { registerAddSignal } from './addSignal/addSignal';
 export { registerProposeSignalPublication } from './proposeSignalPublication/proposeSignalPublication';
 export { registerSubmitFeedback } from './submitFeedback/submitFeedback';
 
-export { registerGetReporterProfile } from './getReporterProfile/getReporterProfile';
-export { registerCreateReporterProfile } from './createReporterProfile/createReporterProfile';
-
 export { registerGetThresholds, registerSetThresholds } from './thresholds/thresholds';
 
 export { registerGetReviewProfiles, registerSaveReviewProfile } from './reviewProfiles/reviewProfiles';
@@ -18,9 +15,19 @@ export {
     registerGetCurrentReviewSession,
     registerGetPendingSignals,
     registerCloseReview,
+    registerAnonymizeReviewSession,
     registerGetReviewSession,
+    registerGetReviewSessionResults,
 } from './reviewSessions/reviewSessions';
 
 export { registerGetPrivateSets, registerSavePrivateSet, registerDeletePrivateSet } from './privateSets/privateSets';
 
 export { registerCreateReviewCiToken, registerRevokeReviewCiToken } from './reviewCiTokens/reviewCiTokens';
+
+export {
+    registerCreateSignalComment,
+    registerGetSignalComments,
+    registerVoteSignalComment,
+    registerDeleteSignalComment,
+    registerReportSignalComment,
+} from './signalDiscussions/signalDiscussions';

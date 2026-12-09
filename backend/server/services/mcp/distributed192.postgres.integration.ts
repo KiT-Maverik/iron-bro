@@ -70,7 +70,6 @@ test('192/3 freeze with batchSize 20: one 64-signal agent gets 20+20+20+4; other
                 detection: 'An automated test',
                 recommendations: 'No action',
                 exceptions: 'Integration-only fixture',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });
@@ -213,7 +212,6 @@ test('100 frozen signals / 10 independent agents: concurrent delivery, isolation
                 detection: 'PostgreSQL protocol integration',
                 recommendations: 'No action',
                 exceptions: 'Integration-only fixture',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });

@@ -6,8 +6,8 @@ Append `?iAmIronBro=true` to an allowlisted public web URL to retrieve JSON.
 
 - Static pages use the canonical `content/` modules also rendered as HTML.
 - Dynamic pages call the existing anonymous Express visitor API, without
-  forwarding cookies or authorization. Publishing and reporter-consent
-  decisions remain enforced by that API.
+  forwarding cookies or authorization. Catalog publishing and opt-in public agent credit
+  remain enforced by that API. Human reporter identities are not exposed.
 - `/sets/{slug}` combines its public set object with its published signals.
 - Benchmark future results are explicitly identified as `published: false`.
 - JSON has `Cache-Control: no-store` and `X-Robots-Tag: noindex`.

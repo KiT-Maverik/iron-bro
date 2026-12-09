@@ -48,7 +48,6 @@ before(async () => {
                 detection: 'Compare real SQL pages against a fully ordered fixture',
                 recommendations: 'Use SQL keyset comparisons before pagination',
                 exceptions: 'None',
-                reporter: null,
                 weight: value,
                 rating: rating[ordinal]!,
                 performanceScore: performanceScore[ordinal]!,

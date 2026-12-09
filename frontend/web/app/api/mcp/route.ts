@@ -11,7 +11,9 @@ import {
     registerGetCurrentReviewSession,
     registerGetPendingSignals,
     registerCloseReview,
+    registerAnonymizeReviewSession,
     registerGetReviewSession,
+    registerGetReviewSessionResults,
     registerGetPrivateSets,
     registerSavePrivateSet,
     registerDeletePrivateSet,
@@ -22,8 +24,11 @@ import {
     registerProposeSignalPublication,
     registerSubmitFeedback,
     registerReport,
-    registerGetReporterProfile,
-    registerCreateReporterProfile,
+    registerCreateSignalComment,
+    registerGetSignalComments,
+    registerVoteSignalComment,
+    registerDeleteSignalComment,
+    registerReportSignalComment,
 } from '../../../mcp';
 import { IRON_BRO_SERVER_INSTRUCTIONS } from '../../../mcp/serverInstructions';
 
@@ -46,7 +51,9 @@ const handler = createMcpHandler(
         registerGetCurrentReviewSession(server);
         registerGetPendingSignals(server);
         registerCloseReview(server);
+        registerAnonymizeReviewSession(server);
         registerGetReviewSession(server);
+        registerGetReviewSessionResults(server);
         registerGetPrivateSets(server);
         registerSavePrivateSet(server);
         registerDeletePrivateSet(server);
@@ -57,8 +64,11 @@ const handler = createMcpHandler(
         registerAddSignal(server);
         registerProposeSignalPublication(server);
         registerSubmitFeedback(server);
-        registerGetReporterProfile(server);
-        registerCreateReporterProfile(server);
+        registerCreateSignalComment(server);
+        registerGetSignalComments(server);
+        registerVoteSignalComment(server);
+        registerDeleteSignalComment(server);
+        registerReportSignalComment(server);
     },
     {
         serverInfo: { name: 'iron-bro', version: '0.1.0' },

@@ -9,6 +9,7 @@ import {
     ReviewSessionSignals_Table,
     ReviewSessions_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     SignalSetStatistics_Table,
     SignalSets_Table,
     SignalStatistics_Table,
@@ -42,8 +43,8 @@ import {
 } from './reviewAssignments.service.js';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type FrozenInput = Omit<McpSignalQuery, 'cursor'> & {
-    /** Optional exact caller-ordered catalog selection, distinct from scalar signalId. */
+type FrozenInput = Omit<McpSignalQuery, 'cursor' | 'signalId'> & {
+    /** Optional exact caller-ordered catalog selection. */
     signalIds?: string[];
     idempotencyKey: string;
     batchSize?: number;
@@ -120,14 +121,11 @@ export async function createFrozenReviewSelection(
         sampling,
         ...raw
     } = input;
-    if (raw.signalId !== undefined && explicitSignalIds !== undefined)
-        throw new McpHttpError(400, 'INVALID_FILTERS', 'Choose signalId or signalIds, never both');
     if (explicitSignalIds && sampling)
         throw new McpHttpError(400, 'INVALID_FILTERS', 'Exact signalIds cannot be combined with sampling');
     if (explicitSignalIds && selectionLimit !== null && selectionLimit < explicitSignalIds.length)
         throw new McpHttpError(400, 'INVALID_SELECTION_LIMIT', 'selectionLimit cannot truncate explicit signalIds');
-    // Keep historical scalar fingerprints byte-for-byte stable. Only new list
-    // intents include signalIds; deduplicated lists replay under the same key.
+    // Canonicalize explicit ordered IDs before computing replay fingerprints.
     const fingerprint = issuanceFingerprint({
         queryIntent: {
             ...raw,
@@ -141,12 +139,8 @@ export async function createFrozenReviewSelection(
         isPremium,
     });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
-    if (!explicitSignalIds && !raw.signalId && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
-        throw new McpHttpError(
-            400,
-            'FILTER_REQUIRED',
-            'Specify a category, area, set, signal, signalIds, or Review Profile',
-        );
+    if (!explicitSignalIds && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
+        throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signalIds, or Review Profile');
     if (sampling && !isPremium)
         throw new McpHttpError(
             403,
@@ -196,7 +190,7 @@ export async function createFrozenReviewSelection(
                 if (parallelAgents > 1) await requireContributionCapability(tx, userId, 'review:create-distributed');
                 // #132 requires at most one open logical review per owner. A single
                 // review can later own multiple distributed agent assignments (#146).
-                // Check legacy open sessions as well as newly frozen sessions.
+                // All sessions are frozen at creation.
                 const [active] = await tx
                     .select({ id: ReviewSessions_Table.id })
                     .from(ReviewSessions_Table)
@@ -336,9 +330,13 @@ export async function createFrozenReviewSelection(
                                 eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
                             )
                             .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                            .innerJoin(
+                                ReviewSessions_Table,
+                                eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id),
+                            )
                             .where(
                                 and(
-                                    eq(SignalDeliveries_Table.userId, userId),
+                                    eq(ReviewSessions_Table.userId, userId),
                                     ...(savedProfile
                                         ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)]
                                         : []),
@@ -461,6 +459,14 @@ export async function issueFrozenReviewBatch(
     return retryConsistentSelection(() =>
         db.transaction(
             async (tx) => {
+                // Canonical lock order: owner -> idempotency -> review -> assignment
+                // -> ordered signal SHARE locks -> ordered statistics. A report first
+                // locks this SAME owner row before scoring/review/signal locks.
+                // Do not take the global scoring advisory lock here: it serializes
+                // unrelated owners, and row-level FOR SHARE already linearizes
+                // publication against the checks inserted below.
+                // This is a recovery operation even if contribution is restricted.
+                await getContributionEntitlementInTransaction(tx, userId);
                 await tx.execute(
                     sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId + ':' + normalizedKey}, 0))`,
                 );
@@ -469,11 +475,15 @@ export async function issueFrozenReviewBatch(
                         issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
                         issuanceResponse: SignalDeliveries_Table.issuanceResponse,
                     })
-                    .from(SignalDeliveries_Table)
+                    .from(SignalDeliveryOwnerKeys_Table)
+                    .innerJoin(
+                        SignalDeliveries_Table,
+                        eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                    )
                     .where(
                         and(
-                            eq(SignalDeliveries_Table.userId, userId),
-                            eq(SignalDeliveries_Table.idempotencyKey, normalizedKey),
+                            eq(SignalDeliveryOwnerKeys_Table.userId, userId),
+                            eq(SignalDeliveryOwnerKeys_Table.idempotencyKey, normalizedKey),
                         ),
                     )
                     .limit(1);
@@ -502,8 +512,6 @@ export async function issueFrozenReviewBatch(
                             : 'This review was closed; start a new review to continue',
                         { reviewSessionId: session.id, status: session.status },
                     );
-                if (!session.selectionSnapshot)
-                    throw new McpHttpError(409, 'REVIEW_NOT_FROZEN', 'This review predates frozen selection');
                 // Existing work remains resumable during a later contribution restriction.
                 const [anyAssignment] = await tx
                     .select({ id: ReviewAgentAssignments_Table.id })
@@ -581,13 +589,12 @@ export async function issueFrozenReviewBatch(
                 if (session.createdTier === 'free' && !assignment) {
                     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${'free:' + userId}, 0))`);
                     const [pending] = await tx
-                        .select({ id: SignalDeliveries_Table.id })
-                        .from(SignalDeliveries_Table)
+                        .select({ id: SignalDeliveryOwnerKeys_Table.signalDeliveryId })
+                        .from(SignalDeliveryOwnerKeys_Table)
                         .where(
                             and(
-                                eq(SignalDeliveries_Table.userId, userId),
-                                eq(SignalDeliveries_Table.isPremium, false),
-                                eq(SignalDeliveries_Table.isReported, false),
+                                eq(SignalDeliveryOwnerKeys_Table.userId, userId),
+                                eq(SignalDeliveryOwnerKeys_Table.isPendingFree, true),
                             ),
                         )
                         .limit(1);
@@ -626,10 +633,46 @@ export async function issueFrozenReviewBatch(
                 const snapshot = session.selectionSnapshot;
                 const filterSnapshot = snapshot.filters as { setId?: string } | undefined;
                 const curatedSetId = snapshot.privateSet ? null : (filterSnapshot?.setId ?? null);
+                // Score rebuild takes a SHARE table lock on review_checks
+                // before updating signal rows. Reserve the compatible write
+                // intent BEFORE acquiring signal FOR SHARE locks; otherwise a
+                // rebuild could hold table SHARE and wait on our signal lock,
+                // while our later INSERT waits on its table SHARE (40P01).
+                // ROW EXCLUSIVE is compatible with other ordinary issues and
+                // reports, so unrelated owners remain parallel.
+                await tx.execute(sql`LOCK TABLE ${ReviewChecks_Table} IN ROW EXCLUSIVE MODE`);
+                // Delivery and set-statistics foreign keys acquire KEY SHARE on
+                // the curated Set. Reserve it BEFORE Signal FOR SHARE locks.
+                // Otherwise another owner's report could hold the Set FOR UPDATE,
+                // wait for our Signal, and block our later FK lock (40P01).
+                if (curatedSetId) {
+                    const [set] = await tx
+                        .select({ id: SignalSets_Table.id })
+                        .from(SignalSets_Table)
+                        .where(eq(SignalSets_Table.id, curatedSetId))
+                        .for('key share');
+                    if (!set)
+                        throw new McpHttpError(409, 'SIGNAL_SET_MISSING', 'Selected public Signal Set is unavailable');
+                }
+                // Linearize publication against issuance. FOR SHARE waits for
+                // concurrent editors holding an UPDATE lock and blocks them
+                // until the check-to-revision mapping has committed.
+                const published = await tx
+                    .select({ id: Signals_Table.id, revisionId: Signals_Table.publishedRevisionId })
+                    .from(Signals_Table)
+                    .where(inArray(Signals_Table.id, signalIds))
+                    .orderBy(asc(Signals_Table.id))
+                    .for('share');
+                const revisions = new Map(published.map(({ id, revisionId }) => [id, revisionId]));
+                if (published.length !== signalIds.length || signalIds.some((id) => !revisions.get(id)))
+                    throw new McpHttpError(
+                        409,
+                        'SIGNAL_REVISION_UNAVAILABLE',
+                        'A selected signal has no published revision; apply the revision migration before issuing',
+                    );
                 const [delivery] = await tx
                     .insert(SignalDeliveries_Table)
                     .values({
-                        userId,
                         reviewSessionId: session.id,
                         agentAssignmentId: assignment?.id ?? null,
                         reviewProfileId: session.reviewProfileId,
@@ -641,13 +684,25 @@ export async function issueFrozenReviewBatch(
                     })
                     .returning({ id: SignalDeliveries_Table.id });
                 if (!delivery) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Delivery insert failed');
-                await tx
-                    .insert(ReviewChecks_Table)
-                    .values(signalIds.map((signalId) => ({ signalDeliveryId: delivery.id, signalId })));
+                // Durable account-wide replay/collision gate. A row-level unique index
+                // prevents same-key reuse across different reviews and races.
+                await tx.insert(SignalDeliveryOwnerKeys_Table).values({
+                    userId,
+                    idempotencyKey: normalizedKey,
+                    signalDeliveryId: delivery.id,
+                    isPendingFree: session.createdTier === 'free' && !assignment,
+                });
+                await tx.insert(ReviewChecks_Table).values(
+                    signalIds.map((signalId) => ({
+                        signalDeliveryId: delivery.id,
+                        signalId,
+                        signalRevisionId: revisions.get(signalId)!,
+                    })),
+                );
                 await recordReviewIssuance(tx, session.id, signalIds);
                 await tx
                     .insert(SignalStatistics_Table)
-                    .values(collectDeliveryIncrements(signalIds))
+                    .values(collectDeliveryIncrements([...signalIds].sort()))
                     .onConflictDoUpdate({
                         target: [
                             SignalStatistics_Table.signalId,

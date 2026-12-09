@@ -17,12 +17,14 @@ import {
     SignalSets_Table,
     SignalStatistics_Table,
     Signals_Table,
+    SignalRevisions_Table,
     Subscriptions_Table,
     ThresholdPolicies_Table,
     ThresholdRules_Table,
     Users_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
+import { getContributionEntitlementInTransaction } from '../contribution/contribution.service.js';
 import { McpHttpError } from './mcp.errors.js';
 import {
     createFrozenReviewSelection,
@@ -30,6 +32,8 @@ import {
     listFrozenReviewSelection,
 } from './frozenReviewSelection.service.js';
 import { getPendingAssignmentChecks, getReviewAssignmentProgress } from './reviewAssignments.service.js';
+import { getPendingReviewSignals, nextReviewBatch } from './reviewProtocol.service.js';
+import { getPublishedSignalRevision } from '../signals/getSignalRevision.service.js';
 import { completeReviewSession } from './reviewSession.service.js';
 import { saveReport as persistReport } from './mcp.service.js';
 
@@ -157,7 +161,6 @@ before(async () => {
                 detection: 'Inspect the corresponding code and test behavioral evidence before reporting',
                 recommendations: 'Apply the smallest safe fix if the owner confirms a relevant finding',
                 exceptions: 'Context, constraints and deliberate trade-offs may justify this pattern',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });
@@ -168,7 +171,7 @@ before(async () => {
 after(async () => {
     try {
         if (!ids.users.length) return;
-        await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.userId, ids.users));
+        // Session CASCADE cleans deliveries, checks, idempotency and report intents.
         await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, ids.users));
         await db.delete(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.userId, ids.users));
         await db.delete(PrivateSignalSets_Table).where(inArray(PrivateSignalSets_Table.userId, ids.users));
@@ -258,9 +261,8 @@ test('explicit selection rejects any missing or filter-mismatched member without
     }
 });
 
-test('explicit list disallows sampling, scalar coexistence and silent selectionLimit truncation', async () => {
+test('explicit list disallows sampling and silent selectionLimit truncation', async () => {
     const pairs = [
-        [{ signalIds: [ids.signals[0]], signalId: ids.signals[1] }, 'INVALID_FILTERS'],
         [{ signalIds: [ids.signals[0]], sampling: { mode: 'random' } }, 'INVALID_FILTERS'],
         [{ signalIds: [ids.signals[0], ids.signals[1]], selectionLimit: 1 }, 'INVALID_SELECTION_LIMIT'],
         [{ signalIds: [] }, 'INVALID_FILTERS'],
@@ -271,7 +273,7 @@ test('explicit list disallows sampling, scalar coexistence and silent selectionL
         await assert.rejects(newSelection(owner, { setId: undefined, ...options }), isCode(code));
 });
 
-test('explicit idempotency uses canonical first-occurrence order without changing scalar replay', async () => {
+test('explicit idempotency uses canonical first-occurrence order and supports singleton replay', async () => {
     await retireFixture(owner);
     const [a, b] = ids.signals;
     const key = randomUUID();
@@ -291,11 +293,15 @@ test('explicit idempotency uses canonical first-occurrence order without changin
         snapshot.map((item) => item.signalId),
         [a, b],
     );
-    const scalarKey = randomUUID();
+    const singletonKey = randomUUID();
     await retireFixture(owner);
-    const scalar = await createFrozenReviewSelection({ signalId: a, idempotencyKey: scalarKey }, owner, true);
-    const scalarReplay = await createFrozenReviewSelection({ signalId: a, idempotencyKey: scalarKey }, owner, true);
-    assert.equal(scalarReplay.reviewSessionId, scalar.reviewSessionId);
+    const singleton = await createFrozenReviewSelection({ signalIds: [a], idempotencyKey: singletonKey }, owner, true);
+    const replaySingleton = await createFrozenReviewSelection(
+        { signalIds: [a], idempotencyKey: singletonKey },
+        owner,
+        true,
+    );
+    assert.equal(replaySingleton.reviewSessionId, singleton.reviewSessionId);
 });
 
 test('distributed explicit selection partitions exactly the caller ordered unique population', async () => {
@@ -499,7 +505,7 @@ test('concurrent distinct-key Premium issuance blocks until canonical reports ar
     assert.equal(second.nextPosition, 40);
 });
 
-test('one open owner review: distinct creation keys race safely, legacy review blocks creation', async () => {
+test('one open owner review: concurrent creation and preexisting open review are rejected', async () => {
     await retireFixture(owner);
     const [first, second] = await Promise.allSettled([
         createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
@@ -532,15 +538,18 @@ test('one open owner review: distinct creation keys race safely, legacy review b
         },
     );
     await retireFixture(owner);
-    const [legacy] = await db
+    const [preexisting] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: owner })
+        .values({ userId: owner, selectionSnapshot: { filters: { setId: publicSet } } })
         .returning({ id: ReviewSessions_Table.id });
     await assert.rejects(
         createFrozenReviewSelection({ setId: publicSet, idempotencyKey: randomUUID() }, owner, true),
         isCode('REVIEW_ALREADY_OPEN'),
     );
-    await db.update(ReviewSessions_Table).set({ status: 'cancelled' }).where(eq(ReviewSessions_Table.id, legacy!.id));
+    await db
+        .update(ReviewSessions_Table)
+        .set({ status: 'cancelled' })
+        .where(eq(ReviewSessions_Table.id, preexisting!.id));
 });
 
 test('50-signal batches remain valid complete projections with a bounded serialization footprint', async () => {
@@ -569,7 +578,6 @@ test('50-signal batches remain valid complete projections with a bounded seriali
         detection: signal.detection,
         recommendations: signal.recommendations,
         exceptions: signal.exceptions,
-        reporter: signal.reporter,
         supportingPublications: [],
     }));
     const validated = McpSignal_Schema.array().length(50).parse(projection);
@@ -954,7 +962,6 @@ test('assignment FK, frozen bounds and non-overlap are enforced by PostgreSQL', 
     );
     await assert.rejects(
         db.insert(SignalDeliveries_Table).values({
-            userId: owner,
             reviewSessionId: a.reviewSessionId,
             agentAssignmentId: bId,
             idempotencyKey: randomUUID(),
@@ -1028,4 +1035,278 @@ test('a contribution restriction denies only NEW distributed creation; same-key 
     } finally {
         await db.delete(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, owner));
     }
+});
+
+test('issued text is revision-pinned; later edits affect only not-yet-issued positions and recovery is read-only', async () => {
+    const selected = ids.signals.slice(0, 11);
+    const firstId = selected[0]!;
+    const lastId = selected[10]!;
+    const original = await db
+        .select({
+            id: Signals_Table.id,
+            detection: Signals_Table.detection,
+            revisionId: Signals_Table.publishedRevisionId,
+        })
+        .from(Signals_Table)
+        .where(inArray(Signals_Table.id, [firstId, lastId]));
+    const initial = new Map(original.map((row) => [row.id, row]));
+    const frozen = await newSelection(owner, { setId: undefined, signalIds: selected, batchSize: 10 });
+    const beforeIssue = 'Revised after selection but before first issuance';
+    await db.update(Signals_Table).set({ detection: beforeIssue }).where(eq(Signals_Table.id, firstId));
+    const [published] = await db
+        .select({ id: Signals_Table.publishedRevisionId })
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, firstId));
+    assert.notEqual(published!.id, initial.get(firstId)!.revisionId);
+
+    const issuanceKey = randomUUID();
+    const first = await issueFrozenReviewBatch(frozen.reviewSessionId, owner, issuanceKey);
+    const issued = await nextReviewBatch(
+        { reviewSessionId: frozen.reviewSessionId, idempotencyKey: issuanceKey },
+        owner,
+    );
+    assert.equal(issued.status, 'delivery');
+    assert.equal(issued.signals[0]?.detection, beforeIssue);
+    assert.equal(issued.signals[0]?.signalRevisionId, published!.id);
+    assert.ok(issued.signals[0]?.signalRevisionNumber);
+
+    const afterIssue = 'Edited after issuance, must not leak into recovery';
+    const futureText = 'New version for not-yet-issued final position';
+    await db.update(Signals_Table).set({ detection: afterIssue }).where(eq(Signals_Table.id, firstId));
+    await db.update(Signals_Table).set({ detection: futureText }).where(eq(Signals_Table.id, lastId));
+    const [statBefore] = await db
+        .select({ count: SignalStatistics_Table.count })
+        .from(SignalStatistics_Table)
+        .where(
+            and(
+                eq(SignalStatistics_Table.signalId, firstId),
+                eq(SignalStatistics_Table.parameter, 'delivery'),
+                eq(SignalStatistics_Table.value, 'served'),
+            ),
+        );
+    const pending = await getPendingReviewSignals({ reviewSessionId: frozen.reviewSessionId }, owner);
+    assert.equal(pending.deliveries[0]?.signals[0]?.detection, beforeIssue);
+    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionId, published!.id);
+    const retried = await nextReviewBatch(
+        { reviewSessionId: frozen.reviewSessionId, idempotencyKey: issuanceKey },
+        owner,
+    );
+    assert.equal(retried.requestId, first.requestId);
+    assert.equal(retried.signals[0]?.detection, beforeIssue);
+    const [statAfter] = await db
+        .select({ count: SignalStatistics_Table.count })
+        .from(SignalStatistics_Table)
+        .where(
+            and(
+                eq(SignalStatistics_Table.signalId, firstId),
+                eq(SignalStatistics_Table.parameter, 'delivery'),
+                eq(SignalStatistics_Table.value, 'served'),
+            ),
+        );
+    assert.equal(statAfter?.count, statBefore?.count, 'pure recovery/replay must not increment served counters');
+
+    const beforeMetadata = await db
+        .select({ id: SignalRevisions_Table.id })
+        .from(SignalRevisions_Table)
+        .where(eq(SignalRevisions_Table.signalId, firstId));
+    await db.update(Signals_Table).set({ weight: 77, rating: 0.5 }).where(eq(Signals_Table.id, firstId));
+    const afterMetadata = await db
+        .select({ id: SignalRevisions_Table.id })
+        .from(SignalRevisions_Table)
+        .where(eq(SignalRevisions_Table.signalId, firstId));
+    assert.deepEqual(afterMetadata, beforeMetadata, 'scores and weight must not publish new text');
+
+    await reportBatch(first, owner);
+    const secondKey = randomUUID();
+    const second = await issueFrozenReviewBatch(frozen.reviewSessionId, owner, secondKey);
+    const next = await nextReviewBatch({ reviewSessionId: frozen.reviewSessionId, idempotencyKey: secondKey }, owner);
+    assert.deepEqual(second.signalIds, [lastId]);
+    assert.equal(next.signals[0]?.detection, futureText);
+    assert.notEqual(next.signals[0]?.signalRevisionId, initial.get(lastId)!.revisionId);
+    await reportBatch(second, owner);
+});
+
+test('publication revisions are immutable, increasing and independently fetchable by stable UUID', async () => {
+    const signalId = ids.signals[40]!;
+    const [before] = await db
+        .select({
+            number: SignalRevisions_Table.revisionNumber,
+            id: SignalRevisions_Table.id,
+            content: SignalRevisions_Table.content,
+        })
+        .from(SignalRevisions_Table)
+        .where(eq(SignalRevisions_Table.signalId, signalId))
+        .orderBy(SignalRevisions_Table.revisionNumber);
+    assert.equal(before?.number, 1, 'fresh fixture signal was initially published as revision 1');
+
+    const updatedTexts = ['Concurrent editorial change A', 'Concurrent editorial change B'];
+    await Promise.all(
+        updatedTexts.map((detection) =>
+            db.update(Signals_Table).set({ detection }).where(eq(Signals_Table.id, signalId)),
+        ),
+    );
+    const versions = await db
+        .select({
+            id: SignalRevisions_Table.id,
+            number: SignalRevisions_Table.revisionNumber,
+            content: SignalRevisions_Table.content,
+        })
+        .from(SignalRevisions_Table)
+        .where(eq(SignalRevisions_Table.signalId, signalId))
+        .orderBy(SignalRevisions_Table.revisionNumber);
+    assert.deepEqual(
+        versions.map((row) => row.number),
+        [1, 2, 3],
+        'concurrent publishers must not fork, skip, or overwrite revision numbering',
+    );
+    const [currentSignal] = await db
+        .select({ id: Signals_Table.publishedRevisionId })
+        .from(Signals_Table)
+        .where(eq(Signals_Table.id, signalId));
+    assert.equal(currentSignal?.id, versions[2]?.id);
+    const revision1 = await getPublishedSignalRevision({ id: signalId, revisionNumber: 1 });
+    const revision3 = await getPublishedSignalRevision({ id: signalId, revisionNumber: 3 });
+    assert.equal(revision1?.signalRevisionId, before?.id);
+    assert.equal(revision1?.isCurrent, false);
+    assert.equal(revision3?.signalRevisionId, versions[2]?.id);
+    assert.equal(revision3?.isCurrent, true);
+    assert.equal(revision3?.detection, versions[2]?.content?.detection);
+    assert.equal(await getPublishedSignalRevision({ id: signalId, revisionNumber: 4 }), null);
+    await assert.rejects(
+        db.update(SignalRevisions_Table).set({ revisionNumber: 99 }).where(eq(SignalRevisions_Table.id, before!.id)),
+        'published revision content and identity must be immutable even for direct database writes',
+    );
+    await assert.rejects(
+        db.delete(SignalRevisions_Table).where(eq(SignalRevisions_Table.id, before!.id)),
+        'a standalone published revision delete cannot rewrite history',
+    );
+});
+
+test('issued checks require immutable revision identity; null writes fail at DB boundary', async () => {
+    const signalId = ids.signals[41]!;
+    const review = await newSelection(owner, { setId: undefined, signalIds: [signalId] });
+    const delivery = await issueFrozenReviewBatch(review.reviewSessionId, owner, randomUUID());
+    const [check] = await db
+        .select({ id: ReviewChecks_Table.id, signalRevisionId: ReviewChecks_Table.signalRevisionId })
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId));
+    assert.ok(check?.signalRevisionId);
+    await assert.rejects(
+        db
+            .update(ReviewChecks_Table)
+            .set({ signalRevisionId: null as unknown as string })
+            .where(eq(ReviewChecks_Table.id, check.id)),
+        'An issued revision must never become unknown',
+    );
+    const pending = await getPendingReviewSignals({ reviewSessionId: review.reviewSessionId }, owner);
+    assert.equal(pending.deliveries[0]?.signals[0]?.signalRevisionId, check.signalRevisionId);
+    await reportBatch(delivery, owner);
+});
+
+test('owner-first concurrent report/next_batch and unrelated-owner issuance keep revisions and counters consistent', async () => {
+    const frozen = await newSelection(owner, {
+        setId: undefined,
+        signalIds: ids.signals.slice(0, 22),
+        parallelAgents: 2,
+        batchSize: 10,
+    });
+    const [assignmentA, assignmentB] = frozen.assignments!;
+    const first = await issueFrozenReviewBatch(
+        frozen.reviewSessionId,
+        owner,
+        randomUUID(),
+        assignmentA!.agentAssignmentId,
+    );
+    const secondKey = randomUUID();
+
+    // Actual report (owner -> scoring -> review) races another assignment's
+    // actual issuance (owner -> review -> immutable signal revision).
+    const [reported, second] = await Promise.all([
+        reportBatch(first, owner),
+        issueFrozenReviewBatch(frozen.reviewSessionId, owner, secondKey, assignmentB!.agentAssignmentId),
+    ]);
+    assert.equal(reported.isReported, true);
+    assert.equal(second.signalIds.length, 10);
+    assert.notEqual(second.requestId, first.requestId);
+
+    const countServed = async (signalId: string) => {
+        const [count] = await db
+            .select({ value: SignalStatistics_Table.count })
+            .from(SignalStatistics_Table)
+            .where(
+                and(
+                    eq(SignalStatistics_Table.signalId, signalId),
+                    eq(SignalStatistics_Table.parameter, 'delivery'),
+                    eq(SignalStatistics_Table.value, 'served'),
+                ),
+            );
+        return count?.value ?? 0;
+    };
+    const servedBeforeRetry = await countServed(second.signalIds[0]!);
+    const replay = await issueFrozenReviewBatch(
+        frozen.reviewSessionId,
+        owner,
+        secondKey,
+        assignmentB!.agentAssignmentId,
+    );
+    assert.deepEqual(replay, second);
+    assert.equal(await countServed(second.signalIds[0]!), servedBeforeRetry);
+
+    // Owner A holds a transaction lock; a second A issuance must wait for
+    // the owner BEFORE taking any scoring lock or touching its review.
+    // Unrelated B can issue DISJOINT signals in the meantime. This would
+    // time out with a global issuance scoring mutex.
+    const nextSignalCountBefore = await countServed(ids.signals[10]!);
+    const unrelated = await newSelection(another, {
+        setId: undefined,
+        signalIds: ids.signals.slice(30, 32),
+        batchSize: 10,
+    });
+    let unlockOwner!: () => void;
+    let ownerLocked!: () => void;
+    const blocker = new Promise<void>((resolve) => {
+        unlockOwner = resolve;
+    });
+    const acquired = new Promise<void>((resolve) => {
+        ownerLocked = resolve;
+    });
+    const held = db.transaction(async (tx) => {
+        await getContributionEntitlementInTransaction(tx, owner);
+        ownerLocked();
+        await blocker;
+    });
+    let pending: ReturnType<typeof issueFrozenReviewBatch> | undefined;
+    try {
+        await acquired;
+        const key = randomUUID();
+        pending = issueFrozenReviewBatch(frozen.reviewSessionId, owner, key, assignmentA!.agentAssignmentId);
+        let completedWhileLocked = false;
+        void pending.then(
+            () => {
+                completedWhileLocked = true;
+            },
+            () => {
+                completedWhileLocked = true;
+            },
+        );
+        const unrelatedKey = randomUUID();
+        const result = await Promise.race([
+            issueFrozenReviewBatch(unrelated.reviewSessionId, another, unrelatedKey).then((value) => ({ value })),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
+        ]);
+        assert.ok(result, 'unrelated owner must not wait for this owner or a global issuance lock');
+        assert.equal(result.value.signalIds.length, 2);
+        assert.equal(completedWhileLocked, false, "owner lock blocks this owner's next batch");
+    } finally {
+        unlockOwner();
+        await held;
+    }
+    const next = await pending!;
+    assert.equal(next.signalIds.length, 1);
+    const [check] = await db
+        .select({ revision: ReviewChecks_Table.signalRevisionId })
+        .from(ReviewChecks_Table)
+        .where(eq(ReviewChecks_Table.signalDeliveryId, next.requestId));
+    assert.ok(check?.revision, 'the next batch still pins the exact published revision');
+    assert.equal(await countServed(next.signalIds[0]!), nextSignalCountBefore + 1);
 });

@@ -1,11 +1,5 @@
-export {
-    McpSignal_Schema,
-    McpProjectContext_Schema,
-    McpSignalQuery_Schema,
-    McpSignalDelivery_Schema,
-    McpTechnologyFacet_Schema,
-} from './common';
-export type { McpSignal, McpProjectContext, McpSignalQuery, McpSignalDelivery } from './common';
+export { McpSignal_Schema, McpProjectContext_Schema, McpSignalQuery_Schema, McpTechnologyFacet_Schema } from './common';
+export type { McpSignal, McpProjectContext, McpSignalQuery } from './common';
 
 export { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 export type { GetSets_Input, GetSets_Output } from './getSets';
@@ -21,19 +15,6 @@ export type { ReportRequired_Error } from './reportRequired';
 
 export { MCP_TOOL_DEFINITIONS, IRON_BRO_MCP_INSTRUCTIONS } from './tools';
 export type { McpToolName } from './tools';
-
-export { ReporterPersona_Schema, ReporterPersona_Validation_Schema } from './reporterPersona';
-export {
-    ReporterProfile_Agent_Schema,
-    ReporterProfile_Public_Schema,
-    GetReporterProfile_Input_Schema,
-    GetReporterProfile_Output_Schema,
-    CreateReporterProfile_Input_Schema,
-    CreateReporterProfile_Output_Schema,
-    UpdateReporterProfile_Input_Schema,
-} from './reporterProfile';
-
-export type { CreateReporterProfile_Input, GetReporterProfile_Output } from './reporterProfile';
 
 export {
     ReviewProfileConfig_Schema,
@@ -52,7 +33,6 @@ export type {
 } from './reviewProfiles';
 
 // Only review-first schemas are supported in the public MCP contract surface.
-// Retired issuance/completion schemas are deliberately isolated to testing/legacy.
 export {
     GetReviewSession_Input_Schema,
     GetReviewSession_Output_Schema,
@@ -155,3 +135,11 @@ export type {
     GetPendingSignals_Input,
     CloseReview_Input,
 } from './reviewSessions';
+
+export * from './signalDiscussions';
+
+export { AnonymizeReviewSession_Input_Schema, AnonymizeReviewSession_Output_Schema } from './reviewSessions';
+export type { AnonymizeReviewSession_Input, AnonymizeReviewSession_Output } from './reviewSessions';
+
+export { GetReviewSessionResults_Input_Schema, GetReviewSessionResults_Output_Schema } from './reviewResults';
+export type { GetReviewSessionResults_Input, GetReviewSessionResults_Output } from './reviewResults';

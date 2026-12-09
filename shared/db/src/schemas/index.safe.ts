@@ -22,15 +22,9 @@ export * from './generated/subscription.schema';
 export * from './reviewReport.schema';
 export * from './modelProvenance.schema';
 export { containsLikelyPrivateContent } from './disclosureSafety';
-export {
-    SignalAttribution_Schema,
-    SignalSupportingPublication_Schema,
-    SignalReporter_Schema,
-} from './signalAttribution.schema';
-export type { SignalAttribution, SignalSupportingPublication, SignalReporter } from './signalAttribution.schema';
+export { SignalAttribution_Schema, SignalSupportingPublication_Schema } from './signalAttribution.schema';
+export type { SignalAttribution, SignalSupportingPublication } from './signalAttribution.schema';
 export { SignalAuthoring_Schema, SignalProposalAuthoring_Schema } from './signalAuthoring.schema';
-
-export * from './generated/reporterProfile.schema';
 
 export * from './generated/privateSignalSet.schema';
 export * from './generated/privateSignalSetMember.schema';

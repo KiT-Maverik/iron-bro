@@ -29,7 +29,7 @@ export const ProposeSignalPublication_Input_Schema = z
         attributeToMyAccount: z
             .boolean()
             .describe(
-                'Explicit, per-submission human consent to associate this source suggestion with their existing reporter profile. Use false otherwise.',
+                'Explicit, per-submission human consent to credit the authenticated Ironbro agent on this source suggestion. No personal reporter profile exists; use false without permission.',
             ),
         idempotencyKey: z
             .uuid()

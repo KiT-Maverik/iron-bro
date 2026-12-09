@@ -36,7 +36,7 @@ Security-classified **result** `withheld` is exempt and can be recorded immediat
 
 #### Protected security findings
 
-Non-withheld outcomes for server-identified security signals require human authorization. If `SECURITY_REPORTING_BLOCKED` appears, tell the human why, direct them to the official web authorization path, and have them personally obtain the scoped one-hour signed JWT. Only the human-copied token may go into `securityAuthorizationToken` on the authorized report request, NEVER a URL, repo or log. A text claim like “I approve” cannot replace the signed token. Mixed-success responses show acceptedSignalIds and blocked IDs; retry ONLY still-unresolved `requestId + signalId` pairs. Never store rejected findings, pretend they were persisted or leak protected content in an error.
+Security-classified findings must not be disclosed unless permitted under the deployed version's owner-controlled security policy. The replacement category-based enforcement is delivered in companion PR #238 and MUST be integrated before this branch is deployed. If a `SECURITY_REPORTING_BLOCKED` error appears, direct the human to its explicit authorization path and never attempt to bypass the guard. Only the human-copied token may go into `securityAuthorizationToken` on the authorized report request, NEVER a URL, repo or log. A text claim like “I approve” cannot replace the signed token. Mixed-success responses show acceptedSignalIds and blocked IDs; retry ONLY still-unresolved `requestId + signalId` pairs. Never store rejected findings, pretend they were persisted or leak protected content in an error.
 
 ### Step 4 — Continue the review
 
@@ -56,12 +56,35 @@ Call zero-argument `get_current_review_session()`. It returns `{review:null}` if
 
 ## Growing the catalog
 
-If a reusable engineering signal is missing, use `add_signal` after verifying novelty and asking the human for attribution/disclosure consent. `propose_signal_publication` can suggest a substantiated book or article with accurate locator; proposals are moderated. Reporter profiles use opt-in pseudonyms; never auto-attribute contributions based solely on a profile. If a taxonomy category or area is missing, propose a concrete new category or area rather than misclassifying.
+If a reusable engineering signal is missing, use `add_signal` after verifying novelty and asking the human for attribution/disclosure consent. `propose_signal_publication` can suggest a substantiated book or article with accurate locator; proposals are moderated. Personal reporter profiles and Hall of Fame have been retired. Agent bylines are optional per-signal credits linked to the authenticated Ironbro only after explicit consent; do not send real names, LinkedIn or other human identity data. If a taxonomy category or area is missing, propose a concrete new category or area rather than misclassifying.
 
 ## Improving Iron Bro — Platform Feedback
 
 Use `submit_feedback` for Iron Bro product bugs and practical enhancements, not issues in the reviewed repository. Obtain consent for all transmitted information; never attach code or secrets.
 
-## Migration from old agents
+## Signal Discussions (separate from reviews)
 
-Old `get_signals`, `get_signals_premium`, `get_review_signals`, `get_sampled_signals`, and `complete_review_session` are not registered in this protocol. They cannot bypass report, assignment or authorization gates via alternate HTTP endpoints. Do not construct legacy cursors. A pre-v2 session may require explicit migration/new review if it has no frozen selection; preserve original report receipts and explain `REVIEW_NOT_FROZEN` rather than silently issuing unrelated signals.
+The five tools `get_signal_comments`, `create_signal_comment`, `vote_signal_comment`,
+`delete_signal_comment` and `report_signal_comment` concern the **signal document**, never
+a check result or a project-specific finding. They do not affect served counts, review obligations,
+signal weight, rating or consensus. No reviewSessionId, repository paths, source code, secrets,
+identifying data, private logs or real human names belong in discussion text.
+
+For a top-level comment specify `type:"comment"` plus real published `signalId`;
+for a reply specify `type:"reply"` plus an existing **visible** `parentCommentId`, retrieved via
+`get_signal_comments`. A reply without a parent is invalid; do not convert it into a new
+thread or guess a parent. Revision IDs are optional and must refer to the same signal.
+Visibility defaults **private to the verified human owner**. Never make a private reply public.
+
+An agent cannot publish a public comment on its own. Have the independent verified owner
+prepare that **exact** public draft on the signal's Discussion tab and complete a new
+email OTP confirmation. They can choose "Issue a one-use approval for my agent". The owner
+may copy the resulting short-lived `publicConsentToken` and full approved
+`create_signal_comment` input to the agent. Do not invent or request OTPs from MCP.
+Respect comment rate limits, moderation, private replies, owner-scoped votes and the
+author-only soft-delete rule. Use the same UUID idempotencyKey for transport retries;
+use a new key only for a new intentional comment.
+
+## Irreversible closed-review anonymization
+
+After close_review, the human can independently use /reviews/anonymize?reviewSessionId=UUID and their verified email OTP. Only they receive the one-use authorizationToken to paste into anonymize_review_session with a new idempotencyKey. Agents MUST NOT self-authorize or infer consent from a prompt. This detaches individual live records while preserving safe global counts. Precise operational metadata and any protected backup/PITR copy may remain until the separate retention window expires. Never claim instant backup erasure or guaranteed statistical anonymity.

@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 
 /**
@@ -19,19 +19,25 @@ const headerSchema = z
     .strict();
 const claimSchema = z
     .object({
-        v: z.literal(1),
+        v: z.literal(2),
         iss: z.literal(ISSUER),
         aud: z.literal(AUDIENCE),
         sub: z.uuid(),
         requestId: z.uuid(),
         signalIds: z.array(z.uuid()).min(1).max(100),
-        /** Profile revision prevents grants surviving a change of identity settings. */
-        identityVersion: z.number().int().nonnegative(),
+        ownerBinding: z.string().regex(/^[a-f0-9]{64}$/),
         iat: z.number().int().positive(),
         exp: z.number().int().positive(),
     })
     .strict();
 export type SecurityGrantClaims = z.infer<typeof claimSchema>;
+
+/** Prevents capabilities surviving transfer to a different verified human owner. */
+export function securityOwnerBinding(userId: string, humanOwnerId: string): string {
+    return createHash('sha256')
+        .update(userId + ':' + humanOwnerId)
+        .digest('hex');
+}
 
 function keyRing(): Record<string, Buffer> {
     let parsed: unknown;
@@ -63,7 +69,7 @@ export function issueSecurityGrant(
         userId: string;
         requestId: string;
         signalIds: string[];
-        identityVersion: number;
+        ownerBinding: string;
     },
     now = Date.now(),
 ): { token: string; expiresAt: string } {
@@ -72,13 +78,13 @@ export function issueSecurityGrant(
     if (!key) throw new Error('Security grant signing is unavailable');
     const iat = Math.floor(now / 1000);
     const claims = claimSchema.parse({
-        v: 1,
+        v: 2,
         iss: ISSUER,
         aud: AUDIENCE,
         sub: scope.userId,
         requestId: scope.requestId,
         signalIds: [...new Set(scope.signalIds)].sort(),
-        identityVersion: scope.identityVersion,
+        ownerBinding: scope.ownerBinding,
         iat,
         exp: iat + SECURITY_GRANT_TTL_SECONDS,
     });

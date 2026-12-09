@@ -30,7 +30,6 @@ export const extraSamples = [
         exceptions:
             'A larger component or file is justified when its behavior and local subcomponents are cohesive and splitting would add needless indirection.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-474800000001',
@@ -59,7 +58,6 @@ export const extraSamples = [
             'Keep transient records in appropriate issues, pull requests, review comments or artifacts; retain repository documents when they serve durable specification, evidence, compliance or operational purposes.',
         exceptions: 'Committed reports are justified when they are durable source evidence or specifications.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-545900000001',
@@ -88,7 +86,6 @@ export const extraSamples = [
         recommendations: 'Repair type definitions and checked boundaries instead of asserting away mismatches.',
         exceptions: 'Constrained interoperable boundaries and `as const` can be appropriate.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-544c00000001',
@@ -119,7 +116,6 @@ export const extraSamples = [
         exceptions:
             'AST parsing is appropriate for syntax-aware edits or analysis that genuinely require an AST. The concern is unnecessary custom parsing, not legitimate use of the TypeScript compiler API or established codemods.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-434900000002',
@@ -149,7 +145,6 @@ export const extraSamples = [
             "Define progressive gates: cheap feedback during drafting, broader checks at review or development integration, and complete required checks at the production or release boundary. Choose concrete checks based on the project's risks and contracts; keep full validation available on demand when needed.",
         exceptions: 'High-risk changes may need stringent checks on every relevant commit.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-534500000010',
@@ -176,7 +171,6 @@ export const extraSamples = [
             'Choose restrictive production defaults and require explicit opt-in to unsafe development behavior.',
         exceptions: 'Temporary explicit overrides may be needed in isolated authorized environments.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-544500000002',
@@ -208,6 +202,5 @@ export const extraSamples = [
         exceptions:
             'Integration and end-to-end tests legitimately exercise multiple interacting units when their combined behavior is the intended guarantee. Multiple assertions may establish one cohesive contract; atomicity does not mean one assertion per test.',
         supportingPublications: [],
-        reporter: null,
     },
 ] satisfies PublicSignal[];

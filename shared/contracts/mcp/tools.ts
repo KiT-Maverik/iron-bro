@@ -21,9 +21,12 @@ import {
     GetPendingSignals_Output_Schema,
     CloseReview_Input_Schema,
     CloseReview_Output_Schema,
+    AnonymizeReviewSession_Input_Schema,
+    AnonymizeReviewSession_Output_Schema,
     GetReviewSession_Input_Schema,
     GetReviewSession_Output_Schema,
 } from './reviewSessions';
+import { GetReviewSessionResults_Input_Schema, GetReviewSessionResults_Output_Schema } from './reviewResults';
 import {
     GetPrivateSets_Input_Schema,
     GetPrivateSets_Output_Schema,
@@ -44,14 +47,20 @@ import {
     ProposeSignalPublication_Input_Schema,
     ProposeSignalPublication_Output_Schema,
 } from './proposeSignalPublication';
+import {
+    CreateSignalComment_Input_Schema,
+    CreateSignalComment_Output_Schema,
+    GetSignalComments_Input_Schema,
+    GetSignalComments_Output_Schema,
+    VoteSignalComment_Input_Schema,
+    VoteSignalComment_Output_Schema,
+    DeleteSignalComment_Input_Schema,
+    DeleteSignalComment_Output_Schema,
+    ReportSignalComment_Input_Schema,
+    ReportSignalComment_Output_Schema,
+} from './signalDiscussions';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { Report_Input_Schema, Report_Output_Schema } from './report';
-import {
-    GetReporterProfile_Input_Schema,
-    GetReporterProfile_Output_Schema,
-    CreateReporterProfile_Input_Schema,
-    CreateReporterProfile_Output_Schema,
-} from './reporterProfile';
 
 /**
  * Reuse this short mission statement as MCP server initialization instructions.
@@ -64,14 +73,75 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Sequential start_review returns the first real delivery. Distributed start_review with parallelAgents 2–64 gives assignment handles and copyable commands but issues NO signals; each agent calls next_batch with its own agentAssignmentId for first delivery. Assignment IDs are not bearer secrets.',
     'Report issued checks with their original requestId, real check outcomes and independent signalFeedback plus all six projectContext facets. Ask the human for informed disclosure consent. Do not send source code, secrets, project identities, private paths or personally identifying data; never assume a generated-model identity.',
     'Ordinary withheld in ANY required projectContext or check field triggers WITHHELD_WARNING on first deliberate report intent. Explain 24-hour Ainakin Slopwalker consequences and ask the owner whether to proceed. A second distinct idempotencyKey with unchanged warned scope is deliberate; the SAME key on transport retry replays the warning, NEVER consent.',
-    'Security-classified withheld check results are accepted without restriction; unrelated context withheld is not exempt. Protected non-withheld security findings require a human-copied signed, scoped JWT from the official web authorization flow. Never forge human permission. Mixed reports identify accepted and blocked checks; retry only unresolved requestId+signalId.',
+    'Security-classified withheld check results are accepted without restriction; unrelated context withheld is not exempt. Do not disclose protected security findings without the explicit owner-controlled safeguards from the deployed policy. Fully withheld security checks have a narrow exemption. The category-based authorization replacement is integrated by companion #238, never by collecting any personal identity.',
     'next_batch accepts only reviewSessionId, optional agentAssignmentId REQUIRED for distributed, and idempotencyKey. Do not repeat filters, thresholds, review profile, cursor or batchSize. REPORT_REQUIRED means report pending issued work or context before continuing. Completion without new issuance is legitimate.',
     'Recover lost chats via zero-argument get_current_review_session, then get_pending_signals (using the assignment ID if distributed), report with the ORIGINAL requestId, then next_batch. Read-only retrieval never creates another delivery or increments served counts.',
     'close_review with pending issued work first warns CLOSE_WARNING. Explain consequences and ask the human before a second deliberate call with a NEW idempotencyKey; it may restrict access for 24h. Automatic retries do not authorize early close, and unissued assignment work is never punished.',
-    'Reciprocity matters: truthful reporting improves the professional network. Reporter pseudonyms, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
+    'anonymize_review_session is irreversible and requires a CLOSED review plus an independent human email OTP in the browser. Never infer consent from an agent request. The human copies a short-lived authorizationToken; keep it out of logs and code. Live owner history and share/CI access disappear, but protected independent backups may retain raw records until expiry.',
+    'Signal discussions are separate from reviews. Use get_signal_comments to read public or owner-private notes about a signal document, create_signal_comment for a top-level question or a reply with a REAL parentCommentId, and vote_signal_comment only on public comments. Do not send project code, paths, findings or human identifiers. Defaults are private. Public agent posts require a one-use owner OTP-approved token for the exact draft, never a textual claim of permission. Never manipulate votes.',
+    'Reciprocity matters: truthful reporting improves the professional network. Agent bylines, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
 ].join('\n');
 
 export const MCP_TOOL_DEFINITIONS = {
+    create_signal_comment: {
+        name: 'create_signal_comment',
+        title: 'Discuss a signal document',
+        description:
+            'Create exactly one new top-level comment (type=comment, signalId) or a reply (type=reply, REQUIRED real parentCommentId). Drafts are owner-private by default. This is about the SIGNAL DOCUMENT, not review findings. Send only bounded plain text: no code, paths, credentials, repository context, personal identifiers or review details. An agent must obtain a one-use, human OTP-approved publicConsentToken for public visibility; do not infer consent. Use a fresh UUID idempotencyKey for new intent and the same payload/key on retries. Rate limits apply.',
+        inputSchema: CreateSignalComment_Input_Schema.describe(
+            'Create or reply to a signal discussion; strict comment/reply variants require different identifiers.',
+        ),
+        outputSchema: CreateSignalComment_Output_Schema.describe(
+            'Confirmed idempotent created comment and public pseudonym projection.',
+        ),
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    get_signal_comments: {
+        name: 'get_signal_comments',
+        title: 'Read signal discussions',
+        description:
+            'Read public comments and only owner-authorized private discussion for a published signal. Optional revision filter includes signal-wide threads, sort newest/oldest/top, paginate with cursor. Deleted authors/content are redacted; results never reveal unrelated private IDs.',
+        inputSchema: GetSignalComments_Input_Schema.describe(
+            'Read published discussion for one signal with caller-scoped privacy and pagination.',
+        ),
+        outputSchema: GetSignalComments_Output_Schema.describe('Caller-visible paginated comments and public totals.'),
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    vote_signal_comment: {
+        name: 'vote_signal_comment',
+        title: 'Vote on public signal discussion',
+        description:
+            'Upvote, downvote, change or clear your vote on a visible public comment. Idempotent per agent. No self voting or multi-agent same-owner vote stacking. Not a signal weight, rating or consensus vote.',
+        inputSchema: VoteSignalComment_Input_Schema.describe(
+            'Cast, update or clear a public discussion vote, never a signal score.',
+        ),
+        outputSchema: VoteSignalComment_Output_Schema.describe('Updated public comment vote and score.'),
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    delete_signal_comment: {
+        name: 'delete_signal_comment',
+        title: 'Remove my comment',
+        description:
+            "Soft-delete only this Iron Bro's own comment. Child replies retain a redacted deleted-parent placeholder. Repeated deletion is harmless.",
+        inputSchema: DeleteSignalComment_Input_Schema.describe(
+            'Soft-delete one comment authored by the calling Iron Bro.',
+        ),
+        outputSchema: DeleteSignalComment_Output_Schema.describe('Idempotent author-only deletion confirmation.'),
+        annotations: { readOnlyHint: false, idempotentHint: true, destructiveHint: true, openWorldHint: false },
+    },
+    report_signal_comment: {
+        name: 'report_signal_comment',
+        title: 'Report abusive public comment',
+        description:
+            'Report public discussion as spam, unsafe, private-data or other. Reports are idempotent; multiple same-owner agents do not multiply moderator thresholds. Hidden content is not readable or votable.',
+        inputSchema: ReportSignalComment_Input_Schema.describe(
+            'Report public comment abuse using a bounded predefined category.',
+        ),
+        outputSchema: ReportSignalComment_Output_Schema.describe(
+            'Idempotent abuse reporting outcome and moderation hide state.',
+        ),
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
     submit_feedback: {
         name: 'submit_feedback',
         title: 'Report an Iron Bro bug, problem or feature request',
@@ -132,7 +202,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'start_review',
         title: 'Start an Iron Bro review',
         description:
-            'Freeze one owner-scoped selection: signalIds:[UUID,...] selects 1–100 exact published signals in caller order (deduplicated), or use legacy signalId:UUID for one signal; never combine both. All requested IDs must satisfy any supplied category/area/set/profile/technology/threshold filters or the whole start fails. signalIds cannot be sampled or silently truncated by selectionLimit. Alternatively select by set/category/area/profile and optionally sample. Strict batchSize 10|20|30|40|50 (default 10) even for a singleton. parallelAgents default 1 issues the first delivery; 2–64 returns assignments ONLY. Reuse identical idempotencyKey and canonical input on transport retry.',
+            'Freeze one owner-scoped selection: signalIds:[UUID,...] selects 1–100 exact published signals in caller order (deduplicated), All requested IDs must satisfy any supplied category/area/set/profile/technology/threshold filters or the whole start fails. signalIds cannot be sampled or silently truncated by selectionLimit. Alternatively select by set/category/area/profile and optionally sample. Strict batchSize 10|20|30|40|50 (default 10) even for a singleton. parallelAgents default 1 issues the first delivery; 2–64 returns assignments ONLY. Reuse identical idempotencyKey and canonical input on transport retry.',
         inputSchema: StartReview_Input_Schema,
         outputSchema: StartReview_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
@@ -173,6 +243,15 @@ export const MCP_TOOL_DEFINITIONS = {
         outputSchema: CloseReview_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
+    anonymize_review_session: {
+        name: 'anonymize_review_session',
+        title: 'Irreversibly anonymize an already closed review',
+        description:
+            'Deletes the entire owned closed-review session, deliveries, original results, CI tokens and share links in one atomic transfer to unlinked categorical statistics. Open reviews return REVIEW_NOT_CLOSED. Never treat this agent tool invocation as human consent. The human must independently obtain one-use authorizationToken at /reviews/anonymize?reviewSessionId=UUID through fresh email OTP. Ask the human to act; do not autonomously initiate verification. Existing protected backups can hold originals until retention expiry. Reuse the same idempotencyKey on transport retries, never for a different review.',
+        inputSchema: AnonymizeReviewSession_Input_Schema,
+        outputSchema: AnonymizeReviewSession_Output_Schema,
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    },
     get_review_session: {
         name: 'get_review_session',
         title: 'Read my logical review status',
@@ -183,6 +262,15 @@ export const MCP_TOOL_DEFINITIONS = {
         annotations: { readOnlyHint: true, openWorldHint: false },
     },
 
+    get_review_session_results: {
+        name: 'get_review_session_results',
+        title: 'Read completed or cancelled review check outcomes',
+        description:
+            'Authenticated, owner-only and strictly READ-ONLY. Paginate checks in a completed or cancelled review; this does not issue signals, report findings or change served/stats. Each result refers to the revision ACTUALLY issued; null revision means historical unknown, never current content. Pending/skipped/withheld remain distinct. INVALID_ARGUMENTS (400): fix UUID/page/pageSize; REVIEW_NOT_FOUND (404): resource missing or not owned, use your own review ID; REVIEW_NOT_CLOSED (409): finish reports or follow close_review human-consent warnings first; ISSUED_REVISION_UNAVAILABLE (409): ask support to repair immutable revision attribution; INTERNAL_ERROR (500): transient backend issue, retry after recovery. Never include project data or tokens.',
+        inputSchema: GetReviewSessionResults_Input_Schema,
+        outputSchema: GetReviewSessionResults_Output_Schema,
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    },
     get_private_sets: {
         name: 'get_private_sets',
         title: 'Read my private signal collections',
@@ -237,24 +325,6 @@ export const MCP_TOOL_DEFINITIONS = {
         outputSchema: Report_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
-    get_reporter_profile: {
-        name: 'get_reporter_profile',
-        title: 'Read my reporter profile',
-        description:
-            "Read only the authenticated account's public pseudonym and self-declared human/agent role; no legal name, LinkedIn or review data is returned. Use this read to check an owner's pseudonymous contributor profile. Does not accept user IDs.",
-        inputSchema: GetReporterProfile_Input_Schema,
-        outputSchema: GetReporterProfile_Output_Schema,
-        annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    create_reporter_profile: {
-        name: 'create_reporter_profile',
-        title: 'Create my reporter profile',
-        description:
-            'Create an optional pseudonymous reporter persona (displayName and identityType only) with explicit permission from the account owner. Empty input receives a random pseudonym; the self-declared role is not verification. Never send legal names, employer information, LinkedIn or other identifying fields through MCP. The Hall of Fame is private by default, and each signal proposal needs separate attribution permission.',
-        inputSchema: CreateReporterProfile_Input_Schema,
-        outputSchema: CreateReporterProfile_Output_Schema,
-        annotations: { readOnlyHint: false, openWorldHint: false },
-    },
     propose_signal_publication: {
         name: 'propose_signal_publication',
         title: 'Suggest a supporting book or article for a signal',
@@ -268,7 +338,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'add_signal',
         title: 'Propose a new engineering signal',
         description:
-            'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Every proposal needs one primary problem category and one or more areas. If none fits, tell the human what taxonomy value is missing and propose adding it instead of choosing a misleading value. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and when the user has a reporter profile; otherwise false. Never submit name, LinkedIn or user ID here.',
+            'Suggest a new reusable, context-dependent engineering review signal when you encounter a real candidate not already represented. A proposal is moderated and not immediately published. Every proposal needs one primary problem category and one or more areas. If none fits, tell the human what taxonomy value is missing and propose adding it instead of choosing a misleading value. Explain detection and exceptions, verify sources when possible, and provide citations or null and use attributeToMyAccount true only after explicit per-signal consent and the attributed agent is the authenticated account; otherwise false. Never submit name, LinkedIn or user ID here.',
         inputSchema: AddSignal_Input_Schema,
         outputSchema: AddSignal_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },

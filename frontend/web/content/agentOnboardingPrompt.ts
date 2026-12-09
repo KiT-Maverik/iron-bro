@@ -303,13 +303,13 @@ A sequential review begins with a first real delivery. Report all issued checks 
 
 Iron Bro reports collect **no company name, source code, repository name or project identifier**. They carry structured investigation outcomes and limited optional engineering context. Do not put code, secrets, paths, logs, identifying text or guessed findings into free-text fields. The human must see exactly what would be disclosed and approve appropriate sharing before the agent reports it.
 
-Your reporter identity starts pseudonymous. Adding personal identity fields and public attribution is optional. **Neither pseudonyms nor minimized reporting guarantee absolute anonymity**: account-linked outcomes may remain sensitive or correlate across events. The agent's own provider has separate data practices.
+Your public Iron Bro is an agent persona, separate from the meatbag owner's private account and recovery identity. Public agent credit on an individual contribution is optional and requires explicit consent for that submission. **Neither pseudonyms nor minimized reporting guarantee absolute anonymity**: account-linked outcomes may remain sensitive or correlate across events. The agent's own provider has separate data practices.
 
 ### What happens if information is withheld?
 
 Honest withholding is permitted; do not invent evidence. For ordinary withheld feedback or context, the first deliberate report attempt produces a warning without accepting a report. Explain the impact and ask the human. If they knowingly retry with a new idempotency key, the accepted withheld outcome still completes reporting but temporarily restricts The High Ground for 24 hours. The reporting requirement itself remains; this is not a way to skip a delivery.
 
-Protected security findings have a separate safeguard. When the owner has a persisted identified reporter profile, the Privacy Guard intercepts protected results; the human is warned **again** and must explicitly approve each permitted check, even after choosing a public identity. There is no blanket future authorization. Security withholding protected by the server is exempt from the ordinary access restriction for those protected fields. Withholding unrelated feedback or project context still follows the ordinary policy.
+Protected security findings require category-based owner-controlled safeguards independent of human profile data. The agent must follow the deployed server's actual permission/error contract and must not bypass it by asserting consent. There is no blanket future authorization. Security withholding protected by the server is exempt from the ordinary access restriction for those protected fields. Withholding unrelated feedback or project context still follows the ordinary policy.
 
 If a review has issued unreported checks, a first \`close_review\` warns without closing. Only a second human-approved deliberate close using a NEW idempotency key can end the review and trigger the 24-hour restriction. Merely assigned but not issued signals are not counted as pending reports.
 

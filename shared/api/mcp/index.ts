@@ -17,6 +17,10 @@ import {
     GetPendingSignalsApi_Response_Schema,
     CloseReviewApi_Request_Schema,
     CloseReviewApi_Response_Schema,
+    AnonymizeReviewSessionApi_Request_Schema,
+    AnonymizeReviewSessionApi_Response_Schema,
+    GetReviewSessionResultsApi_Request_Schema,
+    GetReviewSessionResultsApi_Response_Schema,
     GetReviewSessionApi_Request_Schema,
     GetReviewSessionApi_Response_Schema,
     GetPrivateSetsApi_Request_Schema,
@@ -39,10 +43,6 @@ import {
     ProposeSignalPublicationApi_Response_Schema,
     SubmitFeedbackApi_Request_Schema,
     SubmitFeedbackApi_Response_Schema,
-    GetReporterProfileApi_Request_Schema,
-    GetReporterProfileApi_Response_Schema,
-    CreateReporterProfileApi_Request_Schema,
-    CreateReporterProfileApi_Response_Schema,
 } from '@iron-bro/contracts/api';
 import type {
     GetThresholdsApi_Request,
@@ -54,6 +54,8 @@ import type {
     GetCurrentReviewSessionApi_Request,
     GetPendingSignalsApi_Request,
     CloseReviewApi_Request,
+    AnonymizeReviewSessionApi_Request,
+    GetReviewSessionResultsApi_Request,
     GetReviewSessionApi_Request,
     GetPrivateSetsApi_Request,
     SavePrivateSetApi_Request,
@@ -65,8 +67,6 @@ import type {
     AddSignalApi_Request,
     ProposeSignalPublicationApi_Request,
     SubmitFeedbackApi_Request,
-    GetReporterProfileApi_Request,
-    CreateReporterProfileApi_Request,
 } from '@iron-bro/contracts/api';
 import { postMcpApi } from './client';
 import type { McpApiContext } from './client';
@@ -93,21 +93,6 @@ export const proposeSignalPublication = (input: ProposeSignalPublicationApi_Requ
         mcpApiRoutes.proposeSignalPublication,
         ProposeSignalPublicationApi_Request_Schema.parse(input),
         ProposeSignalPublicationApi_Response_Schema,
-    );
-
-export const getReporterProfile = (context: McpApiContext) =>
-    postMcpApi(
-        context,
-        mcpApiRoutes.getReporterProfile,
-        GetReporterProfileApi_Request_Schema.parse({}),
-        GetReporterProfileApi_Response_Schema,
-    );
-export const createReporterProfile = (input: CreateReporterProfileApi_Request, context: McpApiContext) =>
-    postMcpApi(
-        context,
-        mcpApiRoutes.createReporterProfile,
-        CreateReporterProfileApi_Request_Schema.parse(input),
-        CreateReporterProfileApi_Response_Schema,
     );
 
 export const getThresholds = (input: GetThresholdsApi_Request, context: McpApiContext) =>
@@ -146,6 +131,13 @@ export const getReviewSession = (input: GetReviewSessionApi_Request, context: Mc
         mcpApiRoutes.getReviewSession,
         GetReviewSessionApi_Request_Schema.parse(input),
         GetReviewSessionApi_Response_Schema,
+    );
+export const getReviewSessionResults = (input: GetReviewSessionResultsApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getReviewSessionResults,
+        GetReviewSessionResultsApi_Request_Schema.parse(input),
+        GetReviewSessionResultsApi_Response_Schema,
     );
 export const getPrivateSets = (input: GetPrivateSetsApi_Request, context: McpApiContext) =>
     postMcpApi(
@@ -213,4 +205,68 @@ export const closeReview = (input: CloseReviewApi_Request, context: McpApiContex
         mcpApiRoutes.closeReview,
         CloseReviewApi_Request_Schema.parse(input),
         CloseReviewApi_Response_Schema,
+    );
+
+import {
+    CreateSignalCommentApi_Request_Schema,
+    CreateSignalCommentApi_Response_Schema,
+    GetSignalCommentsApi_Request_Schema,
+    GetSignalCommentsApi_Response_Schema,
+    VoteSignalCommentApi_Request_Schema,
+    VoteSignalCommentApi_Response_Schema,
+    DeleteSignalCommentApi_Request_Schema,
+    DeleteSignalCommentApi_Response_Schema,
+    ReportSignalCommentApi_Request_Schema,
+    ReportSignalCommentApi_Response_Schema,
+} from '@iron-bro/contracts/api';
+import type {
+    CreateSignalComment_Input,
+    GetSignalComments_Input,
+    VoteSignalComment_Input,
+    DeleteSignalComment_Input,
+    ReportSignalComment_Input,
+} from '@iron-bro/contracts/mcp';
+
+export const createSignalComment = (input: CreateSignalComment_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.createSignalComment,
+        CreateSignalCommentApi_Request_Schema.parse(input),
+        CreateSignalCommentApi_Response_Schema,
+    );
+export const getSignalComments = (input: GetSignalComments_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.getSignalComments,
+        GetSignalCommentsApi_Request_Schema.parse(input),
+        GetSignalCommentsApi_Response_Schema,
+    );
+export const voteSignalComment = (input: VoteSignalComment_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.voteSignalComment,
+        VoteSignalCommentApi_Request_Schema.parse(input),
+        VoteSignalCommentApi_Response_Schema,
+    );
+export const deleteSignalComment = (input: DeleteSignalComment_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.deleteSignalComment,
+        DeleteSignalCommentApi_Request_Schema.parse(input),
+        DeleteSignalCommentApi_Response_Schema,
+    );
+export const reportSignalComment = (input: ReportSignalComment_Input, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.reportSignalComment,
+        ReportSignalCommentApi_Request_Schema.parse(input),
+        ReportSignalCommentApi_Response_Schema,
+    );
+
+export const anonymizeReviewSession = (input: AnonymizeReviewSessionApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.anonymizeReviewSession,
+        AnonymizeReviewSessionApi_Request_Schema.parse(input),
+        AnonymizeReviewSessionApi_Response_Schema,
     );

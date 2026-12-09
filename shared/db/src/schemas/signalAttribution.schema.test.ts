@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import {
-    SignalAttribution_Schema,
-    SignalReporter_Schema,
-    SignalSupportingPublication_Schema,
-} from './signalAttribution.schema.js';
+import { SignalAttribution_Schema, SignalSupportingPublication_Schema } from './signalAttribution.schema.js';
 
 const publication = {
     title: 'A published software-engineering study',
@@ -19,41 +15,16 @@ const reporter = {
 };
 
 describe('signal attribution schemas', () => {
-    test('requires BOTH decisions but allows explicit null for unavailable attribution', () => {
+    test('requires one explicit supporting-publication decision and rejects human reporter fields', () => {
         assert.equal(SignalAttribution_Schema.safeParse({}).success, false);
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null }).success, false);
-        assert.equal(SignalAttribution_Schema.safeParse({ reporter: null }).success, false);
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: undefined, reporter: null }).success,
-            false,
-        );
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: undefined }).success,
-            false,
-        );
-
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [], reporter: null }).success, false);
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: null }).success,
-            true,
-        );
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter: null }).success,
-            true,
-        );
-        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter }).success, true);
-        assert.equal(
-            SignalAttribution_Schema.safeParse({ supportingPublications: [publication], reporter }).success,
-            true,
-        );
-
-        const missing = SignalAttribution_Schema.safeParse({});
-        assert.equal(missing.success, false);
-        if (!missing.success) {
-            assert.deepEqual(missing.error.issues.map((issue) => issue.path.join('.')).sort(), [
-                'reporter',
-                'supportingPublications',
-            ]);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: null }).success, true);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [] }).success, false);
+        assert.equal(SignalAttribution_Schema.safeParse({ supportingPublications: [publication] }).success, true);
+        for (const forbidden of [null, reporter, { firstName: 'Ada' }, {}]) {
+            assert.equal(
+                SignalAttribution_Schema.safeParse({ supportingPublications: null, reporter: forbidden }).success,
+                false,
+            );
         }
     });
 
@@ -87,50 +58,13 @@ describe('signal attribution schemas', () => {
         );
     });
 
-    test('requires a safe personal LinkedIn identifier, not an externally supplied URL', () => {
-        assert.equal(SignalReporter_Schema.safeParse(reporter).success, true);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinId: 'john-smith-123' }).success, true);
-        for (const badId of [
-            '',
-            'ab',
-            '-leading-hyphen',
-            'trailing-hyphen-',
-            'https://linkedin.com/in/person',
-            'https://linkedin.com.evil.example/in/person',
-            'javascript:alert(1)',
-            '../evil',
-            'joe?redirect=https://evil.example',
-            'a'.repeat(101),
-        ]) {
-            assert.equal(SignalReporter_Schema.safeParse({ ...reporter, linkedinId: badId }).success, false);
-        }
-        assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, linkedinUrl: 'https://linkedin.com/in/person' }).success,
-            false,
-        );
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, firstName: '' }).success, false);
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, lastName: ' ' }).success, false);
-        assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, firstName: `Ada${String.fromCharCode(0x202e)}.exe` })
-                .success,
-            false,
-        );
-        assert.equal(
-            SignalReporter_Schema.safeParse({ ...reporter, lastName: `Bob${String.fromCharCode(10)}Evil` }).success,
-            false,
-        );
-        assert.equal(SignalReporter_Schema.safeParse({ ...reporter, unknown: true }).success, false);
-    });
-
     test('normalizes surrounding whitespace without changing metadata semantics', () => {
         const result = SignalAttribution_Schema.parse({
             supportingPublications: [
                 { type: 'article', title: '  Research paper  ', url: '  https://example.org/paper  ' },
             ],
-            reporter: { ...reporter, firstName: '  Ada  ' },
         });
         assert.equal(result.supportingPublications?.[0].title, 'Research paper');
         assert.equal(result.supportingPublications?.[0].url, 'https://example.org/paper');
-        assert.equal(result.reporter?.firstName, 'Ada');
     });
 });

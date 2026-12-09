@@ -27,7 +27,7 @@ test('the supplied prompt includes the official agent resources and privacy boun
     assert.match(prompt, /Ainakin Slopwalker/);
     assert.match(prompt, /The High Ground/);
     assert.match(prompt, /100 selected signals into 10/);
-    assert.match(prompt, /warned \*\*again\*\*/);
+    assert.match(prompt, /category-based owner-controlled safeguards/);
     assert.match(prompt, /get_pending_signals/);
     assert.match(prompt, /24 hours/);
     assert.doesNotMatch(prompt, /\$10|Premium subscription|get_signals_premium/);

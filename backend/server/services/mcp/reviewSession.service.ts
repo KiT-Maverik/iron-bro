@@ -141,7 +141,7 @@ export async function autoCompleteFrozenReview(
         .from(ReviewSessions_Table)
         .where(eq(ReviewSessions_Table.id, reviewSessionId))
         .limit(1);
-    if (!session || session.status !== 'open' || !session.selectionSnapshot) return false;
+    if (!session || session.status !== 'open') return false;
     const assignments = await tx
         .select({
             nextPosition: ReviewAgentAssignments_Table.nextPosition,
@@ -233,7 +233,7 @@ export async function completeReviewSession(
             })
             .from(ReviewAgentAssignments_Table)
             .where(eq(ReviewAgentAssignments_Table.reviewSessionId, row.id));
-        if (!assignments.length && row.selectionSnapshot && row.nextPosition !== row.selectionCount)
+        if (!assignments.length && row.nextPosition !== row.selectionCount)
             throw new McpHttpError(409, 'REVIEW_NOT_EXHAUSTED', 'Not all frozen signals have been issued');
         if (assignments.length) {
             if (assignments.some((assignment) => assignment.nextPosition !== assignment.endPosition))
@@ -245,7 +245,7 @@ export async function completeReviewSession(
         }
         // This is a certification boundary, unlike deliberate early cancellation:
         // ALL issued deliveries must be fully reported (including the six context
-        // facets) in Premium, Free, sequential, distributed and legacy sessions.
+        // facets) in Premium, Free, sequential and distributed sessions.
         const [outstanding] = await tx
             .select({ id: SignalDeliveries_Table.id })
             .from(SignalDeliveries_Table)
@@ -352,11 +352,9 @@ export async function closeReviewSession(
                     })
                     .from(ReviewAgentAssignments_Table)
                     .where(eq(ReviewAgentAssignments_Table.reviewSessionId, row.id));
-                const exhausted = row.selectionSnapshot
-                    ? assignments.length
-                        ? assignments.every((a) => a.nextPosition === a.endPosition)
-                        : row.nextPosition === row.selectionCount
-                    : true;
+                const exhausted = assignments.length
+                    ? assignments.every((a) => a.nextPosition === a.endPosition)
+                    : row.nextPosition === row.selectionCount;
                 const [closed] = await tx
                     .update(ReviewSessions_Table)
                     .set({

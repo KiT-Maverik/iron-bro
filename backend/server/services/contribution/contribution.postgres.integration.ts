@@ -293,7 +293,7 @@ test('concurrent restriction wins: distributed admission waits and is denied', a
         notifyWaiter(await postgresBackendPid(tx));
         await requireContributionCapability(tx, restrictionFirstUser, 'review:create-distributed');
         didCreate = true;
-        await tx.insert(ReviewSessions_Table).values({ userId: restrictionFirstUser });
+        await tx.insert(ReviewSessions_Table).values({ userId: restrictionFirstUser, selectionSnapshot: {} });
     });
     // This must observe the actual waiting row-lock in a second DB connection.
     try {
@@ -325,7 +325,7 @@ test('concurrent admission wins: distributed creation commits before restriction
         assert.equal(decision.tier, 'the-high-ground');
         const [row] = await tx
             .insert(ReviewSessions_Table)
-            .values({ userId: admissionFirstUser })
+            .values({ userId: admissionFirstUser, selectionSnapshot: {} })
             .returning({ id: ReviewSessions_Table.id });
         admittedLocked();
         await admissionMayCommit;
@@ -400,7 +400,7 @@ test('REPEATABLE READ stale snapshot fails 40001 after restriction wins owner lo
             await startAdmission;
             await requireContributionCapability(tx, repeatableReadUser, 'review:create-distributed');
             didCreate = true;
-            await tx.insert(ReviewSessions_Table).values({ userId: repeatableReadUser });
+            await tx.insert(ReviewSessions_Table).values({ userId: repeatableReadUser, selectionSnapshot: {} });
         },
         { isolationLevel: 'repeatable read' },
     );

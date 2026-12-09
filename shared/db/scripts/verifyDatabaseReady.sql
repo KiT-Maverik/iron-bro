@@ -6,15 +6,25 @@ BEGIN
     FOREACH required IN ARRAY ARRAY[
         'users','ironbros','meatbags','agent_credentials','human_stepups',
         'registration_drafts','registration_used_x_posts','registration_funnel_daily','registration_actions',
-        'signals','signal_category_counters','sources','signal_sources',
+        'meatbag_passwords','meatbag_sessions','meatbag_login_otps','meatbag_auth_rates',
+        'agent_web_sessions','meatbag_auth_mail_outbox','account_key_actions',
+        'signals','signal_revisions','signal_category_counters','sources','signal_sources',
         'signal_proposal_sources','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
-        'signal_deliveries','review_ci_tokens','review_checks','technology_aliases',
+        'signal_deliveries','signal_delivery_owner_keys','review_ci_tokens','review_checks','technology_aliases',
         'review_session_statistics','review_lifecycle_intents'
     ] LOOP
         IF to_regclass(required) IS NULL THEN
             RAISE EXCEPTION 'Incomplete Iron Bro database: missing table %', required;
         END IF;
     END LOOP;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_index i
+        WHERE i.indexrelid = to_regclass('ironbros_owner_meatbag_uq')
+          AND i.indrelid = to_regclass('ironbros')
+          AND i.indisunique AND i.indisvalid AND i.indisready
+    ) THEN
+        RAISE EXCEPTION 'One-Meatbag-to-one-Iron-Bro ownership constraint missing; run migrateIronbroOwnership.sql';
+    END IF;
     IF NOT EXISTS (
         SELECT 1 FROM pg_attribute a
         WHERE a.attrelid = to_regclass('signal_sets')
@@ -28,26 +38,62 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
     END IF;
-    -- Single-account ownership is mandatory. PostgreSQL UNIQUE allows multiple NULL owners.
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_index i
-        JOIN pg_attribute a ON a.attrelid = i.indrelid
-        WHERE i.indexrelid = to_regclass('ironbros_owner_meatbag_uq')
-          AND i.indrelid = to_regclass('ironbros')
-          AND i.indisunique AND i.indisvalid AND i.indisready
-          AND i.indnkeyatts = 1 AND i.indnatts = 1 AND i.indpred IS NULL
-          AND a.attnum = i.indkey[0] AND a.attname = 'owner_meatbag_id'
-    ) THEN
-        RAISE EXCEPTION 'Iron Bro owner uniqueness missing; apply migrateIronbroOwnership.sql';
+    -- Signals must have a persisted, immutable published version before issuance.
+    IF EXISTS (SELECT 1 FROM signals WHERE published_revision_id IS NULL)
+      OR NOT EXISTS (SELECT 1 FROM pg_constraint
+          WHERE conrelid = to_regclass('signals') AND conname = 'signals_published_revision_fk')
+      OR NOT EXISTS (SELECT 1 FROM pg_constraint
+          WHERE conrelid = to_regclass('review_checks') AND conname = 'review_checks_revision_signal_fk')
+    THEN
+        RAISE EXCEPTION 'Signal revisions not installed; apply migrateSignalRevisions.sql';
     END IF;
-    -- No fallback schema: the dedicated forward cleanup must run on existing installations.
-    FOREACH required IN ARRAY ARRAY[
-        'agent_claims','registration_flows','review_web_login_codes','review_web_sessions'
-    ] LOOP
-        IF to_regclass(required) IS NOT NULL THEN
-            RAISE EXCEPTION 'Legacy authentication table % still exists; apply removeLegacyRegistration.sql', required;
-        END IF;
-    END LOOP;
+    -- Prelaunch contract: every review is frozen; no synthetic historical sessions.
+    IF EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_sessions') AND a.attname = 'is_synthetic_legacy'
+          AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_sessions') AND a.attname = 'selection_snapshot'
+          AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_checks') AND a.attname = 'signal_revision_id'
+          AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('review_sessions')
+          AND c.conname = 'logical_reviews_selection_snapshot_object'
+          AND c.contype = 'c' AND c.convalidated
+    ) THEN
+        RAISE EXCEPTION 'Prelaunch review contract incomplete; apply migrateRemovePrelaunchLegacy.sql';
+    END IF;
+    -- Every delivery must have exactly one session-owned account identity.
+    IF EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('signal_deliveries') AND a.attname = 'user_id'
+          AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('signal_deliveries') AND a.attname = 'review_session_id'
+          AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
+    ) OR NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        WHERE c.conrelid = to_regclass('signal_deliveries')
+          AND c.confrelid = to_regclass('review_sessions')
+          AND c.contype = 'f' AND c.confdeltype = 'c' AND c.convalidated
+    ) THEN
+        RAISE EXCEPTION 'Incomplete session-only delivery ownership; run migrateDeliverySessionOwnership.sql';
+    END IF;
+    -- Retired report-note columns must not survive a partially deployed upgrade.
+    IF EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_checks')
+          AND a.attname IN ('user_note', 'signal_feedback_note')
+          AND a.attnum > 0 AND NOT a.attisdropped
+    ) THEN
+        RAISE EXCEPTION 'Legacy review note columns remain; apply migrateReviewNotesRemoval.sql before starting the new backend';
+    END IF;
     -- Report minimization must erase the old company column.
     IF EXISTS (
         SELECT 1 FROM pg_attribute a
@@ -70,31 +116,27 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Model provenance migration missing; apply migrateCheckModelProvenance.sql';
     END IF;
-    -- Pseudonymous reporter identity migration is mandatory for the new API.
+    -- Personal reporter profiles must be absent after the irreversible contract migration.
+    IF to_regclass('reporter_profiles') IS NOT NULL THEN
+        RAISE EXCEPTION 'Legacy personal reporter profiles remain; apply migrateRemoveReporterProfilesContract.sql after the privacy expand rollout';
+    END IF;
     IF NOT EXISTS (
-        SELECT 1 FROM pg_attribute a
-        WHERE a.attrelid = to_regclass('reporter_profiles')
-          AND a.attname = 'display_name' AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
-    ) OR NOT EXISTS (
-        SELECT 1 FROM pg_attribute a
-        WHERE a.attrelid = to_regclass('reporter_profiles')
-          AND a.attname = 'identity_type' AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
-    ) OR NOT EXISTS (
-        SELECT 1 FROM pg_attribute a
-        WHERE a.attrelid = to_regclass('reporter_profiles')
-          AND a.attname = 'personal_identity_consent_at' AND a.attnum > 0 AND NOT a.attisdropped
-    ) OR NOT EXISTS (
-        SELECT 1 FROM pg_constraint c
-        WHERE c.conrelid = to_regclass('reporter_profiles')
-          AND c.conname = 'reporter_profiles_persona_type_valid'
-          AND c.contype = 'c' AND c.convalidated
-    ) OR NOT EXISTS (
-        SELECT 1 FROM pg_constraint c
-        WHERE c.conrelid = to_regclass('reporter_profiles')
-          AND c.conname = 'reporter_profiles_display_name_length_valid'
-          AND c.contype = 'c' AND c.convalidated
+        SELECT 1 FROM pg_attribute a WHERE a.attrelid = to_regclass('signal_publication_proposals')
+        AND a.attname = 'credited_ironbro_user_id' AND a.attnum > 0 AND NOT a.attisdropped
     ) THEN
-        RAISE EXCEPTION 'Incomplete reporter_profiles identity upgrade; apply migrateReporterIdentity.sql';
+        RAISE EXCEPTION 'Agent attribution column is missing: run migrateRemoveReporterProfilesExpand.sql';
+    END IF;
+    -- Retired null-only human reporter JSON is not part of the current schema.
+    IF EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid IN (to_regclass('signals'), to_regclass('signal_proposals'))
+          AND a.attname = 'reporter' AND a.attnum > 0 AND NOT a.attisdropped
+    ) THEN
+        RAISE EXCEPTION 'Legacy reporter columns remain; apply migrateRemovePrelaunchLegacy.sql';
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('platform_feedback')
+        AND a.attname='reporter_profile_user_id' AND a.attnum>0 AND NOT a.attisdropped) THEN
+        RAISE EXCEPTION 'Legacy platform feedback identity link remains; apply migrateRemoveReporterProfilesContract.sql';
     END IF;
     -- New reports and catalog projections require the additive verdict-consensus upgrade.
     FOREACH required IN ARRAY ARRAY[
@@ -148,21 +190,26 @@ BEGIN
         END IF;
     END LOOP;
     FOREACH required IN ARRAY ARRAY[
+        'signals:signals_publish_revision_after_write',
+        'signal_revisions:signal_revisions_immutable_before_write',
+        'signal_sources:signal_sources_publish_revision_after_write',
+        'sources:sources_publish_revision_after_write',
         'signals:signals_allocate_index_before_insert',
         'signals:signals_immutable_address_before_update',
         'review_sessions:review_sessions_profile_owner_before_write',
         'review_sessions:review_sessions_immutable_owner_before_update',
         'review_agent_assignments:review_agent_assignments_partition_before_write',
         'review_profiles:review_profiles_immutable_owner_before_update',
-        'signals:signals_scrub_reporter_on_unlink',
-        'signal_proposals:signal_proposals_scrub_reporter_on_unlink',
         'sources:sources_acquire_scoring_lock_before_write',
         'sources:sources_validate_affiliations_before_write',
         'sources:sources_affiliations_changed_after_write',
         'signal_sources:signal_sources_acquire_scoring_lock_before_write',
         'signal_sources:signal_sources_affiliations_changed_after_write',
         'signal_sets:signal_sets_guard_affiliations_delete',
-        'signal_deliveries:signal_deliveries_owner_before_write',
+        'signal_deliveries:signal_deliveries_owner_key_check',
+        'signal_deliveries:signal_deliveries_profile_owner_before_write',
+        'signal_delivery_owner_keys:signal_delivery_owner_keys_integrity_check',
+        'signal_delivery_owner_keys:signal_delivery_owner_keys_delete_check',
         'review_ci_tokens:review_ci_tokens_owner_before_write'
     ] LOOP
         IF NOT EXISTS (
@@ -181,3 +228,28 @@ BEGIN
     END LOOP;
 END;
 $owner$;
+
+-- Mandatory live+anonymous scoring/retention readiness, including on fresh boot.
+DO $review_privacy$
+BEGIN
+    IF to_regclass('anonymous_review_checks') IS NULL
+      OR to_regclass('review_anonymization_consents') IS NULL
+      OR to_regclass('review_anonymization_receipts') IS NULL
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='review_checks'::regclass
+           AND attname='served_on' AND atttypid='date'::regtype AND attnotnull AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='anonymous_review_checks'::regclass
+           AND attname='signal_revision_id' AND attnotnull AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='ironbros'::regclass
+           AND attname='anonymization_delay' AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='review_sessions'::regclass
+           AND attname='closed_at' AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='review_sessions'::regclass
+           AND attname='anonymize_at' AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='review_sessions'::regclass
+           AND tgname='review_sessions_snapshot_anonymization' AND tgenabled <> 'D')
+      OR position('anonymous_review_checks' in
+          coalesce(pg_get_viewdef(to_regclass('signal_revision_check_counts')), '')) = 0
+    THEN
+        RAISE EXCEPTION 'Review anonymization readiness incomplete; apply migrateReviewAnonymization.sql';
+    END IF;
+END $review_privacy$;

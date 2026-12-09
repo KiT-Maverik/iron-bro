@@ -12,8 +12,9 @@ import { db } from '../../lib/postgres.js';
  * exact constraints only; all other unique errors must reach the caller.
  */
 const retryableDeliveryConstraints = new Set([
-    'signal_deliveries_user_idempotency_uq',
-    'signal_deliveries_user_pending_free_uq',
+    'signal_delivery_owner_keys_user_key_uq',
+    'signal_delivery_owner_keys_pending_free_uq',
+    'signal_deliveries_session_idempotency_uq',
     'logical_reviews_creation_key_uq',
     'logical_reviews_one_open_frozen_uq',
 ]);

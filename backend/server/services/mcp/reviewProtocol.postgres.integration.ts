@@ -20,6 +20,7 @@ import {
     SignalSetMembers_Table,
     Subscriptions_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     ReviewChecks_Table,
     ReviewSessionStatistics_Table,
     ReviewSessions_Table,
@@ -35,6 +36,7 @@ import {
     getReviewSessionRouter,
 } from '../../routes/mcp/reviewSessions/reviewSessions.js';
 import { reportRouter } from '../../routes/mcp/report/report.js';
+import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres integration tests require DATABASE_URL');
 
@@ -147,7 +149,6 @@ before(async () => {
                 detection: 'Inspect this test fixture',
                 recommendations: 'No production changes required',
                 exceptions: 'Only a protocol fixture',
-                reporter: null,
             })),
         )
         .returning({ id: Signals_Table.id });
@@ -419,54 +420,4 @@ test('High Ground creation and restriction-safe recovery work without any paid s
     });
     assert.equal(terminal.status, 200, JSON.stringify(terminal.body));
     assert.equal(terminal.body.status, 'complete');
-});
-
-test('pre-v2 pending deliveries without frozen positions recover with a stable timestamp fallback', async () => {
-    const [owner] = await db
-        .insert(Users_Table)
-        .values({ authIssuer: 'review-legacy-recovery', authSubject: randomUUID() })
-        .returning({ id: Users_Table.id });
-    assert.ok(owner);
-    await seedClaimedTestIronbro(owner.id);
-    const [review] = await db
-        .insert(ReviewSessions_Table)
-        .values({ userId: owner.id, createdTier: 'premium', visibility: 'private' })
-        .returning({ id: ReviewSessions_Table.id });
-    assert.ok(review);
-    const [delivery] = await db
-        .insert(SignalDeliveries_Table)
-        .values({
-            userId: owner.id,
-            reviewSessionId: review.id,
-            idempotencyKey: randomUUID(),
-            issuanceFingerprint: 'a'.repeat(64),
-            isPremium: true,
-        })
-        .returning({ id: SignalDeliveries_Table.id });
-    assert.ok(delivery);
-    // Both IDs also appear in other frozen sessions. Joining only by signalId
-    // would accidentally borrow their positions or duplicate the legacy rows.
-    const expected = [seededSignalIds[1]!, seededSignalIds[0]!];
-    await db.insert(ReviewChecks_Table).values(
-        expected.map((signalId, index) => ({
-            signalDeliveryId: delivery.id,
-            signalId,
-            servedAt: new Date(Date.parse('2026-01-01T00:00:00.000Z') + index * 1000),
-        })),
-    );
-    const beforeRecovery = await recoverySnapshot(review.id);
-    const send = () =>
-        supertest(appFor(owner.id)).post(mcpApiRoutes.getPendingSignals).send({ reviewSessionId: review.id });
-    for (let attempt = 0; attempt < 2; attempt++) {
-        const response = await send();
-        assert.equal(response.status, 200, JSON.stringify(response.body));
-        const recovered = GetPendingSignalsApi_Response_Schema.parse(response.body);
-        assert.equal(recovered.deliveries.length, 1);
-        assert.equal(recovered.deliveries[0]?.requestId, delivery.id);
-        assert.deepEqual(
-            recovered.deliveries[0]?.signals.map((signal) => signal.id),
-            expected,
-        );
-    }
-    assert.deepEqual(await recoverySnapshot(review.id), beforeRecovery, 'legacy recovery is read-only');
 });

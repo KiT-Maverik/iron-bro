@@ -46,6 +46,7 @@ describe('account-level threshold policy', () => {
             bucket('signalFeedback', 'not-evaluated', 'percent', 2),
             bucket('signalFeedback', 'withheld', 'percent', 2),
             bucket('checkStatus', 'withheld', 'percent', 1),
+            bucket('userNote', 'provided', 'count', 1),
             bucket('userNote', 'a-private-note', 'count', 1),
             bucket('finding', 'skipped', 'percent', 101),
             bucket('finding', 'skipped', 'count', -1),

@@ -18,7 +18,6 @@ import { createFrozenReviewSelection, issueFrozenReviewBatch } from './frozenRev
 import { closeReviewSession, completeReviewSession } from './reviewSession.service.js';
 import { getReviewAssignmentProgress } from './reviewAssignments.service.js';
 import { saveReport } from './mcp.service.js';
-import { deliverSignals } from './legacyIssuance.test.js';
 import { McpHttpError } from './mcp.errors.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Lifecycle integration tests require disposable DATABASE_URL');
@@ -61,7 +60,7 @@ const skipped = (signalId: string) => ({
 async function issue(userId: string, signalId: string) {
     const review = await createFrozenReviewSelection(
         {
-            signalId,
+            signalIds: [signalId],
             idempotencyKey: randomUUID(),
         },
         userId,
@@ -100,7 +99,6 @@ before(async () => {
             detection: 'A test detection',
             recommendations: 'A test remediation',
             exceptions: 'A test exception',
-            reporter: null,
         })
         .returning({ id: Signals_Table.id });
     ordinaryId = ordinary!.id;
@@ -116,7 +114,7 @@ before(async () => {
 after(async () => {
     // Do not leak catalog fixture signals into other suites' candidate counts.
     await db.delete(ReviewLifecycleIntents_Table).where(inArray(ReviewLifecycleIntents_Table.userId, users));
-    await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.userId, users));
+    // Session cascade removes deliveries, checks, issuance guards and their intents.
     await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, users));
     await db.delete(ContributionRestrictions_Table).where(inArray(ContributionRestrictions_Table.userId, users));
     await db.delete(Subscriptions_Table).where(inArray(Subscriptions_Table.userId, users));
@@ -309,7 +307,7 @@ test('early close before first delivery is penalty-free and never a completed re
     const owner = users[5]!;
     const review = await createFrozenReviewSelection(
         {
-            signalId: ordinaryId,
+            signalIds: [ordinaryId],
             idempotencyKey: randomUUID(),
         },
         owner,
@@ -327,7 +325,7 @@ test('early close before first delivery is penalty-free and never a completed re
 test('Premium sequential completion refuses unreported checks and missing context, then finishes cleanly', async () => {
     const owner = users[6]!;
     const review = await createFrozenReviewSelection(
-        { signalId: ordinaryId, idempotencyKey: randomUUID() },
+        { signalIds: [ordinaryId], idempotencyKey: randomUUID() },
         owner,
         true,
     );
@@ -373,15 +371,7 @@ test('Premium sequential completion refuses unreported checks and missing contex
 
 test('model provenance first write, identical retry and changed provenance are immutable', async () => {
     const owner = users[7]!;
-    const issued = await deliverSignals(
-        {
-            signalId: ordinaryId,
-            idempotencyKey: randomUUID(),
-            size: 1,
-        },
-        owner,
-        false,
-    );
+    const { receipt: issued } = await issue(owner, ordinaryId);
     const modelProvenance = {
         reviewingModel: { name: 'GPT-6', evidence: 'agent-attested' as const },
         generatingModel: { name: 'GPT-5.6', evidence: 'repository-metadata' as const },
@@ -426,15 +416,7 @@ test('model provenance first write, identical retry and changed provenance are i
 
 test('withheld warning and deliberate accept retain provenance; replay includes the original safe field paths', async () => {
     const owner = users[8]!;
-    const issued = await deliverSignals(
-        {
-            signalId: ordinaryId,
-            idempotencyKey: randomUUID(),
-            size: 1,
-        },
-        owner,
-        false,
-    );
+    const { receipt: issued } = await issue(owner, ordinaryId);
     const modelProvenance = {
         reviewingModel: { name: 'GPT-6', evidence: 'agent-attested' as const },
         codeOrigin: 'ai' as const,
@@ -516,17 +498,8 @@ test('withheld warning and deliberate accept retain provenance; replay includes 
 
 test('context-only warning replays original field path before and after acceptance', async () => {
     const owner = users[5]!;
-    // The earlier cancelled session on this account is irrelevant: standalone
-    // delivery has its own immutable report and owner-scoped warning identity.
-    const issued = await deliverSignals(
-        {
-            signalId: ordinaryId,
-            idempotencyKey: randomUUID(),
-            size: 1,
-        },
-        owner,
-        false,
-    );
+    // A prior cancelled review does not replace the fresh review-scoped report.
+    const { receipt: issued } = await issue(owner, ordinaryId);
     const key = randomUUID();
     const input = { requestId: issued.requestId, idempotencyKey: key, checks: [], projectContext: undisclosed };
     for (let i = 0; i < 2; i++) {
@@ -552,7 +525,7 @@ test('a positive agent recommendation and negative owner verdict are reported wi
         .returning({ id: Users_Table.id });
     assert.ok(owner);
     users.push(owner.id);
-    const delivery = await deliverSignals({ signalId: ordinaryId, idempotencyKey: randomUUID() }, owner.id, false);
+    const { receipt: delivery } = await issue(owner.id, ordinaryId);
     const input = {
         requestId: delivery.requestId,
         projectContext: context,

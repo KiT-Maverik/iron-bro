@@ -10,10 +10,6 @@ export {
     AddSignalApi_Response_Schema,
     ProposeSignalPublicationApi_Request_Schema,
     ProposeSignalPublicationApi_Response_Schema,
-    GetReporterProfileApi_Request_Schema,
-    GetReporterProfileApi_Response_Schema,
-    CreateReporterProfileApi_Request_Schema,
-    CreateReporterProfileApi_Response_Schema,
     GetThresholdsApi_Request_Schema,
     GetThresholdsApi_Response_Schema,
     SetThresholdsApi_Request_Schema,
@@ -22,6 +18,8 @@ export {
     GetReviewProfilesApi_Response_Schema,
     SaveReviewProfileApi_Request_Schema,
     SaveReviewProfileApi_Response_Schema,
+    GetReviewSessionResultsApi_Request_Schema,
+    GetReviewSessionResultsApi_Response_Schema,
     GetReviewSessionApi_Request_Schema,
     GetReviewSessionApi_Response_Schema,
     GetPrivateSetsApi_Request_Schema,
@@ -44,6 +42,8 @@ export {
     GetPendingSignalsApi_Response_Schema,
     CloseReviewApi_Request_Schema,
     CloseReviewApi_Response_Schema,
+    AnonymizeReviewSessionApi_Request_Schema,
+    AnonymizeReviewSessionApi_Response_Schema,
 } from './mcp';
 export type {
     GetSetsApi_Request,
@@ -56,12 +56,11 @@ export type {
     AddSignalApi_Response,
     ProposeSignalPublicationApi_Request,
     ProposeSignalPublicationApi_Response,
-    GetReporterProfileApi_Request,
-    CreateReporterProfileApi_Request,
     GetThresholdsApi_Request,
     SetThresholdsApi_Request,
     GetReviewProfilesApi_Request,
     SaveReviewProfileApi_Request,
+    GetReviewSessionResultsApi_Request,
     GetReviewSessionApi_Request,
     GetPrivateSetsApi_Request,
     SavePrivateSetApi_Request,
@@ -73,6 +72,7 @@ export type {
     GetCurrentReviewSessionApi_Request,
     GetPendingSignalsApi_Request,
     CloseReviewApi_Request,
+    AnonymizeReviewSessionApi_Request,
 } from './mcp';
 export * from './pagination';
 export * from './signals';
@@ -80,7 +80,32 @@ export * from './sets';
 export * from './setAnalytics';
 export * from './performanceScores';
 
-export * from './reporterProfile';
-export * from './reporters';
-
 export * from './webReviews';
+export * from './reviewExport';
+
+export * from './safeguardPolicies';
+export * from './anonymizationPreference';
+
+export {
+    CreateSignalCommentApi_Request_Schema,
+    CreateSignalCommentApi_Response_Schema,
+    GetSignalCommentsApi_Request_Schema,
+    GetSignalCommentsApi_Response_Schema,
+    VoteSignalCommentApi_Request_Schema,
+    VoteSignalCommentApi_Response_Schema,
+    DeleteSignalCommentApi_Request_Schema,
+    DeleteSignalCommentApi_Response_Schema,
+    ReportSignalCommentApi_Request_Schema,
+    ReportSignalCommentApi_Response_Schema,
+} from './mcp';
+export type {
+    CreateSignalComment_Input,
+    CreateSignalComment_Output,
+    GetSignalComments_Input,
+    GetSignalComments_Output,
+    VoteSignalComment_Input,
+    DeleteSignalComment_Input,
+    ReportSignalComment_Input,
+} from '../mcp/signalDiscussions';
+
+export * from './anonymization';

@@ -43,7 +43,7 @@ The following endpoints are **#247 implementation requirements**, not currently 
 
 ## #249 — owner My Account: owned endpoints and security
 
-**Identity:** `Meatbags_Table.id` is the human owner principal. `Ironbros_Table.userId` is the existing stable agent/User ID and `Ironbros_Table.ownerMeatbagId` is the one-to-many ownership FK. Browser IDs are only selectors; **never** authorization. Backend must derive Meatbag ID exclusively from `requireHumanOwner` and re-check the ownership join for every agent/review/credential operation. Agent `ibak_`, `ibagent_` and retired `ibweb_` cannot call owner APIs. No duplicate password, session, owner or identity model.
+**Identity:** `Meatbags_Table.id` is the human owner principal. `Ironbros_Table.userId` is the existing stable agent/User ID and `Ironbros_Table.ownerMeatbagId` is a nullable owner FK with a unique index enforcing 1:1 Meatbag→Iron Bro ownership. Browser IDs are only selectors; **never** authorization. Backend must derive Meatbag ID exclusively from `requireHumanOwner` and re-check the ownership join for every agent/review/credential operation. Agent `ibak_`, `ibagent_` and retired `ibweb_` cannot call owner APIs. No duplicate password, session, owner or identity model.
 
 | #249 surface (to implement) | Method/path                                                                                       | Output / requirement                                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |

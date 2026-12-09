@@ -1,3 +1,10 @@
+import {
+    createSignalCommentRouter,
+    getSignalCommentsRouter,
+    voteSignalCommentRouter,
+    deleteSignalCommentRouter,
+    reportSignalCommentRouter,
+} from './signalDiscussions/signalDiscussions.js';
 import { Router } from 'express';
 import { createReviewCiTokenRouter, revokeReviewCiTokenRouter } from './reviewCiTokens/reviewCiTokens.js';
 import { getPrivateSetsRouter, savePrivateSetRouter, deletePrivateSetRouter } from './privateSets/privateSets.js';
@@ -7,8 +14,10 @@ import {
     getCurrentReviewSessionRouter,
     getPendingSignalsRouter,
     closeReviewRouter,
+    anonymizeReviewSessionRouter,
     getReviewSessionRouter,
 } from './reviewSessions/reviewSessions.js';
+import { getReviewSessionResultsRouter } from './reviewSessions/reviewResults.js';
 import { getThresholdsRouter, setThresholdsRouter } from './thresholds/thresholds.js';
 import { getReviewProfilesRouter, saveReviewProfileRouter } from './reviewProfiles/reviewProfiles.js';
 import { authenticateMcp } from './authenticateMcp.js';
@@ -18,15 +27,13 @@ import { reportRouter } from './report/report.js';
 import { addSignalRouter } from './addSignal/addSignal.js';
 import { proposeSignalPublicationRouter } from './proposeSignalPublication/proposeSignalPublication.js';
 import { submitFeedbackRouter } from './submitFeedback/submitFeedback.js';
-import { getReporterProfileRouter } from './getReporterProfile/getReporterProfile.js';
-import { createReporterProfileRouter } from './createReporterProfile/createReporterProfile.js';
 
 /** Business routes are private to the trusted MCP service. */
 export const mcpRouter = Router();
 // Provision only through the private-key boundary, before UUID-scoped business routes.
 mcpRouter.use(agentAuthRouter);
 mcpRouter.use(authenticateMcp);
-mcpRouter.use(getSetsRouter, getReporterProfileRouter);
+mcpRouter.use(getSetsRouter);
 mcpRouter.use(
     createReviewCiTokenRouter,
     revokeReviewCiTokenRouter,
@@ -38,7 +45,9 @@ mcpRouter.use(
     getCurrentReviewSessionRouter,
     getPendingSignalsRouter,
     closeReviewRouter,
+    anonymizeReviewSessionRouter,
     getReviewSessionRouter,
+    getReviewSessionResultsRouter,
     getThresholdsRouter,
     setThresholdsRouter,
     getReviewProfilesRouter,
@@ -47,5 +56,9 @@ mcpRouter.use(
     addSignalRouter,
     proposeSignalPublicationRouter,
     submitFeedbackRouter,
-    createReporterProfileRouter,
+    createSignalCommentRouter,
+    getSignalCommentsRouter,
+    voteSignalCommentRouter,
+    deleteSignalCommentRouter,
+    reportSignalCommentRouter,
 );

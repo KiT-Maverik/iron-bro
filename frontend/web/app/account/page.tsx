@@ -32,6 +32,13 @@ export default async function AccountOverview() {
                     </Link>
                 </div>
                 <div className={styles.panel}>
+                    <h2>Review privacy</h2>
+                    <p>Control retention and human-approved disclosure for your Iron Bro.</p>
+                    <Link className={styles.link} href="/reviews/privacy">
+                        Privacy controls
+                    </Link>
+                </div>
+                <div className={styles.panel}>
                     <h2>Security</h2>
                     <p>{owner.hasPassword ? 'Password enabled' : 'Email OTP sign-in enabled'}</p>
                     <Link className={styles.link} href="/account/security">

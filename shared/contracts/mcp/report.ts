@@ -30,17 +30,11 @@ export const ReportCheck_Schema = z
         fixStatus: ReviewReportItem_Schema.shape.fixStatus.describe(
             'Actual resolution status: fixed, deferred or wont-fix for a positive owner disposition, otherwise skipped/withheld. A positive verdict never means a fix has already happened; do not claim a fix without evidence.',
         ),
-        userNote: ReviewReportItem_Schema.shape.userNote.describe(
-            'OPTIONAL short factual owner note for a suspected finding. Omit when not useful; never use skipped/withheld placeholders or include proprietary code, secrets, paths or identifiers.',
-        ),
         signalFeedback: ReviewReportItem_Schema.shape.signalFeedback.describe(
             'REQUIRED independent assessment of the SIGNAL DOCUMENT (not the code finding): ok, incorrect, incorrect-classification, incomplete, unclear, duplicate, ai-slop, not-evaluated (not assessed), or withheld (no disclosure). Never invent an opinion.',
         ),
         modelProvenance: ReviewReportItem_Schema.shape.modelProvenance.describe(
             'OPTIONAL evidence-bearing provenance of THIS checked signal, not the whole repository. reviewingModel is the model actually inspecting the code; generatingModel is the original code generator; fixingModel requires a confirmed fix. Use a public model name with evidence (api-metadata, repository-metadata, owner-attested or agent-attested). These are submitted claims, NOT server-verified identities. codeOrigin may be human, ai, mixed or unknown; omit unknown model identities and never infer the generator from the reviewing agent or agentEnvironments. Never send private deployment identifiers. No withheld sentinel exists for optional provenance.',
-        ),
-        signalFeedbackNote: ReviewReportItem_Schema.shape.signalFeedbackNote.describe(
-            'Optional private explanation (max 2000 characters) supporting signalFeedback. Must not contain code, secrets, repository paths or identifying information. Omit if no useful explanation is available.',
         ),
     })
     .strict()
@@ -70,7 +64,7 @@ export const Report_Input_Schema = z
             .max(4096)
             .optional()
             .describe(
-                'Optional one-hour JWT explicitly copied by the human from the authenticated security authorization page. Never include it in URLs or persist it in project files.',
+                'Optional one-hour JWT explicitly copied by the human from the authenticated category safeguard authorization page. Never include it in URLs or persist it in project files.',
             ),
         projectContext: McpProjectContext_Schema.required().describe(
             'REQUIRED on every report call: all six technology facets. Each must be a disclosed array or explicitly "withheld"; never infer undisclosed technology.',
@@ -78,7 +72,7 @@ export const Report_Input_Schema = z
     })
     .strict()
     .describe(
-        'Report any subset of issued checks (including zero for a technology-context-only call), with all six technology facets on EVERY call. Every submitted check has explicit signalFeedback; agentSuggestedVerdict is conditionally required for checked suspected findings, and owner notes, feedback notes and per-check model provenance are optional. Withheld follows server warning semantics. Never send code, private project identifiers, secrets, personal information or internal tool names. Obtain consent; never invent findings. Retries are idempotent.',
+        'Report any subset of issued checks (including zero for a technology-context-only call), with all six technology facets on EVERY call. Every submitted check has explicit signalFeedback; agentSuggestedVerdict is conditionally required for checked suspected findings, and per-check model provenance is optional. Withheld follows server warning semantics. Never send code, private project identifiers, secrets, personal information or internal tool names. Obtain consent; never invent findings. Retries are idempotent.',
     );
 
 /** Canonical runtime validator enforcing DB-authored report cross-field rules. */
@@ -112,11 +106,12 @@ export const Report_Output_Schema = z
                 requestId: z.uuid(),
                 signalIds: z.array(z.uuid()),
                 authorizationPath: z.string(),
+                agentInstructions: z.string().optional(),
             })
             .strict()
             .optional()
             .describe(
-                'Identified security checks blocked without a valid scoped web-issued grant. No protected results were stored.',
+                'Safeguarded category checks blocked without a valid scoped owner-issued grant. No protected results were stored.',
             ),
         missingProjectContext: z
             .array(McpTechnologyFacet_Schema)

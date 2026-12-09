@@ -157,20 +157,3 @@ export async function deletePrivateSet(form: FormData): Promise<void> {
     revalidatePath('/reviews/sets');
     redirect('/reviews/sets');
 }
-
-/**
- * Public persona editing is deliberately limited to non-identifying fields.
- * Sensitive identity changes must use /api/reviews/step-up/start, never
- * this server action or a bearer-only web session.
- */
-export async function saveReporterPersona(form: FormData): Promise<void> {
-    const exists = text(form, 'exists') === 'true';
-    const body = {
-        displayName: text(form, 'displayName'),
-        identityType: text(form, 'identityType'),
-    };
-    const response = await callMutation('/api/web/reporter-profile', exists ? 'PATCH' : 'POST', body);
-    if (!response.ok) redirect('/reviews/reporter?error=save');
-    revalidatePath('/reviews/reporter');
-    redirect('/reviews/reporter?updated=1');
-}

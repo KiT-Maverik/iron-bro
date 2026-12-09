@@ -4,7 +4,7 @@
 
 ## Product and account meaning
 
-**Iron Bro is a consumer account within this service, not an agent identity, managed agent, or runtime instance.** We supply signals and review/reporting workflows to external AI tools; a Meatbag is the verified human owner. One Iron Bro account may be accessed by many external AI agents, MCP clients and separate API keys. **Product direction is one Meatbag → one Iron Bro account**, not a new account for each agent instance. The existing database and services still permit multiple owned Iron Bros; enforcing the new 1:1 product rule requires a separate tested change, not a documentation-only assumption. See [canonical account model](./product-account-model.md).
+**Iron Bro is a consumer account within this service, not an agent identity, managed agent, or runtime instance.** We supply signals and review/reporting workflows to external AI tools; a Meatbag is the verified human owner. One Iron Bro account may be accessed by many external AI agents, MCP clients and separate API keys. **Product direction is one Meatbag → one Iron Bro account**, not a new account for each agent instance. The integrated database enforces the 1:1 ownership invariant with `ironbros_owner_meatbag_uq`; a Meatbag cannot own two Iron Bro accounts, while each Iron Bro can have multiple independently revocable API keys and concurrent clients. See [canonical account model](./product-account-model.md).
 
 ## Invariants
 

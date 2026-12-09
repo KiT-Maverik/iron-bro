@@ -1,16 +1,17 @@
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import {
     ReviewAgentAssignments_Table,
     ReviewChecks_Table,
     ReviewSessions_Table,
     ReviewSessionSignals_Table,
     SignalDeliveries_Table,
+    SignalRevisions_Table,
     Signals_Table,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { projection } from './mcp.service.js';
-import { projectSignalNested } from '../signals/signal.projection.js';
+import { projectIssuedSignalRevision } from './issuedSignalRevision.service.js';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -128,39 +129,73 @@ export async function getPendingAssignmentChecks(reviewSessionId: string, userId
                     ),
                 )
                 .orderBy(asc(SignalDeliveries_Table.createdAt), asc(SignalDeliveries_Table.id));
-            const pending = [];
-            for (const delivery of deliveries) {
-                const checks = await tx
-                    .select(projection)
-                    .from(ReviewChecks_Table)
-                    .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
-                    // Frozen selections retain their authoritative ordinal across retries.
-                    // Legacy deliveries have no snapshot rows and remain recoverable via LEFT JOIN.
-                    .leftJoin(
-                        ReviewSessionSignals_Table,
-                        and(
-                            eq(ReviewSessionSignals_Table.reviewSessionId, reviewSessionId),
-                            eq(ReviewSessionSignals_Table.signalId, ReviewChecks_Table.signalId),
+            if (!deliveries.length) return [];
+            // One check query across all pending deliveries; no per-delivery N+1.
+            const checks = await tx
+                .select({
+                    ...projection,
+                    requestId: ReviewChecks_Table.signalDeliveryId,
+                    position: ReviewSessionSignals_Table.position,
+                    signalRevisionId: ReviewChecks_Table.signalRevisionId,
+                    revisionNumber: SignalRevisions_Table.revisionNumber,
+                    revisionPublishedAt: SignalRevisions_Table.publishedAt,
+                    revisionContent: SignalRevisions_Table.content,
+                })
+                .from(ReviewChecks_Table)
+                .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                .leftJoin(SignalRevisions_Table, eq(ReviewChecks_Table.signalRevisionId, SignalRevisions_Table.id))
+                .leftJoin(
+                    ReviewSessionSignals_Table,
+                    and(
+                        eq(ReviewSessionSignals_Table.reviewSessionId, reviewSessionId),
+                        eq(ReviewSessionSignals_Table.signalId, ReviewChecks_Table.signalId),
+                    ),
+                )
+                .where(
+                    and(
+                        inArray(
+                            ReviewChecks_Table.signalDeliveryId,
+                            deliveries.map(({ requestId }) => requestId),
                         ),
-                    )
-                    .where(
-                        and(
-                            eq(ReviewChecks_Table.signalDeliveryId, delivery.requestId),
-                            eq(ReviewChecks_Table.checkStatus, 'served'),
-                        ),
-                    )
-                    // NULL positions (pre-v2 historical deliveries) sort last and use a stable
-                    // timestamp/UUID fallback; frozen deliveries use the exact issued order.
-                    .orderBy(
-                        asc(ReviewSessionSignals_Table.position),
-                        asc(ReviewChecks_Table.servedAt),
-                        asc(ReviewChecks_Table.signalId),
+                        eq(ReviewChecks_Table.checkStatus, 'served'),
+                    ),
+                )
+                .orderBy(
+                    asc(ReviewChecks_Table.signalDeliveryId),
+                    asc(ReviewSessionSignals_Table.position),
+                    asc(ReviewChecks_Table.servedAt),
+                    asc(ReviewChecks_Table.signalId),
+                );
+            const pending = new Map(
+                deliveries.map(({ requestId }) => [
+                    requestId,
+                    { requestId, signals: [] as ReturnType<typeof projectIssuedSignalRevision>[] },
+                ]),
+            );
+            for (const row of checks) {
+                const {
+                    requestId,
+                    position: _position,
+                    signalRevisionId,
+                    revisionNumber,
+                    revisionPublishedAt,
+                    revisionContent,
+                    ..._live
+                } = row;
+                const group = pending.get(requestId);
+                if (group)
+                    group.signals.push(
+                        projectIssuedSignalRevision({
+                            signalRevisionId,
+                            revisionNumber,
+                            revisionPublishedAt,
+                            revisionContent,
+                        }),
                     );
-                pending.push({ requestId: delivery.requestId, signals: checks.map(projectSignalNested) });
             }
-            // Preserve an unreported delivery even if no 'served' checks remain;
-            // project-context / disclosure may still block the next issue.
-            return pending;
+            // Preserve an outstanding delivery even if all its checks were
+            // handled but mandatory project-context disclosure remains absent.
+            return deliveries.map(({ requestId }) => pending.get(requestId)!);
         },
         { isolationLevel: 'repeatable read' },
     );

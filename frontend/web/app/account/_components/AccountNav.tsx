@@ -7,6 +7,9 @@ const links = [
     ['/account', 'Overview'],
     ['/account/ironbros', 'My Iron Bro'],
     ['/account/reviews', 'My Reviews'],
+    ['/reviews', 'Review workspace'],
+    ['/reviews/privacy', 'Review privacy'],
+    ['/reviews/security', 'Review safeguards'],
     ['/account/api-keys', 'API Keys'],
     ['/account/security', 'Security'],
 ] as const;

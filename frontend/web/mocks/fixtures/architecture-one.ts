@@ -32,7 +32,6 @@ export const architectureSamplesOne = [
         exceptions:
             'Local relative imports are often simplest for nearby files and cohesive modules. A shallow project may not benefit from aliases. Deep paths or the absence of tsconfig paths alone do not establish a defect; native package imports, workspace entrypoints and other supported resolution mechanisms can be equally appropriate.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-415200000002',
@@ -64,7 +63,6 @@ export const architectureSamplesOne = [
         exceptions:
             'Shared pure libraries and public contracts may legitimately serve both environments. Separate entrypoints are unnecessary when existing module boundaries reliably enforce the same distinction.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-415200000003',
@@ -96,7 +94,6 @@ export const architectureSamplesOne = [
         exceptions:
             'Runtime schema validation, generation or transformation is appropriate when required by the product or a runtime trust boundary. Sharing a static TypeScript type does not itself imply that its originating validation implementation is shipped to the client.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-415200000004',
@@ -128,7 +125,6 @@ export const architectureSamplesOne = [
         exceptions:
             'A single-file prototype, small application, framework-prescribed layout or coherent feature-based architecture may be appropriate. No particular folder name, including src, components or hooks, is universally required.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-415200000005',
@@ -160,7 +156,6 @@ export const architectureSamplesOne = [
         exceptions:
             'Keeping tightly coupled logic together can improve clarity. Small local helpers, coherent orchestration and operations with no independent contract need not be extracted or placed in separate files.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-415200000006',
@@ -192,7 +187,6 @@ export const architectureSamplesOne = [
         exceptions:
             'Different domains, performance needs, runtime environments or other meaningful constraints can justify different patterns. Transitional inconsistencies during a documented migration may be acceptable when canonical and legacy approaches are clearly distinguished. Uniformity is not an end in itself.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-415200000007',
@@ -220,7 +214,6 @@ export const architectureSamplesOne = [
             'Point to maintained representative implementations instead of elaborating huge procedural prompts.',
         exceptions: 'A simple unique implementation may be self-evident.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-415200000008',
@@ -246,7 +239,6 @@ export const architectureSamplesOne = [
         recommendations: 'Reuse or consolidate the established implementation after verifying equivalent requirements.',
         exceptions: 'Distinct implementations are justified by runtime boundaries or deliberately different contracts.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-415200000009',
@@ -272,6 +264,5 @@ export const architectureSamplesOne = [
         recommendations: 'Introduce abstractions only after real variation justifies their interface and cost.',
         exceptions: 'A carefully scoped abstraction may be justified by a clear near-term requirement.',
         supportingPublications: [],
-        reporter: null,
     },
 ] satisfies PublicSignal[];
