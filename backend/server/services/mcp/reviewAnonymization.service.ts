@@ -3,7 +3,9 @@ import { createDatabaseClient } from '@iron-bro/db/restricted';
 import { postgres } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 
-type PgClient = Awaited<ReturnType<typeof postgres.pool.connect>>;
+// pg.Pool.connect() overloads: the last overload is callback-based and returns
+// void, so ReturnType<typeof connect> is NOT the Promise<PoolClient> overload.
+type PgClient = Parameters<Parameters<typeof postgres.pool.connect>[0]>[1];
 type ConsentResult = { authorizationToken: string; expiresAt: string };
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const denied = () => new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found or unavailable');
