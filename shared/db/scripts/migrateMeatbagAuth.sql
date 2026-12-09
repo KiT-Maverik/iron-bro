@@ -54,4 +54,18 @@ CREATE TABLE IF NOT EXISTS agent_web_sessions (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS agent_web_sessions_hash_uq ON agent_web_sessions(token_hash);
 CREATE INDEX IF NOT EXISTS agent_web_sessions_ironbro_idx ON agent_web_sessions(ironbro_id);
+CREATE TABLE IF NOT EXISTS meatbag_auth_mail_outbox (
+    challenge_id uuid PRIMARY KEY REFERENCES meatbag_login_otps(id) ON DELETE CASCADE,
+    meatbag_id uuid REFERENCES meatbags(id) ON DELETE CASCADE,
+    encrypted_message text NOT NULL,
+    expires_at timestamptz NOT NULL,
+    next_attempt_at timestamptz NOT NULL DEFAULT now(),
+    lease_until timestamptz NOT NULL DEFAULT now(),
+    attempts integer NOT NULL DEFAULT 0,
+    sent_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT meatbag_auth_outbox_attempts_valid CHECK (attempts BETWEEN 0 AND 3)
+);
+CREATE INDEX IF NOT EXISTS meatbag_auth_outbox_ready_idx
+    ON meatbag_auth_mail_outbox(next_attempt_at);
 COMMIT;

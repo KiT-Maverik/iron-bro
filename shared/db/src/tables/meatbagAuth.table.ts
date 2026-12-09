@@ -70,3 +70,21 @@ export const AgentWebSessions_Table = pgTable('agent_web_sessions', {
     index('agent_web_sessions_ironbro_idx').on(t.ironbroId),
     check('agent_web_sessions_hash_valid', sql`${t.tokenHash} ~ '^[a-f0-9]{64}$'`),
 ]);
+
+
+/** Durable encrypted outbound OTP job; both unknown and registered emails create a row. */
+export const MeatbagAuthMailOutbox_Table = pgTable('meatbag_auth_mail_outbox', {
+    challengeId: uuid('challenge_id').primaryKey()
+        .references(() => MeatbagLoginOtps_Table.id, { onDelete: 'cascade' }),
+    meatbagId: uuid('meatbag_id').references(() => Meatbags_Table.id, { onDelete: 'cascade' }),
+    encryptedMessage: text('encrypted_message').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
+    leaseUntil: timestamp('lease_until', { withTimezone: true }).notNull().defaultNow(),
+    attempts: integer('attempts').notNull().default(0),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+    index('meatbag_auth_outbox_ready_idx').on(t.nextAttemptAt),
+    check('meatbag_auth_outbox_attempts_valid', sql`${t.attempts} BETWEEN 0 AND 3`),
+]);

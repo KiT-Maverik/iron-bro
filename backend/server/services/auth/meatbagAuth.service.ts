@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { and, eq, gt, isNull, lt, sql } from 'drizzle-orm';
+import { queueAuthEmail } from './mailOutbox.js';
 import {
     AgentCredentials_Table,
     AgentWebSessions_Table,
@@ -140,35 +141,19 @@ export async function startEmailOtp(emailRaw: string, purpose: Purpose, current?
     pepper();
     if (purpose === 'stepup' && !current) throw forbidden();
     await rateLimit('otp:' + email, 3);
-    await rateLimit('otp:global', 200, 60 * 60_000);
     const owner = await verifiedMeatbag(email);
-    // A step-up must target the authenticated owner's mailbox, never caller-supplied email.
     if (purpose === 'stepup' && (!owner || owner.id !== current!.meatbagId)) throw forbidden();
     const id = randomUUID();
     const code = randomInt(0, 100_000_000).toString().padStart(8, '0');
     const expiresAt = new Date(Date.now() + OTP_MS);
-    await db.insert(MeatbagLoginOtps_Table).values({
-        id, emailHash: emailDigest(email), meatbagId: owner?.id ?? null,
-        sessionId: purpose === 'stepup' ? current!.sessionId : null,
-        purpose, otpHash: otpDigest(id, code), expiresAt,
+    await db.transaction(async (tx) => {
+        await tx.insert(MeatbagLoginOtps_Table).values({
+            id, emailHash: emailDigest(email), meatbagId: owner?.id ?? null,
+            sessionId: purpose === 'stepup' ? current!.sessionId : null,
+            purpose, otpHash: otpDigest(id, code), expiresAt,
+        });
+        await queueAuthEmail(tx, id, owner?.id ?? null, email, code, expiresAt);
     });
-    if (owner) {
-        const sent = await fetch('https://api.resend.com/emails', {
-            method: 'POST', cache: 'no-store', redirect: 'error',
-            signal: AbortSignal.timeout(5000),
-            headers: { authorization: 'Bearer ' + providerKey, 'content-type': 'application/json' },
-            body: JSON.stringify({
-                from: sender, to: [owner.email], subject: 'Your Iron Bro sign-in code',
-                text: 'Your eight-digit Iron Bro code is ' + code + '. It expires in five minutes. ' +
-                    'If you did not request this, ignore this message.',
-            }),
-        }).catch(() => null);
-        if (!sent?.ok) {
-            await db.update(MeatbagLoginOtps_Table).set({ consumedAt: new Date() })
-                .where(eq(MeatbagLoginOtps_Table.id, id));
-            // Unknown-address behavior must remain indistinguishable from a mail outage.
-        }
-    }
     return { accepted: true as const, challengeId: id, expiresAt: expiresAt.toISOString() };
 }
 
@@ -226,7 +211,6 @@ export async function finishEmailOtp(id: string, code: string, purpose: Purpose,
 export async function signInWithPassword(emailRaw: string, password: string) {
     const email = normalizedEmail(emailRaw);
     await rateLimit('password:' + email, 5);
-    await rateLimit('password:global', 500, 60 * 60_000);
     const owner = await verifiedMeatbag(email);
     const [record] = owner ? await db.select({ passwordHash: MeatbagPasswords_Table.passwordHash })
         .from(MeatbagPasswords_Table)
