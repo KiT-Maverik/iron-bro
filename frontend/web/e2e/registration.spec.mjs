@@ -52,14 +52,30 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     expect(await verifiedEmail.evaluate((el) => el.form === document.querySelector('#new-password')?.form)).toBe(true);
     await password.fill('CorrectLongPassword$12345');
     await page.locator('input#confirm-password').fill('CorrectLongPassword$12345');
-    await page.getByRole('button', { name: 'Activate and reveal API key' }).click();
+    const continuationUrl = page.url();
+    // Same-tick double-submit bypasses disabled-button rendering; only a synchronous
+    // in-flight guard can prevent two activation HTTP calls / owner sessions.
+    await page.locator('form').last().evaluate((form) => {
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
     await expect(page.getByRole('heading', { name: 'Iron Bro activated' })).toBeVisible();
+    const activationStats = await (await request.get(api + '/_registration_stats')).json();
+    expect(activationStats.activationRequests).toBe(1);
+    const cookies = await page.context().cookies();
+    const sessionCookie = cookies.find((cookie) => cookie.name === 'ironbro_meatbag_session');
+    expect(sessionCookie).toBeDefined();
+    expect(sessionCookie.httpOnly).toBe(true);
     await expect(page.getByRole('region', { name: 'One-time API key' }).locator('code')).toHaveText(/^ibak_[A-Za-z0-9_-]{43}$/);
     const apiKeyText = await page.getByRole('region', { name: 'One-time API key' }).locator('code').textContent();
     expect(page.url()).not.toContain(apiKeyText);
     await expect(page.getByText('Initial password configured.')).toBeVisible();
     await page.getByLabel('I have safely saved my API key.').check();
     await expect(page.getByRole('button', { name: 'Go to My Account' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Go to My Account' }).click();
+    await expect(page).toHaveURL(/\/account$/);
+    const gone = await page.goto(continuationUrl);
+    expect(gone?.status()).toBe(404);
 });
 
 test('agent-verified email resumes by fresh OTP without browser proof', async ({ page, request }) => {
