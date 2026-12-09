@@ -325,6 +325,10 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
     const at = new Date();
     const draft = await db.transaction(async (tx) => {
         const row = await readDraft(tx, input);
+        const replay = await claimReplay(tx, 'email/send', input.idempotencyKey, {
+            registrationId: input.registrationId, accessToken: input.accessToken, email: input.email,
+        }, row.id);
+        if (cachedResult(replay)) return { kind: 'cached' as const };
         if (row.emailVerifiedAt && row.emailLookupHash !== mac('email-lookup', input.email)) throw unavailable();
         // Two extra recovery emails after OTP verification cover lost cookies/devices.
         if (row.emailSendCount >= (row.emailVerifiedAt ? 7 : 5))
@@ -361,8 +365,9 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
                 otpAttempts: 0,
             })
             .where(eq(RegistrationDrafts_Table.id, row.id));
-        return row;
+        return { kind: 'new' as const, row, replay };
     });
+    if (draft.kind === 'cached') return { sent: true } as const;
     let sent = false;
     try {
         const res = await fetch('https://api.resend.com/emails', {
@@ -375,7 +380,7 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
                 subject: 'Verify your Iron Bro registration',
                 text:
                     'Your eight-digit code for @' +
-                    draft.username +
+                    draft.row.username +
                     ' is: ' +
                     code +
                     '\nExpires in ten minutes. Ignore this email if you did not request it.',
@@ -388,6 +393,7 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
     await db.transaction(async (tx) => {
         const row = await readDraft(tx, input);
         if (row.otpHash !== digest) return;
+        if (sent) await saveReplay(tx, draft.replay, { sent: true });
         if (!sent) {
             await tx
                 .update(RegistrationDrafts_Table)
@@ -399,7 +405,11 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
                 .where(eq(RegistrationDrafts_Table.id, row.id));
         }
     });
-    if (!sent) throw new McpHttpError(503, 'EMAIL_UNAVAILABLE', 'Verification email could not be sent');
+    if (!sent) {
+        const failure = new McpHttpError(503, 'EMAIL_UNAVAILABLE', 'Verification email could not be sent');
+        await failReplay(draft.replay, failure);
+        throw failure;
+    }
     return { sent: true } as const;
 }
 
