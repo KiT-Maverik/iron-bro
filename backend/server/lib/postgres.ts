@@ -61,7 +61,8 @@ export async function verifyDatabaseConnection() {
             to_regclass('threshold_rules') IS NOT NULL AS "thresholdRules",
             (to_regclass('registration_drafts') IS NOT NULL AND
              to_regclass('registration_used_x_posts') IS NOT NULL AND
-             to_regclass('registration_funnel_daily') IS NOT NULL) AS "registrationDrafts",
+             to_regclass('registration_funnel_daily') IS NOT NULL AND
+             to_regclass('registration_actions') IS NOT NULL) AS "registrationDrafts",
             (SELECT count(*) = 2 FROM pg_trigger tr
               JOIN pg_class tbl ON tbl.oid = tr.tgrelid
               WHERE tbl.relname IN ('signals', 'signal_proposals')
