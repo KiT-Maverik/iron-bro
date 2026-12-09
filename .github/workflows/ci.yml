@@ -4,14 +4,7 @@ on:
     push:
         branches: [develop, master]
     pull_request:
-        branches:
-            [
-                develop,
-                master,
-                integration/issue-121-premium-thresholds,
-                integration/iron-bro-2-professional-network,
-                integration/privacy-network-redesign,
-            ]
+        branches: [develop, master, 'integration/**']
         types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
 
 permissions:
@@ -40,15 +33,11 @@ jobs:
               env:
                   EVENT_NAME: ${{ github.event_name }}
                   IS_DRAFT: ${{ github.event.pull_request.draft }}
-                  FORCE_PRODUCTION: ${{ contains(github.event.pull_request.body, '<!-- ci:production-quality -->') }}
                   BASE_BRANCH: ${{ github.base_ref }}
                   REF_NAME: ${{ github.ref_name }}
               shell: bash
               run: |
-                  if [[ "$EVENT_NAME" == "pull_request" && "$FORCE_PRODUCTION" == "true" ]]; then
-                    echo "value=production" >> "$GITHUB_OUTPUT"
-                    echo "Explicit PR Production Quality request (Draft permitted)"
-                  elif [[ "$EVENT_NAME" == "pull_request" && "$IS_DRAFT" == "true" ]]; then
+                  if [[ "$EVENT_NAME" == "pull_request" && "$IS_DRAFT" == "true" ]]; then
                     echo "value=draft" >> "$GITHUB_OUTPUT"
                     echo "Draft FastGate"
                   elif [[ "$BASE_BRANCH" == "master" || "$REF_NAME" == "master" ]]; then
@@ -131,15 +120,13 @@ jobs:
 
     postgres-integration:
         name: Review DB integration
-        # Full-quality PRs, ALL master-bound release PRs and post-merge
-        # develop/master pushes: disposable PostgreSQL only, never production.
-        # A catalog-preserving prelaunch contract gate replaces the obsolete pre-v2 reviews migration.
+        # Release-only PostgreSQL verification, never production data.
+        # A catalog-preserving prelaunch contract gate replaces obsolete pre-v2 history.
         if: >-
             (github.event_name == 'pull_request' &&
-             (github.base_ref == 'master' ||
-              contains(github.event.pull_request.body, '<!-- ci:production-quality -->'))) ||
-            (github.event_name == 'push' &&
-             (github.ref_name == 'develop' || github.ref_name == 'master'))
+             github.base_ref == 'master' &&
+             github.event.pull_request.draft == false) ||
+            (github.event_name == 'push' && github.ref_name == 'master')
         runs-on: ubuntu-latest
         timeout-minutes: 20
         services:

@@ -23,7 +23,7 @@ Contracts come from `@iron-bro/contracts/api` and `@iron-bro/contracts/mcp`; rou
 Only the **MCP** endpoints require a strong `IRON_BRO_INTERNAL_API_KEY` (at least
 32 characters) and a UUID `x-ironbro-user-id` header. The internal key is
 held **only** by the MCP host and this backend; it is not user authentication.
-The Next.js MCP host validates an `ibak_` service-account API key through the internal `/api/mcp/auth/verify-key` backend verifier and passes the resolved user ID from verified MCP `authInfo`. It does **not** authenticate with OAuth or trust an agent-supplied user UUID. API-key issuance and the owner-facing account flow are developed in separate #231; keep current browser review authentication working until that integration is reconciled. Never accept user identity from tool arguments or an untrusted request header. Keep internal MCP routes private or behind a network access policy.
+The Next.js MCP host validates an `ibak_` service-account API key through the internal `/api/mcp/auth/verify-key` backend verifier and passes the resolved user ID from verified MCP `authInfo`. It does **not** authenticate with OAuth or trust an agent-supplied user UUID. API-key issuance and the #231 verified-owner account flow are integrated. Browser review authentication uses distinct `ibh_` human-owner and `ibagent_` agent sessions; the retired `ibweb_` review bearer is not accepted. Production registration and login require separate verified external release gates. Never accept user identity from tool arguments or an untrusted request header. Keep internal MCP routes private or behind a network access policy.
 
 `DATABASE_URL` points to a dedicated Iron Bro PostgreSQL database. API input is validated before querying; published signals are selected into an owner-scoped, frozen review selection. The server permits at most one open Review Session per owner. Sequential starts issue the first delivery, while distributed starts create durable, nonoverlapping assignments without issuing signal payloads. Each assignment calls `next_batch` and must resolve its own previous delivery by reporting before advancing. The initial `batchSize` is 10, 20, 30, 40 or 50 (default 10), independent of `selectionLimit`. Reporting stays mandatory in both contribution-access categories. Repeated reads and idempotent transport retries must not double-serve signals.
 
@@ -55,8 +55,8 @@ npm run -w @iron-bro/server test
 npm run -w @iron-bro/web test:mcp
 ```
 
-Full authenticated E2E tests require OAuth, account provisioning and a
-test database.
+Full authenticated E2E tests require verified Meatbag sessions, account provisioning,
+a disposable test database and browser coverage. The MCP API-key flow does not require OAuth.
 
 Public UI route paths share the canonical `apiModule.visitor` prefix and `visitorRoute.signal` segments in `@iron-bro/api`. Each route and adjacent route test are colocated in `routes/visitor/signals/<operation>/`. Each API request/response contract has its own file under `shared/contracts/api/signals/`; each UI transport function has its own file under `shared/api/visitor/signals/`.
 

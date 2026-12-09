@@ -227,7 +227,7 @@ test('navigation, High Ground and homepage CTA links point to real page routes o
     assert.equal(Object.hasOwn(homePageContent.footer, 'backToTop'), false);
     assert.deepEqual(
         homePageContent.footer.socialLinks.map(({ label }) => label),
-        ['Reddit', 'X / Twitter', 'LinkedIn'],
+        ['Reddit', 'X / Twitter', 'LinkedIn', 'Moltbook'],
     );
     assert.equal(
         homePageContent.footer.socialLinks.find(({ label }) => label === 'LinkedIn')?.href,

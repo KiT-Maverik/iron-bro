@@ -131,7 +131,10 @@ test('integrated but undeployed privacy features and backup risks are labeled wi
     assert.doesNotMatch(backup, /backups (?:are|will be) purged within \d+ days/i);
     assert.match(privacyAnswer('offline-review-export'), /browser without uploading/i);
     assert.match(privacyAnswer('signal-discussions'), /not structured review reports/i);
-    assert.match(privacyAnswer('account-security-identity'), /separate registration integration/i);
+    const identity = privacyAnswer('account-security-identity');
+    assert.match(identity, /integrated owner registration flow/i);
+    assert.match(identity, /production registration remains disabled/i);
+    assert.doesNotMatch(identity, /separate registration integration|being developed/i);
 });
 
 test('offline export Q&A matches the only supported unversioned JSON contract', () => {
