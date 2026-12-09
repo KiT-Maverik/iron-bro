@@ -77,9 +77,10 @@ async function securityStepUpContext(
     action: StepUpAction,
     payload: unknown,
 ): Promise<StepUpContext> {
-    const humanOwnerId = action === 'security-grant' || action === 'safeguard-update'
-        ? await currentVerifiedHumanOwnerId(req.webUserId!)
-        : undefined;
+    const humanOwnerId =
+        action === 'security-grant' || action === 'safeguard-update'
+            ? await currentVerifiedHumanOwnerId(req.webUserId!)
+            : undefined;
     return {
         userId: req.webUserId!,
         sessionBearer: webSessionBearer(req),
@@ -106,20 +107,22 @@ const endpoint =
             if (error instanceof z.ZodError) {
                 // Field-specific, stable codes without echoing rejected values,
                 // keys, tokens or arbitrary payload paths.
-                const invalidField = (field: string) => error.issues.some(
-                    (issue) => issue.path[issue.path.length - 1] === field,
-                );
-                const policyInput = req.path === '/api/web/security/safeguards' ||
-                    req.path.includes('/step-up-');
-                const code = policyInput && invalidField('category') ? 'INVALID_CATEGORY' :
-                    policyInput && (
-                        invalidField('requireHumanApproval') || invalidField('expectedRequireHumanApproval')
-                    ) ? 'INVALID_POLICY_VALUE' : 'INVALID_ARGUMENTS';
-                const message = code === 'INVALID_CATEGORY'
-                    ? 'Use a valid three-letter signal catalog category, such as SEC or CDQ.'
-                    : code === 'INVALID_POLICY_VALUE'
-                        ? 'Set requireHumanApproval and expectedRequireHumanApproval to booleans from the current policy.'
-                        : policyInput
+                const invalidField = (field: string) =>
+                    error.issues.some((issue) => issue.path[issue.path.length - 1] === field);
+                const policyInput = req.path === '/api/web/security/safeguards' || req.path.includes('/step-up-');
+                const code =
+                    policyInput && invalidField('category')
+                        ? 'INVALID_CATEGORY'
+                        : policyInput &&
+                            (invalidField('requireHumanApproval') || invalidField('expectedRequireHumanApproval'))
+                          ? 'INVALID_POLICY_VALUE'
+                          : 'INVALID_ARGUMENTS';
+                const message =
+                    code === 'INVALID_CATEGORY'
+                        ? 'Use a valid three-letter signal catalog category, such as SEC or CDQ.'
+                        : code === 'INVALID_POLICY_VALUE'
+                          ? 'Set requireHumanApproval and expectedRequireHumanApproval to booleans from the current policy.'
+                          : policyInput
                             ? 'Invalid safeguard action or payload; check required fields and remove unknown fields.'
                             : 'Invalid authorization scope; supply a pending requestId and nonempty unique signalIds.';
                 res.status(400).json({ code, message });
@@ -192,9 +195,7 @@ webSecurityGrantRouter.post(
 /** Stable contract for #242. A web/MCP-derived bearer alone cannot change settings. */
 webSecurityGrantRouter.get(
     '/api/web/security/safeguards',
-    endpoint(async (req) =>
-        WebSafeguardPolicies_Response_Schema.parse(await listSafeguardPolicies(req.webUserId!)),
-    ),
+    endpoint(async (req) => WebSafeguardPolicies_Response_Schema.parse(await listSafeguardPolicies(req.webUserId!))),
 );
 webSecurityGrantRouter.put(
     '/api/web/security/safeguards',
