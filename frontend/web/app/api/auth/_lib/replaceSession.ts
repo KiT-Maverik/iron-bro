@@ -17,8 +17,12 @@ const agentLogout = '/api/web/agent/logout';
 export async function revokeBeforeSessionSwitch(session: SessionSwitch, backend: RevokeBackend): Promise<void> {
     const revoke = (path: string, token: string) => backend(path, {}, token);
     const previous = [
-        ...(session.ownerToken ? [{ path: ownerLogout, token: session.ownerToken }] : []),
-        ...(session.agentToken ? [{ path: agentLogout, token: session.agentToken }] : []),
+        ...(session.ownerToken && !(session.nextScope === 'human' && session.ownerToken === session.nextToken)
+            ? [{ path: ownerLogout, token: session.ownerToken }]
+            : []),
+        ...(session.agentToken && !(session.nextScope === 'agent' && session.agentToken === session.nextToken)
+            ? [{ path: agentLogout, token: session.agentToken }]
+            : []),
     ];
     if (previous.length === 0) return;
     const outcomes = await Promise.allSettled(previous.map(({ path, token }) => revoke(path, token)));
