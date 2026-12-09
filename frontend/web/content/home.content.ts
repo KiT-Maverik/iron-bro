@@ -242,13 +242,6 @@ export const homePageContent = {
                         'Curated signal sets, filterable by type, category, review area, language and framework; returns IDs, slugs, types and names.',
                 },
                 detail: {
-                        method: 'GET',
-                        pathTemplate: '/api/visitor/reporters/{id}',
-                        description:
-                            'A public contributor profile and its published signals; the id is NOT the account UUID.',
-                    },
-                },
-                detail: {
                     method: 'GET',
                     pathTemplate: '/api/visitor/signals/{id}',
                     pathParameters: {
