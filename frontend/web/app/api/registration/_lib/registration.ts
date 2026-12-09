@@ -16,6 +16,7 @@ export const registrationStatus = z
         displayName: z.string(),
         expiresAt: z.iso.datetime(),
         verifiedEmail: z.email().optional(),
+        recovery: z.literal(true).optional(),
     })
     .strict();
 export function proofCookieName(registrationId: string) {
