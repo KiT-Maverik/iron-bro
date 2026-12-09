@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import {
     Users_Table, Meatbags_Table, Ironbros_Table, Signals_Table,
-    SignalRevisions_Table, SignalComments_Table, SignalCommentVotes_Table,
+    SignalCommentVotes_Table,
 } from '@iron-bro/db/restricted';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
@@ -45,7 +45,7 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
             slug: 'comment-test-' + id(),
             name: 'Comment integration signal ' + n,
             summary: 'Check signal discussion invariants',
-            source: 'human' as const, category: 'CDQ' as const, areas: ['backend'] as const,
+            source: 'human' as const, category: 'CDQ' as const, areas: ['backend'] as ('backend')[],
             problem: 'Inconsistent comment ownership', consequences: 'Privacy loss',
             detection: 'Compare owner-scoped reads', recommendations: 'Use owner-scoped access',
             exceptions: 'None', reporter: null,
