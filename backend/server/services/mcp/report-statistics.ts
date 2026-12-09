@@ -5,7 +5,7 @@ import type { ReviewCheck_Select } from '@iron-bro/db/safe';
 
 export type ReportedCheck = Pick<
     ReviewCheck_Select,
-    'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote'
+    'signalId' | 'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus'
 > & {
     /** Historical reported rows may have NULL feedback; new reports require a value. */
     signalFeedback?: ReviewCheck_Select['signalFeedback'];
@@ -22,7 +22,7 @@ export type StatisticIncrement = {
 /**
  * Count only first-time submissions. The service must filter out already reported
  * checks and serialize reports by locking the owning session before invoking this.
- * Never expose raw notes or project metadata in the aggregate key.
+ * Never expose project metadata in the aggregate key.
  */
 export const collectStatisticIncrements = (checks: ReadonlyArray<ReportedCheck>): StatisticIncrement[] => {
     const buckets = new Map<string, StatisticIncrement>();
@@ -31,7 +31,7 @@ export const collectStatisticIncrements = (checks: ReadonlyArray<ReportedCheck>)
         for (const parameter of reviewStatisticParameters) {
             const raw = check[parameter];
             if (raw == null) continue; // Optional feedback and historical rows may be absent.
-            const value = parameter === 'userNote' && raw !== 'skipped' && raw !== 'withheld' ? 'provided' : raw;
+            const value = raw;
             const key = JSON.stringify([check.signalId, parameter, value]);
             const previous = buckets.get(key);
             buckets.set(key, { signalId: check.signalId, parameter, value, count: (previous?.count ?? 0) + 1 });
@@ -60,7 +60,7 @@ export const collectDeliveryIncrements = (signalIds: ReadonlyArray<string>): Sta
  */
 type PriorAnswer = Pick<
     ReviewCheck_Select,
-    'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'userNote' | 'signalFeedback' | 'signalFeedbackNote'
+    'checkStatus' | 'finding' | 'userVerdict' | 'fixStatus' | 'signalFeedback'
 > & {
     modelProvenance?: ReviewCheck_Select['modelProvenance'];
     agentSuggestedVerdict?: ReviewCheck_Select['agentSuggestedVerdict'];
@@ -73,9 +73,7 @@ export function matchesReportedAnswer(previous: PriorAnswer, submitted: PriorAns
         previous.userVerdict === submitted.userVerdict &&
         previous.agentSuggestedVerdict === submitted.agentSuggestedVerdict &&
         previous.fixStatus === submitted.fixStatus &&
-        previous.userNote === submitted.userNote &&
         previous.signalFeedback === submitted.signalFeedback &&
-        previous.signalFeedbackNote === submitted.signalFeedbackNote &&
         isDeepStrictEqual(previous.modelProvenance ?? null, submitted.modelProvenance ?? null)
     );
 }

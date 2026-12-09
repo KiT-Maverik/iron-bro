@@ -8,7 +8,6 @@ export type ProposedReportCheck = {
     agentSuggestedVerdict?: string | null;
     fixStatus: string;
     signalFeedback: string;
-    userNote?: string;
 };
 
 /**
@@ -35,15 +34,14 @@ export function classifyOrdinaryWithheld(
                 (check.checkStatus === 'withheld' ||
                     check.finding === 'withheld' ||
                     check.userVerdict === 'withheld' ||
-                    check.fixStatus === 'withheld' ||
-                    check.userNote === 'withheld'))
+                    check.fixStatus === 'withheld'))
         );
     });
     const fieldPaths = [
         ...pendingFacets.map((f) => 'projectContext.' + f),
         ...pendingChecks.flatMap((check) => {
             const fields = (
-                ['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'userNote', 'signalFeedback'] as const
+                ['checkStatus', 'finding', 'userVerdict', 'fixStatus', 'signalFeedback'] as const
             ).filter(
                 (field) =>
                     check[field] === 'withheld' &&
