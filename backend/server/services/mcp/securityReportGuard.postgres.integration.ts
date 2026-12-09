@@ -95,7 +95,7 @@ const addDelivery = async (userId: string, signalIds: string[]) =>
         });
         await tx
             .insert(ReviewChecks_Table)
-            .values(signalIds.map((signalId) => ({ signalDeliveryId: delivery.id, signalId }));
+            .values(signalIds.map((signalId) => ({ signalDeliveryId: delivery.id, signalId })));
         await recordReviewIssuance(tx, review.id, signalIds);
         return delivery.id;
     });
