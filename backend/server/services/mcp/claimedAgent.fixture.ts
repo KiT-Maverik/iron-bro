@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { Ironbros_Table, Meatbags_Table, MeatbagSessions_Table } from '@iron-bro/db/restricted';
+import { Ironbros_Table, Meatbags_Table, MeatbagSessions_Table, AgentCredentials_Table, AgentWebSessions_Table } from '@iron-bro/db/restricted';
 
 /** Test-only fixture: MCP identities must be explicitly claimed, never inferred from OAuth users. */
 export async function seedClaimedTestIronbro(userId: string): Promise<{ email: string }> {
@@ -36,4 +36,25 @@ export async function seedHumanTestSession(ironbroUserId: string): Promise<{ tok
         expiresAt: new Date(Date.now() + 60 * 60_000),
     });
     return { token };
+}
+
+/** Test canonical agent session and raw MCP key; neither may impersonate a Meatbag. */
+export async function seedAgentTestSession(ironbroId: string): Promise<{ token: string; apiKey: string }> {
+    const { db } = await import('../../lib/postgres.js');
+    const apiKey = 'ibak_' + randomBytes(32).toString('base64url');
+    const [credential] = await db.insert(AgentCredentials_Table).values({
+        userId: ironbroId,
+        keyHash: createHash('sha256').update(apiKey).digest('hex'),
+        keyPrefix: apiKey.slice(0, 16),
+        scopes: ['ironbro:mcp'],
+    }).returning({ id: AgentCredentials_Table.id });
+    if (!credential) throw new Error('Could not create agent credential fixture');
+    const token = 'ibagent_' + randomBytes(32).toString('base64url');
+    await db.insert(AgentWebSessions_Table).values({
+        ironbroId,
+        credentialId: credential.id,
+        tokenHash: createHash('sha256').update(token).digest('hex'),
+        expiresAt: new Date(Date.now() + 60 * 60_000),
+    });
+    return { token, apiKey };
 }

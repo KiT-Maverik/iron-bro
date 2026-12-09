@@ -21,7 +21,7 @@ import { GetReviewProfiles_Output_Schema, GetPrivateSets_Output_Schema } from '@
 import { createFrozenReviewSelection } from './frozenReviewSelection.service.js';
 import { issueReviewCiToken } from './ciReviewToken.service.js';
 import { revokeSession } from '../auth/meatbagAuth.service.js';
-import { seedClaimedTestIronbro, seedHumanTestSession } from './claimedAgent.fixture.js';
+import { seedClaimedTestIronbro, seedHumanTestSession, seedAgentTestSession } from './claimedAgent.fixture.js';
 import {
     SignalSetMembers_Table,
     SignalSets_Table,
@@ -278,6 +278,32 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
     const unauthorized = await supertest(app).get(`/api/web/reviews/${reviewId}`);
     assert.equal(unauthorized.status, 401);
 
+    const scopedAgent = await seedAgentTestSession(ownerUserId);
+    const agentRead = await supertest(app)
+        .get('/api/web/reviews?limit=5')
+        .set('authorization', 'Bearer ' + scopedAgent.token);
+    assert.equal(agentRead.status, 200, 'Agent web sessions may read their own review data');
+
+    for (const path of ['/api/web/security/safeguards', '/api/web/privacy/anonymization']) {
+        const forbidden = await supertest(app).get(path).set('authorization', 'Bearer ' + scopedAgent.token);
+        assert.equal(forbidden.status, 401, 'Agent principal must never become a Meatbag owner at ' + path);
+    }
+    const untrustedApproval = await supertest(app)
+        .post('/api/web/discussions/step-up-challenges')
+        .set('authorization', 'Bearer ' + scopedAgent.token)
+        .send({});
+    assert.equal(untrustedApproval.status, 401, 'Agent cannot initiate human-only public discussion approval');
+    const untrustedDisclosure = await supertest(app)
+        .post('/api/web/discussions/create')
+        .set('authorization', 'Bearer ' + scopedAgent.token)
+        .send({ visibility: 'public' });
+    assert.equal(untrustedDisclosure.status, 401, 'Agent cannot disclose publicly under human identity');
+    assert.equal(
+        (await supertest(app).get('/api/web/me').set('authorization', 'Bearer ' + scopedAgent.apiKey)).status,
+        401,
+        'Actual MCP API keys cannot be used as browser session tokens',
+    );
+    await revokeSession(scopedAgent.token);
     await revokeSession(token);
     assert.equal((await supertest(app).get('/api/web/me').set('authorization', bearer)).status, 401);
 });
