@@ -14,6 +14,7 @@ const access = { registrationId, accessToken };
 
 function setup(mock: typeof fetch) {
     process.env.IRON_BRO_REGISTRATION_V2_ENABLED = 'true';
+    process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
     process.env.IRON_BRO_BACKEND_URL = 'http://127.0.0.1:4000';
     process.env.IRON_BRO_INTERNAL_API_KEY = '0123456789abcdef0123456789abcdef';
     process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.registration.test';
@@ -45,6 +46,17 @@ after(() => {
     globalThis.fetch = originalFetch;
     for (const key of Object.keys(process.env)) if (!(key in previousEnv)) delete process.env[key];
     Object.assign(process.env, previousEnv);
+});
+
+test('anonymous V2 fails closed before MCP dispatch without external edge rate-limit approval', async () => {
+    setup(async () => {
+        throw Error('Unprotected anonymous registration must not contact backend');
+    });
+    process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'false';
+    const denied = await rpc('tools/list', {});
+    assert.equal(denied.status, 503);
+    assert.equal(denied.value.code, 'REGISTRATION_EDGE_PROTECTION_REQUIRED');
+    assert.equal(denied.raw.includes(accessToken), false);
 });
 
 test('registration-only MCP lists no privileged tools and documents explicit public X consent', async () => {
