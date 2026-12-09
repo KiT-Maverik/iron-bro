@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { AuthBodyError, parseBoundedForm } from '../../auth/_lib/formBody';
+import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib/formBody';
 
 export type AccountBackend = (path: string, body?: unknown, token?: string) => Promise<Response>;
 export type AccountDependencies = { ownerCookie: string; backend: AccountBackend };
@@ -82,9 +82,7 @@ export async function handleAccountMutation(
 ): Promise<NextResponse> {
     const { action } = await context.params;
     if (!['generate', 'rotate', 'revoke', 'ack'].includes(action)) return json({ code: 'NOT_FOUND' }, 404);
-    const host = request.headers.get('host');
-    const publicOrigin = host ? `${request.nextUrl.protocol}//${host}` : request.nextUrl.origin;
-    if (request.headers.get('origin') !== publicOrigin || ['same-site', 'cross-site'].includes(request.headers.get('sec-fetch-site') ?? ''))
+    if (!sameOriginForm(request))
         return json({ code: 'FORBIDDEN' }, 403);
     const token = request.cookies.get(deps.ownerCookie)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
