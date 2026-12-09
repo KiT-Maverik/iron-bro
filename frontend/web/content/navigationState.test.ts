@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { navigationActions } from '../app/_components/navigationState';
+import { identityFromSessionResponse, navigationActions } from '../app/_components/navigationState';
 import { homePageContent } from './home.content';
 
 test('anonymous header offers signup and login but never owner identity or Donate', () => {
@@ -29,4 +29,12 @@ test('Donate stays in public footer while My Reviews moves into My Account', () 
     const hrefs: string[] = homePageContent.footer.links.map((link) => link.href);
     assert.ok(hrefs.includes('/donate'));
     assert.ok(!hrefs.includes('/reviews'));
+});
+
+test('session principal is never inferred from untrusted or malformed responses', () => {
+    assert.equal(identityFromSessionResponse(null), 'anonymous');
+    assert.equal(identityFromSessionResponse({ principalType: 'owner' }), 'anonymous');
+    assert.equal(identityFromSessionResponse({ principalType: 'human', error: 'invalid' }), 'human');
+    assert.equal(identityFromSessionResponse({ principalType: 'agent' }), 'agent');
+    assert.equal(identityFromSessionResponse({ principalType: true }), 'anonymous');
 });
