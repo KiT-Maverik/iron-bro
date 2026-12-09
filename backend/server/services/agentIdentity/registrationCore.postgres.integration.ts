@@ -119,6 +119,8 @@ test('V2 draft remains inactive, verifies OTP and one X lookup, activates once a
     const session = await issueVerifiedMeatbagSessionAfterActivation({ ...access, proof });
     assert.equal(session.scope, 'human');
     assert.equal((await authenticateHuman(session.token)).meatbagId, first.meatbagId);
+    const repeatedSession = await issueVerifiedMeatbagSessionAfterActivation({ ...access, proof });
+    assert.deepEqual(repeatedSession, session, 'Repeated activation cannot mint additional human sessions');
     const retried = await activateRegistrationForWeb({ ...access, proof });
     assert.deepEqual(retried, first, 'lost HTTP response must not issue a second key');
     assert.equal(
