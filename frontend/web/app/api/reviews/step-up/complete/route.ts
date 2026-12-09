@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
 import { FLOW_COOKIE, openFlow } from '../_lib/flow';
-import { WebSafeguardPolicies_Response_Schema } from '@iron-bro/contracts/api';
+import { WebSafeguardPolicies_Response_Schema, WebAnonymizationPreference_Response_Schema } from '@iron-bro/contracts/api';
 
 export const runtime = 'nodejs';
 const verify = z.object({ stepUpToken: z.string().regex(/^ibhuman_[A-Za-z0-9_-]{43}$/) }).strict();
@@ -42,8 +42,11 @@ export async function POST(request: NextRequest) {
         Number(request.headers.get('content-length') ?? 0) > 4096
     )
         return new Response('Forbidden', { status: 403 });
-    const fail = () => NextResponse.redirect(new URL('/reviews?notice=security-unavailable', request.url), 303);
     const flow = openFlow(request.cookies.get(FLOW_COOKIE)?.value);
+    const fail = () => NextResponse.redirect(new URL(
+        (flow?.action === 'safeguard-update' ? '/reviews/security' :
+         flow?.action === 'anonymization-update' ? '/reviews/privacy' : '/reviews') +
+         '?notice=security-unavailable', request.url), 303);
     if (!flow) return fail();
     const form = await request.formData().catch(() => null);
     const code = form?.get('code');
@@ -68,7 +71,18 @@ export async function POST(request: NextRequest) {
             });
             if (!updated.ok) return fail();
             WebSafeguardPolicies_Response_Schema.parse(await updated.json());
-            return finish(NextResponse.redirect(new URL('/reviews?notice=safeguard-updated', request.url), 303));
+            return finish(NextResponse.redirect(new URL('/reviews/security?notice=safeguard-updated', request.url), 303));
+        }
+        if (flow.action === 'anonymization-update') {
+            // This owner-only API is implemented by #241. No client-side deletion.
+            const updated = await reviewWebFetch('/api/web/privacy/anonymization', {
+                method: 'PUT',
+                headers: { 'x-ironbro-human-stepup': proof, 'content-type': 'application/json' },
+                body: JSON.stringify(flow.payload),
+            });
+            if (!updated.ok) return fail();
+            WebAnonymizationPreference_Response_Schema.parse(await updated.json());
+            return finish(NextResponse.redirect(new URL('/reviews/privacy?notice=anonymization-updated', request.url), 303));
         }
         const response = await reviewWebFetch('/api/web/security/authorizations', {
             method: 'POST',

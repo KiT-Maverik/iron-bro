@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
-import { WebSafeguardPolicy_UpdateRequest_Schema } from '@iron-bro/contracts/api';
+import { WebSafeguardPolicy_UpdateRequest_Schema, WebAnonymizationPreference_UpdateRequest_Schema } from '@iron-bro/contracts/api';
 import { FLOW_COOKIE, sealFlow, type StepUpAction } from '../_lib/flow';
 
 export const runtime = 'nodejs';
@@ -14,12 +14,16 @@ const formText = (form: FormData, key: string) => {
 
 export async function POST(request: NextRequest) {
     if (request.headers.get('origin') !== request.nextUrl.origin) return new Response('Forbidden', { status: 403 });
-    const destination = (code: string) =>
-        NextResponse.redirect(new URL('/reviews?notice=security-' + code, request.url), 303);
+    let kind = '';
+    const destination = (code: string) => {
+        const base = kind === 'safeguard-update' ? '/reviews/security' :
+            kind === 'anonymization-update' ? '/reviews/privacy' : '/reviews';
+        return NextResponse.redirect(new URL(base + '?notice=security-' + code, request.url), 303);
+    };
     try {
         if (Number(request.headers.get('content-length') ?? 0) > 8192) return destination('invalid');
         const form = await request.formData();
-        const kind = formText(form, 'kind');
+        kind = formText(form, 'kind');
         let action: StepUpAction, payload: Record<string, unknown>;
         if (kind === 'security-grant') {
             action = 'security-grant';
@@ -40,6 +44,18 @@ export async function POST(request: NextRequest) {
                 !['true', 'false'].includes(formText(form, 'expectedRequireHumanApproval'))
             )
                 throw new Error('Invalid safeguard setting');
+        } else if (kind === 'anonymization-update') {
+            action = 'anonymization-update';
+            const readDelay = (key: string) => {
+                const raw = formText(form, key);
+                if (raw === 'off') return null;
+                if (!/^(1|4|6|8|12|24)$/.test(raw)) throw new Error('Invalid delay');
+                return Number(raw);
+            };
+            payload = WebAnonymizationPreference_UpdateRequest_Schema.parse({
+                autoAnonymizeAfterHours: readDelay('autoAnonymizeAfterHours'),
+                expectedAutoAnonymizeAfterHours: readDelay('expectedAutoAnonymizeAfterHours'),
+            });
         } else throw new Error('Unsupported step-up action');
 
         const response = await reviewWebFetch('/api/web/security/step-up-challenges', {

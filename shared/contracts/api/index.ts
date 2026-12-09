@@ -80,3 +80,4 @@ export * from './performanceScores';
 export * from './webReviews';
 
 export * from './safeguardPolicies';
+export * from './anonymizationPreference';
