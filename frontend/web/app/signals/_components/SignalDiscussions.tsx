@@ -282,19 +282,21 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                         ratings or consensus.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    className={styles.minorButton}
-                    disabled={loading}
-                    onClick={reload}
-                >
+                <button type="button" className={styles.minorButton} disabled={loading} onClick={reload}>
                     Refresh
                 </button>
             </header>
             <div className={styles.filters}>
                 <label>
                     Publication
-                    <select value={revisionId} onChange={(e) => { setLoading(true); setError(''); setRevisionId(e.target.value); }}>
+                    <select
+                        value={revisionId}
+                        onChange={(e) => {
+                            setLoading(true);
+                            setError('');
+                            setRevisionId(e.target.value);
+                        }}
+                    >
                         <option value="">All revisions and signal-wide threads</option>
                         {revisions.map((revision) => (
                             <option key={revision.id} value={revision.id}>
@@ -305,7 +307,14 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                 </label>
                 <label>
                     Order
-                    <select value={sort} onChange={(e) => { setLoading(true); setError(''); setSort(e.target.value as Sort); }}>
+                    <select
+                        value={sort}
+                        onChange={(e) => {
+                            setLoading(true);
+                            setError('');
+                            setSort(e.target.value as Sort);
+                        }}
+                    >
                         <option value="newest">Newest</option>
                         <option value="oldest">Oldest</option>
                         <option value="top">Top voted</option>
