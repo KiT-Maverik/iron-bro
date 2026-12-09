@@ -16,6 +16,7 @@ import { verifyAgentKey } from '../agentIdentity/agentIdentity.service.js';
 import { verifiedRegistrationOwnerForSession } from '../agentIdentity/registrationCore.service.js';
 import { hashPassword, verifyPassword } from './passwords.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
+import { z } from 'zod';
 
 /** Distinct, non-interchangeable principals: human ownership is not an agent scope. */
 export type HumanPrincipal = { type: 'human'; meatbagId: string; sessionId: string; stepupAt: Date | null };
@@ -414,14 +415,61 @@ export async function signInAgentKey(rawKey: string) {
  * client-supplied Meatbag ID (or X post / agent key) for owner session issuance.
  */
 export async function issueVerifiedMeatbagSessionAfterActivation(activationProof: unknown) {
-    const meatbagId = await verifiedRegistrationOwnerForSession(activationProof);
+    const input = z
+        .object({
+            registrationId: z.uuid(),
+            accessToken: z.string().regex(/^ibr_[A-Za-z0-9_-]{43}$/),
+            proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/),
+        })
+        .strict()
+        .parse(activationProof);
+    const meatbagId = await verifiedRegistrationOwnerForSession(input);
     const [owner] = await db
         .select({ id: Meatbags_Table.id })
         .from(Meatbags_Table)
         .where(and(eq(Meatbags_Table.id, meatbagId), sql`${Meatbags_Table.verifiedAt} IS NOT NULL`))
         .limit(1);
     if (!owner) throw forbidden();
-    return db.transaction((tx) => insertHumanSession(tx, owner.id, null));
+
+    // Activation HTTP retries must never mint unbounded owner sessions.
+    // HMAC domain separation gives each *verified registration* one 256-bit
+    // session token; no raw token or proof is stored in PostgreSQL.
+    const secret = process.env.IRON_BRO_REGISTRATION_SECRET ?? '';
+    if (!/^[0-9a-fA-F]{64}$/.test(secret))
+        throw new McpHttpError(503, 'AUTH_NOT_CONFIGURED', 'Activation session unavailable');
+    const token =
+        'ibh_' +
+        createHmac('sha256', Buffer.from(secret, 'hex'))
+            .update('web-activation-owner-session:v1:' + input.registrationId + ':' + input.accessToken + ':' + input.proof)
+            .digest('base64url');
+    return db.transaction(async (tx) => {
+        await tx
+            .insert(MeatbagSessions_Table)
+            .values({
+                meatbagId: owner.id,
+                tokenHash: digest(token),
+                expiresAt: new Date(Date.now() + SESSION_MS),
+            })
+            .onConflictDoNothing();
+        const [session] = await tx
+            .select({
+                meatbagId: MeatbagSessions_Table.meatbagId,
+                expiresAt: MeatbagSessions_Table.expiresAt,
+            })
+            .from(MeatbagSessions_Table)
+            .where(
+                and(
+                    eq(MeatbagSessions_Table.tokenHash, digest(token)),
+                    eq(MeatbagSessions_Table.meatbagId, owner.id),
+                    isNull(MeatbagSessions_Table.revokedAt),
+                    gt(MeatbagSessions_Table.expiresAt, new Date()),
+                ),
+            )
+            .limit(1);
+        // A logged-out activation session is never silently resurrected.
+        if (!session) throw forbidden();
+        return { token, expiresAt: session.expiresAt.toISOString(), scope: 'human' as const };
+    });
 }
 
 /** Operator cleanup; delete expired secrets and abuse counters after their retention horizon. */
