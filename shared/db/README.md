@@ -28,7 +28,7 @@ The earlier credit economy (`credit_transactions`, `accessType`, `rewardEligible
 
 ## Session-only delivery ownership (privacy integration)
 
-After the review/assignment and lifecycle migrations, rehearse the **forward-only** upgrade
+After #235's `migrateReviewNotesRemoval.sql` (which drops retired review notes), and after the review/assignment and lifecycle migrations, rehearse the **forward-only** upgrade
 on a restored populated PostgreSQL copy, back up the production database, and run
 `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateDeliverySessionOwnership.sql`
 **before deploying** the session-only backend. Verify

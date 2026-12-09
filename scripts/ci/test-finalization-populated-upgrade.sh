@@ -122,6 +122,7 @@ for migration in \
     migrateSources.sql \
     migrateAgentIdentity.sql \
     migrateAgentVerdictConsensus.sql \
+    migrateReviewNotesRemoval.sql \
     migrateDeliverySessionOwnership.sql; do
     psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f "shared/db/scripts/$migration"
 done
@@ -156,6 +157,10 @@ BEGIN
             WHERE r.user_id=(SELECT id FROM users WHERE auth_subject='other-historic-owner')
               AND r.selection_snapshot IS NULL AND r.visibility='private'
               AND r.status='open' AND d.is_premium=false AND d.is_reported=false) <> 1
+       OR (SELECT count(*) FROM information_schema.columns
+            WHERE table_name='review_checks' AND column_name IN ('user_note','signal_feedback_note')) <> 0
+       OR (SELECT count(*) FROM signal_statistics WHERE parameter='userNote') <> 0
+       OR (SELECT count(*) FROM review_session_statistics WHERE parameter='userNote') <> 0
        OR (SELECT count(*) FROM signal_delivery_owner_keys) <> 2
        OR (SELECT count(*) FROM signal_delivery_owner_keys WHERE is_pending_free) <> 1
        OR (SELECT count(*) FROM review_session_statistics s

@@ -99,13 +99,6 @@ WITH buckets AS (
     WHERE c.check_status = 'checked' AND c.human_validation IS NOT NULL
     GROUP BY l.id, c.human_validation
     UNION ALL
-    SELECT l.id, 'userNote',
-           CASE WHEN c.user_note IN ('skipped', 'withheld') THEN c.user_note ELSE 'provided' END,
-           count(*)
-    FROM _legacy_delivery_sessions l JOIN review_checks c ON c.signal_delivery_id = l.id
-    WHERE c.check_status = 'checked' AND c.user_note IS NOT NULL
-    GROUP BY l.id, CASE WHEN c.user_note IN ('skipped', 'withheld') THEN c.user_note ELSE 'provided' END
-    UNION ALL
     SELECT l.id, 'signalFeedback', c.signal_feedback, count(*)
     FROM _legacy_delivery_sessions l JOIN review_checks c ON c.signal_delivery_id = l.id
     WHERE c.check_status <> 'served' AND c.signal_feedback IS NOT NULL

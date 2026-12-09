@@ -16,7 +16,6 @@ const served: ReportedCheck = {
     finding: null,
     userVerdict: null,
     fixStatus: null,
-    userNote: null,
     signalFeedback: null,
 };
 const withheld: ReportedCheck = {
@@ -25,7 +24,6 @@ const withheld: ReportedCheck = {
     finding: 'withheld',
     userVerdict: 'withheld',
     fixStatus: 'withheld',
-    userNote: 'withheld',
     signalFeedback: 'withheld',
 };
 const skipped: ReportedCheck = {
@@ -34,7 +32,6 @@ const skipped: ReportedCheck = {
     finding: 'skipped',
     userVerdict: 'skipped',
     fixStatus: 'skipped',
-    userNote: 'skipped',
     signalFeedback: 'not-evaluated',
 };
 const checked: ReportedCheck = {
@@ -43,37 +40,22 @@ const checked: ReportedCheck = {
     finding: 'suspected',
     userVerdict: 'fix-now',
     fixStatus: 'fixed',
-    userNote: 'private note must not leak',
     signalFeedback: 'ok',
 };
 
 const count = (values: ReturnType<typeof collectStatisticIncrements>, parameter: string, value: string) =>
     values.find((item) => item.parameter === parameter && item.value === value)?.count;
 
-test('a newly submitted result increments six dimensions without leaking note text', () => {
+test('a newly submitted result increments five structured dimensions', () => {
     const increments = collectStatisticIncrements([checked]);
-    assert.equal(increments.length, 6);
-    assert.equal(count(increments, 'userNote', 'provided'), 1);
-    assert.equal(count(increments, 'signalFeedback', 'ok'), 1);
-    assert.equal(
-        increments.some((i) => i.value.includes('private note')),
-        false,
-    );
-    assert.equal(count(increments, 'finding', 'suspected'), 1);
-});
-
-test('optional absent user note has no statistics bucket and is not silently withheld', () => {
-    const increments = collectStatisticIncrements([{ ...checked, userNote: null }]);
     assert.equal(increments.length, 5);
-    assert.equal(
-        increments.some((increment) => increment.parameter === 'userNote'),
-        false,
-    );
+    assert.equal(count(increments, 'signalFeedback', 'ok'), 1);
+    assert.equal(count(increments, 'finding', 'suspected'), 1);
 });
 
 test('withheld is not skipped and unreported checks are never counted', () => {
     const increments = collectStatisticIncrements([served, withheld, skipped]);
-    assert.equal(increments.length, 12);
+    assert.equal(increments.length, 10);
     assert.equal(
         increments
             .filter((i) => i.signalId === '00000000-0000-4000-8000-000000000001')
@@ -98,7 +80,7 @@ test('wrong signal categorization is reported as a separate feedback statistic',
 
 test('same buckets in a batch collapse into one UPSERT value', () => {
     const increments = collectStatisticIncrements([withheld, withheld]);
-    assert.equal(increments.length, 6);
+    assert.equal(increments.length, 5);
     assert.equal(count(increments, 'checkStatus', 'withheld'), 2);
 });
 
@@ -136,7 +118,7 @@ test('every successful delivery counts as served, without requiring a report', (
 });
 
 test('retries match immutable answers exactly, including withheld and legacy NULL feedback', () => {
-    const first = { ...checked, signalFeedbackNote: null };
+    const first = { ...checked };
     assert.equal(matchesReportedAnswer(first, { ...first }), true);
     assert.equal(matchesReportedAnswer(first, { ...first, signalFeedback: 'withheld' }), false);
     assert.equal(matchesReportedAnswer(first, { ...first, finding: 'not-found' }), false);
@@ -144,7 +126,7 @@ test('retries match immutable answers exactly, including withheld and legacy NUL
 });
 
 test('first-write-wins retains independent agent suggestions and rejects changed retry', () => {
-    const first = { ...checked, agentSuggestedVerdict: 'put-in-backlog' as const, signalFeedbackNote: null };
+    const first = { ...checked, agentSuggestedVerdict: 'put-in-backlog' as const };
     assert.equal(matchesReportedAnswer(first, { ...first }), true);
     assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: 'fix-now' }), false);
     assert.equal(matchesReportedAnswer(first, { ...first, agentSuggestedVerdict: null }), false);
@@ -167,7 +149,7 @@ test('reordered disclosed technology is idempotent; withheld cannot be changed',
 test('historical signalFeedback NULL is not fabricated into a statistic', () => {
     const oldReport = { ...checked, signalFeedback: null };
     const increments = collectStatisticIncrements([oldReport]);
-    assert.equal(increments.length, 5);
+    assert.equal(increments.length, 4);
     assert.equal(
         increments.some((i) => i.parameter === 'signalFeedback'),
         false,
@@ -183,13 +165,13 @@ test('historical SQL statistic rebuild includes signal-feedback buckets and excl
     assert.match(sql, /dims\.value IS NOT NULL/);
     assert.match(sql, /checks\.check_status <> 'served'/);
     assert.match(sql, /\('delivery', 'served'\)/);
+    assert.doesNotMatch(sql, /userNote|user_note/);
 });
 
 test('retries preserve exactly the original per-check model provenance', () => {
     const model = { name: 'GPT-6', evidence: 'agent-attested' } as const;
     const first = {
         ...checked,
-        signalFeedbackNote: null,
         modelProvenance: {
             reviewingModel: model,
             codeOrigin: 'unknown' as const,

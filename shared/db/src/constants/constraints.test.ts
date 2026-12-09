@@ -35,12 +35,13 @@ describe('reusable entity constraints', () => {
     });
 
     test('statistics parameter contract includes independent issuance events', () => {
+        assert.equal('userNote' in ReviewChecks_Table, false);
+        assert.equal('signalFeedbackNote' in ReviewChecks_Table, false);
         assert.deepEqual(SignalStatistics_Table.parameter.enumValues, [
             'checkStatus',
             'finding',
             'userVerdict',
             'fixStatus',
-            'userNote',
             'signalFeedback',
             'delivery',
         ]);

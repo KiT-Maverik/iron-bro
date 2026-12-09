@@ -60,6 +60,15 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Incomplete session-only delivery ownership; run migrateDeliverySessionOwnership.sql';
     END IF;
+    -- Retired report-note columns must not survive a partially deployed upgrade.
+    IF EXISTS (
+        SELECT 1 FROM pg_attribute a
+        WHERE a.attrelid = to_regclass('review_checks')
+          AND a.attname IN ('user_note', 'signal_feedback_note')
+          AND a.attnum > 0 AND NOT a.attisdropped
+    ) THEN
+        RAISE EXCEPTION 'Legacy review note columns remain; apply migrateReviewNotesRemoval.sql before starting the new backend';
+    END IF;
     -- Report minimization must erase the old company column.
     IF EXISTS (
         SELECT 1 FROM pg_attribute a
