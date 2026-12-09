@@ -170,7 +170,7 @@ test('closed owner reads deterministic pages and offline export without mutating
     assert.equal(second.hasNextPage, false);
     assert.equal(second.checks[0]!.checkStatus, 'served');
     assert.equal(second.checks[0]!.signalRevisionId, null);
-    assert.equal(second.checks[0]!.analyticsDate, null);
+    assert.equal(second.checks[0]!.reportedOn, null);
     const exportFile = readPortableReview(JSON.parse(await exportClosedReviewJson(closedId, ownerId)));
     assert.equal(exportFile.review.status, 'cancelled');
     assert.equal(exportFile.review.issuedDeliveries, 2);
