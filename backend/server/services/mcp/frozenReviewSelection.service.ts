@@ -9,6 +9,7 @@ import {
     ReviewSessionSignals_Table,
     ReviewSessions_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     SignalSetStatistics_Table,
     SignalSets_Table,
     SignalStatistics_Table,
@@ -336,9 +337,13 @@ export async function createFrozenReviewSelection(
                                 eq(ReviewChecks_Table.signalDeliveryId, SignalDeliveries_Table.id),
                             )
                             .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
+                            .innerJoin(
+                                ReviewSessions_Table,
+                                eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id),
+                            )
                             .where(
                                 and(
-                                    eq(SignalDeliveries_Table.userId, userId),
+                                    eq(ReviewSessions_Table.userId, userId),
                                     ...(savedProfile
                                         ? [eq(SignalDeliveries_Table.reviewProfileId, savedProfile.id)]
                                         : []),
@@ -469,11 +474,15 @@ export async function issueFrozenReviewBatch(
                         issuanceFingerprint: SignalDeliveries_Table.issuanceFingerprint,
                         issuanceResponse: SignalDeliveries_Table.issuanceResponse,
                     })
-                    .from(SignalDeliveries_Table)
+                    .from(SignalDeliveryOwnerKeys_Table)
+                    .innerJoin(
+                        SignalDeliveries_Table,
+                        eq(SignalDeliveryOwnerKeys_Table.signalDeliveryId, SignalDeliveries_Table.id),
+                    )
                     .where(
                         and(
-                            eq(SignalDeliveries_Table.userId, userId),
-                            eq(SignalDeliveries_Table.idempotencyKey, normalizedKey),
+                            eq(SignalDeliveryOwnerKeys_Table.userId, userId),
+                            eq(SignalDeliveryOwnerKeys_Table.idempotencyKey, normalizedKey),
                         ),
                     )
                     .limit(1);
@@ -581,13 +590,12 @@ export async function issueFrozenReviewBatch(
                 if (session.createdTier === 'free' && !assignment) {
                     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${'free:' + userId}, 0))`);
                     const [pending] = await tx
-                        .select({ id: SignalDeliveries_Table.id })
-                        .from(SignalDeliveries_Table)
+                        .select({ id: SignalDeliveryOwnerKeys_Table.signalDeliveryId })
+                        .from(SignalDeliveryOwnerKeys_Table)
                         .where(
                             and(
-                                eq(SignalDeliveries_Table.userId, userId),
-                                eq(SignalDeliveries_Table.isPremium, false),
-                                eq(SignalDeliveries_Table.isReported, false),
+                                eq(SignalDeliveryOwnerKeys_Table.userId, userId),
+                                eq(SignalDeliveryOwnerKeys_Table.isPendingFree, true),
                             ),
                         )
                         .limit(1);
@@ -629,7 +637,6 @@ export async function issueFrozenReviewBatch(
                 const [delivery] = await tx
                     .insert(SignalDeliveries_Table)
                     .values({
-                        userId,
                         reviewSessionId: session.id,
                         agentAssignmentId: assignment?.id ?? null,
                         reviewProfileId: session.reviewProfileId,
@@ -641,6 +648,14 @@ export async function issueFrozenReviewBatch(
                     })
                     .returning({ id: SignalDeliveries_Table.id });
                 if (!delivery) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Delivery insert failed');
+                // Durable account-wide replay/collision gate. A row-level unique index
+                // prevents same-key reuse across different reviews and races.
+                await tx.insert(SignalDeliveryOwnerKeys_Table).values({
+                    userId,
+                    idempotencyKey: normalizedKey,
+                    signalDeliveryId: delivery.id,
+                    isPendingFree: session.createdTier === 'free' && !assignment,
+                });
                 await tx
                     .insert(ReviewChecks_Table)
                     .values(signalIds.map((signalId) => ({ signalDeliveryId: delivery.id, signalId })));
