@@ -4,7 +4,7 @@ This child runs on top of PR #231. **It does not replace or upgrade** the existi
 
 ## Endpoints (backend)
 
-- `POST /api/web/owner/login/email/start` JSON `{email}` → `{accepted,challengeId,expiresAt}`. Same response whether known or unknown; only a verified Meatbag receives email. Provider failures invalidate the challenge without enumeration. 5-minute, 8-digit one-use OTP, five verification attempts.
+- `POST /api/web/owner/login/email/start` JSON `{email}` → `{accepted,challengeId,expiresAt}`. Same response whether known or unknown; only a verified Meatbag receives email. Provider delivery is performed from an AES-GCM-encrypted durable outbox asynchronously, so the caller does not wait for Resend; exhausted retries invalidate the challenge. 5-minute, 8-digit one-use OTP, five verification attempts.
 - `POST /api/web/owner/login/email/complete` JSON `{challengeId,code}` → `{token,expiresAt,scope:"human"}`.
 - `POST /api/web/owner/login/password` JSON `{email,password}` → human token (only if previously set). Passwordless users can always use the OTP flow.
 - `GET /api/web/owner/me`, `POST /api/web/owner/logout`, `POST /api/web/owner/stepup/start`, `POST /api/web/owner/stepup/complete`, `POST /api/web/owner/password`. The latter requires a fresh OTP step-up (5 minutes). On step-up and password changes tokens are rotated and old sessions revoked. Password changes revoke **all** human sessions. `{password:null}` explicitly removes an optional password.
@@ -29,3 +29,11 @@ Forms in `/login` submit to same-origin `/api/auth/login/{email-start,email-comp
 Run `npm ci`, `npm run -w @iron-bro/db app:build`, `npm run -w @iron-bro/server code:check-types`, `npm run -w @iron-bro/web code:check-types`, `npm run -w @iron-bro/server test`, `npm run -w @iron-bro/server test:postgres` against both fresh and migrated PostgreSQL. Confirm cookie behavior, OTP replay and rate limits, agent cross-owner negative cases and Chrome Password Manager in a real browser. No live mail provider or frontend browser test has been run in this branch yet. Keep Draft until all cross-child contracts and CI pass.
 
 Schedule `tsx backend/server/scripts/cleanupMeatbagAuth.cli.ts` with the operator scheduler. It deletes expired login challenges, sessions and stale abuse counters without touching active owners/reviews.
+
+## Auth transport, privacy and abuse fairness
+
+- Set `IRON_BRO_AUTH_MAIL_KEY` to 32 random bytes, base64url encoded (independent of `IRON_BRO_CLAIM_OTP_PEPPER`). The mail outbox stores authenticated ciphertext for both known and unknown addresses and is drained automatically by the backend, using time-limited leases and up to three attempts. Never log plaintext outbox records; account for replays through the same provider idempotency key.
+- Set `IRON_BRO_INTERNAL_API_KEY` to an identical 32+ character secret in Next BFF and backend. The BFF HMAC-signs a pseudonymous client ID so direct backend calls cannot invent new rate-limit buckets. Per-email and per-client limits replace the former global OTP cap that allowed anonymous actors to block *all* sign-ins.
+- In production set `IRON_BRO_CF_AUTH_EDGE=true` **only after** the public origin has been restricted to trusted Cloudflare proxy connections, which overwrite `CF-Connecting-IP`. Otherwise auth login fails closed rather than trusting spoofed forwarding headers. Provide an equivalent verified ingress/client identity before enabling login without Cloudflare. Do not use untrusted `X-Forwarded-For` directly.
+- Auth form endpoints accept only native `application/x-www-form-urlencoded`, with an actual streamed 8192-byte maximum (independent of `Content-Length`) and exact Origin checks. The #250 native form contract and cookie names are unchanged.
+- Local test workflows must supply random `IRON_BRO_AUTH_MAIL_KEY`, `IRON_BRO_CLAIM_OTP_PEPPER` and `IRON_BRO_INTERNAL_API_KEY` along with fake mail transport. Do not deploy until a real provider and trusted-edge smoke test pass.

@@ -16,7 +16,8 @@ try {
 // A durable DB outbox decouples email-provider latency from unknown/known-email responses.
 let draining = false;
 const mailDrain = setInterval(() => {
-    if (draining) return;
+    if (draining || !process.env.IRON_BRO_AUTH_MAIL_KEY || !process.env.IRON_BRO_RESEND_API_KEY ||
+        !process.env.IRON_BRO_EMAIL_FROM) return;
     draining = true;
     void dispatchPendingAuthMail().catch(() => {
         console.error('Authentication mail delivery temporarily unavailable');
