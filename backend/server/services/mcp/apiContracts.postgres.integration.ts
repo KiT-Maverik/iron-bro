@@ -20,7 +20,7 @@ import {
     ReviewCiResults_Output_Schema,
 } from '@iron-bro/contracts/api';
 import { GetReviewProfiles_Output_Schema, GetPrivateSets_Output_Schema } from '@iron-bro/contracts/mcp';
-import { deliverReviewSignals } from './legacyIssuance.test.js';
+import { createFrozenReviewSelection } from './frozenReviewSelection.service.js';
 import { issueReviewCiToken } from './ciReviewToken.service.js';
 import { issueWebLoginCode } from '../webReviewAuth.service.js';
 import {
@@ -192,13 +192,12 @@ test('retired human reporter directory is not exposed by visitor API', async () 
 });
 
 test('authenticated browser review/auth endpoints match shared contracts and preserve owner/privacy boundaries', async () => {
-    const issued = await deliverReviewSignals(
-        { category: 'ALY', size: 1, idempotencyKey: randomUUID() },
+    const created = await createFrozenReviewSelection(
+        { category: 'ALY', idempotencyKey: randomUUID() },
         ownerUserId,
         true,
-        'new',
     );
-    const reviewId = issued.reviewSessionId;
+    const reviewId = created.reviewSessionId;
     const challenge = await issueWebLoginCode({}, ownerUserId);
     const exchange = await supertest(app).post('/api/web/auth/exchange').send({ code: challenge.code });
     assert.equal(exchange.status, 200);
