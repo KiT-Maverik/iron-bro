@@ -183,12 +183,12 @@ test('login modal tabs and secret visibility controls', async ({ page }) => {
     await agentTab.press('ArrowRight');
     await expect(emailTab).toHaveAttribute('aria-selected', 'true');
     await agentTab.click();
-    const agentKey = dialog.getByLabel('Your Iron Bro API key', { exact: true });
+    const agentKey = dialog.getByLabel('Iron Bro API key', { exact: true });
     await agentKey.fill('example-credential');
-    await dialog.getByRole('button', { name: 'Show Your Iron Bro API key' }).click();
+    await dialog.getByRole('button', { name: 'Show Iron Bro API key' }).click();
     await expect(agentKey).toHaveAttribute('type', 'text');
     await expect(agentKey).toHaveValue('example-credential');
-    await dialog.getByRole('button', { name: 'Hide Your Iron Bro API key' }).click();
+    await dialog.getByRole('button', { name: 'Hide Iron Bro API key' }).click();
     await expect(agentKey).toHaveAttribute('type', 'password');
 
     await expect(dialog.getByRole('button', { name: 'Log in' })).toBeVisible();
@@ -219,7 +219,7 @@ test('agent key sign-in creates a limited session and opens the Iron Bro page', 
     await openLogin(page);
     const dialog = page.getByRole('dialog', { name: 'Log in to Iron Bro' });
     await dialog.getByRole('tab', { name: 'Agent key' }).click();
-    await dialog.getByLabel('Your Iron Bro API key', { exact: true }).fill('ibak_' + 'd'.repeat(43));
+    await dialog.getByLabel('Iron Bro API key', { exact: true }).fill('ibak_' + 'd'.repeat(43));
     await dialog.getByRole('button', { name: 'Log in' }).click();
     await expect(dialog.getByRole('status')).toContainText('Signed in successfully');
     await expect(page).toHaveURL(/\/my-ironbro$/);
