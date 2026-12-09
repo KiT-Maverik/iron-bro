@@ -171,6 +171,9 @@
     line-height: 1.6;
     color: #b1c0b2;
 }
+.agentHelp {
+    text-align: center;
+}
 .error {
     margin: 0;
     color: #ffb5b5;
