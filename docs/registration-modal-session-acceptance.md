@@ -69,7 +69,7 @@ server-only `authBackend`, `authClientHeaders(request)`, `OWNER_COOKIE` and
 `AGENT_COOKIE`. Login start and completion send signed trusted-client HMAC
 proofs; the temporary duplicate backend adapter was deleted. Session switching
 reuses #248's canonical `revokeBeforeSessionSwitch` and best-effort revokes
-the new session on *any* old-token revocation failure.
+the new session on _any_ old-token revocation failure.
 
 Before #231 release, run **real** end-to-end credential issuance, session
 revocation, Cloudflare trusted-edge and browser checks against the integrated
