@@ -62,6 +62,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     const [error, setError] = useState('');
     const [requestedCode, setRequestedCode] = useState(false);
     const mutationId = useRef(crypto.randomUUID());
+    const mutationInFlight = useRef(false);
     const lastXAttempt = useRef<{ postId: string; key: string } | null>(null);
     const pair = { ...access };
     const router = useRouter();
@@ -74,7 +75,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
         setCode('');
     }
     async function act(job: () => Promise<void>) {
-        if (busy) return;
+        // React state commits asynchronously; the ref locks same-tick form events.
+        if (mutationInFlight.current) return;
+        mutationInFlight.current = true;
         setBusy(true);
         setError('');
         try {
@@ -82,6 +85,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
         } catch (e) {
             setError(e instanceof Error ? e.message : 'Request failed');
         } finally {
+            mutationInFlight.current = false;
             setBusy(false);
         }
     }
