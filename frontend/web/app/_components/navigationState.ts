@@ -18,7 +18,7 @@ export function navigationActions(identity: NavigationIdentity) {
 
 /** Only a positive response from the trusted Child 4 backend authenticates UI state. */
 export function identityFromSessionResponse(payload: unknown): NavigationIdentity {
-    if (!payload || typeof payload !== 'object' || !('principalType' in payload)) return 'anonymous';
+    if (!payload || typeof payload !== 'object' || !('principalType' in payload) || !('authenticated' in payload) || payload.authenticated !== true) return 'anonymous';
     const principalType = payload.principalType;
     return principalType === 'human' || principalType === 'agent' ? principalType : 'anonymous';
 }
