@@ -72,24 +72,24 @@ test('privacy content documents the contracts without legacy identity or notes p
 });
 
 test('the Q&A report-input field list matches the strict MCP schema, not database-only analytics', () => {
-    assert.deepEqual(Object.keys(ReportCheck_Schema.shape).sort(), [
-        'signalId',
-        'checkStatus',
-        'finding',
-        'userVerdict',
-        'agentSuggestedVerdict',
-        'fixStatus',
-        'signalFeedback',
-        'modelProvenance',
-    ].sort());
+    assert.deepEqual(
+        Object.keys(ReportCheck_Schema.shape).sort(),
+        [
+            'signalId',
+            'checkStatus',
+            'finding',
+            'userVerdict',
+            'agentSuggestedVerdict',
+            'fixStatus',
+            'signalFeedback',
+            'modelProvenance',
+        ].sort(),
+    );
     assert.equal('humanValidation' in ReportCheck_Schema.shape, false);
-    assert.deepEqual(Object.keys(Report_Input_Schema.shape).sort(), [
-        'requestId',
-        'checks',
-        'projectContext',
-        'idempotencyKey',
-        'securityAuthorizationToken',
-    ].sort());
+    assert.deepEqual(
+        Object.keys(Report_Input_Schema.shape).sort(),
+        ['requestId', 'checks', 'projectContext', 'idempotencyKey', 'securityAuthorizationToken'].sort(),
+    );
     const validSkippedCheck = {
         signalId: '00000000-0000-4000-8000-000000000001',
         checkStatus: 'skipped',
