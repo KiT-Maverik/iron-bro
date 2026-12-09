@@ -1,5 +1,10 @@
 import { and, eq } from 'drizzle-orm';
-import { ReviewChecks_Table, SignalDeliveries_Table, ReviewSessions_Table, Signals_Table } from '@iron-bro/db/restricted';
+import {
+    ReviewChecks_Table,
+    SignalDeliveries_Table,
+    ReviewSessions_Table,
+    Signals_Table,
+} from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { issueSecurityGrant, securityOwnerBinding } from './securityReportJwt.js';
@@ -72,10 +77,12 @@ export async function createSecurityGrant(
         const [delivery] = await tx
             .select({ id: SignalDeliveries_Table.id })
             .from(SignalDeliveries_Table)
-            .where(and(
-                eq(SignalDeliveries_Table.id, requestId),
-                eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
-            ))
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.id, requestId),
+                    eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
+                ),
+            )
             .for('update')
             .limit(1);
         if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
