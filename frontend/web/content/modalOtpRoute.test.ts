@@ -64,6 +64,26 @@ test('actual Next BFF complete sets secure HttpOnly owner cookie and no token in
     assert.match(response.headers.get('cache-control') ?? '', /no-store/);
 });
 
+test('Next behind a proxy accepts a matching public Origin and Host, not its internal URL', async () => {
+    const request = new NextRequest('http://localhost:3000/api/auth/modal-otp/start', {
+        method: 'POST',
+        headers: {
+            host: '127.0.0.1:3101',
+            origin: 'http://127.0.0.1:3101',
+            'content-type': 'application/json',
+            'sec-fetch-site': 'same-origin',
+        },
+        body: JSON.stringify({ email: 'me@example.com' }),
+    });
+    const response = await handleModalOtp(
+        request,
+        params('start'),
+        deps(success),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('set-cookie'), null);
+});
+
 test('same-origin JSON CSRF/Fetch Metadata checks fail before backend invocation', async () => {
     let calls = 0;
     const backend = async () => {
