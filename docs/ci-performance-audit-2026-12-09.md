@@ -34,26 +34,30 @@ The Chromium sample spends ~47s on `npm ci`, ~30s on an out-of-lockfile Playwrig
 
 ## Baseline regression exposed by full validation
 
-The first full `Quality Gate` on this audit PR [failed](https://github.com/KiT-Maverik/iron-bro/actions/runs/48412936950) because `frontend/web/content/content.test.ts` still hard-coded the **three** footer social labels from before Moltbook was added in PR #258; actual content now has four. The previous `develop` fast gate did not run this test, while the old Signal DB workflow had surfaced the failure. This PR fixes that single stale assertion while retaining the entire full suite on ready code PRs. This is a test expectation update matching already-merged UI content, not a relaxation of coverage.
+The initial opt-in full `Quality Gate` verification on this audit PR [failed](https://github.com/KiT-Maverik/iron-bro/actions/runs/48412936950) because `frontend/web/content/content.test.ts` still hard-coded the **three** footer social labels from before Moltbook was added in PR #258; actual content now has four. The previous `develop` fast gate did not run this test, while the old Signal DB workflow had surfaced the failure. This PR fixes that single stale assertion while retaining the full suite for master-bound release PRs. The audit PR temporarily exercised full validation to identify this issue, but default ready develop PRs must remain on Develop FastGate. This is a test expectation update matching already-merged UI content, not a relaxation of coverage.
 
 ## Consolidation criteria
 
 - Preserve the protected **`Quality Gate`** check name. The [develop](https://github.com/KiT-Maverik/iron-bro/rules/28655539) and [master](https://github.com/KiT-Maverik/iron-bro/rules/28655492) rulesets currently require that check, not the Signal DB workflow. Rulesets were read on 2026-12-09.
-- Keep draft fast feedback. For ready PRs that change runtime code, contracts, scripts or CI, run full tests and production builds in `CI / Quality Gate`, even on `develop` and integration targets. Documentation-only PRs can retain the lightweight gate.
-- Route DB/ORM, backend, MCP/registration, curator and CI infrastructure changes to the existing `Review DB integration` job, including the existing disposable real-DB signal tests. Do **not** start PostgreSQL solely because `frontend/web/content/**` changed.
-- Keep production-grade DB integration on `master` PRs, explicit production-quality opt-in PRs and both protected-branch pushes. A migration/security change must not evade the appropriate DB suite.
+- **Preserve the established three-tier contract:** Draft PRs run only whitespace/workspace integrity, ready PRs into `develop` or `integration/**` and pushes to `develop` run the lightweight type/lint/smoke gate, and only ready PRs into `master` or pushes to `master` run the complete tests/builds and PostgreSQL release suite. Never promote develop-ready code PRs to the production tier based on changed paths.
+- Retain the existing `Review DB integration` job, including the original standalone workflow's unique disposable real-DB signal tests, but run it only on the master release tier. No PostgreSQL container is started for frontend content or normal develop/integration PRs.
+- Keep production-grade DB integration on ready `master` PRs and `master` pushes. The release gate always runs the populated forward-only migrations; develop remains intentionally lightweight. Do not use PR-body markers to bypass these tiers.
 - Keep child integration branch PRs covered by `CI`; keep browser checks path-scoped to auth/registration/E2E code. Do not globally disable `pull_request.edited` on the workflow because opt-in validation is controlled by a PR body marker.
 - Cancel superseded long-running runs per PR/ref, while retaining the same protected job status.
 - Remove the retired Signal DB workflow after its unique SQL-test environment is moved. The special historical forward-upgrade scripts can remain available until their supported migration window is explicitly retired.
 
 ## Post-change validation checklist
 
-- Run classification fixtures for: docs-only, footer content, DB/schema, backend, MCP/registration, workflow/config, deletion/move, and no-change PR edit. Fail closed on unknown changed source paths.
-- Check `Quality Gate` exists and is green for this PR; verify signal SQL tests executed with a disposable PostgreSQL URL in the consolidated job.
-- Confirm the formerly separate `Signal Database Integration` workflow no longer appears on new PR heads; historical runs can remain in Actions.
+- Verify Draft, ready develop/integration, develop push, ready master and master push all run their prescribed tiers. Full tests/builds and PostgreSQL release checks must not run on develop by default.
+- Check `Quality Gate` exists and is green for this PR; verify signal SQL tests execute with a disposable PostgreSQL URL when the consolidated release DB job runs on master. Prior opt-in full CI verification on this audit branch successfully ran the consolidated DB suite before the strict tier restoration.
+- Confirm the formerly separate `Signal Database Integration` workflow no longer appears on new PR heads; historical runs can remain in Actions. Dedicated Chromium E2E may still run on path-matched auth code independent of the main three tiers.
 - Compare at least one future ready frontend-only PR and one DB-changing PR against the samples above. Record actual runner and wall-clock minutes rather than promising unmeasured savings.
 - Revisit installing Playwright from the package lock, caching downloads carefully (keyed by pinned browser version), baseline formatting costs, and automatic cancellation of obsolete browser runs in follow-up PRs if warranted.
 
 ## Limits of this audit
 
 This is a CI configuration review with **real GitHub run and step timestamps** and branch ruleset inspection. It is not a reproducible multi-run statistical benchmark; no latency, rate or monetary savings are asserted until post-change measurements exist. The audit does not certify successful historical data migration against production data; all PostgreSQL tests remain disposable.
+
+## Tier-policy correction
+
+During review, the project owner reaffirmed that **full validation runs only for master**, lightweight checks for develop (including post-merge push), and minimal checks for Draft PRs. An intermediate audit commit mistakenly promoted ready code PRs into develop to the full production suite and added a per-PR classifier. That experiment has been reverted from the final CI design. In the final implementation, tier choice depends only on the target/branch and Draft status. The unique live-PostgreSQL tests remain consolidated into the **master-only** DB release job. The measured pre-correction full-CI run establishes coverage but is not a measurement of the final ready-develop tier.

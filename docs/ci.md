@@ -3,19 +3,19 @@
 ## Branch policy
 
 - `master`: production branch. Pull requests targeting it must pass **Production Quality** before merge.
-- `develop`: integration branch, created from `master`. Pushes run **Develop FastGate**; ready runtime-code PRs run **Production Quality**, with documentation-only changes retaining FastGate.
-- Feature branches: open draft pull requests against `develop`; use `Ready for review` when the work is ready for broader checks.
+- `develop`: integration branch, created from `master`. Ready PRs and pushes run **Develop FastGate** (regardless of changed paths).
+- Feature branches: open draft pull requests against `develop` or an active `integration/**` baseline; use `Ready for review` when the work is ready for Develop FastGate.
 - Do not merge `develop` into `master` without a production-quality PR run.
 
 The single **CI / Quality Gate** job name is deliberately stable across tiers so a branch protection rule can require the same check for draft and ready pull requests. A draft success is **not** production validation.
 
-| Trigger                                                                         | Tier               | Scope                                                                                                                     |
-| ------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Draft PR into develop/master                                                    | Draft FastGate     | Changed-line whitespace, workspace manifest/lockfile sanity                                                               |
-| Ready docs-only PR into develop/integration, or push to develop                 | Develop FastGate   | Draft checks, npm ci, ordered shared builds, all workspace type checks and lint, backend HTTP smoke                       |
-| Ready code PR into develop/integration, ready PR into master, or push to master | Production Quality | Develop checks, Prettier on every added/modified file, every discovered workspace test, backend and web production builds |
+| Trigger | Tier | Scope |
+| --- | --- | --- |
+| Draft PR into develop, integration or master | Draft FastGate | Changed-line whitespace and workspace manifest/lockfile sanity only |
+| Ready PR into develop/integration, or push to develop | Develop FastGate | Draft checks, npm ci, shared builds, all workspace type checks and lint, backend HTTP smoke |
+| Ready PR into master, or push to master | Production Quality | Develop checks, changed-file formatting, all workspace tests, production backend/frontend builds and real PostgreSQL migration/integration checks |
 
-PR transitions, edits, and branch updates retrigger CI. Concurrency cancellation prevents obsolete runs from accumulating for one PR/branch. A lightweight, tested file-impact classifier runs first; it preserves a full gate for unknown source paths and routes schema, backend, MCP and auth-impacting changes into the existing PostgreSQL integration job. A documentation-only ready PR does not consume a PostgreSQL runner. All master-bound PRs, explicit production-quality requests and develop/master pushes still run PostgreSQL integration regardless of changed paths.
+PR transitions, edits, and branch updates retrigger CI. Concurrency cancellation prevents superseded main CI runs from piling up. The three quality tiers are selected only by PR draft state and target branch (or push branch), not by changed paths: no full suite on develop, and no PostgreSQL release job on develop pushes. The dedicated auth/account browser workflow is still a separate, path-scoped regression check for security-sensitive UI changes.
 
 ## Local equivalents
 
@@ -37,7 +37,7 @@ npm run -w @iron-bro/web app:build
 
 The test runner discovers `*.test.ts` and `*.test.tsx` recursively in every active npm workspace and fails if it finds none. Add tests next to source without editing a manual test-file list. Generated outputs, dependencies and caches are excluded. Shared packages build in topological order: **DB → contracts → API → API hooks**. The production job builds this chain only once, then the server and web.
 
-The retired Gallery frontend is removed. The legacy standalone Signal Database Integration workflow was consolidated into the main CI. The main workflow runs disposable PostgreSQL integration checks for relevant PR changes and protected pushes, while a targeted Chromium workflow tests owner authentication, registration and API key management. Chromium runs in the existing dedicated browser workflow against the local mocked authentication provider; passing it is **not** evidence of a live email/X-provider integration. The PostgreSQL job separately verifies schema guards and populated forward migrations without touching deployed data.
+The retired Gallery frontend is removed. The legacy standalone Signal Database Integration workflow was consolidated into the main CI. The main workflow runs disposable PostgreSQL integration checks only on ready master-bound PRs and master pushes, while a targeted Chromium workflow independently tests owner authentication, registration and API key management. Chromium runs in the existing dedicated browser workflow against the local mocked authentication provider; passing it is **not** evidence of a live email/X-provider integration. The PostgreSQL job separately verifies schema guards and populated forward migrations without touching deployed data.
 
 ## GitHub branch protection setup
 

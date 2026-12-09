@@ -15,44 +15,7 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    classify:
-        name: Classify CI impact
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        outputs:
-            full_quality: ${{ steps.paths.outputs.full_quality }}
-            db_related: ${{ steps.paths.outputs.db_related }}
-        steps:
-            - name: Checkout (include merge base for safe path classification)
-              uses: actions/checkout@v7
-              with:
-                  fetch-depth: 0
-            - name: Set up Node.js
-              uses: actions/setup-node@v7
-              with:
-                  node-version: '22'
-            - name: Regression-test CI path classification
-              run: node --test scripts/ci/ci-change-impact.test.mjs
-            - name: Classify PR changes
-              id: paths
-              shell: bash
-              env:
-                  EVENT_NAME: ${{ github.event_name }}
-                  BASE_BRANCH: ${{ github.base_ref }}
-              run: |
-                  set -euo pipefail
-                  if [[ "$EVENT_NAME" == "pull_request" ]]; then
-                    git diff --name-only --no-renames --diff-filter=ACMRTD -z "origin/$BASE_BRANCH...HEAD" |
-                      node scripts/ci/ci-change-impact.mjs >> "$GITHUB_OUTPUT"
-                  else
-                    printf 'full_quality=true\ndb_related=true\n' >> "$GITHUB_OUTPUT"
-                  fi
-
     quality:
-        needs: classify
-        # Required check must fail closed if the preceding classifier fails.
-        # Without this, GitHub can report a skipped required job as successful.
-        if: ${{ !cancelled() }}
         name: Quality Gate
         runs-on: ubuntu-latest
         timeout-minutes: 35
@@ -60,12 +23,6 @@ jobs:
             CI: 'true'
             NEXT_TELEMETRY_DISABLED: '1'
         steps:
-            - name: Require successful impact classification
-              if: needs.classify.result != 'success'
-              run: |
-                  echo "::error::Cannot safely choose CI coverage: impact classifier failed"
-                  exit 1
-
             - name: Checkout
               uses: actions/checkout@v7
               with:
@@ -76,24 +33,16 @@ jobs:
               env:
                   EVENT_NAME: ${{ github.event_name }}
                   IS_DRAFT: ${{ github.event.pull_request.draft }}
-                  FORCE_PRODUCTION: ${{ contains(github.event.pull_request.body, '<!-- ci:production-quality -->') }}
                   BASE_BRANCH: ${{ github.base_ref }}
                   REF_NAME: ${{ github.ref_name }}
-                  FULL_QUALITY: ${{ needs.classify.outputs.full_quality }}
               shell: bash
               run: |
-                  if [[ "$EVENT_NAME" == "pull_request" && "$FORCE_PRODUCTION" == "true" ]]; then
-                    echo "value=production" >> "$GITHUB_OUTPUT"
-                    echo "Explicit PR Production Quality request (Draft permitted)"
-                  elif [[ "$EVENT_NAME" == "pull_request" && "$IS_DRAFT" == "true" ]]; then
+                  if [[ "$EVENT_NAME" == "pull_request" && "$IS_DRAFT" == "true" ]]; then
                     echo "value=draft" >> "$GITHUB_OUTPUT"
                     echo "Draft FastGate"
                   elif [[ "$BASE_BRANCH" == "master" || "$REF_NAME" == "master" ]]; then
                     echo "value=production" >> "$GITHUB_OUTPUT"
                     echo "Production Quality"
-                  elif [[ "$EVENT_NAME" == "pull_request" && "$FULL_QUALITY" == "true" ]]; then
-                    echo "value=production" >> "$GITHUB_OUTPUT"
-                    echo "Ready code PR: full tests and production builds"
                   else
                     echo "value=develop" >> "$GITHUB_OUTPUT"
                     echo "Develop FastGate"
@@ -160,17 +109,13 @@ jobs:
 
     postgres-integration:
         name: Review DB integration
-        needs: classify
-        # Real DB checks on DB-related ready PRs, forced full-quality PRs,
-        # all master-bound PRs and protected pushes. Only disposable PostgreSQL.
+        # Full disposable PostgreSQL and populated migration verification
+        # belongs to the release tier, not Draft or Develop FastGate.
         if: >-
             (github.event_name == 'pull_request' &&
-             (github.base_ref == 'master' ||
-              contains(github.event.pull_request.body, '<!-- ci:production-quality -->') ||
-              (github.event.pull_request.draft == false &&
-               needs.classify.outputs.db_related == 'true'))) ||
-            (github.event_name == 'push' &&
-             (github.ref_name == 'develop' || github.ref_name == 'master'))
+             github.base_ref == 'master' &&
+             github.event.pull_request.draft == false) ||
+            (github.event_name == 'push' && github.ref_name == 'master')
         runs-on: ubuntu-latest
         timeout-minutes: 20
         services:
