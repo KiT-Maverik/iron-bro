@@ -218,8 +218,14 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         // Derive categories from trusted published issued signal records, never
         // MCP flags. Lock the owner row before policy reads: policy updates
         // serialize with report enforcement even when no override row exists.
-        const humanOwnerId = await lockSafeguardPolicyOwner(tx, userId, 'share');
-        const overrides = await readSafeguardOverrides(tx, userId);
+        const humanOwnerId = await lockSafeguardPolicyOwner(tx, userId, 'share', true);
+        const persistedOverrides = await readSafeguardOverrides(tx, userId);
+        // Legacy, migrated or temporarily unclaimed principals may continue
+        // ordinary unprotected reports. With no verified human, never honor a
+        // previous owner's override that disables the default SEC protection.
+        const overrides = humanOwnerId
+            ? persistedOverrides
+            : new Map([...persistedOverrides].filter(([, enabled]) => enabled));
         const issuedCategories = await tx
             .select({ signalId: ReviewChecks_Table.signalId, category: Signals_Table.category })
             .from(ReviewChecks_Table)
@@ -243,6 +249,7 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         const capability = verifySecurityGrant(input.securityAuthorizationToken);
         const scopedGrant =
             capability && capability.sub === userId && capability.requestId === session.id &&
+            humanOwnerId !== null &&
             capability.ownerBinding === securityOwnerBinding(userId, humanOwnerId)
                 ? new Set(capability.signalIds)
                 : new Set<string>();
