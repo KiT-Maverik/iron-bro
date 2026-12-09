@@ -108,11 +108,16 @@ async function pasteFile(page, value) {
     await input.fill(value);
     // React state updates asynchronously after the DOM input event. Do not
     // clear/refill the field while the onChange update is still pending.
-    await page.waitForFunction(() => {
-        const control = [...document.querySelectorAll('button')]
-            .find((element) => element.textContent?.trim() === 'View pasted JSON');
-        return control !== undefined && !control.disabled;
-    }, null, { timeout: 15000 });
+    await page.waitForFunction(
+        () => {
+            const control = [...document.querySelectorAll('button')].find(
+                (element) => element.textContent?.trim() === 'View pasted JSON',
+            );
+            return control !== undefined && !control.disabled;
+        },
+        null,
+        { timeout: 15000 },
+    );
     await button.click();
 }
 async function expectAlert(page, text) {
