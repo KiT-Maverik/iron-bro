@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { ReviewChecks_Table, SignalDeliveries_Table, Signals_Table } from '@iron-bro/db/restricted';
+import { ReviewChecks_Table, SignalDeliveries_Table, Signals_Table, ReviewSessions_Table } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { issueSecurityGrant } from './securityReportJwt.js';
@@ -27,7 +27,8 @@ export async function getEligibleSecurityGrantSignals(requestId: string, userId:
     const [delivery] = await db
         .select({ id: SignalDeliveries_Table.id })
         .from(SignalDeliveries_Table)
-        .where(and(eq(SignalDeliveries_Table.id, requestId), eq(SignalDeliveries_Table.userId, userId)))
+        .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+        .where(and(eq(SignalDeliveries_Table.id, requestId), eq(ReviewSessions_Table.userId, userId)))
         .limit(1);
     if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
     const signals = await db.transaction(async (tx) => scopedSecurityChecks(tx, requestId));
@@ -46,10 +47,28 @@ export async function createSecurityGrant(
     verifiedIdentityVersion?: number,
 ) {
     return db.transaction(async (tx) => {
+        const [locator] = await tx
+            .select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
+            .from(SignalDeliveries_Table)
+            .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+            .where(and(eq(SignalDeliveries_Table.id, requestId), eq(ReviewSessions_Table.userId, userId)))
+            .limit(1);
+        if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
+        // Consistent lock order with report: session before delivery.
+        await tx
+            .select({ id: ReviewSessions_Table.id })
+            .from(ReviewSessions_Table)
+            .where(and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+            .for('update');
         const [delivery] = await tx
             .select({ id: SignalDeliveries_Table.id })
             .from(SignalDeliveries_Table)
-            .where(and(eq(SignalDeliveries_Table.id, requestId), eq(SignalDeliveries_Table.userId, userId)))
+            .where(
+                and(
+                    eq(SignalDeliveries_Table.id, requestId),
+                    eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
+                ),
+            )
             .for('update')
             .limit(1);
         if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
