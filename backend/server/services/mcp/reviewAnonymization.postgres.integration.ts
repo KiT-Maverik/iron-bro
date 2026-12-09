@@ -92,11 +92,16 @@ async function fixtureReview(delay: 'off' | '1h' | '24h' = 'off') {
     let requestId: string;
     try {
         await client.query('BEGIN');
-        requestId = (await client.query<{ id: string }>(`
+        requestId = (
+            await client.query<{ id: string }>(
+                `
             INSERT INTO signal_deliveries(review_session_id,idempotency_key,issuance_fingerprint,
                 is_premium,is_reported,project_context)
             VALUES($1,$2,$3,true,false,'{}'::jsonb) RETURNING id
-        `, [reviewSessionId, key, 'a'.repeat(64)])).rows[0]!.id;
+        `,
+                [reviewSessionId, key, 'a'.repeat(64)],
+            )
+        ).rows[0]!.id;
         await client.query(
             'INSERT INTO signal_delivery_owner_keys(user_id,idempotency_key,signal_delivery_id,is_pending_free) VALUES ($1,$2,$3,false)',
             [owner, key, requestId],
