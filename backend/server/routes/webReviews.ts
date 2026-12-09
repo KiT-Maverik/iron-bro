@@ -137,27 +137,31 @@ webReviewsRouter.get(
     endpoint(WebReviewDetail_Output_Schema, async (req) => getReviewDetails(uuid.parse(req.params.id), auth(req))),
 );
 /** Download is owner-bound by web session; never cache, share or serve an open review. */
-webReviewsRouter.get('/api/web/reviews/:id/export', requireHumanReviewOwner, async (req: WebAuthenticatedRequest, res: Response) => {
-    res.set('Cache-Control', 'private, no-store, max-age=0');
-    res.set('Pragma', 'no-cache');
-    res.set('X-Content-Type-Options', 'nosniff');
-    try {
-        const id = uuid.parse(req.params.id);
-        const payload = await exportClosedReviewJson(id, auth(req));
-        res.set('Content-Type', 'application/json; charset=utf-8');
-        res.set('Content-Disposition', 'attachment; filename="ironbro-review-' + id + '.json"');
-        res.send(payload);
-    } catch (error) {
-        if (error instanceof z.ZodError)
-            res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid review identifier' });
-        else if (error instanceof McpHttpError)
-            res.status(error.status).json({ code: error.code, message: error.message });
-        else {
-            console.error('Review export unavailable');
-            res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Review export unavailable' });
+webReviewsRouter.get(
+    '/api/web/reviews/:id/export',
+    requireHumanReviewOwner,
+    async (req: WebAuthenticatedRequest, res: Response) => {
+        res.set('Cache-Control', 'private, no-store, max-age=0');
+        res.set('Pragma', 'no-cache');
+        res.set('X-Content-Type-Options', 'nosniff');
+        try {
+            const id = uuid.parse(req.params.id);
+            const payload = await exportClosedReviewJson(id, auth(req));
+            res.set('Content-Type', 'application/json; charset=utf-8');
+            res.set('Content-Disposition', 'attachment; filename="ironbro-review-' + id + '.json"');
+            res.send(payload);
+        } catch (error) {
+            if (error instanceof z.ZodError)
+                res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid review identifier' });
+            else if (error instanceof McpHttpError)
+                res.status(error.status).json({ code: error.code, message: error.message });
+            else {
+                console.error('Review export unavailable');
+                res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Review export unavailable' });
+            }
         }
-    }
-});
+    },
+);
 
 webReviewsRouter.patch(
     '/api/web/reviews/:id',
@@ -176,9 +180,17 @@ webReviewsRouter.post(
 const closeBody = z.object({ idempotencyKey: z.uuid() }).strict();
 const closeOwnerReview = async (req: WebAuthenticatedRequest) =>
     closeReviewSession(uuid.parse(req.params.id), auth(req), closeBody.parse(req.body).idempotencyKey);
-webReviewsRouter.post('/api/web/reviews/:id/close', requireHumanReviewOwner, endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
+webReviewsRouter.post(
+    '/api/web/reviews/:id/close',
+    requireHumanReviewOwner,
+    endpoint(GetReviewSession_Output_Schema, closeOwnerReview),
+);
 // Old web path has the exact same warning gate; it cannot bypass deliberate close consent.
-webReviewsRouter.post('/api/web/reviews/:id/cancel', requireHumanReviewOwner, endpoint(GetReviewSession_Output_Schema, closeOwnerReview));
+webReviewsRouter.post(
+    '/api/web/reviews/:id/cancel',
+    requireHumanReviewOwner,
+    endpoint(GetReviewSession_Output_Schema, closeOwnerReview),
+);
 webReviewsRouter.post(
     '/api/web/reviews/:id/share',
     requireHumanReviewOwner,

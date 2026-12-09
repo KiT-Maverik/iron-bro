@@ -99,7 +99,6 @@ export const PrivateSignalSetMember_Schemas = fromTable('PrivateSignalSetMember'
 
 export const ReviewCiToken_Schemas = fromTable('ReviewCiToken', ReviewCiTokens_Table);
 
-
 export const PlatformFeedback_Schemas = fromTable('PlatformFeedback', PlatformFeedback_Table);
 
 export const ThresholdPolicy_Schemas = fromTable('ThresholdPolicy', ThresholdPolicies_Table);

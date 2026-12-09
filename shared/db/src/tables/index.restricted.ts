@@ -55,10 +55,17 @@ export {
 } from './reviewAnonymization.table';
 
 export {
-    RegistrationDrafts_Table, RegistrationUsedXPosts_Table, RegistrationFunnelDaily_Table, RegistrationActions_Table,
+    RegistrationDrafts_Table,
+    RegistrationUsedXPosts_Table,
+    RegistrationFunnelDaily_Table,
+    RegistrationActions_Table,
 } from './registrationDraft.table';
 export {
-    MeatbagPasswords_Table, MeatbagSessions_Table, MeatbagLoginOtps_Table,
-    MeatbagAuthRates_Table, AgentWebSessions_Table, MeatbagAuthMailOutbox_Table,
+    MeatbagPasswords_Table,
+    MeatbagSessions_Table,
+    MeatbagLoginOtps_Table,
+    MeatbagAuthRates_Table,
+    AgentWebSessions_Table,
+    MeatbagAuthMailOutbox_Table,
 } from './meatbagAuth.table';
 export { AccountKeyActions_Table } from './accountKeys.table';

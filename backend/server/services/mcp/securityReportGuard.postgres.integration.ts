@@ -794,7 +794,11 @@ test('owner transfer invalidates issued grants, OTP challenges and stale policy 
             action: 'security-grant',
             payload: scope,
         });
-    assert.equal(replayOldHumanProof.status, 401, 'previous Meatbag session is no longer authorized for the transferred Iron Bro');
+    assert.equal(
+        replayOldHumanProof.status,
+        401,
+        'previous Meatbag session is no longer authorized for the transferred Iron Bro',
+    );
     await assert.rejects(
         setPolicyForOwner(
             principal.id,

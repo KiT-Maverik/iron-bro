@@ -21,7 +21,11 @@ export default async function AccountReviewsPage({ searchParams }: { searchParam
             </header>
             <section className={styles.panel}>
                 <h2>Review history</h2>
-                <p><Link className={styles.link} href="/reviews">Open full review workspace for export, sharing, comparison and profiles</Link></p>
+                <p>
+                    <Link className={styles.link} href="/reviews">
+                        Open full review workspace for export, sharing, comparison and profiles
+                    </Link>
+                </p>
                 {result.reviews.length ? (
                     <ul className={styles.list}>
                         {result.reviews.map((review) => (

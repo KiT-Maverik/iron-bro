@@ -497,8 +497,7 @@ test('agent MCP security report remains blocked until separate verified human EM
         integration: randomBytes(32).toString('base64url'),
     });
     process.env.IRON_BRO_SECURITY_JWT_ACTIVE_KID = 'integration';
-    const { seedHumanTestSession } =
-        await import('../../backend/server/services/mcp/claimedAgent.fixture.js');
+    const { seedHumanTestSession } = await import('../../backend/server/services/mcp/claimedAgent.fixture.js');
     const { issueSecurityGrant, securityOwnerBinding } =
         await import('../../backend/server/services/security/securityReportJwt.js');
     const { currentVerifiedHumanOwnerId } =
@@ -657,7 +656,9 @@ test('anonymous MCP registration creates only a sealed one-hour draft, not a use
     assert.equal(stored.source, 'mcp');
     assert.equal(stored.accessHash, createHash('sha256').update(draft.accessToken).digest('hex'));
     assert.equal(stored.completedAt, null);
-    const users = await db.select({ userId: Ironbros_Table.userId })
-        .from(Ironbros_Table).where(eq(Ironbros_Table.username, username));
+    const users = await db
+        .select({ userId: Ironbros_Table.userId })
+        .from(Ironbros_Table)
+        .where(eq(Ironbros_Table.username, username));
     assert.equal(users.length, 0, 'MCP bootstrap must not create an active account before verification');
 });

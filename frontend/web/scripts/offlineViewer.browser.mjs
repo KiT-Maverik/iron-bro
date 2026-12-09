@@ -80,12 +80,27 @@ async function openSecureBrowserProxy(nextPort) {
     temporaryCertificateDirectory = mkdtempSync(join(tmpdir(), 'ironbro-offline-browser-'));
     const keyPath = join(temporaryCertificateDirectory, 'key.pem');
     const certPath = join(temporaryCertificateDirectory, 'cert.pem');
-    execFileSync('openssl', [
-        'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
-        '-keyout', keyPath, '-out', certPath, '-days', '1',
-        '-subj', '/CN=localhost',
-        '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1',
-    ], { stdio: 'ignore' });
+    execFileSync(
+        'openssl',
+        [
+            'req',
+            '-x509',
+            '-newkey',
+            'rsa:2048',
+            '-nodes',
+            '-keyout',
+            keyPath,
+            '-out',
+            certPath,
+            '-days',
+            '1',
+            '-subj',
+            '/CN=localhost',
+            '-addext',
+            'subjectAltName=DNS:localhost,IP:127.0.0.1',
+        ],
+        { stdio: 'ignore' },
+    );
     httpsProxy = createHttpsServer(
         { key: readFileSync(keyPath), cert: readFileSync(certPath) },
         (request, response) => {

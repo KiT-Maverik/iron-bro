@@ -132,7 +132,8 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
         .where(eq(Ironbros_Table.userId, sibling.id));
     assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 0);
     await assert.rejects(
-        db.update(Ironbros_Table)
+        db
+            .update(Ironbros_Table)
             .set({ ownerMeatbagId: owner.id, claimedAt: new Date() })
             .where(eq(Ironbros_Table.userId, sibling.id)),
         'Unique ownership rejects a second Iron Bro for the same Meatbag',

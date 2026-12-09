@@ -202,10 +202,16 @@ test('signal-set book classification survives both catalog migration orders', as
             const sets = await db.query('SELECT id, type, source_id FROM signal_sets ORDER BY id');
             assert.deepEqual(
                 sets.rows.map((row) => ({ id: row.id, type: row.type })),
-                [{ id: ids.setA, type: 'book' }, { id: ids.setB, type: 'book' }],
+                [
+                    { id: ids.setA, type: 'book' },
+                    { id: ids.setB, type: 'book' },
+                ],
                 order + ': book classification and source references must survive',
             );
-            assert.ok(sets.rows.every((row) => row.source_id), order + ': book source linkage must survive');
+            assert.ok(
+                sets.rows.every((row) => row.source_id),
+                order + ': book source linkage must survive',
+            );
             const constraint = await db.query(
                 "SELECT convalidated FROM pg_constraint WHERE conrelid='signal_sets'::regclass AND conname='signal_sets_type_valid'",
             );

@@ -52,11 +52,14 @@ const authMailTimer = setInterval(() => {
         !process.env.IRON_BRO_AUTH_MAIL_KEY ||
         !process.env.IRON_BRO_RESEND_API_KEY ||
         !process.env.IRON_BRO_EMAIL_FROM
-    ) return;
+    )
+        return;
     drainingAuthMail = true;
     void dispatchPendingAuthMail()
         .catch(() => console.error('Authentication mail delivery temporarily unavailable'))
-        .finally(() => { drainingAuthMail = false; });
+        .finally(() => {
+            drainingAuthMail = false;
+        });
 }, 1000);
 authMailTimer.unref();
 

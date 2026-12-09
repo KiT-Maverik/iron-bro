@@ -531,7 +531,13 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
 
     const [review] = await db
         .insert(ReviewSessions_Table)
-        .values({ userId: ironbroId, name: 'Cross-feature registration review', createdTier: 'premium', visibility: 'private', selectionSnapshot: {} })
+        .values({
+            userId: ironbroId,
+            name: 'Cross-feature registration review',
+            createdTier: 'premium',
+            visibility: 'private',
+            selectionSnapshot: {},
+        })
         .returning({ id: ReviewSessions_Table.id });
     const history = await supertest(app)
         .get('/api/web/owner/reviews')
