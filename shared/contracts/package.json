@@ -40,10 +40,6 @@
         "./api": {
             "types": "./dist/api/index.d.ts",
             "import": "./dist/api/index.js"
-        },
-        "./testing/legacy": {
-            "types": "./dist/testing/legacy.d.ts",
-            "import": "./dist/testing/legacy.js"
         }
     }
 }
