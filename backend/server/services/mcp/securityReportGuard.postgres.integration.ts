@@ -675,7 +675,7 @@ test('owner-only safeguard settings require independent step-up and take effect 
         .where(eq(IronbroSafeguardPolicies_Table.ironbroId, principal.id))).length, 0);
 });
 
-test('disabling SEC does not grant a global withholding exemption', async () => {
+test('disabling SEC does not grant a global withheld-context exemption', async () => {
     const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(principal);
     await seedClaimedTestIronbro(principal.id);
@@ -684,7 +684,11 @@ test('disabling SEC does not grant a global withholding exemption', async () => 
     });
     const delivery = await addDelivery(principal.id, [securityWithheld]);
     await assert.rejects(
-        saveReport({ requestId: delivery, checks: [withheld(securityWithheld)], projectContext: context }, principal.id),
+        saveReport({
+            requestId: delivery,
+            checks: [withheld(securityWithheld)],
+            projectContext: { ...context, languages: 'withheld' },
+        }, principal.id),
         (err: unknown) => (err as { code?: string }).code === 'IDEMPOTENCY_KEY_REQUIRED',
     );
     const pending = await db.select().from(ReviewChecks_Table).where(eq(ReviewChecks_Table.signalDeliveryId, delivery));
