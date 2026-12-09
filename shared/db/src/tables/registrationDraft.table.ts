@@ -1,5 +1,16 @@
 import { sql } from 'drizzle-orm';
-import { check, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+    check,
+    date,
+    index,
+    integer,
+    pgTable,
+    primaryKey,
+    text,
+    timestamp,
+    uniqueIndex,
+    uuid,
+} from 'drizzle-orm/pg-core';
 
 /**
  * Provisional registration only. No users/ironbros row exists until activation.
@@ -47,11 +58,23 @@ export const RegistrationDrafts_Table = pgTable(
         check('registration_drafts_username_valid', sql`${t.username} ~ '^[a-z][a-z0-9-]{2,63}$'`),
         check('registration_drafts_display_valid', sql`length(btrim(${t.displayName})) BETWEEN 2 AND 64`),
         check('registration_drafts_access_hash_valid', sql`${t.accessHash} ~ '^[a-f0-9]{64}$'`),
-        check('registration_drafts_email_attempts_valid', sql`${t.otpAttempts} BETWEEN 0 AND 5 AND ${t.emailSendCount} BETWEEN 0 AND 7`),
+        check(
+            'registration_drafts_email_attempts_valid',
+            sql`${t.otpAttempts} BETWEEN 0 AND 5 AND ${t.emailSendCount} BETWEEN 0 AND 7`,
+        ),
         check('registration_drafts_x_attempts_valid', sql`${t.xAttempts} BETWEEN 0 AND 5`),
-        check('registration_drafts_x_requires_email', sql`${t.xVerifiedAt} IS NULL OR ${t.emailVerifiedAt} IS NOT NULL`),
-        check('registration_drafts_completed_requires_x', sql`${t.completedAt} IS NULL OR ${t.xVerifiedAt} IS NOT NULL`),
-        check('registration_drafts_delivery_valid', sql`${t.activationEnvelope} IS NULL OR (${t.completedAt} IS NOT NULL AND ${t.deliveryExpiresAt} IS NOT NULL)`),
+        check(
+            'registration_drafts_x_requires_email',
+            sql`${t.xVerifiedAt} IS NULL OR ${t.emailVerifiedAt} IS NOT NULL`,
+        ),
+        check(
+            'registration_drafts_completed_requires_x',
+            sql`${t.completedAt} IS NULL OR ${t.xVerifiedAt} IS NOT NULL`,
+        ),
+        check(
+            'registration_drafts_delivery_valid',
+            sql`${t.activationEnvelope} IS NULL OR (${t.completedAt} IS NOT NULL AND ${t.deliveryExpiresAt} IS NOT NULL)`,
+        ),
         check('registration_drafts_ttl_valid', sql`${t.expiresAt} = ${t.createdAt} + interval '1 hour'`),
     ],
 );
@@ -78,7 +101,10 @@ export const RegistrationFunnelDaily_Table = pgTable(
     (t) => [
         primaryKey({ columns: [t.day, t.source], name: 'registration_funnel_daily_pk' }),
         check('registration_funnel_daily_source_valid', sql`${t.source} IN ('web', 'mcp')`),
-        check('registration_funnel_daily_nonnegative', sql`${t.started} >= 0 AND ${t.emailVerified} >= 0 AND ${t.xVerified} >= 0 AND ${t.completed} >= 0 AND ${t.expired} >= 0 AND ${t.xLookups} >= 0`),
+        check(
+            'registration_funnel_daily_nonnegative',
+            sql`${t.started} >= 0 AND ${t.emailVerified} >= 0 AND ${t.xVerified} >= 0 AND ${t.completed} >= 0 AND ${t.expired} >= 0 AND ${t.xLookups} >= 0`,
+        ),
     ],
 );
 export type RegistrationDraft_Select = typeof RegistrationDrafts_Table.$inferSelect;
