@@ -23,7 +23,8 @@
         "generate:safe-schemas": "tsx scripts/generateSafeSchemas/generateSafeSchemas.utils.ts",
         "test": "tsx --test",
         "test:migration:books": "node --test scripts/testBookMinimalMigration.mjs",
-        "test:migration:sources": "node --test scripts/testSourcesMigration.mjs"
+        "test:migration:sources": "node --test scripts/testSourcesMigration.mjs",
+        "test:migration:reporter-identity": "node --test scripts/testRemoveReporterProfilesMigration.mjs"
     },
     "dependencies": {
         "drizzle-orm": "^0.45.2",
