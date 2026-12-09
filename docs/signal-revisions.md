@@ -40,6 +40,8 @@ Published revisions cannot be updated or removed independently. Hard deletion
 of a catalog signal is possible only when no checks or frozen review selection
 still reference the signal; its unused revisions are removed by FK cascade.
 
+Read any published revision via `GET /api/visitor/signals/{signalId}/revisions/{revisionNumber}` (also exported by the visitor API client). Public content excludes reporter identity and live statistics; a 404 means no such published revision. The catalog's stable UUID and display code remain canonical.
+
 Read-only counts are available via `signal_revision_check_counts`. Its
 `signal_revision_id IS NULL` group is the unknown historical bucket;
 `signal_statistics` remains lifetime-scoped and is never reset by publication.
