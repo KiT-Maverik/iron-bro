@@ -26,7 +26,6 @@ export const architectureAndCrossCategorySamples = [
         recommendations: 'Remove speculative flags, options and branches that have no real consumer.',
         exceptions: 'Explicitly scheduled functionality can be scaffolded when the milestone requires it.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-41520000000b',
@@ -55,7 +54,6 @@ export const architectureAndCrossCategorySamples = [
         recommendations: 'Remove obsolete layers and migrate controlled consumers when compatibility is not required.',
         exceptions: 'Published APIs, migration commitments, and external consumers justify compatibility.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-41520000000c',
@@ -82,7 +80,6 @@ export const architectureAndCrossCategorySamples = [
         recommendations: 'Remove verified dead code and unused exports while accounting for external consumers.',
         exceptions: 'Framework discovery, reflection or external API usage may make apparent dead code active.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-415200000017',
@@ -114,7 +111,6 @@ export const architectureAndCrossCategorySamples = [
         exceptions:
             'Multiple frameworks may be justified by distinct platform responsibilities, ecosystem integration, product complexity, team capabilities or an intentional reuse strategy. Hardware may be sufficient, or packaging and tree-shaking may eliminate most apparent dependency overhead. A large build-time toolchain that does not ship to the target is not this signal. Prefer a maintainable framework solution when the purported lightweight replacement yields negligible improvements or disproportionate complexity.\n\nDistinguish this signal from DE-001 (unjustified dependency introduction), DE-005 (overlapping libraries), and DE-011 (excessive transitive dependency footprint). AR-023 concerns **fitness of the actual deployed runtime architecture to explicit resource budgets**, irrespective of the number of declared dependencies. Avoid reporting several findings for one underlying root cause.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-534500000012',
@@ -146,7 +142,6 @@ export const architectureAndCrossCategorySamples = [
         exceptions:
             'Some managed or remote databases deliberately accept connections over public networks. This can be an accepted architecture when access is restricted to justified clients, protected by effective network rules, authenticated and encrypted appropriately, and the residual risk is understood. Local development port mappings that are not exposed on deployed public interfaces are not production findings. An external DNS name or public IP alone is not sufficient evidence of an exploitable defect.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-544500000001',
@@ -174,7 +169,6 @@ export const architectureAndCrossCategorySamples = [
             'Remove obsolete tests; replace them only with assertions protecting an active compatibility or absence invariant.',
         exceptions: 'Absence tests matter when preventing reintroduction of a dangerous or unsupported feature.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-434900000001',
@@ -204,7 +198,6 @@ export const architectureAndCrossCategorySamples = [
             'Start with relevant focused checks, widen on completion, and benchmark alternative workflow strategies.',
         exceptions: 'Full-suite validation remains necessary at suitable final or integration gates.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-444500000001',
@@ -231,7 +224,6 @@ export const architectureAndCrossCategorySamples = [
         recommendations: 'Prefer existing tools and built-ins after assessing functional needs and maintenance costs.',
         exceptions: 'A new dependency is justified when it supplies important capabilities or verified quality.',
         supportingPublications: [],
-        reporter: null,
     },
     {
         id: '00000000-0000-4000-8000-4d4300000001',
@@ -262,6 +254,5 @@ export const architectureAndCrossCategorySamples = [
         exceptions:
             'Global integrations, native tools and efficient CLI workflows may already satisfy the need. A project with no relevant recurring operations need not configure MCP.',
         supportingPublications: [],
-        reporter: null,
     },
 ] satisfies PublicSignal[];
