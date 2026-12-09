@@ -49,3 +49,5 @@ export type { ContributionRestriction_Select, ContributionRestriction_Insert } f
 export type { Meatbag_Select, Ironbro_Select, AgentCredential_Select, AgentClaim_Select } from './agentIdentity.table';
 
 export type { HumanStepup_Select } from './agentIdentity.table';
+
+export type { IronbroSafeguardPolicy_Select, IronbroSafeguardPolicy_Insert } from './ironbroSafeguardPolicy.table';

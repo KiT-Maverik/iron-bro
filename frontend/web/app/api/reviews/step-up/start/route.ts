@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
+import { WebSafeguardPolicy_UpdateRequest_Schema } from '@iron-bro/contracts/api';
 import { FLOW_COOKIE, sealFlow, type StepUpAction } from '../_lib/flow';
 
 export const runtime = 'nodejs';
@@ -27,7 +28,17 @@ export async function POST(request: NextRequest) {
             if (!signalIds.length || signalIds.length > 100 || new Set(signalIds).size !== signalIds.length)
                 throw new Error('Invalid scope');
             payload = { requestId, signalIds };
-        } else throw new Error('Only security-grant step-up is supported');
+        } else if (kind === 'safeguard-update') {
+            action = 'safeguard-update';
+            payload = WebSafeguardPolicy_UpdateRequest_Schema.parse({
+                category: formText(form, 'category'),
+                requireHumanApproval: formText(form, 'requireHumanApproval') === 'true',
+                expectedRequireHumanApproval: formText(form, 'expectedRequireHumanApproval') === 'true',
+            });
+            if (!['true', 'false'].includes(formText(form, 'requireHumanApproval')) ||
+                !['true', 'false'].includes(formText(form, 'expectedRequireHumanApproval')))
+                throw new Error('Invalid safeguard setting');
+        } else throw new Error('Unsupported step-up action');
 
         const response = await reviewWebFetch('/api/web/security/step-up-challenges', {
             method: 'POST',

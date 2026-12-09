@@ -78,3 +78,5 @@ export * from './setAnalytics';
 export * from './performanceScores';
 
 export * from './webReviews';
+
+export * from './safeguardPolicies';

@@ -7,7 +7,7 @@ import styles from '../reviews.module.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-    title: 'Security review consent — Iron Bro',
+    title: 'Safeguarded report authorization — Iron Bro',
     robots: { index: false, follow: false },
     referrer: 'no-referrer',
 };
@@ -19,6 +19,7 @@ const eligibleSchema = z.object({
         z.object({
             signalId: z.uuid(),
             name: z.string(),
+            category: z.string().regex(/^[A-Z]{3}$/),
             summary: z.string().optional(),
         }),
     ),
@@ -41,7 +42,7 @@ export default async function SecurityAuthorizationPage({
         );
     }
     let state: 'ready' | 'unavailable' | 'empty' = 'unavailable';
-    let signals: { signalId: string; name: string }[] = [];
+    let signals: { signalId: string; name: string; category: string }[] = [];
     const response = await reviewWebFetch('/api/web/security/authorizations/' + requestId);
     try {
         if (response.ok) {
@@ -49,7 +50,7 @@ export default async function SecurityAuthorizationPage({
             if (parsed.requestId !== requestId) throw new Error('Unexpected authorization scope');
             // Only the public names and immutable issued IDs are shown, never
             // source code, finding text, review notes or blocked payloads.
-            signals = parsed.signals.map(({ signalId, name }) => ({ signalId, name }));
+            signals = parsed.signals.map(({ signalId, name, category }) => ({ signalId, name, category }));
             state = signals.length ? 'ready' : 'empty';
         }
     } catch {
@@ -58,14 +59,17 @@ export default async function SecurityAuthorizationPage({
     return (
         <ReviewShell
             title="Ah, little one. We meet again"
-            subtitle="Your Iron Bro needs explicit human approval before disclosing protected security findings."
+            subtitle="Your Iron Bro is asking permission to submit findings in categories protected by your safeguard settings."
         >
             <section className={styles.panel}>
                 <h2>What you are authorizing</h2>
                 <p className={styles.hint}>
-                    Security findings can expose confidential details even without repository identifiers. You control
-                    which signals in this specific review may be reported. Approval expires in one hour and never grants
-                    account-wide permission or authorizes other reviews.
+                    A safeguard controls whether a particular finding may be submitted to Iron Bro; it does not prevent
+                    the agent from seeing your code locally. Choose which pending signal IDs in this issuance may be
+                    reported. Approval expires in one hour and never applies to a different issuance or to every signal
+                    in a category. Withholding an SEC result is exempt from the ordinary withheld-result restriction,
+                    but withholding results in other categories can trigger the ordinary warning and 24-hour
+                    restriction.
                 </p>
                 {error && (
                     <p role="alert" className={styles.error}>
@@ -81,8 +85,8 @@ export default async function SecurityAuthorizationPage({
                 )}
                 {state === 'empty' && (
                     <p role="status">
-                        There are no pending security checks for this issuance. They may already have been submitted, or
-                        the review has expired. No authorization is necessary.
+                        There are no pending safeguarded checks for this issuance. They may already have been submitted,
+                        or the review has expired. No authorization is necessary.
                     </p>
                 )}
                 {state === 'ready' && <SecurityAuthorization requestId={requestId} signals={signals} />}
