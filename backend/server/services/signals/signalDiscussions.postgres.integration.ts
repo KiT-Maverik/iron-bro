@@ -119,19 +119,20 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
     // previously authenticated browser session must lose private reads when
     // its agent is unclaimed or transferred to another verified owner.
     await assert.rejects(async () => {
-        await db.update(Ironbros_Table)
-            .set({ claimedAt: null })
-            .where(eq(Ironbros_Table.userId, sibling.id));
+        await db.update(Ironbros_Table).set({ claimedAt: null }).where(eq(Ironbros_Table.userId, sibling.id));
     });
-    await db.update(Ironbros_Table)
+    await db
+        .update(Ironbros_Table)
         .set({ ownerMeatbagId: null, claimedAt: null })
         .where(eq(Ironbros_Table.userId, sibling.id));
     assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 0);
-    await db.update(Ironbros_Table)
+    await db
+        .update(Ironbros_Table)
         .set({ ownerMeatbagId: otherOwner.id, claimedAt: new Date() })
         .where(eq(Ironbros_Table.userId, sibling.id));
     assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 0);
-    await db.update(Ironbros_Table)
+    await db
+        .update(Ironbros_Table)
         .set({ ownerMeatbagId: owner.id, claimedAt: new Date() })
         .where(eq(Ironbros_Table.userId, sibling.id));
     assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 1);
