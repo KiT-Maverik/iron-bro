@@ -80,7 +80,9 @@ test('modal form actions match Child #248 (native form POST / 303) rather than i
 
 test('both cookies begin independent checks before owner result settles', async () => {
     let finishOwner!: (valid: boolean) => void;
-    const owner = new Promise<boolean>((resolve) => { finishOwner = resolve; });
+    const owner = new Promise<boolean>((resolve) => {
+        finishOwner = resolve;
+    });
     const called: string[] = [];
     const decision = resolveNavigationIdentity({ human: 'slow', agent: 'fast' }, async (kind) => {
         called.push(kind);
@@ -95,23 +97,32 @@ test('both cookies begin independent checks before owner result settles', async 
 
 test('fast valid owner wins without awaiting a slow agent; slow owner can fall back to fast agent', async () => {
     let finishAgent!: (valid: boolean) => void;
-    const agent = new Promise<boolean>((resolve) => { finishAgent = resolve; });
+    const agent = new Promise<boolean>((resolve) => {
+        finishAgent = resolve;
+    });
     const decision = resolveNavigationIdentity({ human: 'valid', agent: 'slow' }, async (kind) =>
-        kind === 'human' ? true : agent);
+        kind === 'human' ? true : agent,
+    );
     assert.equal(await decision, 'human');
     finishAgent(true);
 
     let finishOwner!: (valid: boolean) => void;
-    const owner = new Promise<boolean>((resolve) => { finishOwner = resolve; });
+    const owner = new Promise<boolean>((resolve) => {
+        finishOwner = resolve;
+    });
     const fallback = resolveNavigationIdentity({ human: 'slow', agent: 'valid' }, async (kind) =>
-        kind === 'human' ? owner : true);
+        kind === 'human' ? owner : true,
+    );
     finishOwner(false);
     assert.equal(await fallback, 'agent');
 });
 
 test('missing cookies trigger zero calls, and rejected or revoked credentials fail closed', async () => {
     let count = 0;
-    const verify = async () => { count++; throw new Error('503 or revoked'); };
+    const verify = async () => {
+        count++;
+        throw new Error('503 or revoked');
+    };
     assert.equal(await resolveNavigationIdentity({}, verify), 'anonymous');
     assert.equal(count, 0);
     assert.equal(await resolveNavigationIdentity({ human: 'forged', agent: 'revoked' }, verify), 'anonymous');
@@ -126,6 +137,5 @@ test('concurrent backend failures consume one deadline, not two serial deadlines
         async () => new Promise<boolean>((resolve) => setTimeout(() => resolve(false), deadline)),
     );
     assert.equal(identity, 'anonymous');
-    assert.ok(Date.now() - started < deadline * 2 + 75,
-        'parallel checks should not add two serial waiting periods');
+    assert.ok(Date.now() - started < deadline * 2 + 75, 'parallel checks should not add two serial waiting periods');
 });
