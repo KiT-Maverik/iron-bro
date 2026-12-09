@@ -80,10 +80,8 @@ CREATE TABLE IF NOT EXISTS registration_actions (
     result_error_status integer,
     created_at timestamptz NOT NULL DEFAULT now(),
     expires_at timestamptz NOT NULL,
-    CONSTRAINT registration_actions_key_hash_valid CHECK (key_hash ~ '^[a-f0-9]{64}
-),
-    CONSTRAINT registration_actions_payload_hash_valid CHECK (payload_hash ~ '^[a-f0-9]{64}
-),
+    CONSTRAINT registration_actions_key_hash_valid CHECK (key_hash ~ '^[a-f0-9]{64}$'),
+    CONSTRAINT registration_actions_payload_hash_valid CHECK (payload_hash ~ '^[a-f0-9]{64}$'),
     CONSTRAINT registration_actions_state_valid CHECK (state IN ('pending','completed'))
 );
 CREATE INDEX IF NOT EXISTS registration_actions_draft_idx ON registration_actions(draft_id);
