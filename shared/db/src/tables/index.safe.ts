@@ -52,3 +52,5 @@ export type { Meatbag_Select, Ironbro_Select, AgentCredential_Select, AgentClaim
 export type { HumanStepup_Select } from './agentIdentity.table';
 
 export type { IronbroSafeguardPolicy_Select, IronbroSafeguardPolicy_Insert } from './ironbroSafeguardPolicy.table';
+
+export type { AnonymousReviewCheck_Select, AnonymousReviewCheck_Insert } from './reviewAnonymization.table';

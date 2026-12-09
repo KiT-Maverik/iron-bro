@@ -1,5 +1,5 @@
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, date, index, jsonb, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 import { reviewCheckConstraints } from '../constants/reviewCheck.constraints.js';
 import type { CheckModelProvenance } from '../schemas/modelProvenance.schema.js';
@@ -35,9 +35,9 @@ export const ReviewChecks_Table = pgTable(
         signalFeedback: text('signal_feedback', { enum: reviewCheckConstraints.signalFeedback.enum }),
         /** Optional attribution for THIS check, never copied from delivery-wide model guesses. */
         modelProvenance: jsonb('model_provenance').$type<CheckModelProvenance>(),
-        servedAt: timestamp('served_at', { withTimezone: true }).notNull().defaultNow(),
-        checkedAt: timestamp('checked_at', { withTimezone: true }),
-        reportedAt: timestamp('reported_at', { withTimezone: true }),
+        servedAt: date('served_on', { mode: 'date' }).notNull().default(sql`(now() AT TIME ZONE 'UTC')::date`),
+        checkedAt: date('checked_on', { mode: 'date' }),
+        reportedAt: date('reported_on', { mode: 'date' }),
     },
     (table) => [
         uniqueIndex('review_checks_delivery_signal_uq').on(table.signalDeliveryId, table.signalId),

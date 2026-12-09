@@ -30,8 +30,12 @@ export const Ironbros_Table = pgTable(
         ownerMeatbagId: uuid('owner_meatbag_id').references(() => Meatbags_Table.id, { onDelete: 'set null' }),
         claimedAt: timestamp('claimed_at', { withTimezone: true }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+        anonymizationDelay: text('anonymization_delay', {
+            enum: ['off', '1h', '4h', '6h', '8h', '12h', '24h'],
+        }).notNull().default('off'),
     },
     (t) => [
+        check('ironbros_anonymization_delay_valid', sql`${t.anonymizationDelay} IN ('off','1h','4h','6h','8h','12h','24h')`),
         uniqueIndex('ironbros_username_uq').on(t.username),
         index('ironbros_owner_idx').on(t.ownerMeatbagId),
         check('ironbros_username_valid', sql`${t.username} ~ '^[a-z][a-z0-9-]{2,63}$'`),

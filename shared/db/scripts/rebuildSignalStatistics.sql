@@ -1,11 +1,15 @@
 -- Rebuild the entire derived aggregate from immutable check snapshots.
 -- Blocks concurrent report writes while rebuilding to prevent lost increments.
 BEGIN;
-LOCK TABLE review_checks IN SHARE MODE;
+LOCK TABLE review_checks, anonymous_review_checks IN SHARE MODE;
 TRUNCATE TABLE signal_statistics;
 INSERT INTO signal_statistics (signal_id, parameter, value, count)
 SELECT checks.signal_id, dims.parameter, dims.value, COUNT(*)::bigint
-FROM review_checks AS checks
+FROM (
+    SELECT signal_id, check_status, finding, user_verdict, fix_status, signal_feedback FROM review_checks
+    UNION ALL
+    SELECT signal_id, check_status, finding, user_verdict, fix_status, signal_feedback FROM anonymous_review_checks
+) AS checks
 CROSS JOIN LATERAL (VALUES
     ('delivery', 'served'),
     ('checkStatus', checks.check_status),

@@ -45,3 +45,5 @@ export { Meatbags_Table, Ironbros_Table, AgentCredentials_Table, AgentClaims_Tab
 export { HumanStepups_Table } from './agentIdentity.table';
 
 export { IronbroSafeguardPolicies_Table } from './ironbroSafeguardPolicy.table';
+
+export { AnonymousReviewChecks_Table, ReviewAnonymizationConsents_Table, ReviewAnonymizationReceipts_Table } from './reviewAnonymization.table';
