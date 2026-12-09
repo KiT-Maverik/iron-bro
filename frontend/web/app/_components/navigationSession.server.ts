@@ -9,7 +9,7 @@ import { identityFromSessionResponse, type NavigationIdentity } from './navigati
  * the old review-login cookie is NOT proof of a verified Meatbag account.
  *
  * Backend GET /api/web/auth/current must validate the revocable session and
- * return { principalType: 'human' | 'agent' }. It must never accept an ibak_
+ * return { authenticated: true, principalType: 'human' | 'agent' }. It must never accept an ibak_
  * credential as owner-wide authentication. POST login handlers are owned by #248.
  */
 export async function getNavigationIdentity(): Promise<NavigationIdentity> {
