@@ -6,6 +6,7 @@ on:
     types: [ready_for_review]
     branches:
       - develop
+      - feat/claim-email-x-registration-funnel
       - 'integration/**'
 
 permissions:
