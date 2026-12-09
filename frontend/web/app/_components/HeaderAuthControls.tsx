@@ -94,7 +94,7 @@ export function HeaderAuthControls({
     }, [open, mode, phase]);
 
     useEffect(() => {
-        if (!open || mode !== 'otp' || phase !== 'code') return;
+        if (!open || mode !== 'otp') return;
         const tick = window.setInterval(() => setClock(Date.now()), 1_000);
         return () => window.clearInterval(tick);
     }, [open, mode, phase]);
@@ -137,7 +137,7 @@ export function HeaderAuthControls({
     };
 
     const sendCode = async (resend: boolean) => {
-        if (inFlight.current || (resend && Date.now() < cooldownUntil)) return;
+        if (inFlight.current || Date.now() < cooldownUntil) return;
         inFlight.current = true; // synchronous guard against double-clicks
         setBusy(true);
         setError('');
@@ -362,8 +362,10 @@ export function HeaderAuthControls({
                                         aria-live="assertive">{error}</p>}
                                     {notice && <p className={styles.status} role="status"
                                         aria-live="polite">{notice}</p>}
-                                    <button className={styles.submit} type="submit" disabled={busy || (phase === 'code' && remaining === 0)}>
-                                        {busy ? 'Please wait…' : phase === 'email' ? 'Send one-time code' : 'Verify and sign in'}
+                                    <button className={styles.submit} type="submit" disabled={busy || cooldown > 0 && phase === 'email' || (phase === 'code' && remaining === 0)}>
+                                        {busy ? 'Please wait…' : phase === 'email'
+                                            ? cooldown > 0 ? `Request code in ${cooldown}s` : 'Send one-time code'
+                                            : 'Verify and sign in'}
                                     </button>
                                     {phase === 'code' && (
                                         <div className={styles.otpActions}>
