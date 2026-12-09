@@ -21,6 +21,10 @@ const request = (action: string, payload: unknown, headers: Record<string, strin
 const params = (action: string) => ({ params: Promise.resolve({ action }) });
 const deps = (post: ModalOtpDependencies['post'], secureCookie = true): ModalOtpDependencies => ({
     post,
+    clientHeaders: () => ({
+        'x-ironbro-auth-client': 'test-signed-client',
+        'x-ironbro-auth-client-sig': 'test-signed-client-signature',
+    }),
     ownerCookie: '__Host-ironbro_meatbag_session',
     agentCookie: '__Host-ironbro_agent_session',
     secureCookie,
@@ -33,6 +37,30 @@ const success = async (path: string) =>
               ? { token: ownerToken, scope: 'human', expiresAt }
               : { loggedOut: true },
     );
+
+test('actual BFF supplies signed trusted-client headers for both #248 OTP endpoints', async () => {
+    const seen: string[] = [];
+    const post: ModalOtpDependencies['post'] = async (path, _body, _token, headers) => {
+        assert.deepEqual(headers, {
+            'x-ironbro-auth-client': 'test-signed-client',
+            'x-ironbro-auth-client-sig': 'test-signed-client-signature',
+        });
+        seen.push(path);
+        return success(path);
+    };
+    const loginStart = await handleModalOtp(request('start', { email: 'me@example.com' }), params('start'), deps(post));
+    assert.equal(loginStart.status, 200);
+    const loginComplete = await handleModalOtp(
+        request('complete', { challengeId, code: '12345678' }),
+        params('complete'),
+        deps(post),
+    );
+    assert.equal(loginComplete.status, 200);
+    assert.deepEqual(seen, [
+        '/api/web/owner/login/email/start',
+        '/api/web/owner/login/email/complete',
+    ]);
+});
 
 test('actual Next BFF start sends no-store challenge without owner session token', async () => {
     const response = await handleModalOtp(
