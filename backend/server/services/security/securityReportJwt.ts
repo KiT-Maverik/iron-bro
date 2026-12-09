@@ -34,7 +34,9 @@ export type SecurityGrantClaims = z.infer<typeof claimSchema>;
 
 /** Prevents capabilities surviving transfer to a different verified human owner. */
 export function securityOwnerBinding(userId: string, humanOwnerId: string): string {
-    return createHash('sha256').update(userId + ':' + humanOwnerId).digest('hex');
+    return createHash('sha256')
+        .update(userId + ':' + humanOwnerId)
+        .digest('hex');
 }
 
 function keyRing(): Record<string, Buffer> {
