@@ -82,7 +82,8 @@ CREATE TABLE IF NOT EXISTS review_anonymization_consents (
   token_hash text PRIMARY KEY CHECK (token_hash ~ '^[a-f0-9]{64}$'),
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   review_session_id uuid NOT NULL REFERENCES review_sessions(id) ON DELETE CASCADE,
-  expires_at timestamptz NOT NULL
+  expires_at timestamptz NOT NULL,
+  human_owner_id uuid NOT NULL REFERENCES meatbags(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS review_anonymization_consents_session_idx
 ON review_anonymization_consents(review_session_id);

@@ -55,11 +55,15 @@ export async function issueReviewAnonymizationConsent(
     reviewSessionId: string,
     userId: string,
 ): Promise<ConsentResult> {
-    const [row] = (await postgres.pool.query<{ status: string }>(
-        'SELECT status FROM review_sessions WHERE id=$1 AND user_id=$2',
+    const [row] = (await postgres.pool.query<{ status: string; human_owner_id: string | null }>(
+        `SELECT r.status, i.owner_meatbag_id AS human_owner_id FROM review_sessions r
+         JOIN ironbros i ON i.user_id=r.user_id WHERE r.id=$1 AND r.user_id=$2`,
         [reviewSessionId, userId],
     )).rows;
     if (!row) throw denied();
+    if (!row.human_owner_id)
+        throw new McpHttpError(403, 'VERIFIED_OWNER_REQUIRED',
+            'An independently verified human owner is required to authorize permanent anonymization.');
     if (row.status === 'open')
         throw new McpHttpError(409, 'REVIEW_NOT_CLOSED',
             'Close the review with close_review before authorizing irreversible anonymization.');
@@ -68,8 +72,8 @@ export async function issueReviewAnonymizationConsent(
     const authorizationToken = 'ibanon_' + randomBytes(32).toString('base64url');
     const expiresAt = new Date(Date.now() + 5 * 60_000);
     await postgres.pool.query(
-        'INSERT INTO review_anonymization_consents(token_hash,user_id,review_session_id,expires_at) VALUES ($1,$2,$3,$4)',
-        [hash(authorizationToken), userId, reviewSessionId, expiresAt],
+        'INSERT INTO review_anonymization_consents(token_hash,user_id,review_session_id,expires_at,human_owner_id) VALUES ($1,$2,$3,$4,$5)',
+        [hash(authorizationToken), userId, reviewSessionId, expiresAt, row.human_owner_id],
     );
     return { authorizationToken, expiresAt: expiresAt.toISOString() };
 }
@@ -151,8 +155,10 @@ export async function anonymizeReviewSession(
                 'The human owner must independently confirm anonymization by email at /reviews/anonymize?reviewSessionId=' +
                     input.reviewSessionId + '; then paste the one-use authorizationToken.');
         const consent = await client.query(
-            `SELECT token_hash FROM review_anonymization_consents
-             WHERE token_hash=$1 AND user_id=$2 AND review_session_id=$3 AND expires_at>now() FOR UPDATE`,
+            `SELECT c.token_hash FROM review_anonymization_consents c
+             INNER JOIN ironbros i ON i.user_id=c.user_id AND i.owner_meatbag_id=c.human_owner_id
+             WHERE c.token_hash=$1 AND c.user_id=$2 AND c.review_session_id=$3
+               AND c.expires_at>now() FOR UPDATE OF c`,
             [hash(input.authorizationToken), userId, input.reviewSessionId],
         );
         if (!consent.rows.length)

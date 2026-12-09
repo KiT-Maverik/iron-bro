@@ -34,6 +34,7 @@ export const ReviewAnonymizationConsents_Table = pgTable('review_anonymization_c
     userId: uuid('user_id').notNull().references(() => Users_Table.id, { onDelete: 'cascade' }),
     reviewSessionId: uuid('review_session_id').notNull().references(() => ReviewSessions_Table.id, { onDelete: 'cascade' }),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    humanOwnerId: uuid('human_owner_id').notNull(),
 }, (t) => [
     index('review_anonymization_consents_session_idx').on(t.reviewSessionId),
     check('review_anonymization_consents_hash_valid', sql`${t.tokenHash} ~ '^[a-f0-9]{64}$'`),
