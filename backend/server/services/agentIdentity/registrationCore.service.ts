@@ -674,6 +674,7 @@ export async function acknowledgeRegistrationActivation(raw: unknown) {
         const row = await readDraft(tx, input, { allowCompleted: true });
         verifyProof(input.proof, row.id, row.emailVerifiedAt);
         if (!row.completedAt || !row.activationEnvelope) throw unavailable();
+        await tx.delete(RegistrationActions_Table).where(eq(RegistrationActions_Table.draftId, row.id));
         await tx.delete(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, row.id));
     });
     return { acknowledged: true as const };
@@ -705,8 +706,10 @@ export async function cleanupRegistrationDrafts(limit = 250) {
             .for('update', { skipLocked: true });
         for (const row of rows) {
             if (!row.completedAt) await countStep(tx, row.source, 'expired', at);
+            await tx.delete(RegistrationActions_Table).where(eq(RegistrationActions_Table.draftId, row.id));
             await tx.delete(RegistrationDrafts_Table).where(eq(RegistrationDrafts_Table.id, row.id));
         }
+        await tx.delete(RegistrationActions_Table).where(lt(RegistrationActions_Table.expiresAt, at));
         return { removed: rows.length, expired: rows.filter((row) => !row.completedAt).length };
     });
 }
