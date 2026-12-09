@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { reviewWebFetch } from '../../../../reviews/_lib/api';
-import { WebSafeguardPolicy_UpdateRequest_Schema } from '@iron-bro/contracts/api';
+import {
+    WebSafeguardPolicy_UpdateRequest_Schema,
+    WebAnonymizationPolicy_UpdateRequest_Schema,
+} from '@iron-bro/contracts/api';
 import { FLOW_COOKIE, sealFlow, type StepUpAction } from '../_lib/flow';
 
 export const runtime = 'nodejs';
@@ -40,6 +43,15 @@ export async function POST(request: NextRequest) {
                 !['true', 'false'].includes(formText(form, 'expectedRequireHumanApproval'))
             )
                 throw new Error('Invalid safeguard setting');
+        } else if (kind === 'review-anonymize') {
+            action = 'review-anonymize';
+            payload = { reviewSessionId: uuid.parse(formText(form, 'reviewSessionId')) };
+        } else if (kind === 'anonymization-delay') {
+            action = 'anonymization-delay';
+            payload = WebAnonymizationPolicy_UpdateRequest_Schema.parse({
+                anonymizationDelay: formText(form, 'anonymizationDelay'),
+                expectedAnonymizationDelay: formText(form, 'expectedAnonymizationDelay'),
+            });
         } else throw new Error('Unsupported step-up action');
 
         const response = await reviewWebFetch('/api/web/security/step-up-challenges', {
