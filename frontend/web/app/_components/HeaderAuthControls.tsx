@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
@@ -46,7 +46,6 @@ function SecretField({
     label,
     name,
     autoComplete,
-    inputRef,
     minLength,
     maxLength,
     placeholder,
@@ -55,7 +54,6 @@ function SecretField({
     label: string;
     name: string;
     autoComplete: string;
-    inputRef?: Ref<HTMLInputElement>;
     minLength?: number;
     maxLength: number;
     placeholder?: string;
@@ -67,7 +65,6 @@ function SecretField({
             <label htmlFor={id}>{label}</label>
             <div className={styles.secretInput}>
                 <input
-                    ref={inputRef}
                     id={id}
                     name={name}
                     type={visible ? 'text' : 'password'}
@@ -109,9 +106,7 @@ export function HeaderAuthControls({
     const trigger = useRef<HTMLButtonElement>(null);
     const dialog = useRef<HTMLDialogElement>(null);
     const dialogBody = useRef<HTMLDivElement>(null);
-    const firstField = useRef<HTMLInputElement>(null);
-    const otpField = useRef<HTMLInputElement>(null);
-    const pendingResendFocus = useRef(false);
+    const closeButton = useRef<HTMLButtonElement>(null);
     const inFlight = useRef(false);
     const [open, setOpen] = useState(false);
     const [mode, setMode] = useState<LoginMode>('otp');
@@ -127,7 +122,6 @@ export function HeaderAuthControls({
     const [notice, setNotice] = useState('');
 
     const resetOtp = () => {
-        pendingResendFocus.current = false;
         setPhase('email');
         setEmail('');
         setCode('');
@@ -143,7 +137,7 @@ export function HeaderAuthControls({
         const element = dialog.current;
         if (!element) return;
         if (!element.open) element.showModal();
-        firstField.current?.focus();
+        closeButton.current?.focus({ preventScroll: true });
         return () => {
             if (element.open) element.close();
         };
@@ -170,19 +164,15 @@ export function HeaderAuthControls({
     }, [open]);
 
     useEffect(() => {
-        if (!open) return;
-        if (mode === 'otp' && phase === 'code') otpField.current?.focus();
-        else if (phase !== 'success') firstField.current?.focus();
-    }, [open, mode, phase]);
-
-    useEffect(() => {
-        // A resend keeps the code phase unchanged; wait for the disabled input
-        // to become enabled before restoring focus after the async request.
-        if (!busy && open && mode === 'otp' && phase === 'code' && pendingResendFocus.current) {
-            pendingResendFocus.current = false;
-            otpField.current?.focus();
+        if (!open || busy || !dialog.current) return;
+        // Do not auto-focus credentials: browsers may open native autofill
+        // popups. Recover focus only when a previous control was removed or
+        // disabled during a phase change, without interrupting tab navigation.
+        const active = document.activeElement;
+        if (!active || !dialog.current.contains(active) || active.matches(':disabled')) {
+            closeButton.current?.focus({ preventScroll: true });
         }
-    }, [busy, open, mode, phase]);
+    }, [open, mode, phase, busy]);
 
     useEffect(() => {
         if (!open || mode !== 'otp') return;
@@ -263,7 +253,6 @@ export function HeaderAuthControls({
             setExpiresAt(until);
             setCode('');
             setPhase('code');
-            if (resend) pendingResendFocus.current = true;
             setCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
             setNotice(
                 resend
@@ -358,7 +347,7 @@ export function HeaderAuthControls({
             dialog.current.querySelectorAll<HTMLElement>(
                 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
             ),
-        ).filter((element) => element.getClientRects().length > 0);
+        ).filter((element) => element.tabIndex >= 0 && element.getClientRects().length > 0);
         if (!focusable.length) {
             event.preventDefault();
             return;
@@ -439,6 +428,7 @@ export function HeaderAuthControls({
                             </div>
                             <button
                                 type="button"
+                                ref={closeButton}
                                 className={styles.close}
                                 aria-label="Close login dialog"
                                 disabled={busy}
@@ -486,7 +476,6 @@ export function HeaderAuthControls({
                                         <label className={styles.field}>
                                             Email
                                             <input
-                                                ref={firstField}
                                                 name="email"
                                                 type="email"
                                                 autoComplete="username"
@@ -506,7 +495,6 @@ export function HeaderAuthControls({
                                             <label className={styles.field}>
                                                 Eight-digit email code
                                                 <input
-                                                    ref={otpField}
                                                     name="code"
                                                     type="text"
                                                     inputMode="numeric"
@@ -599,7 +587,6 @@ export function HeaderAuthControls({
                                             label="Iron Bro API key"
                                             name="key"
                                             autoComplete="off"
-                                            inputRef={firstField}
                                             minLength={48}
                                             maxLength={48}
                                             placeholder="ibak_..."
@@ -608,7 +595,6 @@ export function HeaderAuthControls({
                                         <label className={styles.field}>
                                             Email
                                             <input
-                                                ref={firstField}
                                                 name="email"
                                                 type="email"
                                                 autoComplete="username"
