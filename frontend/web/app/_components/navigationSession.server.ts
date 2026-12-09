@@ -12,10 +12,9 @@ import { resolveNavigationIdentity } from './navigationSessionResolver';
  * Keep these in sync with #248's api/auth/_lib/session.ts until the integration
  * branch has landed and can expose a shared server-only resolver.
  */
-const ownerCookie = process.env.NODE_ENV === 'production'
-    ? '__Host-ironbro_meatbag_session' : 'ironbro_meatbag_session';
-const agentCookie = process.env.NODE_ENV === 'production'
-    ? '__Host-ironbro_agent_session' : 'ironbro_agent_session';
+const ownerCookie =
+    process.env.NODE_ENV === 'production' ? '__Host-ironbro_meatbag_session' : 'ironbro_meatbag_session';
+const agentCookie = process.env.NODE_ENV === 'production' ? '__Host-ironbro_agent_session' : 'ironbro_agent_session';
 
 async function verifySession(path: string, bearer: string, kind: 'human' | 'agent'): Promise<boolean> {
     const backend = process.env.IRON_BRO_BACKEND_URL;
@@ -40,8 +39,6 @@ export async function getNavigationIdentity(): Promise<NavigationIdentity> {
     const jar = await cookies();
     return resolveNavigationIdentity(
         { human: jar.get(ownerCookie)?.value, agent: jar.get(agentCookie)?.value },
-        (kind, token) => verifySession(
-            kind === 'human' ? '/api/web/owner/me' : '/api/web/agent/me', token, kind,
-        ),
+        (kind, token) => verifySession(kind === 'human' ? '/api/web/owner/me' : '/api/web/agent/me', token, kind),
     );
 }
