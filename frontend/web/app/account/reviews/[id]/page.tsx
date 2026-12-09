@@ -13,12 +13,16 @@ export default async function AccountReviewDetailsPage({ params }: { params: Pro
         <>
             <header className={styles.heading}>
                 <h1>{review.name ?? 'Review details'}</h1>
-                <p>{review.status} · {review.visibility} · {new Date(review.createdAt).toLocaleDateString('en-GB')}</p>
+                <p>
+                    {review.status} · {review.visibility} · {new Date(review.createdAt).toLocaleDateString('en-GB')}
+                </p>
             </header>
             <section className={styles.panel}>
                 <h2>Review</h2>
                 <p>{review.description ?? 'No description.'}</p>
-                <p className={styles.itemMeta}>Review session ID: <code>{id}</code></p>
+                <p className={styles.itemMeta}>
+                    Review session ID: <code>{id}</code>
+                </p>
             </section>
             <ReviewStats review={review} />
         </>

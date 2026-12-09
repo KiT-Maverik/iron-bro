@@ -96,8 +96,13 @@ export async function listOwnedReviews(meatbagId: string, ironbroId?: string, cu
             .select({ id: ReviewSessions_Table.id, createdAt: ReviewSessions_Table.createdAt })
             .from(ReviewSessions_Table)
             .innerJoin(Ironbros_Table, eq(ReviewSessions_Table.userId, Ironbros_Table.userId))
-            .where(and(eq(ReviewSessions_Table.id, cursor), eq(Ironbros_Table.ownerMeatbagId, meatbagId),
-                ...(ironbroId ? [eq(ReviewSessions_Table.userId, ironbroId)] : [])))
+            .where(
+                and(
+                    eq(ReviewSessions_Table.id, cursor),
+                    eq(Ironbros_Table.ownerMeatbagId, meatbagId),
+                    ...(ironbroId ? [eq(ReviewSessions_Table.userId, ironbroId)] : []),
+                ),
+            )
             .limit(1);
         if (!row) throw missing();
         boundary = row;
@@ -113,20 +118,29 @@ export async function listOwnedReviews(meatbagId: string, ironbroId?: string, cu
         })
         .from(ReviewSessions_Table)
         .innerJoin(Ironbros_Table, eq(ReviewSessions_Table.userId, Ironbros_Table.userId))
-        .where(and(
-            eq(Ironbros_Table.ownerMeatbagId, meatbagId),
-            ...(ironbroId ? [eq(ReviewSessions_Table.userId, ironbroId)] : []),
-            ...(boundary ? [or(
-                lt(ReviewSessions_Table.createdAt, boundary.createdAt),
-                and(eq(ReviewSessions_Table.createdAt, boundary.createdAt), lt(ReviewSessions_Table.id, boundary.id)),
-            )] : []),
-        ))
+        .where(
+            and(
+                eq(Ironbros_Table.ownerMeatbagId, meatbagId),
+                ...(ironbroId ? [eq(ReviewSessions_Table.userId, ironbroId)] : []),
+                ...(boundary
+                    ? [
+                          or(
+                              lt(ReviewSessions_Table.createdAt, boundary.createdAt),
+                              and(
+                                  eq(ReviewSessions_Table.createdAt, boundary.createdAt),
+                                  lt(ReviewSessions_Table.id, boundary.id),
+                              ),
+                          ),
+                      ]
+                    : []),
+            ),
+        )
         .orderBy(desc(ReviewSessions_Table.createdAt), desc(ReviewSessions_Table.id))
         .limit(51);
     const page = reviews.slice(0, 50);
     return {
         reviews: page.map((v) => ({ ...v, createdAt: v.createdAt.toISOString() })),
-        nextCursor: reviews.length > 50 ? page[page.length - 1]?.reviewSessionId ?? null : null,
+        nextCursor: reviews.length > 50 ? (page[page.length - 1]?.reviewSessionId ?? null) : null,
     };
 }
 
@@ -144,15 +158,21 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
         })
         .from(AgentCredentials_Table)
         .innerJoin(Ironbros_Table, eq(AgentCredentials_Table.userId, Ironbros_Table.userId))
-        .where(and(eq(Ironbros_Table.ownerMeatbagId, meatbagId),
-            ...(ironbroId ? [eq(AgentCredentials_Table.userId, ironbroId)] : [])))
+        .where(
+            and(
+                eq(Ironbros_Table.ownerMeatbagId, meatbagId),
+                ...(ironbroId ? [eq(AgentCredentials_Table.userId, ironbroId)] : []),
+            ),
+        )
         .orderBy(desc(AgentCredentials_Table.createdAt));
-    return { keys: keys.map((key) => ({
-        ...key,
-        createdAt: key.createdAt.toISOString(),
-        expiresAt: key.expiresAt?.toISOString() ?? null,
-        revokedAt: key.revokedAt?.toISOString() ?? null,
-    })) };
+    return {
+        keys: keys.map((key) => ({
+            ...key,
+            createdAt: key.createdAt.toISOString(),
+            expiresAt: key.expiresAt?.toISOString() ?? null,
+            revokedAt: key.revokedAt?.toISOString() ?? null,
+        })),
+    };
 }
 
 /**
@@ -162,62 +182,110 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
 export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: KeyOperation) {
     const fingerprint = digest(JSON.stringify([action, input.ironbroId, input.credentialId ?? null]));
     return db.transaction(async (tx) => {
-        const [owner] = await tx.select({ id: Meatbags_Table.id }).from(Meatbags_Table)
-            .where(eq(Meatbags_Table.id, ownerId)).for('update').limit(1);
+        const [owner] = await tx
+            .select({ id: Meatbags_Table.id })
+            .from(Meatbags_Table)
+            .where(eq(Meatbags_Table.id, ownerId))
+            .for('update')
+            .limit(1);
         if (!owner) throw missing();
-        const [agent] = await tx.select({ id: Ironbros_Table.userId }).from(Ironbros_Table)
+        const [agent] = await tx
+            .select({ id: Ironbros_Table.userId })
+            .from(Ironbros_Table)
             .where(and(eq(Ironbros_Table.userId, input.ironbroId), eq(Ironbros_Table.ownerMeatbagId, ownerId)))
             .limit(1);
         if (!agent) throw missing();
-        const [receipt] = await tx.select().from(AccountKeyActions_Table)
-            .where(and(eq(AccountKeyActions_Table.ownerMeatbagId, ownerId),
-                eq(AccountKeyActions_Table.idempotencyKey, input.idempotencyKey))).limit(1);
+        const [receipt] = await tx
+            .select()
+            .from(AccountKeyActions_Table)
+            .where(
+                and(
+                    eq(AccountKeyActions_Table.ownerMeatbagId, ownerId),
+                    eq(AccountKeyActions_Table.idempotencyKey, input.idempotencyKey),
+                ),
+            )
+            .limit(1);
         if (receipt) {
             if (receipt.action !== action || receipt.payloadHash !== fingerprint)
                 throw conflict('IDEMPOTENCY_CONFLICT', 'Operation key already used for another request');
             if (action === 'revoke') return { revoked: true as const };
-            if (!receipt.credentialId || !receipt.sealedKey || !receipt.expiresAt ||
-                receipt.acknowledgedAt || receipt.expiresAt <= new Date())
-                throw conflict('KEY_RECOVERY_UNAVAILABLE', 'One-time secret unavailable. Confirm email and generate a new key.');
-            return { credentialId: receipt.credentialId, apiKey: unseal(receipt.sealedKey, ownerId, input.idempotencyKey) };
+            if (
+                !receipt.credentialId ||
+                !receipt.sealedKey ||
+                !receipt.expiresAt ||
+                receipt.acknowledgedAt ||
+                receipt.expiresAt <= new Date()
+            )
+                throw conflict(
+                    'KEY_RECOVERY_UNAVAILABLE',
+                    'One-time secret unavailable. Confirm email and generate a new key.',
+                );
+            return {
+                credentialId: receipt.credentialId,
+                apiKey: unseal(receipt.sealedKey, ownerId, input.idempotencyKey),
+            };
         }
         const now = new Date();
         if (action !== 'generate') {
-            const [existing] = await tx.select({ id: AgentCredentials_Table.id, revokedAt: AgentCredentials_Table.revokedAt })
+            const [existing] = await tx
+                .select({ id: AgentCredentials_Table.id, revokedAt: AgentCredentials_Table.revokedAt })
                 .from(AgentCredentials_Table)
-                .where(and(eq(AgentCredentials_Table.id, input.credentialId!),
-                    eq(AgentCredentials_Table.userId, input.ironbroId))).for('update').limit(1);
+                .where(
+                    and(
+                        eq(AgentCredentials_Table.id, input.credentialId!),
+                        eq(AgentCredentials_Table.userId, input.ironbroId),
+                    ),
+                )
+                .for('update')
+                .limit(1);
             if (!existing) throw missing();
             if (action === 'rotate' && existing.revokedAt)
                 throw conflict('KEY_ALREADY_REVOKED', 'This credential has already been revoked');
             if (!existing.revokedAt) {
-                await tx.update(AgentCredentials_Table).set({ revokedAt: now })
+                await tx
+                    .update(AgentCredentials_Table)
+                    .set({ revokedAt: now })
                     .where(eq(AgentCredentials_Table.id, existing.id));
-                await tx.update(AgentWebSessions_Table).set({ revokedAt: now })
-                    .where(and(eq(AgentWebSessions_Table.credentialId, existing.id),
-                        isNull(AgentWebSessions_Table.revokedAt)));
+                await tx
+                    .update(AgentWebSessions_Table)
+                    .set({ revokedAt: now })
+                    .where(
+                        and(
+                            eq(AgentWebSessions_Table.credentialId, existing.id),
+                            isNull(AgentWebSessions_Table.revokedAt),
+                        ),
+                    );
             }
         }
         if (action === 'revoke') {
             await tx.insert(AccountKeyActions_Table).values({
-                ownerMeatbagId: ownerId, ironbroId: input.ironbroId,
-                idempotencyKey: input.idempotencyKey, payloadHash: fingerprint,
-                action, credentialId: input.credentialId,
+                ownerMeatbagId: ownerId,
+                ironbroId: input.ironbroId,
+                idempotencyKey: input.idempotencyKey,
+                payloadHash: fingerprint,
+                action,
+                credentialId: input.credentialId,
             });
             return { revoked: true as const };
         }
         const apiKey = 'ibak_' + randomBytes(32).toString('base64url');
-        const [created] = await tx.insert(AgentCredentials_Table).values({
-            userId: input.ironbroId,
-            keyHash: digest(apiKey),
-            keyPrefix: apiKey.slice(0, 13),
-            scopes: ['ironbro:mcp'],
-        }).returning({ id: AgentCredentials_Table.id });
+        const [created] = await tx
+            .insert(AgentCredentials_Table)
+            .values({
+                userId: input.ironbroId,
+                keyHash: digest(apiKey),
+                keyPrefix: apiKey.slice(0, 13),
+                scopes: ['ironbro:mcp'],
+            })
+            .returning({ id: AgentCredentials_Table.id });
         if (!created) throw new Error('Credential insertion failed');
         await tx.insert(AccountKeyActions_Table).values({
-            ownerMeatbagId: ownerId, ironbroId: input.ironbroId,
-            idempotencyKey: input.idempotencyKey, payloadHash: fingerprint,
-            action, credentialId: created.id,
+            ownerMeatbagId: ownerId,
+            ironbroId: input.ironbroId,
+            idempotencyKey: input.idempotencyKey,
+            payloadHash: fingerprint,
+            action,
+            credentialId: created.id,
             sealedKey: seal(apiKey, ownerId, input.idempotencyKey),
             expiresAt: new Date(now.getTime() + DELIVERY_MS),
         });
@@ -227,19 +295,31 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
 
 export async function acknowledgeOwnedKey(ownerId: string, credentialId: string, idempotencyKey: string) {
     return db.transaction(async (tx) => {
-        const [owner] = await tx.select({ id: Meatbags_Table.id }).from(Meatbags_Table)
-            .where(eq(Meatbags_Table.id, ownerId)).for('update').limit(1);
+        const [owner] = await tx
+            .select({ id: Meatbags_Table.id })
+            .from(Meatbags_Table)
+            .where(eq(Meatbags_Table.id, ownerId))
+            .for('update')
+            .limit(1);
         if (!owner) throw missing();
-        const [receipt] = await tx.select().from(AccountKeyActions_Table)
+        const [receipt] = await tx
+            .select()
+            .from(AccountKeyActions_Table)
             .innerJoin(Ironbros_Table, eq(AccountKeyActions_Table.ironbroId, Ironbros_Table.userId))
-            .where(and(eq(AccountKeyActions_Table.ownerMeatbagId, ownerId),
-                eq(Ironbros_Table.ownerMeatbagId, ownerId),
-                eq(AccountKeyActions_Table.idempotencyKey, idempotencyKey),
-                eq(AccountKeyActions_Table.credentialId, credentialId)))
+            .where(
+                and(
+                    eq(AccountKeyActions_Table.ownerMeatbagId, ownerId),
+                    eq(Ironbros_Table.ownerMeatbagId, ownerId),
+                    eq(AccountKeyActions_Table.idempotencyKey, idempotencyKey),
+                    eq(AccountKeyActions_Table.credentialId, credentialId),
+                ),
+            )
             .limit(1);
         if (!receipt || receipt.account_key_actions.action === 'revoke') throw missing();
         if (!receipt.account_key_actions.acknowledgedAt) {
-            await tx.update(AccountKeyActions_Table).set({ sealedKey: null, acknowledgedAt: new Date() })
+            await tx
+                .update(AccountKeyActions_Table)
+                .set({ sealedKey: null, acknowledgedAt: new Date() })
                 .where(eq(AccountKeyActions_Table.id, receipt.account_key_actions.id));
         }
         return { acknowledged: true as const };
@@ -248,9 +328,10 @@ export async function acknowledgeOwnedKey(ownerId: string, credentialId: string,
 
 /** Operator-safe cleanup: no raw key is stored after the 15-minute recovery window. */
 export async function purgeAccountKeyReceipts() {
-    await db.update(AccountKeyActions_Table).set({ sealedKey: null })
-        .where(and(lt(AccountKeyActions_Table.expiresAt, new Date()),
-            isNull(AccountKeyActions_Table.acknowledgedAt)));
+    await db
+        .update(AccountKeyActions_Table)
+        .set({ sealedKey: null })
+        .where(and(lt(AccountKeyActions_Table.expiresAt, new Date()), isNull(AccountKeyActions_Table.acknowledgedAt)));
 }
 
 /** Reuse the canonical detailed review projection after verifying owned agent membership. */
@@ -259,8 +340,8 @@ export async function getOwnedReviewDetails(meatbagId: string, reviewSessionId: 
         .select({ userId: ReviewSessions_Table.userId })
         .from(ReviewSessions_Table)
         .innerJoin(Ironbros_Table, eq(ReviewSessions_Table.userId, Ironbros_Table.userId))
-        .where(and(eq(ReviewSessions_Table.id, reviewSessionId),
-            eq(Ironbros_Table.ownerMeatbagId, meatbagId))).limit(1);
+        .where(and(eq(ReviewSessions_Table.id, reviewSessionId), eq(Ironbros_Table.ownerMeatbagId, meatbagId)))
+        .limit(1);
     if (!review) throw missing();
     return getReviewDetails(reviewSessionId, review.userId);
 }

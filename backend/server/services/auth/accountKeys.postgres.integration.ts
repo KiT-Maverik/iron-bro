@@ -5,16 +5,25 @@ import express from 'express';
 import supertest from 'supertest';
 import { and, eq } from 'drizzle-orm';
 import {
-    AccountKeyActions_Table, AgentCredentials_Table, Ironbros_Table,
-    Meatbags_Table, MeatbagSessions_Table, ReviewSessions_Table, Users_Table,
+    AccountKeyActions_Table,
+    AgentCredentials_Table,
+    Ironbros_Table,
+    Meatbags_Table,
+    MeatbagSessions_Table,
+    ReviewSessions_Table,
+    Users_Table,
 } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { ownerAccountRouter } from '../../routes/ownerAccount.js';
 import { verifyAgentKey } from '../agentIdentity/agentIdentity.service.js';
 import { signInAgentKey, authenticateAgentWeb } from './meatbagAuth.service.js';
 import {
-    acknowledgeOwnedKey, listOwnedIronbros, listOwnedKeys, listOwnedReviews,
-    mutateOwnedKey, purgeAccountKeyReceipts,
+    acknowledgeOwnedKey,
+    listOwnedIronbros,
+    listOwnedKeys,
+    listOwnedReviews,
+    mutateOwnedKey,
+    purgeAccountKeyReceipts,
 } from './accountKeys.service.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -28,8 +37,11 @@ async function makeIdentity() {
     const [owner] = await db.insert(Meatbags_Table).values({ email }).returning({ id: Meatbags_Table.id });
     const [user] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     await db.insert(Ironbros_Table).values({
-        userId: user.id, username: 'ac-' + randomBytes(5).toString('hex'),
-        displayName: 'Account Test Iron Bro', ownerMeatbagId: owner.id, claimedAt: new Date(),
+        userId: user.id,
+        username: 'ac-' + randomBytes(5).toString('hex'),
+        displayName: 'Account Test Iron Bro',
+        ownerMeatbagId: owner.id,
+        claimedAt: new Date(),
     });
     created.push({ ownerId: owner.id, userId: user.id });
     return { ownerId: owner.id, userId: user.id };
@@ -37,7 +49,8 @@ async function makeIdentity() {
 async function makeSession(ownerId: string, recentlyVerified: boolean) {
     const token = 'ibh_' + randomBytes(32).toString('base64url');
     await db.insert(MeatbagSessions_Table).values({
-        meatbagId: ownerId, tokenHash: sha(token),
+        meatbagId: ownerId,
+        tokenHash: sha(token),
         expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
         stepupAt: recentlyVerified ? new Date() : null,
     });
@@ -59,34 +72,47 @@ test('only human owner sees owned agents, review history and key metadata', asyn
     const token = await makeSession(a.ownerId, true);
     const agentKey = 'ibak_' + randomBytes(32).toString('base64url');
     await db.insert(AgentCredentials_Table).values({
-        userId: a.userId, keyHash: sha(agentKey), keyPrefix: agentKey.slice(0, 13), scopes: ['ironbro:mcp'],
+        userId: a.userId,
+        keyHash: sha(agentKey),
+        keyPrefix: agentKey.slice(0, 13),
+        scopes: ['ironbro:mcp'],
     });
     const agentSession = await signInAgentKey(agentKey);
-    const [ownedReview] = await db.insert(ReviewSessions_Table)
+    const [ownedReview] = await db
+        .insert(ReviewSessions_Table)
         .values({ userId: a.userId, name: 'Owned review' })
         .returning({ id: ReviewSessions_Table.id });
-    const [foreignReview] = await db.insert(ReviewSessions_Table)
+    const [foreignReview] = await db
+        .insert(ReviewSessions_Table)
         .values({ userId: b.userId, name: 'Private foreign review' })
         .returning({ id: ReviewSessions_Table.id });
     const server = express().use(express.json()).use(ownerAccountRouter);
-    const own = await supertest(server).get('/api/web/owner/ironbros').set('authorization', 'Bearer ' + token);
+    const own = await supertest(server)
+        .get('/api/web/owner/ironbros')
+        .set('authorization', 'Bearer ' + token);
     assert.equal(own.status, 200);
     assert.ok(own.body.ironbros.some((agent: { ironbroId: string }) => agent.ironbroId === a.userId));
     assert.ok(!own.body.ironbros.some((agent: { ironbroId: string }) => agent.ironbroId === b.userId));
-    const reviews = await supertest(server).get('/api/web/owner/reviews').set('authorization', 'Bearer ' + token);
+    const reviews = await supertest(server)
+        .get('/api/web/owner/reviews')
+        .set('authorization', 'Bearer ' + token);
     assert.equal(reviews.status, 200);
     assert.ok(JSON.stringify(reviews.body).includes(ownedReview.id));
     assert.ok(!JSON.stringify(reviews.body).includes(foreignReview.id));
-    const hidden = await supertest(server).get('/api/web/owner/reviews/' + foreignReview.id)
+    const hidden = await supertest(server)
+        .get('/api/web/owner/reviews/' + foreignReview.id)
         .set('authorization', 'Bearer ' + token);
     assert.equal(hidden.status, 404);
-    const denied = await supertest(server).get('/api/web/owner/keys?ironbroId=' + b.userId)
+    const denied = await supertest(server)
+        .get('/api/web/owner/keys?ironbroId=' + b.userId)
         .set('authorization', 'Bearer ' + token);
     assert.equal(denied.status, 404);
-    const agentDenied = await supertest(server).get('/api/web/owner/ironbros')
+    const agentDenied = await supertest(server)
+        .get('/api/web/owner/ironbros')
         .set('authorization', 'Bearer ' + agentSession.token);
     assert.equal(agentDenied.status, 401, 'Agent web session must not grant owner-wide access');
-    const keyMetadata = await supertest(server).get('/api/web/owner/keys')
+    const keyMetadata = await supertest(server)
+        .get('/api/web/owner/keys')
         .set('authorization', 'Bearer ' + token);
     assert.equal(keyMetadata.status, 200);
     assert.ok(!JSON.stringify(keyMetadata.body).includes(agentKey));
@@ -101,11 +127,14 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
     const server = express().use(express.json()).use(ownerAccountRouter);
     const idempotencyKey = randomUUID();
     const payload = { ironbroId: a.userId, idempotencyKey };
-    const forbidden = await supertest(server).post('/api/web/owner/keys/generate')
-        .set('authorization', 'Bearer ' + stale).send(payload);
+    const forbidden = await supertest(server)
+        .post('/api/web/owner/keys/generate')
+        .set('authorization', 'Bearer ' + stale)
+        .send(payload);
     assert.equal(forbidden.status, 403);
     const foreign = await makeIdentity();
-    const foreignResult = await supertest(server).post('/api/web/owner/keys/generate')
+    const foreignResult = await supertest(server)
+        .post('/api/web/owner/keys/generate')
         .set('authorization', 'Bearer ' + recent)
         .send({ ironbroId: foreign.userId, idempotencyKey: randomUUID() });
     assert.equal(foreignResult.status, 404);
@@ -122,22 +151,30 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
         mutateOwnedKey(a.ownerId, 'generate', { ironbroId: foreign.userId, idempotencyKey }),
         (e: unknown) => e instanceof McpHttpError && e.status === 404,
     );
-    const [receipt] = await db.select().from(AccountKeyActions_Table).where(and(
-        eq(AccountKeyActions_Table.ownerMeatbagId, a.ownerId),
-        eq(AccountKeyActions_Table.idempotencyKey, idempotencyKey),
-    ));
+    const [receipt] = await db
+        .select()
+        .from(AccountKeyActions_Table)
+        .where(
+            and(
+                eq(AccountKeyActions_Table.ownerMeatbagId, a.ownerId),
+                eq(AccountKeyActions_Table.idempotencyKey, idempotencyKey),
+            ),
+        );
     assert.ok(receipt.sealedKey);
     assert.ok(!receipt.sealedKey.includes(results[0].apiKey));
     const acknowledged = await acknowledgeOwnedKey(a.ownerId, results[0].credentialId, idempotencyKey);
     assert.deepEqual(acknowledged, { acknowledged: true });
-    await assert.rejects(mutateOwnedKey(a.ownerId, 'generate', payload),
-        (e: unknown) => e instanceof McpHttpError && e.code === 'KEY_RECOVERY_UNAVAILABLE');
+    await assert.rejects(
+        mutateOwnedKey(a.ownerId, 'generate', payload),
+        (e: unknown) => e instanceof McpHttpError && e.code === 'KEY_RECOVERY_UNAVAILABLE',
+    );
 });
 
 test('rotation invalidates old MCP key and agent session atomically, revocation is monotonic', async () => {
     const a = await makeIdentity();
     const first = await mutateOwnedKey(a.ownerId, 'generate', {
-        ironbroId: a.userId, idempotencyKey: randomUUID(),
+        ironbroId: a.userId,
+        idempotencyKey: randomUUID(),
     });
     if (!('apiKey' in first)) throw new Error('Expected generated key');
     const agentSession = await signInAgentKey(first.apiKey);
@@ -151,7 +188,9 @@ test('rotation invalidates old MCP key and agent session atomically, revocation 
     assert.equal((await verifyAgentKey(rotated.apiKey)).ironbroId, a.userId);
     assert.deepEqual(await mutateOwnedKey(a.ownerId, 'rotate', rotateInput), rotated);
     const revoked = await mutateOwnedKey(a.ownerId, 'revoke', {
-        ironbroId: a.userId, credentialId: rotated.credentialId, idempotencyKey: randomUUID(),
+        ironbroId: a.userId,
+        credentialId: rotated.credentialId,
+        idempotencyKey: randomUUID(),
     });
     assert.deepEqual(revoked, { revoked: true });
     await assert.rejects(verifyAgentKey(rotated.apiKey));
@@ -162,13 +201,23 @@ test('expired recovery cannot expose secret, operator cleanup destroys sealed da
     const payload = { ironbroId: a.userId, idempotencyKey: randomUUID() };
     const key = await mutateOwnedKey(a.ownerId, 'generate', payload);
     if (!('apiKey' in key)) throw new Error('Expected generated key');
-    await db.update(AccountKeyActions_Table).set({ expiresAt: new Date(0) })
-        .where(and(eq(AccountKeyActions_Table.ownerMeatbagId, a.ownerId),
-            eq(AccountKeyActions_Table.idempotencyKey, payload.idempotencyKey)));
-    await assert.rejects(mutateOwnedKey(a.ownerId, 'generate', payload),
-        (e: unknown) => e instanceof McpHttpError && e.code === 'KEY_RECOVERY_UNAVAILABLE');
+    await db
+        .update(AccountKeyActions_Table)
+        .set({ expiresAt: new Date(0) })
+        .where(
+            and(
+                eq(AccountKeyActions_Table.ownerMeatbagId, a.ownerId),
+                eq(AccountKeyActions_Table.idempotencyKey, payload.idempotencyKey),
+            ),
+        );
+    await assert.rejects(
+        mutateOwnedKey(a.ownerId, 'generate', payload),
+        (e: unknown) => e instanceof McpHttpError && e.code === 'KEY_RECOVERY_UNAVAILABLE',
+    );
     await purgeAccountKeyReceipts();
-    const [receipt] = await db.select().from(AccountKeyActions_Table)
+    const [receipt] = await db
+        .select()
+        .from(AccountKeyActions_Table)
         .where(eq(AccountKeyActions_Table.idempotencyKey, payload.idempotencyKey));
     assert.equal(receipt.sealedKey, null);
     assert.equal((await listOwnedIronbros(a.ownerId)).ironbros.length, 1);

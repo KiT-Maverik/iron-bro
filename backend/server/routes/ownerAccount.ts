@@ -2,11 +2,16 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import {
-    listOwnedIronbros, listOwnedReviews, getOwnedReviewDetails, listOwnedKeys,
-    mutateOwnedKey, acknowledgeOwnedKey,
+    listOwnedIronbros,
+    listOwnedReviews,
+    getOwnedReviewDetails,
+    listOwnedKeys,
+    mutateOwnedKey,
+    acknowledgeOwnedKey,
 } from '../services/auth/accountKeys.service.js';
 import {
-    requireHumanOwner, requireRecentOwnerStepupMiddleware,
+    requireHumanOwner,
+    requireRecentOwnerStepupMiddleware,
     type HumanAuthenticatedRequest,
 } from './requireOwnerAuth.js';
 
@@ -44,24 +49,47 @@ function endpoint(operation: (req: HumanAuthenticatedRequest) => Promise<unknown
 }
 ownerAccountRouter.use('/api/web/owner', requireHumanOwner);
 const owner = (req: HumanAuthenticatedRequest) => req.human!.meatbagId;
-ownerAccountRouter.get('/api/web/owner/ironbros', endpoint(async (req) => listOwnedIronbros(owner(req))));
-ownerAccountRouter.get('/api/web/owner/reviews', endpoint(async (req) => {
-    const input = historyQuery.parse(req.query);
-    return listOwnedReviews(owner(req), input.ironbroId, input.cursor);
-}));
-ownerAccountRouter.get('/api/web/owner/reviews/:id', endpoint(async (req) =>
-    getOwnedReviewDetails(owner(req), uuid.parse(req.params.id))));
-ownerAccountRouter.get('/api/web/owner/keys', endpoint(async (req) => {
-    return listOwnedKeys(owner(req), query.parse(req.query).ironbroId);
-}));
-ownerAccountRouter.post('/api/web/owner/keys/generate', requireRecentOwnerStepupMiddleware,
-    endpoint(async (req) => mutateOwnedKey(owner(req), 'generate', creation.parse(req.body))));
-ownerAccountRouter.post('/api/web/owner/keys/rotate', requireRecentOwnerStepupMiddleware,
-    endpoint(async (req) => mutateOwnedKey(owner(req), 'rotate', mutation.parse(req.body))));
-ownerAccountRouter.post('/api/web/owner/keys/revoke', requireRecentOwnerStepupMiddleware,
-    endpoint(async (req) => mutateOwnedKey(owner(req), 'revoke', mutation.parse(req.body))));
-ownerAccountRouter.post('/api/web/owner/keys/ack', requireRecentOwnerStepupMiddleware,
+ownerAccountRouter.get(
+    '/api/web/owner/ironbros',
+    endpoint(async (req) => listOwnedIronbros(owner(req))),
+);
+ownerAccountRouter.get(
+    '/api/web/owner/reviews',
+    endpoint(async (req) => {
+        const input = historyQuery.parse(req.query);
+        return listOwnedReviews(owner(req), input.ironbroId, input.cursor);
+    }),
+);
+ownerAccountRouter.get(
+    '/api/web/owner/reviews/:id',
+    endpoint(async (req) => getOwnedReviewDetails(owner(req), uuid.parse(req.params.id))),
+);
+ownerAccountRouter.get(
+    '/api/web/owner/keys',
+    endpoint(async (req) => {
+        return listOwnedKeys(owner(req), query.parse(req.query).ironbroId);
+    }),
+);
+ownerAccountRouter.post(
+    '/api/web/owner/keys/generate',
+    requireRecentOwnerStepupMiddleware,
+    endpoint(async (req) => mutateOwnedKey(owner(req), 'generate', creation.parse(req.body))),
+);
+ownerAccountRouter.post(
+    '/api/web/owner/keys/rotate',
+    requireRecentOwnerStepupMiddleware,
+    endpoint(async (req) => mutateOwnedKey(owner(req), 'rotate', mutation.parse(req.body))),
+);
+ownerAccountRouter.post(
+    '/api/web/owner/keys/revoke',
+    requireRecentOwnerStepupMiddleware,
+    endpoint(async (req) => mutateOwnedKey(owner(req), 'revoke', mutation.parse(req.body))),
+);
+ownerAccountRouter.post(
+    '/api/web/owner/keys/ack',
+    requireRecentOwnerStepupMiddleware,
     endpoint(async (req) => {
         const input = acknowledge.parse(req.body);
         return acknowledgeOwnedKey(owner(req), input.credentialId, input.idempotencyKey);
-    }));
+    }),
+);

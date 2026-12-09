@@ -11,8 +11,12 @@ export const AccountKeyActions_Table = pgTable(
     'account_key_actions',
     {
         id: uuid('id').primaryKey().defaultRandom(),
-        ownerMeatbagId: uuid('owner_meatbag_id').notNull().references(() => Meatbags_Table.id, { onDelete: 'cascade' }),
-        ironbroId: uuid('ironbro_id').notNull().references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
+        ownerMeatbagId: uuid('owner_meatbag_id')
+            .notNull()
+            .references(() => Meatbags_Table.id, { onDelete: 'cascade' }),
+        ironbroId: uuid('ironbro_id')
+            .notNull()
+            .references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
         idempotencyKey: uuid('idempotency_key').notNull(),
         action: text('action').notNull(),
         payloadHash: text('payload_hash').notNull(),

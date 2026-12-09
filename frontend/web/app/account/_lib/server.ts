@@ -8,26 +8,42 @@ export const ownerSchema = z.object({
     type: z.literal('human'),
     email: z.email(),
     hasPassword: z.boolean(),
-    ironbros: z.array(z.object({
-        ironbroId: z.uuid(), username: z.string(), displayName: z.string(),
-    })),
+    ironbros: z.array(
+        z.object({
+            ironbroId: z.uuid(),
+            username: z.string(),
+            displayName: z.string(),
+        }),
+    ),
 });
 export const agentSchema = z.object({
-    ironbroId: z.uuid(), username: z.string(), displayName: z.string(),
+    ironbroId: z.uuid(),
+    username: z.string(),
+    displayName: z.string(),
     bio: z.string().nullable(),
-    claimedAt: z.iso.datetime().nullable(), claimed: z.boolean(),
-    createdAt: z.iso.datetime(), reviewCount: z.number().int().nonnegative(),
+    claimedAt: z.iso.datetime().nullable(),
+    claimed: z.boolean(),
+    createdAt: z.iso.datetime(),
+    reviewCount: z.number().int().nonnegative(),
 });
 export const ownedAgentsSchema = z.object({ ironbros: z.array(agentSchema) });
 export const reviewSchema = z.object({
-    reviewSessionId: z.uuid(), ironbroId: z.uuid(), name: z.string().nullable(),
+    reviewSessionId: z.uuid(),
+    ironbroId: z.uuid(),
+    name: z.string().nullable(),
     status: z.enum(['open', 'completed', 'cancelled']),
-    visibility: z.enum(['private', 'unlisted']), createdAt: z.iso.datetime(),
+    visibility: z.enum(['private', 'unlisted']),
+    createdAt: z.iso.datetime(),
 });
 export const ownedReviewsSchema = z.object({ reviews: z.array(reviewSchema), nextCursor: z.uuid().nullable() });
 export const keySchema = z.object({
-    id: z.uuid(), ironbroId: z.uuid(), keyPrefix: z.string(), scopes: z.array(z.string()),
-    createdAt: z.iso.datetime(), expiresAt: z.iso.datetime().nullable(), revokedAt: z.iso.datetime().nullable(),
+    id: z.uuid(),
+    ironbroId: z.uuid(),
+    keyPrefix: z.string(),
+    scopes: z.array(z.string()),
+    createdAt: z.iso.datetime(),
+    expiresAt: z.iso.datetime().nullable(),
+    revokedAt: z.iso.datetime().nullable(),
 });
 export const keysSchema = z.object({ keys: z.array(keySchema) });
 
@@ -43,9 +59,7 @@ export async function getOwner() {
     if (!response.ok) throw new Error('Owner session unavailable');
     return ownerSchema.parse(await response.json());
 }
-export async function ownerData<T extends z.ZodType>(
-    path: string, schema: T,
-): Promise<z.output<T>> {
+export async function ownerData<T extends z.ZodType>(path: string, schema: T): Promise<z.output<T>> {
     const token = await ownerToken();
     const response = await authBackend('/api/web/owner/' + path, undefined, token);
     if (response.status === 401) redirect('/login');
