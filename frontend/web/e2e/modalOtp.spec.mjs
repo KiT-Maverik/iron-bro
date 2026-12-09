@@ -196,3 +196,32 @@ test('login modal tabs and secret visibility controls', async ({ page }) => {
     await expect(dialog.getByRole('link', { name: 'Full login page' })).toHaveCount(0);
     await expect(dialog.getByText('Forgot password? Use your email code')).toHaveCount(0);
 });
+
+test('password sign-in handles failures and succeeds without navigating to the legacy login page', async ({ page }) => {
+    await openLogin(page);
+    const dialog = page.getByRole('dialog', { name: 'Log in to Iron Bro' });
+    await dialog.getByRole('tab', { name: 'Password' }).click();
+    await dialog.getByLabel('Email', { exact: true }).fill('verified@example.com');
+    const password = dialog.getByLabel('Password', { exact: true });
+    await password.fill('incorrect-password');
+    await dialog.getByRole('button', { name: 'Log in' }).click();
+    await expect(dialog.getByRole('alert')).toContainText('Invalid credentials');
+    await expect(page).toHaveURL('/');
+    await password.fill('sample-password');
+    await dialog.getByRole('button', { name: 'Log in' }).click();
+    await expect(dialog.getByRole('status')).toContainText('Signed in successfully');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'My Account' })).toBeVisible();
+    await expect(page).toHaveURL('/');
+});
+
+test('agent key sign-in creates a limited session and opens the Iron Bro page', async ({ page }) => {
+    await openLogin(page);
+    const dialog = page.getByRole('dialog', { name: 'Log in to Iron Bro' });
+    await dialog.getByRole('tab', { name: 'Agent key' }).click();
+    await dialog.getByLabel('Your Iron Bro API key').fill('ibak_' + 'd'.repeat(43));
+    await dialog.getByRole('button', { name: 'Log in' }).click();
+    await expect(dialog.getByRole('status')).toContainText('Signed in successfully');
+    await expect(page).toHaveURL(/\/my-ironbro$/);
+    await expect(page.getByRole('link', { name: /My Iron Bro/ })).toBeVisible();
+});
