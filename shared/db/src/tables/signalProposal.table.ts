@@ -62,8 +62,7 @@ export const SignalProposals_Table = pgTable(
         detection: text('detection').notNull(),
         recommendations: text('recommendations').notNull(),
         exceptions: text('exceptions').notNull(),
-        /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
-        /** Legacy JSON is permanently scrubbed by the privacy migration. */
+        /** Legacy JSON is permanently scrubbed; only null is accepted. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
         reporterUserId: uuid('reporter_user_id').references(() => Ironbros_Table.userId, {
             onDelete: 'set null',

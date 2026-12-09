@@ -49,31 +49,19 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Model provenance migration missing; apply migrateCheckModelProvenance.sql';
     END IF;
-    -- Pseudonymous reporter identity migration is mandatory for the new API.
+    -- Personal reporter profiles must be absent after the irreversible contract migration.
+    IF to_regclass('reporter_profiles') IS NOT NULL THEN
+        RAISE EXCEPTION 'Legacy personal reporter profiles remain; apply migrateRemoveReporterProfilesContract.sql after the privacy expand rollout';
+    END IF;
     IF NOT EXISTS (
-        SELECT 1 FROM pg_attribute a
-        WHERE a.attrelid = to_regclass('reporter_profiles')
-          AND a.attname = 'display_name' AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
-    ) OR NOT EXISTS (
-        SELECT 1 FROM pg_attribute a
-        WHERE a.attrelid = to_regclass('reporter_profiles')
-          AND a.attname = 'identity_type' AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
-    ) OR NOT EXISTS (
-        SELECT 1 FROM pg_attribute a
-        WHERE a.attrelid = to_regclass('reporter_profiles')
-          AND a.attname = 'personal_identity_consent_at' AND a.attnum > 0 AND NOT a.attisdropped
-    ) OR NOT EXISTS (
-        SELECT 1 FROM pg_constraint c
-        WHERE c.conrelid = to_regclass('reporter_profiles')
-          AND c.conname = 'reporter_profiles_persona_type_valid'
-          AND c.contype = 'c' AND c.convalidated
-    ) OR NOT EXISTS (
-        SELECT 1 FROM pg_constraint c
-        WHERE c.conrelid = to_regclass('reporter_profiles')
-          AND c.conname = 'reporter_profiles_display_name_length_valid'
-          AND c.contype = 'c' AND c.convalidated
+        SELECT 1 FROM pg_attribute a WHERE a.attrelid = to_regclass('signal_publication_proposals')
+        AND a.attname = 'credited_ironbro_user_id' AND a.attnum > 0 AND NOT a.attisdropped
     ) THEN
-        RAISE EXCEPTION 'Incomplete reporter_profiles identity upgrade; apply migrateReporterIdentity.sql';
+        RAISE EXCEPTION 'Agent attribution column is missing: run migrateRemoveReporterProfilesExpand.sql';
+    END IF;
+    IF EXISTS (SELECT 1 FROM signals WHERE reporter IS NOT NULL)
+       OR EXISTS (SELECT 1 FROM signal_proposals WHERE reporter IS NOT NULL) THEN
+        RAISE EXCEPTION 'Legacy personal signal reporter JSON remains; complete privacy cleanup';
     END IF;
     -- New reports and catalog projections require the additive verdict-consensus upgrade.
     FOREACH required IN ARRAY ARRAY[
@@ -133,8 +121,6 @@ BEGIN
         'review_sessions:review_sessions_immutable_owner_before_update',
         'review_agent_assignments:review_agent_assignments_partition_before_write',
         'review_profiles:review_profiles_immutable_owner_before_update',
-        'signals:signals_scrub_reporter_on_unlink',
-        'signal_proposals:signal_proposals_scrub_reporter_on_unlink',
         'sources:sources_acquire_scoring_lock_before_write',
         'sources:sources_validate_affiliations_before_write',
         'sources:sources_affiliations_changed_after_write',
