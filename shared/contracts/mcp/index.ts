@@ -22,7 +22,6 @@ export type { ReportRequired_Error } from './reportRequired';
 export { MCP_TOOL_DEFINITIONS, IRON_BRO_MCP_INSTRUCTIONS } from './tools';
 export type { McpToolName } from './tools';
 
-
 export {
     ReviewProfileConfig_Schema,
     ReviewProfile_Schema,

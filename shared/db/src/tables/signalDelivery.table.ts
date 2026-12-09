@@ -83,8 +83,12 @@ export const SignalDeliveries_Table = pgTable(
         engineeringExperience: text('engineering_experience', {
             enum: reportContributorContextConstraints.engineeringExperience.enum,
         }),
-        aiCodingExperience: text('ai_coding_experience', { enum: reportContributorContextConstraints.aiCodingExperience.enum }),
-        aiCodingAdoption: text('ai_coding_adoption', { enum: reportContributorContextConstraints.aiCodingAdoption.enum }),
+        aiCodingExperience: text('ai_coding_experience', {
+            enum: reportContributorContextConstraints.aiCodingExperience.enum,
+        }),
+        aiCodingAdoption: text('ai_coding_adoption', {
+            enum: reportContributorContextConstraints.aiCodingAdoption.enum,
+        }),
         /** Optional context about the reviewed repository, not the reporter's permanent identity. */
         repositoryType: text('repository_type', { enum: reviewSessionConstraints.repositoryType.enum }),
         repositoryMaturity: text('repository_maturity', { enum: reviewSessionConstraints.repositoryMaturity.enum }),

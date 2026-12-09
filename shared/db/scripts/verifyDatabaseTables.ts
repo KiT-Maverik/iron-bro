@@ -175,7 +175,11 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
-    const identityPrivacy = await client.query<{ has_legacy_table: boolean; has_agent_credit: boolean; has_personal_json: boolean }>(`
+    const identityPrivacy = await client.query<{
+        has_legacy_table: boolean;
+        has_agent_credit: boolean;
+        has_personal_json: boolean;
+    }>(`
         SELECT
             to_regclass(format('%I.reporter_profiles', current_schema())) IS NOT NULL AS has_legacy_table,
             EXISTS (
@@ -187,15 +191,23 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             EXISTS(SELECT 1 FROM signals WHERE reporter IS NOT NULL)
                OR EXISTS(SELECT 1 FROM signal_proposals WHERE reporter IS NOT NULL) AS has_personal_json
     `);
-    if (identityPrivacy.rows[0]?.has_legacy_table || !identityPrivacy.rows[0]?.has_agent_credit || identityPrivacy.rows[0]?.has_personal_json)
-        throw new Error('Incomplete identity privacy migration. Apply migrateRemoveReporterProfilesExpand.sql then migrateRemoveReporterProfilesContract.sql after rollout; no personal reporter JSON may remain.');
+    if (
+        identityPrivacy.rows[0]?.has_legacy_table ||
+        !identityPrivacy.rows[0]?.has_agent_credit ||
+        identityPrivacy.rows[0]?.has_personal_json
+    )
+        throw new Error(
+            'Incomplete identity privacy migration. Apply migrateRemoveReporterProfilesExpand.sql then migrateRemoveReporterProfilesContract.sql after rollout; no personal reporter JSON may remain.',
+        );
     const feedbackPrivacy = await client.query<{ legacy_feedback_identity: boolean }>(`
         SELECT EXISTS(SELECT 1 FROM information_schema.columns
           WHERE table_schema=current_schema() AND table_name='platform_feedback'
           AND column_name='reporter_profile_user_id') AS legacy_feedback_identity
     `);
     if (feedbackPrivacy.rows[0]?.legacy_feedback_identity)
-        throw new Error('Legacy personal identity FK remains in platform_feedback; complete identity privacy contract migration.');
+        throw new Error(
+            'Legacy personal identity FK remains in platform_feedback; complete identity privacy contract migration.',
+        );
     const privacyConstraints = await client.query<{ present: string }>(`
         SELECT c.conname AS present FROM pg_constraint c
         JOIN pg_class t ON t.oid = c.conrelid
@@ -204,8 +216,10 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             OR (t.relname='signal_proposals' AND c.conname='signal_proposals_reporter_null'))
           AND c.contype='c' AND c.convalidated
     `);
-    if (new Set(privacyConstraints.rows.map(row => row.present)).size !== 2)
-        throw new Error('Missing immutable null-only signal reporter constraints; finish migrateRemoveReporterProfilesContract.sql.');
+    if (new Set(privacyConstraints.rows.map((row) => row.present)).size !== 2)
+        throw new Error(
+            'Missing immutable null-only signal reporter constraints; finish migrateRemoveReporterProfilesContract.sql.',
+        );
 
     const consensusColumns = await client.query<{ table_name: string; column_name: string }>(`
         WITH expected(table_name, column_name) AS (

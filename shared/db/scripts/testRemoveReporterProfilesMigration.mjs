@@ -27,8 +27,12 @@ async function withLegacyFixture(work) {
         await db.query('CREATE SCHEMA "' + schema + '"');
         await db.query('SET search_path TO "' + schema + '"');
         await db.query('CREATE TABLE users (id uuid PRIMARY KEY)');
-        await db.query('CREATE TABLE ironbros (user_id uuid PRIMARY KEY REFERENCES users(id), username text NOT NULL UNIQUE, display_name text NOT NULL)');
-        await db.query('CREATE TABLE reporter_profiles (user_id uuid PRIMARY KEY REFERENCES users(id), display_name text, first_name text, last_name text, linkedin_id text)');
+        await db.query(
+            'CREATE TABLE ironbros (user_id uuid PRIMARY KEY REFERENCES users(id), username text NOT NULL UNIQUE, display_name text NOT NULL)',
+        );
+        await db.query(
+            'CREATE TABLE reporter_profiles (user_id uuid PRIMARY KEY REFERENCES users(id), display_name text, first_name text, last_name text, linkedin_id text)',
+        );
         await db.query(`
             CREATE TABLE signals (
                 id uuid PRIMARY KEY, reporter_user_id uuid REFERENCES reporter_profiles(user_id) ON DELETE SET NULL,
@@ -51,7 +55,9 @@ async function withLegacyFixture(work) {
                 CHECK (reporter_profile_user_id IS NULL OR reporter_profile_user_id = user_id)
             )
         `);
-        await db.query('CREATE TABLE review_sessions (id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id))');
+        await db.query(
+            'CREATE TABLE review_sessions (id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id))',
+        );
         await db.query(`
             CREATE TABLE platform_feedback (
                 id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id),
@@ -71,16 +77,24 @@ async function withLegacyFixture(work) {
         );
         const pii = { firstName: 'Ada', lastName: 'Private', linkedinId: 'private-handle' };
         await db.query('INSERT INTO signals(id,reporter_user_id,reporter) VALUES ($1,$2,$3::jsonb)', [
-            signalId, account, JSON.stringify(pii),
+            signalId,
+            account,
+            JSON.stringify(pii),
         ]);
         await db.query('INSERT INTO signal_proposals(id,reporter_user_id,reporter) VALUES ($1,$2,$3::jsonb)', [
-            proposalId, account, JSON.stringify(pii),
+            proposalId,
+            account,
+            JSON.stringify(pii),
         ]);
-        await db.query('INSERT INTO signal_publication_proposals(id,user_id,reporter_profile_user_id) VALUES ($1,$2,$2)', [
-            publicationId, account,
-        ]);
+        await db.query(
+            'INSERT INTO signal_publication_proposals(id,user_id,reporter_profile_user_id) VALUES ($1,$2,$2)',
+            [publicationId, account],
+        );
         await db.query('INSERT INTO review_sessions(id,user_id) VALUES ($1,$2)', [reviewId, account]);
-        await db.query("INSERT INTO platform_feedback(id,user_id,reporter_profile_user_id,message) VALUES ($1,$2,$2,'A durable private feedback note')", [feedbackId,account]);
+        await db.query(
+            "INSERT INTO platform_feedback(id,user_id,reporter_profile_user_id,message) VALUES ($1,$2,$2,'A durable private feedback note')",
+            [feedbackId, account],
+        );
         await work(db, { account, other, signalId, proposalId, publicationId, reviewId, feedbackId });
     } finally {
         await db.query('ROLLBACK').catch(() => {});
@@ -96,49 +110,71 @@ test('populated expand/contract preserves agent credit, reviews and UUIDs while 
         await db.query(expand); // safe partial-deploy retry
         assert.notEqual((await db.query("SELECT to_regclass('reporter_profiles') AS r")).rows[0].r, null);
         assert.equal(
-            (await db.query('SELECT credited_ironbro_user_id FROM signal_publication_proposals WHERE id=$1', [ids.publicationId]))
-                .rows[0].credited_ironbro_user_id,
+            (
+                await db.query('SELECT credited_ironbro_user_id FROM signal_publication_proposals WHERE id=$1', [
+                    ids.publicationId,
+                ])
+            ).rows[0].credited_ironbro_user_id,
             ids.account,
         );
         await db.query(contract);
         await db.query(contract); // safe contract retry
         assert.equal((await db.query("SELECT to_regclass('reporter_profiles') AS r")).rows[0].r, null);
-        const signal = (await db.query('SELECT id,reporter_user_id,reporter FROM signals WHERE id=$1', [ids.signalId])).rows[0];
+        const signal = (await db.query('SELECT id,reporter_user_id,reporter FROM signals WHERE id=$1', [ids.signalId]))
+            .rows[0];
         assert.deepEqual(signal, { id: ids.signalId, reporter_user_id: ids.account, reporter: null });
-        const proposal = (await db.query('SELECT id,reporter_user_id,reporter FROM signal_proposals WHERE id=$1', [ids.proposalId])).rows[0];
+        const proposal = (
+            await db.query('SELECT id,reporter_user_id,reporter FROM signal_proposals WHERE id=$1', [ids.proposalId])
+        ).rows[0];
         assert.deepEqual(proposal, { id: ids.proposalId, reporter_user_id: ids.account, reporter: null });
-        const pub = (await db.query('SELECT id,user_id,credited_ironbro_user_id FROM signal_publication_proposals WHERE id=$1', [ids.publicationId])).rows[0];
+        const pub = (
+            await db.query('SELECT id,user_id,credited_ironbro_user_id FROM signal_publication_proposals WHERE id=$1', [
+                ids.publicationId,
+            ])
+        ).rows[0];
         assert.deepEqual(pub, { id: ids.publicationId, user_id: ids.account, credited_ironbro_user_id: ids.account });
         assert.equal(
             (await db.query('SELECT user_id FROM review_sessions WHERE id=$1', [ids.reviewId])).rows[0].user_id,
             ids.account,
         );
-        const feedback = (await db.query('SELECT user_id,message FROM platform_feedback WHERE id=$1', [ids.feedbackId])).rows[0];
+        const feedback = (await db.query('SELECT user_id,message FROM platform_feedback WHERE id=$1', [ids.feedbackId]))
+            .rows[0];
         assert.deepEqual(feedback, { user_id: ids.account, message: 'A durable private feedback note' });
-        assert.equal((await db.query(`
+        assert.equal(
+            (
+                await db.query(`
             SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema()
               AND table_name='platform_feedback' AND column_name='reporter_profile_user_id'
-        `)).rows.length, 0);
+        `)
+            ).rows.length,
+            0,
+        );
         assert.deepEqual(
-            (await db.query('SELECT display_name FROM ironbros ORDER BY username')).rows.map(row => row.display_name),
+            (await db.query('SELECT display_name FROM ironbros ORDER BY username')).rows.map((row) => row.display_name),
             ['Good Agent', 'Iron Bro'],
         );
         await assert.rejects(
-            db.query("UPDATE signals SET reporter='{\"firstName\":\"leak\"}'::jsonb WHERE id=$1", [ids.signalId]),
+            db.query('UPDATE signals SET reporter=\'{"firstName":"leak"}\'::jsonb WHERE id=$1', [ids.signalId]),
             { code: '23514' },
         );
         await assert.rejects(
-            db.query("UPDATE signal_proposals SET reporter='{\"linkedinId\":\"leak\"}'::jsonb WHERE id=$1", [ids.proposalId]),
+            db.query('UPDATE signal_proposals SET reporter=\'{"linkedinId":"leak"}\'::jsonb WHERE id=$1', [
+                ids.proposalId,
+            ]),
             { code: '23514' },
         );
         await assert.rejects(
-            db.query('UPDATE signal_publication_proposals SET credited_ironbro_user_id=$1 WHERE id=$2',
-                [ids.other, ids.publicationId]),
+            db.query('UPDATE signal_publication_proposals SET credited_ironbro_user_id=$1 WHERE id=$2', [
+                ids.other,
+                ids.publicationId,
+            ]),
             { code: '23514' },
         );
         await assert.rejects(
-            db.query('UPDATE signal_publication_proposals SET credited_ironbro_user_id=$1 WHERE id=$2',
-                [randomUUID(), ids.publicationId]),
+            db.query('UPDATE signal_publication_proposals SET credited_ironbro_user_id=$1 WHERE id=$2', [
+                randomUUID(),
+                ids.publicationId,
+            ]),
             { code: '23503' },
         );
     });
@@ -168,7 +204,8 @@ test('expand rejects orphaned legacy credit rather than destroying author attrib
         await db.query('DELETE FROM ironbros WHERE user_id=$1', [ids.account]);
         await assert.rejects(db.query(expand), /Backfill migrateAgentIdentity.sql before expanding/);
         await db.query('ROLLBACK');
-        const record = (await db.query('SELECT reporter_user_id,reporter FROM signals WHERE id=$1', [ids.signalId])).rows[0];
+        const record = (await db.query('SELECT reporter_user_id,reporter FROM signals WHERE id=$1', [ids.signalId]))
+            .rows[0];
         assert.equal(record.reporter_user_id, ids.account);
         assert.equal(record.reporter.firstName, 'Ada');
         assert.notEqual((await db.query("SELECT to_regclass('reporter_profiles') AS r")).rows[0].r, null);
