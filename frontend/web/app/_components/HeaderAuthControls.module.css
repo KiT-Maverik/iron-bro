@@ -21,13 +21,6 @@
 }
 .loginButton:hover { color: #c2fa89; }
 
-.signup {
-    background: #c2fa89 !important;
-    color: #14220f !important;
-    border-color: #c2fa89 !important;
-}
-.signup:hover { background: #d5ffad !important; }
-
 .avatar {
     display: grid;
     place-items: center;
