@@ -11,6 +11,7 @@ import {
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { verifyAgentKey } from './agentIdentity.service.js';
+import { authenticateHuman, issueVerifiedMeatbagSessionAfterActivation } from '../auth/meatbagAuth.service.js';
 import {
     acknowledgeRegistrationActivation,
     activateRegistrationForWeb,
@@ -99,9 +100,25 @@ test('V2 draft remains inactive, verifies OTP and one X lookup, activates once a
     assert.equal(lookups, before + 1);
     assert.equal((await getRegistrationStatus(access)).phase, 'activation');
     assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0);
+    await assert.rejects(
+        issueVerifiedMeatbagSessionAfterActivation({ ...access, proof }),
+        (error: unknown) => error instanceof McpHttpError && error.status === 404,
+        'Email/X verification without committed activation cannot issue an owner session',
+    );
     const first = await activateRegistrationForWeb({ ...access, proof });
     assert.match(first.apiKey, /^ibak_[A-Za-z0-9_-]{43}$/);
     assert.equal((await verifyAgentKey(first.apiKey)).claimed, true);
+    await assert.rejects(
+        issueVerifiedMeatbagSessionAfterActivation({ meatbagId: first.meatbagId }),
+        'An arbitrary owner ID is not an activation credential',
+    );
+    await assert.rejects(
+        issueVerifiedMeatbagSessionAfterActivation({ ...access, proof: 'ibproof_' + 'a'.repeat(43) }),
+        (error: unknown) => error instanceof McpHttpError && error.status === 404,
+    );
+    const session = await issueVerifiedMeatbagSessionAfterActivation({ ...access, proof });
+    assert.equal(session.scope, 'human');
+    assert.equal((await authenticateHuman(session.token)).meatbagId, first.meatbagId);
     const retried = await activateRegistrationForWeb({ ...access, proof });
     assert.deepEqual(retried, first, 'lost HTTP response must not issue a second key');
     assert.equal(
@@ -114,6 +131,11 @@ test('V2 draft remains inactive, verifies OTP and one X lookup, activates once a
         (error: unknown) => error instanceof McpHttpError && error.status === 404,
     );
     await acknowledgeRegistrationActivation({ ...access, proof });
+    await assert.rejects(
+        issueVerifiedMeatbagSessionAfterActivation({ ...access, proof }),
+        (error: unknown) => error instanceof McpHttpError && error.status === 404,
+        'Acknowledged activation cannot issue another owner session',
+    );
     await assert.rejects(
         activateRegistrationForWeb({ ...access, proof }),
         (error: unknown) => error instanceof McpHttpError && error.status === 404,
