@@ -43,3 +43,21 @@ export function protectedSecurityWithheldCheckIds(
             .map((check) => check.signalId),
     );
 }
+
+/**
+ * Temporary fail-closed policy until #238's owner-bound category safeguard is
+ * merged. All categories MUST come from trusted DB rows; do not trust caller
+ * input or automatically authorize a protected finding based on identity.
+ */
+export function hasUnapprovedSecurityDisclosure(
+    categories: ReadonlyMap<string, string>,
+    checks: ReadonlyArray<{ signalId: string; checkStatus: string }>,
+    issued: ReadonlyMap<string, { checkStatus: string }>,
+): boolean {
+    return checks.some(
+        (check) =>
+            issued.get(check.signalId)?.checkStatus === 'served' &&
+            categories.get(check.signalId) === SECURITY_SIGNAL_CATEGORY &&
+            check.checkStatus !== 'withheld',
+    );
+}

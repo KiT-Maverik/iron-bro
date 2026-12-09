@@ -32,6 +32,7 @@ import { recordReviewReport } from './reviewSessionStatistics.service.js';
 import {
     isSafeProtectedSecurityWithheld,
     protectedSecurityWithheldCheckIds,
+    hasUnapprovedSecurityDisclosure,
 } from '../security/securityReportPolicy.js';
 import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
 import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
@@ -228,9 +229,19 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
                     'Protected security withheld requires checkStatus, finding, userVerdict and fixStatus all withheld',
                 );
         }
-        // No personal-identity-based SEC blocking: companion #238 will own the
-        // replacement category-only authorization. Do not deploy this branch
-        // by itself before the integration PR includes that policy.
+        // Fail CLOSED for SEC disclosure on this standalone cleanup branch.
+        // Companion #238 replaces this temporary deny with current-owner-bound
+        // category policy and exact-scope authorization. An MCP bearer alone
+        // cannot grant permission to disclose sensitive security findings.
+        if (hasUnapprovedSecurityDisclosure(categories, input.checks, issued)) {
+            throw new McpHttpError(
+                409,
+                'SECURITY_REPORTING_BLOCKED',
+                'SEC reporting requires the verified human-owner safeguard integration (#238). ' +
+                    'No security findings were recorded. Retry non-SEC checks separately, ' +
+                    'or submit SEC checks as fully withheld without result notes.',
+            );
+        }
         const acceptedChecks = input.checks;
         const protectedSecuritySignalIds = protectedWithheldIds;
         const ordinary = classifyOrdinaryWithheld(

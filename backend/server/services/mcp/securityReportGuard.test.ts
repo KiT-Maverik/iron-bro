@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { issueSecurityGrant, verifySecurityGrant, SECURITY_GRANT_TTL_SECONDS } from '../security/securityReportJwt.js';
-import { isProtectedSecurityWithheld, isSafeProtectedSecurityWithheld } from '../security/securityReportPolicy.js';
+import { hasUnapprovedSecurityDisclosure, isProtectedSecurityWithheld, isSafeProtectedSecurityWithheld } from '../security/securityReportPolicy.js';
 import { hasOrdinaryWithheld } from '../contribution/contributionPolicy.js';
 import { ReviewReport_Schema } from '@iron-bro/db/safe';
 import { Report_Input_Schema, Report_Output_Schema } from '@iron-bro/contracts/mcp';
@@ -150,5 +150,31 @@ test('report JSON contract and canonical validator accept JWT but not arbitrary 
             },
         }).success,
         true,
+    );
+});
+
+test('standalone privacy branch fails closed on any non-withheld trusted SEC outcome', () => {
+    const categories = new Map([[signalId, 'SEC'], [otherSignalId, 'CDQ']]);
+    const issued = new Map([[signalId, { checkStatus: 'served' }], [otherSignalId, { checkStatus: 'served' }]]);
+    const checked = { signalId, checkStatus: 'checked' };
+    assert.equal(hasUnapprovedSecurityDisclosure(categories, [checked], issued), true);
+    assert.equal(
+        hasUnapprovedSecurityDisclosure(categories, [checked, { signalId: otherSignalId, checkStatus: 'checked' }], issued),
+        true,
+    );
+    assert.equal(hasUnapprovedSecurityDisclosure(categories, [{ signalId, checkStatus: 'withheld' }], issued), false);
+    assert.equal(
+        hasUnapprovedSecurityDisclosure(categories, [{ signalId: otherSignalId, checkStatus: 'checked' }], issued),
+        false,
+    );
+    assert.equal(
+        hasUnapprovedSecurityDisclosure(new Map([[signalId, 'CDQ']]), [checked], issued),
+        false,
+        'never trust a caller-provided SEC classification',
+    );
+    assert.equal(
+        hasUnapprovedSecurityDisclosure(categories, [checked], new Map([[signalId, { checkStatus: 'skipped' }]])),
+        false,
+        'no new report can be disclosed for an unserved check',
     );
 });
