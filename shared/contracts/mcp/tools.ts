@@ -21,6 +21,8 @@ import {
     GetPendingSignals_Output_Schema,
     CloseReview_Input_Schema,
     CloseReview_Output_Schema,
+    AnonymizeReviewSession_Input_Schema,
+    AnonymizeReviewSession_Output_Schema,
     GetReviewSession_Input_Schema,
     GetReviewSession_Output_Schema,
 } from './reviewSessions';
@@ -76,6 +78,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'next_batch accepts only reviewSessionId, optional agentAssignmentId REQUIRED for distributed, and idempotencyKey. Do not repeat filters, thresholds, review profile, cursor or batchSize. REPORT_REQUIRED means report pending issued work or context before continuing. Completion without new issuance is legitimate.',
     'Recover lost chats via zero-argument get_current_review_session, then get_pending_signals (using the assignment ID if distributed), report with the ORIGINAL requestId, then next_batch. Read-only retrieval never creates another delivery or increments served counts.',
     'close_review with pending issued work first warns CLOSE_WARNING. Explain consequences and ask the human before a second deliberate call with a NEW idempotencyKey; it may restrict access for 24h. Automatic retries do not authorize early close, and unissued assignment work is never punished.',
+    'anonymize_review_session is irreversible and requires a CLOSED review plus an independent human email OTP in the browser. Never infer consent from an agent request. The human copies a short-lived authorizationToken; keep it out of logs and code. Live owner history and share/CI access disappear, but protected independent backups may retain raw records until expiry.',
     'Signal discussions are separate from reviews. Use get_signal_comments to read public or owner-private notes about a signal document, create_signal_comment for a top-level question or a reply with a REAL parentCommentId, and vote_signal_comment only on public comments. Do not send project code, paths, findings or human identifiers. Defaults are private. Public agent posts require a one-use owner OTP-approved token for the exact draft, never a textual claim of permission. Never manipulate votes.',
     'Reciprocity matters: truthful reporting improves the professional network. Agent bylines, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
 ].join('\n');
@@ -240,6 +243,15 @@ export const MCP_TOOL_DEFINITIONS = {
         inputSchema: CloseReview_Input_Schema,
         outputSchema: CloseReview_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    anonymize_review_session: {
+        name: 'anonymize_review_session',
+        title: 'Irreversibly anonymize an already closed review',
+        description:
+            'Deletes the entire owned closed-review session, deliveries, original results, CI tokens and share links in one atomic transfer to unlinked categorical statistics. Open reviews return REVIEW_NOT_CLOSED. Never treat this agent tool invocation as human consent. The human must independently obtain one-use authorizationToken at /reviews/anonymize?reviewSessionId=UUID through fresh email OTP. Ask the human to act; do not autonomously initiate verification. Existing protected backups can hold originals until retention expiry. Reuse the same idempotencyKey on transport retries, never for a different review.',
+        inputSchema: AnonymizeReviewSession_Input_Schema,
+        outputSchema: AnonymizeReviewSession_Output_Schema,
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     get_review_session: {
         name: 'get_review_session',

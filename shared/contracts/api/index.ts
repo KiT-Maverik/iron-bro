@@ -44,6 +44,8 @@ export {
     GetPendingSignalsApi_Response_Schema,
     CloseReviewApi_Request_Schema,
     CloseReviewApi_Response_Schema,
+    AnonymizeReviewSessionApi_Request_Schema,
+    AnonymizeReviewSessionApi_Response_Schema,
 } from './mcp';
 export type {
     GetSetsApi_Request,
@@ -73,6 +75,7 @@ export type {
     GetCurrentReviewSessionApi_Request,
     GetPendingSignalsApi_Request,
     CloseReviewApi_Request,
+    AnonymizeReviewSessionApi_Request,
 } from './mcp';
 export * from './pagination';
 export * from './signals';
@@ -107,3 +110,5 @@ export type {
     DeleteSignalComment_Input,
     ReportSignalComment_Input,
 } from '../mcp/signalDiscussions';
+
+export * from './anonymization';

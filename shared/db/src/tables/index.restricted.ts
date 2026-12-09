@@ -49,3 +49,9 @@ export { IronbroSafeguardPolicies_Table } from './ironbroSafeguardPolicy.table';
 export { SignalComments_Table, SignalCommentVotes_Table, SignalCommentReports_Table } from './signalComment.table.js';
 
 export { SignalCommentApprovals_Table } from './signalComment.table.js';
+
+export {
+    AnonymousReviewChecks_Table,
+    ReviewAnonymizationConsents_Table,
+    ReviewAnonymizationReceipts_Table,
+} from './reviewAnonymization.table';

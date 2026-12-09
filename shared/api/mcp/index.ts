@@ -17,6 +17,8 @@ import {
     GetPendingSignalsApi_Response_Schema,
     CloseReviewApi_Request_Schema,
     CloseReviewApi_Response_Schema,
+    AnonymizeReviewSessionApi_Request_Schema,
+    AnonymizeReviewSessionApi_Response_Schema,
     GetReviewSessionResultsApi_Request_Schema,
     GetReviewSessionResultsApi_Response_Schema,
     GetReviewSessionApi_Request_Schema,
@@ -54,6 +56,7 @@ import type {
     GetCurrentReviewSessionApi_Request,
     GetPendingSignalsApi_Request,
     CloseReviewApi_Request,
+    AnonymizeReviewSessionApi_Request,
     GetReviewSessionResultsApi_Request,
     GetReviewSessionApi_Request,
     GetPrivateSetsApi_Request,
@@ -269,4 +272,12 @@ export const reportSignalComment = (input: ReportSignalComment_Input, context: M
         mcpApiRoutes.reportSignalComment,
         ReportSignalCommentApi_Request_Schema.parse(input),
         ReportSignalCommentApi_Response_Schema,
+    );
+
+export const anonymizeReviewSession = (input: AnonymizeReviewSessionApi_Request, context: McpApiContext) =>
+    postMcpApi(
+        context,
+        mcpApiRoutes.anonymizeReviewSession,
+        AnonymizeReviewSessionApi_Request_Schema.parse(input),
+        AnonymizeReviewSessionApi_Response_Schema,
     );

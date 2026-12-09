@@ -183,6 +183,7 @@ jobs:
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalComments.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewAnonymization.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
@@ -204,7 +205,18 @@ jobs:
             - name: Regression-test source affiliation and citation scoring lock ordering
               run: node shared/db/scripts/testSourceLockOrdering.mjs
 
+            - name: Initialize isolated disposable restore ledger for anonymization tests
+              run: |
+                  createdb -h localhost -U postgres iron_bro_anonymization_ci
+                  psql "postgres://postgres:postgres@localhost:5432/iron_bro_anonymization_ci" -v ON_ERROR_STOP=1 -f shared/db/scripts/createIndependentAnonymizationLedger.sql
+              env:
+                  PGPASSWORD: postgres
+
             - name: Verify real-DB review lifecycle, concurrency and entitlements
+              env:
+                  IRON_BRO_ANONYMIZATION_ENABLED: '1'
+                  IRON_BRO_ANONYMIZATION_LEDGER_URL: postgres://postgres:postgres@localhost:5432/iron_bro_anonymization_ci
+                  IRON_BRO_ANONYMIZATION_HMAC_KEY: ephemeral-ci-anonymization-hmac-secret-at-least-32
               run: npm run -w @iron-bro/server test:postgres
 
             - name: Signed OAuth MCP-to-Express-to-PostgreSQL integration

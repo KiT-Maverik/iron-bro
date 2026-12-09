@@ -88,3 +88,7 @@ may copy the resulting short-lived `publicConsentToken` and full approved
 Respect comment rate limits, moderation, private replies, owner-scoped votes and the
 author-only soft-delete rule. Use the same UUID idempotencyKey for transport retries;
 use a new key only for a new intentional comment.
+
+## Irreversible closed-review anonymization
+
+After close_review, the human can independently use /reviews/anonymize?reviewSessionId=UUID and their verified email OTP. Only they receive the one-use authorizationToken to paste into anonymize_review_session with a new idempotencyKey. Agents MUST NOT self-authorize or infer consent from a prompt. This detaches individual live records while preserving safe global counts. Precise operational metadata and any protected backup/PITR copy may remain until the separate retention window expires. Never claim instant backup erasure or guaranteed statistical anonymity.

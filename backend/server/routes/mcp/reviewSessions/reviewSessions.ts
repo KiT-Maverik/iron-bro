@@ -10,6 +10,8 @@ import {
     GetPendingSignalsApi_Response_Schema,
     CloseReviewApi_Request_Schema,
     CloseReviewApi_Response_Schema,
+    AnonymizeReviewSessionApi_Request_Schema,
+    AnonymizeReviewSessionApi_Response_Schema,
     GetReviewSessionApi_Request_Schema,
     GetReviewSessionApi_Response_Schema,
 } from '@iron-bro/contracts/api';
@@ -21,6 +23,7 @@ import {
     closeReview,
 } from '../../../services/mcp/reviewProtocol.service.js';
 import { getReviewSession } from '../../../services/mcp/reviewSession.service.js';
+import { anonymizeReviewSession } from '../../../services/mcp/reviewAnonymization.service.js';
 import { createMcpRoute } from '../createMcpRoute.js';
 
 export const startReviewRouter = createMcpRoute(
@@ -58,4 +61,11 @@ export const getReviewSessionRouter = createMcpRoute(
     GetReviewSessionApi_Request_Schema,
     GetReviewSessionApi_Response_Schema,
     getReviewSession,
+);
+
+export const anonymizeReviewSessionRouter = createMcpRoute(
+    mcpApiRoutes.anonymizeReviewSession,
+    AnonymizeReviewSessionApi_Request_Schema,
+    AnonymizeReviewSessionApi_Response_Schema,
+    anonymizeReviewSession,
 );

@@ -148,5 +148,8 @@ export type {
 
 export * from './signalDiscussions';
 
+export { AnonymizeReviewSession_Input_Schema, AnonymizeReviewSession_Output_Schema } from './reviewSessions';
+export type { AnonymizeReviewSession_Input, AnonymizeReviewSession_Output } from './reviewSessions';
+
 export { GetReviewSessionResults_Input_Schema, GetReviewSessionResults_Output_Schema } from './reviewResults';
 export type { GetReviewSessionResults_Input, GetReviewSessionResults_Output } from './reviewResults';

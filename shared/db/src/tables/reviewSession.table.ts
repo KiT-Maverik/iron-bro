@@ -55,6 +55,8 @@ export const ReviewSessions_Table = pgTable(
             .defaultNow()
             .$onUpdate(() => new Date()),
         completedAt: timestamp('completed_at', { withTimezone: true }),
+        closedAt: timestamp('closed_at', { withTimezone: true }),
+        anonymizeAt: timestamp('anonymize_at', { withTimezone: true }),
     },
     (table) => [
         index('logical_reviews_user_created_idx').on(table.userId, table.createdAt),
@@ -86,6 +88,9 @@ export const ReviewSessions_Table = pgTable(
             sql`${table.selectionSnapshot} IS NULL OR jsonb_typeof(${table.selectionSnapshot}) = 'object'`,
         ),
         index('logical_reviews_profile_id_idx').on(table.reviewProfileId),
+        index('logical_reviews_due_anonymization_idx')
+            .on(table.anonymizeAt)
+            .where(sql`${table.anonymizeAt} IS NOT NULL`),
         uniqueIndex('logical_reviews_share_token_hash_uq').on(table.shareTokenHash),
         check('logical_reviews_created_tier_valid', inArray(table.createdTier, ['free', 'premium']).inlineParams()),
         check('logical_reviews_status_valid', inArray(table.status, ['open', 'completed', 'cancelled']).inlineParams()),
@@ -97,6 +102,11 @@ export const ReviewSessions_Table = pgTable(
         check(
             'logical_reviews_name_valid',
             sql`${table.name} IS NULL OR length(btrim(${table.name})) BETWEEN 1 AND 120`,
+        ),
+        check('logical_reviews_closed_at_consistent', sql`(${table.status} = 'open') = (${table.closedAt} IS NULL)`),
+        check(
+            'logical_reviews_anonymize_at_valid',
+            sql`${table.anonymizeAt} IS NULL OR (${table.closedAt} IS NOT NULL AND ${table.anonymizeAt} >= ${table.closedAt})`,
         ),
         check(
             'logical_reviews_completed_at_consistent',

@@ -13,6 +13,7 @@ export const mcpApiRoutes = {
     getCurrentReviewSession: `${mcpApiBase}/reviews/current`,
     getPendingSignals: `${mcpApiBase}/reviews/pending`,
     closeReview: `${mcpApiBase}/reviews/close`,
+    anonymizeReviewSession: `${mcpApiBase}/reviews/anonymize`,
     getReviewSession: `${mcpApiBase}/reviews/status`,
     getReviewSessionResults: `${mcpApiBase}/reviews/results`,
     getThresholds: `${mcpApiBase}/thresholds`,
