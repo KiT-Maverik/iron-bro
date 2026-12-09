@@ -115,10 +115,10 @@ const metricColumns: Record<RegistrationStep, string> = {
 async function countStep(tx: Tx, source: 'web' | 'mcp', step: RegistrationStep, at: Date) {
     const column = sql.raw(metricColumns[step]);
     const day = at.toISOString().slice(0, 10);
-    await tx.execute(sql\`INSERT INTO registration_funnel_daily(day, source, \${column})
-        VALUES (\${day}::date, \${source}, 1)
+    await tx.execute(sql`INSERT INTO registration_funnel_daily(day, source, ${column})
+        VALUES (${day}::date, ${source}, 1)
         ON CONFLICT (day, source) DO UPDATE
-        SET \${column} = registration_funnel_daily.\${column} + 1\`);
+        SET ${column} = registration_funnel_daily.${column} + 1`);
 }
 
 export async function createRegistration(raw: unknown) {
@@ -226,7 +226,7 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
                 from, to: [input.email],
                 subject: 'Verify your Iron Bro registration',
                 text: 'Your eight-digit code for @' + draft.username + ' is: ' + code +
-                    '\\nExpires in ten minutes. Ignore this email if you did not request it.',
+                    '\nExpires in ten minutes. Ignore this email if you did not request it.',
             }),
         });
         sent = res.ok;
@@ -307,11 +307,10 @@ export async function verifyRegistrationX(raw: unknown) {
         // Serialize the billable global daily quota across all API workers.
         await tx.execute(sql.raw('SELECT pg_advisory_xact_lock(80213, 1218)'));
         const day = at.toISOString().slice(0, 10);
-        const [usage] = await tx.select({ count: RegistrationFunnelDaily_Table.xLookups })
+        const usage = await tx.select({ count: RegistrationFunnelDaily_Table.xLookups })
             .from(RegistrationFunnelDaily_Table)
-            .where(eq(RegistrationFunnelDaily_Table.day, day))
-            .then((rows) => [{ count: rows.reduce((sum, r) => sum + r.count, 0) }]);
-        if ((usage?.count ?? 0) >= budget)
+            .where(eq(RegistrationFunnelDaily_Table.day, day));
+        if (usage.reduce((sum, value) => sum + value.count, 0) >= budget)
             throw new McpHttpError(429, 'X_DAILY_QUOTA', 'X verification budget exhausted; try tomorrow');
         await countStep(tx, row.source, 'xLookups', at);
         await tx.update(RegistrationDrafts_Table).set({
@@ -352,7 +351,7 @@ export async function verifyRegistrationX(raw: unknown) {
         const refundable = error instanceof McpHttpError && error.status === 503;
         await db.update(RegistrationDrafts_Table).set({
             xReservedPostId: null, xReservedUntil: null,
-            ...(refundable ? { xAttempts: sql\`greatest(\${RegistrationDrafts_Table.xAttempts} - 1, 0)\` } : {}),
+            ...(refundable ? { xAttempts: sql`greatest(${RegistrationDrafts_Table.xAttempts} - 1, 0)` } : {}),
         }).where(and(
             eq(RegistrationDrafts_Table.id, input.registrationId),
             eq(RegistrationDrafts_Table.xReservedPostId, input.postId),
