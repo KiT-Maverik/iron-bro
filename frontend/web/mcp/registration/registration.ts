@@ -341,7 +341,7 @@ export async function invokeRegistrationTool(name: RegistrationOperation, raw: u
             const capability = parsed.data as { registrationId?: string; accessToken?: string };
             const id = 'registrationId' in data ? data.registrationId : capability.registrationId;
             const token = 'accessToken' in data ? data.accessToken : capability.accessToken;
-            if (!id || !token || !trustedActivationUrl(data.activationUrl, id, token))
+            if (typeof id !== 'string' || typeof token !== 'string' || !trustedActivationUrl(data.activationUrl, id, token))
                 return fail('INVALID_SERVICE_RESPONSE', 'Registration service returned an unexpected result.', true);
         }
         return success(data);
