@@ -75,6 +75,8 @@ export function buildXClaimPost(challenge: string): string {
 
 /** Uses exactly one official X post-lookup request. Never search timelines. */
 export async function fetchXPost(postId: string, fetcher: typeof fetch = fetch): Promise<XPost> {
+    if (!/^[0-9]{10,20}$/.test(postId))
+        throw new McpHttpError(400, 'INVALID_X_POST_ID', 'Enter a valid decimal X post ID');
     const bearer = process.env.IRON_BRO_X_BEARER_TOKEN;
     if (!bearer) throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'X post verification is not configured');
     let response: Response;
@@ -93,7 +95,8 @@ export async function fetchXPost(postId: string, fetcher: typeof fetch = fetch):
     if (response.status === 404)
         throw new McpHttpError(422, 'X_POST_UNAVAILABLE', 'The X post is unavailable or not public');
     // X may use 403 for Developer App entitlement/billing failures.
-    if (response.status === 403) throw new McpHttpError(503, 'X_UNAVAILABLE', 'X API access is unavailable');
+    if (response.status === 403) throw new McpHttpError(503, 'X_ENTITLEMENT_REQUIRED', 'X API access or paid entitlement is unavailable');
+    if (response.status === 429) throw new McpHttpError(503, 'X_RATE_LIMITED', 'X API is rate limited; retry later');
     if (!response.ok) throw new McpHttpError(503, 'X_UNAVAILABLE', 'X verification is temporarily unavailable');
     const parsed = tweetResponseSchema.safeParse(await response.json().catch(() => null));
     if (!parsed.success || parsed.data.data.id !== postId)
@@ -108,23 +111,30 @@ export async function fetchXPost(postId: string, fetcher: typeof fetch = fetch):
     };
 }
 
+/**
+ * Match the complete canonical marketing post, not arbitrary text fragments.
+ * X may rewrite the site URL to t.co, but only a provider-returned entity
+ * expanding to the exact approved HTTPS site can justify that substitution.
+ * The official @mention must occupy its own complete line.
+ */
 export function matchesXClaimPost(post: XPost, challenge: string): boolean {
-    const handle = getXAccountHandle();
-    const hasSite =
-        post.text.includes('https://ironbro.dev') ||
-        post.expandedUrls.some((url) => {
-            try {
-                const parsed = new URL(url);
-                return parsed.protocol === 'https:' && parsed.hostname === 'ironbro.dev';
-            } catch {
-                return false;
-            }
-        });
-    return (
-        post.text.includes('My AI coding agent is officially an Iron Bro.') &&
-        post.text.includes('Less AI slop. Better code.') &&
-        post.text.includes('Claim code: ' + challenge) &&
-        (!handle || post.text.toLowerCase().includes('@' + handle.toLowerCase())) &&
-        hasSite
-    );
+    if (!/^IB-[0-9A-F]{16}$/.test(challenge)) return false;
+    const expected = buildXClaimPost(challenge).split('\n');
+    const actual = post.text.replace(/\r\n/g, '\n').split('\n');
+    if (actual.length !== expected.length) return false;
+    for (let line = 0; line < expected.length; line++) {
+        if (line !== 5 && actual[line] !== expected[line]) return false;
+    }
+    if (actual[5] === 'https://ironbro.dev') return true;
+    if (!/^https:\/\/t\.co\/[A-Za-z0-9]+$/.test(actual[5] ?? '')) return false;
+    return post.expandedUrls.some((value) => {
+        try {
+            const url = new URL(value);
+            return url.protocol === 'https:' && url.hostname === 'ironbro.dev' &&
+                !url.port && !url.username && !url.password &&
+                url.pathname === '/' && !url.search && !url.hash;
+        } catch {
+            return false;
+        }
+    });
 }
