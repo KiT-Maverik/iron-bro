@@ -98,3 +98,7 @@
     .actions { gap: 4px; }
     .loginButton { padding-inline: 4px; font-size: 12px; }
 }
+
+/* The homepage's mobile .donateNav order is for a standalone CTA; here it must
+ * remain immediately to the left of the account avatar on every viewport. */
+.actions .authDonate { order: 0; margin-left: 0; }
