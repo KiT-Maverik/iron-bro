@@ -8,15 +8,21 @@ const authSecret = process.env.IRON_BRO_INTERNAL_API_KEY ?? '';
 if (authSecret.length < 32) throw new Error('Test auth client key must be configured');
 
 const client = createHmac('sha256', authSecret).update('auth-client:127.0.0.1').digest('hex');
-const signature = createHmac('sha256', authSecret).update('auth-client-proof:' + client).digest('hex');
+const signature = createHmac('sha256', authSecret)
+    .update('auth-client-proof:' + client)
+    .digest('hex');
 
 function signedClient(req) {
     const id = req.headers['x-ironbro-auth-client'];
     const sig = req.headers['x-ironbro-auth-client-sig'];
-    return typeof id === 'string' && typeof sig === 'string' &&
-        id.length === client.length && sig.length === signature.length &&
+    return (
+        typeof id === 'string' &&
+        typeof sig === 'string' &&
+        id.length === client.length &&
+        sig.length === signature.length &&
         timingSafeEqual(Buffer.from(id), Buffer.from(client)) &&
-        timingSafeEqual(Buffer.from(sig), Buffer.from(signature));
+        timingSafeEqual(Buffer.from(sig), Buffer.from(signature))
+    );
 }
 let counts = { start: 0, complete: 0, rejected: 0 };
 
@@ -48,8 +54,7 @@ const server = createServer(async (req, res) => {
 
     // Mirror merged #248 requireAuthClientBudget: both OTP endpoints reject
     // missing/invalid server HMAC attestation, even if a valid payload is sent.
-    const otp = req.url === '/api/web/owner/login/email/start' ||
-        req.url === '/api/web/owner/login/email/complete';
+    const otp = req.url === '/api/web/owner/login/email/start' || req.url === '/api/web/owner/login/email/complete';
     if (otp && !signedClient(req)) {
         counts.rejected++;
         return respond(res, 403, { code: 'TRUSTED_CLIENT_REQUIRED' });
