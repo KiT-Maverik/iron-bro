@@ -1,113 +1,125 @@
 #!/usr/bin/env bash
-# Run a forward-only privacy migration against a populated, disposable PostgreSQL database.
-# Intentionally refuses local or production execution.
+# CI-only populated pre-migration schema verification; NEVER target production.
 set -euo pipefail
-
-if [[ "${CI:-}" != "true" || "${GITHUB_ACTIONS:-}" != "true" ||
-      "${GITHUB_BASE_REF:-}" != "integration/privacy-network-redesign" ||
-      "${GITHUB_HEAD_REF:-}" != "task/privacy-network-02-report-minimization" ]]; then
-    echo "Refusing privacy migration smoke outside the dedicated GitHub Actions PR" >&2
-    exit 1
+if [[ "${CI:-}" != 'true' || "${GITHUB_ACTIONS:-}" != 'true' ||
+      "${GITHUB_BASE_REF:-}" != 'integration/privacy-network-redesign' ||
+      "${GITHUB_HEAD_REF:-}" != 'task/privacy-network-02-report-minimization' ]]; then
+  echo 'Refusing note removal smoke outside the isolated privacy PR CI' >&2
+  exit 1
 fi
-: "${GITHUB_WORKSPACE:?Expected a checked-out disposable CI repository}"
-
-upgrade_url='postgresql://postgres:postgres@localhost:5432/iron_bro_review_notes_upgrade'
 export PGPASSWORD=postgres
-createdb -h localhost -U postgres iron_bro_review_notes_upgrade
-
-base_dir="$(mktemp -d)"
-cleanup() { git worktree remove --force "$base_dir" >/dev/null 2>&1 || true; }
+upgrade_url='postgres://postgres:postgres@localhost:5432/iron_bro_notes_upgrade'
+createdb -h localhost -U postgres iron_bro_notes_upgrade
+legacy_dir="$(mktemp -d)"
+cleanup() { git worktree remove --force "$legacy_dir" 2>/dev/null || true; }
 trap cleanup EXIT
 git fetch --no-tags origin "$GITHUB_BASE_REF"
-git worktree add --detach "$base_dir" "origin/$GITHUB_BASE_REF"
-
-# Build and populate the PRE-migration schema, rather than pushing the new
-# Drizzle schema over a database that already contains private review text.
-pushd "$base_dir" >/dev/null
-npm ci --no-audit --no-fund
-DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:init:fresh
-psql "$upgrade_url" -v ON_ERROR_STOP=1 <<'SQL'
+git worktree add --detach "$legacy_dir" "origin/$GITHUB_BASE_REF"
+(
+  cd "$legacy_dir"
+  npm ci --no-audit --no-fund
+  DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:push -- --force
+  psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+  psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReporterAttributionPrivacy.sql
+  psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
+)
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO users (auth_issuer, auth_subject)
-VALUES ('review-notes-upgrade', 'owner');
+VALUES ('privacy-notes-smoke', 'owner');
+INSERT INTO review_sessions (user_id, name, created_tier, status, visibility)
+SELECT id, 'privacy-notes-review', 'premium', 'open', 'private'
+FROM users WHERE auth_issuer = 'privacy-notes-smoke';
 INSERT INTO signals
-  (slug, name, summary, source, category, areas,
-   problem, consequences, detection, recommendations, exceptions)
+  (slug, name, summary, source, category, areas, problem, consequences,
+   detection, recommendations, exceptions)
 VALUES
-  ('review-notes-upgrade', 'Review notes upgrade', 'Privacy upgrade regression fixture',
-   'human', 'SEC', ARRAY['backend']::signal_area[],
-   'Testing upgrade', 'Testing consequences', 'Testing detection',
-   'Testing recommendations', 'Testing exception');
-INSERT INTO review_sessions (user_id, name)
-SELECT id, 'Upgrade fixture' FROM users
-WHERE auth_issuer = 'review-notes-upgrade';
+  ('privacy-note-checked', 'Checked', 'Fixture checked', 'human', 'SEC',
+   ARRAY['backend']::signal_area[], 'Problem', 'Consequences', 'Detection', 'Recommendation', 'Exception'),
+  ('privacy-note-historic', 'Historic', 'Fixture historic', 'human', 'SEC',
+   ARRAY['backend']::signal_area[], 'Problem', 'Consequences', 'Detection', 'Recommendation', 'Exception'),
+  ('privacy-note-served', 'Pending', 'Fixture pending', 'human', 'SEC',
+   ARRAY['backend']::signal_area[], 'Problem', 'Consequences', 'Detection', 'Recommendation', 'Exception');
 INSERT INTO signal_deliveries
-  (user_id, review_session_id, idempotency_key, issuance_fingerprint, project_context)
-SELECT u.id, r.id, gen_random_uuid(), repeat('a', 64),
-  '{"languages":["typescript"],"frameworks":[],"runtimes":[],"ecosystems":[],"tools":[],"agentEnvironments":[]}'::jsonb
-FROM users u JOIN review_sessions r ON r.user_id=u.id
-WHERE u.auth_issuer='review-notes-upgrade';
+  (user_id, review_session_id, idempotency_key, issuance_fingerprint, is_premium, project_context)
+SELECT u.id, r.id, gen_random_uuid(), repeat('a', 64), true,
+       '{"languages":["typescript"],"frameworks":[],"runtimes":[],"ecosystems":[],"tools":[],"agentEnvironments":"withheld"}'::jsonb
+FROM users u JOIN review_sessions r ON r.user_id = u.id
+WHERE u.auth_issuer = 'privacy-notes-smoke';
 INSERT INTO review_checks
   (signal_delivery_id, signal_id, check_status, finding, user_verdict,
-   fix_status, user_note, signal_feedback, signal_feedback_note, checked_at, reported_at)
-SELECT d.id, s.id, 'checked', 'not-found', 'skipped',
-       'skipped', 'historical private owner note', 'not-evaluated',
-       'historical private signal feedback explanation', now(), now()
-FROM signal_deliveries d
-JOIN users u ON u.id=d.user_id
-CROSS JOIN signals s
-WHERE u.auth_issuer='review-notes-upgrade'
-  AND s.slug='review-notes-upgrade';
+   agent_suggested_verdict, fix_status, user_note, signal_feedback,
+   signal_feedback_note, human_validation, model_provenance, checked_at, reported_at)
+SELECT d.id, s.id,
+  CASE WHEN s.slug = 'privacy-note-served' THEN 'served' ELSE 'checked' END,
+  CASE s.slug WHEN 'privacy-note-checked' THEN 'suspected'
+              WHEN 'privacy-note-historic' THEN 'not-found' ELSE NULL END,
+  CASE s.slug WHEN 'privacy-note-checked' THEN 'fix-now'
+              WHEN 'privacy-note-historic' THEN 'withheld' ELSE NULL END,
+  CASE WHEN s.slug = 'privacy-note-checked' THEN 'fix-now' ELSE NULL END,
+  CASE s.slug WHEN 'privacy-note-checked' THEN 'fixed'
+              WHEN 'privacy-note-historic' THEN 'withheld' ELSE NULL END,
+  CASE s.slug WHEN 'privacy-note-checked' THEN 'Private owner explanation'
+              WHEN 'privacy-note-historic' THEN 'skipped' ELSE NULL END,
+  CASE WHEN s.slug = 'privacy-note-checked' THEN 'ok' ELSE NULL END,
+  CASE WHEN s.slug = 'privacy-note-checked' THEN 'Private signal commentary' ELSE NULL END,
+  CASE WHEN s.slug = 'privacy-note-checked' THEN 'validated' ELSE NULL END,
+  CASE WHEN s.slug = 'privacy-note-checked' THEN '{"codeOrigin":"ai"}'::jsonb ELSE NULL END,
+  CASE WHEN s.slug = 'privacy-note-served' THEN NULL ELSE now() END,
+  CASE WHEN s.slug = 'privacy-note-served' THEN NULL ELSE now() END
+FROM signal_deliveries d CROSS JOIN signals s
+WHERE s.slug LIKE 'privacy-note-%';
 INSERT INTO signal_statistics (signal_id, parameter, value, count)
-SELECT s.id, v.parameter, v.value, v.count
-FROM signals s CROSS JOIN (VALUES
-  ('delivery', 'served', 1::bigint),
-  ('checkStatus', 'checked', 1::bigint),
-  ('signalFeedback', 'not-evaluated', 1::bigint),
-  ('userNote', 'provided', 1::bigint)
-) v(parameter, value, count)
-WHERE s.slug='review-notes-upgrade';
+SELECT id, 'delivery', 'served', 1 FROM signals WHERE slug LIKE 'privacy-note-%';
+INSERT INTO signal_statistics (signal_id, parameter, value, count)
+SELECT id, 'userNote',
+  CASE WHEN slug = 'privacy-note-historic' THEN 'skipped' ELSE 'provided' END, 1
+FROM signals WHERE slug IN ('privacy-note-checked', 'privacy-note-historic');
+INSERT INTO signal_statistics (signal_id, parameter, value, count)
+SELECT id, 'signalFeedback', 'ok', 1
+FROM signals WHERE slug = 'privacy-note-checked';
 INSERT INTO review_session_statistics (review_session_id, parameter, value, count)
-SELECT r.id, v.parameter, v.value, v.count
-FROM review_sessions r
-JOIN users u ON u.id=r.user_id
-CROSS JOIN (VALUES
-  ('delivery', 'issued', 1::bigint),
-  ('uniqueSignals', 'issued', 1::bigint),
-  ('checkStatus', 'checked', 1::bigint),
-  ('signalFeedback', 'not-evaluated', 1::bigint),
-  ('userNote', 'provided', 1::bigint)
-) v(parameter, value, count)
-WHERE u.auth_issuer='review-notes-upgrade';
+SELECT id, 'delivery', 'issued', 1 FROM review_sessions WHERE name = 'privacy-notes-review';
+INSERT INTO review_session_statistics (review_session_id, parameter, value, count)
+SELECT id, 'userNote', 'provided', 1 FROM review_sessions WHERE name = 'privacy-notes-review';
+INSERT INTO review_session_statistics (review_session_id, parameter, value, count)
+SELECT id, 'checkStatus', 'served', 1 FROM review_sessions WHERE name = 'privacy-notes-review';
 SQL
-popd >/dev/null
-
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM review_checks WHERE user_note IS NOT NULL AND signal_feedback_note IS NOT NULL")" = "1"
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM signal_statistics WHERE parameter='userNote'")" = "1"
-
-# A dependent view must prevent a partial upgrade. Once it is removed, the
-# same migration must succeed; the transaction must roll back all earlier DDL.
-psql "$upgrade_url" -v ON_ERROR_STOP=1 -c   'CREATE VIEW review_notes_upgrade_blocker AS SELECT user_note FROM review_checks' >/dev/null
-if psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewNotesRemoval.sql >/dev/null 2>&1; then
-    echo "Migration unexpectedly succeeded with a dependent legacy view" >&2
-    exit 1
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks WHERE user_note IS NOT NULL")" = 2
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_statistics WHERE parameter='userNote'")" = 2
+# Exact non-note key/value/count snapshots, including historical NULL feedback.
+checksum() {
+  psql "$upgrade_url" -XAtc "
+    SELECT md5(COALESCE(string_agg(row_key, E'\\n' ORDER BY row_key), ''))
+    FROM (
+      SELECT 'signal:' || signal_id::text || ':' || parameter || ':' || value || ':' || count::text AS row_key
+      FROM signal_statistics WHERE parameter <> 'userNote'
+      UNION ALL
+      SELECT 'review:' || review_session_id::text || ':' || parameter || ':' || value || ':' || count::text
+      FROM review_session_statistics WHERE parameter <> 'userNote'
+    ) a"
+}
+before="$(checksum)"
+# Deliberate dependency failure proves the transaction rolls back, preserving notes and stats.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -c 'CREATE VIEW privacy_note_dependency AS SELECT user_note FROM review_checks'
+if psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewNotesRemoval.sql >/dev/null 2>&1; then
+  echo 'Dependency-blocked migration unexpectedly succeeded' >&2
+  exit 1
 fi
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM information_schema.columns WHERE table_name='review_checks' AND column_name IN ('user_note','signal_feedback_note')")" = "2"
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM signal_statistics WHERE parameter='userNote'")" = "1"
-psql "$upgrade_url" -v ON_ERROR_STOP=1 -c 'DROP VIEW review_notes_upgrade_blocker' >/dev/null
-
-psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewNotesRemoval.sql
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM information_schema.columns WHERE table_name='review_checks' AND column_name IN ('user_note','signal_feedback_note')")" = "0"
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM signal_statistics WHERE parameter='userNote'")" = "0"
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM review_session_statistics WHERE parameter='userNote'")" = "0"
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM review_checks WHERE signal_feedback='not-evaluated' AND finding='not-found' AND user_verdict='skipped'")" = "1"
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM signal_statistics WHERE parameter='signalFeedback' AND value='not-evaluated' AND count=1")" = "1"
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM review_session_statistics WHERE parameter='uniqueSignals' AND value='issued' AND count=1")" = "1"
-test "$(psql "$upgrade_url" -tAc "SELECT count(*) FROM review_session_statistics WHERE parameter='signalFeedback' AND value='not-evaluated' AND count=1")" = "1"
-
-# Reapplication must fail closed, without recreating retired columns/buckets.
-if psql "$upgrade_url" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewNotesRemoval.sql >/dev/null 2>&1; then
-    echo "Migration unexpectedly succeeded on reapplication" >&2
-    exit 1
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks WHERE user_note IS NOT NULL")" = 2
+test "$(checksum)" = "$before"
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -c 'DROP VIEW privacy_note_dependency'
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewNotesRemoval.sql
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM information_schema.columns WHERE table_name='review_checks' AND column_name IN ('user_note','signal_feedback_note')")" = 0
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM signal_statistics WHERE parameter='userNote'")" = 0
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_session_statistics WHERE parameter='userNote'")" = 0
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks")" = 3
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks WHERE signal_feedback IS NULL")" = 2
+test "$(psql "$upgrade_url" -XAtc "SELECT count(*) FROM review_checks WHERE agent_suggested_verdict='fix-now' AND human_validation='validated' AND model_provenance->>'codeOrigin'='ai'")" = 1
+test "$(checksum)" = "$before"
+if psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewNotesRemoval.sql >/dev/null 2>&1; then
+  echo 'Note migration unexpectedly applied twice' >&2
+  exit 1
 fi
+test "$(checksum)" = "$before"
 DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
-echo "Passed: populated review notes removed, structured rows preserved, rollback and reapplication guarded"
+echo 'Passed: populated note purge, structured stats, historic NULL feedback, rollback and idempotent refusal'
