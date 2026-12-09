@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test';
+
+const api = 'http://127.0.0.1:41235';
+const postId = '1234567890123456789';
+const code = '12345678';
+
+test.beforeEach(async ({ request }) => {
+    await request.get(api + '/_reset_registration');
+});
+
+test('web signup, OTP, X link stripping, password manager DOM and one-time key delivery', async ({ page, request }) => {
+    await page.goto('/register');
+    await expect(page.getByRole('heading', { name: 'Register your Iron Bro' })).toBeVisible();
+    await page.getByLabel('Iron Bro username').fill('new-bro');
+    await page.getByLabel('Display name').fill('New Iron Bro');
+    await page.getByLabel('Meatbag email').fill('verified@example.com');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page).toHaveURL(/\/register\/[0-9a-f-]{36}\/ibr_[A-Za-z0-9_-]{43}$/);
+    await expect(page.getByText('Eight-digit email code')).toBeVisible();
+    await page.getByLabel('Eight-digit email code').fill(code);
+    await page.getByRole('button', { name: 'Verify email' }).click();
+    await expect(page.getByRole('heading', { name: '2. Publish verification on X' })).toBeVisible();
+    await expect(page.getByText('Open your published post → Share → Copy link → Paste here.')).toBeVisible();
+
+    await page.getByLabel('Link to your published X post').fill('https://x.com.evil.test/person/status/' + postId);
+    await page.getByRole('button', { name: 'Verify public post' }).click();
+    await expect(page.getByRole('alert')).toContainText('Paste a public HTTPS');
+    let stats = await (await request.get(api + '/_registration_stats')).json();
+    expect(stats.xVerifyRequests).toBe(0);
+
+    await page.getByLabel('Link to your published X post').fill('https://x.com/my_handle/status/' + postId + '?s=20#tracking');
+    await page.getByRole('button', { name: 'Verify public post' }).click();
+    await expect(page.getByRole('heading', { name: '3. Activate your Iron Bro' })).toBeVisible();
+    stats = await (await request.get(api + '/_registration_stats')).json();
+    expect(stats.xVerifyRequests).toBe(1);
+    const verifiedEmail = page.locator('input#verified-email');
+    const password = page.locator('input#new-password');
+    await expect(verifiedEmail).toHaveAttribute('readonly', '');
+    await expect(verifiedEmail).toHaveAttribute('autocomplete', 'username');
+    await expect(verifiedEmail).toBeEnabled();
+    await expect(verifiedEmail).toHaveValue('verified@example.com');
+    await expect(password).toHaveAttribute('autocomplete', 'new-password');
+    // Both elements reside in the SAME actual HTML form for Chromium password managers.
+    expect(await verifiedEmail.evaluate((el) => el.form === document.querySelector('#new-password')?.form)).toBe(true);
+    await password.fill('CorrectLongPassword$12345');
+    await page.locator('input#confirm-password').fill('CorrectLongPassword$12345');
+    await page.getByRole('button', { name: 'Activate and reveal API key' }).click();
+    await expect(page.getByRole('heading', { name: 'Iron Bro activated' })).toBeVisible();
+    await expect(page.locator('code')).toHaveText(/^ibak_[A-Za-z0-9_-]{43}$/);
+    const apiKeyText = await page.locator('code').textContent();
+    expect(page.url()).not.toContain(apiKeyText);
+    await expect(page.getByText('Initial password configured.')).toBeVisible();
+    await page.getByLabel('I have safely saved my API key.').check();
+    await expect(page.getByRole('button', { name: 'Go to My Account' })).toBeEnabled();
+});
+
+test('agent-verified email resumes by fresh OTP without browser proof', async ({ page, request }) => {
+    const res = await request.get(api + '/_reset_registration?phase=x');
+    const { registrationId, accessToken } = await res.json();
+    await page.goto('/register/' + registrationId + '/' + accessToken);
+    await expect(page.getByRole('heading', { name: 'Confirm email on this browser' })).toBeVisible();
+    await page.getByLabel('Verified Meatbag email').fill('verified@example.com');
+    await page.getByRole('button', { name: 'Send recovery code' }).click();
+    await page.getByLabel('Eight-digit code').fill(code);
+    await page.getByRole('button', { name: 'Verify email' }).click();
+    await expect(page.getByRole('heading', { name: '2. Publish verification on X' })).toBeVisible();
+});
+
+test('expired capability returns uniform 404 before DB cleanup', async ({ page, request }) => {
+    const res = await request.get(api + '/_reset_registration?phase=email&expired=true');
+    const { registrationId, accessToken } = await res.json();
+    const response = await page.goto('/register/' + registrationId + '/' + accessToken);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Registration link unavailable' })).toBeVisible();
+});
