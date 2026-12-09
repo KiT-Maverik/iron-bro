@@ -506,7 +506,7 @@ test('new valid scoped token commits only once under parallel replay; subsequent
     assert.equal(afterRetry.find((row) => row.value === 'checked')?.count, 1);
 });
 
-test('unidentified users can report SEC checks; malformed security withheld note fails closed', async () => {
+test('unidentified users can report SEC checks; retired feedback notes fail closed', async () => {
     const request = await addDelivery(anonymous, [securityBlocked]);
     const success = await saveReport(
         { requestId: request, checks: [checked(securityBlocked)], projectContext: context },
@@ -525,7 +525,7 @@ test('unidentified users can report SEC checks; malformed security withheld note
                 },
                 owner,
             ),
-        (error: unknown) => error instanceof Error && error.message.includes('Protected security withheld'),
+        (error: unknown) => error instanceof Error && error.message.includes('signalFeedbackNote'),
     );
     const rows = await db
         .select()
