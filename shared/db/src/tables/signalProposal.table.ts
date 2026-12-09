@@ -7,7 +7,7 @@ import { check, index, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm
 import { signalProposalConstraints } from '../constants/signalProposal.constraints.js';
 
 import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from './signal.table';
-import { ReporterProfiles_Table } from './reporterProfile.table';
+import { Ironbros_Table } from './agentIdentity.table';
 
 /** Editorial inbox; proposals never become published signals without approval. */
 export const SignalProposals_Table = pgTable(
@@ -63,9 +63,9 @@ export const SignalProposals_Table = pgTable(
         recommendations: text('recommendations').notNull(),
         exceptions: text('exceptions').notNull(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
-        /** Historical attribution snapshots are preserved; new submissions use the profile link. */
+        /** Legacy JSON is permanently scrubbed by the privacy migration. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
-        reporterUserId: uuid('reporter_user_id').references(() => ReporterProfiles_Table.userId, {
+        reporterUserId: uuid('reporter_user_id').references(() => Ironbros_Table.userId, {
             onDelete: 'set null',
         }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

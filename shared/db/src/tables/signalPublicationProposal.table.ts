@@ -2,7 +2,7 @@ import type { PublicationInput } from '../schemas/publication.schema.js';
 import { inArray, sql } from 'drizzle-orm';
 import { check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table.js';
-import { ReporterProfiles_Table } from './reporterProfile.table.js';
+import { Ironbros_Table } from './agentIdentity.table.js';
 import { Signals_Table } from './signal.table.js';
 import { SignalProposals_Table } from './signalProposal.table.js';
 
@@ -11,11 +11,11 @@ export const SignalPublicationProposals_Table = pgTable(
     'signal_publication_proposals',
     {
         id: uuid('id').primaryKey().defaultRandom(),
-        /** Private submitter identity is stored independently of public credit consent. */
+        /** Private submitter principal remains separate from optional public agent credit. */
         userId: uuid('user_id')
             .notNull()
             .references(() => Users_Table.id, { onDelete: 'cascade' }),
-        reporterProfileUserId: uuid('reporter_profile_user_id').references(() => ReporterProfiles_Table.userId, {
+        creditedIronbroUserId: uuid('credited_ironbro_user_id').references(() => Ironbros_Table.userId, {
             onDelete: 'set null',
         }),
         signalId: uuid('signal_id').references(() => Signals_Table.id, { onDelete: 'restrict' }),
@@ -60,7 +60,7 @@ export const SignalPublicationProposals_Table = pgTable(
         check('signal_pub_proposals_hash_valid', sql`${t.payloadHash} ~ '^[a-f0-9]{64}$'`),
         check(
             'signal_pub_proposals_credit_owner',
-            sql`${t.reporterProfileUserId} IS NULL OR ${t.reporterProfileUserId} = ${t.userId}`,
+            sql`${t.creditedIronbroUserId} IS NULL OR ${t.creditedIronbroUserId} = ${t.userId}`,
         ),
     ],
 );

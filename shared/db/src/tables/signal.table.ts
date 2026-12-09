@@ -17,7 +17,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { signalCategoryCodeValues, signalAreaValues, signalConstraints } from '../constants/signal.constraints.js';
-import { ReporterProfiles_Table } from './reporterProfile.table.js';
+import { Ironbros_Table } from './agentIdentity.table.js';
 
 /** Primary problem category and independent review surface(s). */
 export const SignalCategory_Enum = pgEnum('signal_primary_category', signalCategoryCodeValues);
@@ -81,8 +81,8 @@ export const Signals_Table = pgTable(
         exceptions: text('exceptions').notNull(),
         /** Nullable SQL column; authoring must explicitly supply a reporter or null. */
         reporter: jsonb('reporter').$type<SignalReporter>(),
-        /** Private account link; present only after explicit attribution consent. */
-        reporterUserId: uuid('reporter_user_id').references(() => ReporterProfiles_Table.userId, {
+        /** Per-signal opt-in agent credit. Legacy column name; references an Ironbro, never a human profile. */
+        reporterUserId: uuid('reporter_user_id').references(() => Ironbros_Table.userId, {
             onDelete: 'set null',
         }),
         /** Rebuildable scores derived from first-time check reports. Not editorial input. */
