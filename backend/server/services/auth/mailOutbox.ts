@@ -60,8 +60,10 @@ export async function dispatchPendingAuthMail(): Promise<number> {
                 attempts: MeatbagAuthMailOutbox_Table.attempts,
             })
             .from(MeatbagAuthMailOutbox_Table)
-            .innerJoin(MeatbagLoginOtps_Table,
-                eq(MeatbagAuthMailOutbox_Table.challengeId, MeatbagLoginOtps_Table.id))
+            .innerJoin(
+                MeatbagLoginOtps_Table,
+                eq(MeatbagAuthMailOutbox_Table.challengeId, MeatbagLoginOtps_Table.id),
+            )
             .where(
                 and(
                     sql`${MeatbagAuthMailOutbox_Table.meatbagId} IS NOT NULL`,
