@@ -227,11 +227,10 @@ test(
             );
             assert.deepEqual(Object.values(result.rows[0]!), [id, id, id, id]);
             await assert.rejects(
-                db.query('INSERT INTO review_checks(signal_delivery_id,signal_id,signal_revision_id) VALUES($1,$2,$3)', [
-                    delivery.rows[0]!.id,
-                    '11111111-1111-4111-8111-111111111111',
-                    revision.id,
-                ]),
+                db.query(
+                    'INSERT INTO review_checks(signal_delivery_id,signal_id,signal_revision_id) VALUES($1,$2,$3)',
+                    [delivery.rows[0]!.id, '11111111-1111-4111-8111-111111111111', revision.id],
+                ),
                 /foreign key/i,
             );
             await assert.rejects(db.query(bootstrapSql), /empty signals table/);
