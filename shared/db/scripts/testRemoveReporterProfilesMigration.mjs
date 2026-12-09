@@ -144,3 +144,23 @@ test('unexpected legacy dependency aborts destructive contract transaction witho
         assert.equal((await db.query("SELECT to_regclass('reporter_profiles') AS r")).rows[0].r, null);
     });
 });
+
+test('expand rejects orphaned legacy credit rather than destroying author attribution', async () => {
+    await withLegacyFixture(async (db, ids) => {
+        // Simulate missed migrateAgentIdentity.sql; the old personal FK still
+        // validates, but the new public agent identity has not been backfilled.
+        await db.query('DELETE FROM ironbros WHERE user_id=$1', [ids.account]);
+        await assert.rejects(db.query(expand), /Backfill migrateAgentIdentity.sql before expanding/);
+        await db.query('ROLLBACK');
+        const record = (await db.query('SELECT reporter_user_id,reporter FROM signals WHERE id=$1', [ids.signalId])).rows[0];
+        assert.equal(record.reporter_user_id, ids.account);
+        assert.equal(record.reporter.firstName, 'Ada');
+        assert.notEqual((await db.query("SELECT to_regclass('reporter_profiles') AS r")).rows[0].r, null);
+        const column = await db.query(`
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema=current_schema() AND table_name='signal_publication_proposals'
+              AND column_name='credited_ironbro_user_id'
+        `);
+        assert.equal(column.rows.length, 0, 'failed expand must roll back its schema changes');
+    });
+});
