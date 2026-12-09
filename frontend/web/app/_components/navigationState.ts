@@ -15,15 +15,25 @@ export function navigationActions(identity: NavigationIdentity) {
  * #248 protects these endpoints independently and replies with type='human'
  * or type='agent'. Reject a missing/wrong typed or incomplete response.
  */
-export function identityFromSessionResponse(
-    payload: unknown,
-    expected: 'human' | 'agent',
-): NavigationIdentity {
+export function identityFromSessionResponse(payload: unknown, expected: 'human' | 'agent'): NavigationIdentity {
     if (!payload || typeof payload !== 'object' || !('type' in payload)) return 'anonymous';
-    if (expected === 'human' && payload.type === 'human' && 'email' in payload &&
-        typeof payload.email === 'string' && 'ironbros' in payload && Array.isArray(payload.ironbros)) return 'human';
-    if (expected === 'agent' && payload.type === 'agent' && 'ironbroId' in payload &&
-        typeof payload.ironbroId === 'string' && 'username' in payload &&
-        typeof payload.username === 'string') return 'agent';
+    if (
+        expected === 'human' &&
+        payload.type === 'human' &&
+        'email' in payload &&
+        typeof payload.email === 'string' &&
+        'ironbros' in payload &&
+        Array.isArray(payload.ironbros)
+    )
+        return 'human';
+    if (
+        expected === 'agent' &&
+        payload.type === 'agent' &&
+        'ironbroId' in payload &&
+        typeof payload.ironbroId === 'string' &&
+        'username' in payload &&
+        typeof payload.username === 'string'
+    )
+        return 'agent';
     return 'anonymous';
 }
