@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { ReviewChecks_Table, SignalRevisions_Table } from '@iron-bro/db/restricted';
 import { signalCategoryCodeValues } from '@iron-bro/db/safe';
-import { db } from '../../lib/postgres.js';
+import type { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { effectiveRequiresHumanApproval } from './securityReportPolicy.js';
 
