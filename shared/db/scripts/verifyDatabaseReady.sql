@@ -5,7 +5,7 @@ DECLARE required text;
 BEGIN
     FOREACH required IN ARRAY ARRAY[
         'users','ironbros','meatbags','agent_credentials','agent_claims','human_stepups',
-        'signals','signal_category_counters','sources','signal_sources',
+        'signals','signal_revisions','signal_category_counters','sources','signal_sources',
         'signal_proposal_sources','review_profiles','threshold_policies','threshold_rules','review_sessions','review_agent_assignments','review_session_signals',
         'signal_deliveries','review_ci_tokens','review_checks','technology_aliases',
         'review_session_statistics','review_lifecycle_intents'
@@ -26,6 +26,15 @@ BEGIN
           AND c.contype = 'c' AND c.convalidated
     ) THEN
         RAISE EXCEPTION 'Incomplete Iron Bro database: signal_sets.type must be NOT NULL with the signal_sets_type_valid CHECK constraint; apply migrateSignalSetType.sql explicitly';
+    END IF;
+    -- Signals must have a persisted, immutable published version before issuance.
+    IF EXISTS (SELECT 1 FROM signals WHERE published_revision_id IS NULL)
+      OR NOT EXISTS (SELECT 1 FROM pg_constraint
+          WHERE conrelid = to_regclass('signals') AND conname = 'signals_published_revision_fk')
+      OR NOT EXISTS (SELECT 1 FROM pg_constraint
+          WHERE conrelid = to_regclass('review_checks') AND conname = 'review_checks_revision_signal_fk')
+    THEN
+        RAISE EXCEPTION 'Signal revisions not installed; apply migrateSignalRevisions.sql';
     END IF;
     -- Report minimization must erase the old company column.
     IF EXISTS (
@@ -127,6 +136,10 @@ BEGIN
         END IF;
     END LOOP;
     FOREACH required IN ARRAY ARRAY[
+        'signals:signals_publish_revision_after_write',
+        'signal_revisions:signal_revisions_immutable_before_write',
+        'signal_sources:signal_sources_publish_revision_after_write',
+        'sources:sources_publish_revision_after_write',
         'signals:signals_allocate_index_before_insert',
         'signals:signals_immutable_address_before_update',
         'review_sessions:review_sessions_profile_owner_before_write',

@@ -1,10 +1,11 @@
 import { inArray, sql } from 'drizzle-orm';
-import { check, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 import { reviewCheckConstraints } from '../constants/reviewCheck.constraints.js';
 import type { CheckModelProvenance } from '../schemas/modelProvenance.schema.js';
 import { SignalDeliveries_Table } from './signalDelivery.table';
 import { Signals_Table } from './signal.table';
+import { SignalRevisions_Table } from './signalRevision.table.js';
 
 /** One atomic record per signal delivered in a request. Preserve every explicit disclosure choice. */
 export const ReviewChecks_Table = pgTable(
@@ -17,6 +18,8 @@ export const ReviewChecks_Table = pgTable(
         signalId: uuid('signal_id')
             .notNull()
             .references(() => Signals_Table.id, { onDelete: 'restrict' }),
+        /** NULL means legacy issuance: historical published text is unknowable. */
+        signalRevisionId: uuid('signal_revision_id'),
         checkStatus: text('check_status', { enum: reviewCheckConstraints.checkStatus.enum })
             .notNull()
             .default('served'),
@@ -44,6 +47,12 @@ export const ReviewChecks_Table = pgTable(
     (table) => [
         uniqueIndex('review_checks_delivery_signal_uq').on(table.signalDeliveryId, table.signalId),
         index('review_checks_signal_id_idx').on(table.signalId),
+        index('review_checks_signal_revision_idx').on(table.signalRevisionId),
+        foreignKey({
+            name: 'review_checks_revision_signal_fk',
+            columns: [table.signalRevisionId, table.signalId],
+            foreignColumns: [SignalRevisions_Table.id, SignalRevisions_Table.signalId],
+        }).onDelete('restrict'),
         index('review_checks_delivery_status_idx').on(table.signalDeliveryId, table.checkStatus),
         check(
             'review_checks_status_valid',
