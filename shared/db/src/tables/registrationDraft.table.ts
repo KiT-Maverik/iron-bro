@@ -128,34 +128,8 @@ export const RegistrationActions_Table = pgTable(
     (t) => [
         index('registration_actions_draft_idx').on(t.draftId),
         index('registration_actions_expiry_idx').on(t.expiresAt),
-        check('registration_actions_key_hash_valid', sql`${t.keyHash} ~ '^[a-f0-9]{64}
-        check('registration_actions_payload_hash_valid', sql`${t.payloadHash} ~ '^[a-f0-9]{64}
-        check('registration_actions_state_valid', sql`${t.state} IN ('pending','completed')`),
-    ],
-);
-
-export type RegistrationDraft_Select = typeof RegistrationDrafts_Table.$inferSelect;
-`),
-        check(
-            'registration_actions_payload_hash_valid',
-            sql`${t.payloadHash} ~ '^[a-f0-9]{64}$'`,
-        ),
-        check('registration_actions_state_valid', sql`${t.state} IN ('pending','completed')`),
-    ],
-);
-
-export type RegistrationDraft_Select = typeof RegistrationDrafts_Table.$inferSelect;
-`),
-        check('registration_actions_state_valid', sql`${t.state} IN ('pending','completed')`),
-    ],
-);
-
-export type RegistrationDraft_Select = typeof RegistrationDrafts_Table.$inferSelect;
-`),
-        check(
-            'registration_actions_payload_hash_valid',
-            sql`${t.payloadHash} ~ '^[a-f0-9]{64}$'`,
-        ),
+        check('registration_actions_key_hash_valid', sql`${t.keyHash} ~ '^[a-f0-9]{64}$'`),
+        check('registration_actions_payload_hash_valid', sql`${t.payloadHash} ~ '^[a-f0-9]{64}$'`),
         check('registration_actions_state_valid', sql`${t.state} IN ('pending','completed')`),
     ],
 );
