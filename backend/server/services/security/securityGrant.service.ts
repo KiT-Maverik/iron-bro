@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { ReviewChecks_Table, SignalDeliveries_Table, Signals_Table } from '@iron-bro/db/restricted';
+import { ReviewChecks_Table, SignalDeliveries_Table, ReviewSessions_Table, Signals_Table } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { issueSecurityGrant, securityOwnerBinding } from './securityReportJwt.js';
@@ -30,7 +30,8 @@ export async function getEligibleSecurityGrantSignals(requestId: string, userId:
         const [delivery] = await tx
             .select({ id: SignalDeliveries_Table.id })
             .from(SignalDeliveries_Table)
-            .where(and(eq(SignalDeliveries_Table.id, requestId), eq(SignalDeliveries_Table.userId, userId)))
+            .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+            .where(and(eq(SignalDeliveries_Table.id, requestId), eq(ReviewSessions_Table.userId, userId)))
             .limit(1);
         if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
         await lockSafeguardPolicyOwner(tx, userId, 'share');
@@ -50,10 +51,31 @@ export async function createSecurityGrant(
     expectedHumanOwnerId: string,
 ) {
     return db.transaction(async (tx) => {
+        // Use the canonical session-owned locator before acquiring locks.
+        // Reports and grants both lock review session -> delivery -> owner;
+        // unauthenticated or foreign delivery UUIDs are indistinguishable.
+        const [locator] = await tx
+            .select({ reviewSessionId: SignalDeliveries_Table.reviewSessionId })
+            .from(SignalDeliveries_Table)
+            .innerJoin(ReviewSessions_Table, eq(SignalDeliveries_Table.reviewSessionId, ReviewSessions_Table.id))
+            .where(and(eq(SignalDeliveries_Table.id, requestId), eq(ReviewSessions_Table.userId, userId)))
+            .limit(1);
+        if (!locator) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
+        const [review] = await tx
+            .select({ status: ReviewSessions_Table.status })
+            .from(ReviewSessions_Table)
+            .where(and(eq(ReviewSessions_Table.id, locator.reviewSessionId), eq(ReviewSessions_Table.userId, userId)))
+            .for('update')
+            .limit(1);
+        if (review?.status !== 'open')
+            throw new McpHttpError(409, 'REVIEW_CLOSED', 'Finalized reviews cannot be authorized');
         const [delivery] = await tx
             .select({ id: SignalDeliveries_Table.id })
             .from(SignalDeliveries_Table)
-            .where(and(eq(SignalDeliveries_Table.id, requestId), eq(SignalDeliveries_Table.userId, userId)))
+            .where(and(
+                eq(SignalDeliveries_Table.id, requestId),
+                eq(SignalDeliveries_Table.reviewSessionId, locator.reviewSessionId),
+            ))
             .for('update')
             .limit(1);
         if (!delivery) throw new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found');
