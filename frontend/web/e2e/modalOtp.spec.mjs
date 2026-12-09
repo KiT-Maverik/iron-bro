@@ -29,10 +29,10 @@ test('modal OTP: invalid/expired code, success cookie and authenticated header w
 
     await otp.fill('00000000');
     await page.getByRole('button', { name: 'Verify and sign in' }).click();
-    await expect(page.getByRole('alert')).toContainText('incorrect or expired');
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('incorrect or expired');
     await otp.fill('99999999');
     await page.getByRole('button', { name: 'Verify and sign in' }).click();
-    await expect(page.getByRole('alert')).toContainText('incorrect or expired');
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('incorrect or expired');
 
     await otp.fill('12345678');
     await page.getByRole('button', { name: 'Verify and sign in' }).click();
@@ -56,7 +56,7 @@ test('rate limit and email provider outage are announced accessibly', async ({ p
     await openLogin(page);
     await page.getByLabel('Email', { exact: true }).fill('rate@example.com');
     await page.getByRole('button', { name: 'Send one-time code' }).click();
-    await expect(page.getByRole('alert')).toContainText('Too many requests');
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Too many requests');
     await expect(page.getByRole('button', { name: /Request code in/ })).toBeDisabled();
 });
 
@@ -64,7 +64,7 @@ test('email provider outages appear as an accessible error without navigation', 
     await openLogin(page);
     await page.getByLabel('Email', { exact: true }).fill('outage@example.com');
     await page.getByRole('button', { name: 'Send one-time code' }).click();
-    await expect(page.getByRole('alert')).toContainText('authentication service is unavailable');
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('authentication service is unavailable');
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page).toHaveURL('/');
 });
