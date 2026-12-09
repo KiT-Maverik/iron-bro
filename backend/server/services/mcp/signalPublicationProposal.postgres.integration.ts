@@ -166,14 +166,21 @@ test('citation submissions validate target identity and attribution consent', as
         attributeToMyAccount: true,
     };
     const credited = await proposeSignalPublication(creditInput, userId);
-    const [creditedRow] = await db.select({ id: SignalPublicationProposals_Table.id,
-        agent: SignalPublicationProposals_Table.creditedIronbroUserId })
+    const [creditedRow] = await db
+        .select({
+            id: SignalPublicationProposals_Table.id,
+            agent: SignalPublicationProposals_Table.creditedIronbroUserId,
+        })
         .from(SignalPublicationProposals_Table)
         .where(eq(SignalPublicationProposals_Table.id, credited.publicationProposalId));
     assert.equal(creditedRow.agent, userId);
-    const [unregistered] = await db.insert(Users_Table).values({
-        authIssuer: 'citation-no-agent-test', authSubject: randomUUID(),
-    }).returning({ id: Users_Table.id });
+    const [unregistered] = await db
+        .insert(Users_Table)
+        .values({
+            authIssuer: 'citation-no-agent-test',
+            authSubject: randomUUID(),
+        })
+        .returning({ id: Users_Table.id });
     await assert.rejects(
         proposeSignalPublication({ ...creditInput, idempotencyKey: randomUUID() }, unregistered.id),
         errorCode('IRONBRO_IDENTITY_REQUIRED'),

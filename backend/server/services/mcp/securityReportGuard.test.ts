@@ -2,10 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { issueSecurityGrant, verifySecurityGrant, SECURITY_GRANT_TTL_SECONDS } from '../security/securityReportJwt.js';
-import {
-    isProtectedSecurityWithheld,
-    isSafeProtectedSecurityWithheld,
-} from '../security/securityReportPolicy.js';
+import { isProtectedSecurityWithheld, isSafeProtectedSecurityWithheld } from '../security/securityReportPolicy.js';
 import { hasOrdinaryWithheld } from '../contribution/contributionPolicy.js';
 import { ReviewReport_Schema } from '@iron-bro/db/safe';
 import { Report_Input_Schema, Report_Output_Schema } from '@iron-bro/contracts/mcp';

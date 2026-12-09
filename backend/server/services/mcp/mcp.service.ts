@@ -222,7 +222,11 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks);
         for (const check of input.checks) {
             if (protectedWithheldIds.has(check.signalId) && !isSafeProtectedSecurityWithheld(check))
-                throw new McpHttpError(400, 'INVALID_ARGUMENTS', 'Security withheld checks cannot contain result notes. Remove notes or submit a non-withheld outcome.');
+                throw new McpHttpError(
+                    400,
+                    'INVALID_ARGUMENTS',
+                    'Security withheld checks cannot contain result notes. Remove notes or submit a non-withheld outcome.',
+                );
         }
         // No personal-identity-based SEC blocking: companion #238 will own the
         // replacement category-only authorization. Do not deploy this branch
@@ -463,12 +467,17 @@ export async function proposeSignal(raw: AddSignalApi_Request, userId: string): 
     await checkIdentityExists(db, userId);
     return db.transaction(async (tx) => {
         if (attributeToMyAccount) {
-            const [agent] = await tx.select({ userId: Ironbros_Table.userId })
-                .from(Ironbros_Table).where(eq(Ironbros_Table.userId, userId)).limit(1);
-            if (!agent) throw new McpHttpError(
-                409, 'IRONBRO_IDENTITY_REQUIRED',
-                'Public agent credit requires a registered Iron Bro. Complete agent registration, or use attributeToMyAccount=false.',
-            );
+            const [agent] = await tx
+                .select({ userId: Ironbros_Table.userId })
+                .from(Ironbros_Table)
+                .where(eq(Ironbros_Table.userId, userId))
+                .limit(1);
+            if (!agent)
+                throw new McpHttpError(
+                    409,
+                    'IRONBRO_IDENTITY_REQUIRED',
+                    'Public agent credit requires a registered Iron Bro. Complete agent registration, or use attributeToMyAccount=false.',
+                );
         }
         const [created] = await tx
             .insert(SignalProposals_Table)

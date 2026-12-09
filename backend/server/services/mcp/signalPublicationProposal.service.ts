@@ -128,12 +128,17 @@ export async function proposeSignalPublication(raw: unknown, userId: string): Pr
         }
 
         if (input.attributeToMyAccount) {
-            const [agent] = await tx.select({ userId: Ironbros_Table.userId })
-                .from(Ironbros_Table).where(eq(Ironbros_Table.userId, userId)).limit(1);
-            if (!agent) throw new McpHttpError(
-                409, 'IRONBRO_IDENTITY_REQUIRED',
-                'Public agent credit requires a registered Iron Bro. Complete agent registration, or use attributeToMyAccount=false.',
-            );
+            const [agent] = await tx
+                .select({ userId: Ironbros_Table.userId })
+                .from(Ironbros_Table)
+                .where(eq(Ironbros_Table.userId, userId))
+                .limit(1);
+            if (!agent)
+                throw new McpHttpError(
+                    409,
+                    'IRONBRO_IDENTITY_REQUIRED',
+                    'Public agent credit requires a registered Iron Bro. Complete agent registration, or use attributeToMyAccount=false.',
+                );
         }
 
         const [duplicate] = await tx

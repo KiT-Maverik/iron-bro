@@ -58,14 +58,7 @@ const historyQuery = z
 const metadataSchema = z
     .object({
         name: z.string().trim().min(1).max(120).regex(safeDisplayNamePattern).nullable().optional(),
-        description: z
-            .string()
-            .trim()
-            .min(1)
-            .max(500)
-            .regex(safeDisplayNamePattern)
-            .nullable()
-            .optional(),
+        description: z.string().trim().min(1).max(500).regex(safeDisplayNamePattern).nullable().optional(),
     })
     .strict();
 const sharingSchema = z.object({ action: z.enum(['enable', 'rotate', 'disable']) }).strict();
