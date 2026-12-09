@@ -64,12 +64,12 @@ export default async function SecurityAuthorizationPage({
             <section className={styles.panel}>
                 <h2>What you are authorizing</h2>
                 <p className={styles.hint}>
-                    A safeguard controls whether a particular finding may be submitted to Iron Bro; it does
-                    not prevent the agent from seeing your code locally. Choose which pending signal IDs in
-                    this issuance may be reported. Approval expires in one hour and never applies to a
-                    different issuance or to every signal in a category. Withholding an SEC result is exempt
-                    from the ordinary withheld-result restriction, but withholding results in other categories
-                    can trigger the ordinary warning and 24-hour restriction.
+                    A safeguard controls whether a particular finding may be submitted to Iron Bro; it does not prevent
+                    the agent from seeing your code locally. Choose which pending signal IDs in this issuance may be
+                    reported. Approval expires in one hour and never applies to a different issuance or to every signal
+                    in a category. Withholding an SEC result is exempt from the ordinary withheld-result restriction,
+                    but withholding results in other categories can trigger the ordinary warning and 24-hour
+                    restriction.
                 </p>
                 {error && (
                     <p role="alert" className={styles.error}>
@@ -85,8 +85,8 @@ export default async function SecurityAuthorizationPage({
                 )}
                 {state === 'empty' && (
                     <p role="status">
-                        There are no pending safeguarded checks for this issuance. They may already have been submitted, or
-                        the review has expired. No authorization is necessary.
+                        There are no pending safeguarded checks for this issuance. They may already have been submitted,
+                        or the review has expired. No authorization is necessary.
                     </p>
                 )}
                 {state === 'ready' && <SecurityAuthorization requestId={requestId} signals={signals} />}
