@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS platform_feedback (
     idempotency_key uuid NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT platform_feedback_type_valid CHECK (type IN ('bug', 'problem', 'feature_request')),
-    CONSTRAINT platform_feedback_status_valid CHECK (status IN ('new', 'triaged', 'closed')),
+    CONSTRAINT platform_feedback_status_valid CHECK (status IN ('new', 'in_review', 'resolved', 'dismissed')),
     CONSTRAINT platform_feedback_message_length_valid CHECK (char_length(btrim(message)) BETWEEN 20 AND 5000),
     CONSTRAINT platform_feedback_hash_valid CHECK (message_hash ~ '^[a-f0-9]{64}$')
 );
