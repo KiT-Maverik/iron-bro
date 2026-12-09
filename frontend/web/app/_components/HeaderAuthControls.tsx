@@ -38,6 +38,10 @@ export function HeaderAuthControls({
         element.showModal(); // Native modal: focus containment, Escape, background inertness.
         firstField.current?.focus();
         return () => { if (element.open) element.close(); };
+    }, [open]);
+
+    useEffect(() => {
+        if (open) firstField.current?.focus();
     }, [open, mode]);
 
     useEffect(() => {
