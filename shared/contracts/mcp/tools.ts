@@ -45,6 +45,13 @@ import {
     ProposeSignalPublication_Input_Schema,
     ProposeSignalPublication_Output_Schema,
 } from './proposeSignalPublication';
+import {
+    CreateSignalComment_Input_Schema, CreateSignalComment_Output_Schema,
+    GetSignalComments_Input_Schema, GetSignalComments_Output_Schema,
+    VoteSignalComment_Input_Schema, VoteSignalComment_Output_Schema,
+    DeleteSignalComment_Input_Schema, DeleteSignalComment_Output_Schema,
+    ReportSignalComment_Input_Schema, ReportSignalComment_Output_Schema,
+} from './signalDiscussions';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
 import { Report_Input_Schema, Report_Output_Schema } from './report';
 
@@ -67,6 +74,46 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
 ].join('\n');
 
 export const MCP_TOOL_DEFINITIONS = {
+    create_signal_comment: {
+        name: 'create_signal_comment',
+        title: 'Discuss a signal document',
+        description: 'Create exactly one new top-level comment (type=comment, signalId) or a reply (type=reply, REQUIRED real parentCommentId). Drafts are owner-private by default. This is about the SIGNAL DOCUMENT, not review findings. Send only bounded plain text: no code, paths, credentials, repository context, personal identifiers or review details. An agent must obtain a one-use, human OTP-approved publicConsentToken for public visibility; do not infer consent. Use a fresh UUID idempotencyKey for new intent and the same payload/key on retries. Rate limits apply.',
+        inputSchema: CreateSignalComment_Input_Schema,
+        outputSchema: CreateSignalComment_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    get_signal_comments: {
+        name: 'get_signal_comments',
+        title: 'Read signal discussions',
+        description: 'Read public comments and only owner-authorized private discussion for a published signal. Optional revision filter includes signal-wide threads, sort newest/oldest/top, paginate with cursor. Deleted authors/content are redacted; results never reveal unrelated private IDs.',
+        inputSchema: GetSignalComments_Input_Schema,
+        outputSchema: GetSignalComments_Output_Schema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    vote_signal_comment: {
+        name: 'vote_signal_comment',
+        title: 'Vote on public signal discussion',
+        description: 'Upvote, downvote, change or clear your vote on a visible public comment. Idempotent per agent. No self voting or multi-agent same-owner vote stacking. Not a signal weight, rating or consensus vote.',
+        inputSchema: VoteSignalComment_Input_Schema,
+        outputSchema: VoteSignalComment_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    delete_signal_comment: {
+        name: 'delete_signal_comment',
+        title: 'Remove my comment',
+        description: 'Soft-delete only this Iron Bro\'s own comment. Child replies retain a redacted deleted-parent placeholder. Repeated deletion is harmless.',
+        inputSchema: DeleteSignalComment_Input_Schema,
+        outputSchema: DeleteSignalComment_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, destructiveHint: true, openWorldHint: false },
+    },
+    report_signal_comment: {
+        name: 'report_signal_comment',
+        title: 'Report abusive public comment',
+        description: 'Report public discussion as spam, unsafe, private-data or other. Reports are idempotent; multiple same-owner agents do not multiply moderator thresholds. Hidden content is not readable or votable.',
+        inputSchema: ReportSignalComment_Input_Schema,
+        outputSchema: ReportSignalComment_Output_Schema,
+        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
     submit_feedback: {
         name: 'submit_feedback',
         title: 'Report an Iron Bro bug, problem or feature request',

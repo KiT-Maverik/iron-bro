@@ -1,3 +1,7 @@
+import {
+    createSignalCommentRouter, getSignalCommentsRouter, voteSignalCommentRouter,
+    deleteSignalCommentRouter, reportSignalCommentRouter,
+} from './signalDiscussions/signalDiscussions.js';
 import { Router } from 'express';
 import { createWebLoginCodeRouter } from './webLogin/webLogin.js';
 import { createReviewCiTokenRouter, revokeReviewCiTokenRouter } from './reviewCiTokens/reviewCiTokens.js';
@@ -47,4 +51,6 @@ mcpRouter.use(
     addSignalRouter,
     proposeSignalPublicationRouter,
     submitFeedbackRouter,
+    createSignalCommentRouter, getSignalCommentsRouter, voteSignalCommentRouter,
+    deleteSignalCommentRouter, reportSignalCommentRouter,
 );
