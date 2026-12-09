@@ -205,6 +205,9 @@ test('agent credentials grant only own scoped web session and are invalidated by
         .values({
             userId: b.userId,
             name: 'Foreign private review',
+            createdTier: 'premium',
+            visibility: 'private',
+            selectionSnapshot: {},
         })
         .returning({ id: ReviewSessions_Table.id });
     const agent = await signInAgentKey(a.key);
