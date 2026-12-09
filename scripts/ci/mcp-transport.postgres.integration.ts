@@ -10,12 +10,13 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
 import supertest from 'supertest';
-import { eq, isNotNull } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import {
     Users_Table,
     Ironbros_Table,
     Meatbags_Table,
     AgentCredentials_Table,
+    RegistrationDrafts_Table,
     Signals_Table,
     SignalSets_Table,
     SignalSetMembers_Table,
@@ -599,17 +600,12 @@ test('agent MCP security report remains blocked until separate verified human EM
     assert.equal(reported?.checkStatus, 'checked');
 });
 
-test('MCP registration never exposes a key; human claim displays one key and revokes pre-claim credentials', async () => {
-    // Earlier integration fixtures explicitly created already-claimed owners.
-    // They are unrelated to new-agent signup abuse, but share this disposable
-    // database with the registration rate-limit query. Age only those claimed
-    // fixtures out of the one-hour window; retain the real 30/hour limiter.
-    await db
-        .update(Ironbros_Table)
-        .set({ createdAt: new Date(Date.now() - 2 * 60 * 60_000) })
-        .where(isNotNull(Ironbros_Table.claimedAt));
-    process.env.IRON_BRO_AGENT_REGISTRATION_ENABLED = 'true';
+test('anonymous MCP registration creates only a sealed one-hour draft, not a user or credential', async () => {
+    process.env.IRON_BRO_REGISTRATION_ENABLED = 'true';
+    process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
+    process.env.IRON_BRO_REGISTRATION_SECRET = 'a1'.repeat(32);
     process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.mcp-pg-fixture.test';
+
     const { POST: register } = await import('../../frontend/web/app/api/mcp/register/route.js');
     const username = 'new-agent-' + randomUUID().replaceAll('-', '');
     const response = await register(
@@ -624,7 +620,14 @@ test('MCP registration never exposes a key; human claim displays one key and rev
                 jsonrpc: '2.0',
                 id: 100,
                 method: 'tools/call',
-                params: { name: 'register_ironbro', arguments: { username, displayName: 'MCP Registration Test' } },
+                params: {
+                    name: 'register_ironbro',
+                    arguments: {
+                        username,
+                        displayName: 'MCP Registration Test',
+                        idempotencyKey: randomUUID(),
+                    },
+                },
             }),
         }),
     );
@@ -635,108 +638,27 @@ test('MCP registration never exposes a key; human claim displays one key and rev
         .filter((line) => line.trimStart().startsWith('data:'))
         .map((line) => JSON.parse(line.trimStart().slice(5).trim()));
     const message = frames.length ? frames[0] : JSON.parse(text);
-    const registered = message.result?.structuredContent ?? JSON.parse(message.result?.content?.[0]?.text ?? '{}');
-    assert.equal(registered.apiKey, undefined, 'the model must never receive a credential');
-    assert.equal(text.includes('ibak_'), false, 'neither text nor structured MCP results may contain an API key');
-    assert.equal(registered.username, username);
-    assert.match(registered.claimUrl, /^https:\/\/ironbro\.mcp-pg-fixture\.test\/claim\/ibclaim_/);
-    const user = await db
-        .select({ userId: Ironbros_Table.userId, ownerId: Ironbros_Table.ownerMeatbagId })
-        .from(Ironbros_Table)
-        .where(eq(Ironbros_Table.username, username))
+    const draft = message.result?.structuredContent ?? JSON.parse(message.result?.content?.[0]?.text ?? '{}');
+    assert.equal(message.result?.isError, false);
+    assert.equal(draft.apiKey, undefined);
+    assert.equal(text.includes('ibak_'), false, 'No active API key may reach an anonymous MCP client');
+    assert.match(draft.registrationId, /^[0-9a-f-]{36}$/);
+    assert.match(draft.accessToken, /^ibr_[A-Za-z0-9_-]{43}$/);
+    assert.equal(draft.step, 'email');
+    assert.ok(draft.activationUrl.startsWith('https://ironbro.mcp-pg-fixture.test/register/'));
+    const expiryDelta = Date.parse(draft.expiresAt) - Date.now();
+    assert.ok(expiryDelta > 0 && expiryDelta <= 60 * 60_000, 'Registration does not grant an extended session');
+    const [stored] = await db
+        .select()
+        .from(RegistrationDrafts_Table)
+        .where(eq(RegistrationDrafts_Table.id, draft.registrationId))
         .limit(1);
-    assert.equal(user.length, 1);
-    assert.equal(user[0]?.ownerId, null);
-    const credentialsBefore = await db
-        .select({ keyHash: AgentCredentials_Table.keyHash })
-        .from(AgentCredentials_Table)
-        .where(eq(AgentCredentials_Table.userId, user[0]!.userId));
-    assert.equal(credentialsBefore.length, 0, 'registration must not create a bearer key');
-
-    // Simulate a credential issued by the previous flow, which may have leaked
-    // into an LLM transcript. Successful owner claiming must revoke it.
-    const legacyKey = 'ibak_' + randomBytes(32).toString('base64url');
-    await db.insert(AgentCredentials_Table).values({
-        userId: user[0]!.userId,
-        keyHash: createHash('sha256').update(legacyKey).digest('hex'),
-        keyPrefix: legacyKey.slice(0, 16),
-        scopes: ['ironbro:mcp'],
-    });
-    assert.equal((await rpc('tools/list', {}, legacyKey)).status, 200);
-    const blocked = await rpc(
-        'tools/call',
-        {
-            name: 'start_review',
-            arguments: { category: 'CDQ', batchSize: 10, selectionLimit: 1, idempotencyKey: randomUUID() },
-        },
-        legacyKey,
-    );
-    assert.equal(blocked.status, 200);
-    assert.equal(outcome(blocked).code, 'CLAIM_REQUIRED');
-
-    const claimToken = registered.claimUrl.split('/').pop();
-    const email = 'claim-' + randomUUID() + '@example.test';
-    const claimStart = await supertest(app)
-        .post('/api/mcp/auth/claim/start')
-        .set('x-ironbro-internal-key', secret)
-        .send({ claimToken, email });
-    assert.equal(claimStart.status, 200, JSON.stringify(claimStart.body));
-    const code = emailedCodes.get(email);
-    assert.match(code ?? '', /^[0-9]{8}$/);
-    const wrong = await supertest(app)
-        .post('/api/mcp/auth/claim/complete')
-        .set('x-ironbro-internal-key', secret)
-        .send({ claimToken, code: code === '00000000' ? '00000001' : '00000000' });
-    assert.equal(wrong.status, 401);
-    // The real Next.js web route displays the credential only in the direct
-    // one-time human-facing HTML response, never in MCP registration.
-    const { NextRequest } = await import('next/server');
-    const { POST: completeWebClaim } = await import('../../frontend/web/app/api/ironbro/claim/complete/route.js');
-    const completeResponse = await completeWebClaim(
-        new NextRequest('https://ironbro.mcp-pg-fixture.test/api/ironbro/claim/complete', {
-            method: 'POST',
-            headers: {
-                origin: 'https://ironbro.mcp-pg-fixture.test',
-                'content-type': 'application/x-www-form-urlencoded',
-            },
-            body: new URLSearchParams({ claimToken: claimToken!, code: code! }),
-        }),
-    );
-    assert.equal(completeResponse.status, 200);
-    assert.match(completeResponse.headers.get('cache-control') ?? '', /no-store/);
-    assert.equal(completeResponse.headers.get('referrer-policy'), 'no-referrer');
-    const html = await completeResponse.text();
-    const humanKey = html.match(/<code>(ibak_[A-Za-z0-9_-]{43})<\/code>/)?.[1];
-    assert.match(humanKey ?? '', /^ibak_/);
-    assert.equal(html.includes(claimToken!), false, 'human confirmation must not echo the claim token');
-    assert.equal(html.includes(code!), false, 'human confirmation must not echo OTP');
-
-    const replay = await supertest(app)
-        .post('/api/mcp/auth/claim/complete')
-        .set('x-ironbro-internal-key', secret)
-        .send({ claimToken, code });
-    assert.notEqual(replay.status, 200);
-    assert.equal((await rpc('tools/list', {}, legacyKey)).status, 401);
-    const credentialsAfter = await db
-        .select({ keyHash: AgentCredentials_Table.keyHash, revokedAt: AgentCredentials_Table.revokedAt })
-        .from(AgentCredentials_Table)
-        .where(eq(AgentCredentials_Table.userId, user[0]!.userId));
-    assert.equal(credentialsAfter.length, 2);
-    assert.ok(
-        credentialsAfter.find((item) => item.keyHash === createHash('sha256').update(legacyKey).digest('hex'))
-            ?.revokedAt,
-    );
-    assert.equal(
-        credentialsAfter.find((item) => item.keyHash === createHash('sha256').update(humanKey!).digest('hex'))
-            ?.revokedAt,
-        null,
-    );
-    const [claimed] = await db
-        .select({ ownerId: Ironbros_Table.ownerMeatbagId })
-        .from(Ironbros_Table)
-        .where(eq(Ironbros_Table.userId, user[0]!.userId));
-    assert.ok(claimed?.ownerId);
-    const allowed = await rpc('tools/call', { name: 'create_web_login_code', arguments: {} }, humanKey);
-    assert.equal(allowed.status, 200);
-    assert.ok(!allowed.message?.result?.isError);
+    assert.ok(stored);
+    assert.equal(stored.username, username);
+    assert.equal(stored.source, 'mcp');
+    assert.equal(stored.accessHash, createHash('sha256').update(draft.accessToken).digest('hex'));
+    assert.equal(stored.completedAt, null);
+    const users = await db.select({ userId: Ironbros_Table.userId })
+        .from(Ironbros_Table).where(eq(Ironbros_Table.username, username));
+    assert.equal(users.length, 0, 'MCP bootstrap must not create an active account before verification');
 });
