@@ -5,6 +5,7 @@ import { eq, inArray } from 'drizzle-orm';
 import {
     ReviewAgentAssignments_Table,
     ReviewChecks_Table,
+    ReviewLifecycleIntents_Table,
     ReviewSessions_Table,
     SignalDeliveries_Table,
     SignalDeliveryOwnerKeys_Table,
@@ -12,6 +13,11 @@ import {
     Users_Table,
 } from '@iron-bro/db/restricted';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
+import { saveReport } from './mcp.service.js';
+import { getReviewSession } from './reviewSession.service.js';
+import { recordReviewIssuance } from './reviewSessionStatistics.service.js';
+import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../security/securityGrant.service.js';
+import { McpHttpError } from './mcp.errors.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Postgres integration requires DATABASE_URL');
 after(closeDatabaseConnection);
@@ -77,6 +83,7 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
                 signalDeliveryId: delivery.id,
                 signalId: signal.id,
             });
+            await recordReviewIssuance(tx, reviewSessionId, [signal.id]);
             return delivery.id;
         });
 
@@ -88,6 +95,56 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
     try {
         const sharedKey = randomUUID();
         const firstDelivery = await createDelivery(first.id, sharedKey);
+        const report = {
+            requestId: firstDelivery,
+            checks: [{
+                signalId: signal.id,
+                checkStatus: 'skipped' as const,
+                finding: 'skipped' as const,
+                userVerdict: 'skipped' as const,
+                fixStatus: 'skipped' as const,
+                signalFeedback: 'not-evaluated' as const,
+            }],
+            projectContext: {
+                languages: [], frameworks: [], runtimes: [],
+                ecosystems: [], tools: [], agentEnvironments: [],
+            },
+        };
+        const notFound = (error: unknown) =>
+            error instanceof McpHttpError && error.code === 'REVIEW_NOT_FOUND' && error.status === 404;
+        const invisibleId = randomUUID();
+        // Unknown and known-but-foreign delivery IDs expose the same 404 domain
+        // code and never leak a receipt, check, identity or pending-review state.
+        for (const requestId of [firstDelivery, invisibleId]) {
+            await assert.rejects(saveReport({ ...report, requestId }, outsider.id), notFound);
+            await assert.rejects(getEligibleSecurityGrantSignals(requestId, outsider.id), notFound);
+            await assert.rejects(createSecurityGrant(requestId, [signal.id], outsider.id), notFound);
+        }
+        await assert.rejects(getReviewSession({ reviewSessionId: first.id }, outsider.id), notFound);
+
+        // Report is accepted only for the joined session owner, and exact
+        // first-write replay is non-mutating while the session is still open.
+        const accepted = await saveReport(report, owner.id);
+        assert.equal(accepted.isReported, true);
+        assert.deepEqual(await saveReport(report, owner.id), accepted);
+
+        const [warning] = await db.insert(ReviewLifecycleIntents_Table).values({
+            userId: owner.id,
+            reviewSessionId: first.id,
+            signalDeliveryId: firstDelivery,
+            kind: 'ordinary-withheld',
+            idempotencyKey: randomUUID(),
+            payloadFingerprint: 'a'.repeat(64),
+            scopeFingerprint: 'b'.repeat(64),
+            state: 'warned',
+            affectedCount: 1,
+            scopePaths: ['projectContext.languages'],
+        }).returning({ id: ReviewLifecycleIntents_Table.id });
+        assert.ok(warning);
+
+        await db.update(ReviewSessions_Table).set({ status: 'cancelled' })
+            .where(eq(ReviewSessions_Table.id, first.id));
+        // Closing a review cannot release its used account-wide issuance key.
         await assert.rejects(
             createDelivery(second.id, sharedKey),
             (error: unknown) => sqlState(error) === '23505',
@@ -127,6 +184,10 @@ test('delivery owner ledger enforces cross-review key uniqueness and session own
         await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, frozen.id));
         await db.delete(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, first.id));
 
+        const remainingWarnings = await db.select({ id: ReviewLifecycleIntents_Table.id })
+            .from(ReviewLifecycleIntents_Table)
+            .where(eq(ReviewLifecycleIntents_Table.id, warning.id));
+        assert.equal(remainingWarnings.length, 0, 'session deletion must cascade linked lifecycle intents');
         const missing = await db
             .select({ id: SignalDeliveries_Table.id })
             .from(SignalDeliveries_Table)
