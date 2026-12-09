@@ -421,4 +421,3 @@ test('High Ground creation and restriction-safe recovery work without any paid s
     assert.equal(terminal.status, 200, JSON.stringify(terminal.body));
     assert.equal(terminal.body.status, 'complete');
 });
-

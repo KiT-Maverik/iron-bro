@@ -218,15 +218,18 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
             const byId = new Map(persisted.map((check) => [check.signalId, check]));
             const sameAnswers = input.checks.every((check) => {
                 const existing = byId.get(check.signalId);
-                return existing && matchesReportedAnswer(existing, {
-                    checkStatus: check.checkStatus,
-                    finding: check.finding,
-                    userVerdict: check.userVerdict,
-                    agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
-                    fixStatus: check.fixStatus,
-                    signalFeedback: check.signalFeedback,
-                    modelProvenance: check.modelProvenance ?? null,
-                });
+                return (
+                    existing &&
+                    matchesReportedAnswer(existing, {
+                        checkStatus: check.checkStatus,
+                        finding: check.finding,
+                        userVerdict: check.userVerdict,
+                        agentSuggestedVerdict: check.agentSuggestedVerdict ?? null,
+                        fixStatus: check.fixStatus,
+                        signalFeedback: check.signalFeedback,
+                        modelProvenance: check.modelProvenance ?? null,
+                    })
+                );
             });
             const sameContext = technologyFacetKeys.every((key) => {
                 const disclosed = input.projectContext[key];
