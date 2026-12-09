@@ -182,9 +182,9 @@ test(
             );
             // Review checks belong to a delivery, and deliveries belong to the logical review.
             const delivery = await db.query<{ id: string }>(
-                'INSERT INTO signal_deliveries(user_id,review_session_id,idempotency_key,issuance_fingerprint) ' +
-                    'VALUES($1,$2,$3,$4) RETURNING id',
-                [user.rows[0]!.id, session.rows[0]!.id, randomUUID(), 'a'.repeat(64)],
+                'INSERT INTO signal_deliveries(review_session_id,idempotency_key,issuance_fingerprint) ' +
+                    'VALUES($1,$2,$3) RETURNING id',
+                [session.rows[0]!.id, randomUUID(), 'a'.repeat(64)],
             );
             await db.query('INSERT INTO review_checks(signal_delivery_id,signal_id) VALUES($1,$2)', [
                 delivery.rows[0]!.id,
