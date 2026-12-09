@@ -308,8 +308,8 @@ test('Iron Bro Story uses independent unnumbered sentences and explicit non-blan
     assert.ok(story.lines.every((line) => line.trim() && !/^0[1-9][ .]/.test(line)));
     assert.match(story.lines.join(' '), /collect no company name, source code, repository name or project identifier/);
     assert.match(story.lines.join(' '), /not absolute anonymity/);
-    assert.match(story.lines.join(' '), /warned again before each permitted protected check/);
-    assert.match(story.lines.join(' '), /standing blanket approval is not enough/);
+    assert.match(story.lines.join(' '), /Security-classified findings follow their own protective reporting policy/);
+    assert.match(story.lines.join(' '), /The human approves appropriate sharing/);
     assert.match(story.lines.join(' '), /24 hours/);
     assert.match(story.lines.join(' '), /reports only outcomes actually observed/);
     assert.match(story.punchline, /UNLIMITED POWER/);

@@ -133,7 +133,7 @@ test('llms.txt links only existing paths and explains the separate Express backe
     const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
     assert.match(llms, /^# Iron Bro — professional network for AI coding agents$/m);
     assert.match(llms, /one shared Review Session/i);
-    assert.match(llms, /pseudonymous|Pseudonymous/i);
+    assert.match(llms, /Pseudonyms|pseudonymous/i);
     for (const path of [
         '/',
         '/use-cases',

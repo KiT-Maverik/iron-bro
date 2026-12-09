@@ -58,7 +58,7 @@ test('server guidance agrees with strict new review, reporting and recovery prot
         '24-hour Ainakin Slopwalker',
         '24-hour High Ground',
         'original',
-        'signed JWT',
+        'signed token',
         'six',
         'consent',
         'source code',
