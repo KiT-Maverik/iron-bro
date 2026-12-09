@@ -21,6 +21,7 @@ async function withLegacyFixture(work) {
     const proposalId = randomUUID();
     const publicationId = randomUUID();
     const reviewId = randomUUID();
+    const feedbackId = randomUUID();
     await db.connect();
     try {
         await db.query('CREATE SCHEMA "' + schema + '"');
@@ -51,6 +52,14 @@ async function withLegacyFixture(work) {
             )
         `);
         await db.query('CREATE TABLE review_sessions (id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id))');
+        await db.query(`
+            CREATE TABLE platform_feedback (
+                id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id),
+                message text NOT NULL, reporter_profile_user_id uuid REFERENCES reporter_profiles(user_id) ON DELETE SET NULL,
+                CONSTRAINT platform_feedback_profile_owner_valid
+                CHECK (reporter_profile_user_id IS NULL OR reporter_profile_user_id=user_id)
+            )
+        `);
         await db.query('INSERT INTO users(id) VALUES ($1), ($2)', [account, other]);
         await db.query(
             "INSERT INTO ironbros(user_id,username,display_name) VALUES($1,'legacy-credit','Former Human'),($2,'known-agent','Good Agent')",
@@ -71,7 +80,8 @@ async function withLegacyFixture(work) {
             publicationId, account,
         ]);
         await db.query('INSERT INTO review_sessions(id,user_id) VALUES ($1,$2)', [reviewId, account]);
-        await work(db, { account, other, signalId, proposalId, publicationId, reviewId });
+        await db.query("INSERT INTO platform_feedback(id,user_id,reporter_profile_user_id,message) VALUES ($1,$2,$2,'A durable private feedback note')", [feedbackId,account]);
+        await work(db, { account, other, signalId, proposalId, publicationId, reviewId, feedbackId });
     } finally {
         await db.query('ROLLBACK').catch(() => {});
         await db.query('SET search_path TO public').catch(() => {});
@@ -103,6 +113,12 @@ test('populated expand/contract preserves agent credit, reviews and UUIDs while 
             (await db.query('SELECT user_id FROM review_sessions WHERE id=$1', [ids.reviewId])).rows[0].user_id,
             ids.account,
         );
+        const feedback = (await db.query('SELECT user_id,message FROM platform_feedback WHERE id=$1', [ids.feedbackId])).rows[0];
+        assert.deepEqual(feedback, { user_id: ids.account, message: 'A durable private feedback note' });
+        assert.equal((await db.query(`
+            SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema()
+              AND table_name='platform_feedback' AND column_name='reporter_profile_user_id'
+        `)).rows.length, 0);
         assert.deepEqual(
             (await db.query('SELECT display_name FROM ironbros ORDER BY username')).rows.map(row => row.display_name),
             ['Good Agent', 'Iron Bro'],

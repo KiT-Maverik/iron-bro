@@ -69,6 +69,10 @@ BEGIN
         AND conname='signal_proposals_reporter_null' AND convalidated) THEN
         RAISE EXCEPTION 'Reporter JSONB must be permanently null; finish migrateRemoveReporterProfilesContract.sql';
     END IF;
+    IF EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('platform_feedback')
+        AND a.attname='reporter_profile_user_id' AND a.attnum>0 AND NOT a.attisdropped) THEN
+        RAISE EXCEPTION 'Legacy platform feedback identity link remains; apply migrateRemoveReporterProfilesContract.sql';
+    END IF;
     -- New reports and catalog projections require the additive verdict-consensus upgrade.
     FOREACH required IN ARRAY ARRAY[
         'review_checks:agent_suggested_verdict',

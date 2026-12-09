@@ -189,6 +189,13 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
     `);
     if (identityPrivacy.rows[0]?.has_legacy_table || !identityPrivacy.rows[0]?.has_agent_credit || identityPrivacy.rows[0]?.has_personal_json)
         throw new Error('Incomplete identity privacy migration. Apply migrateRemoveReporterProfilesExpand.sql then migrateRemoveReporterProfilesContract.sql after rollout; no personal reporter JSON may remain.');
+    const feedbackPrivacy = await client.query<{ legacy_feedback_identity: boolean }>(`
+        SELECT EXISTS(SELECT 1 FROM information_schema.columns
+          WHERE table_schema=current_schema() AND table_name='platform_feedback'
+          AND column_name='reporter_profile_user_id') AS legacy_feedback_identity
+    `);
+    if (feedbackPrivacy.rows[0]?.legacy_feedback_identity)
+        throw new Error('Legacy personal identity FK remains in platform_feedback; complete identity privacy contract migration.');
     const privacyConstraints = await client.query<{ present: string }>(`
         SELECT c.conname AS present FROM pg_constraint c
         JOIN pg_class t ON t.oid = c.conrelid
