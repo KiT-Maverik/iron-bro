@@ -130,6 +130,36 @@ export async function verifyDatabaseConnection() {
             'Incomplete signal threshold schema: apply the additive threshold policy migration before deployment.',
         );
     }
+
+    // The check-level DATE migration and its anonymous fact view must be fully
+    // installed before any new reporting or live-storage anonymization is served.
+    const privacy = await postgres.pool.query<{ ready: boolean }>(`
+        SELECT
+            to_regclass('anonymous_review_checks') IS NOT NULL
+            AND to_regclass('review_anonymization_consents') IS NOT NULL
+            AND to_regclass('review_anonymization_receipts') IS NOT NULL
+            AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_checks')
+                AND a.attname='served_on' AND a.atttypid='date'::regtype AND a.attnotnull
+                AND a.attnum>0 AND NOT a.attisdropped)
+            AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('ironbros')
+                AND a.attname='anonymization_delay' AND a.attnotnull AND a.attnum>0 AND NOT a.attisdropped)
+            AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_sessions')
+                AND a.attname='closed_at' AND a.attnum>0 AND NOT a.attisdropped)
+            AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass('review_sessions')
+                AND a.attname='anonymize_at' AND a.attnum>0 AND NOT a.attisdropped)
+            AND EXISTS (SELECT 1 FROM pg_trigger tr
+                WHERE tr.tgrelid=to_regclass('review_sessions')
+                AND tr.tgname='review_sessions_snapshot_anonymization' AND tr.tgenabled <> 'D')
+            AND position('anonymous_review_checks' in
+                coalesce(pg_get_viewdef(to_regclass('signal_revision_check_counts')), '')) > 0
+            AS ready
+    `);
+    if (!privacy.rows[0]?.ready) {
+        throw new Error(
+            'Incomplete review anonymization schema: apply migrateReviewAnonymization.sql ' +
+            'after signal revisions before deploying report/MCP code.',
+        );
+    }
     if (!state.setTypeColumn || !state.setTypeCheck) {
         throw new Error(
             'Incomplete signal set schema: signal_sets.type must be NOT NULL with signal_sets_type_valid CHECK. ' +
