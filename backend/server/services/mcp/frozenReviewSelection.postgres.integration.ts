@@ -168,7 +168,7 @@ before(async () => {
 after(async () => {
     try {
         if (!ids.users.length) return;
-        await db.delete(SignalDeliveries_Table).where(inArray(SignalDeliveries_Table.userId, ids.users));
+        // Session CASCADE cleans deliveries, checks, idempotency and report intents.
         await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, ids.users));
         await db.delete(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.userId, ids.users));
         await db.delete(PrivateSignalSets_Table).where(inArray(PrivateSignalSets_Table.userId, ids.users));
@@ -954,7 +954,6 @@ test('assignment FK, frozen bounds and non-overlap are enforced by PostgreSQL', 
     );
     await assert.rejects(
         db.insert(SignalDeliveries_Table).values({
-            userId: owner,
             reviewSessionId: a.reviewSessionId,
             agentAssignmentId: bId,
             idempotencyKey: randomUUID(),

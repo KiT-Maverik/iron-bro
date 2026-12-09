@@ -20,6 +20,7 @@ import {
     SignalSetMembers_Table,
     Subscriptions_Table,
     SignalDeliveries_Table,
+    SignalDeliveryOwnerKeys_Table,
     ReviewChecks_Table,
     ReviewSessionStatistics_Table,
     ReviewSessions_Table,
@@ -433,16 +434,24 @@ test('pre-v2 pending deliveries without frozen positions recover with a stable t
         .values({ userId: owner.id, createdTier: 'premium', visibility: 'private' })
         .returning({ id: ReviewSessions_Table.id });
     assert.ok(review);
-    const [delivery] = await db
-        .insert(SignalDeliveries_Table)
-        .values({
+    const deliveryKey = randomUUID();
+    const [delivery] = await db.transaction(async (tx) => {
+        const [created] = await tx
+            .insert(SignalDeliveries_Table)
+            .values({
+                reviewSessionId: review.id,
+                idempotencyKey: deliveryKey,
+                issuanceFingerprint: 'a'.repeat(64),
+                isPremium: true,
+            })
+            .returning({ id: SignalDeliveries_Table.id });
+        if (created) await tx.insert(SignalDeliveryOwnerKeys_Table).values({
             userId: owner.id,
-            reviewSessionId: review.id,
-            idempotencyKey: randomUUID(),
-            issuanceFingerprint: 'a'.repeat(64),
-            isPremium: true,
-        })
-        .returning({ id: SignalDeliveries_Table.id });
+            idempotencyKey: deliveryKey,
+            signalDeliveryId: created.id,
+        });
+        return [created];
+    });
     assert.ok(delivery);
     // Both IDs also appear in other frozen sessions. Joining only by signalId
     // would accidentally borrow their positions or duplicate the legacy rows.
