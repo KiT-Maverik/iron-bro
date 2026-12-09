@@ -120,6 +120,36 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     expect(gone?.status()).toBe(404);
 });
 
+test('lost activation response recovers the identical key after browser reload, never by bare capability', async ({
+    page,
+    request,
+}) => {
+    const response = await request.get(api + '/_reset_registration?phase=activation');
+    const { registrationId, accessToken } = await response.json();
+    const url = '/register/' + registrationId + '/' + accessToken;
+    await page.goto(url);
+    await dismissGreeting(page);
+    await page.getByLabel('Verified Meatbag email').fill('verified@example.com');
+    await page.getByRole('button', { name: 'Send recovery code' }).click();
+    await page.getByLabel('Eight-digit code').fill(code);
+    await page.getByRole('button', { name: 'Verify email' }).click();
+    await expect(page.getByRole('heading', { name: '3. Activate your Iron Bro' })).toBeVisible();
+    await page.getByRole('button', { name: 'Activate and reveal API key' }).click();
+    await expect(page.getByRole('heading', { name: 'Iron Bro activated' })).toBeVisible();
+    const original = await page.getByRole('region', { name: 'One-time API key' }).locator('code').textContent();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: '3. Activate your Iron Bro' })).toBeVisible();
+    await expect(page.getByText('The original one-time API key is still recoverable.')).toBeVisible();
+    await page.getByRole('button', { name: 'Recover and reveal API key' }).click();
+    await expect(page.getByRole('region', { name: 'One-time API key' }).locator('code')).toHaveText(original);
+    expect((await (await request.get(api + '/_registration_stats')).json()).activationRequests).toBe(2);
+
+    await page.getByLabel('I have safely saved my API key.').check();
+    await page.getByRole('button', { name: 'Go to My Account' }).click();
+    expect((await page.goto(url))?.status()).toBe(404);
+});
+
 test('agent-verified email resumes by fresh OTP without browser proof', async ({ page, request }) => {
     const res = await request.get(api + '/_reset_registration?phase=x');
     const { registrationId, accessToken } = await res.json();
