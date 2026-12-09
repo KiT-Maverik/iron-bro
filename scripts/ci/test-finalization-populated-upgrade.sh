@@ -117,6 +117,34 @@ done
 # Install current source affiliation guards after the forward-only consolidation.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
 
+# This separate CI fixture deliberately retains historical paid/review user records
+# to regression-test UNRELATED data migrations. It is not a supported production
+# legacy-user registration migration. Never run removeLegacyRegistration.sql on
+# it: that operator script correctly aborts while users still exist.
+# Retire only proven-empty V1 browser credential tables in THIS disposable CI DB;
+# reject any credentials rather than invent a cross-version login migration.
+psql "$upgrade_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+DO $obsolete$
+DECLARE relation text; present boolean;
+BEGIN
+    FOREACH relation IN ARRAY ARRAY[
+        'agent_claims','registration_flows','review_web_login_codes','review_web_sessions'
+    ] LOOP
+        IF to_regclass(relation) IS NOT NULL THEN
+            EXECUTE format('SELECT EXISTS (SELECT 1 FROM %I LIMIT 1)', relation) INTO present;
+            IF present THEN
+                RAISE EXCEPTION 'Historical CI fixture cannot discard populated obsolete auth table %', relation;
+            END IF;
+        END IF;
+    END LOOP;
+END;
+$obsolete$;
+DROP TABLE IF EXISTS registration_flows;
+DROP TABLE IF EXISTS agent_claims;
+DROP TABLE IF EXISTS review_web_sessions;
+DROP TABLE IF EXISTS review_web_login_codes;
+SQL
+
 # Strict canonical readiness and persisted data invariants after the upgrade.
 psql "$upgrade_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
 DATABASE_URL="$upgrade_url" npm run -w @iron-bro/db db:verify
