@@ -215,6 +215,13 @@ export async function anonymizeReviewSession(
 /** Deployed scheduler invokes this idempotent worker; multiple replicas skip locked rows. */
 export async function anonymizeDueClosedReviews(max = 25): Promise<number> {
     ledger();
+    // Both tables are operational aids, NOT the independent restore ledger.
+    // Manual retries are supported for one week; old hashes are not retained
+    // indefinitely. Consent capabilities themselves expire after five minutes.
+    await postgres.pool.query('DELETE FROM review_anonymization_consents WHERE expires_at < now()');
+    await postgres.pool.query(
+        "DELETE FROM review_anonymization_receipts WHERE created_at < now() - interval '7 days'",
+    );
     let total = 0;
     for (let index = 0; index < max; index++) {
         const didWork = await transaction(async (client) => {

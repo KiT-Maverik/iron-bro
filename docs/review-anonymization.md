@@ -78,3 +78,13 @@ review and a populated migration, fault-injection, multi-worker and PITR
 restore drill are release requirements before exposing this feature.
 
 Keep the HMAC secret stable for the entire ledger/backup retention horizon. Rotating it without an authenticated key-version migration makes old tombstones unmatchable and must block startup until reconciled.
+
+## Operational token minimization
+
+The periodic retention worker also removes expired one-time human consent
+capabilities and prunes HMAC-only manual idempotency receipts after seven days.
+Retry the same deliberate manual request within that window; a later retry
+against an already-deleted session correctly receives not-found. These receipt
+hashes are separate from the **independent restore tombstones**, which must
+remain available for the full backup/PITR recovery horizon and are never
+removed by the worker.
