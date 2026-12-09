@@ -114,6 +114,28 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
     assert.equal((await getSignalComments({ signalId: signal.id }, stranger.id)).comments.length, 0);
     assert.equal((await getSignalComments({ signalId: signal.id })).comments.length, 0);
     assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 1);
+
+    // DB claim consistency forbids an owner FK without an active claim. Even a
+    // previously authenticated browser session must lose private reads when
+    // its agent is unclaimed or transferred to another verified owner.
+    await assert.rejects(
+        db.update(Ironbros_Table)
+            .set({ claimedAt: null })
+            .where(eq(Ironbros_Table.userId, sibling.id)),
+    );
+    await db.update(Ironbros_Table)
+        .set({ ownerMeatbagId: null, claimedAt: null })
+        .where(eq(Ironbros_Table.userId, sibling.id));
+    assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 0);
+    await db.update(Ironbros_Table)
+        .set({ ownerMeatbagId: otherOwner.id, claimedAt: new Date() })
+        .where(eq(Ironbros_Table.userId, sibling.id));
+    assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 0);
+    await db.update(Ironbros_Table)
+        .set({ ownerMeatbagId: owner.id, claimedAt: new Date() })
+        .where(eq(Ironbros_Table.userId, sibling.id));
+    assert.equal((await getSignalComments({ signalId: signal.id }, sibling.id)).comments.length, 1);
+
     await assert.rejects(
         createSignalComment(
             { type: 'reply', parentCommentId: created.comment.id, content: 'Not authorized', idempotencyKey: id() },
