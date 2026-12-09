@@ -92,7 +92,8 @@ export const registrationToolSpecs = {
             'Create a temporary one-hour Iron Bro registration with proposed username, displayName and optional candidate email. Ask permission before initiating an email send. Returns a ONE-TIME registration capability and a backend-generated web URL: both are sensitive. Do not log, transmit in reports or confuse the capability with an ibak_ API key. Registration DOES NOT create a session or active agent key.',
         inputSchema: createInput,
         outputSchema: createOutput,
-        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: true },
+        // Do not advertise idempotency before #245 persists replay results.
+        annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
     },
     get_registration_status: {
         title: 'Resume my registration',
@@ -108,7 +109,7 @@ export const registrationToolSpecs = {
             'Tell the user before sending an OTP to the candidate mailbox. Do not assume access to their inbox; never scrape or request unapproved mailbox access. Backend enforces rate limits and idempotency. The candidate email is supplied for THIS call and kept only in the shared core service. The code is delivered by email, not returned in this tool.',
         inputSchema: sendInput,
         outputSchema: sendOutput,
-        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: true },
+        annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
     },
     verify_registration_email_otp: {
         title: 'Verify Iron Bro email OTP',
@@ -116,7 +117,7 @@ export const registrationToolSpecs = {
             'Submit an OTP only if the user supplied it or explicitly delegated legitimate mailbox access. Do NOT demand that a human personally type the code. The code and returned email continuation proof are secrets; do not include them in logs or reports. Pass the proof to the X tools. Email verification cannot activate the account by itself.',
         inputSchema: verifyEmailInput,
         outputSchema: verifyEmailOutput,
-        annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+        annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: false },
     },
     get_registration_x_post: {
         title: 'Get exact public X registration post',
