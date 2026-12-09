@@ -77,13 +77,7 @@ export const SaveReviewProfile_Input_Schema = z
             .positive()
             .optional()
             .describe('Required when updating: reject concurrent edits if revision differs.'),
-        name: z
-            .string()
-            .trim()
-            .min(1)
-            .max(120)
-            .regex(safeDisplayNamePattern)
-            .describe('Private profile display name.'),
+        name: z.string().trim().min(1).max(120).regex(safeDisplayNamePattern).describe('Private profile display name.'),
         description: z
             .string()
             .trim()
