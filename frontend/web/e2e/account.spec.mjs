@@ -33,7 +33,10 @@ async function duplicateClick(page, name, first = true) {
     });
 }
 
-test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF', async ({ page, request }) => {
+test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF', async ({
+    page,
+    request,
+}) => {
     await page.goto('/account');
     await expect(page).toHaveURL(/\/login/);
     const anonymous = await request.get(siteOrigin + '/api/account/keys');
@@ -52,7 +55,11 @@ test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner cre
     expect((await stats(request)).keyCreates).toBe(0);
 });
 
-test('same-tick Generate activates exactly once; secret is copied and acknowledged', async ({ page, request, context }) => {
+test('same-tick Generate activates exactly once; secret is copied and acknowledged', async ({
+    page,
+    request,
+    context,
+}) => {
     await ownerSession(page);
     await page.goto('/account/api-keys');
     await expect(page.getByRole('heading', { name: 'API Keys', exact: true })).toBeVisible();
@@ -60,7 +67,11 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: siteOrigin });
     await duplicateClick(page, 'Generate new API key');
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
-    const secret = await page.locator('code').filter({ hasText: /^ibak_/ }).last().innerText();
+    const secret = await page
+        .locator('code')
+        .filter({ hasText: /^ibak_/ })
+        .last()
+        .innerText();
     expect(secret).toMatch(/^ibak_[A-Za-z0-9_-]{43}$/);
     await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeDisabled();
     const values = await stats(request);
@@ -125,7 +136,10 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
     await ack(page);
 });
 
-test('password set/remove refreshes the owner-backed UI, real logout invalidates the server session', async ({ page, request }) => {
+test('password set/remove refreshes the owner-backed UI, real logout invalidates the server session', async ({
+    page,
+    request,
+}) => {
     await ownerSession(page);
     await page.goto('/account/security');
     await confirmEmail(page);
@@ -148,7 +162,9 @@ test('password set/remove refreshes the owner-backed UI, real logout invalidates
     expect(backend.status()).toBe(401);
 });
 
-test('cabinet retains owned review links and keyboard/mobile navigation without horizontal overflow', async ({ page }) => {
+test('cabinet retains owned review links and keyboard/mobile navigation without horizontal overflow', async ({
+    page,
+}) => {
     await ownerSession(page);
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/account/ironbros');
@@ -160,7 +176,8 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     expect(keyboard).toBe(true);
     await page.goto('/account/reviews');
     await expect(page.getByRole('link', { name: 'Only owned review' })).toHaveAttribute(
-        'href', '/account/reviews/44444444-4444-4444-8444-444444444444',
+        'href',
+        '/account/reviews/44444444-4444-4444-8444-444444444444',
     );
     await expect(page.getByText('Private foreign review')).toHaveCount(0);
 });

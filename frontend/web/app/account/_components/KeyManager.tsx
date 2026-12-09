@@ -51,7 +51,9 @@ export function KeyManager({ agents, keys, initialAgent }: { agents: Agent[]; ke
             return;
         }
         const idempotencyKey =
-            pendingRef.current?.action === action && pendingRef.current.ironbroId === selected && pendingRef.current.credentialId === credentialId
+            pendingRef.current?.action === action &&
+            pendingRef.current.ironbroId === selected &&
+            pendingRef.current.credentialId === credentialId
                 ? pendingRef.current.idempotencyKey
                 : crypto.randomUUID();
         const attempt = { action, credentialId, ironbroId: selected, idempotencyKey };

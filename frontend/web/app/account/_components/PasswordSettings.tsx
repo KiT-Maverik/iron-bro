@@ -6,7 +6,9 @@ import styles from '../account.module.css';
 export function PasswordSettings({ email, hasPassword }: { email: string; hasPassword: boolean }) {
     const router = useRouter();
     const [passwordEnabled, setPasswordEnabled] = useState(hasPassword);
-    useEffect(() => { setPasswordEnabled(hasPassword); }, [hasPassword]);
+    useEffect(() => {
+        setPasswordEnabled(hasPassword);
+    }, [hasPassword]);
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
     const [busy, setBusy] = useState(false);

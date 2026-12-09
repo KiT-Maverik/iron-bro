@@ -39,19 +39,24 @@ function read(resource: string, query = '', headers: Record<string, string> = {}
     });
 }
 const good = async () => Response.json(keyData);
-const never = async (): Promise<Response> => { throw new Error('Backend must not be called'); };
+const never = async (): Promise<Response> => {
+    throw new Error('Backend must not be called');
+};
 
 test('actual Next BFF rejects agent-only, anonymous and wrong Origin before any upstream call', async () => {
     for (const cookies of ['', 'ironbro_agent_session=' + agent, 'authorization=' + agent]) {
         const result = await handleAccountMutation(
             mutation('generate', { ironbroId, idempotencyKey }, { cookie: cookies }),
-            context('generate'), deps(never),
+            context('generate'),
+            deps(never),
         );
         assert.equal(result.status, 401);
         assert.match(result.headers.get('cache-control') ?? '', /private, no-store/);
     }
     const ownerless = await handleAccountRead(
-        read('keys', '', { cookie: 'ironbro_agent_session=' + agent }), resourceContext('keys'), deps(never),
+        read('keys', '', { cookie: 'ironbro_agent_session=' + agent }),
+        resourceContext('keys'),
+        deps(never),
     );
     assert.equal(ownerless.status, 401);
     for (const headers of [
@@ -62,7 +67,9 @@ test('actual Next BFF rejects agent-only, anonymous and wrong Origin before any 
         { 'sec-fetch-site': 'same-site' },
     ]) {
         const response = await handleAccountMutation(
-            mutation('generate', { ironbroId, idempotencyKey }, headers), context('generate'), deps(never),
+            mutation('generate', { ironbroId, idempotencyKey }, headers),
+            context('generate'),
+            deps(never),
         );
         assert.equal(response.status, 403);
         assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
@@ -79,13 +86,19 @@ test('actual Next BFF enforces bounded form, type, strict UUIDs and no duplicate
         { ironbroId, idempotencyKey, unexpected: 'foo' },
         { ironbroId },
     ]) {
-        assert.equal((await handleAccountMutation(mutation('generate', values), context('generate'), deps(never))).status, 400);
+        assert.equal(
+            (await handleAccountMutation(mutation('generate', values), context('generate'), deps(never))).status,
+            400,
+        );
     }
     const duplicateBody = new NextRequest(origin + '/api/account/keys/generate', {
         method: 'POST',
         headers: { origin, cookie: ownerCookie + '=' + owner, 'content-type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams([['ironbroId', ironbroId], ['idempotencyKey', idempotencyKey],
-            ['idempotencyKey', idempotencyKey]]),
+        body: new URLSearchParams([
+            ['ironbroId', ironbroId],
+            ['idempotencyKey', idempotencyKey],
+            ['idempotencyKey', idempotencyKey],
+        ]),
     });
     assert.equal((await handleAccountMutation(duplicateBody, context('generate'), deps(never))).status, 400);
     assert.equal((await handleAccountMutation(mutation('other'), context('other'), deps(never))).status, 404);
@@ -100,8 +113,12 @@ test('BFF produces no-store secret delivery only on generate/rotate and strips b
         return Response.json({ ...keyData, unexpected: 'server-only' });
     };
     for (const action of ['generate', 'rotate', 'revoke', 'ack']) {
-        const input = action === 'generate' ? { ironbroId, idempotencyKey }
-            : action === 'ack' ? { credentialId, idempotencyKey } : params;
+        const input =
+            action === 'generate'
+                ? { ironbroId, idempotencyKey }
+                : action === 'ack'
+                  ? { credentialId, idempotencyKey }
+                  : params;
         const result = await handleAccountMutation(mutation(action, input), context(action), deps(backend));
         assert.equal(result.status, 200);
         assert.equal(result.headers.get('cache-control'), 'private, no-store');
@@ -116,8 +133,14 @@ test('BFF produces no-store secret delivery only on generate/rotate and strips b
     assert.equal(calls.length, 4);
     for (const call of calls) {
         assert.equal(call.bearer, owner);
-        assert.deepEqual(call.body, call.path.endsWith('/generate') ? { ironbroId, idempotencyKey } :
-            call.path.endsWith('/ack') ? { credentialId, idempotencyKey } : params);
+        assert.deepEqual(
+            call.body,
+            call.path.endsWith('/generate')
+                ? { ironbroId, idempotencyKey }
+                : call.path.endsWith('/ack')
+                  ? { credentialId, idempotencyKey }
+                  : params,
+        );
         assert.match(call.path, /^\/api\/web\/owner\/keys\//);
     }
 });
@@ -125,7 +148,8 @@ test('BFF produces no-store secret delivery only on generate/rotate and strips b
 test('backend error codes and transport failures never echo key, digest or owner token', async () => {
     for (const status of [401, 403, 404, 409, 503]) {
         const response = await handleAccountMutation(
-            mutation('rotate'), context('rotate'),
+            mutation('rotate'),
+            context('rotate'),
             deps(async () => Response.json({ apiKey, token: owner, keyHash: 'h'.repeat(64) }, { status })),
         );
         assert.equal(response.status, status);
@@ -133,24 +157,39 @@ test('backend error codes and transport failures never echo key, digest or owner
         for (const unsafe of [apiKey, owner, 'h'.repeat(64)]) assert.ok(!serialized.includes(unsafe));
         assert.equal(response.headers.get('cache-control'), 'private, no-store');
     }
-    const disconnected = await handleAccountMutation(mutation('generate'), context('generate'), deps(
-        async () => { throw new Error('Private secret ' + apiKey); },
-    ));
+    const disconnected = await handleAccountMutation(
+        mutation('generate'),
+        context('generate'),
+        deps(async () => {
+            throw new Error('Private secret ' + apiKey);
+        }),
+    );
     assert.equal(disconnected.status, 503);
     assert.ok(!(await disconnected.text()).includes(apiKey));
 });
 
 test('read BFF strips raw secret and key hash from owner-scoped metadata, rejects foreign errors', async () => {
     const readKeys = await handleAccountRead(
-        read('keys', '?ironbroId=' + ironbroId), resourceContext('keys'),
+        read('keys', '?ironbroId=' + ironbroId),
+        resourceContext('keys'),
         deps(async (path, _body, token) => {
             assert.equal(token, owner);
             assert.ok(path.includes('ironbroId='));
-            return Response.json({ keys: [{
-                id: credentialId, ironbroId, keyPrefix: 'ibak_XXXX',
-                scopes: ['ironbro:mcp'], createdAt: new Date().toISOString(),
-                expiresAt: null, revokedAt: null, apiKey, keyHash: 'h'.repeat(64),
-            }] });
+            return Response.json({
+                keys: [
+                    {
+                        id: credentialId,
+                        ironbroId,
+                        keyPrefix: 'ibak_XXXX',
+                        scopes: ['ironbro:mcp'],
+                        createdAt: new Date().toISOString(),
+                        expiresAt: null,
+                        revokedAt: null,
+                        apiKey,
+                        keyHash: 'h'.repeat(64),
+                    },
+                ],
+            });
         }),
     );
     assert.equal(readKeys.status, 200);
@@ -158,12 +197,19 @@ test('read BFF strips raw secret and key hash from owner-scoped metadata, reject
     assert.ok(!text.includes(apiKey));
     assert.ok(!text.includes('h'.repeat(64)));
     assert.equal(readKeys.headers.get('cache-control'), 'private, no-store');
-    const unknown = await handleAccountRead(read('keys', '?ironbroId=' + ironbroId), resourceContext('keys'),
-        deps(async () => Response.json({ internalEmail: 'secret@ironbro.dev' }, { status: 404 })));
+    const unknown = await handleAccountRead(
+        read('keys', '?ironbroId=' + ironbroId),
+        resourceContext('keys'),
+        deps(async () => Response.json({ internalEmail: 'secret@ironbro.dev' }, { status: 404 })),
+    );
     assert.equal(unknown.status, 404);
     assert.ok(!(await unknown.text()).includes('secret@ironbro.dev'));
     assert.equal((await handleAccountRead(read('unknown'), resourceContext('unknown'), deps(never))).status, 404);
-    assert.equal((await handleAccountRead(read('keys', '?cursor=' + idempotencyKey), resourceContext('keys'), deps(never))).status, 400);
+    assert.equal(
+        (await handleAccountRead(read('keys', '?cursor=' + idempotencyKey), resourceContext('keys'), deps(never)))
+            .status,
+        400,
+    );
 });
 
 test('ambiguous response can be retried with identical key UUID without a second credential', async () => {
@@ -178,8 +224,16 @@ test('ambiguous response can be retried with identical key UUID without a second
         }
         return Response.json(stored);
     };
-    const response1 = await handleAccountMutation(mutation('generate', { ironbroId, idempotencyKey }), context('generate'), deps(backend));
-    const response2 = await handleAccountMutation(mutation('generate', { ironbroId, idempotencyKey }), context('generate'), deps(backend));
+    const response1 = await handleAccountMutation(
+        mutation('generate', { ironbroId, idempotencyKey }),
+        context('generate'),
+        deps(backend),
+    );
+    const response2 = await handleAccountMutation(
+        mutation('generate', { ironbroId, idempotencyKey }),
+        context('generate'),
+        deps(backend),
+    );
     assert.equal(response1.status, 503);
     assert.deepEqual(await response2.json(), keyData);
     assert.deepEqual(received, [idempotencyKey, idempotencyKey]);
