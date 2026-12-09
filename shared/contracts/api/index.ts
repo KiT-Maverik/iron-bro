@@ -84,3 +84,4 @@ export * from './webReviews';
 export * from './reviewExport';
 
 export * from './safeguardPolicies';
+export * from './anonymizationPreference';

@@ -5,10 +5,10 @@ import { z } from 'zod';
 
 export const FLOW_COOKIE = 'ironbro_stepup_flow';
 const FLOW_SECONDS = 5 * 60;
-export type StepUpAction = 'security-grant' | 'safeguard-update';
+export type StepUpAction = 'security-grant' | 'safeguard-update' | 'anonymization-update';
 const schema = z
     .object({
-        action: z.enum(['security-grant', 'safeguard-update']),
+        action: z.enum(['security-grant', 'safeguard-update', 'anonymization-update']),
         payload: z.record(z.string(), z.unknown()),
         challengeId: z.uuid(),
         createdAt: z.number().int().positive(),
