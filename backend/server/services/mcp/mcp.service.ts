@@ -34,9 +34,9 @@ import {
     isSafeProtectedSecurityWithheld,
     securityAuthorizationPath,
     protectedSecurityWithheldCheckIds,
+    effectiveRequiresHumanApproval,
 } from '../security/securityReportPolicy.js';
 import { lockSafeguardPolicyOwner, readSafeguardOverrides } from '../security/safeguardPolicy.service.js';
-import { effectiveRequiresHumanApproval } from '../security/securityReportPolicy.js';
 import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
 import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
 import { autoCompleteFrozenReview } from './reviewSession.service.js';
