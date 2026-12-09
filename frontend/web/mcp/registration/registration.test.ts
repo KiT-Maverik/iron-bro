@@ -94,6 +94,7 @@ test('status, OTP and X tools use bounded step payloads without granting owner a
             case '/api/mcp/auth/registration/status':
                 return Response.json({ step: 'x', expiresAt: '2026-12-09T16:00:00.000Z', activationUrl });
             case '/api/mcp/auth/registration/email/send':
+                assert.equal(body.email, 'user@example.test');
                 assert.equal(body.idempotencyKey, idempotencyKey);
                 return Response.json({ sent: true });
             case '/api/mcp/auth/registration/email/verify':
@@ -112,10 +113,10 @@ test('status, OTP and X tools use bounded step payloads without granting owner a
     });
     for (const [name, args] of [
         ['get_registration_status', access],
-        ['send_registration_email_otp', { ...access, idempotencyKey }],
+        ['send_registration_email_otp', { ...access, idempotencyKey, email: 'user@example.test' }],
         ['verify_registration_email_otp', { ...access, idempotencyKey, code: '12345678' }],
-        ['get_registration_x_post', access],
-        ['verify_registration_x_post', { ...access, idempotencyKey, postId: '1234567890123456789' }],
+        ['get_registration_x_post', { ...access, proof }],
+        ['verify_registration_x_post', { ...access, proof, idempotencyKey, postId: '1234567890123456789' }],
     ] as const) {
         const result = await invokeRegistrationTool(name, args);
         assert.equal(result.isError, false, JSON.stringify(result));
@@ -163,7 +164,7 @@ test('reject malicious backend outputs and unsafe external or incomplete activat
 test('known provider/rate-limit errors are actionable while raw provider details stay private', async () => {
     setup(async () => Response.json({ code: 'X_PROVIDER_QUOTA', message: 'Bearer tok_very_secret' }, { status: 429 }));
     const response = await invokeRegistrationTool('verify_registration_x_post', {
-        ...access, idempotencyKey, postId: '123456789',
+        ...access, proof, idempotencyKey, postId: '1234567890',
     });
     assert.equal(resultBody(response).code, 'X_PROVIDER_QUOTA');
     assert.equal(resultBody(response).retryable, true);
