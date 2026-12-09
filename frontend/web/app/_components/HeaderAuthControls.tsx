@@ -105,8 +105,10 @@ export function HeaderAuthControls({
         if (!open || phase !== 'success') return;
         // Announce success before closing. Refresh SSR identity only after the
         // HttpOnly cookie has been committed by the same-origin BFF response.
-        router.refresh();
-        const close = window.setTimeout(() => dialog.current?.close(), 650);
+        const close = window.setTimeout(() => {
+            dialog.current?.close();
+            router.refresh();
+        }, 650);
         return () => window.clearTimeout(close);
     }, [open, phase, router]);
 
@@ -286,7 +288,8 @@ export function HeaderAuthControls({
                         if (inFlight.current) event.preventDefault();
                     }}
                     onClose={() => {
-                        if (inFlight.current) return;
+                        // Ignore Strict Mode effect cleanup if the dialog has reopened.
+                        if (dialog.current?.open || inFlight.current) return;
                         setOpen(false);
                         resetOtp();
                         trigger.current?.focus();
