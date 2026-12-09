@@ -26,4 +26,3 @@ export async function authBackend(path: string, body: unknown, token?: string): 
         signal: AbortSignal.timeout(8_000),
     });
 }
-
