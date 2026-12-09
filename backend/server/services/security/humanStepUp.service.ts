@@ -4,7 +4,7 @@ import { HumanStepups_Table, Ironbros_Table, Meatbags_Table, ReporterProfiles_Ta
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
-export type StepUpAction = 'security-grant' | 'identity-create' | 'identity-update' | 'identity-read';
+export type StepUpAction = 'security-grant' | 'safeguard-update' | 'identity-create' | 'identity-update' | 'identity-read';
 export interface StepUpContext {
     userId: string;
     sessionBearer: string;

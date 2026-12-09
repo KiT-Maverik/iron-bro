@@ -11,7 +11,6 @@ import {
     Signals_Table,
     SignalStatistics_Table,
     Users_Table,
-    ReporterProfiles_Table,
     syncReviewReportedState,
 } from '@iron-bro/db/restricted';
 import {
@@ -32,12 +31,12 @@ import { getReporterProfilePresence } from '../reporterProfile/reporterProfile.s
 import { recordReviewReport } from './reviewSessionStatistics.service.js';
 import { verifySecurityGrant } from '../security/securityReportJwt.js';
 import {
-    hasPersonalIdentity,
     isSafeProtectedSecurityWithheld,
     securityAuthorizationPath,
     protectedSecurityWithheldCheckIds,
-    SECURITY_SIGNAL_CATEGORY,
 } from '../security/securityReportPolicy.js';
+import { lockSafeguardPolicyOwner, readSafeguardOverrides } from '../security/safeguardPolicy.service.js';
+import { effectiveRequiresHumanApproval } from '../security/securityReportPolicy.js';
 import { classifyOrdinaryWithheld } from './ordinaryWithheld.service.js';
 import { decideLifecycleWarning, fingerprint } from './reviewLifecycleIntent.service.js';
 import { autoCompleteFrozenReview } from './reviewSession.service.js';
@@ -216,32 +215,19 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         if (input.checks.some((c) => !issued.has(c.signalId))) {
             throw new McpHttpError(400, 'UNKNOWN_CHECK', 'Report references a signal not issued in this review');
         }
-        // Security category and personal identity must be derived from trusted DB rows,
-        // never inferred from an agent's declaration. The whole classification is read
-        // before any report, statistics, or delivery-context mutation.
-        const [identity] = await tx
-            .select({
-                firstName: ReporterProfiles_Table.firstName,
-                lastName: ReporterProfiles_Table.lastName,
-                linkedinId: ReporterProfiles_Table.linkedinId,
-                updatedAt: ReporterProfiles_Table.updatedAt,
-            })
-            .from(ReporterProfiles_Table)
-            .where(eq(ReporterProfiles_Table.userId, userId))
-            .for('share')
-            .limit(1);
-        const isIdentified = hasPersonalIdentity(identity);
+        // Derive categories from trusted published issued signal records, never
+        // MCP flags. Lock the owner row before policy reads: policy updates
+        // serialize with report enforcement even when no override row exists.
+        await lockSafeguardPolicyOwner(tx, userId, 'share');
+        const overrides = await readSafeguardOverrides(tx, userId);
         const issuedCategories = await tx
-            .select({
-                signalId: ReviewChecks_Table.signalId,
-                category: Signals_Table.category,
-            })
+            .select({ signalId: ReviewChecks_Table.signalId, category: Signals_Table.category })
             .from(ReviewChecks_Table)
             .innerJoin(Signals_Table, eq(ReviewChecks_Table.signalId, Signals_Table.id))
             .where(eq(ReviewChecks_Table.signalDeliveryId, session.id));
         const categories = new Map(issuedCategories.map((item) => [item.signalId, item.category]));
 
-        const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks);
+        const protectedWithheldIds = protectedSecurityWithheldCheckIds(categories, input.checks, overrides);
         // A security withheld result can bypass the ordinary withholding gate,
         // but only its checked outcome placeholders. Independent signal-feedback
         // withholding and projectContext facets remain ordinary disclosures.
@@ -256,22 +242,15 @@ export async function saveReport(raw: ReportApi_Request, userId: string): Promis
         }
         const capability = verifySecurityGrant(input.securityAuthorizationToken);
         const scopedGrant =
-            isIdentified &&
-            identity &&
-            capability &&
-            capability.sub === userId &&
-            capability.requestId === session.id &&
-            capability.identityVersion === identity.updatedAt.getTime()
+            capability && capability.sub === userId && capability.requestId === session.id
                 ? new Set(capability.signalIds)
                 : new Set<string>();
         const blockedSignalIds = input.checks
-            .filter(
-                (check) =>
-                    isIdentified &&
-                    categories.get(check.signalId) === SECURITY_SIGNAL_CATEGORY &&
-                    issued.get(check.signalId)?.checkStatus === 'served' &&
-                    check.checkStatus !== 'withheld' &&
-                    !scopedGrant.has(check.signalId),
+            .filter((check) =>
+                effectiveRequiresHumanApproval(categories.get(check.signalId) ?? '', overrides) &&
+                issued.get(check.signalId)?.checkStatus === 'served' &&
+                check.checkStatus !== 'withheld' &&
+                !scopedGrant.has(check.signalId),
             )
             .map((check) => check.signalId);
         const blockedSet = new Set(blockedSignalIds);

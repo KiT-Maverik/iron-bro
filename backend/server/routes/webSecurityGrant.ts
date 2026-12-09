@@ -3,6 +3,11 @@ import { z } from 'zod';
 import { requireWebSession, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
+import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
+import {
+    WebSafeguardPolicy_UpdateRequest_Schema,
+    WebSafeguardPolicies_Response_Schema,
+} from '@iron-bro/contracts/api';
 import {
     currentIdentityVersion,
     ensureStepUpSupported,
@@ -35,6 +40,12 @@ const stepUpChallengeRequest = z.discriminatedUnion('action', [
         .object({
             action: z.literal('security-grant'),
             payload: grantRequest,
+        })
+        .strict(),
+    z
+        .object({
+            action: z.literal('safeguard-update'),
+            payload: WebSafeguardPolicy_UpdateRequest_Schema,
         })
         .strict(),
     z
@@ -89,6 +100,10 @@ webSecurityGrantRouter.post(
     endpoint(async (req) => {
         const { action, payload } = stepUpChallengeRequest.parse(req.body);
         await ensureStepUpSupported(req.webUserId!);
+        if (action === 'safeguard-update') {
+            // Validate the verified human owns this Iron Bro before issuing the OTP.
+            await listSafeguardPolicies(req.webUserId!);
+        }
         if (action === 'security-grant') {
             const { signals } = await getEligibleSecurityGrantSignals(payload.requestId, req.webUserId!);
             const available = new Set(signals.map((item) => item.signalId));
@@ -150,6 +165,29 @@ webSecurityGrantRouter.post(
             payload,
             identityVersion: version,
         });
-        return createSecurityGrant(payload.requestId, payload.signalIds, req.webUserId!, version);
+        return createSecurityGrant(payload.requestId, payload.signalIds, req.webUserId!);
+    }),
+);
+
+/** Stable contract for #242. A web/MCP-derived bearer alone cannot change settings. */
+webSecurityGrantRouter.get(
+    '/api/web/security/safeguards',
+    endpoint(async (req) =>
+        WebSafeguardPolicies_Response_Schema.parse(await listSafeguardPolicies(req.webUserId!)),
+    ),
+);
+webSecurityGrantRouter.put(
+    '/api/web/security/safeguards',
+    endpoint(async (req) => {
+        const payload = WebSafeguardPolicy_UpdateRequest_Schema.parse(req.body);
+        await ensureStepUpSupported(req.webUserId!);
+        await requireHumanStepUp(stepUpToken(req), {
+            userId: req.webUserId!,
+            sessionBearer: webSessionBearer(req),
+            action: 'safeguard-update',
+            payload,
+            identityVersion: await currentIdentityVersion(req.webUserId!),
+        });
+        return WebSafeguardPolicies_Response_Schema.parse(await updateSafeguardPolicy(req.webUserId!, payload));
     }),
 );
