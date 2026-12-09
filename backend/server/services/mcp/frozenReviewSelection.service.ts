@@ -190,7 +190,7 @@ export async function createFrozenReviewSelection(
                 if (parallelAgents > 1) await requireContributionCapability(tx, userId, 'review:create-distributed');
                 // #132 requires at most one open logical review per owner. A single
                 // review can later own multiple distributed agent assignments (#146).
-                // Check legacy open sessions as well as newly frozen sessions.
+                // All sessions are frozen at creation.
                 const [active] = await tx
                     .select({ id: ReviewSessions_Table.id })
                     .from(ReviewSessions_Table)

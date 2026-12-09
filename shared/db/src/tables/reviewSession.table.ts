@@ -1,6 +1,5 @@
 import { inArray, sql } from 'drizzle-orm';
 import {
-    boolean,
     check,
     index,
     integer,
@@ -24,10 +23,8 @@ export const ReviewSessions_Table = pgTable(
             .references(() => Users_Table.id, { onDelete: 'restrict' }),
         reviewProfileId: uuid('review_profile_id').references(() => ReviewProfiles_Table.id, { onDelete: 'set null' }),
         profileSnapshot: jsonb('profile_snapshot').$type<Record<string, unknown>>(),
-        /** Immutable selection plan captured at creation. Null for pre-migration reviews. */
-        selectionSnapshot: jsonb('selection_snapshot').$type<Record<string, unknown>>(),
-        /** Only private one-delivery placeholders created to preserve standalone legacy reports. */
-        isSyntheticLegacy: boolean('is_synthetic_legacy').notNull().default(false),
+        /** Every review freezes an immutable selection plan at creation. */
+        selectionSnapshot: jsonb('selection_snapshot').$type<Record<string, unknown>>().notNull(),
         /** Strict per-delivery size, separate from the total population cap. */
         batchSize: integer('batch_size').notNull().default(10),
         /** Creation idempotency is separate from per-delivery idempotency. */
@@ -61,11 +58,10 @@ export const ReviewSessions_Table = pgTable(
     (table) => [
         index('logical_reviews_user_created_idx').on(table.userId, table.createdAt),
         uniqueIndex('logical_reviews_creation_key_uq').on(table.userId, table.creationKey),
-        // New frozen reviews share one open owner-level session. Legacy session writers
-        // are handed off to #138 for full unification without breaking old flows.
+        // Exactly one open review per owner; every new review is frozen.
         uniqueIndex('logical_reviews_one_open_frozen_uq')
             .on(table.userId)
-            .where(sql`${table.status} = 'open' AND ${table.selectionSnapshot} IS NOT NULL`),
+            .where(sql`${table.status} = 'open'`),
         check(
             'logical_reviews_creation_fingerprint_valid',
             sql`(${table.creationKey} IS NULL AND ${table.creationFingerprint} IS NULL) OR (${table.creationKey} IS NOT NULL AND ${table.creationFingerprint} ~ '^[a-f0-9]{64}$')`,
@@ -80,12 +76,8 @@ export const ReviewSessions_Table = pgTable(
             sql`${table.selectionCount} >= 0 AND ${table.nextPosition} >= 0 AND ${table.nextPosition} <= ${table.selectionCount}`,
         ),
         check(
-            'logical_reviews_synthetic_legacy_valid',
-            sql`NOT ${table.isSyntheticLegacy} OR ${table.selectionSnapshot} IS NULL`,
-        ),
-        check(
             'logical_reviews_selection_snapshot_object',
-            sql`${table.selectionSnapshot} IS NULL OR jsonb_typeof(${table.selectionSnapshot}) = 'object'`,
+            sql`jsonb_typeof(${table.selectionSnapshot}) = 'object'`,
         ),
         index('logical_reviews_profile_id_idx').on(table.reviewProfileId),
         index('logical_reviews_due_anonymization_idx')

@@ -81,7 +81,7 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
 
     const deliveryOwnership = await client.query<{
         direct_owner_removed: boolean;
-        synthetic_marker: boolean;
+        synthetic_marker_absent: boolean;
         mandatory_session: boolean;
         cascade_session: boolean;
         cascade_checks: boolean;
@@ -90,17 +90,15 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         rows_consistent: boolean;
     }>(`
         SELECT
-            EXISTS (
+            NOT EXISTS (
                 SELECT 1 FROM pg_attribute a
                 WHERE a.attrelid = 'review_sessions'::regclass AND a.attname = 'is_synthetic_legacy'
-                  AND a.atttypid = 'boolean'::regtype AND a.attnotnull
                   AND a.attnum > 0 AND NOT a.attisdropped
             ) AND EXISTS (
-                SELECT 1 FROM pg_constraint c
-                WHERE c.conrelid = 'review_sessions'::regclass
-                  AND c.conname = 'logical_reviews_synthetic_legacy_valid'
-                  AND c.contype = 'c' AND c.convalidated
-            ) AS synthetic_marker,
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = 'review_sessions'::regclass AND a.attname = 'selection_snapshot'
+                  AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
+            ) AS synthetic_marker_absent,
             NOT EXISTS (
                 SELECT 1 FROM pg_attribute a
                 WHERE a.attrelid = 'signal_deliveries'::regclass AND a.attname = 'user_id'
