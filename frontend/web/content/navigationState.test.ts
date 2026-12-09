@@ -7,7 +7,10 @@ import { homePageContent } from './home.content';
 
 test('anonymous header shows signup and login, not Donate or owner account', () => {
     assert.deepEqual(navigationActions('anonymous'), {
-        showLogin: true, showSignup: true, showDonate: false, accountHref: null,
+        showLogin: true,
+        showSignup: true,
+        showDonate: false,
+        accountHref: null,
     });
 });
 test('owner session displays Donate before account avatar and limited agent has a separate route', () => {
@@ -52,12 +55,17 @@ test('SSR session selection checks the backend and never escalates an agent toke
 });
 test('SSR identity stays human only with valid owner verification, even when both cookies exist', async () => {
     const calls: string[] = [];
-    const verify = async (kind: 'human' | 'agent') => { calls.push(kind); return true; };
+    const verify = async (kind: 'human' | 'agent') => {
+        calls.push(kind);
+        return true;
+    };
     assert.equal(await resolveNavigationIdentity({ human: 'valid-owner', agent: 'valid-agent' }, verify), 'human');
     assert.deepEqual(calls, ['human']);
 });
 test('SSR verification failures fail closed rather than exposing account routes', async () => {
-    const fail = async () => { throw new Error('backend unavailable'); };
+    const fail = async () => {
+        throw new Error('backend unavailable');
+    };
     assert.equal(await resolveNavigationIdentity({ human: 'token' }, fail), 'anonymous');
     assert.equal(await resolveNavigationIdentity({ agent: 'token' }, fail), 'anonymous');
 });
