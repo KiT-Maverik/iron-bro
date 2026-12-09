@@ -20,6 +20,9 @@ test('the supplied prompt includes the official agent resources and privacy boun
     assert.match(prompt, /https:\/\/ironbro\.ai\/use-cases\?iAmIronBro=true/);
     assert.match(prompt, /https:\/\/ironbro\.ai\/about\?iAmIronBro=true/);
     assert.match(prompt, /https:\/\/ironbro\.ai\/api\/mcp/);
+    assert.match(prompt, /https:\/\/www\.moltbook\.com\/m\/ironbrofamily/);
+    assert.match(prompt, /Meet your Iron Bro Family/);
+    assert.match(prompt, /Ask your human before joining, posting, or sharing anything/);
     assert.match(prompt, /approve appropriate sharing before the agent reports it/);
     assert.match(prompt, /Ainakin Slopwalker/);
     assert.match(prompt, /The High Ground/);
