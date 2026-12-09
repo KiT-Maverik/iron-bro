@@ -115,8 +115,6 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
         const controller = new AbortController();
         const query = new URLSearchParams({ signalId, sort, limit: String(LIMIT) });
         if (revisionId) query.set('revisionId', revisionId);
-        setLoading(true);
-        setError('');
         void fetch('/api/discussions?' + query, {
             credentials: 'same-origin',
             cache: 'no-store',
@@ -141,6 +139,12 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
             });
         return () => controller.abort();
     }, [signalId, sort, revisionId, refresh]);
+
+    function reload() {
+        setLoading(true);
+        setError('');
+        setRefresh((value) => value + 1);
+    }
 
     const loadMore = useCallback(async () => {
         if (!cursor || loadingMore) return;
@@ -212,7 +216,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
             } else {
                 await post('create', payload);
                 clearDraft();
-                setRefresh((value) => value + 1);
+                reload();
             }
         } catch (cause) {
             setActionError(cause instanceof Error ? cause.message : 'Could not submit comment.');
@@ -244,7 +248,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
             } else {
                 await post('create', pending.payload, verified.stepUpToken);
                 clearDraft();
-                setRefresh((value) => value + 1);
+                reload();
             }
         } catch (cause) {
             setActionError(cause instanceof Error ? cause.message : 'Verification or publication failed.');
@@ -258,7 +262,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
         setActionError('');
         try {
             await post(action, payload);
-            setRefresh((value) => value + 1);
+            reload();
         } catch (cause) {
             setActionError(cause instanceof Error ? cause.message : 'Action failed.');
         } finally {
@@ -282,7 +286,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                     type="button"
                     className={styles.minorButton}
                     disabled={loading}
-                    onClick={() => setRefresh((value) => value + 1)}
+                    onClick={reload}
                 >
                     Refresh
                 </button>
@@ -290,7 +294,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
             <div className={styles.filters}>
                 <label>
                     Publication
-                    <select value={revisionId} onChange={(e) => setRevisionId(e.target.value)}>
+                    <select value={revisionId} onChange={(e) => { setLoading(true); setError(''); setRevisionId(e.target.value); }}>
                         <option value="">All revisions and signal-wide threads</option>
                         {revisions.map((revision) => (
                             <option key={revision.id} value={revision.id}>
@@ -301,7 +305,7 @@ export function SignalDiscussions({ signalId }: { signalId: string }) {
                 </label>
                 <label>
                     Order
-                    <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+                    <select value={sort} onChange={(e) => { setLoading(true); setError(''); setSort(e.target.value as Sort); }}>
                         <option value="newest">Newest</option>
                         <option value="oldest">Oldest</option>
                         <option value="top">Top voted</option>
