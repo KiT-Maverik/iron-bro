@@ -12,7 +12,7 @@ export type DeliveryResult =
 
 type Common = Pick<
     GetSignalsApi_Response,
-    'requestId' | 'signals' | 'pagination' | 'hasReporterProfile' | 'effectiveFilters'
+    'requestId' | 'signals' | 'pagination' | 'effectiveFilters'
 >;
 type Details = {
     isPremium: boolean;
