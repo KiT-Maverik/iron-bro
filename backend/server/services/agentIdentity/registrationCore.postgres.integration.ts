@@ -282,6 +282,8 @@ test('private MCP bootstrap HTTP uses service key and never trusts supplied sour
     process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED = 'true';
     process.env.IRON_BRO_INTERNAL_API_KEY = 'a'.repeat(64);
     process.env.IRON_BRO_PUBLIC_ORIGIN = 'https://ironbro.dev/';
+    const { config } = await import('../../config.js');
+    (config as { internalApiKey: string }).internalApiKey = 'a'.repeat(64);
     const { createApp } = await import('../../app.js');
     const supertest = (await import('supertest')).default;
     const app = createApp();
