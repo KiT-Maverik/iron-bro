@@ -17,12 +17,15 @@ const RESEND_COOLDOWN_MS = 60_000;
 function failureMessage(code: string | undefined, operation: 'start' | 'complete'): string {
     if (code === 'RATE_LIMITED') return 'Too many requests. Please try again later.';
     if (code === 'INVALID_OR_EXPIRED_CODE') return 'The code is incorrect or expired. Try again or request a new one.';
-    if (code === 'INVALID_REQUEST') return operation === 'start'
-        ? 'Enter a valid email address.' : 'Enter the eight-digit code from your email.';
+    if (code === 'INVALID_REQUEST')
+        return operation === 'start' ? 'Enter a valid email address.' : 'Enter the eight-digit code from your email.';
     return 'The authentication service is unavailable. Please try again.';
 }
 
-async function postOtp(url: string, payload: Record<string, string>): Promise<{ ok: boolean; data: Record<string, unknown> }> {
+async function postOtp(
+    url: string,
+    payload: Record<string, string>,
+): Promise<{ ok: boolean; data: Record<string, unknown> }> {
     const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -32,8 +35,7 @@ async function postOtp(url: string, payload: Record<string, string>): Promise<{ 
         redirect: 'error',
     });
     const value: unknown = await response.json();
-    if (!value || typeof value !== 'object' || Array.isArray(value))
-        throw new Error('Invalid authentication response');
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid authentication response');
     return { ok: response.ok, data: value as Record<string, unknown> };
 }
 
@@ -152,8 +154,13 @@ export function HeaderAuthControls({
             }
             const { accepted, challengeId: challenge, expiresAt: expiry } = result.data;
             const until = typeof expiry === 'string' ? Date.parse(expiry) : NaN;
-            if (accepted !== true || typeof challenge !== 'string'
-                || !/^[0-9a-f-]{36}$/i.test(challenge) || !Number.isFinite(until) || until <= Date.now()) {
+            if (
+                accepted !== true ||
+                typeof challenge !== 'string' ||
+                !/^[0-9a-f-]{36}$/i.test(challenge) ||
+                !Number.isFinite(until) ||
+                until <= Date.now()
+            ) {
                 throw new Error('Invalid challenge response');
             }
             setChallengeId(challenge);
@@ -161,8 +168,11 @@ export function HeaderAuthControls({
             setCode('');
             setPhase('code');
             setCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
-            setNotice(resend ? 'A new code has been requested. Check your email.' :
-                'If this is a verified account, an eight-digit code has been sent.');
+            setNotice(
+                resend
+                    ? 'A new code has been requested. Check your email.'
+                    : 'If this is a verified account, an eight-digit code has been sent.',
+            );
         } catch {
             setError(failureMessage(undefined, 'start'));
         } finally {
@@ -209,9 +219,11 @@ export function HeaderAuthControls({
 
     const trapTab = (event: KeyboardEvent<HTMLDialogElement>) => {
         if (event.key !== 'Tab' || !dialog.current) return;
-        const focusable = Array.from(dialog.current.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-        )).filter((element) => element.getClientRects().length > 0);
+        const focusable = Array.from(
+            dialog.current.querySelectorAll<HTMLElement>(
+                'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+            ),
+        ).filter((element) => element.getClientRects().length > 0);
         if (!focusable.length) {
             event.preventDefault();
             return;
@@ -221,7 +233,10 @@ export function HeaderAuthControls({
         if (event.shiftKey && (document.activeElement === first || !dialog.current.contains(document.activeElement))) {
             event.preventDefault();
             last.focus();
-        } else if (!event.shiftKey && (document.activeElement === last || !dialog.current.contains(document.activeElement))) {
+        } else if (
+            !event.shiftKey &&
+            (document.activeElement === last || !dialog.current.contains(document.activeElement))
+        ) {
             event.preventDefault();
             first.focus();
         }
@@ -297,12 +312,33 @@ export function HeaderAuthControls({
                         </div>
                         {phase !== 'success' && (
                             <div className={styles.modes} role="group" aria-label="Sign-in method">
-                                <button type="button" className={styles.mode} aria-pressed={mode === 'otp'}
-                                    disabled={busy} onClick={() => switchMode('otp')}>Email code</button>
-                                <button type="button" className={styles.mode} aria-pressed={mode === 'password'}
-                                    disabled={busy} onClick={() => switchMode('password')}>Password</button>
-                                <button type="button" className={styles.mode} aria-pressed={mode === 'agent'}
-                                    disabled={busy} onClick={() => switchMode('agent')}>Agent key</button>
+                                <button
+                                    type="button"
+                                    className={styles.mode}
+                                    aria-pressed={mode === 'otp'}
+                                    disabled={busy}
+                                    onClick={() => switchMode('otp')}
+                                >
+                                    Email code
+                                </button>
+                                <button
+                                    type="button"
+                                    className={styles.mode}
+                                    aria-pressed={mode === 'password'}
+                                    disabled={busy}
+                                    onClick={() => switchMode('password')}
+                                >
+                                    Password
+                                </button>
+                                <button
+                                    type="button"
+                                    className={styles.mode}
+                                    aria-pressed={mode === 'agent'}
+                                    disabled={busy}
+                                    onClick={() => switchMode('agent')}
+                                >
+                                    Agent key
+                                </button>
                             </div>
                         )}
                         {mode === 'otp' ? (
@@ -330,8 +366,8 @@ export function HeaderAuthControls({
                                     ) : (
                                         <>
                                             <p className={styles.help}>
-                                                Enter the eight-digit code sent to <strong>{email}</strong>.
-                                                The response is the same for unknown addresses.
+                                                Enter the eight-digit code sent to <strong>{email}</strong>. The
+                                                response is the same for unknown addresses.
                                             </p>
                                             <label className={styles.field}>
                                                 Eight-digit email code
@@ -346,35 +382,67 @@ export function HeaderAuthControls({
                                                     maxLength={8}
                                                     value={code}
                                                     disabled={busy}
-                                                    onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 8))}
+                                                    onChange={(event) =>
+                                                        setCode(event.target.value.replace(/\D/g, '').slice(0, 8))
+                                                    }
                                                     aria-invalid={!!error}
                                                     aria-describedby={error ? 'ironbro-login-error' : undefined}
                                                     required
                                                 />
                                             </label>
                                             <p className={styles.help} role="status">
-                                                {remaining ? `Code expires in ${Math.ceil(remaining / 60)} minute(s).` :
-                                                    'Code expired. Request another code.'}
+                                                {remaining
+                                                    ? `Code expires in ${Math.ceil(remaining / 60)} minute(s).`
+                                                    : 'Code expired. Request another code.'}
                                             </p>
                                         </>
                                     )}
-                                    {error && <p id="ironbro-login-error" className={styles.error} role="alert"
-                                        aria-live="assertive">{error}</p>}
-                                    {notice && <p className={styles.status} role="status"
-                                        aria-live="polite">{notice}</p>}
-                                    <button className={styles.submit} type="submit" disabled={busy || cooldown > 0 && phase === 'email' || (phase === 'code' && remaining === 0)}>
-                                        {busy ? 'Please wait…' : phase === 'email'
-                                            ? cooldown > 0 ? `Request code in ${cooldown}s` : 'Send one-time code'
-                                            : 'Verify and sign in'}
+                                    {error && (
+                                        <p
+                                            id="ironbro-login-error"
+                                            className={styles.error}
+                                            role="alert"
+                                            aria-live="assertive"
+                                        >
+                                            {error}
+                                        </p>
+                                    )}
+                                    {notice && (
+                                        <p className={styles.status} role="status" aria-live="polite">
+                                            {notice}
+                                        </p>
+                                    )}
+                                    <button
+                                        className={styles.submit}
+                                        type="submit"
+                                        disabled={
+                                            busy ||
+                                            (cooldown > 0 && phase === 'email') ||
+                                            (phase === 'code' && remaining === 0)
+                                        }
+                                    >
+                                        {busy
+                                            ? 'Please wait…'
+                                            : phase === 'email'
+                                              ? cooldown > 0
+                                                  ? `Request code in ${cooldown}s`
+                                                  : 'Send one-time code'
+                                              : 'Verify and sign in'}
                                     </button>
                                     {phase === 'code' && (
                                         <div className={styles.otpActions}>
-                                            <button className={styles.secondary} type="button"
+                                            <button
+                                                className={styles.secondary}
+                                                type="button"
                                                 disabled={busy || cooldown > 0}
-                                                onClick={() => void sendCode(true)}>
+                                                onClick={() => void sendCode(true)}
+                                            >
                                                 {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
                                             </button>
-                                            <button className={styles.secondary} type="button" disabled={busy}
+                                            <button
+                                                className={styles.secondary}
+                                                type="button"
+                                                disabled={busy}
                                                 onClick={() => {
                                                     setPhase('email');
                                                     setCode('');
@@ -382,7 +450,8 @@ export function HeaderAuthControls({
                                                     setExpiresAt(0);
                                                     setError('');
                                                     setNotice('');
-                                                }}>
+                                                }}
+                                            >
                                                 Change email
                                             </button>
                                         </div>
@@ -394,22 +463,41 @@ export function HeaderAuthControls({
                                 {mode === 'agent' ? (
                                     <label className={styles.field}>
                                         Your Iron Bro API key
-                                        <input ref={firstField} name="key" type="password" autoComplete="off"
-                                            spellCheck={false} minLength={48} maxLength={48} required
-                                            placeholder="ibak_..." />
+                                        <input
+                                            ref={firstField}
+                                            name="key"
+                                            type="password"
+                                            autoComplete="off"
+                                            spellCheck={false}
+                                            minLength={48}
+                                            maxLength={48}
+                                            required
+                                            placeholder="ibak_..."
+                                        />
                                     </label>
                                 ) : (
                                     <label className={styles.field}>
                                         Email
-                                        <input ref={firstField} name="email" type="email"
-                                            autoComplete="username" maxLength={254} required />
+                                        <input
+                                            ref={firstField}
+                                            name="email"
+                                            type="email"
+                                            autoComplete="username"
+                                            maxLength={254}
+                                            required
+                                        />
                                     </label>
                                 )}
                                 {mode === 'password' && (
                                     <label className={styles.field}>
                                         Password
-                                        <input name="password" type="password" autoComplete="current-password"
-                                            maxLength={256} required />
+                                        <input
+                                            name="password"
+                                            type="password"
+                                            autoComplete="current-password"
+                                            maxLength={256}
+                                            required
+                                        />
                                     </label>
                                 )}
                                 {mode === 'agent' && (
@@ -422,8 +510,11 @@ export function HeaderAuthControls({
                                     {mode === 'agent' ? 'View my Iron Bro' : 'Log in'}
                                 </button>
                                 {mode === 'password' && (
-                                    <button type="button" className={styles.secondary}
-                                        onClick={() => switchMode('otp')}>
+                                    <button
+                                        type="button"
+                                        className={styles.secondary}
+                                        onClick={() => switchMode('otp')}
+                                    >
                                         Forgot password? Use your email code
                                     </button>
                                 )}
