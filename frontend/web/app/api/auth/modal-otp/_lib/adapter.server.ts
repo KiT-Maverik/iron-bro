@@ -1,32 +1,19 @@
 import 'server-only';
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { z } from 'zod';
 
 /**
- * Temporary narrow #248 compatibility adapter; do not create a second OTP store.
- * #231 integration: replace these exports with imports from
- * api/auth/_lib/session.ts in #248 (authBackend, OWNER_COOKIE, AGENT_COOKIE,
- * ownerLoginResponse, setSessionCookie). Keep the JSON handler contract intact.
+ * Minimal server-only #248 compatibility adapter, not another OTP backend.
+ * On #231 integration, import authBackend/OWNER_COOKIE/AGENT_COOKIE and
+ * setSessionCookie from api/auth/_lib/session.ts (#248), removing this shim.
+ * The protocol and secure JSON routes can remain independent.
  */
 export const OWNER_COOKIE = process.env.NODE_ENV === 'production'
     ? '__Host-ironbro_meatbag_session' : 'ironbro_meatbag_session';
 export const AGENT_COOKIE = process.env.NODE_ENV === 'production'
     ? '__Host-ironbro_agent_session' : 'ironbro_agent_session';
 
-export const ownerLoginResponse = z.object({
-    token: z.string().regex(/^ibh_[A-Za-z0-9_-]{43}$/),
-    scope: z.literal('human'),
-    expiresAt: z.iso.datetime(),
-}).strict();
-
-export function isSameOriginJson(request: NextRequest): boolean {
-    return request.headers.get('origin') === request.nextUrl.origin
-        && request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() === 'application/json'
-        && !['cross-site', 'same-site'].includes(request.headers.get('sec-fetch-site') ?? '');
-}
-
-/** Verify real bytes, not the Content-Length header (chunked requests can omit it). */
+/** Bound actual streamed bytes even for chunked requests without Content-Length. */
 export async function boundedJson(request: NextRequest): Promise<unknown> {
     if (!request.body) throw new Error('Missing request body');
     const reader = request.body.getReader();
@@ -92,11 +79,4 @@ export function setSessionCookie(response: NextResponse, token: string, expiresA
         path: '/',
         maxAge: seconds,
     });
-}
-
-export function mapUpstreamFailure(status: number): { status: number; code: string } {
-    if (status === 429) return { status: 429, code: 'RATE_LIMITED' };
-    if (status === 400 || status === 401 || status === 404 || status === 410 || status === 422)
-        return { status: 422, code: 'INVALID_OR_EXPIRED_CODE' };
-    return { status: 503, code: 'AUTH_UNAVAILABLE' };
 }
