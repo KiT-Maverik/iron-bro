@@ -38,6 +38,9 @@ export async function POST(request: NextRequest) {
             payload = { requestId, signalIds };
         } else if (kind === 'safeguard-update' || kind === 'anonymization-update') {
             ({ action, payload } = parseSettingsAction(kind, form));
+        } else if (kind === 'review-anonymize') {
+            action = 'review-anonymize';
+            payload = { reviewSessionId: uuid.parse(formText(form, 'reviewSessionId')) };
         } else throw new Error('Unsupported step-up action');
 
         const response = await reviewWebFetch('/api/web/security/step-up-challenges', {

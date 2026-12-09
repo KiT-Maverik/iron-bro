@@ -52,6 +52,7 @@ describe('MCP contract tools', () => {
     test('exports the available MCP tools with documented input and output fields', () => {
         assert.deepEqual(Object.keys(MCP_TOOL_DEFINITIONS).sort(), [
             'add_signal',
+            'anonymize_review_session',
             'close_review',
             'create_review_ci_token',
             'create_signal_comment',

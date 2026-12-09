@@ -214,3 +214,26 @@ BEGIN
     END LOOP;
 END;
 $owner$;
+
+-- Mandatory live+anonymous scoring/retention readiness, including on fresh boot.
+DO $review_privacy$
+BEGIN
+    IF to_regclass('anonymous_review_checks') IS NULL
+      OR to_regclass('review_anonymization_consents') IS NULL
+      OR to_regclass('review_anonymization_receipts') IS NULL
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='review_checks'::regclass
+           AND attname='served_on' AND atttypid='date'::regtype AND attnotnull AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='ironbros'::regclass
+           AND attname='anonymization_delay' AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='review_sessions'::regclass
+           AND attname='closed_at' AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='review_sessions'::regclass
+           AND attname='anonymize_at' AND attnum>0 AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='review_sessions'::regclass
+           AND tgname='review_sessions_snapshot_anonymization' AND tgenabled <> 'D')
+      OR position('anonymous_review_checks' in
+          coalesce(pg_get_viewdef(to_regclass('signal_revision_check_counts')), '')) = 0
+    THEN
+        RAISE EXCEPTION 'Review anonymization readiness incomplete; apply migrateReviewAnonymization.sql';
+    END IF;
+END $review_privacy$;

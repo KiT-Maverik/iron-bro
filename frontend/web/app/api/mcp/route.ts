@@ -11,6 +11,7 @@ import {
     registerGetCurrentReviewSession,
     registerGetPendingSignals,
     registerCloseReview,
+    registerAnonymizeReviewSession,
     registerGetReviewSession,
     registerGetPrivateSets,
     registerSavePrivateSet,
@@ -50,6 +51,7 @@ const handler = createMcpHandler(
         registerGetCurrentReviewSession(server);
         registerGetPendingSignals(server);
         registerCloseReview(server);
+        registerAnonymizeReviewSession(server);
         registerGetReviewSession(server);
         registerGetPrivateSets(server);
         registerSavePrivateSet(server);

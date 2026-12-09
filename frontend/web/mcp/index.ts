@@ -15,6 +15,7 @@ export {
     registerGetCurrentReviewSession,
     registerGetPendingSignals,
     registerCloseReview,
+    registerAnonymizeReviewSession,
     registerGetReviewSession,
 } from './reviewSessions/reviewSessions';
 
