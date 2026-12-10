@@ -504,7 +504,10 @@ test('account and review workspace share grouped cabinet navigation', async ({ p
     await expect(sidebar.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
 
     await page.goto('/reviews/compare');
-    await expect(page.getByRole('heading', { name: 'Choose two owned reviews' })).toBeVisible();
+    const comparisonHeading = page.getByRole('heading', { name: 'Choose two owned reviews' });
+    await expect(comparisonHeading).toBeVisible();
+    // First review card starts flush with the sidebar after removing the page header.
+    await expect(comparisonHeading.locator('..')).toHaveCSS('margin-top', '0px');
     await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toHaveCount(0);
     await expect(page.getByText('IRON BRO / CODE REVIEW')).toHaveCount(0);
     await expect(page.getByRole('navigation', { name: 'Reviews' })
