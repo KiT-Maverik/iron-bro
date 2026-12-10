@@ -9,25 +9,20 @@ type IronBroModeCardProps = {
     tier: AccountAccess['tier'];
     restrictionExpiresAt: string | null;
     now: number | null;
-    example?: boolean;
 };
 
-/** The real mode card and its temporary Slopwalker example share identical presentation. */
+/** Renders the current server-backed Iron Bro mode and restriction countdown. */
 export function IronBroModeCard({
     tier,
     restrictionExpiresAt,
     now,
-    example = false,
 }: IronBroModeCardProps) {
     const restrictionRemaining = secondsRemaining(restrictionExpiresAt, now);
     const restricted = tier === 'ainakin-slopwalker' && restrictionRemaining !== 0;
     const highGround = tier !== null && !restricted;
 
     return (
-        <section
-            className={styles.overviewCard}
-            aria-label={example ? 'Slopwalker example card' : 'Iron Bro access mode'}
-        >
+        <section className={styles.overviewCard} aria-label="Iron Bro access mode">
             <div className={styles.overviewCardHeading}>
                 <h2>Iron Bro Mode</h2>
                 <Chip
