@@ -226,7 +226,10 @@ test('restricted Iron Bro Mode displays warning and live restriction timer', asy
     const timer = card.getByRole('timer', { name: 'Restriction time remaining' });
     await expect(timer).toHaveText(/^\d{2}:\d{2}$/);
     await expect(timer).toHaveCSS('justify-self', 'center');
-    await expect(timer).toHaveCSS('background-color', 'rgb(194, 250, 137)');
+    await expect(timer).toHaveCSS('background-color', 'rgba(194, 250, 137, 0.035)');
+    await expect(timer).toHaveCSS('border-top-color', 'rgba(194, 250, 137, 0.67)');
+    await expect(timer).toHaveCSS('color', 'rgb(194, 250, 137)');
+    await expect(timer).toHaveCSS('min-height', '36px');
     await expect(card.getByText('Good... Good, Ainakin!', { exact: true })).toHaveCount(0);
     await expect(card.getByRole('link', { name: 'Iron Bro Force' })).toHaveCount(0);
 });
