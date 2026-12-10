@@ -1,4 +1,4 @@
-import { technologyFacetKeys } from '@iron-bro/db/safe';
+import { technologyFacetKeys, defaultReviewBatchSize } from '@iron-bro/db/safe';
 import { McpSignalQuery_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { McpHttpError } from './mcp.errors.js';
 
@@ -80,7 +80,7 @@ export function resolveSignalFilters(
         ...(raw.setId !== undefined || profile?.setId !== undefined ? { setId: raw.setId ?? profile?.setId } : {}),
         ...(architectureStyles?.length ? { architectureStyles } : {}),
         ...(Object.keys(context).length ? { projectContext: context } : {}),
-        size: raw.size ?? profile?.size ?? 10,
+        size: raw.size ?? profile?.size ?? defaultReviewBatchSize,
         ...(raw.cursor !== undefined ? { cursor: raw.cursor } : {}),
     };
     const parsed = McpSignalQuery_Schema.safeParse(candidate);
