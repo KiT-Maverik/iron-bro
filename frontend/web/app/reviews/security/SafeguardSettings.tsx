@@ -1,101 +1,95 @@
 'use client';
 
-import { useRef, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import type { WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
-import styles from '../reviews.module.css';
+import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPermissionSwitch';
 import { Button } from '../../_components/Button';
-import { needsSecDisableConfirmation, safeguardFormValues } from './safeguardForm';
+import styles from '../reviews.module.css';
+import { batchDisablesSec, safeguardChanges } from './safeguardForm';
 
 type Policy = WebSafeguardPolicies_Response['policies'][number];
 
-/** Every change goes through the server-side human email OTP challenge. */
+/**
+ * Draft switches locally. Apply submits exactly the changed categories in one
+ * owner-verified, compare-and-swap transaction. Never claim success optimistically.
+ */
 export function SafeguardSettings({ policies }: { policies: Policy[] }) {
+    const [draft, setDraft] = useState<Record<string, boolean>>(
+        () => Object.fromEntries(policies.map((policy) => [policy.category, policy.requireHumanApproval])),
+    );
+    const updates = safeguardChanges(policies, draft);
     const warning = useRef<HTMLDialogElement>(null);
-    const pending = useRef<HTMLFormElement | null>(null);
-    const approved = useRef<HTMLFormElement | null>(null);
-    const trigger = useRef<HTMLButtonElement | null>(null);
+    const form = useRef<HTMLFormElement>(null);
+    const apply = useRef<HTMLButtonElement>(null);
+    const confirmed = useRef(false);
 
-    function onChange(event: FormEvent<HTMLFormElement>, policy: Policy) {
-        if (approved.current === event.currentTarget) {
-            approved.current = null;
+    function submit(event: FormEvent<HTMLFormElement>) {
+        if (updates.length === 0) {
+            event.preventDefault();
             return;
         }
-        // Disabling SEC needs a SECOND, explicit browser confirmation before OTP.
-        if (needsSecDisableConfirmation(policy)) {
+        if (confirmed.current) {
+            confirmed.current = false;
+            return;
+        }
+        if (batchDisablesSec(updates)) {
             event.preventDefault();
-            pending.current = event.currentTarget;
-            trigger.current =
-                event.nativeEvent instanceof SubmitEvent
-                    ? (event.nativeEvent.submitter as HTMLButtonElement | null)
-                    : null;
             warning.current?.showModal();
         }
     }
 
     function confirm() {
-        const form = pending.current;
-        pending.current = null;
+        confirmed.current = true;
         warning.current?.close();
-        if (form) {
-            approved.current = form;
-            form.requestSubmit();
-        }
+        form.current?.requestSubmit();
     }
+
     return (
         <>
-            <div className={styles.grid}>
-                {policies.map((policy) => (
-                    <section className={styles.item} key={policy.category} aria-label={policy.label}>
-                        <strong>
-                            {policy.category} — {policy.label}
-                        </strong>
-                        <p>{policy.requireHumanApproval ? 'Human authorization required' : 'No category safeguard'}</p>
-                        <p className={styles.hint}>
-                            {policy.override === null
-                                ? 'Using the system default.'
-                                : 'Custom override for this Iron Bro.'}
-                            {policy.category === 'SEC' && ' SEC is protected by default.'}
-                        </p>
-                        <form
-                            action="/api/reviews/step-up/start"
-                            method="POST"
-                            onSubmit={(event) => onChange(event, policy)}
-                        >
-                            <input type="hidden" name="kind" value={safeguardFormValues(policy).kind} />
-                            <input type="hidden" name="category" value={safeguardFormValues(policy).category} />
-                            <input
-                                type="hidden"
-                                name="expectedRequireHumanApproval"
-                                value={safeguardFormValues(policy).expectedRequireHumanApproval}
-                            />
-                            <input
-                                type="hidden"
-                                name="requireHumanApproval"
-                                value={safeguardFormValues(policy).requireHumanApproval}
-                            />
-                            <Button type="submit">
-                                {policy.requireHumanApproval ? 'Disable safeguard' : 'Require human authorization'}
-                            </Button>
-                        </form>
-                    </section>
-                ))}
-            </div>
+            <form
+                ref={form}
+                action="/api/reviews/step-up/start"
+                method="POST"
+                onSubmit={submit}
+            >
+                <input type="hidden" name="kind" value="safeguards-update" />
+                <input type="hidden" name="updates" value={JSON.stringify({ updates })} />
+                <div className={styles.safeguardHeading}>
+                    <h2>Finding submission safeguards</h2>
+                    <Button ref={apply} type="submit" disabled={updates.length === 0}>
+                        Apply
+                    </Button>
+                </div>
+                <p className={styles.hint}>
+                    Require human approval before submitting findings in selected categories.
+                    Changes are saved together after email verification.
+                </p>
+                <div className={styles.safeguardGrid} role="group" aria-label="Finding category safeguards">
+                    {policies.map((policy) => (
+                        <SuperuserPermissionSwitch
+                            key={policy.category}
+                            label={`[${policy.category}] ${policy.label}`}
+                            checked={draft[policy.category] ?? policy.requireHumanApproval}
+                            onChange={(checked) => setDraft((previous) => ({
+                                ...previous,
+                                [policy.category]: checked,
+                            }))}
+                        />
+                    ))}
+                </div>
+            </form>
             <dialog
                 ref={warning}
                 className={styles.consentDialog}
                 aria-labelledby="sec-policy-confirm"
-                onClose={() => {
-                    pending.current = null;
-                    trigger.current?.focus();
-                }}
+                onClose={() => apply.current?.focus()}
             >
                 <h2 id="sec-policy-confirm">Disable the SEC safeguard?</h2>
                 <p>
-                    This Iron Bro will be able to submit security findings without independent human authorization. This
-                    does not change the agent&apos;s local code access, and it does not change the ordinary report
-                    consent or withholding rules.
+                    This Iron Bro will be able to submit security findings without independent human authorization.
+                    Its local code access and ordinary reporting consent remain unchanged.
                 </p>
-                <p>Disabling still requires a fresh email verification code from the owner.</p>
+                <p>The entire set of changed safeguards will still require a fresh owner email code.</p>
                 <div className={styles.actions}>
                     <Button type="button" variant="secondary" onClick={() => warning.current?.close()}>
                         Keep protection on

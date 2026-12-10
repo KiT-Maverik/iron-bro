@@ -23,8 +23,7 @@ const groups = [
             ['/reviews/profiles', 'Review Profiles'],
             ['/reviews/compare', 'Compare reviews'],
             ['/reviews/viewer', 'Offline viewer'],
-            ['/reviews/privacy', 'Privacy'],
-            ['/reviews/security', 'Security'],
+            ['/reviews/security', 'Privacy and Security'],
         ],
     },
 ] as const;

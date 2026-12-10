@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
-import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
+import { listSafeguardPolicies, updateSafeguardPolicy, updateSafeguardPolicies } from '../services/security/safeguardPolicy.service.js';
 import { getReviewSession } from '../services/mcp/reviewSession.service.js';
 import {
     issueReviewAnonymizationConsent,
@@ -12,6 +12,7 @@ import {
 } from '../services/mcp/reviewAnonymization.service.js';
 import {
     WebSafeguardPolicy_UpdateRequest_Schema,
+    WebSafeguardPolicies_BatchUpdateRequest_Schema,
     WebSafeguardPolicies_Response_Schema,
     WebAnonymizationPreference_UpdateRequest_Schema,
     WebAnonymizationPreference_Response_Schema,
@@ -54,6 +55,12 @@ const stepUpChallengeRequest = z.discriminatedUnion('action', [
         .object({
             action: z.literal('safeguard-update'),
             payload: WebSafeguardPolicy_UpdateRequest_Schema,
+        })
+        .strict(),
+    z
+        .object({
+            action: z.literal('safeguards-update'),
+            payload: WebSafeguardPolicies_BatchUpdateRequest_Schema,
         })
         .strict(),
     z
@@ -133,7 +140,7 @@ webSecurityGrantRouter.post(
     endpoint(async (req) => {
         const { action, payload } = stepUpChallengeRequest.parse(req.body);
         await ensureStepUpSupported(req.webUserId!);
-        if (action === 'safeguard-update' || action === 'anonymization-update') {
+        if (action === 'safeguard-update' || action === 'safeguards-update' || action === 'anonymization-update') {
             // Validate the verified human owns this Iron Bro before issuing the OTP.
             await listSafeguardPolicies(req.webUserId!);
         }
@@ -201,8 +208,16 @@ webSecurityGrantRouter.get(
 webSecurityGrantRouter.put(
     '/api/web/security/safeguards',
     endpoint(async (req) => {
-        const payload = WebSafeguardPolicy_UpdateRequest_Schema.parse(req.body);
         await ensureStepUpSupported(req.webUserId!);
+        if (req.body && typeof req.body === 'object' && 'updates' in req.body) {
+            const payload = WebSafeguardPolicies_BatchUpdateRequest_Schema.parse(req.body);
+            const context = await securityStepUpContext(req, 'safeguards-update', payload);
+            await requireHumanStepUp(stepUpToken(req), context);
+            return WebSafeguardPolicies_Response_Schema.parse(
+                await updateSafeguardPolicies(req.webUserId!, payload, context.humanOwnerId!),
+            );
+        }
+        const payload = WebSafeguardPolicy_UpdateRequest_Schema.parse(req.body);
         const context = await securityStepUpContext(req, 'safeguard-update', payload);
         await requireHumanStepUp(stepUpToken(req), context);
         return WebSafeguardPolicies_Response_Schema.parse(
