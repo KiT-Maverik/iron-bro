@@ -132,7 +132,6 @@ export function HeaderAuthControls({
     const [clock, setClock] = useState(() => Date.now());
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
 
     const resetOtp = () => {
         setPhase('email');
@@ -144,7 +143,6 @@ export function HeaderAuthControls({
         setExpiresAt(0);
         setCooldownUntil(0);
         setError('');
-        setNotice('');
     };
 
     useEffect(() => {
@@ -184,7 +182,7 @@ export function HeaderAuthControls({
         // popups. Recover focus only when a previous control was removed or
         // disabled during a phase change, without interrupting tab navigation.
         const active = document.activeElement;
-        if (!active || !dialog.current.contains(active) || active.matches(':disabled')) {
+        if (!active || !dialog.current.contains(active) || active.matches(':disabled') || active.closest('[inert]')) {
             closeButton.current?.focus({ preventScroll: true });
         }
     }, [open, mode, phase, busy]);
@@ -239,7 +237,7 @@ export function HeaderAuthControls({
         setMode(next);
     };
 
-    const sendCode = async (resend: boolean) => {
+    const sendCode = async () => {
         if (inFlight.current || Date.now() < cooldownUntil) return;
         if (isOtpPreview()) {
             const now = Date.now();
@@ -250,17 +248,11 @@ export function HeaderAuthControls({
             setPhase('code');
             setCooldownUntil(now + RESEND_COOLDOWN_MS);
             setError('');
-            setNotice(
-                resend
-                    ? 'A new code has been requested. Check your email.'
-                    : 'If this is a verified account, an eight-digit code has been sent.',
-            );
             return;
         }
         inFlight.current = true; // synchronous guard against double-clicks
         setBusy(true);
         setError('');
-        setNotice('');
         try {
             const result = await postOtp(startUrl, { email: email.trim() });
             if (!result.ok) {
@@ -285,11 +277,6 @@ export function HeaderAuthControls({
             setCode('');
             setPhase('code');
             setCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
-            setNotice(
-                resend
-                    ? 'A new code has been requested. Check your email.'
-                    : 'If this is a verified account, an eight-digit code has been sent.',
-            );
         } catch {
             setError(failureMessage(undefined, 'start'));
         } finally {
@@ -311,7 +298,6 @@ export function HeaderAuthControls({
         inFlight.current = true;
         setBusy(true);
         setError('');
-        setNotice('');
         try {
             const result = await postOtp(completeUrl, { challengeId, code });
             if (!result.ok) {
@@ -322,7 +308,6 @@ export function HeaderAuthControls({
             setCode('');
             setChallengeId('');
             setPhase('success');
-            setNotice('Signed in successfully. Updating navigation…');
         } catch {
             setError(failureMessage(undefined, 'complete'));
         } finally {
@@ -334,7 +319,7 @@ export function HeaderAuthControls({
     const submitOtp = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (inFlight.current || !event.currentTarget.checkValidity() || !otpReady) return;
-        if (phase === 'email') void sendCode(false);
+        if (phase === 'email') void sendCode();
         else if (phase === 'code') void verifyCode();
     };
 
@@ -349,7 +334,6 @@ export function HeaderAuthControls({
         inFlight.current = true;
         setBusy(true);
         setError('');
-        setNotice('');
         try {
             const result = await postOtp('/api/auth/modal-login/' + mode, payload);
             if (!result.ok) {
@@ -367,7 +351,6 @@ export function HeaderAuthControls({
             }
             if (result.data.authenticated !== true) throw new Error('Invalid login confirmation');
             setPhase('success');
-            setNotice('Signed in successfully. Updating navigation…');
         } catch {
             setError('The authentication service is unavailable. Please try again.');
         } finally {
@@ -382,7 +365,7 @@ export function HeaderAuthControls({
             dialog.current.querySelectorAll<HTMLElement>(
                 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
             ),
-        ).filter((element) => element.tabIndex >= 0 && element.getClientRects().length > 0);
+        ).filter((element) => element.tabIndex >= 0 && !element.closest('[inert]') && element.getClientRects().length > 0);
         if (!focusable.length) {
             event.preventDefault();
             return;
@@ -509,32 +492,39 @@ export function HeaderAuthControls({
                                 </p>
                             ) : mode === 'otp' ? (
                                 <form className={styles.form} onSubmit={submitOtp}>
-                                    {phase === 'email' ? (
-                                        <label className={styles.field}>
-                                            Email
-                                            <input
-                                                name="email"
-                                                type="email"
-                                                autoComplete="username"
-                                                maxLength={254}
-                                                value={email}
-                                                disabled={busy}
-                                                onChange={(event) => {
-                                                    setEmail(event.target.value);
-                                                    setEmailValid(event.target.validity.valid);
-                                                }}
-                                                required
-                                            />
-                                        </label>
-                                    ) : (
-                                        <>
-                                            <p className={styles.help}>
-                                                Enter the eight-digit code sent to <strong>{email}</strong>. The
-                                                response is the same for unknown addresses.
-                                            </p>
-                                            <label className={styles.field}>
-                                                Eight-digit email code
+                                    <label className={styles.field}>
+                                        Email
+                                        <input
+                                            name="email"
+                                            type="email"
+                                            autoComplete="username"
+                                            maxLength={254}
+                                            value={email}
+                                            disabled={busy || phase === 'code'}
+                                            onChange={(event) => {
+                                                setEmail(event.target.value);
+                                                setEmailValid(event.target.validity.valid);
+                                            }}
+                                            required
+                                        />
+                                    </label>
+                                    <div
+                                        className={`${styles.codeReveal} ${phase === 'code' ? styles.codeRevealOpen : ''}`}
+                                        inert={phase !== 'code'}
+                                        aria-hidden={phase !== 'code'}
+                                    >
+                                        <div className={styles.codeRevealInner}>
+                                            <label className={styles.field} htmlFor="ironbro-verification-code">
+                                                <span className={styles.codeLabel}>
+                                                    <span>Code <span className={styles.codeHint}>(verification code)</span></span>
+                                                    <span id="ironbro-code-expiry" className={styles.codeHint} role="status">
+                                                        {remaining
+                                                            ? `Expires in ${Math.ceil(remaining / 60)} ${Math.ceil(remaining / 60) === 1 ? 'minute' : 'minutes'}`
+                                                            : 'Expired'}
+                                                    </span>
+                                                </span>
                                                 <input
+                                                    id="ironbro-verification-code"
                                                     name="code"
                                                     type="text"
                                                     inputMode="numeric"
@@ -543,22 +533,18 @@ export function HeaderAuthControls({
                                                     minLength={8}
                                                     maxLength={8}
                                                     value={code}
-                                                    disabled={busy}
+                                                    disabled={busy || phase !== 'code'}
                                                     onChange={(event) =>
                                                         setCode(event.target.value.replace(/\D/g, '').slice(0, 8))
                                                     }
+                                                    aria-label="Code"
                                                     aria-invalid={!!error}
-                                                    aria-describedby={error ? 'ironbro-login-error' : undefined}
+                                                    aria-describedby={error ? 'ironbro-code-expiry ironbro-login-error' : 'ironbro-code-expiry'}
                                                     required
                                                 />
                                             </label>
-                                            <p className={styles.help} role="status">
-                                                {remaining
-                                                    ? `Code expires in ${Math.ceil(remaining / 60)} minute(s).`
-                                                    : 'Code expired. Request another code.'}
-                                            </p>
-                                        </>
-                                    )}
+                                        </div>
+                                    </div>
                                     {error && (
                                         <p
                                             id="ironbro-login-error"
@@ -567,11 +553,6 @@ export function HeaderAuthControls({
                                             aria-live="assertive"
                                         >
                                             {error}
-                                        </p>
-                                    )}
-                                    {notice && (
-                                        <p className={styles.status} role="status" aria-live="polite">
-                                            {notice}
                                         </p>
                                     )}
                                     <button
@@ -589,33 +570,6 @@ export function HeaderAuthControls({
                                                   : 'Send one-time code'
                                               : 'Verify and sign in'}
                                     </button>
-                                    {phase === 'code' && (
-                                        <div className={styles.otpActions}>
-                                            <button
-                                                className={styles.secondary}
-                                                type="button"
-                                                disabled={busy || cooldown > 0}
-                                                onClick={() => void sendCode(true)}
-                                            >
-                                                {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
-                                            </button>
-                                            <button
-                                                className={styles.secondary}
-                                                type="button"
-                                                disabled={busy}
-                                                onClick={() => {
-                                                    setPhase('email');
-                                                    setCode('');
-                                                    setChallengeId('');
-                                                    setExpiresAt(0);
-                                                    setError('');
-                                                    setNotice('');
-                                                }}
-                                            >
-                                                Change email
-                                            </button>
-                                        </div>
-                                    )}
                                 </form>
                             ) : (
                                 <form
@@ -681,7 +635,41 @@ export function HeaderAuthControls({
                             )}
                         </div>
                         <div className={styles.footer}>
-                            New here? <Link href="/register">Sign up</Link>
+                            <div
+                                className={`${styles.footerLayer} ${mode === 'otp' && phase === 'code' ? styles.footerHidden : ''}`}
+                                inert={mode === 'otp' && phase === 'code'}
+                                aria-hidden={mode === 'otp' && phase === 'code'}
+                            >
+                                New here? <Link href="/register">Sign up</Link>
+                            </div>
+                            <div
+                                className={`${styles.footerLayer} ${styles.otpActions} ${mode !== 'otp' || phase !== 'code' ? styles.footerHidden : ''}`}
+                                inert={mode !== 'otp' || phase !== 'code'}
+                                aria-hidden={mode !== 'otp' || phase !== 'code'}
+                            >
+                                <button
+                                    className={styles.secondary}
+                                    type="button"
+                                    disabled={busy || cooldown > 0}
+                                    onClick={() => void sendCode()}
+                                >
+                                    {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+                                </button>
+                                <button
+                                    className={styles.secondary}
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => {
+                                        setPhase('email');
+                                        setCode('');
+                                        setChallengeId('');
+                                        setExpiresAt(0);
+                                        setError('');
+                                    }}
+                                >
+                                    Change email
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </dialog>
