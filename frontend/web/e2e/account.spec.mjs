@@ -548,7 +548,7 @@ test('review Privacy and Security shares one page and preserves old privacy link
     const apply = safeguardsCard.getByRole('button', { name: 'Apply', exact: true });
     const securityGroup = page.getByRole('group', { name: 'Finding category safeguards' });
     const security = securityGroup.getByRole('switch', { name: 'SEC Security' });
-    await expect(securityGroup.getByRole('switch').first()).toHaveAttribute('aria-label', 'SEC Security');
+    await expect(securityGroup.getByRole('switch').first()).toHaveAttribute('aria-label', 'AIE AI engineering');
     const quality = page.getByRole('switch', { name: 'CDQ Code Quality' });
     const securityRow = security.locator('xpath=..');
     const qualityRow = quality.locator('xpath=..');

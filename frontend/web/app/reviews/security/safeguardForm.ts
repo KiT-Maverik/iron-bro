@@ -41,4 +41,3 @@ export function batchDisablesSec(updates: ReturnType<typeof safeguardChanges>) {
         requireHumanApproval: item.expectedRequireHumanApproval,
     }) && !item.requireHumanApproval);
 }
-
