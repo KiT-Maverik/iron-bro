@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
-import { useSuperuser } from '../../account/_components/SuperuserProvider';
+import { useSuperuserAccess } from '../../account/_components/useSuperuserAccess';
 import { SuperuserTrigger } from '../../account/_components/SuperuserTrigger';
 import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPermissionSwitch';
 import { Button } from '../../_components/Button';
@@ -14,7 +14,7 @@ import { batchDisablesSec, safeguardChanges } from './safeguardForm';
 type Policy = WebSafeguardPolicies_Response['policies'][number];
 
 /** Save only changed categories through an owner-scoped atomic CAS update. */
-export function SafeguardSettings({ policies, demo = false }: { policies: Policy[]; demo?: boolean }) {
+export function SafeguardSettings({ policies }: { policies: Policy[] }) {
     const [baseline, setBaseline] = useState(policies);
     const [draft, setDraft] = useState<Record<string, boolean>>(
         () => Object.fromEntries(policies.map((policy) => [policy.category, policy.requireHumanApproval])),
@@ -26,34 +26,8 @@ export function SafeguardSettings({ policies, demo = false }: { policies: Policy
     const warning = useRef<HTMLDialogElement>(null);
     const apply = useRef<HTMLButtonElement>(null);
     const saving = useRef(false);
-    const { isAllowed } = useSuperuser();
+    const { isAllowed } = useSuperuserAccess();
     const canEdit = isAllowed('reviews:safeguards');
-
-    useEffect(() => {
-        if (!demo) return;
-        const frame = window.requestAnimationFrame(() => {
-            try {
-                const stored = window.sessionStorage.getItem('ironbro:preview-safeguards:v1');
-                if (!stored) return;
-                const values = JSON.parse(stored) as Record<string, unknown>;
-                if (!values || typeof values !== 'object' || Array.isArray(values)) return;
-                const restored = policies.map((policy) => {
-                    const value = values[policy.category];
-                    if (typeof value !== 'boolean') return policy;
-                    return {
-                        ...policy,
-                        requireHumanApproval: value,
-                        override: value === policy.defaultRequireHumanApproval ? null : value,
-                    };
-                });
-                setBaseline(restored);
-                setDraft(Object.fromEntries(restored.map((policy) => [policy.category, policy.requireHumanApproval])));
-            } catch {
-                // In-memory fixture remains available.
-            }
-        });
-        return () => window.cancelAnimationFrame(frame);
-    }, [demo, policies]);
 
     async function persist() {
         const changed = safeguardChanges(baseline, draft);
@@ -62,41 +36,19 @@ export function SafeguardSettings({ policies, demo = false }: { policies: Policy
         setPending(true);
         setError(null);
         try {
-            let updated: Policy[];
-            if (demo) {
-                // TEMPORARY: emulate the atomic batch update without issuing a request.
-                updated = baseline.map((policy) => {
-                    const change = changed.find((item) => item.category === policy.category);
-                    if (!change) return policy;
-                    return {
-                        ...policy,
-                        requireHumanApproval: change.requireHumanApproval,
-                        override: change.requireHumanApproval === policy.defaultRequireHumanApproval
-                            ? null : change.requireHumanApproval,
-                    };
-                });
-                try {
-                    window.sessionStorage.setItem('ironbro:preview-safeguards:v1', JSON.stringify(
-                        Object.fromEntries(updated.map((policy) => [policy.category, policy.requireHumanApproval])),
-                    ));
-                } catch {
-                    // UI can still be tested without browser storage.
-                }
-            } else {
-                const response = await fetch('/api/reviews/settings', {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    cache: 'no-store',
-                    headers: { 'content-type': 'application/json' },
-                    body: JSON.stringify({ action: 'safeguards-update', payload: { updates: changed } }),
-                });
-                if (!response.ok) {
-                    if (response.status === 409) throw new Error('Safeguard settings changed elsewhere. Refresh the page.');
-                    throw new Error('Could not update safeguards. Try again.');
-                }
-                const result = await response.json() as WebSafeguardPolicies_Response;
-                updated = result.policies;
+            const response = await fetch('/api/reviews/settings', {
+                method: 'POST',
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ action: 'safeguards-update', payload: { updates: changed } }),
+            });
+            if (!response.ok) {
+                if (response.status === 409) throw new Error('Safeguard settings changed elsewhere. Refresh the page.');
+                throw new Error('Could not update safeguards. Try again.');
             }
+            const result = await response.json() as WebSafeguardPolicies_Response;
+            const updated: Policy[] = result.policies;
             setBaseline(updated);
             setDraft(Object.fromEntries(updated.map((policy) => [
                 policy.category, policy.requireHumanApproval,
