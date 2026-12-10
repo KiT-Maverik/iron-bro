@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { ironbroProfileConstraints, ironbroProfileLengthValid } from '@iron-bro/db/safe';
 import { boundedJson } from '../../auth/modal-otp/_lib/handler';
 import { isOriginAuthorized } from '../../auth/modal-otp/_lib/protocol';
 import {
@@ -27,9 +28,18 @@ const registrationCreate = z
             .string()
             .trim()
             .toLowerCase()
-            .regex(/^[a-z][a-z0-9-]{2,63}$/),
-        displayName: z.string().trim().min(2).max(64),
-        bio: z.string().trim().max(500).optional(),
+            .regex(ironbroProfileConstraints.username.regex),
+        displayName: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
+        bio: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .optional(),
         email: z
             .email()
             .max(254)
