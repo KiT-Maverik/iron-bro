@@ -2,6 +2,7 @@
 import { usePathname } from 'next/navigation';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 const links = [
     ['/account/ironbros', 'My Iron Bro'],
@@ -33,9 +34,9 @@ export function AccountNav() {
                 </nav>
                 <SidebarCardDivider />
                 <form method="post" action="/api/auth/logout">
-                    <button type="submit" className={styles.signout}>
+                    <Button variant="ghost" type="submit" className={styles.signout}>
                         Sign out
-                    </button>
+                    </Button>
                 </form>
             </SidebarCard>
         </aside>

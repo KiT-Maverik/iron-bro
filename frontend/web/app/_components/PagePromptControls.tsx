@@ -6,6 +6,7 @@ import { PromptPreviewDialog } from './PromptPreviewDialog';
 import { usePromptCopyFeedback } from './usePromptCopyFeedback';
 
 import styles from './PagePromptControls.module.css';
+import { Button } from './Button';
 
 export type PagePromptLabels = {
     copyButton: string;
@@ -60,16 +61,16 @@ export function PagePromptControls({ promptText, labels: overrides }: PagePrompt
 
     return (
         <div className={styles.controls}>
-            <button className={styles.copyButton} type="button" onClick={() => void copyPrompt()}>
+            <Button variant="primary" className={styles.copyButton} type="button" onClick={() => void copyPrompt()}>
                 {status === 'copied' ? labels.copiedButton : labels.copyButton}
-            </button>
+            </Button>
             <div className={styles.note}>
                 <p>{labels.noteLine1}</p>
                 <p>{labels.noteLine2}</p>
             </div>
-            <button className={styles.previewButton} type="button" aria-haspopup="dialog" onClick={openPreview}>
+            <Button variant="secondary" className={styles.previewButton} type="button" aria-haspopup="dialog" onClick={openPreview}>
                 {labels.previewButton}
-            </button>
+            </Button>
             {showManualCopy && (
                 <div className={styles.fallback}>
                     <p role="alert">{labels.failedMessage}</p>

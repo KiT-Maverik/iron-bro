@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { DiscussionComment } from './discussionTypes';
 import styles from './SignalDiscussions.module.css';
+import { Button } from '../../_components/Button';
 
 /**
  * Native modal dialog for a destructive comment action.
@@ -53,17 +54,17 @@ export function DiscussionDeleteDialog({
             </p>
             {error && <p className={styles.deleteError} role="alert">{error}</p>}
             <div className={styles.deleteDialogActions}>
-                <button type="button" disabled={busy} autoFocus onClick={onCancel}>
+                <Button variant="secondary" type="button" disabled={busy} autoFocus onClick={onCancel}>
                     No, keep it
-                </button>
-                <button
-                    type="button"
+                </Button>
+                <Button variant="danger"
+                    type="button" loading={busy}
                     className={styles.deleteConfirm}
                     disabled={busy}
                     onClick={onConfirm}
                 >
-                    {busy ? 'Deleting…' : 'Yes, delete'}
-                </button>
+                    Yes, delete
+                </Button>
             </div>
         </dialog>
     );
