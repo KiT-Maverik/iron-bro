@@ -12,9 +12,9 @@ const nameCheck = z
     .object({
         name: z
             .string()
-            .min(ironbroProfileConstraints.username.minLength)
-            .max(ironbroProfileConstraints.username.maxLength)
-            .regex(ironbroProfileConstraints.username.regex),
+            .min(ironbroProfileConstraints.alias.minLength)
+            .max(ironbroProfileConstraints.alias.maxLength)
+            .regex(ironbroProfileConstraints.alias.regex),
     })
     .strict();
 const resultSchema = z.object({ available: z.boolean() }).strict();

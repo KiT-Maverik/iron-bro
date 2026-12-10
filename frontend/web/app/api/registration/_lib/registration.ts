@@ -12,7 +12,7 @@ export const registrationProof = z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/)
 export const registrationStatus = z
     .object({
         step: z.enum(['email', 'email_code', 'x', 'activation']),
-        username: z.string(),
+        alias: z.string(),
         displayName: z.string(),
         expiresAt: z.iso.datetime(),
         verifiedEmail: z.email().optional(),

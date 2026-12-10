@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroUsernames } from '@iron-bro/db/safe';
+import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliass } from '@iron-bro/db/safe';
 import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib/formBody';
 
 export type AccountBackend = (path: string, body?: unknown, token?: string) => Promise<Response>;
@@ -128,13 +128,13 @@ export async function handleAccountMutation(
 
 const profileUpdateSchema = z
     .object({
-        username: z
+        alias: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.username.minLength)
-            .max(ironbroProfileConstraints.username.maxLength)
-            .regex(ironbroProfileConstraints.username.regex)
-            .refine((alias) => !reservedIronbroUsernames.some((reserved) => reserved === alias)),
+            .min(ironbroProfileConstraints.alias.minLength)
+            .max(ironbroProfileConstraints.alias.maxLength)
+            .regex(ironbroProfileConstraints.alias.regex)
+            .refine((alias) => !reservedIronbroAliass.some((reserved) => reserved === alias)),
         displayName: z
             .string()
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
@@ -173,7 +173,7 @@ export async function handleIronbroProfileUpdate(
                 {
                     code:
                         response.status === 409
-                            ? 'USERNAME_UNAVAILABLE'
+                            ? 'ALIAS_UNAVAILABLE'
                             : response.status === 401
                               ? 'HUMAN_OWNER_REQUIRED'
                               : response.status === 404

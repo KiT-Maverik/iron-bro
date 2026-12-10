@@ -35,11 +35,11 @@ const xAccess = z
     .describe('Read exact X text after verified email using the secret OTP proof.');
 const createInput = z
     .object({
-        username: z
+        alias: z
             .string()
             .trim()
             .regex(/^[a-z][a-z0-9-]{2,63}$/)
-            .describe('Proposed public Iron Bro username.'),
+            .describe('Proposed public Iron Bro alias.'),
         displayName: z.string().trim().min(2).max(64).describe('Proposed public display name.'),
         email: z
             .email()
@@ -122,7 +122,7 @@ export const registrationToolSpecs = {
     register_ironbro: {
         title: 'Start Iron Bro registration',
         description:
-            'Create a temporary one-hour Iron Bro registration with proposed username, displayName and optional candidate email. Ask permission before initiating an email send. Returns a ONE-TIME registration capability and a backend-generated web URL: both are sensitive. Do not log, transmit in reports or confuse the capability with an ibak_ API key. Registration DOES NOT create a session or active agent key.',
+            'Create a temporary one-hour Iron Bro registration with proposed alias, displayName and optional candidate email. Ask permission before initiating an email send. Returns a ONE-TIME registration capability and a backend-generated web URL: both are sensitive. Do not log, transmit in reports or confuse the capability with an ibak_ API key. Registration DOES NOT create a session or active agent key.',
         inputSchema: createInput,
         outputSchema: createOutput,
         // Do not advertise idempotency before #245 persists replay results.
@@ -182,7 +182,7 @@ const paths: Record<RegistrationOperation, string> = {
 
 const errors: Record<string, { message: string; retryable: boolean }> = {
     REGISTRATION_LIMIT: { message: 'Registration capacity limit reached; retry later.', retryable: true },
-    RESERVED_USERNAME: { message: 'Username is reserved; choose a different name.', retryable: false },
+    RESERVED_ALIAS: { message: 'Alias is reserved; choose a different name.', retryable: false },
     EMAIL_SEND_LIMIT: { message: 'Email sending quota reached for this registration.', retryable: false },
     EMAIL_RETRY_LATER: { message: 'Wait for the email cooldown before another send.', retryable: true },
     EMAIL_UNAVAILABLE: {
@@ -228,7 +228,7 @@ const errors: Record<string, { message: string; retryable: boolean }> = {
             'The original action is still processing or its outcome is unknown. Retry only with the same action ID and input.',
         retryable: true,
     },
-    USERNAME_TAKEN: { message: 'Username is unavailable. Select another username.', retryable: false },
+    ALIAS_TAKEN: { message: 'Alias is unavailable. Select another alias.', retryable: false },
     EMAIL_REQUIRED: { message: 'Provide an email through the secure web registration step.', retryable: false },
     EMAIL_RATE_LIMIT: {
         message: 'Too many email requests. Follow the retry guidance or use the web handoff.',

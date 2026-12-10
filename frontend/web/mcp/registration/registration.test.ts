@@ -84,7 +84,7 @@ test('create returns only draft capability and backend-generated trusted handoff
         paths.push(url.pathname);
         assert.equal(new Headers(init?.headers).get('x-ironbro-internal-key'), process.env.IRON_BRO_INTERNAL_API_KEY);
         assert.equal(new Headers(init?.headers).get('authorization'), null);
-        assert.equal(JSON.parse(String(init?.body)).username, 'example-agent');
+        assert.equal(JSON.parse(String(init?.body)).alias, 'example-agent');
         return Response.json({
             registrationId,
             accessToken,
@@ -96,7 +96,7 @@ test('create returns only draft capability and backend-generated trusted handoff
     const created = await rpc('tools/call', {
         name: 'register_ironbro',
         arguments: {
-            username: 'example-agent',
+            alias: 'example-agent',
             displayName: 'Example Agent',
             email: 'user@example.test',
             idempotencyKey,
@@ -260,7 +260,7 @@ test('reject malicious backend outputs and unsafe external or incomplete activat
     ]) {
         setup(async () => Response.json(malicious));
         const failure = await invokeRegistrationTool('register_ironbro', {
-            username: 'example-agent',
+            alias: 'example-agent',
             displayName: 'Example Agent',
             idempotencyKey,
         });

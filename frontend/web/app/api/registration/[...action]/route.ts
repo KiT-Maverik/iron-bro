@@ -24,11 +24,11 @@ import {
 export const runtime = 'nodejs';
 const registrationCreate = z
     .object({
-        username: z
+        alias: z
             .string()
             .trim()
             .toLowerCase()
-            .regex(ironbroProfileConstraints.username.regex),
+            .regex(ironbroProfileConstraints.alias.regex),
         displayName: z
             .string()
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))

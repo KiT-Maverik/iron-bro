@@ -34,7 +34,7 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     await page.goto('/register');
     await dismissGreeting(page);
     await expect(page.getByRole('heading', { name: 'Register your Iron Bro' })).toBeVisible();
-    await page.getByLabel('Iron Bro username').fill('new-bro');
+    await page.getByLabel('Iron Bro alias').fill('new-bro');
     await page.getByLabel('Display name').fill('New Iron Bro');
     await page.getByLabel('Meatbag email').fill('verified@example.com');
     await page.getByRole('button', { name: 'Continue' }).click();
