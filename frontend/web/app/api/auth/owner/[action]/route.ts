@@ -34,7 +34,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     try {
         if (action === 'stepup-start') {
-            const scopes = scopeSelection.parse(JSON.parse(form.get('scopes') ?? 'null') as unknown);
+            let untrusted: unknown;
+            try {
+                untrusted = JSON.parse(form.get('scopes') ?? 'null') as unknown;
+            } catch {
+                return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
+            }
+            const scopes = scopeSelection.parse(untrusted);
             const result = await authBackend('/api/web/owner/stepup/start', { scopes }, token);
             if (!result.ok) return NextResponse.json({ code: 'STEPUP_UNAVAILABLE' }, { status: result.status });
             // The challenge identifier is not a capability or secret; return it for the next form.

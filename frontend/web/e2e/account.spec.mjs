@@ -230,6 +230,16 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(modal).not.toBeVisible();
     await expect(page.getByText(/Active · .* remaining/)).toBeVisible();
     await expect(page.getByText('Allowed: Change password')).toBeVisible();
+    // A valid OTP only authorizes the explicitly selected password operation.
+    const denied = await page.request.post(siteOrigin + '/api/account/keys/generate', {
+        form: {
+            ironbroId: '11111111-1111-4111-8111-111111111111',
+            idempotencyKey: '55555555-5555-4555-8555-555555555555',
+        },
+        headers: { origin: siteOrigin },
+    });
+    expect(denied.status()).toBe(403);
+
     expect((await stats(request)).stepup).toBe(1);
     await page.getByRole('button', { name: 'Revoke', exact: true }).click();
     await expect(page.getByText('Inactive · requires an email code')).toBeVisible();

@@ -346,7 +346,7 @@ export async function changePassword(rawToken: string, newPassword: string | nul
             )
             .for('update')
             .limit(1);
-        if (!active || !active.stepupAt || now.getTime() - active.stepupAt.getTime() > RECENT_STEPUP_MS || now < active.stepupAt || !active.stepupScopes.includes('password:change'))
+        if (!active || !active.stepupAt || now.getTime() - active.stepupAt.getTime() > RECENT_STEPUP_MS || now.getTime() < active.stepupAt.getTime() || !active.stepupScopes.includes('password:change'))
             throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Fresh email confirmation required');
         if (nextHash === null) {
             await tx.delete(MeatbagPasswords_Table).where(eq(MeatbagPasswords_Table.meatbagId, principal.meatbagId));
