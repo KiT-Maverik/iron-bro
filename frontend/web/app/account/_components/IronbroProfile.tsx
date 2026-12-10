@@ -1,17 +1,16 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import {
     ironbroProfileConstraints,
-    ironbroProfileLengthValid,
     ironbroProfileTextLength,
-    reservedIronbroUsernames,
 } from '@iron-bro/db/safe';
 import type { z } from 'zod';
 import type { agentSchema } from '../_lib/server';
 import { ModalDialog } from '../../_components/ModalDialog';
 import { CharacterCounter } from '../../_components/CharacterCounter';
+import { aliasFeedback, bioFeedback, displayNameFeedback } from '../_lib/profileValidation';
 import styles from '../account.module.css';
 
 type Agent = z.infer<typeof agentSchema>;
@@ -25,26 +24,62 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
     const [bio, setBio] = useState(agent.bio ?? '');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [editing, setEditing] = useState(false);
+    const [aliasAvailability, setAliasAvailability] = useState<{ username: string; available: boolean } | null>(null);
 
     const limits = ironbroProfileConstraints;
     const displayNameCount = ironbroProfileTextLength(displayName);
     const usernameCount = ironbroProfileTextLength(username); // Never count the decorative @ prefix.
     const bioCount = ironbroProfileTextLength(bio);
-    const displayNameInvalid = !ironbroProfileLengthValid(displayName, limits.displayName) ||
-        !ironbroProfileLengthValid(displayName.trim(), limits.displayName);
-    const usernameInvalid =
-        !ironbroProfileLengthValid(username, limits.username) ||
-        !limits.username.regex.test(username) ||
-        reservedIronbroUsernames.some((reserved) => reserved === username);
-    const bioInvalid = !ironbroProfileLengthValid(bio, limits.bio) ||
-        !ironbroProfileLengthValid(bio.trim(), limits.bio);
+    const displayNameValidation = displayNameFeedback(displayName);
+    const localAliasValidation = aliasFeedback(username);
+    const aliasTaken = aliasAvailability?.username === username && !aliasAvailability.available;
+    const aliasValidation = aliasFeedback(username, aliasTaken);
+    const bioValidation = bioFeedback(bio);
+    const displayNameInvalid = displayNameValidation.invalid;
+    const usernameInvalid = aliasValidation.invalid;
+    const bioInvalid = bioValidation.invalid;
     const formInvalid = displayNameInvalid || usernameInvalid || bioInvalid;
+
+    // Availability is a hint, not a reservation. The database still enforces
+    // uniqueness on save; stale checks can never override the typed alias.
+    useEffect(() => {
+        if (!editing || localAliasValidation.invalid || username === agent.username) return;
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => {
+            void (async () => {
+                try {
+                    const response = await fetch(
+                        '/api/account/ironbros/alias-availability?username=' + encodeURIComponent(username),
+                        { credentials: 'same-origin', cache: 'no-store', signal: controller.signal },
+                    );
+                    if (!response.ok) return;
+                    const result: unknown = await response.json();
+                    if (
+                        !controller.signal.aborted &&
+                        typeof result === 'object' && result !== null &&
+                        'available' in result && typeof result.available === 'boolean'
+                    ) {
+                        setAliasAvailability({ username, available: result.available });
+                    }
+                } catch {
+                    // Transient check errors must not prevent saving: POST is authoritative.
+                }
+            })();
+        }, 400);
+        return () => {
+            window.clearTimeout(timeout);
+            controller.abort();
+        };
+    }, [editing, username, agent.username, localAliasValidation.invalid]);
 
     function openEdit() {
         setDisplayName(agent.displayName);
         setUsername(agent.username);
         setBio(agent.bio ?? '');
         setError(null);
+        setAliasAvailability(null);
+        setEditing(true);
         dialog.current?.showModal();
         nameInput.current?.focus();
     }
@@ -62,15 +97,17 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                 credentials: 'same-origin',
                 cache: 'no-store',
             });
+            if (response.status === 409) {
+                setAliasAvailability({ username, available: false });
+                return;
+            }
             if (!response.ok) {
                 setError(
-                    response.status === 409
-                        ? 'This alias is already in use. Choose another.'
-                        : response.status === 400
-                          ? 'Check the name, alias and bio for invalid characters or length.'
-                          : response.status === 401
-                            ? 'Your session expired. Sign in again.'
-                            : 'Could not save the profile. Please try again.',
+                    response.status === 400
+                        ? 'Check the name, alias and bio for invalid characters or length.'
+                        : response.status === 401
+                          ? 'Your session expired. Sign in again.'
+                          : 'Could not save the profile. Please try again.',
                 );
                 return;
             }
@@ -106,11 +143,17 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                 title="Edit Iron Bro"
                 closeLabel="Close Iron Bro editor"
                 dismissDisabled={busy}
+                onClose={() => setEditing(false)}
             >
                 <form className={styles.form} onSubmit={save}>
                     <label className={styles.field + (displayNameInvalid ? ' ' + styles.profileFieldInvalid : '')}>
                         <span className={styles.profileFieldHeader}>
-                            <span>Display name</span>
+                            <span className={styles.profileFieldHeading}>
+                                <span>Display name</span>
+                                {displayNameValidation.error && (
+                                    <span id="ironbro-display-name-error" role="status">: {displayNameValidation.error}</span>
+                                )}
+                            </span>
                             <CharacterCounter
                                 current={displayNameCount}
                                 maximum={limits.displayName.maxLength}
@@ -123,12 +166,18 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                             value={displayName}
                             onChange={(event) => setDisplayName(event.target.value)}
                             aria-invalid={displayNameInvalid}
+                            aria-describedby={displayNameValidation.error ? 'ironbro-display-name-error' : undefined}
                             required
                         />
                     </label>
                     <label className={styles.field + (usernameInvalid ? ' ' + styles.profileFieldInvalid : '')}>
                         <span className={styles.profileFieldHeader}>
-                            <span>Alias</span>
+                            <span className={styles.profileFieldHeading}>
+                                <span>Alias</span>
+                                {aliasValidation.error && (
+                                    <span id="ironbro-alias-error" role="status">: {aliasValidation.error}</span>
+                                )}
+                            </span>
                             <CharacterCounter
                                 current={usernameCount}
                                 maximum={limits.username.maxLength}
@@ -143,15 +192,12 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                                 onChange={(event) => setUsername(event.target.value)}
                                 pattern={limits.username.regex.source}
                                 aria-invalid={usernameInvalid}
-                                aria-describedby="ironbro-alias-hint"
+                                aria-describedby={aliasValidation.error ? 'ironbro-alias-error' : undefined}
                                 autoCapitalize="off"
                                 autoCorrect="off"
                                 spellCheck={false}
                                 required
                             />
-                        </span>
-                        <span className={styles.small} id="ironbro-alias-hint">
-                            {limits.username.minLength}–{limits.username.maxLength} characters: lowercase letters, numbers and hyphens. Start with a letter.
                         </span>
                     </label>
                     <label className={styles.field + (bioInvalid ? ' ' + styles.profileFieldInvalid : '')}>
