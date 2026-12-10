@@ -7,6 +7,14 @@ const savedProfileId = '55555555-5555-4555-8555-555555555555';
 
 test.beforeEach(async ({ page, request }) => {
     await request.get(authOrigin + '/_reset');
+    // Match the account suite: suppress the unrelated first-visit Reverse Captcha greeting.
+    await page.addInitScript(() => {
+        try {
+            window.localStorage.setItem('iron-bro:reverse-captcha:greeted:v1', 'true');
+        } catch {
+            // The test must still exercise owner pages when storage is restricted.
+        }
+    });
     await page.context().addCookies([
         { name: 'ironbro_meatbag_session', value: ownerToken, url: siteOrigin },
     ]);
@@ -20,7 +28,7 @@ test('real Chromium multi-select supports OR selections, search Enter, Escape, c
     const form = page.locator('form#create-review-profile-form');
     await form.getByRole('textbox', { name: 'Profile name' }).fill('Frontend and security');
 
-    const category = form.getByRole('button', { name: 'Problem categories' });
+    const category = form.getByRole('button', { name: 'Problem categories', exact: true });
     await category.click();
     await form.getByRole('checkbox', { name: 'Security' }).check();
     const search = form.getByRole('searchbox', { name: 'Search problem categories' });
@@ -39,7 +47,7 @@ test('real Chromium multi-select supports OR selections, search Enter, Escape, c
     await expect(form.locator('input[type="hidden"][name="categories"]')).toHaveCount(1);
     await expect(form.locator('input[type="hidden"][name="categories"][value="AIE"]')).toHaveCount(1);
 
-    const area = form.getByRole('button', { name: 'Review areas' });
+    const area = form.getByRole('button', { name: 'Review areas', exact: true });
     await area.click();
     await form.getByRole('checkbox', { name: 'Frontend', exact: true }).check();
     await form.getByRole('checkbox', { name: 'Backend', exact: true }).check();
@@ -47,7 +55,7 @@ test('real Chromium multi-select supports OR selections, search Enter, Escape, c
     await page.mouse.click(10, 10);
     await expect(form.getByRole('searchbox', { name: 'Search review areas' })).toHaveCount(0);
 
-    const sets = form.getByRole('button', { name: 'Signal Sets' });
+    const sets = form.getByRole('button', { name: 'Signal Sets', exact: true });
     await sets.click();
     await form.getByRole('checkbox', { name: /Curated set 01/ }).check();
     await page.keyboard.press('Escape');
@@ -68,14 +76,14 @@ test('edit selection enforces 50-set maximum; removal frees exactly one slot', a
     await page.goto('/reviews/profiles?profileId=' + savedProfileId);
     const form = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
     await expect(form.locator('input[name="setIds"]')).toHaveCount(50);
-    await form.getByRole('button', { name: 'Signal Sets' }).click();
+    await form.getByRole('button', { name: 'Signal Sets', exact: true }).click();
     const candidate = form.getByRole('checkbox', { name: /Curated set 51/ });
     await expect(candidate).toBeDisabled();
     await expect(form.getByRole('status')).toContainText('50 of 50 maximum signal sets selected');
     await page.keyboard.press('Escape');
     await form.getByRole('button', { name: 'Remove Curated set 01 from Signal Sets' }).click();
     await expect(form.locator('input[name="setIds"]')).toHaveCount(49);
-    await form.getByRole('button', { name: 'Signal Sets' }).click();
+    await form.getByRole('button', { name: 'Signal Sets', exact: true }).click();
     await expect(candidate).toBeEnabled();
     await candidate.check();
     await expect(form.locator('input[name="setIds"]')).toHaveCount(50);
@@ -97,9 +105,9 @@ test('optional set-directory outage preserves existing selected set IDs when oth
     await page.goto('/reviews/profiles?profileId=' + savedProfileId);
     const form = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
     await expect(page.getByRole('alert')).toContainText('Signal Sets are temporarily unavailable');
-    await expect(form.getByRole('button', { name: 'Signal Sets' })).toBeDisabled();
+    await expect(form.getByRole('button', { name: 'Signal Sets', exact: true })).toBeDisabled();
     await expect(form.locator('input[type="hidden"][name="setIds"]')).toHaveCount(50);
-    await form.getByRole('button', { name: 'Problem categories' }).click();
+    await form.getByRole('button', { name: 'Problem categories', exact: true }).click();
     await form.getByRole('checkbox', { name: 'Performance' }).check();
     await page.keyboard.press('Escape');
     await form.getByRole('button', { name: 'Save revision' }).click();
@@ -115,9 +123,9 @@ test('unavailable set directory does not block category-only creation or erase s
     await page.goto('/reviews/profiles/create');
     await expect(page.getByRole('alert')).toContainText('You can still create a profile');
     const form = page.locator('form#create-review-profile-form');
-    await expect(form.getByRole('button', { name: 'Signal Sets' })).toBeDisabled();
+    await expect(form.getByRole('button', { name: 'Signal Sets', exact: true })).toBeDisabled();
     await form.getByRole('textbox', { name: 'Profile name' }).fill('Category only');
-    await form.getByRole('button', { name: 'Problem categories' }).click();
+    await form.getByRole('button', { name: 'Problem categories', exact: true }).click();
     await form.getByRole('checkbox', { name: 'Security' }).check();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Create profile' }).click();
