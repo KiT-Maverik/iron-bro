@@ -170,12 +170,6 @@ const server = createServer(async (req, res) => {
         ].map((capability) => [capability, true]));
         return respond(res, 200, { tier: 'the-high-ground', restrictionExpiresAt: null, capabilities });
     }
-    // Opt-in regression fixture: Node MSW must intercept these upstream requests.
-    // The test backend itself returns 503, while auth/registration stay operational.
-    if (process.env.MOCK_REVIEWS_UNAVAILABLE === 'true' &&
-        (req.url === '/api/web/privacy/anonymization' || req.url === '/api/web/security/safeguards'))
-        return respond(res, 503, { code: 'SETTINGS_UNAVAILABLE' });
-
     // Owner-scoped policy fixtures for the consolidated Privacy and Security UI.
     if (req.method === 'GET' && req.url === '/api/web/privacy/anonymization') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
