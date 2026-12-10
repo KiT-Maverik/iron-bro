@@ -234,6 +234,10 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await modal.getByRole('switch', { name: 'Change password' }).check();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
     await modal.getByRole('button', { name: 'Send confirmation code' }).click();
+    const cancelRect = await modal.getByRole('button', { name: 'Cancel' }).boundingBox();
+    const confirmRect = await modal.getByRole('button', { name: 'Enable', exact: true }).boundingBox();
+    expect(cancelRect && confirmRect).toBeTruthy();
+    expect(cancelRect.x).toBeLessThan(confirmRect.x);
     await modal.getByLabel('Confirmation code').fill('12345678');
     await modal.getByRole('button', { name: 'Enable', exact: true }).click();
     await expect(modal).not.toBeVisible();
@@ -364,6 +368,7 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
     expect(cancelRect && sendRect && dialogRect).toBeTruthy();
     expect(cancelRect.x).toBeLessThan(sendRect.x);
     expect(sendRect.x + sendRect.width).toBeLessThanOrEqual(dialogRect.x + dialogRect.width);
+    expect(dialogRect.x + dialogRect.width - (sendRect.x + sendRect.width)).toBeLessThan(52);
 
     const startingY = sendRect.y;
     await send.click();
