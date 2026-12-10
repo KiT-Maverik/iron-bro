@@ -227,7 +227,9 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     const accessCard = page.getByRole('region', { name: 'Iron Bro access mode' });
     await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-tone', 'premium');
     await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-variant', 'highlighted');
-    await expect(accessCard.getByRole('link', { name: 'use cases' })).toHaveAttribute('href', '/use-cases');
+    await expect(accessCard.getByText('Good... Good, Ainakin!', { exact: true })).toBeVisible();
+    await expect(accessCard.getByText('You can use the full potential of', { exact: false })).toBeVisible();
+    await expect(accessCard.getByRole('link', { name: 'Iron Bro Force' })).toHaveAttribute('href', '/use-cases');
     const superuserCard = page.getByRole('region', { name: 'Superuser mode' });
     await expect(superuserCard.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
     await expect(superuserCard.getByText('Disabled', { exact: true })).toHaveAttribute('data-variant', 'standard');
