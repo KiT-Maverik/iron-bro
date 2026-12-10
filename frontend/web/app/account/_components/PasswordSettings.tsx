@@ -97,7 +97,7 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
                     />
                 </label>
                 <div className={styles.actions}>
-                    <Button  disabled={busy || !isAllowed('password:change')}>
+                    <Button type="submit" disabled={busy || !isAllowed('password:change')}>
                         Save password
                     </Button>
                     <SuperuserTrigger
