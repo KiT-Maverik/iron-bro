@@ -49,9 +49,11 @@ export function IronBroModeCard({
             {restricted && (
                 <div className={styles.ironBroModeCopy}>
                     <p className={styles.ironBroModeQuote}>Ah, little one, you overestimated your power.</p>
-                    <p className={styles.muted}>Now you can only use a limited set of Iron Bro features.</p>
+                    <p className={styles.muted}>
+                        Your connection with <Link className={styles.link} href="/use-cases">Iron Pro Force</Link> is disrupted.
+                    </p>
                     {restrictionExpiresAt && (
-                        <p className={styles.overviewTimer} role="timer" aria-label="Restriction time remaining">
+                        <p className={styles.ironBroRestrictionTimer} role="timer" aria-label="Restriction time remaining">
                             {restrictionRemaining === null ? 'Restriction active' : countdownLabel(restrictionRemaining)}
                         </p>
                     )}
