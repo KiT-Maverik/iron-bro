@@ -26,7 +26,7 @@ async function stats(request) {
 async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate', 'api-key:revoke']) {
     const returnPath = new URL(page.url()).pathname;
     await page.goto('/account');
-    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    await page.getByRole('button', { name: 'Enable SU', exact: true }).click();
     const modal = page.getByRole('dialog', { name: 'Enable superuser' });
     for (const [scope, label] of [
         ['password:change', 'Change password'],
@@ -37,8 +37,8 @@ async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate'
         if (scopes.includes(scope)) await modal.getByRole('switch', { name: label }).check();
     }
     await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
-    await modal.getByLabel('Confirmation code').fill('12345678');
-    await modal.getByRole('button', { name: 'Enable for five minutes', exact: true }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable SU for five minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
     await page.goto(returnPath);
 }
@@ -232,7 +232,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(superuserCard.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
     await expect(superuserCard.getByText('Disabled', { exact: true })).toHaveAttribute('data-variant', 'standard');
     await expect(superuserCard.getByText('Inactive · requires an email code')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    await page.getByRole('button', { name: 'Enable SU', exact: true }).click();
     const modal = page.getByRole('dialog', { name: 'Enable superuser' });
     await expect(modal).toBeVisible();
     await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
@@ -241,17 +241,17 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     const sendCodeButton = modal.getByRole('button', { name: 'Send Confirmation Code' });
     await expect(sendCodeButton).toHaveAttribute('type', 'button');
     await sendCodeButton.click();
-    const confirmButton = modal.getByRole('button', { name: 'Enable for five minutes', exact: true });
+    const confirmButton = modal.getByRole('button', { name: 'Enable SU for five minutes', exact: true });
     await expect(confirmButton).toHaveAttribute('type', 'button');
-    await expect(modal.getByLabel('Confirmation code')).toBeVisible();
+    await expect(modal.getByLabel('Enter confirmation code sent to your email')).toBeVisible();
     await expect(modal).toBeVisible();
     expect((await stats(request)).stepup).toBe(0);
     const cancelRect = await modal.getByRole('button', { name: 'Cancel' }).boundingBox();
-    const confirmRect = await modal.getByRole('button', { name: 'Enable for five minutes', exact: true }).boundingBox();
+    const confirmRect = await modal.getByRole('button', { name: 'Enable SU for five minutes', exact: true }).boundingBox();
     expect(cancelRect && confirmRect).toBeTruthy();
     expect(cancelRect.x).toBeLessThan(confirmRect.x);
-    await modal.getByLabel('Confirmation code').fill('12345678');
-    await modal.getByRole('button', { name: 'Enable for five minutes', exact: true }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable SU for five minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
     await expect(superuserCard.getByText('Enabled', { exact: true })).toHaveAttribute('data-variant', 'highlighted');
     await expect(superuserCard.getByText(/\d{2}:\d{2} remaining/)).toBeVisible();
@@ -272,7 +272,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(superuserCard.getByText('Disabled', { exact: true })).toBeVisible();
     await expect(superuserCard.getByText('Enabled', { exact: true })).toHaveCount(0);
     await expect(superuserIndicator).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enable SU', exact: true })).toBeVisible();
 });
 
 
@@ -302,8 +302,8 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
     await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
-    await modal.getByLabel('Confirmation code').fill('12345678');
-    await modal.getByRole('button', { name: 'Enable for five minutes', exact: true }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable SU for five minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
     await expect(page.getByRole('button', { name: 'Save password' })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Unlock password changes' })).toHaveCount(0);
@@ -364,7 +364,7 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
         await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
     });
 
-    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    await page.getByRole('button', { name: 'Enable SU', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Enable superuser' });
     await dialog.getByRole('switch', { name: 'Generate API keys' }).check();
 
