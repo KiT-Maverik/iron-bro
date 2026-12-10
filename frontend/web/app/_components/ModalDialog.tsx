@@ -1,7 +1,7 @@
 'use client';
 
-import type { KeyboardEvent, MouseEvent, ReactNode, RefObject, SyntheticEvent } from 'react';
-import { isModalBackdropClick } from './modalBackdrop';
+import { useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent } from 'react';
+import { isModalBackdropClick, shouldDismissBackdropPress } from './modalBackdrop';
 import styles from './ModalDialog.module.css';
 
 export type ModalDialogRef = RefObject<HTMLDialogElement | null>;
@@ -71,11 +71,21 @@ export function ModalDialog({
     onKeyDown,
     children,
 }: ModalDialogProps) {
+    // A click can be dispatched on the backdrop even if the user began selecting
+    // text inside an input and released the pointer outside of the dialog.
+    // Requiring a complete backdrop press prevents accidental dismissal.
+    const press = useRef<{ pointerId: number; startOutside: boolean; endOutside: boolean } | null>(null);
     const onClick = (event: MouseEvent<HTMLDialogElement>) => {
+        const completedPress = press.current;
+        press.current = null;
         if (
             !dismissDisabled &&
             (!canDismiss || canDismiss()) &&
-            isModalBackdropClick(event.target, event.currentTarget, event.clientX, event.clientY)
+            shouldDismissBackdropPress(
+                completedPress?.startOutside === true,
+                completedPress?.endOutside === true,
+                isModalBackdropClick(event.target, event.currentTarget, event.clientX, event.clientY),
+            )
         ) {
             dialogRef.current?.close();
         }
@@ -88,6 +98,34 @@ export function ModalDialog({
             aria-labelledby={labelledBy}
             aria-describedby={describedBy}
             aria-modal="true"
+            onPointerDown={(event) => {
+                press.current =
+                    event.isPrimary && event.button === 0
+                        ? {
+                              pointerId: event.pointerId,
+                              startOutside: isModalBackdropClick(
+                                  event.target,
+                                  event.currentTarget,
+                                  event.clientX,
+                                  event.clientY,
+                              ),
+                              endOutside: false,
+                          }
+                        : null;
+            }}
+            onPointerUp={(event) => {
+                if (press.current?.pointerId === event.pointerId) {
+                    press.current.endOutside = isModalBackdropClick(
+                        event.target,
+                        event.currentTarget,
+                        event.clientX,
+                        event.clientY,
+                    );
+                }
+            }}
+            onPointerCancel={() => {
+                press.current = null;
+            }}
             onClick={onClick}
             onClose={onClose}
             onKeyDown={onKeyDown}
