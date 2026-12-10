@@ -4,6 +4,7 @@ import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } 
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 import { GreenDot } from '../../_components/GreenDot';
+import { useSuperuser } from './SuperuserProvider';
 
 const links = [
     ['/account', 'Overview'],
@@ -18,6 +19,7 @@ const links = [
 
 export function AccountNav() {
     const path = usePathname();
+    const { elevated } = useSuperuser();
     return (
         <aside className={styles.sidebar}>
             <SidebarCard>
@@ -25,7 +27,7 @@ export function AccountNav() {
                     <span className={styles.accountHeadingRow}>
                         <GreenDot visible={false} />
                         My Account
-                        <GreenDot />
+                        <GreenDot visible={elevated} />
                     </span>
                 </SidebarCardHeading>
                 <SidebarCardDivider />
