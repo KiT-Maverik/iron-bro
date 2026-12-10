@@ -604,7 +604,7 @@ export function HeaderAuthControls({
                                     </div>
                                     <LoginError message={error} closing={errorClosing} />
                                     <Button
-                                        
+
                                         type="submit" loading={busy}
                                         disabled={
                                             busy || errorLocked || !otpReady

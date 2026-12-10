@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from '../../registration.module.css';
 import { Button } from '../../../_components/Button';
+import { ButtonLink } from '../../../_components/ButtonLink';
 import { parseXPostId } from '../../_utils/xPostUrl';
 
 type Access = { registrationId: string; accessToken: string };
@@ -382,14 +383,13 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                     </p>
                     <pre className={styles.copyText}>{postText || 'Preparing canonical post text…'}</pre>
                     {postText ? (
-                        <a
-                            className={styles.primary}
+                        <ButtonLink variant="primary" size="lg"
                             target="_blank"
                             rel="noopener noreferrer"
                             href={'https://x.com/intent/post?text=' + encodeURIComponent(postText)}
                         >
                             Post on X
-                        </a>
+                        </ButtonLink>
                     ) : (
                         <Button
                             type="button"

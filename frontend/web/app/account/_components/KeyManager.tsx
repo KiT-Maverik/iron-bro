@@ -145,7 +145,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                     </p>
                     <Button
                         type="button"
-                        
+
                         disabled={busy || Boolean(secret)}
                         onClick={() => perform('generate')}
                     >
@@ -203,7 +203,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                             <code className={styles.secret}>{secret.apiKey}</code>
                             <div className={styles.actions}>
                                 <Button
-                                    
+
                                     type="button"
                                     disabled={busy}
                                     onClick={async () => {
