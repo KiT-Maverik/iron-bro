@@ -153,8 +153,7 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
         }
     }
 
-    async function confirm(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    async function confirm() {
         if (!challenge || submitting.current || modalErrorLocked) return;
         submitting.current = true;
         setBusy(true);
@@ -270,8 +269,8 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                     className={styles.form}
                     onSubmit={(event) => {
                         event.preventDefault();
-                        if (challenge) void confirm(event);
-                        else void sendCode();
+                        // Enter in the code field confirms; sending a code is click-only.
+                        if (challenge) void confirm();
                     }}
                 >
                     {challenge && (
@@ -305,10 +304,12 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                             Cancel
                         </Button>
                         <Button
-                            type={challenge ? 'submit' : 'button'}
+                            type="button"
                             loading={busy}
                             disabled={busy || modalErrorLocked || (challenge ? (!uiPreview && !/^[0-9]{8}$/.test(code)) : selectedScopes.length === 0)}
-                            onClick={challenge ? undefined : () => sendCode()}
+                            // Never switch button type in the same click: the browser could
+                            // interpret the send-code click as a submit after React rerenders.
+                            onClick={() => (challenge ? confirm() : sendCode())}
                         >
                             {challenge ? 'Enable for five minutes' : 'Send Confirmation Code'}
                         </Button>
