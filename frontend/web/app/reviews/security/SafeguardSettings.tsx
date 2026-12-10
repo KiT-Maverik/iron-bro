@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import type { WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
 import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPermissionSwitch';
 import { Button } from '../../_components/Button';
+import { Chip } from '../../_components/Chip';
 import styles from '../reviews.module.css';
 import { batchDisablesSec, safeguardChanges } from './safeguardForm';
 
@@ -68,7 +69,18 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                     {policies.map((policy) => (
                         <SuperuserPermissionSwitch
                             key={policy.category}
-                            label={`[${policy.category}] ${policy.label}`}
+                            label={(
+                                <span className={styles.safeguardLabel}>
+                                    <Chip
+                                        variant={policy.category === 'SEC' ? 'highlighted' : 'standard'}
+                                        tone={policy.category === 'SEC' ? 'positive' : 'neutral'}
+                                    >
+                                        {policy.category}
+                                    </Chip>
+                                    <span>{policy.label}</span>
+                                </span>
+                            )}
+                            ariaLabel={`${policy.category} ${policy.label}`}
                             checked={draft[policy.category] ?? policy.requireHumanApproval}
                             onChange={(checked) => setDraft((previous) => ({
                                 ...previous,

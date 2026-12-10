@@ -545,8 +545,12 @@ test('review Privacy and Security shares one page and preserves old privacy link
     await expect(nav.getByRole('link', { name: 'Security', exact: true })).toHaveCount(0);
 
     const apply = page.getByRole('button', { name: 'Apply', exact: true });
-    const security = page.getByRole('switch', { name: '[SEC] Security' });
-    const quality = page.getByRole('switch', { name: '[CDQ] Code Quality' });
+    const security = page.getByRole('switch', { name: 'SEC Security' });
+    const quality = page.getByRole('switch', { name: 'CDQ Code Quality' });
+    const securityRow = security.locator('xpath=..');
+    const qualityRow = quality.locator('xpath=..');
+    await expect(securityRow.locator('[data-variant="highlighted"][data-tone="positive"]')).toHaveText('SEC');
+    await expect(qualityRow.locator('[data-variant="standard"][data-tone="neutral"]')).toHaveText('CDQ');
     await expect(apply).toBeDisabled();
     await expect(security).toBeChecked();
     await expect(quality).not.toBeChecked();

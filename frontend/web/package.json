@@ -10,7 +10,7 @@
         "app:start:dev": "next dev",
         "app:start": "next start",
         "app:build": "next build",
-        "code:check-types": "tsc --noEmit",
+        "code:check-types": "next typegen && tsc --noEmit",
         "code:lint": "eslint app content mcp mocks seo utils next.config.ts",
         "build": "npm run deps:build && next build",
         "start": "next start",

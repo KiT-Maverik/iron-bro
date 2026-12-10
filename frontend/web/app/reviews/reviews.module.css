@@ -453,6 +453,13 @@
 .safeguardHeading button {
     flex-shrink: 0;
 }
+.safeguardLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+}
 .safeguardGrid > label {
     box-sizing: border-box;
     min-width: 0;
