@@ -124,7 +124,8 @@ jobs:
         # A catalog-preserving prelaunch contract gate replaces obsolete pre-v2 history.
         if: >-
             (github.event_name == 'pull_request' &&
-             github.base_ref == 'master' &&
+             (github.base_ref == 'master' ||
+              contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')) &&
              github.event.pull_request.draft == false) ||
             (github.event_name == 'push' && github.ref_name == 'master')
         runs-on: ubuntu-latest
