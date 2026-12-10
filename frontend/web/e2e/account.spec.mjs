@@ -550,6 +550,17 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     const profileForm = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
     await expect(profileForm).toBeVisible();
     await expect(profileForm.locator('xpath=ancestor::section')).toHaveCount(0);
+    const category = profileForm.getByRole('combobox', { name: 'Problem category' });
+    await expect(category.locator('option[value="AIE"]')).toHaveText('AI engineering');
+    await expect(category.locator('option[value="SEC"]')).toHaveText('Security');
+    await category.selectOption('SEC');
+    await expect(category).toHaveValue('SEC');
+    const area = profileForm.getByRole('combobox', { name: 'Review area' });
+    await expect(area.locator('option[value="frontend"]')).toHaveText('Frontend');
+    await expect(area.locator('option[value="ci-cd"]')).toHaveText('CI/CD');
+    await expect(area.locator('option[value="agent-workflows"]')).toHaveText('Agent Workflows');
+    await area.selectOption('ci-cd');
+    await expect(area).toHaveValue('ci-cd');
     const technology = page.getByRole('region', { name: 'Technology context' });
     await expect(technology.getByText('Comma-separated values or exactly')).toBeVisible();
     for (const label of [
