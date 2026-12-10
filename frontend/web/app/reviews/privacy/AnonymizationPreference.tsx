@@ -41,15 +41,19 @@ export function AnonymizationPreference({
 
     useEffect(() => {
         if (!demo) return;
-        try {
-            const value = window.sessionStorage.getItem(PREVIEW_STORAGE_KEY);
-            if (value !== null && allowedDelays.has(value)) {
-                setSaved(value);
-                setSelected(value);
+        // Restore preview state after hydration; no state changes during effect execution.
+        const frame = window.requestAnimationFrame(() => {
+            try {
+                const value = window.sessionStorage.getItem(PREVIEW_STORAGE_KEY);
+                if (value !== null && allowedDelays.has(value)) {
+                    setSaved(value);
+                    setSelected(value);
+                }
+            } catch {
+                // The preview remains usable without browser storage.
             }
-        } catch {
-            // The preview remains usable without browser storage.
-        }
+        });
+        return () => window.cancelAnimationFrame(frame);
     }, [demo]);
 
     async function persist(next: string) {
