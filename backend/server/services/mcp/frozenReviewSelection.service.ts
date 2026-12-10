@@ -131,6 +131,8 @@ export async function createFrozenReviewSelection(
             ...raw,
             ...(explicitSignalIds ? { signalIds: explicitSignalIds } : {}),
             batchSize,
+            // Profile defaults are part of intent when batchSize was omitted.
+            ...(raw.reviewProfileId && input.batchSize === undefined ? { profileBatchSize: true } : {}),
             selectionLimit,
             sampling,
             ...(parallelAgents > 1 ? { parallelAgents } : {}),
@@ -228,6 +230,9 @@ export async function createFrozenReviewSelection(
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
                 const config = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+                // Explicit start_review batchSize wins; profile defaults are distinct from get_signals page size.
+                const effectiveBatchSize =
+                    input.batchSize === undefined ? parseBatchSize(config?.defaultBatchSize) : batchSize;
                 const defaults = config
                     ? ({ ...config, size: config.defaultSize } satisfies ReviewProfileFilters)
                     : undefined;
@@ -368,7 +373,7 @@ export async function createFrozenReviewSelection(
                         shareTokenHash: token ? createHash('sha256').update(token).digest('hex') : null,
                         reviewProfileId: savedProfile?.id ?? null,
                         profileSnapshot: config && savedProfile ? { ...config, revision: savedProfile.revision } : null,
-                        batchSize,
+                        batchSize: effectiveBatchSize,
                         creationKey,
                         creationFingerprint: fingerprint,
                         selectionLimit,
@@ -402,7 +407,7 @@ export async function createFrozenReviewSelection(
                         : undefined;
                 return {
                     reviewSessionId: session.id,
-                    batchSize,
+                    batchSize: effectiveBatchSize,
                     selectionCount: orderedIds.length,
                     selectionLimit,
                     ...(assignments ? { assignments } : {}),
