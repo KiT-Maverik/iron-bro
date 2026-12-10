@@ -436,6 +436,17 @@ test('different verified drafts concurrently activating the same owner issue one
 test('combined Web registration, owner OTP step-up, agent scope, key rotation and logout use one identity', async () => {
     const username = randomUser();
     const email = username + '@example.test';
+    // A guest checks the same Iron Bro name endpoint, without account identity.
+    const checkName = (name: string, ownerToken?: string) =>
+        supertest(app)
+            .post('/api/web/ironbro/name/check')
+            .set({ ...headers, ...(ownerToken ? { authorization: 'Bearer ' + ownerToken } : {}) })
+            .send({ name });
+    assert.equal((await checkName(username)).body.available, true);
+    assert.equal((await checkName('admin')).body.available, false);
+    assert.equal((await checkName('invalid name')).status, 400);
+    assert.equal((await supertest(app).post('/api/web/ironbro/name/check').send({ name: username })).status, 401);
+
     const access = await createDraft(username, email);
     const proof = await completeVerification(access, email);
 
@@ -444,6 +455,16 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
     const originalKey = activation.body.apiKey as string;
     const ownerBearer = activation.body.session.token as string;
     const ironbroId = activation.body.ironbroId as string;
+
+    assert.deepEqual((await checkName(username)).body, { available: false }, 'Guest sees an existing name as taken');
+    assert.deepEqual((await checkName(username, ownerBearer)).body, { available: true }, 'Owner can retain its own name');
+    assert.deepEqual((await checkName('admin', ownerBearer)).body, { available: false });
+    assert.deepEqual((await checkName(randomUser(), ownerBearer)).body, { available: true });
+    assert.equal(
+        (await checkName(username, 'ibh_' + 'x'.repeat(43))).status,
+        401,
+        'An invalid bearer cannot be treated as a guest',
+    );
 
     const ownerMe = await supertest(app)
         .get('/api/web/owner/me')
