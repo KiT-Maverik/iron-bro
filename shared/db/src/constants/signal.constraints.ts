@@ -19,9 +19,8 @@ export const supportingPublicationConstraints = {
 /** Avoid invisible control and bidi-override characters while permitting normal Unicode names. */
 export const safeDisplayNamePattern = /^[^\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]+$/;
 /** Immutable, three-letter category codes; public numbers are assigned by PostgreSQL. */
-/** Security is first; remaining category codes are alphabetical for deterministic presentation. */
+/** Canonical category codes in alphabetical order for consistent presentation. */
 export enum SignalCategoryCode {
-    SEC = 'SEC',
     AIE = 'AIE',
     ALY = 'ALY',
     ARC = 'ARC',
@@ -32,6 +31,7 @@ export enum SignalCategoryCode {
     OBS = 'OBS',
     PRF = 'PRF',
     RLB = 'RLB',
+    SEC = 'SEC',
     TST = 'TST',
     UXP = 'UXP',
 }
@@ -42,7 +42,6 @@ export const signalCategoryCodeValues = Object.values(SignalCategoryCode) as [Si
 
 /** Labels are presentation metadata, never alternative category identifiers. */
 export const signalCategoryLabels: Readonly<Record<SignalCategory, string>> = {
-    SEC: 'Security',
     AIE: 'AI engineering',
     ALY: 'Accessibility',
     ARC: 'Architecture',
@@ -53,9 +52,10 @@ export const signalCategoryLabels: Readonly<Record<SignalCategory, string>> = {
     OBS: 'Observability',
     PRF: 'Performance',
     RLB: 'Reliability',
+    SEC: 'Security',
     TST: 'Test Quality',
     UXP: 'User Experience',
-};;
+};;;
 
 /** Derived public address; never a stored column or relational key. */
 export function formatSignalCode(category: SignalCategory, index: number): string {
