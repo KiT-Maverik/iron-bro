@@ -20,14 +20,19 @@ const toDbConfig = (config: ReviewProfileConfig) => ({
     categories: config.categories ?? [],
     areas: config.areas ?? [],
     architectureStyles: config.architectureStyles ?? [],
-    ...Object.fromEntries(technologyFacetKeys.map((key) => [key, persistedFacet(config.projectContext?.[key])])),
+    languages: persistedFacet(config.projectContext?.languages),
+    frameworks: persistedFacet(config.projectContext?.frameworks),
+    runtimes: persistedFacet(config.projectContext?.runtimes),
+    ecosystems: persistedFacet(config.projectContext?.ecosystems),
+    tools: persistedFacet(config.projectContext?.tools),
+    agentEnvironments: persistedFacet(config.projectContext?.agentEnvironments),
     defaultMode: config.defaultMode ?? null,
     defaultBatchSize: config.defaultBatchSize ?? null,
 });
 
 /** Map only the selected, validated relational columns back to the public MCP shape. */
 export function reviewProfileConfigFromRow(row: ReviewProfile_Select, setIds: string[]): ReviewProfileConfig {
-    const projectContext: NonNullable<ReviewProfileConfig['projectContext']> = {};
+    const projectContext: Record<string, string[] | 'withheld'> = {};
     for (const key of technologyFacetKeys) {
         const values = row[key];
         if (values.length) {
