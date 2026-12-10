@@ -21,3 +21,7 @@
 .invalid {
     color: #ff9b94;
 }
+
+.required {
+    color: #ffbca8;
+}
