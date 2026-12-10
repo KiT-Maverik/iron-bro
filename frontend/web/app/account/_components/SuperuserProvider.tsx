@@ -29,6 +29,7 @@ type SuperuserContext = {
     message: string | null;
     openSuperuser: (initialScopes?: readonly OwnerSuperuserScope[]) => void;
     revoke: () => Promise<void>;
+    refreshAccess: () => Promise<void>;
     isAllowed: (scope: OwnerSuperuserScope) => boolean;
 };
 
@@ -88,6 +89,18 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
         };
     }, []);
 
+    async function refreshAccess() {
+        try {
+            const response = await fetch('/api/account/access', { credentials: 'same-origin', cache: 'no-store' });
+            if (response.ok) {
+                const data = (await response.json()) as AccountAccess;
+                setAccess(data);
+            }
+        } catch {
+            // The backend authorization checks remain authoritative even if refresh fails.
+        }
+    }
+
     const remaining = secondsRemaining(access.superuserExpiresAt, now);
     const elevated = remaining !== null && remaining > 0;
     const isAllowed = (scope: OwnerSuperuserScope) => elevated && access.superuserScopes.includes(scope);
@@ -134,11 +147,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                 setError('invalid or expired code. Please try again.');
                 return;
             }
-            const response = await fetch('/api/account/access', { credentials: 'same-origin', cache: 'no-store' });
-            if (response.ok) {
-                const data = (await response.json()) as AccountAccess;
-                setAccess(data);
-            }
+            await refreshAccess();
             dialogRef.current?.close();
             setChallenge(null);
             setCode('');
@@ -174,7 +183,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
 
     const allSelected = selectedScopes.length === ownerSuperuserScopes.length;
     return (
-        <Context.Provider value={{ access, now, elevated, busy, error, message, openSuperuser, revoke, isAllowed }}>
+        <Context.Provider value={{ access, now, elevated, busy, error, message, openSuperuser, revoke, refreshAccess, isAllowed }}>
             {children}
             <ModalDialog
                 dialogRef={dialogRef}

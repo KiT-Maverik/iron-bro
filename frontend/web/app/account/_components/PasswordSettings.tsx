@@ -7,7 +7,7 @@ import styles from '../account.module.css';
 
 export function PasswordSettings({ email, hasPassword }: { email: string; hasPassword: boolean }) {
     const router = useRouter();
-    const { isAllowed } = useSuperuser();
+    const { isAllowed, refreshAccess } = useSuperuser();
     const [passwordEnabled, setPasswordEnabled] = useState(hasPassword);
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
@@ -37,6 +37,7 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
             setPassword('');
             setConfirmation('');
             setPasswordEnabled(!remove);
+            await refreshAccess();
             router.refresh();
             setMessage(
                 remove
