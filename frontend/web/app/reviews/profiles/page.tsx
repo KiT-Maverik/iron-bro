@@ -66,7 +66,7 @@ export default async function ProfilesPage({
                         <>
                             Create a review profile to save your usual filters, technology context and sampling defaults.
                             <br />
-                            So you don't have to enter them for every new review.
+                            So you don&apos;t have to enter them for every new review.
                         </>
                     }
                 />
