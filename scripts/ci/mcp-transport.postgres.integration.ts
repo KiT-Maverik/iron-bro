@@ -652,7 +652,7 @@ test('anonymous MCP registration creates only a sealed one-hour draft, not a use
         .where(eq(RegistrationDrafts_Table.id, draft.registrationId))
         .limit(1);
     assert.ok(stored);
-    assert.equal(stored.username, username);
+    assert.equal(stored.alias, username);
     assert.equal(stored.source, 'mcp');
     assert.equal(stored.accessHash, createHash('sha256').update(draft.accessToken).digest('hex'));
     assert.equal(stored.completedAt, null);
