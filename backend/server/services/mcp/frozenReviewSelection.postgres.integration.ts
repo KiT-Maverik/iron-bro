@@ -187,6 +187,19 @@ after(async () => {
     }
 });
 
+test('a profile cannot link a private Signal Set owned by a different account at the FK boundary', async () => {
+    const [profile] = await db.insert(ReviewProfiles_Table).values({
+        userId: another, name: 'Foreign set FK ' + fixtureSlug,
+    }).returning({ id: ReviewProfiles_Table.id });
+    const [foreignSet] = await db.insert(PrivateSignalSets_Table).values({
+        userId: owner, name: 'Foreign link test ' + fixtureSlug,
+    }).returning({ id: PrivateSignalSets_Table.id });
+    assert.ok(profile && foreignSet);
+    await assert.rejects(db.insert(ReviewProfileSets_Table).values({
+        reviewProfileId: profile.id, userId: another, privateSetId: foreignSet.id,
+    }), /foreign key constraint/);
+});
+
 test('mixed public/private set IDs form a deduplicated union under plural category and area filters', async () => {
     const [privateSet] = await db.insert(PrivateSignalSets_Table).values({
         userId: owner, name: 'Union private ' + fixtureSlug,
