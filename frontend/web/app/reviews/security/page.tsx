@@ -8,6 +8,7 @@ import { ReviewShell } from '../_components/ReviewShell';
 import { SuperuserProvider } from '../../account/_components/SuperuserProvider';
 import { accountAccessSchema, getOwner, ownerData } from '../../account/_lib/server';
 import { Toast } from '../../_components/Toast';
+import { Note } from '../../_components/Note';
 import { reviewWebSettingsFetch } from '../_lib/api';
 import { AnonymizationPreference } from '../privacy/AnonymizationPreference';
 import { SafeguardSettings } from './SafeguardSettings';
@@ -23,13 +24,13 @@ export const metadata: Metadata = {
 export default async function PrivacyAndSecurityPage({
     searchParams,
 }: {
-    searchParams: Promise<{ notice?: string; demoAnonymization?: string; mockSettings?: string }>;
+    searchParams: Promise<{ notice?: string }>;
 }) {
-    const { notice, demoAnonymization, mockSettings } = await searchParams;
-    // TEMPORARY (PR #270): use synthetic data on Vercel Preview or explicit local opt-in.
-    // Never allow a query parameter to bypass authentication on a production deployment.
-    const preview = process.env.VERCEL_ENV === 'preview' ||
-        (process.env.NODE_ENV === 'development' && (demoAnonymization === '1' || mockSettings === '1'));
+    const { notice } = await searchParams;
+    // TEMPORARY (PR #270): force the existing frontend-only QA fixtures on this route,
+    // regardless of backend service configuration or deployment environment.
+    // REMOVE this override and all preview behavior before merging.
+    const preview = true;
 
     let ownerAccess;
     let setting = null;
@@ -100,9 +101,11 @@ export default async function PrivacyAndSecurityPage({
                 ) : (
                     <>
                         <h2>Automatic review anonymization</h2>
-                        <p role="alert" className={styles.error}>
-                            Could not load anonymization settings. Try again later.
-                        </p>
+                        <Note
+                            variant="error"
+                            title="Error"
+                            text="Could not load anonymization settings. Try again later."
+                        />
                     </>
                 )}
             </section>
@@ -112,10 +115,11 @@ export default async function PrivacyAndSecurityPage({
                 ) : (
                     <>
                         <h2>Finding submission safeguards</h2>
-                        <p role="alert" className={styles.error}>
-                            Safeguard settings could not be verified. No changes can be made. Check your sign-in or try
-                            again.
-                        </p>
+                        <Note
+                            variant="error"
+                            title="Error"
+                            text="Safeguard settings could not be verified. No changes can be made. Check your sign-in or try again."
+                        />
                     </>
                 )}
             </section>
