@@ -79,6 +79,34 @@ export async function listOwnedIronbros(meatbagId: string) {
 }
 
 async function assertOwnership(ownerId: string, ironbroId: string) {
+type IronbroProfileInput = { username: string; displayName: string; bio: string | null };
+
+/** Profile updates are scoped to the authenticated Meatbag; the client never chooses an Iron Bro ID. */
+export async function updateOwnedIronbroProfile(ownerId: string, input: IronbroProfileInput) {
+    try {
+        const [updated] = await db
+            .update(Ironbros_Table)
+            .set({ username: input.username, displayName: input.displayName, bio: input.bio })
+            .where(eq(Ironbros_Table.ownerMeatbagId, ownerId))
+            .returning({
+                ironbroId: Ironbros_Table.userId,
+                username: Ironbros_Table.username,
+                displayName: Ironbros_Table.displayName,
+                bio: Ironbros_Table.bio,
+            });
+        if (!updated) throw missing();
+        return { ironbro: updated };
+    } catch (error) {
+        // Database uniqueness is the final authority even under concurrent alias changes.
+        const wrapped = error as { code?: string; constraint?: string; cause?: { code?: string; constraint?: string } };
+        const failure = wrapped.cause ?? wrapped;
+        if (failure.code === '23505' && failure.constraint === 'ironbros_username_uq')
+            throw conflict('USERNAME_UNAVAILABLE', 'This alias is not available');
+        throw error;
+    }
+}
+
+
     const [owned] = await db
         .select({ userId: Ironbros_Table.userId })
         .from(Ironbros_Table)
