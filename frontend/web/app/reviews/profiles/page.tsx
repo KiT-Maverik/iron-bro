@@ -57,35 +57,38 @@ export default async function ProfilesPage({
                     Could not save profile. Check field values, ownership, revision and current contribution access.
                 </p>
             )}
-            <section className={styles.panel}>
-                <div className={styles.reviewProfilesHeader}>
-                    <h2>Saved profiles</h2>
-                    <ButtonLink href="/reviews/profiles/create" size="sm">Create</ButtonLink>
+            <div className={styles.reviewProfilesActions}>
+                <ButtonLink href="/reviews/profiles/create" size="sm">Create</ButtonLink>
+            </div>
+            {profiles.length === 0 ? (
+                <EmptyState
+                    message="No review profiles saved yet."
+                    description={
+                        <>
+                            Create a review profile to save your usual filters, technology context and sampling defaults.
+                            <br />
+                            So you don't have to enter them for every new review.
+                        </>
+                    }
+                />
+            ) : (
+                <div className={styles.grid}>
+                    {profiles.map((p) => (
+                        <Link href={`/reviews/profiles?profileId=${p.id}`} className={styles.item} key={p.id}>
+                            <strong>{p.name}</strong>
+                            <span>{p.description ?? 'No description'}</span>
+                            <small>
+                                Revision {p.revision} · {new Date(p.updatedAt).toLocaleDateString('en-GB')}
+                            </small>
+                        </Link>
+                    ))}
                 </div>
-                {profiles.length === 0 ? (
-                    <EmptyState
-                        message="No review profiles saved yet."
-                        description="Create a review profile to save your usual filters, technology context and sampling defaults, so you don't have to enter them for every new review."
-                    />
-                ) : (
-                    <div className={styles.grid}>
-                        {profiles.map((p) => (
-                            <Link href={`/reviews/profiles?profileId=${p.id}`} className={styles.item} key={p.id}>
-                                <strong>{p.name}</strong>
-                                <span>{p.description ?? 'No description'}</span>
-                                <small>
-                                    Revision {p.revision} · {new Date(p.updatedAt).toLocaleDateString('en-GB')}
-                                </small>
-                            </Link>
-                        ))}
-                    </div>
-                )}
-                {profileId && (
-                    <p>
-                        <Link href="/reviews/profiles">Show all profiles</Link>
-                    </p>
-                )}
-            </section>
+            )}
+            {profileId && (
+                <p>
+                    <Link href="/reviews/profiles">Show all profiles</Link>
+                </p>
+            )}
             {selected && canPreview && (
                 <section className={styles.panel}>
                     <h2>Profile signal index preview</h2>
