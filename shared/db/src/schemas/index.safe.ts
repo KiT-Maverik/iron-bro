@@ -26,8 +26,6 @@ export { SignalAttribution_Schema, SignalSupportingPublication_Schema } from './
 export type { SignalAttribution, SignalSupportingPublication } from './signalAttribution.schema';
 export { SignalAuthoring_Schema, SignalProposalAuthoring_Schema } from './signalAuthoring.schema';
 
-export * from './generated/privateSignalSet.schema';
-export * from './generated/privateSignalSetMember.schema';
 
 export * from './generated/reviewCiToken.schema';
 
