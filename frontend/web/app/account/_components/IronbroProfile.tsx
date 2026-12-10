@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { z } from 'zod';
 import type { agentSchema } from '../_lib/server';
+import { ModalDialog } from '../../_components/ModalDialog';
 import styles from '../account.module.css';
 
 type Agent = z.infer<typeof agentSchema>;
@@ -77,9 +78,15 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                 </div>
                 {agent.bio && <p className={styles.profileBio}>{agent.bio}</p>}
             </section>
-            <dialog className={styles.profileDialog} ref={dialog} aria-labelledby="ironbro-profile-edit-title">
+            <ModalDialog
+                dialogRef={dialog}
+                className={styles.profileDialog}
+                labelledBy="ironbro-profile-edit-title"
+                title="Edit Iron Bro"
+                closeLabel="Close Iron Bro editor"
+                dismissDisabled={busy}
+            >
                 <form className={styles.form} onSubmit={save}>
-                    <h2 id="ironbro-profile-edit-title">Edit Iron Bro</h2>
                     <label className={styles.field}>
                         Display name
                         <input
@@ -139,7 +146,7 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                         </button>
                     </div>
                 </form>
-            </dialog>
+            </ModalDialog>
         </>
     );
 }
