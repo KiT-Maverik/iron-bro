@@ -83,7 +83,7 @@ export const ReviewProfileSets_Table = pgTable(
             name: 'review_profile_sets_owner_private_fk',
             columns: [table.privateSetId, table.userId],
             foreignColumns: [PrivateSignalSets_Table.id, PrivateSignalSets_Table.userId],
-        }).onDelete('restrict'),
+        }).onDelete('cascade'),
         uniqueIndex('review_profile_sets_public_uq').on(table.reviewProfileId, table.publicSetId),
         uniqueIndex('review_profile_sets_private_uq').on(table.reviewProfileId, table.privateSetId),
         index('review_profile_sets_public_idx').on(table.publicSetId),
