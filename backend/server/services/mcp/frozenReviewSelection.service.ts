@@ -10,7 +10,6 @@ import {
     ReviewSessions_Table,
     SignalDeliveries_Table,
     SignalDeliveryOwnerKeys_Table,
-    SignalSetStatistics_Table,
     SignalSets_Table,
     SignalStatistics_Table,
     Signals_Table,
@@ -710,17 +709,6 @@ export async function issueFrozenReviewBatch(
                         ],
                         set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
                     });
-                if (curatedSetId)
-                    await tx
-                        .insert(SignalSetStatistics_Table)
-                        .values({
-                            setId: curatedSetId,
-                            deliveryCount: 1,
-                        })
-                        .onConflictDoUpdate({
-                            target: SignalSetStatistics_Table.setId,
-                            set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
-                        });
                 if (assignment)
                     await tx
                         .update(ReviewAgentAssignments_Table)
