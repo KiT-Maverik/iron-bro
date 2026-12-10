@@ -586,6 +586,13 @@ test('anonymization preview simulates save and OTP without configuring the reten
     await ownerSession(page);
     await page.goto('/reviews/security?demoAnonymization=1');
     await expect(page.getByText(/Preview mode — simulated settings only/)).toBeVisible();
+    const destructiveNote = page.getByRole('note').filter({ hasText: 'WARNING:' });
+    await expect(destructiveNote).toHaveAttribute('data-variant', 'warning');
+    await expect(destructiveNote.locator('strong')).toHaveText('WARNING:');
+    await expect(destructiveNote.getByText('This is a destructive action and it has its consequences.')).toBeVisible();
+    await expect(destructiveNote.getByRole('listitem')).toHaveCount(2);
+    await expect(destructiveNote.getByRole('listitem').first()).toContainText('permanently lose access');
+    await expect(destructiveNote.getByRole('listitem').last()).toContainText('Personalized signal sampling');
     const delay = page.getByRole('combobox', { name: 'Anonymize closed reviews after' });
     const retentionCard = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
     const apply = retentionCard.getByRole('button', { name: 'Apply', exact: true });

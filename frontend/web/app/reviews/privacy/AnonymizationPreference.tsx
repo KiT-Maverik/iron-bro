@@ -5,6 +5,7 @@ import type { WebAnonymizationPreference_Response } from '@iron-bro/contracts/ap
 import styles from '../reviews.module.css';
 import { Button } from '../../_components/Button';
 import { Toast } from '../../_components/Toast';
+import { Note } from '../../_components/Note';
 
 export const DELAYS = [
     { value: 'off', label: 'Never' },
@@ -132,14 +133,25 @@ export function AnonymizationPreference({
                     </div>
                 </div>
                 <p className={styles.hint}>
-                    Anonymizing a review permanently removes the review and its connection to your Iron Bro account.
-                    Signal results remain as anonymous facts for catalog statistics, but you can no longer access,
-                    recover, or export that review. Save any data you need beforehand.
+                    Anonymizing a closed review permanently deletes the review session and removes its connection to
+                    your Iron Bro account. Signal results remain as anonymous facts for catalog statistics.
                 </p>
-                <p className={styles.hint}>
-                    Personalized signal sampling may become less accurate because we can no longer tell which signals
-                    your Iron Bro has already reviewed.
-                </p>
+                <Note
+                    title="WARNING:"
+                    text="This is a destructive action and it has its consequences."
+                    variant="warning"
+                >
+                    <ul>
+                        <li>
+                            You will permanently lose access to this review session because the original review
+                            no longer exists. Save any review data you need before it is anonymized.
+                        </li>
+                        <li>
+                            Personalized signal sampling may become less accurate because we can no longer determine
+                            which signals your Iron Bro has already used.
+                        </li>
+                    </ul>
+                </Note>
             </form>
             {setting.upcomingClosedReviews.length > 0 && (
                 <div className={styles.retentionUpcoming}>
