@@ -678,6 +678,61 @@ test('review retention changes require the existing Superuser scope rather than 
     await expect(delay).toHaveValue('24');
 });
 
+test('review settings frontend-only mock exercises OTP, permissions, toasts and saves without API calls', async ({ page }) => {
+    const backendActions = [];
+    page.on('request', (request) => {
+        if (/\\/api\\/(reviews\\/settings|auth\\/owner\\/stepup)/.test(request.url()))
+            backendActions.push(request.url());
+    });
+
+    // Explicit development-only switch uses production components without requiring owner endpoints.
+    await page.goto('/reviews/security?mockSettings=1');
+    const privacy = page.locator('section').filter({
+        has: page.getByRole('heading', { name: 'Automatic review anonymization' }),
+    });
+    const safeguards = page.locator('section').filter({
+        has: page.getByRole('heading', { name: 'Finding submission safeguards' }),
+    });
+    await expect(page.getByText(/Preview mode|Demo:/)).toHaveCount(0);
+    const delay = privacy.getByRole('combobox', { name: 'Anonymize closed reviews after' });
+    await expect(delay).toBeDisabled();
+    await privacy.getByRole('button', { name: 'Unlock' }).click();
+    let modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    await expect(modal.getByRole('switch', { name: 'Change review anonymization settings' })).toBeChecked();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    const code = modal.getByLabel('Enter confirmation code sent to your email');
+    await code.fill('00000000');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes' }).click();
+    await expect(modal.getByText('invalid or expired code. Please try again.')).toBeVisible();
+    await code.fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes' }).click();
+    await expect(modal).not.toBeVisible();
+    await expect(delay).toBeEnabled();
+    await delay.selectOption('168');
+    await expect(privacy.getByText('Anonymization settings updated')).toBeVisible();
+
+    await safeguards.getByRole('button', { name: 'Unlock' }).click();
+    modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    await expect(modal.getByRole('switch', { name: 'Change submission safeguards' })).toBeChecked();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes' }).click();
+    await expect(modal).not.toBeVisible();
+    const security = safeguards.getByRole('switch', { name: 'SEC Security' });
+    await security.uncheck();
+    await safeguards.getByRole('button', { name: 'Apply' }).click();
+    const warning = page.getByRole('dialog', { name: 'Disable the SEC safeguard?' });
+    await expect(warning).toBeVisible();
+    await warning.getByRole('button', { name: 'Continue' }).click();
+    await expect(safeguards.getByText('Safeguards updated')).toBeVisible();
+    await expect(security).not.toBeChecked();
+
+    await page.reload();
+    await expect(delay).toHaveValue('168');
+    await expect(security).not.toBeChecked();
+    expect(backendActions).toEqual([]);
+});
+
 test('Review workspace URL redirects to My Reviews', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/reviews');
