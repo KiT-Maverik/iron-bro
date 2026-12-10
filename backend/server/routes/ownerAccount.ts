@@ -36,11 +36,13 @@ const profileUpdate = z
             .refine((value) => !reservedIronbroUsernames.some((alias) => alias === value)),
         displayName: z
             .string()
-            .trim()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
+            .transform((value) => value.trim())
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
         bio: z
             .string()
-            .trim()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value.trim())
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
             .nullable(),
     })
