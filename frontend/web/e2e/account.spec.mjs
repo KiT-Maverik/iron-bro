@@ -681,8 +681,10 @@ test('review retention changes require the existing Superuser scope rather than 
 test('review settings frontend-only mock exercises OTP, permissions, toasts and saves without API calls', async ({ page }) => {
     const backendActions = [];
     page.on('request', (request) => {
-        if (/\\/api\\/(reviews\\/settings|auth\\/owner\\/stepup)/.test(request.url()))
-            backendActions.push(request.url());
+        if (
+            request.url().includes('/api/reviews/settings') ||
+            request.url().includes('/api/auth/owner/stepup')
+        ) backendActions.push(request.url());
     });
 
     // Explicit development-only switch uses production components without requiring owner endpoints.
