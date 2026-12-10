@@ -4,6 +4,7 @@ import { createHmac, timingSafeEqual, randomUUID, randomBytes } from 'node:crypt
 const port = Number(process.env.IRON_BRO_E2E_AUTH_PORT ?? 41235);
 const challengeId = '927c18df-2080-4d91-898c-0634e1dba7c2';
 const token = 'ibh_' + 'a'.repeat(43);
+const emptyReviewOwnerToken = 'ibh_' + 'e'.repeat(43);
 const authSecret = process.env.IRON_BRO_INTERNAL_API_KEY ?? '';
 if (authSecret.length < 32) throw new Error('Test auth client key must be configured');
 
@@ -71,7 +72,8 @@ let ownerRestrictionExpiresAt = null;
 const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke'];
 let passwordEnabled = false;
 let loggedOut = false;
-const ownerAuth = (req) => req.headers.authorization === `Bearer ${token}` && !loggedOut;
+const ownerAuth = (req) =>
+    [token, emptyReviewOwnerToken].some((value) => req.headers.authorization === `Bearer ${value}`) && !loggedOut;
 const ownerAgents = () => ({
     ironbros: [
         {
@@ -202,6 +204,8 @@ const server = createServer(async (req, res) => {
     }
     if (req.url?.startsWith('/api/web/owner/reviews')) {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        if (req.headers.authorization === `Bearer ${emptyReviewOwnerToken}`)
+            return respond(res, 200, { reviews: [], nextCursor: null });
         const url = new URL(req.url, 'http://127.0.0.1');
         if (url.searchParams.get('ironbroId') === otherIronbroId)
             return respond(res, 200, { reviews: [], nextCursor: null });
