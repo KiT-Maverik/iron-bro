@@ -11,7 +11,7 @@ export function displayNameFeedback(value: string): FieldFeedback {
     const limits = ironbroProfileConstraints.displayName;
     return {
         invalid: !ironbroProfileLengthValid(value, limits) || !ironbroProfileLengthValid(value.trim(), limits),
-        error: !value.trim() ? 'Is required' : null,
+        error: !value.trim() ? 'is required' : null,
     };
 }
 
@@ -28,19 +28,19 @@ export function aliasFeedback(value: string, taken = false): FieldFeedback {
     const reserved = reservedIronbroUsernames.some((name) => name === value);
     const invalid = !ironbroProfileLengthValid(value, limits) || !limits.regex.test(value) || reserved || taken;
     const error = !value
-        ? 'Is required'
+        ? 'is required'
         : /\s/u.test(value)
-          ? 'No spaces'
+          ? 'no spaces'
           : /[^\x00-\x7F]/u.test(value)
-            ? 'No Unicode'
+            ? 'no unicode'
             : /[^A-Za-z0-9-]/u.test(value)
-              ? 'No special symbols'
+              ? 'no special symbols'
               : /[A-Z]/u.test(value)
-                ? 'Lowercase only'
+                ? 'lowercase only'
                 : !/^[a-z]/u.test(value)
-                  ? 'Must start with a letter'
+                  ? 'must start with a letter'
                   : reserved || taken
-                    ? 'Alias is taken'
+                    ? 'is taken'
                     : null;
     return { invalid, error };
 }
