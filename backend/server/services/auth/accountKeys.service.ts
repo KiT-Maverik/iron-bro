@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
-import { and, count, desc, eq, isNull, lt, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
 import {
     AccountKeyActions_Table,
     AgentCredentials_Table,
@@ -115,12 +115,29 @@ async function assertOwnership(ownerId: string, ironbroId: string) {
 }
 
 /** UUID cursor is resolved only inside the same owner scope: no cross-owner metadata oracle. */
-export async function listOwnedReviews(meatbagId: string, ironbroId?: string, cursor?: string) {
+export type OwnedReviewHistoryOptions = {
+    onlyOpen?: boolean;
+    sortBy?: 'created' | 'name';
+    order?: 'asc' | 'desc';
+};
+export async function listOwnedReviews(
+    meatbagId: string,
+    ironbroId?: string,
+    cursor?: string,
+    options: OwnedReviewHistoryOptions = {},
+) {
     if (ironbroId) await assertOwnership(meatbagId, ironbroId);
-    let boundary: { createdAt: Date; id: string } | undefined;
+    const sortBy = options.sortBy ?? 'created';
+    const direction = options.order ?? 'desc';
+    const nameKey = sql<string>`lower(coalesce(${ReviewSessions_Table.name}, ${ReviewSessions_Table.id}::text))`;
+    let boundary: { createdAt: Date; id: string; nameKey: string } | undefined;
     if (cursor) {
         const [row] = await db
-            .select({ id: ReviewSessions_Table.id, createdAt: ReviewSessions_Table.createdAt })
+            .select({
+                id: ReviewSessions_Table.id,
+                createdAt: ReviewSessions_Table.createdAt,
+                nameKey,
+            })
             .from(ReviewSessions_Table)
             .innerJoin(Ironbros_Table, eq(ReviewSessions_Table.userId, Ironbros_Table.userId))
             .where(
@@ -134,6 +151,25 @@ export async function listOwnedReviews(meatbagId: string, ironbroId?: string, cu
         if (!row) throw missing();
         boundary = row;
     }
+    const idCompare = boundary
+        ? direction === 'asc'
+            ? gt(ReviewSessions_Table.id, boundary.id)
+            : lt(ReviewSessions_Table.id, boundary.id)
+        : undefined;
+    const sortCompare = boundary
+        ? sortBy === 'name'
+            ? direction === 'asc'
+                ? gt(nameKey, boundary.nameKey)
+                : lt(nameKey, boundary.nameKey)
+            : direction === 'asc'
+              ? gt(ReviewSessions_Table.createdAt, boundary.createdAt)
+              : lt(ReviewSessions_Table.createdAt, boundary.createdAt)
+        : undefined;
+    const sortEqual = boundary
+        ? sortBy === 'name'
+            ? eq(nameKey, boundary.nameKey)
+            : eq(ReviewSessions_Table.createdAt, boundary.createdAt)
+        : undefined;
     const reviews = await db
         .select({
             reviewSessionId: ReviewSessions_Table.id,
@@ -149,20 +185,18 @@ export async function listOwnedReviews(meatbagId: string, ironbroId?: string, cu
             and(
                 eq(Ironbros_Table.ownerMeatbagId, meatbagId),
                 ...(ironbroId ? [eq(ReviewSessions_Table.userId, ironbroId)] : []),
-                ...(boundary
-                    ? [
-                          or(
-                              lt(ReviewSessions_Table.createdAt, boundary.createdAt),
-                              and(
-                                  eq(ReviewSessions_Table.createdAt, boundary.createdAt),
-                                  lt(ReviewSessions_Table.id, boundary.id),
-                              ),
-                          ),
-                      ]
+                ...(options.onlyOpen ? [eq(ReviewSessions_Table.status, 'open')] : []),
+                ...(boundary && sortCompare && sortEqual && idCompare
+                    ? [or(sortCompare, and(sortEqual, idCompare))]
                     : []),
             ),
         )
-        .orderBy(desc(ReviewSessions_Table.createdAt), desc(ReviewSessions_Table.id))
+        .orderBy(
+            sortBy === 'name'
+                ? direction === 'asc' ? asc(nameKey) : desc(nameKey)
+                : direction === 'asc' ? asc(ReviewSessions_Table.createdAt) : desc(ReviewSessions_Table.createdAt),
+            direction === 'asc' ? asc(ReviewSessions_Table.id) : desc(ReviewSessions_Table.id),
+        )
         .limit(51);
     const page = reviews.slice(0, 50);
     return {

@@ -32,7 +32,13 @@ const metadata = z.object({
         }),
     ),
 });
-const querySchema = z.object({ ironbroId: uuid.optional(), cursor: uuid.optional() }).strict();
+const querySchema = z.object({
+    ironbroId: uuid.optional(),
+    cursor: uuid.optional(),
+    onlyOpen: z.enum(['true']).optional(),
+    sortBy: z.enum(['created', 'name']).optional(),
+    order: z.enum(['asc', 'desc']).optional(),
+}).strict();
 const resourceNames = new Set(['ironbros', 'reviews', 'keys']);
 
 /** Exact NextRequest -> NextResponse code path shared by production route and tests. */
@@ -46,7 +52,8 @@ export async function handleAccountRead(
     const token = request.cookies.get(deps.ownerCookie)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
     const input = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
-    if (!input.success || (resource !== 'reviews' && input.data.cursor))
+    if (!input.success || (resource !== 'reviews' &&
+        (input.data.cursor || input.data.onlyOpen || input.data.sortBy || input.data.order)))
         return json({ code: 'INVALID_ARGUMENTS' }, 400);
     const query = new URLSearchParams(input.data as Record<string, string>);
     try {
