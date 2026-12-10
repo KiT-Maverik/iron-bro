@@ -21,7 +21,6 @@ const groups = [
         heading: 'Reviews',
         links: [
             ['/account/reviews', 'My Reviews'],
-            ['/reviews', 'Review workspace'],
             ['/reviews/profiles', 'Review Profiles'],
             ['/reviews/compare', 'Compare reviews'],
             ['/reviews/viewer', 'Offline viewer'],
@@ -33,10 +32,7 @@ const groups = [
 
 function isActive(path: string, href: string) {
     if (href === '/account') return path === href;
-    if (href === '/reviews') {
-        return path === href ||
-            /^\/reviews\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(path);
-    }
+    if (href === '/account/reviews' && /^\/reviews\/[0-9a-f-]{36}$/i.test(path)) return true;
     return path === href || path.startsWith(href + '/');
 }
 

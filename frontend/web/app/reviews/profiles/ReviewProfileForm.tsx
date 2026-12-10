@@ -1,0 +1,114 @@
+import type { z } from 'zod';
+import { signalConstraints } from '@iron-bro/db/safe';
+import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
+import { saveReviewProfile } from '../actions';
+import { Button } from '../../_components/Button';
+import styles from '../reviews.module.css';
+
+type ReviewProfile = z.output<typeof GetReviewProfiles_Output_Schema>['profiles'][number];
+const facets = ['languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments'] as const;
+
+/** Same editor for new profiles and revisions of existing saved profiles. */
+export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProfile; canEdit: boolean }) {
+    const config = selected?.config;
+    const arrayText = (v: string[] | 'withheld' | undefined) =>
+        typeof v === 'string' ? v : (v ?? []).join(', ');
+    return (
+            <section className={styles.panel}>
+                <h2>{selected ? 'Edit Review Profile' : 'Create Review Profile'}</h2>
+                <p className={styles.hint}>
+                    Each field is optional except the profile name. Explicit scalar request values replace these
+                    defaults, while array values XOR-toggle stored values. To keep a stored array entry, omit it from
+                    the inline request.
+                </p>
+                {!canEdit ? (
+                    <p className={styles.warning}>
+                        Editing Review Profiles requires The High Ground. Saved profiles remain readable during the
+                        24-hour Ainakin Slopwalker restriction.
+                    </p>
+                ) : (
+                    <form action={saveReviewProfile} className={styles.form}>
+                        {selected && (
+                            <>
+                                <input type="hidden" name="profileId" value={selected.id} />
+                                <input type="hidden" name="revision" value={selected.revision} />
+                            </>
+                        )}
+                        <label className={styles.field}>
+                            Profile name
+                            <input name="name" required maxLength={120} defaultValue={selected?.name ?? ''} />
+                        </label>
+                        <label className={styles.field}>
+                            Description
+                            <textarea name="description" maxLength={500} defaultValue={selected?.description ?? ''} />
+                        </label>
+                        <label className={styles.field}>
+                            Problem category
+                            <select name="category" defaultValue={config?.category ?? ''}>
+                                <option value="">Inherit request choice / any</option>
+                                {signalConstraints.category.enum.map((cat) => (
+                                    <option key={cat} value={cat}>
+                                        {cat}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className={styles.field}>
+                            Review area
+                            <select name="area" defaultValue={config?.area ?? ''}>
+                                <option value="">Any area</option>
+                                {signalConstraints.areas.items.enum.map((area) => (
+                                    <option key={area} value={area}>
+                                        {area}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className={styles.field}>
+                            Set ID (curated or owned private)
+                            <input name="setId" maxLength={128} defaultValue={config?.setId ?? ''} />
+                        </label>
+                        <label className={styles.field}>
+                            Architecture styles (comma-separated)
+                            <input name="architectureStyles" defaultValue={arrayText(config?.architectureStyles)} />
+                        </label>
+                        <fieldset className={styles.fieldset}>
+                            <legend>Technology context — independent facets</legend>
+                            <p className={styles.hint}>
+                                Comma-separated values or exactly <code>withheld</code>. Empty facet means no saved
+                                default.
+                            </p>
+                            {facets.map((key) => (
+                                <label className={styles.field} key={key}>
+                                    {key}
+                                    <input name={key} defaultValue={arrayText(config?.projectContext?.[key])} />
+                                </label>
+                            ))}
+                        </fieldset>
+                        <label className={styles.field}>
+                            Default sampling strategy
+                            <select name="defaultMode" defaultValue={config?.defaultMode ?? ''}>
+                                <option value="">Unspecified</option>
+                                {['random', 'balanced', 'unexplored', 'regression'].map((mode) => (
+                                    <option value={mode} key={mode}>
+                                        {mode}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className={styles.field}>
+                            Default batch size (1–10)
+                            <input
+                                name="defaultSize"
+                                type="number"
+                                min={1}
+                                max={10}
+                                defaultValue={config?.defaultSize ?? ''}
+                            />
+                        </label>
+                        <Button type="submit">{selected ? 'Save revision' : 'Create profile'}</Button>
+                    </form>
+                )}
+            </section>
+    );
+}

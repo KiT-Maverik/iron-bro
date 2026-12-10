@@ -27,6 +27,17 @@
     border-radius: 10px;
     margin: 0 0 16px;
 }
+.reviewProfilesHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.reviewProfilesHeader h2 {
+    margin: 0;
+}
 .panel h2 {
     margin-top: 0;
     font-size: 22px;
