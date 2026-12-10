@@ -9,7 +9,7 @@ import {
 import type { z } from 'zod';
 import type { agentSchema } from '../_lib/server';
 import { ModalDialog } from '../../_components/ModalDialog';
-import { CharacterCounter } from '../../_components/CharacterCounter';
+import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import { aliasFeedback, bioFeedback, displayNameFeedback } from '../_lib/profileValidation';
 import styles from '../account.module.css';
 
@@ -49,10 +49,14 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
         const timeout = window.setTimeout(() => {
             void (async () => {
                 try {
-                    const response = await fetch(
-                        '/api/account/ironbros/alias-availability?username=' + encodeURIComponent(username),
-                        { credentials: 'same-origin', cache: 'no-store', signal: controller.signal },
-                    );
+                    const response = await fetch('/api/registration/username/check', {
+                        method: 'POST',
+                        headers: { 'content-type': 'application/json' },
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        signal: controller.signal,
+                        body: JSON.stringify({ username }),
+                    });
                     if (!response.ok) return;
                     const result: unknown = await response.json();
                     if (
@@ -147,19 +151,15 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
             >
                 <form className={styles.form} onSubmit={save}>
                     <label className={styles.field + (displayNameInvalid ? ' ' + styles.profileFieldInvalid : '')}>
-                        <span className={styles.profileFieldHeader}>
-                            <span className={styles.profileFieldHeading}>
-                                <span>Display name</span>
-                                {displayNameValidation.error && (
-                                    <span id="ironbro-display-name-error" role="status">: {displayNameValidation.error}</span>
-                                )}
-                            </span>
-                            <CharacterCounter
-                                current={displayNameCount}
-                                maximum={limits.displayName.maxLength}
-                                invalid={displayNameInvalid}
-                            />
-                        </span>
+                        <FieldLabelHeader
+                            label="Display name"
+                            error={displayNameValidation.error}
+                            errorId="ironbro-display-name-error"
+                            invalid={displayNameInvalid}
+                            showCounter
+                            current={displayNameCount}
+                            maximum={limits.displayName.maxLength}
+                        />
                         <input
                             ref={nameInput}
                             name="displayName"
@@ -171,23 +171,15 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                         />
                     </label>
                     <label className={styles.field + (usernameInvalid ? ' ' + styles.profileFieldInvalid : '')}>
-                        <span className={styles.profileFieldHeader}>
-                            <span className={styles.profileFieldHeading}>
-                                <span>Alias</span>
-                                {aliasValidation.error && (
-                                    <span id="ironbro-alias-error" role="status">
-                                        {aliasValidation.error === 'Alias is taken'
-                                            ? ' is taken'
-                                            : ': ' + aliasValidation.error}
-                                    </span>
-                                )}
-                            </span>
-                            <CharacterCounter
-                                current={usernameCount}
-                                maximum={limits.username.maxLength}
-                                invalid={usernameInvalid}
-                            />
-                        </span>
+                        <FieldLabelHeader
+                            label="Alias"
+                            error={aliasValidation.error}
+                            errorId="ironbro-alias-error"
+                            invalid={usernameInvalid}
+                            showCounter
+                            current={usernameCount}
+                            maximum={limits.username.maxLength}
+                        />
                         <span className={styles.profileAliasField}>
                             <span className={styles.profileAliasPrefix} aria-hidden="true">@</span>
                             <input
@@ -205,14 +197,14 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                         </span>
                     </label>
                     <label className={styles.field + (bioInvalid ? ' ' + styles.profileFieldInvalid : '')}>
-                        <span className={styles.profileFieldHeader}>
-                            <span>Bio</span>
-                            <CharacterCounter
-                                current={bioCount}
-                                maximum={limits.bio.maxLength}
-                                invalid={bioInvalid}
-                            />
-                        </span>
+                        <FieldLabelHeader
+                            label="Bio"
+                            error={bioValidation.error}
+                            invalid={bioInvalid}
+                            showCounter
+                            current={bioCount}
+                            maximum={limits.bio.maxLength}
+                        />
                         <textarea
                             name="bio"
                             value={bio}
