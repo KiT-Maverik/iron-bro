@@ -39,9 +39,17 @@ import {
     WebAccess_Output_Schema,
     WebReviewProgress_Output_Schema,
     WebCurrentReviewProgress_Output_Schema,
+    ListOwnedSignalSets_Input_Schema,
+    ListOwnedSignalSets_Output_Schema,
+    SaveOwnedSignalSet_Input_Schema,
+    SaveOwnedSignalSet_Output_Schema,
+    DeleteOwnedSignalSet_Output_Schema,
 } from '@iron-bro/contracts/api';
 import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
-import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
+import {
+    getPrivateSets, savePrivateSet, deletePrivateSet,
+    listOwnedSignalSets, saveOwnedSignalSet, deleteOwnedSignalSet,
+} from '../services/mcp/privateSet.service.js';
 import { requireWebSession, requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { exportClosedReviewJson } from '../services/mcp/reviewResults.service.js';
@@ -231,5 +239,28 @@ webReviewsRouter.delete(
     requireHumanReviewOwner,
     endpoint(DeletePrivateSet_Output_Schema, async (req) =>
         deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req)),
+    ),
+);
+
+/** Owner-only management of both visibility modes; public catalog uses separate read-only routes. */
+webReviewsRouter.get(
+    '/api/web/owned-sets',
+    requireHumanReviewOwner,
+    endpoint(ListOwnedSignalSets_Output_Schema, async (req) =>
+        listOwnedSignalSets(ListOwnedSignalSets_Input_Schema.parse(req.query), auth(req)),
+    ),
+);
+webReviewsRouter.post(
+    '/api/web/owned-sets',
+    requireHumanReviewOwner,
+    endpoint(SaveOwnedSignalSet_Output_Schema, async (req) =>
+        saveOwnedSignalSet(SaveOwnedSignalSet_Input_Schema.parse(req.body), auth(req)),
+    ),
+);
+webReviewsRouter.delete(
+    '/api/web/owned-sets/:id',
+    requireHumanReviewOwner,
+    endpoint(DeleteOwnedSignalSet_Output_Schema, async (req) =>
+        deleteOwnedSignalSet(uuid.parse(req.params.id), auth(req)),
     ),
 );
