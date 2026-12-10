@@ -44,41 +44,61 @@ export function AccountOverview() {
             <section className={styles.overviewCard} aria-label="Superuser mode">
                 <div className={styles.overviewCardHeading}>
                     <h2>Superuser Mode</h2>
-                    <Chip variant={displayEnabled ? 'highlighted' : 'standard'} tone={displayEnabled ? 'positive' : 'neutral'}>
-                        {displayEnabled ? (
-                            <span className={styles.superuserCountdown} role="timer" aria-label="Superuser time remaining">
-                                {compactCountdownLabel(displayRemaining ?? 0)}
-                            </span>
-                        ) : 'Disabled'}
-                    </Chip>
+                    <div className={styles.superuserStatusSlot}>
+                        <span
+                            className={`${styles.superuserFadeItem} ${!displayEnabled ? styles.superuserFadeItemVisible : ''}`}
+                            aria-hidden={displayEnabled}
+                        >
+                            <Chip variant="standard" tone="neutral">Disabled</Chip>
+                        </span>
+                        <span
+                            className={`${styles.superuserFadeItem} ${displayEnabled ? styles.superuserFadeItemVisible : ''}`}
+                            aria-hidden={!displayEnabled}
+                        >
+                            <Chip variant="highlighted" tone="positive">
+                                <span className={styles.superuserCountdown} role="timer" aria-label="Superuser time remaining">
+                                    {compactCountdownLabel(displayRemaining ?? 0)}
+                                </span>
+                            </Chip>
+                        </span>
+                    </div>
                     <div className={styles.overviewHeaderAction}>
-                        {displayEnabled ? (
+                        <span
+                            className={`${styles.superuserFadeItem} ${displayEnabled ? styles.superuserFadeItemVisible : ''}`}
+                            inert={!displayEnabled}
+                            aria-hidden={!displayEnabled}
+                        >
                             <Button
                                 type="button"
                                 size="sm"
                                 variant="danger"
-                                disabled={busy}
+                                disabled={busy || !displayEnabled}
                                 onClick={() => revoke()}
                             >
                                 Revoke
                             </Button>
-                        ) : (
-                            <SuperuserTrigger variant="primary" size="sm">
+                        </span>
+                        <span
+                            className={`${styles.superuserFadeItem} ${!displayEnabled ? styles.superuserFadeItemVisible : ''}`}
+                            inert={displayEnabled}
+                            aria-hidden={displayEnabled}
+                        >
+                            <SuperuserTrigger variant="primary" size="sm" disabled={displayEnabled}>
                                 Enable
                             </SuperuserTrigger>
-                        )}
+                        </span>
                     </div>
                 </div>
-                {displayEnabled ? (
-                    <div className={styles.permissions}>
-                        <h3 className={styles.permissionsHeading}>Permissions</h3>
+                <div className={`${styles.superuserBody} ${displayEnabled ? styles.superuserBodyActive : ''}`}>
+                    <div className={styles.superuserBodyPane} inert={displayEnabled} aria-hidden={displayEnabled}>
+                        <p className={styles.muted}>
+                            Allows sensitive account operations, including password and API key changes, after email verification.
+                        </p>
+                    </div>
+                    <div className={styles.superuserBodyPane} inert={!displayEnabled} aria-hidden={!displayEnabled}>
                         <SuperuserPermissions scopes={displayScopes} readOnly />
                     </div>
-                ) : (
-                    <p className={styles.muted}>
-                        Allows sensitive account operations, including password and API key changes, after email verification.
-                    </p>
-                )}
+                </div>
                 {error && <p role="alert" className={styles.error}>{error}</p>}
             </section>
         </div>
