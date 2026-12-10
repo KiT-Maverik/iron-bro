@@ -50,15 +50,26 @@ export function reviewProfileConfigFromRow(row: ReviewProfile_Select, setIds: st
     });
 }
 
-export async function loadReviewProfileConfig(
+export async function loadReviewProfileSelection(
     executor: typeof db,
     row: ReviewProfile_Select,
-): Promise<ReviewProfileConfig> {
+): Promise<{ config: ReviewProfileConfig; privateSetIds: string[] }> {
     const links = await executor
         .select({ publicSetId: ReviewProfileSets_Table.publicSetId, privateSetId: ReviewProfileSets_Table.privateSetId })
         .from(ReviewProfileSets_Table)
         .where(eq(ReviewProfileSets_Table.reviewProfileId, row.id));
-    return reviewProfileConfigFromRow(row, links.map((link) => (link.publicSetId ?? link.privateSetId)!).sort());
+    const setIds = links.map((link) => (link.publicSetId ?? link.privateSetId)!).sort();
+    return {
+        config: reviewProfileConfigFromRow(row, setIds),
+        privateSetIds: links.flatMap((link) => link.privateSetId ? [link.privateSetId] : []),
+    };
+}
+
+export async function loadReviewProfileConfig(
+    executor: typeof db,
+    row: ReviewProfile_Select,
+): Promise<ReviewProfileConfig> {
+    return (await loadReviewProfileSelection(executor, row)).config;
 }
 
 const toProfile = (row: ReviewProfile_Select, config?: ReviewProfileConfig) => ({
@@ -159,8 +170,8 @@ export async function saveReviewProfile(
         }
         if (!saved) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review Profile was not saved');
         const links = [
-            ...setTargets.publicSetIds.map((publicSetId) => ({ reviewProfileId: saved!.id, publicSetId })),
-            ...setTargets.privateSetIds.map((privateSetId) => ({ reviewProfileId: saved!.id, privateSetId })),
+            ...setTargets.publicSetIds.map((publicSetId) => ({ reviewProfileId: saved!.id, userId, publicSetId })),
+            ...setTargets.privateSetIds.map((privateSetId) => ({ reviewProfileId: saved!.id, userId, privateSetId })),
         ];
         if (links.length) await tx.insert(ReviewProfileSets_Table).values(links);
         const config = reviewProfileConfigFromRow(saved, [...setIds].sort());
