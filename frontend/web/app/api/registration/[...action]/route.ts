@@ -111,6 +111,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
             action,
             upstreamInput,
             action === 'status' ? undefined : authClientHeaders(request),
+            // Use the verified HttpOnly owner session, never a client-supplied owner ID.
+            action === 'username/check' ? request.cookies.get(OWNER_COOKIE)?.value : undefined,
         );
         if (!upstream.ok) {
             const code = errorCode(await upstream.json().catch(() => null));
