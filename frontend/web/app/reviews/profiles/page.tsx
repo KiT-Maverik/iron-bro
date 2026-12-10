@@ -39,10 +39,19 @@ export default async function ProfilesPage({
     const canEdit = access?.capabilities['review-profile:write'] === true;
     const canPreview = access?.capabilities['signals:use-saved-profile'] === true;
     const selected = profileId ? profiles[0] : undefined;
-    const setsResponse = selected && canEdit ? await reviewWebFetch('/api/web/profile-set-options') : null;
-    const setOptions = setsResponse?.ok
-        ? (await parseReviewWebResponse(setsResponse, ReviewProfileSetOptions_Output_Schema)).sets
-        : [];
+    let setOptions: import('@iron-bro/contracts/api').ReviewProfileSetOption[] = [];
+    let setOptionsAvailable = false;
+    if (selected && canEdit) {
+        try {
+            const result = await reviewWebFetch('/api/web/profile-set-options');
+            if (result.ok) {
+                setOptions = (await parseReviewWebResponse(result, ReviewProfileSetOptions_Output_Schema)).sets;
+                setOptionsAvailable = true;
+            }
+        } catch {
+            // Keep existing selected IDs in hidden fields; do not discard memberships.
+        }
+    }
     // Read-only HTTP index: a profile preview never issues a delivery or consumes a Free slot.
     const previewResponse =
         selected && canPreview
@@ -122,10 +131,10 @@ export default async function ProfilesPage({
                     )}
                 </section>
             )}
-            {selected && <ReviewProfileForm selected={selected}
-                canEdit={canEdit && Boolean(setsResponse?.ok)} setOptions={setOptions} />}
-            {selected && canEdit && !setsResponse?.ok && (
-                <p role="alert" className={styles.error}>Signal Sets could not be loaded; editing is unavailable.</p>
+            {selected && <ReviewProfileForm selected={selected} canEdit={canEdit}
+                setOptions={setOptions} setOptionsAvailable={setOptionsAvailable} />}
+            {selected && canEdit && !setOptionsAvailable && (
+                <p role="alert" className={styles.error}>Signal Sets are temporarily unavailable. Other fields remain editable; existing set memberships will be preserved.</p>
             )}
         </ReviewShell>
     );
