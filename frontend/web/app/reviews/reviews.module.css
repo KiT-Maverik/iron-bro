@@ -70,6 +70,9 @@
 .reviewProfileForm .field {
     min-width: 0;
 }
+.reviewProfileForm .field [aria-invalid='true'] {
+    border-color: #dc776c;
+}
 .reviewProfileForm .field input,
 .reviewProfileForm .field textarea,
 .reviewProfileForm .field select {
@@ -81,9 +84,6 @@
     justify-self: center;
     width: fit-content;
     max-width: 100%;
-}
-.reviewProfileRequired {
-    color: #ffbca8;
 }
 .reviewProfileEditTitle {
     margin: 0 0 14px;
