@@ -1,7 +1,6 @@
 import 'server-only';
 import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { isQaBackendEnabled, qaAuthBackend } from '../../../_lib/qaBackend';
 
 export const OWNER_COOKIE =
     process.env.NODE_ENV === 'production' ? '__Host-ironbro_meatbag_session' : 'ironbro_meatbag_session';
@@ -57,7 +56,6 @@ export async function authBackend(
     clientHeaders?: Record<string, string>,
 ): Promise<Response> {
     const host = process.env.IRON_BRO_BACKEND_URL;
-    if (isQaBackendEnabled()) return qaAuthBackend(path, body, token);
     if (!host) throw new Error('Auth backend unavailable');
     return fetch(new URL(path, host), {
         method: body === undefined ? 'GET' : 'POST',
