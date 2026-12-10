@@ -35,11 +35,18 @@ ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_agent_environments_se
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_architecture_styles_agnostic_valid CHECK (NOT ('agnostic' = ANY(architecture_styles)) OR architecture_styles = ARRAY['agnostic']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_languages_agnostic_valid CHECK (NOT ('agnostic' = ANY(languages)) OR languages = ARRAY['agnostic']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_frameworks_agnostic_valid CHECK (NOT ('agnostic' = ANY(frameworks)) OR frameworks = ARRAY['agnostic']::text[]);
+CREATE UNIQUE INDEX review_profiles_id_owner_uq ON review_profiles(id, user_id);
+CREATE UNIQUE INDEX private_sets_id_owner_uq ON private_signal_sets(id, user_id);
 CREATE TABLE review_profile_sets (
-    review_profile_id uuid NOT NULL REFERENCES review_profiles(id) ON DELETE CASCADE,
+    review_profile_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     public_set_id uuid REFERENCES signal_sets(id) ON DELETE RESTRICT,
-    private_set_id uuid REFERENCES private_signal_sets(id) ON DELETE RESTRICT,
-    CONSTRAINT review_profile_sets_one_target CHECK ((public_set_id IS NULL) <> (private_set_id IS NULL))
+    private_set_id uuid,
+    CONSTRAINT review_profile_sets_one_target CHECK ((public_set_id IS NULL) <> (private_set_id IS NULL)),
+    CONSTRAINT review_profile_sets_owner_profile_fk
+        FOREIGN KEY (review_profile_id, user_id) REFERENCES review_profiles(id, user_id) ON DELETE CASCADE,
+    CONSTRAINT review_profile_sets_owner_private_fk
+        FOREIGN KEY (private_set_id, user_id) REFERENCES private_signal_sets(id, user_id) ON DELETE RESTRICT
 );
 CREATE UNIQUE INDEX review_profile_sets_public_uq ON review_profile_sets(review_profile_id, public_set_id);
 CREATE UNIQUE INDEX review_profile_sets_private_uq ON review_profile_sets(review_profile_id, private_set_id);
