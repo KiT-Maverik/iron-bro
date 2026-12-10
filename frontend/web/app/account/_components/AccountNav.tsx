@@ -3,7 +3,7 @@ import { usePathname } from 'next/navigation';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import { Button } from '../../_components/Button';
 import { GreenDot } from '../../_components/GreenDot';
-import { useOptionalSuperuser } from './SuperuserProvider';
+import { useSuperuserAccess } from './useSuperuserAccess';
 import styles from '../account.module.css';
 
 const groups = [
@@ -36,8 +36,7 @@ function isActive(path: string, href: string) {
 
 export function AccountNav() {
     const path = usePathname();
-    // Review pages share this sidebar without requiring the account-only Superuser provider.
-    const elevated = useOptionalSuperuser()?.elevated ?? false;
+    const { elevated } = useSuperuserAccess();
     return (
         <aside className={styles.sidebar}>
             {groups.map((group) => (
