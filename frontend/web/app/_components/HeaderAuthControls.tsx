@@ -15,13 +15,16 @@ type ModalOtpError = 'RATE_LIMITED' | 'INVALID_OR_EXPIRED_CODE' | 'INVALID_REQUE
 const startUrl = '/api/auth/modal-otp/start';
 const completeUrl = '/api/auth/modal-otp/complete';
 const RESEND_COOLDOWN_MS = 60_000;
+const SERVICE_ERROR_MS = 3_000;
+const ERROR_TRANSITION_MS = 280;
+const SERVICE_ERROR = 'The authentication service is unavailable. Please try again later.';
 
 function failureMessage(code: string | undefined, operation: 'start' | 'complete'): string {
     if (code === 'RATE_LIMITED') return 'Too many requests. Please try again later.';
     if (code === 'INVALID_OR_EXPIRED_CODE') return 'The code is incorrect or expired. Try again or request a new one.';
     if (code === 'INVALID_REQUEST')
         return operation === 'start' ? 'Enter a valid email address.' : 'Enter the eight-digit code from your email.';
-    return 'The authentication service is unavailable. Please try again.';
+    return SERVICE_ERROR;
 }
 
 async function postOtp(
@@ -124,8 +127,24 @@ export function HeaderAuthControls({
     const [clock, setClock] = useState(() => Date.now());
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const [serviceErrorClosing, setServiceErrorClosing] = useState(false);
+    const serviceErrorLocked = error === SERVICE_ERROR;
+
+    useEffect(() => {
+        if (!serviceErrorLocked) return;
+        const hide = window.setTimeout(() => setServiceErrorClosing(true), SERVICE_ERROR_MS);
+        const clear = window.setTimeout(() => {
+            setError('');
+            setServiceErrorClosing(false);
+        }, SERVICE_ERROR_MS + ERROR_TRANSITION_MS);
+        return () => {
+            window.clearTimeout(hide);
+            window.clearTimeout(clear);
+        };
+    }, [serviceErrorLocked]);
 
     const resetOtp = () => {
+        setServiceErrorClosing(false);
         setPhase('email');
         setCredentialsValid(false);
         setEmail('');
@@ -230,7 +249,7 @@ export function HeaderAuthControls({
     };
 
     const sendCode = async () => {
-        if (inFlight.current || Date.now() < cooldownUntil) return;
+        if (inFlight.current || serviceErrorLocked || Date.now() < cooldownUntil) return;
         inFlight.current = true; // synchronous guard against double-clicks
         setBusy(true);
         setError('');
@@ -267,7 +286,7 @@ export function HeaderAuthControls({
     };
 
     const verifyCode = async () => {
-        if (inFlight.current) return;
+        if (inFlight.current || serviceErrorLocked) return;
         if (Date.now() >= expiresAt) {
             setError('This code has expired. Request a new one.');
             return;
@@ -295,14 +314,14 @@ export function HeaderAuthControls({
 
     const submitOtp = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (inFlight.current || !event.currentTarget.checkValidity() || !otpReady) return;
+        if (inFlight.current || serviceErrorLocked || !event.currentTarget.checkValidity() || !otpReady) return;
         if (phase === 'email') void sendCode();
         else if (phase === 'code') void verifyCode();
     };
 
     const submitCredential = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (inFlight.current || !credentialsValid || !event.currentTarget.checkValidity()) return;
+        if (inFlight.current || serviceErrorLocked || !credentialsValid || !event.currentTarget.checkValidity()) return;
         const form = new FormData(event.currentTarget);
         const payload: Record<string, string> =
             mode === 'agent'
@@ -322,14 +341,14 @@ export function HeaderAuthControls({
                           ? 'Invalid credentials. Check what you entered and try again.'
                           : code === 'INVALID_REQUEST'
                             ? 'Check the credentials you entered.'
-                            : 'The authentication service is unavailable. Please try again.',
+                            : SERVICE_ERROR,
                 );
                 return;
             }
             if (result.data.authenticated !== true) throw new Error('Invalid login confirmation');
             setPhase('success');
         } catch {
-            setError('The authentication service is unavailable. Please try again.');
+            setError(SERVICE_ERROR);
         } finally {
             inFlight.current = false;
             setBusy(false);
@@ -522,21 +541,22 @@ export function HeaderAuthControls({
                                             </label>
                                         </div>
                                     </div>
-                                    {error && (
-                                        <p
-                                            id="ironbro-login-error"
-                                            className={styles.error}
-                                            role="alert"
-                                            aria-live="assertive"
-                                        >
-                                            {error}
-                                        </p>
-                                    )}
+                                    <div
+                                        className={`${styles.codeReveal} ${error && !serviceErrorClosing ? styles.codeRevealOpen : ''}`}
+                                    >
+                                        <div className={styles.codeRevealInner}>
+                                            {error && (
+                                                <p id="ironbro-login-error" className={styles.error} role="alert">
+                                                    {error}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
                                     <button
                                         className={styles.submit}
                                         type="submit"
                                         disabled={
-                                            busy || !otpReady
+                                            busy || serviceErrorLocked || !otpReady
                                         }
                                     >
                                         {busy
@@ -595,17 +615,18 @@ export function HeaderAuthControls({
                                             It cannot access account security settings or manage API keys.
                                         </p>
                                     )}
-                                    {error && (
-                                        <p
-                                            id="ironbro-login-error"
-                                            className={styles.error}
-                                            role="alert"
-                                            aria-live="assertive"
-                                        >
-                                            {error}
-                                        </p>
-                                    )}
-                                    <button className={styles.submit} type="submit" disabled={busy || !credentialsValid}>
+                                    <div
+                                        className={`${styles.codeReveal} ${error && !serviceErrorClosing ? styles.codeRevealOpen : ''}`}
+                                    >
+                                        <div className={styles.codeRevealInner}>
+                                            {error && (
+                                                <p id="ironbro-login-error" className={styles.error} role="alert">
+                                                    {error}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <button className={styles.submit} type="submit" disabled={busy || serviceErrorLocked || !credentialsValid}>
                                         {busy ? 'Please wait…' : 'Log in'}
                                     </button>
                                 </form>
@@ -627,7 +648,7 @@ export function HeaderAuthControls({
                                 <button
                                     className={styles.secondary}
                                     type="button"
-                                    disabled={busy || cooldown > 0}
+                                    disabled={busy || serviceErrorLocked || cooldown > 0}
                                     onClick={() => void sendCode()}
                                 >
                                     {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
@@ -637,6 +658,7 @@ export function HeaderAuthControls({
                                     type="button"
                                     disabled={busy}
                                     onClick={() => {
+                                        setServiceErrorClosing(false);
                                         setPhase('email');
                                         setCode('');
                                         setChallengeId('');
