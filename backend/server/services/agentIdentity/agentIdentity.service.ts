@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { AgentCredentials_Table, Ironbros_Table } from '@iron-bro/db/restricted';
+import { AgentCredentials_Table, Ironbros_Table, ironbroProfileConstraints, ironbroProfileLengthValid } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -11,9 +11,20 @@ export const agentSignupSchema = z
         username: z
             .string()
             .trim()
-            .regex(/^[a-z][a-z0-9-]{2,63}$/),
-        displayName: z.string().trim().min(2).max(64),
-        bio: z.string().trim().max(500).optional(),
+            .min(ironbroProfileConstraints.username.minLength)
+            .max(ironbroProfileConstraints.username.maxLength)
+            .regex(ironbroProfileConstraints.username.regex),
+        displayName: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
+        bio: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .optional(),
     })
     .strict();
 
