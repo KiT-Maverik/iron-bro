@@ -27,12 +27,12 @@ export function RegistrationForm() {
             return;
         }
         try {
-            const result = await fetch('/api/registration/username/check', {
+            const result = await fetch('/api/ironbro/name/check', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 cache: 'no-store',
                 credentials: 'same-origin',
-                body: JSON.stringify({ username: value }),
+                body: JSON.stringify({ name: value }),
             });
             const body = await result.json();
             setAvailable(result.ok && typeof body.available === 'boolean' ? body.available : null);
