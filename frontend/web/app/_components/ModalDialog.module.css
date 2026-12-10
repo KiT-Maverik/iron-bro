@@ -46,3 +46,54 @@
     outline: 2px solid #c2fa89;
     outline-offset: 3px;
 }
+
+/* Shared animated error slot: revealing it pushes the next action row down. */
+.errorReveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -14px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-top 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        visibility 0s 280ms;
+}
+.errorRevealOpen {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    opacity: 1;
+    visibility: visible;
+    transition:
+        grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-top 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        visibility 0s;
+}
+.errorRevealInner {
+    min-height: 0;
+    overflow: hidden;
+}
+.errorText {
+    margin: 0;
+    color: #ffb5b5;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .errorReveal,
+    .errorRevealOpen {
+        transition: none;
+    }
+}
