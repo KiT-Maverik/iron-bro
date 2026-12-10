@@ -20,6 +20,8 @@ export const superuserScopeLabels: Record<OwnerSuperuserScope, string> = {
     'api-key:generate': 'Generate API keys',
     'api-key:rotate': 'Rotate API keys',
     'api-key:revoke': 'Revoke API keys',
+    'reviews:anonymization': 'Change review anonymization settings',
+    'reviews:safeguards': 'Change submission safeguards',
 };
 
 /** Same operation switches in the modal and the read-only account status. */
