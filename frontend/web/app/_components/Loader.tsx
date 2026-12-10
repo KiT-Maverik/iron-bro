@@ -6,12 +6,7 @@ export type LoaderProps = Omit<ComponentPropsWithoutRef<'svg'>, 'children'> & {
 };
 
 /** Five-bar activity indicator. Uses currentColor and respects reduced-motion preferences. */
-export function Loader({
-    size = '1.25em',
-    className,
-    style,
-    ...props
-}: LoaderProps) {
+export function Loader({ size = '1.25em', className, style, ...props }: LoaderProps) {
     const decorative = props['aria-hidden'] === true || props['aria-hidden'] === 'true';
     const dimensions: CSSProperties = { width: size, height: size, ...style };
 

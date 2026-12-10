@@ -60,7 +60,7 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
                         ))}
                     </select>
                 </label>
-                <Button ref={submitButton} type="submit"  disabled={selected === current}>
+                <Button ref={submitButton} type="submit" disabled={selected === current}>
                     Confirm preference change by email
                 </Button>
             </form>
@@ -96,14 +96,10 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
                 </p>
                 <p>Your email verification code is required to save this setting.</p>
                 <div className={styles.actions}>
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => warning.current?.close()}
-                    >
+                    <Button type="button" variant="secondary" onClick={() => warning.current?.close()}>
                         Cancel
                     </Button>
-                    <Button type="button"  onClick={proceed}>
+                    <Button type="button" onClick={proceed}>
                         Continue
                     </Button>
                 </div>

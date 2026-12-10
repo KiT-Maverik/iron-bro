@@ -53,7 +53,13 @@ export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange,
                 </button>
             </div>
             <div className={styles.sortActions}>
-                <Button variant="primary" type="button" className={styles.applyFilters} disabled={applyDisabled} onClick={onApply}>
+                <Button
+                    variant="primary"
+                    type="button"
+                    className={styles.applyFilters}
+                    disabled={applyDisabled}
+                    onClick={onApply}
+                >
                     Apply
                 </Button>
             </div>

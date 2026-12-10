@@ -10,8 +10,7 @@ function message(code: string) {
         return 'Registration is busy. Please try again later.';
     if (code === 'RESERVED_ALIAS' || code === 'ALIAS_TAKEN')
         return 'That Iron Bro alias is unavailable. Please choose another.';
-    if (code === 'INVALID_ARGUMENTS' || code === 'INVALID_REQUEST')
-        return 'Check your alias, display name and email.';
+    if (code === 'INVALID_ARGUMENTS' || code === 'INVALID_REQUEST') return 'Check your alias, display name and email.';
     return 'Registration is temporarily unavailable. Please try again.';
 }
 export function RegistrationForm() {
@@ -147,7 +146,14 @@ export function RegistrationForm() {
                     {error}
                 </p>
             )}
-            <Button type="submit" loading={busy} disabled={busy || available === false} aria-busy={busy} variant="primary" size="lg">
+            <Button
+                type="submit"
+                loading={busy}
+                disabled={busy || available === false}
+                aria-busy={busy}
+                variant="primary"
+                size="lg"
+            >
                 Continue
             </Button>
             <p className={styles.hint}>

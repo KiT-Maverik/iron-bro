@@ -416,7 +416,9 @@ export function HeaderAuthControls({
             dialog.current.querySelectorAll<HTMLElement>(
                 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
             ),
-        ).filter((element) => element.tabIndex >= 0 && !element.closest('[inert]') && element.getClientRects().length > 0);
+        ).filter(
+            (element) => element.tabIndex >= 0 && !element.closest('[inert]') && element.getClientRects().length > 0,
+        );
         if (!focusable.length) {
             event.preventDefault();
             return;
@@ -437,8 +439,7 @@ export function HeaderAuthControls({
 
     const cooldown = Math.max(0, Math.ceil((cooldownUntil - clock) / 1_000));
     const remaining = Math.max(0, Math.ceil((expiresAt - clock) / 1_000));
-    const otpReady =
-        phase === 'email' ? emailValid && cooldown === 0 : /^[0-9]{8}$/.test(code) && remaining > 0;
+    const otpReady = phase === 'email' ? emailValid && cooldown === 0 : /^[0-9]{8}$/.test(code) && remaining > 0;
 
     return (
         <div className={styles.actions}>
@@ -574,7 +575,11 @@ export function HeaderAuthControls({
                                             <label className={styles.field} htmlFor="ironbro-verification-code">
                                                 <span className={styles.codeLabel}>
                                                     <span>Verification code</span>
-                                                    <span id="ironbro-code-expiry" className={styles.codeHint} role="status">
+                                                    <span
+                                                        id="ironbro-code-expiry"
+                                                        className={styles.codeHint}
+                                                        role="status"
+                                                    >
                                                         {remaining
                                                             ? `Expires in ${Math.ceil(remaining / 60)} ${Math.ceil(remaining / 60) === 1 ? 'minute' : 'minutes'}`
                                                             : 'Expired'}
@@ -596,25 +601,23 @@ export function HeaderAuthControls({
                                                     }
                                                     aria-label="Verification code"
                                                     aria-invalid={!!error}
-                                                    aria-describedby={error ? 'ironbro-code-expiry ironbro-login-error' : 'ironbro-code-expiry'}
+                                                    aria-describedby={
+                                                        error
+                                                            ? 'ironbro-code-expiry ironbro-login-error'
+                                                            : 'ironbro-code-expiry'
+                                                    }
                                                     required
                                                 />
                                             </label>
                                         </div>
                                     </div>
                                     <LoginError message={error} closing={errorClosing} />
-                                    <Button
-
-                                        type="submit" loading={busy}
-                                        disabled={
-                                            busy || errorLocked || !otpReady
-                                        }
-                                    >
+                                    <Button type="submit" loading={busy} disabled={busy || errorLocked || !otpReady}>
                                         {phase === 'email'
-                                              ? cooldown > 0
-                                                  ? `Request code in ${cooldown}s`
-                                                  : 'Send one-time code'
-                                              : 'Verify and sign in'}
+                                            ? cooldown > 0
+                                                ? `Request code in ${cooldown}s`
+                                                : 'Send one-time code'
+                                            : 'Verify and sign in'}
                                     </Button>
                                 </form>
                             ) : (
@@ -665,7 +668,11 @@ export function HeaderAuthControls({
                                         </p>
                                     )}
                                     <LoginError message={error} closing={errorClosing} />
-                                    <Button  type="submit" loading={busy} disabled={busy || errorLocked || !credentialsValid}>
+                                    <Button
+                                        type="submit"
+                                        loading={busy}
+                                        disabled={busy || errorLocked || !credentialsValid}
+                                    >
                                         Log in
                                     </Button>
                                 </form>
@@ -685,7 +692,8 @@ export function HeaderAuthControls({
                                 aria-hidden={mode !== 'otp' || phase !== 'code'}
                             >
                                 <Button
-                                    variant="secondary" size="lg"
+                                    variant="secondary"
+                                    size="lg"
                                     type="button"
                                     disabled={busy || errorLocked || cooldown > 0}
                                     onClick={() => void sendCode()}
@@ -693,7 +701,8 @@ export function HeaderAuthControls({
                                     {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
                                 </Button>
                                 <Button
-                                    variant="secondary" size="lg"
+                                    variant="secondary"
+                                    size="lg"
                                     type="button"
                                     disabled={busy}
                                     onClick={() => {

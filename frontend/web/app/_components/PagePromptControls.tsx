@@ -68,7 +68,13 @@ export function PagePromptControls({ promptText, labels: overrides }: PagePrompt
                 <p>{labels.noteLine1}</p>
                 <p>{labels.noteLine2}</p>
             </div>
-            <Button variant="secondary" className={styles.previewButton} type="button" aria-haspopup="dialog" onClick={openPreview}>
+            <Button
+                variant="secondary"
+                className={styles.previewButton}
+                type="button"
+                aria-haspopup="dialog"
+                onClick={openPreview}
+            >
                 {labels.previewButton}
             </Button>
             {showManualCopy && (

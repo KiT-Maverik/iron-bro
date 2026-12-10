@@ -14,27 +14,74 @@
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
 }
 
-.sm { min-height: 34px; padding: 6px 10px; font-size: 12px; }
-.md { min-height: 42px; padding: 10px 14px; }
-.lg { min-height: 48px; padding: 13px 17px; font-size: 14px; }
+.sm {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+.md {
+    min-height: 42px;
+    padding: 10px 14px;
+}
+.lg {
+    min-height: 48px;
+    padding: 13px 17px;
+    font-size: 14px;
+}
 
-.primary { background: #c2fa89; border-color: #c2fa89; color: #10210e; }
-.primary:hover:not(:disabled) { background: #d5ffb2; border-color: #d5ffb2; }
+.primary {
+    background: #c2fa89;
+    border-color: #c2fa89;
+    color: #10210e;
+}
+.primary:hover:not(:disabled) {
+    background: #d5ffb2;
+    border-color: #d5ffb2;
+}
 
-.secondary { background: transparent; border-color: #58745b; color: #e1ebdf; }
-.secondary:hover:not(:disabled) { border-color: #c2fa89; color: #c2fa89; }
+.secondary {
+    background: transparent;
+    border-color: #58745b;
+    color: #e1ebdf;
+}
+.secondary:hover:not(:disabled) {
+    border-color: #c2fa89;
+    color: #c2fa89;
+}
 
-.danger { background: transparent; border-color: #d68d7e; color: #ffd3ca; }
-.danger:hover:not(:disabled) { background: #37201f; border-color: #ffd3ca; }
+.danger {
+    background: transparent;
+    border-color: #d68d7e;
+    color: #ffd3ca;
+}
+.danger:hover:not(:disabled) {
+    background: #37201f;
+    border-color: #ffd3ca;
+}
 
-.ghost { background: transparent; border-color: transparent; color: #d8e5d8; }
-.ghost:hover:not(:disabled) { color: #c2fa89; }
+.ghost {
+    background: transparent;
+    border-color: transparent;
+    color: #d8e5d8;
+}
+.ghost:hover:not(:disabled) {
+    color: #c2fa89;
+}
 
-.button:focus-visible { outline: 2px solid #c2fa89; outline-offset: 3px; }
-.button:disabled { opacity: 0.55; cursor: not-allowed; }
+.button:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+.button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
 
 .content {
     display: inline-flex;

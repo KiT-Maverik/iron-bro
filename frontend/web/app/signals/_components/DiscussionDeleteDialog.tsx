@@ -49,16 +49,22 @@ export function DiscussionDeleteDialog({
             <h2 id={titleId}>Delete comment?</h2>
             <p id={descriptionId}>
                 Are you sure you want to delete this comment
-                {comment.author ? ` by @${comment.author.username}` : ''}?
-                The comment text will be removed, but the thread will remain visible.
+                {comment.author ? ` by @${comment.author.username}` : ''}? The comment text will be removed, but the
+                thread will remain visible.
             </p>
-            {error && <p className={styles.deleteError} role="alert">{error}</p>}
+            {error && (
+                <p className={styles.deleteError} role="alert">
+                    {error}
+                </p>
+            )}
             <div className={styles.deleteDialogActions}>
                 <Button variant="secondary" type="button" disabled={busy} autoFocus onClick={onCancel}>
                     No, keep it
                 </Button>
-                <Button variant="danger"
-                    type="button" loading={busy}
+                <Button
+                    variant="danger"
+                    type="button"
+                    loading={busy}
                     className={styles.deleteConfirm}
                     disabled={busy}
                     onClick={onConfirm}

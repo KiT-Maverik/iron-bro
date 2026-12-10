@@ -23,8 +23,16 @@ export function ButtonLink({
     const classes = [styles.button, styles[variant], styles[size], className].filter(Boolean).join(' ');
 
     if (native || /^(https?:|mailto:|tel:)/i.test(href)) {
-        return <a {...props} href={href} className={classes}>{children}</a>;
+        return (
+            <a {...props} href={href} className={classes}>
+                {children}
+            </a>
+        );
     }
 
-    return <Link {...props} href={href} className={classes}>{children}</Link>;
+    return (
+        <Link {...props} href={href} className={classes}>
+            {children}
+        </Link>
+    );
 }

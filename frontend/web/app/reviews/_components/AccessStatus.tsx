@@ -67,11 +67,7 @@ export function AccessStatus({ access }: { access: ContributionEntitlement_Outpu
                         <p>All available capabilities are unlocked. New accounts start on The High Ground.</p>
                     )}
                 </div>
-                <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => router.refresh()}
-                >
+                <Button type="button" variant="secondary" onClick={() => router.refresh()}>
                     Refresh access
                 </Button>
             </div>

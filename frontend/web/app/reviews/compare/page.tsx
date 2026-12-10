@@ -47,7 +47,7 @@ export default async function CompareReviewsPage({
                         Later review UUID
                         <input name="right" required defaultValue={right} />
                     </label>
-                    <Button type="submit" >Compare</Button>
+                    <Button type="submit">Compare</Button>
                 </form>
                 {failure && (
                     <p role="alert" className={styles.error}>

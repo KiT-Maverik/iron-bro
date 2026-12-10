@@ -63,9 +63,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
                     irreversible-action confirmation. This settings page does not run deletion or silently change an
                     existing review.
                 </p>
-                <ButtonLink href="/reviews">
-                    Open My Reviews
-                </ButtonLink>
+                <ButtonLink href="/reviews">Open My Reviews</ButtonLink>
             </section>
         </ReviewShell>
     );

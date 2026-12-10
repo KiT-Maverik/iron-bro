@@ -22,9 +22,16 @@
 }
 
 @keyframes barPulse {
-    0%, 100% { transform: scaleY(0.86); }
-    65% { transform: scaleY(0.3); }
-    82% { transform: scaleY(1); }
+    0%,
+    100% {
+        transform: scaleY(0.86);
+    }
+    65% {
+        transform: scaleY(0.3);
+    }
+    82% {
+        transform: scaleY(1);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

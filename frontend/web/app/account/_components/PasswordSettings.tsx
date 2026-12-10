@@ -92,7 +92,7 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
                         onChange={(event) => setConfirmation(event.target.value)}
                     />
                 </label>
-                <Button type="submit" loading={busy}  disabled={busy}>
+                <Button type="submit" loading={busy} disabled={busy}>
                     Save password
                 </Button>
             </form>

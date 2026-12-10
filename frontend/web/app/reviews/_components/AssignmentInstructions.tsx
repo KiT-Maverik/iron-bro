@@ -31,7 +31,7 @@ export function AssignmentInstructions({
                 rows={4}
                 onFocus={(event) => event.currentTarget.select()}
             />
-            <Button type="button"  onClick={() => void copy()}>
+            <Button type="button" onClick={() => void copy()}>
                 {state === 'copied' ? 'Copied instructions' : 'Copy assignment instructions'}
             </Button>
             {state === 'failed' && (

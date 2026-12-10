@@ -302,7 +302,14 @@ export function SignalDiscussions({
                 {error && (
                     <div className={styles.error}>
                         <p role="alert">{error}</p>
-                        <Button variant="secondary" type="button" loading={loading} className={styles.minorButton} onClick={() => reload()} disabled={loading}>
+                        <Button
+                            variant="secondary"
+                            type="button"
+                            loading={loading}
+                            className={styles.minorButton}
+                            onClick={() => reload()}
+                            disabled={loading}
+                        >
                             Retry
                         </Button>
                     </div>
@@ -313,7 +320,9 @@ export function SignalDiscussions({
                     </p>
                 )}
                 {loading ? (
-                    <p role="status" className={styles.loading}>Loading comments…</p>
+                    <p role="status" className={styles.loading}>
+                        Loading comments…
+                    </p>
                 ) : (
                     <DiscussionCommentList
                         entries={thread}

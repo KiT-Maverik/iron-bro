@@ -111,14 +111,10 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
                     and applies only to the checked signal IDs. All others remain pending, not automatically withheld.
                 </p>
                 <div className={styles.actions}>
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => confirmRef.current?.close()}
-                    >
+                    <Button type="button" variant="secondary" onClick={() => confirmRef.current?.close()}>
                         Keep them private
                     </Button>
-                    <Button type="submit" form="security-grant-form" >
+                    <Button type="submit" form="security-grant-form">
                         Confirm and verify my identity
                     </Button>
                 </div>

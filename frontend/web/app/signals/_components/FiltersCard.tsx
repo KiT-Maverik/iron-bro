@@ -83,10 +83,22 @@ export function FiltersCard<Key extends string>({
                 </div>
             )}
             <div className={styles.filterActions}>
-                <Button variant="primary" type="button" className={styles.applyFilters} disabled={applyDisabled} onClick={onApply}>
+                <Button
+                    variant="primary"
+                    type="button"
+                    className={styles.applyFilters}
+                    disabled={applyDisabled}
+                    onClick={onApply}
+                >
                     Apply
                 </Button>
-                <Button variant="secondary" type="button" className={styles.clearFilters} disabled={clearDisabled} onClick={onClear}>
+                <Button
+                    variant="secondary"
+                    type="button"
+                    className={styles.clearFilters}
+                    disabled={clearDisabled}
+                    onClick={onClear}
+                >
                     Clear
                 </Button>
             </div>

@@ -228,7 +228,8 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                     <code className={styles.secret}>{apiKey}</code>
                     <Button
                         type="button"
-                        variant="primary" size="lg"
+                        variant="primary"
+                        size="lg"
                         onClick={() =>
                             act(async () => {
                                 await navigator.clipboard.writeText(apiKey);
@@ -259,7 +260,8 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                     </label>
                     <Button
                         type="button"
-                        variant="secondary" size="lg"
+                        variant="secondary"
+                        size="lg"
                         onClick={acknowledge}
                         disabled={busy || !confirmedSaved}
                     >
@@ -383,7 +385,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                     </p>
                     <pre className={styles.copyText}>{postText || 'Preparing canonical post text…'}</pre>
                     {postText ? (
-                        <ButtonLink variant="primary" size="lg"
+                        <ButtonLink
+                            variant="primary"
+                            size="lg"
                             target="_blank"
                             rel="noopener noreferrer"
                             href={'https://x.com/intent/post?text=' + encodeURIComponent(postText)}
@@ -393,7 +397,8 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                     ) : (
                         <Button
                             type="button"
-                            variant="secondary" size="lg"
+                            variant="secondary"
+                            size="lg"
                             disabled={busy}
                             onClick={() =>
                                 act(async () => {
@@ -430,7 +435,8 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                     </form>
                     {hasXAttempt && (
                         <Button
-                            variant="secondary" size="lg"
+                            variant="secondary"
+                            size="lg"
                             type="button"
                             onClick={() => {
                                 lastXAttempt.current = null;
@@ -500,8 +506,8 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                 </section>
             )}
             <p className={styles.hint}>
-                Need assistance? <Link href="/?openLoginModal=true">Log in</Link> to an existing verified account, or start a new
-                registration after this draft expires.
+                Need assistance? <Link href="/?openLoginModal=true">Log in</Link> to an existing verified account, or
+                start a new registration after this draft expires.
             </p>
         </>
     );

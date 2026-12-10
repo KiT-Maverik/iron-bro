@@ -73,7 +73,7 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                                 name="requireHumanApproval"
                                 value={safeguardFormValues(policy).requireHumanApproval}
                             />
-                            <Button  type="submit">
+                            <Button type="submit">
                                 {policy.requireHumanApproval ? 'Disable safeguard' : 'Require human authorization'}
                             </Button>
                         </form>
@@ -97,14 +97,10 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                 </p>
                 <p>Disabling still requires a fresh email verification code from the owner.</p>
                 <div className={styles.actions}>
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => warning.current?.close()}
-                    >
+                    <Button type="button" variant="secondary" onClick={() => warning.current?.close()}>
                         Keep protection on
                     </Button>
-                    <Button type="button"  onClick={confirm}>
+                    <Button type="button" onClick={confirm}>
                         Continue to owner verification
                     </Button>
                 </div>

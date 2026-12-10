@@ -122,9 +122,7 @@ export default async function ReviewPage({
                         Description
                         <textarea name="description" maxLength={500} defaultValue={review.description ?? ''} />
                     </label>
-                    <Button  type="submit">
-                        Save metadata
-                    </Button>
+                    <Button type="submit">Save metadata</Button>
                 </form>
             </section>
             <section className={styles.panel}>
@@ -139,7 +137,7 @@ export default async function ReviewPage({
                         {canComplete && (
                             <form action={completeReview}>
                                 <input type="hidden" name="id" value={id} />
-                                <Button type="submit" >Complete fully reported review</Button>
+                                <Button type="submit">Complete fully reported review</Button>
                             </form>
                         )}
                         <form action={requestEarlyClose}>

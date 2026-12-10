@@ -76,7 +76,7 @@ export function Stepup() {
                         />
                     </label>
                     <div className={styles.actions}>
-                        <Button type="submit" loading={state === 'pending'}  disabled={state === 'pending'}>
+                        <Button type="submit" loading={state === 'pending'} disabled={state === 'pending'}>
                             Verify email
                         </Button>
                         <Button
@@ -92,12 +92,7 @@ export function Stepup() {
                     </div>
                 </form>
             ) : (
-                <Button
-                    variant="secondary"
-                    type="button"
-                    disabled={state === 'pending'}
-                    onClick={start}
-                >
+                <Button variant="secondary" type="button" disabled={state === 'pending'} onClick={start}>
                     Send confirmation code
                 </Button>
             )}
@@ -107,11 +102,7 @@ export function Stepup() {
                 </p>
             )}
             {state === 'verified' && (
-                <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => setState('idle')}
-                >
+                <Button type="button" variant="secondary" onClick={() => setState('idle')}>
                     Verify again
                 </Button>
             )}

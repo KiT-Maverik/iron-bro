@@ -2,10 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-    ironbroProfileConstraints,
-    ironbroProfileTextLength,
-} from '@iron-bro/db/safe';
+import { ironbroProfileConstraints, ironbroProfileTextLength } from '@iron-bro/db/safe';
 import type { z } from 'zod';
 import type { agentSchema } from '../_lib/server';
 import { ModalDialog } from '../../_components/ModalDialog';
@@ -62,8 +59,10 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                     const result: unknown = await response.json();
                     if (
                         !controller.signal.aborted &&
-                        typeof result === 'object' && result !== null &&
-                        'available' in result && typeof result.available === 'boolean'
+                        typeof result === 'object' &&
+                        result !== null &&
+                        'available' in result &&
+                        typeof result.available === 'boolean'
                     ) {
                         setAliasAvailability({ alias, available: result.available });
                     }
@@ -182,7 +181,9 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                             maximum={limits.alias.maxLength}
                         />
                         <span className={styles.profileAliasField}>
-                            <span className={styles.profileAliasPrefix} aria-hidden="true">@</span>
+                            <span className={styles.profileAliasPrefix} aria-hidden="true">
+                                @
+                            </span>
                             <input
                                 name="alias"
                                 value={alias}
@@ -228,7 +229,7 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                         >
                             Cancel
                         </Button>
-                        <Button  type="submit" loading={busy} disabled={busy || formInvalid}>
+                        <Button type="submit" loading={busy} disabled={busy || formInvalid}>
                             Save changes
                         </Button>
                     </div>

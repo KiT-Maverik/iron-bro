@@ -203,7 +203,6 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                             <code className={styles.secret}>{secret.apiKey}</code>
                             <div className={styles.actions}>
                                 <Button
-
                                     type="button"
                                     disabled={busy}
                                     onClick={async () => {
@@ -217,12 +216,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                 >
                                     Copy key
                                 </Button>
-                                <Button
-                                    variant="secondary"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={acknowledge}
-                                >
+                                <Button variant="secondary" type="button" disabled={busy} onClick={acknowledge}>
                                     I saved the key
                                 </Button>
                             </div>

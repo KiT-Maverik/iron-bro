@@ -202,9 +202,7 @@ export default async function ProfilesPage({
                                 defaultValue={config?.defaultSize ?? ''}
                             />
                         </label>
-                        <Button type="submit" >
-                            {selected ? 'Save revision' : 'Create profile'}
-                        </Button>
+                        <Button type="submit">{selected ? 'Save revision' : 'Create profile'}</Button>
                     </form>
                 )}
             </section>

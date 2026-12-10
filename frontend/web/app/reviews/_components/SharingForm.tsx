@@ -24,7 +24,8 @@ export function SharingForm({ id, sharing, allowed }: { id: string; sharing: boo
             {allowed ? (
                 <form action={submit} className={styles.actions}>
                     <input type="hidden" name="id" value={id} />
-                    <Button type="submit"
+                    <Button
+                        type="submit"
 
                         name="sharingAction"
                         value={sharing ? 'rotate' : 'enable'}
@@ -33,7 +34,8 @@ export function SharingForm({ id, sharing, allowed }: { id: string; sharing: boo
                         {sharing ? 'Rotate link' : 'Enable unlisted link'}
                     </Button>
                     {sharing && (
-                        <Button type="submit"
+                        <Button
+                            type="submit"
                             variant="secondary"
                             name="sharingAction"
                             value="disable"

@@ -100,9 +100,7 @@ export default async function PrivateSetsPage({
                             Saving replaces the complete set membership. Only existing published signal IDs are
                             accepted. The set ID can be selected in an authorized High Ground review.
                         </p>
-                        <Button type="submit" >
-                            {selected ? 'Save revision' : 'Create set'}
-                        </Button>
+                        <Button type="submit">{selected ? 'Save revision' : 'Create set'}</Button>
                     </form>
                 )}
                 {selected && canEdit && (

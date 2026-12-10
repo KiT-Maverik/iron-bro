@@ -59,15 +59,19 @@ export function DiscussionComposer({
                         onChange={(event) => onVisibilityChange(event.target.value as DiscussionVisibility)}
                     >
                         <option value="private">Private</option>
-                        {(!replyTo || replyTo.visibility === 'public') && (
-                            <option value="public">Public</option>
-                        )}
+                        {(!replyTo || replyTo.visibility === 'public') && <option value="public">Public</option>}
                     </select>
                     <div className={styles.actions}>
                         <Button variant="primary" type="submit" loading={busy} disabled={busy || !content.trim()}>
                             {replyTo ? 'Post reply' : 'Post comment'}
                         </Button>
-                        <Button variant="secondary" type="button" className={styles.minorButton} onClick={onCancel} disabled={busy}>
+                        <Button
+                            variant="secondary"
+                            type="button"
+                            className={styles.minorButton}
+                            onClick={onCancel}
+                            disabled={busy}
+                        >
                             Cancel
                         </Button>
                     </div>
