@@ -273,11 +273,14 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                         if (challenge) void confirm();
                     }}
                 >
-                    {challenge && (
-                        <>
-                            <p className={styles.muted}>A confirmation code was sent to your verified email.</p>
+                    <div
+                        className={`${styles.superuserCodeReveal} ${challenge ? styles.superuserCodeRevealOpen : ''}`}
+                        inert={!challenge}
+                        aria-hidden={!challenge}
+                    >
+                        <div className={styles.superuserCodeRevealInner}>
                             <label className={styles.field}>
-                                Confirmation code
+                                Enter confirmation code sent to your email
                                 <input
                                     name="code"
                                     value={code}
@@ -289,11 +292,11 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                                     pattern={uiPreview ? undefined : '[0-9]{8}'}
                                     minLength={uiPreview ? undefined : 8}
                                     maxLength={8}
-                                    required={!uiPreview}
+                                    required={!uiPreview && Boolean(challenge)}
                                 />
                             </label>
-                        </>
-                    )}
+                        </div>
+                    </div>
                     <ModalError id="superuser-dialog-error" message={modalError} closing={errorClosing} />
                     <ModalActions>
                         <Button type="button" variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
@@ -307,7 +310,7 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                             // interpret the send-code click as a submit after React rerenders.
                             onClick={() => (challenge ? confirm() : sendCode())}
                         >
-                            {challenge ? 'Enable for five minutes' : 'Send Confirmation Code'}
+                            {challenge ? 'Enable SU for five minutes' : 'Send Confirmation Code'}
                         </Button>
                     </ModalActions>
                 </form>
