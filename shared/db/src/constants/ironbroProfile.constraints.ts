@@ -15,3 +15,16 @@ export const ironbroProfileConstraints = {
 } as const satisfies RefinementConfig;
 
 export const reservedIronbroUsernames = ['admin', 'api', 'system', 'support', 'ironbro'] as const;
+
+/** PostgreSQL length counts Unicode code points, unlike JS .length (UTF-16 units). */
+export function ironbroProfileTextLength(value: string): number {
+    return Array.from(value).length;
+}
+
+export function ironbroProfileLengthValid(
+    value: string,
+    limits: { minLength: number; maxLength: number },
+): boolean {
+    const length = ironbroProfileTextLength(value);
+    return length >= limits.minLength && length <= limits.maxLength;
+}
