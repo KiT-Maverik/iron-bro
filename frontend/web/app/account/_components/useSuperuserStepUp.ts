@@ -1,7 +1,8 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { accessQueryKey, accessQueryOptions } from './useSuperuserAccess';
+import { accessQueryOptions } from './useSuperuserAccess';
+import { accessQueryKey } from '../_lib/accessQueryKey';
 import type { OwnerSuperuserScope } from '@iron-bro/db/safe';
 
 async function ownerAction(action: string, values: Record<string, string> = {}) {
