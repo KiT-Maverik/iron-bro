@@ -3,7 +3,6 @@ import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { defaultReviewBatchSize, reviewBatchSizes, type ReviewBatchSize } from '@iron-bro/db/safe';
 import {
-    PrivateSignalSets_Table,
     ReviewAgentAssignments_Table,
     ReviewChecks_Table,
     ReviewProfiles_Table,
@@ -21,13 +20,14 @@ import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 import {
     ExplicitReviewSignalIds_Schema,
     ReviewBatchSize_Schema,
-    ReviewProfileConfig_Schema,
 } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { buildSignalPredicates } from './signalPredicates.js';
 import { buildThresholdPredicates, readPremiumThresholds } from './thresholdSelection.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
+import { resolveSelectedSignalSets } from './resolveSignalSets.js';
+import { loadReviewProfileConfig } from './reviewProfile.service.js';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import { retryConsistentSelection } from './selectionSnapshot.js';
 import { issuanceFingerprint } from './issuanceIdempotency.js';
@@ -142,7 +142,7 @@ export async function createFrozenReviewSelection(
         isPremium,
     });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
-    if (!explicitSignalIds && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
+    if (!explicitSignalIds && !raw.category && !raw.area && !raw.setId && !raw.categories?.length && !raw.areas?.length && !raw.setIds?.length && !raw.reviewProfileId)
         throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signalIds, or Review Profile');
     if (sampling && !isPremium)
         throw new McpHttpError(
@@ -230,7 +230,7 @@ export async function createFrozenReviewSelection(
                     if (!savedProfile)
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
-                const config = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+                const config = savedProfile ? await loadReviewProfileConfig(tx as unknown as typeof db, savedProfile) : undefined;
                 // Explicit start_review batchSize wins over the shared saved batch-size default.
                 const effectiveBatchSize =
                     input.batchSize === undefined ? parseBatchSize(config?.defaultBatchSize) : batchSize;
@@ -249,38 +249,24 @@ export async function createFrozenReviewSelection(
                     !effective.category &&
                     !effective.area &&
                     !effective.setId &&
+                    !effective.categories?.length &&
+                    !effective.areas?.length &&
+                    !effective.setIds?.length &&
                     !(savedProfile && hasStack)
                 )
                     throw new McpHttpError(400, 'FILTER_REQUIRED', 'Review Profile has no eligible selection filters');
 
-                let privateSet = false;
-                if (effective.setId) {
-                    const [curated] = await tx
-                        .select({ id: SignalSets_Table.id })
-                        .from(SignalSets_Table)
-                        .where(eq(SignalSets_Table.id, effective.setId))
-                        .limit(1);
-                    if (!curated) {
-                        const [owned] = await tx
-                            .select({ id: PrivateSignalSets_Table.id })
-                            .from(PrivateSignalSets_Table)
-                            .where(
-                                and(
-                                    eq(PrivateSignalSets_Table.id, effective.setId),
-                                    eq(PrivateSignalSets_Table.userId, userId),
-                                ),
-                            )
-                            .limit(1);
-                        if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                        await requireContributionCapability(tx, userId, 'signals:use-saved-profile');
-                        privateSet = true;
-                    }
-                }
+                const selectedSetIds = effective.setIds ?? (effective.setId ? [effective.setId] : []);
+                const { privateSetIds } = await resolveSelectedSignalSets(
+                    tx as unknown as typeof db, userId, selectedSetIds,
+                );
+                if (privateSetIds.length)
+                    await requireContributionCapability(tx, userId, 'signals:use-saved-profile');
                 const thresholds = isPremium
                     ? await readPremiumThresholds(tx as unknown as typeof db, userId)
                     : undefined;
                 const predicates = [
-                    ...buildSignalPredicates(effective, privateSet ? effective.setId! : null),
+                    ...buildSignalPredicates(effective, privateSetIds),
                     ...buildThresholdPredicates(thresholds?.rules ?? []),
                 ];
                 let orderedIds: string[];
@@ -356,7 +342,7 @@ export async function createFrozenReviewSelection(
                             candidates.length,
                             sampling.seed ?? randomBytes(16).toString('hex'),
                             new Set(),
-                            Boolean(effective.category),
+                            Boolean(effective.category || effective.categories?.length === 1),
                         );
                         orderedIds = provenance.ids;
                     }
@@ -384,7 +370,7 @@ export async function createFrozenReviewSelection(
                             filters: effective,
                             profileRevision: savedProfile?.revision ?? null,
                             thresholds: thresholds ?? null,
-                            privateSet,
+                            privateSetIds,
                             sampling: provenance ?? null,
                         },
                     })
@@ -637,8 +623,14 @@ export async function issueFrozenReviewBatch(
                     throw new McpHttpError(500, 'SNAPSHOT_CORRUPTED', 'Frozen selection is missing a position');
                 const signalIds = rows.map((row) => row.signalId);
                 const snapshot = session.selectionSnapshot;
-                const filterSnapshot = snapshot.filters as { setId?: string } | undefined;
-                const curatedSetId = snapshot.privateSet ? null : (filterSnapshot?.setId ?? null);
+                const filterSnapshot = snapshot.filters as { setId?: string; setIds?: string[] } | undefined;
+                const snapshotSetIds = filterSnapshot?.setIds ?? (filterSnapshot?.setId ? [filterSnapshot.setId] : []);
+                const privateIds = (snapshot.privateSetIds as string[] | undefined) ??
+                    (snapshot.privateSet && filterSnapshot?.setId ? [filterSnapshot.setId] : []);
+                // Legacy scalar delivery statistic FK can only represent one curated set.
+                // Multi-set provenance is retained in the immutable selection snapshot.
+                const curatedSetId = snapshotSetIds.length === 1 && !privateIds.includes(snapshotSetIds[0]!)
+                    ? snapshotSetIds[0]! : null;
                 // Score rebuild takes a SHARE table lock on review_checks
                 // before updating signal rows. Reserve the compatible write
                 // intent BEFORE acquiring signal FOR SHARE locks; otherwise a
