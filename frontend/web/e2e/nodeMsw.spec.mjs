@@ -97,8 +97,10 @@ test('real login and owner access still pass through Node MSW unchanged', async 
         headers: { origin: siteOrigin, 'content-type': 'application/json' },
         data: { email: 'outage@example.com' },
     });
-    // Confirm we reached the normal BFF contract; never a review-setting response.
-    expect([400, 422, 503]).toContain(unavailable.status());
+    expect(unavailable.status()).toBe(503);
+    expect(await unavailable.json()).toEqual({ code: 'AUTH_UNAVAILABLE' });
+    const stats = await (await request.get(authOrigin + '/_stats')).json();
+    expect(stats.start).toBe(1);
 
     const protectedAccess = await request.get('/api/account/access');
     expect(protectedAccess.status()).toBe(401);
