@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { safeDisplayNamePattern } from '@iron-bro/db/safe';
+import { safeDisplayNamePattern, privateSignalSetConstraints } from '@iron-bro/db/safe';
 
 export const PrivateSet_Schema = z
     .object({
@@ -29,12 +29,12 @@ export const SavePrivateSet_Input_Schema = z
     .object({
         setId: z.uuid().optional().describe('Omit to create; supply to update a private set.'),
         expectedRevision: z.number().int().positive().optional().describe('Required on update to avoid lost edits.'),
-        name: z.string().trim().min(1).max(120).regex(safeDisplayNamePattern).describe('Private set name.'),
+        name: z.string().trim().min(privateSignalSetConstraints.name.minLength).max(privateSignalSetConstraints.name.maxLength).regex(safeDisplayNamePattern).describe('Private set name.'),
         description: z
             .string()
             .trim()
-            .min(1)
-            .max(500)
+            .min(privateSignalSetConstraints.description.minLength)
+            .max(privateSignalSetConstraints.description.maxLength)
             .regex(safeDisplayNamePattern)
             .nullable()
             .optional()
