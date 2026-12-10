@@ -14,9 +14,9 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
     const arrayText = (v: string[] | 'withheld' | undefined) =>
         typeof v === 'string' ? v : (v ?? []).join(', ');
     return (
-            <section className={styles.panel}>
-                <h2>{selected ? 'Edit Review Profile' : 'Create Review Profile'}</h2>
-                <p className={styles.hint}>
+        <>
+            {selected && <h2 className={styles.reviewProfileEditTitle}>Edit Review Profile</h2>}
+            <p className={styles.reviewProfileIntro}>
                     Each field is optional except the profile name. Explicit scalar request values replace these
                     defaults, while array values XOR-toggle stored values. To keep a stored array entry, omit it from
                     the inline request.
@@ -72,43 +72,50 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                             Architecture styles (comma-separated)
                             <input name="architectureStyles" defaultValue={arrayText(config?.architectureStyles)} />
                         </label>
-                        <fieldset className={styles.fieldset}>
-                            <legend>Technology context — independent facets</legend>
+                        <section className={styles.reviewProfileSection} aria-labelledby="technology-context-heading">
+                            <h2 id="technology-context-heading">Technology context</h2>
                             <p className={styles.hint}>
                                 Comma-separated values or exactly <code>withheld</code>. Empty facet means no saved
                                 default.
                             </p>
-                            {facets.map((key) => (
-                                <label className={styles.field} key={key}>
-                                    {key}
-                                    <input name={key} defaultValue={arrayText(config?.projectContext?.[key])} />
-                                </label>
-                            ))}
-                        </fieldset>
-                        <label className={styles.field}>
-                            Default sampling strategy
-                            <select name="defaultMode" defaultValue={config?.defaultMode ?? ''}>
-                                <option value="">Unspecified</option>
-                                {['random', 'balanced', 'unexplored', 'regression'].map((mode) => (
-                                    <option value={mode} key={mode}>
-                                        {mode}
-                                    </option>
+                            <div className={styles.reviewProfileFields}>
+                                {facets.map((key) => (
+                                    <label className={styles.field} key={key}>
+                                        {key}
+                                        <input name={key} defaultValue={arrayText(config?.projectContext?.[key])} />
+                                    </label>
                                 ))}
-                            </select>
-                        </label>
-                        <label className={styles.field}>
-                            Default batch size (1–10)
-                            <input
-                                name="defaultSize"
-                                type="number"
-                                min={1}
-                                max={10}
-                                defaultValue={config?.defaultSize ?? ''}
-                            />
-                        </label>
+                            </div>
+                        </section>
+                        <section className={styles.reviewProfileSection} aria-labelledby="signal-sampling-heading">
+                            <h2 id="signal-sampling-heading">Signal sampling</h2>
+                            <div className={styles.reviewProfileFields}>
+                                <label className={styles.field}>
+                                    Default sampling strategy
+                                    <select name="defaultMode" defaultValue={config?.defaultMode ?? ''}>
+                                        <option value="">Unspecified</option>
+                                        {['random', 'balanced', 'unexplored', 'regression'].map((mode) => (
+                                            <option value={mode} key={mode}>
+                                                {mode}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <label className={styles.field}>
+                                    Default batch size (1–10)
+                                    <input
+                                        name="defaultSize"
+                                        type="number"
+                                        min={1}
+                                        max={10}
+                                        defaultValue={config?.defaultSize ?? ''}
+                                    />
+                                </label>
+                            </div>
+                        </section>
                         <Button type="submit">{selected ? 'Save revision' : 'Create profile'}</Button>
                     </form>
                 )}
-            </section>
+        </>
     );
 }
