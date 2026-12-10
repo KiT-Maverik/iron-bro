@@ -162,7 +162,9 @@ export function HeaderAuthControls({
     }, [errorLocked]);
 
     useEffect(() => {
-        if (loginRequested) setOpen(true);
+        if (!loginRequested) return;
+        const timer = window.setTimeout(() => setOpen(true), 0);
+        return () => window.clearTimeout(timer);
     }, [loginRequested]);
 
     const resetOtp = () => {
