@@ -341,3 +341,38 @@ test('landing and use cases share the same standard High Ground chip', async ({ 
     await expect(catalogChip).toHaveAttribute('data-tone', 'premium');
     await expect(catalogChip).toHaveAttribute('data-variant', 'standard');
 });
+
+test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-first action row', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account');
+    const greeting = page.getByRole('button', { name: 'Dismiss greeting' });
+    if (await greeting.isVisible()) await greeting.click();
+
+    await page.route('**/api/auth/owner/stepup-start', (route) =>
+        route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }),
+    );
+
+    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Enable superuser' });
+    await dialog.getByRole('switch', { name: 'Generate API keys' }).check();
+
+    const cancel = dialog.getByRole('button', { name: 'Cancel' });
+    const send = dialog.getByRole('button', { name: 'Send confirmation code' });
+    const cancelRect = await cancel.boundingBox();
+    const sendRect = await send.boundingBox();
+    const dialogRect = await dialog.boundingBox();
+    expect(cancelRect && sendRect && dialogRect).toBeTruthy();
+    expect(cancelRect.x).toBeLessThan(sendRect.x);
+    expect(sendRect.x + sendRect.width).toBeLessThanOrEqual(dialogRect.x + dialogRect.width);
+
+    const startingY = sendRect.y;
+    await send.click();
+    await expect(dialog.getByRole('alert')).toHaveText('could not send a confirmation code. Try again.');
+    await expect(send).toBeDisabled();
+    await expect.poll(async () => (await send.boundingBox())?.y ?? 0).toBeGreaterThan(startingY + 5);
+
+    await expect(dialog.getByRole('alert')).toHaveCount(0, { timeout: 7_000 });
+    await expect(send).toBeEnabled();
+    await cancel.click();
+    await expect(dialog).not.toBeVisible();
+});
