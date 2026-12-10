@@ -246,6 +246,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     const confirmButton = modal.getByRole('button', { name: 'Enable SU for five minutes', exact: true });
     await expect(confirmButton).toHaveAttribute('type', 'button');
     await expect(modal.getByLabel('Enter confirmation code sent to your email')).toBeVisible();
+    await expect(modal.locator('[class*="superuserCodeReveal"]').first()).toHaveCSS('opacity', '1');
     await expect(modal).toBeVisible();
     expect((await stats(request)).stepup).toBe(0);
     const cancelRect = await modal.getByRole('button', { name: 'Cancel' }).boundingBox();
