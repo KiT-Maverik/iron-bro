@@ -316,6 +316,11 @@
 .superuserDialog .form {
     margin-top: 16px;
 }
+.superuserRequest {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+}
 
 .scopeSelection { display: grid; gap: 8px; margin-top: 16px; }
 .scopeDanger, .scopeOption { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid #37463e; border-radius: 8px; padding: 12px; cursor: pointer; }
