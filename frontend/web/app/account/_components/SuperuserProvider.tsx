@@ -1,0 +1,271 @@
+'use client';
+
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { ownerSuperuserScopes, type OwnerSuperuserScope } from '@iron-bro/db/safe';
+import { ModalDialog } from '../../_components/ModalDialog';
+import styles from '../account.module.css';
+
+export type AccountAccess = {
+    tier: 'the-high-ground' | 'ainakin-slopwalker' | null;
+    restrictionExpiresAt: string | null;
+    superuserExpiresAt: string | null;
+    superuserScopes: OwnerSuperuserScope[];
+};
+
+export const superuserScopeLabels: Record<OwnerSuperuserScope, string> = {
+    'password:change': 'Change password',
+    'api-key:generate': 'Generate API keys',
+    'api-key:rotate': 'Rotate API keys',
+    'api-key:revoke': 'Revoke API keys',
+};
+
+type SuperuserContext = {
+    access: AccountAccess;
+    now: number | null;
+    elevated: boolean;
+    busy: boolean;
+    error: string | null;
+    message: string | null;
+    openSuperuser: (initialScopes?: readonly OwnerSuperuserScope[]) => void;
+    revoke: () => Promise<void>;
+    isAllowed: (scope: OwnerSuperuserScope) => boolean;
+};
+
+const Context = createContext<SuperuserContext | null>(null);
+
+export function useSuperuser() {
+    const context = useContext(Context);
+    if (!context) throw new Error('Superuser actions must be rendered inside My Account');
+    return context;
+}
+
+export function secondsRemaining(expiresAt: string | null, now: number | null) {
+    if (!expiresAt || now === null) return null;
+    return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - now) / 1000));
+}
+
+export function countdownLabel(seconds: number) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const rest = seconds % 60;
+    return hours > 0
+        ? `${hours}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
+        : `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
+}
+
+async function ownerAction(action: string, values: Record<string, string> = {}) {
+    const response = await fetch('/api/auth/owner/' + action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+        body: new URLSearchParams(values),
+    });
+    return { ok: response.ok, body: (await response.json()) as Record<string, unknown> };
+}
+
+/** One OTP modal per signed-in account layout; all callers pass only typed scope preselection. */
+export function SuperuserProvider({ initial, children }: { initial: AccountAccess; children: ReactNode }) {
+    const router = useRouter();
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    const submitting = useRef(false);
+    const [now, setNow] = useState<number | null>(null);
+    const [access, setAccess] = useState(initial);
+    const [challenge, setChallenge] = useState<string | null>(null);
+    const [code, setCode] = useState('');
+    const [selectedScopes, setSelectedScopes] = useState<OwnerSuperuserScope[]>([]);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [message, setMessage] = useState<string | null>(null);
+
+    useEffect(() => {
+        const initialTick = window.setTimeout(() => setNow(Date.now()), 0);
+        const timer = window.setInterval(() => setNow(Date.now()), 1000);
+        return () => {
+            window.clearTimeout(initialTick);
+            window.clearInterval(timer);
+        };
+    }, []);
+
+    const remaining = secondsRemaining(access.superuserExpiresAt, now);
+    const elevated = remaining !== null && remaining > 0;
+    const isAllowed = (scope: OwnerSuperuserScope) => elevated && access.superuserScopes.includes(scope);
+
+    function openSuperuser(initialScopes: readonly OwnerSuperuserScope[] = []) {
+        if (busy || dialogRef.current?.open) return;
+        setError(null);
+        setMessage(null);
+        // Only select known operations, once each, in canonical order. Callers never get to
+        // authorize themselves: the submitted list is separately checked by the backend.
+        setSelectedScopes(ownerSuperuserScopes.filter((scope) => initialScopes.includes(scope)));
+        setChallenge(null);
+        setCode('');
+        dialogRef.current?.showModal();
+    }
+
+    async function sendCode() {
+        if (submitting.current || selectedScopes.length === 0) return;
+        submitting.current = true;
+        setBusy(true);
+        setError(null);
+        try {
+            const result = await ownerAction('stepup-start', { scopes: JSON.stringify(selectedScopes) });
+            if (!result.ok || typeof result.body.challengeId !== 'string') throw new Error('start failed');
+            setChallenge(result.body.challengeId);
+            setCode('');
+        } catch {
+            setError('could not send a confirmation code. Try again.');
+        } finally {
+            submitting.current = false;
+            setBusy(false);
+        }
+    }
+
+    async function confirm(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (!challenge || submitting.current) return;
+        submitting.current = true;
+        setBusy(true);
+        setError(null);
+        try {
+            const result = await ownerAction('stepup-complete', { challengeId: challenge, code });
+            if (!result.ok) {
+                setError('invalid or expired code. Please try again.');
+                return;
+            }
+            const response = await fetch('/api/account/access', { credentials: 'same-origin', cache: 'no-store' });
+            if (response.ok) {
+                const data = (await response.json()) as AccountAccess;
+                setAccess(data);
+            }
+            dialogRef.current?.close();
+            setChallenge(null);
+            setCode('');
+            setMessage('superuser mode enabled for up to five minutes.');
+            router.refresh();
+        } catch {
+            setError('could not verify the code. Try again.');
+        } finally {
+            submitting.current = false;
+            setBusy(false);
+        }
+    }
+
+    async function revoke() {
+        if (submitting.current) return;
+        submitting.current = true;
+        setBusy(true);
+        setError(null);
+        setMessage(null);
+        try {
+            const result = await ownerAction('stepup-revoke');
+            if (!result.ok) throw new Error('revoke failed');
+            setAccess((previous) => ({ ...previous, superuserExpiresAt: null, superuserScopes: [] }));
+            setMessage('superuser mode revoked.');
+            router.refresh();
+        } catch {
+            setError('could not revoke superuser mode. Try again.');
+        } finally {
+            submitting.current = false;
+            setBusy(false);
+        }
+    }
+
+    const allSelected = selectedScopes.length === ownerSuperuserScopes.length;
+    return (
+        <Context.Provider value={{ access, now, elevated, busy, error, message, openSuperuser, revoke, isAllowed }}>
+            {children}
+            <ModalDialog
+                dialogRef={dialogRef}
+                labelledBy="enable-superuser-title"
+                title="Enable superuser"
+                closeLabel="Close superuser verification"
+                className={styles.superuserDialog}
+                dismissDisabled={busy}
+                onClose={() => {
+                    setChallenge(null);
+                    setCode('');
+                    setSelectedScopes([]);
+                    setError(null);
+                }}
+            >
+                <p className={styles.muted}>
+                    Choose which sensitive operations to allow for five minutes, then verify your email.
+                </p>
+                <div className={styles.scopeSelection} role="group" aria-label="Allowed operations">
+                    <label className={styles.scopeDanger}>
+                        <span>
+                            <strong>All operations</strong>
+                            <span className={styles.scopeWarning}>Dangerous · grants every available sensitive operation</span>
+                        </span>
+                        <input
+                            type="checkbox"
+                            role="switch"
+                            checked={allSelected}
+                            disabled={Boolean(challenge) || busy}
+                            onChange={(event) => setSelectedScopes(event.target.checked ? [...ownerSuperuserScopes] : [])}
+                        />
+                    </label>
+                    {ownerSuperuserScopes.map((scope) => (
+                        <label className={styles.scopeOption} key={scope}>
+                            <span>{superuserScopeLabels[scope]}</span>
+                            <input
+                                type="checkbox"
+                                role="switch"
+                                checked={selectedScopes.includes(scope)}
+                                disabled={Boolean(challenge) || busy}
+                                onChange={(event) => {
+                                    if (challenge || busy) return;
+                                    setSelectedScopes((previous) => event.target.checked
+                                        ? [...previous.filter((item) => item !== scope), scope]
+                                        : previous.filter((item) => item !== scope));
+                                }}
+                            />
+                        </label>
+                    ))}
+                </div>
+                {challenge ? (
+                    <form className={styles.form} onSubmit={(event) => void confirm(event)}>
+                        <p className={styles.muted}>A confirmation code was sent to your verified email.</p>
+                        <label className={styles.field}>
+                            Confirmation code
+                            <input
+                                name="code"
+                                value={code}
+                                onChange={(event) => setCode(event.target.value)}
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                pattern="[0-9]{8}"
+                                minLength={8}
+                                maxLength={8}
+                                required
+                            />
+                        </label>
+                        {error && <p role="alert" className={styles.error}>{error}</p>}
+                        <div className={styles.actions}>
+                            <button type="submit" className={styles.button} disabled={busy || !/^[0-9]{8}$/.test(code)}>
+                                {busy ? 'Verifying…' : 'Enable'}
+                            </button>
+                            <button type="button" className={styles.button + ' ' + styles.buttonSecondary} disabled={busy} onClick={() => dialogRef.current?.close()}>
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                ) : (
+                    <div>
+                        {error && <p role="alert" className={styles.error}>{error}</p>}
+                        <div className={styles.actions}>
+                            <button type="button" className={styles.button} disabled={busy || selectedScopes.length === 0} onClick={() => void sendCode()}>
+                                {busy ? 'Sending…' : 'Send confirmation code'}
+                            </button>
+                            <button type="button" className={styles.button + ' ' + styles.buttonSecondary} disabled={busy} onClick={() => dialogRef.current?.close()}>
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </ModalDialog>
+        </Context.Provider>
+    );
+}
