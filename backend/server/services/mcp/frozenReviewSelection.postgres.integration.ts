@@ -200,6 +200,36 @@ test('a profile cannot link a private Signal Set owned by a different account at
     }), /foreign key constraint/);
 });
 
+test('deleting an account with linked private sets cascades its profiles and junction rows', async () => {
+    const [account] = await db.insert(Users_Table).values({
+        authIssuer: 'review-profile-cascade-test',
+        authSubject: randomUUID(),
+    }).returning({ id: Users_Table.id });
+    assert.ok(account);
+    const [profile] = await db.insert(ReviewProfiles_Table).values({
+        userId: account.id,
+        name: 'Cascade test ' + fixtureSlug,
+    }).returning({ id: ReviewProfiles_Table.id });
+    const [ownedSet] = await db.insert(PrivateSignalSets_Table).values({
+        userId: account.id,
+        name: 'Cascade set ' + fixtureSlug,
+    }).returning({ id: PrivateSignalSets_Table.id });
+    assert.ok(profile && ownedSet);
+    await db.insert(ReviewProfileSets_Table).values({
+        userId: account.id,
+        reviewProfileId: profile.id,
+        privateSetId: ownedSet.id,
+    });
+    await db.delete(Users_Table).where(eq(Users_Table.id, account.id));
+    const links = await db.select().from(ReviewProfileSets_Table)
+        .where(eq(ReviewProfileSets_Table.reviewProfileId, profile.id));
+    assert.equal(links.length, 0);
+    assert.equal((await db.select().from(ReviewProfiles_Table)
+        .where(eq(ReviewProfiles_Table.id, profile.id))).length, 0);
+    assert.equal((await db.select().from(PrivateSignalSets_Table)
+        .where(eq(PrivateSignalSets_Table.id, ownedSet.id))).length, 0);
+});
+
 test('mixed public/private set IDs form a deduplicated union under plural category and area filters', async () => {
     const [privateSet] = await db.insert(PrivateSignalSets_Table).values({
         userId: owner, name: 'Union private ' + fixtureSlug,
