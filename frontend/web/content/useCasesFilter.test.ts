@@ -17,7 +17,8 @@ test('use-case tabs show the correct recipes in source order without mutating th
         initialOrder,
     );
     assert.equal(slopwalker.length, 7);
-    assert.equal(highGround.length, 8);
+    assert.equal(highGround.length, 9);
+    assert.ok(highGround.some((item) => item.id === 'standardized-technical-hiring'));
     assert.ok(slopwalker.every((item) => item.accessCategory === 'ainakin-slopwalker'));
     assert.ok(highGround.every((item) => item.accessCategory === 'the-high-ground'));
     assert.deepEqual(
