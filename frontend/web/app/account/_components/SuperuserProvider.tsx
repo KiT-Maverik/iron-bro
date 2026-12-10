@@ -82,10 +82,6 @@ type SuperuserContext = {
     access: AccountAccess;
     now: number | null;
     elevated: boolean;
-    /** UI-only preview; never authorizes sensitive operations. */
-    previewActive: boolean;
-    previewExpiresAt: string | null;
-    previewScopes: readonly OwnerSuperuserScope[];
     busy: boolean;
     error: string | null;
     openSuperuser: (initialScopes?: readonly OwnerSuperuserScope[]) => void;
@@ -133,7 +129,7 @@ async function ownerAction(action: string, values: Record<string, string> = {}) 
 }
 
 /** One OTP modal per signed-in account layout; all callers pass only typed scope preselection. */
-export function SuperuserProvider({ initial, children, uiPreview = false }: { initial: AccountAccess; children: ReactNode; uiPreview?: boolean }) {
+export function SuperuserProvider({ initial, children }: { initial: AccountAccess; children: ReactNode }) {
     const router = useRouter();
     const dialogRef = useRef<HTMLDialogElement>(null);
     const submitting = useRef(false);
@@ -142,9 +138,6 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
     const [challenge, setChallenge] = useState<string | null>(null);
     const [code, setCode] = useState('');
     const [selectedScopes, setSelectedScopes] = useState<OwnerSuperuserScope[]>([]);
-    // Local visual-only state: never included in access, isAllowed, or backend requests.
-    const [previewExpiresAt, setPreviewExpiresAt] = useState<string | null>(null);
-    const [previewScopes, setPreviewScopes] = useState<OwnerSuperuserScope[]>([]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const { error: modalError, setError: setModalError, errorClosing, setErrorClosing: setModalErrorClosing, errorLocked: modalErrorLocked } = useModalError();
@@ -172,7 +165,6 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
 
     const remaining = secondsRemaining(access.superuserExpiresAt, now);
     const elevated = remaining !== null && remaining > 0;
-    const previewActive = uiPreview && (secondsRemaining(previewExpiresAt, now) ?? 0) > 0;
     const isAllowed = (scope: OwnerSuperuserScope) => elevated && access.superuserScopes.includes(scope);
 
     function openSuperuser(initialScopes: readonly OwnerSuperuserScope[] = []) {
@@ -194,12 +186,6 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
         setModalError('');
         setModalErrorClosing(false);
         try {
-            if (uiPreview) {
-                // TEMPORARY: only unlock the visual second step in local development.
-                setChallenge('local-ui-preview');
-                setCode('');
-                return;
-            }
             const result = await ownerAction('stepup-start', { scopes: JSON.stringify(selectedScopes) });
             if (!result.ok || typeof result.body.challengeId !== 'string') throw new Error('start failed');
             setChallenge(result.body.challengeId);
@@ -219,14 +205,6 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
         setModalError('');
         setModalErrorClosing(false);
         try {
-            if (uiPreview) {
-                // No email, session rotation, database writes, or authorization granted.
-                await new Promise<void>((resolve) => window.setTimeout(resolve, 1000));
-                setPreviewExpiresAt(new Date(Date.now() + 5 * 60 * 1000).toISOString());
-                setPreviewScopes([...selectedScopes]);
-                dialogRef.current?.close();
-                return;
-            }
             const result = await ownerAction('stepup-complete', { challengeId: challenge, code });
             if (!result.ok) {
                 setModalError('invalid or expired code. Please try again.');
@@ -247,11 +225,6 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
 
     async function revoke() {
         if (submitting.current) return;
-        if (previewActive && !elevated) {
-            setPreviewExpiresAt(null);
-            setPreviewScopes([]);
-            return;
-        }
         submitting.current = true;
         setBusy(true);
         setError(null);
@@ -269,7 +242,7 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
     }
 
     return (
-        <Context.Provider value={{ access, now, elevated, previewActive, previewExpiresAt, previewScopes, busy, error, openSuperuser, revoke, refreshAccess, isAllowed }}>
+        <Context.Provider value={{ access, now, elevated, busy, error, openSuperuser, revoke, refreshAccess, isAllowed }}>
             {children}
             <ModalDialog
                 dialogRef={dialogRef}
@@ -315,10 +288,10 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                                     onChange={(event) => setCode(event.target.value)}
                                     inputMode="numeric"
                                     autoComplete="one-time-code"
-                                    pattern={uiPreview ? undefined : '[0-9]{8}'}
-                                    minLength={uiPreview ? undefined : 8}
+                                    pattern="[0-9]{8}"
+                                    minLength={8}
                                     maxLength={8}
-                                    required={!uiPreview && Boolean(challenge)}
+                                    required={Boolean(challenge)}
                                 />
                             </label>
                         </div>
@@ -331,7 +304,7 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                         <Button
                             type="button"
                             loading={busy}
-                            disabled={busy || modalErrorLocked || (challenge ? (!uiPreview && !/^[0-9]{8}$/.test(code)) : selectedScopes.length === 0)}
+                            disabled={busy || modalErrorLocked || (challenge ? !/^[0-9]{8}$/.test(code) : selectedScopes.length === 0)}
                             // Never switch button type in the same click: the browser could
                             // interpret the send-code click as a submit after React rerenders.
                             onClick={() => (challenge ? confirm() : sendCode())}
