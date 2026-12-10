@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import type { OwnerSuperuserScope } from '@iron-bro/db/safe';
 import { useSuperuserAccess } from './useSuperuserAccess';
+import { useIsMutating } from '@tanstack/react-query';
 import { openSuperuserModal } from './SuperuserModal';
 import { Button, type ButtonProps } from '../../_components/Button';
 
@@ -30,6 +31,7 @@ export function SuperuserTrigger({
     hideWhenAuthorized = false,
 }: SuperuserTriggerProps) {
     const { isAllowed } = useSuperuserAccess();
+    const busy = useIsMutating({ mutationKey: ['account', 'superuser-stepup'] }) > 0;
     if (hideWhenAuthorized && scopes.length > 0 && scopes.every((scope) => isAllowed(scope))) return null;
     return (
         <Button
@@ -39,8 +41,8 @@ export function SuperuserTrigger({
             className={className}
             aria-label={ariaLabel}
             disabled={disabled}
-            aria-disabled={disabled || undefined}
-            onClick={() => openSuperuserModal(scopes)}
+            aria-disabled={disabled || busy || undefined}
+            onClick={() => { if (!busy) openSuperuserModal(scopes); }}
         >
             {children}
         </Button>
