@@ -11,3 +11,14 @@ export function isModalBackdropClick(
     const rect = dialog.getBoundingClientRect();
     return clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom;
 }
+
+/** Dismiss only when a primary-pointer gesture begins and ends on ::backdrop.
+ * Click target alone is insufficient: a text selection can end off-dialog.
+ */
+export function shouldDismissBackdropPress(
+    startOutside: boolean,
+    endOutside: boolean,
+    clickOutside: boolean,
+): boolean {
+    return startOutside && endOutside && clickOutside;
+}
