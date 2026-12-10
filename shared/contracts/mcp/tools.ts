@@ -202,7 +202,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'start_review',
         title: 'Start an Iron Bro review',
         description:
-            'Freeze one owner-scoped selection: signalIds:[UUID,...] selects 1–100 exact published signals in caller order (deduplicated), All requested IDs must satisfy any supplied category/area/set/profile/technology/threshold filters or the whole start fails. signalIds cannot be sampled or silently truncated by selectionLimit. Alternatively select by set/category/area/profile and optionally sample. Strict batchSize 10|20|30|40|50 (default 10) even for a singleton. parallelAgents default 1 issues the first delivery; 2–64 returns assignments ONLY. Reuse identical idempotencyKey and canonical input on transport retry.',
+            'Freeze one owner-scoped selection: signalIds:[UUID,...] selects 1–100 exact published signals in caller order (deduplicated), All requested IDs must satisfy any supplied category/area/set/profile/technology/threshold filters or the whole start fails. signalIds cannot be sampled or silently truncated by selectionLimit. Alternatively select by set/category/area/profile and optionally sample. Strict batchSize 10|20|30|40|50, inheriting the saved Review Profile defaultBatchSize when omitted (otherwise 10), even for a singleton. parallelAgents default 1 issues the first delivery; 2–64 returns assignments ONLY. Reuse identical idempotencyKey and canonical input on transport retry.',
         inputSchema: StartReview_Input_Schema,
         outputSchema: StartReview_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
