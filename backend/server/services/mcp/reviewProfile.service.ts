@@ -127,6 +127,18 @@ export async function saveReviewProfile(
             'Updating a profile requires its expected revision; creating one forbids a revision',
         );
     }
+    const listedFacets = [
+        input.config.architectureStyles,
+        ...technologyFacetKeys.map((key) => input.config.projectContext?.[key]),
+    ];
+    for (const facet of listedFacets) {
+        if (!Array.isArray(facet)) continue;
+        if (new Set(facet).size !== facet.length ||
+            facet.includes('withheld') ||
+            (facet.includes('agnostic') && facet.length > 1))
+            throw new McpHttpError(400, 'INVALID_PROFILE_CONFIGURATION',
+                'Technology lists must be unique; withheld is a scalar and agnostic must be exclusive');
+    }
     const setIds = input.config.setIds ?? [];
     if (new Set(setIds).size !== setIds.length ||
         new Set(input.config.categories ?? []).size !== (input.config.categories ?? []).length ||
