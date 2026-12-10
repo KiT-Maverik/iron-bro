@@ -45,7 +45,7 @@ export function ReviewProfilesHowTo() {
                     </li>
                 </ul>
                 <p className={styles.reviewProfileHelpOutro}>
-                    Don't feel like filling out the form? If your coding agent is connected to Iron Bro,
+                    Don&apos;t feel like filling out the form? If your coding agent is connected to Iron Bro,
                     simply ask it in chat to create or update a Review Profile for you.
                 </p>
             </ModalDialog>
