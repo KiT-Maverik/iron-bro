@@ -38,7 +38,7 @@ async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate'
     }
     await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
     await modal.getByLabel('Confirmation code').fill('12345678');
-    await modal.getByRole('button', { name: 'Enable', exact: true }).click();
+    await modal.getByRole('button', { name: 'Enable for five minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
     await page.goto(returnPath);
 }
@@ -240,11 +240,11 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
     await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
     const cancelRect = await modal.getByRole('button', { name: 'Cancel' }).boundingBox();
-    const confirmRect = await modal.getByRole('button', { name: 'Enable', exact: true }).boundingBox();
+    const confirmRect = await modal.getByRole('button', { name: 'Enable for five minutes', exact: true }).boundingBox();
     expect(cancelRect && confirmRect).toBeTruthy();
     expect(cancelRect.x).toBeLessThan(confirmRect.x);
     await modal.getByLabel('Confirmation code').fill('12345678');
-    await modal.getByRole('button', { name: 'Enable', exact: true }).click();
+    await modal.getByRole('button', { name: 'Enable for five minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
     await expect(superuserCard.getByText('Enabled', { exact: true })).toHaveAttribute('data-variant', 'highlighted');
     await expect(superuserCard.getByText(/\d{2}:\d{2} remaining/)).toBeVisible();
@@ -296,7 +296,7 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
     await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
     await modal.getByLabel('Confirmation code').fill('12345678');
-    await modal.getByRole('button', { name: 'Enable', exact: true }).click();
+    await modal.getByRole('button', { name: 'Enable for five minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
     await expect(page.getByRole('button', { name: 'Save password' })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Unlock password changes' })).toHaveCount(0);
