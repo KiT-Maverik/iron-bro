@@ -4,6 +4,8 @@ import {
     WebSafeguardPolicies_Response_Schema,
 } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
+import { SuperuserProvider } from '../../account/_components/SuperuserProvider';
+import { accountAccessSchema, getOwner, ownerData } from '../../account/_lib/server';
 import { Toast } from '../../_components/Toast';
 import { reviewWebSettingsFetch } from '../_lib/api';
 import { AnonymizationPreference } from '../privacy/AnonymizationPreference';
@@ -23,6 +25,8 @@ export default async function PrivacyAndSecurityPage({
     searchParams: Promise<{ notice?: string; demoAnonymization?: string }>;
 }) {
     const { notice, demoAnonymization } = await searchParams;
+    await getOwner();
+    const ownerAccess = await ownerData('access', accountAccessSchema);
     // Explicit preview or a missing backend in development exercises the real
     // settings component without ever mutating an account retention preference.
     const previewAllowed = process.env.NODE_ENV === 'development' || process.env.VERCEL_ENV === 'preview';
@@ -58,7 +62,8 @@ export default async function PrivacyAndSecurityPage({
     });
 
     return (
-        <ReviewShell>
+        <SuperuserProvider initial={ownerAccess}>
+            <ReviewShell>
             {notice === 'anonymization-updated' && (
                 <p role="status" className={styles.success}>
                     Preference saved for future review closings.
@@ -95,6 +100,7 @@ export default async function PrivacyAndSecurityPage({
                     </>
                 )}
             </section>
-        </ReviewShell>
+            </ReviewShell>
+        </SuperuserProvider>
     );
 }

@@ -86,7 +86,10 @@ type SuperuserContext = {
     elevated: boolean;
     busy: boolean;
     error: string | null;
-    openSuperuser: (initialScopes?: readonly OwnerSuperuserScope[]) => void;
+    openSuperuser: (
+        initialScopes?: readonly OwnerSuperuserScope[],
+        callbacks?: { onSuccess?: () => void; onCancel?: () => void },
+    ) => void;
     revoke: () => Promise<void>;
     refreshAccess: () => Promise<void>;
     isAllowed: (scope: OwnerSuperuserScope) => boolean;
@@ -140,6 +143,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
     const router = useRouter();
     const dialogRef = useRef<HTMLDialogElement>(null);
     const submitting = useRef(false);
+    const pendingReviewAction = useRef<{ onSuccess?: () => void; onCancel?: () => void } | null>(null);
     const [now, setNow] = useState<number | null>(null);
     const [access, setAccess] = useState(initial);
     const [challenge, setChallenge] = useState<string | null>(null);
@@ -174,8 +178,12 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
     const elevated = remaining !== null && remaining > 0;
     const isAllowed = (scope: OwnerSuperuserScope) => elevated && access.superuserScopes.includes(scope);
 
-    function openSuperuser(initialScopes: readonly OwnerSuperuserScope[] = []) {
+    function openSuperuser(
+        initialScopes: readonly OwnerSuperuserScope[] = [],
+        callbacks?: { onSuccess?: () => void; onCancel?: () => void },
+    ) {
         if (busy || dialogRef.current?.open) return;
+        pendingReviewAction.current = callbacks ?? null;
         setModalError('');
         setModalErrorClosing(false);
         // Only select known operations, once each, in canonical order. Callers never get to
@@ -218,9 +226,12 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                 return;
             }
             await refreshAccess();
+            const onSuccess = pendingReviewAction.current?.onSuccess;
+            pendingReviewAction.current = null;
             dialogRef.current?.close();
             setChallenge(null);
             setCode('');
+            onSuccess?.();
             router.refresh();
         } catch {
             setModalError('could not verify the code. Try again.');
@@ -259,6 +270,9 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                 className={styles.superuserDialog}
                 dismissDisabled={busy}
                 onClose={() => {
+                    const onCancel = pendingReviewAction.current?.onCancel;
+                    pendingReviewAction.current = null;
+                    onCancel?.();
                     setChallenge(null);
                     setCode('');
                     setSelectedScopes([]);
