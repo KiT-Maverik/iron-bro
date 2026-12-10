@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { ironbroProfileConstraints, reservedIronbroUsernames } from '@iron-bro/db/safe';
 import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib/formBody';
 
 export type AccountBackend = (path: string, body?: unknown, token?: string) => Promise<Response>;
@@ -125,16 +126,26 @@ export async function handleAccountMutation(
 }
 
 
-const reservedProfileAliases = new Set(['admin', 'api', 'system', 'support', 'ironbro']);
 const profileUpdateSchema = z
     .object({
         username: z
             .string()
             .trim()
-            .regex(/^[a-z][a-z0-9-]{2,63}$/)
-            .refine((alias) => !reservedProfileAliases.has(alias)),
-        displayName: z.string().trim().min(2).max(64),
-        bio: z.string().trim().max(500).transform((value) => value || null),
+            .min(ironbroProfileConstraints.username.minLength)
+            .max(ironbroProfileConstraints.username.maxLength)
+            .regex(ironbroProfileConstraints.username.regex)
+            .refine((alias) => !reservedIronbroUsernames.some((reserved) => reserved === alias)),
+        displayName: z
+            .string()
+            .trim()
+            .min(ironbroProfileConstraints.displayName.minLength)
+            .max(ironbroProfileConstraints.displayName.maxLength),
+        bio: z
+            .string()
+            .trim()
+            .min(ironbroProfileConstraints.bio.minLength)
+            .max(ironbroProfileConstraints.bio.maxLength)
+            .transform((value) => value || null),
     })
     .strict();
 
