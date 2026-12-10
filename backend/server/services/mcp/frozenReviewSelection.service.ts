@@ -20,7 +20,7 @@ import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 import {
     ExplicitReviewSignalIds_Schema,
     ReviewBatchSize_Schema,
-    ReviewProfileConfig_Schema,
+    parseStoredReviewProfileConfig,
 } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
@@ -229,12 +229,12 @@ export async function createFrozenReviewSelection(
                     if (!savedProfile)
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
-                const config = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+                const config = savedProfile ? parseStoredReviewProfileConfig(savedProfile.config) : undefined;
                 // Explicit start_review batchSize wins; profile defaults are distinct from get_signals page size.
                 const effectiveBatchSize =
                     input.batchSize === undefined ? parseBatchSize(config?.defaultBatchSize) : batchSize;
                 const defaults = config
-                    ? ({ ...config, size: config.defaultSize } satisfies ReviewProfileFilters)
+                    ? ({ ...config, size: config.defaultBatchSize } satisfies ReviewProfileFilters)
                     : undefined;
                 const { effective } = resolveSignalFilters(raw, defaults);
                 const hasStack =
