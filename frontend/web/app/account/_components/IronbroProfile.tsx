@@ -2,6 +2,12 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+    ironbroProfileConstraints,
+    ironbroProfileLengthValid,
+    ironbroProfileTextLength,
+    reservedIronbroUsernames,
+} from '@iron-bro/db/safe';
 import type { z } from 'zod';
 import type { agentSchema } from '../_lib/server';
 import { ModalDialog } from '../../_components/ModalDialog';
@@ -19,6 +25,18 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const limits = ironbroProfileConstraints;
+    const displayNameCount = ironbroProfileTextLength(displayName);
+    const usernameCount = ironbroProfileTextLength(username); // Never count the decorative @ prefix.
+    const bioCount = ironbroProfileTextLength(bio);
+    const displayNameInvalid = !ironbroProfileLengthValid(displayName.trim(), limits.displayName);
+    const usernameInvalid =
+        !ironbroProfileLengthValid(username, limits.username) ||
+        !limits.username.regex.test(username) ||
+        reservedIronbroUsernames.some((reserved) => reserved === username);
+    const bioInvalid = !ironbroProfileLengthValid(bio.trim(), limits.bio);
+    const formInvalid = displayNameInvalid || usernameInvalid || bioInvalid;
+
     function openEdit() {
         setDisplayName(agent.displayName);
         setUsername(agent.username);
@@ -30,7 +48,7 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
 
     async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (busy) return;
+        if (busy || formInvalid) return;
         setBusy(true);
         setError(null);
         try {
@@ -46,7 +64,7 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                     response.status === 409
                         ? 'This alias is already in use. Choose another.'
                         : response.status === 400
-                          ? 'Check the name, alias, and bio. The alias must be lowercase and use letters, numbers or hyphens.'
+                          ? 'Check the name, alias and bio for invalid characters or length.'
                           : response.status === 401
                             ? 'Your session expired. Sign in again.'
                             : 'Could not save the profile. Please try again.',
@@ -87,43 +105,60 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                 dismissDisabled={busy}
             >
                 <form className={styles.form} onSubmit={save}>
-                    <label className={styles.field}>
-                        Display name
+                    <label className={styles.field + (displayNameInvalid ? ' ' + styles.profileFieldInvalid : '')}>
+                        <span className={styles.profileFieldHeader}>
+                            <span>Display name</span>
+                            <span className={styles.profileFieldCount}>
+                                {displayNameCount}/{limits.displayName.maxLength}
+                            </span>
+                        </span>
                         <input
                             ref={nameInput}
                             name="displayName"
                             value={displayName}
                             onChange={(event) => setDisplayName(event.target.value)}
-                            minLength={2}
-                            maxLength={64}
+                            aria-invalid={displayNameInvalid}
                             required
                         />
                     </label>
-                    <label className={styles.field}>
-                        Alias
-                        <div className={styles.profileAliasField}>
-                            <span aria-hidden="true">@</span>
+                    <label className={styles.field + (usernameInvalid ? ' ' + styles.profileFieldInvalid : '')}>
+                        <span className={styles.profileFieldHeader}>
+                            <span>Alias</span>
+                            <span className={styles.profileFieldCount}>
+                                {usernameCount}/{limits.username.maxLength}
+                            </span>
+                        </span>
+                        <span className={styles.profileAliasField}>
+                            <span className={styles.profileAliasPrefix} aria-hidden="true">@</span>
                             <input
                                 name="username"
                                 value={username}
                                 onChange={(event) => setUsername(event.target.value)}
-                                pattern="[a-z][a-z0-9-]{2,63}"
-                                minLength={3}
-                                maxLength={64}
+                                pattern={limits.username.regex.source}
+                                aria-invalid={usernameInvalid}
+                                aria-describedby="ironbro-alias-hint"
                                 autoCapitalize="off"
+                                autoCorrect="off"
                                 spellCheck={false}
                                 required
                             />
-                        </div>
-                        <span className={styles.small}>3–64 characters: lowercase letters, numbers and hyphens. Start with a letter.</span>
+                        </span>
+                        <span className={styles.small} id="ironbro-alias-hint">
+                            {limits.username.minLength}–{limits.username.maxLength} characters: lowercase letters, numbers and hyphens. Start with a letter.
+                        </span>
                     </label>
-                    <label className={styles.field}>
-                        Bio
+                    <label className={styles.field + (bioInvalid ? ' ' + styles.profileFieldInvalid : '')}>
+                        <span className={styles.profileFieldHeader}>
+                            <span>Bio</span>
+                            <span className={styles.profileFieldCount}>
+                                {bioCount}/{limits.bio.maxLength}
+                            </span>
+                        </span>
                         <textarea
                             name="bio"
                             value={bio}
                             onChange={(event) => setBio(event.target.value)}
-                            maxLength={500}
+                            aria-invalid={bioInvalid}
                             rows={5}
                         />
                     </label>
@@ -141,7 +176,7 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                         >
                             Cancel
                         </button>
-                        <button className={styles.button} type="submit" disabled={busy}>
+                        <button className={styles.button} type="submit" disabled={busy || formInvalid}>
                             {busy ? 'Saving…' : 'Save changes'}
                         </button>
                     </div>
