@@ -526,3 +526,14 @@
         flex: 1 1 150px;
     }
 }
+
+.retentionPreviewNotice {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border: 1px solid #53645a;
+    border-radius: 6px;
+    background: #0a1215;
+    color: #c2fa89;
+    font-size: 13px;
+    line-height: 1.55;
+}

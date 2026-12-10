@@ -571,6 +571,41 @@ test('review Privacy and Security shares one page and preserves old privacy link
     await expect(apply).toBeEnabled();
 });
 
+test('anonymization preview simulates save and OTP without configuring the retention ledger', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/reviews/security?demoAnonymization=1');
+    await expect(page.getByText(/Preview mode — simulated settings only/)).toBeVisible();
+    const delay = page.getByRole('combobox', { name: 'Anonymize closed reviews after' });
+    const retentionCard = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
+    const apply = retentionCard.getByRole('button', { name: 'Apply', exact: true });
+    await expect(delay).toHaveValue('off');
+    await expect(apply).toBeDisabled();
+    await delay.selectOption('168');
+    await expect(apply).toBeEnabled();
+    await delay.selectOption('off');
+    await expect(apply).toBeDisabled();
+
+    await delay.selectOption('720');
+    await apply.click();
+    const confirmation = page.getByRole('dialog', { name: 'Confirm automatic anonymization' });
+    await expect(confirmation).toBeVisible();
+    await confirmation.getByRole('button', { name: 'Continue to preview verification' }).click();
+    const verification = page.getByRole('dialog', { name: 'Preview email verification' });
+    await expect(verification).toBeVisible();
+    const code = verification.getByRole('textbox', { name: 'Verification code' });
+    await code.fill('87654321');
+    await verification.getByRole('button', { name: 'Verify and save' }).click();
+    await expect(verification.getByRole('alert')).toHaveText('Invalid verification code.');
+    await code.fill('12345678');
+    await verification.getByRole('button', { name: 'Verify and save' }).click();
+    await expect(verification).not.toBeVisible();
+    await expect(apply).toBeDisabled();
+    await expect(page.getByText('Demo: Anonymization settings updated')).toBeVisible();
+    await page.reload();
+    await expect(delay).toHaveValue('720');
+    await expect(apply).toBeDisabled();
+});
+
 test('Review workspace URL redirects to My Reviews', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/reviews');

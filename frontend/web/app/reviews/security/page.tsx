@@ -20,12 +20,15 @@ export const metadata: Metadata = {
 export default async function PrivacyAndSecurityPage({
     searchParams,
 }: {
-    searchParams: Promise<{ notice?: string }>;
+    searchParams: Promise<{ notice?: string; demoAnonymization?: string }>;
 }) {
-    const { notice } = await searchParams;
-    // Keep the two independently managed settings available if either API fails.
+    const { notice, demoAnonymization } = await searchParams;
+    // Explicit preview or a missing backend in development exercises the real
+    // settings component without ever mutating an account retention preference.
+    const previewAllowed = process.env.NODE_ENV === 'development' || process.env.VERCEL_ENV === 'preview';
+    const forcePreview = previewAllowed && demoAnonymization === '1';
     const [anonymizationResponse, safeguardsResponse] = await Promise.all([
-        reviewWebSettingsFetch('/api/web/privacy/anonymization'),
+        forcePreview ? Promise.resolve(null) : reviewWebSettingsFetch('/api/web/privacy/anonymization'),
         reviewWebSettingsFetch('/api/web/security/safeguards'),
     ]);
 
@@ -47,6 +50,13 @@ export default async function PrivacyAndSecurityPage({
         }
     }
 
+    const demo = previewAllowed && (forcePreview || !setting);
+    const demoSetting = WebAnonymizationPreference_Response_Schema.parse({
+        ironbroId: '11111111-1111-4111-8111-111111111111',
+        autoAnonymizeAfterHours: null,
+        upcomingClosedReviews: [],
+    });
+
     return (
         <ReviewShell>
             {notice === 'anonymization-updated' && (
@@ -61,8 +71,8 @@ export default async function PrivacyAndSecurityPage({
                 </p>
             )}
             <section className={styles.panel}>
-                {setting ? (
-                    <AnonymizationPreference setting={setting} />
+                {setting || demo ? (
+                    <AnonymizationPreference setting={setting ?? demoSetting} demo={demo} />
                 ) : (
                     <>
                         <h2>Automatic review anonymization</h2>

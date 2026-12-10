@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { WebAnonymizationPreference_Response } from '@iron-bro/contracts/api';
 import styles from '../reviews.module.css';
 import { Button } from '../../_components/Button';
+import { Toast } from '../../_components/Toast';
 
 export const DELAYS = [
     { value: 'off', label: 'Never' },
@@ -15,10 +16,39 @@ export const DELAYS = [
     { value: '720', label: '1 month (30 days)' },
 ] as const;
 
-export function AnonymizationPreference({ setting }: { setting: WebAnonymizationPreference_Response }) {
-    const current = setting.autoAnonymizeAfterHours === null ? 'off' : String(setting.autoAnonymizeAfterHours);
-    const [selected, setSelected] = useState(current);
+/** Preview uses the real settings component but never issues real owner tokens or mutations. */
+const DEMO_STORAGE_KEY = 'ironbro:anonymization-preview:v1';
+const allowedDelays = new Set(['off', '1', '4', '6', '8', '12', '24', '168', '720']);
+
+export function AnonymizationPreference({
+    setting,
+    demo = false,
+}: {
+    setting: WebAnonymizationPreference_Response;
+    demo?: boolean;
+}) {
+    const initial = setting.autoAnonymizeAfterHours === null ? 'off' : String(setting.autoAnonymizeAfterHours);
+    const [demoSaved, setDemoSaved] = useState(initial);
+    const [selected, setSelected] = useState(initial);
+    const [demoCode, setDemoCode] = useState('');
+    const [demoError, setDemoError] = useState(false);
+    const [demoSuccess, setDemoSuccess] = useState(false);
+    const current = demo ? demoSaved : initial;
+    const verification = useRef<HTMLDialogElement>(null);
     const warning = useRef<HTMLDialogElement>(null);
+
+    useEffect(() => {
+        if (!demo) return;
+        try {
+            const stored = window.sessionStorage.getItem(DEMO_STORAGE_KEY);
+            if (stored !== null && allowedDelays.has(stored)) {
+                setDemoSaved(stored);
+                setSelected(stored);
+            }
+        } catch {
+            // Preview still works when browser storage is unavailable.
+        }
+    }, [demo]);
     const form = useRef<HTMLFormElement>(null);
     const submitButton = useRef<HTMLButtonElement>(null);
     const confirmed = useRef(false);
@@ -30,6 +60,12 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
         }
         if (confirmed.current) {
             confirmed.current = false;
+            if (demo) {
+                event.preventDefault();
+                setDemoCode('');
+                setDemoError(false);
+                verification.current?.showModal();
+            }
             return;
         }
         event.preventDefault();
@@ -42,8 +78,29 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
         form.current?.requestSubmit();
     }
 
+    function savePreview() {
+        if (demoCode !== '12345678') {
+            setDemoError(true);
+            return;
+        }
+        verification.current?.close();
+        setDemoSaved(selected);
+        setDemoSuccess(true);
+        try {
+            window.sessionStorage.setItem(DEMO_STORAGE_KEY, selected);
+        } catch {
+            // In-memory state is enough to exercise the preview.
+        }
+    }
+
     return (
         <>
+            {demo && (
+                <p className={styles.retentionPreviewNotice} role="note">
+                    Preview mode — simulated settings only. No email is sent and nothing is saved to your account.
+                </p>
+            )}
+            {demo && demoSuccess && <Toast message="Demo: Anonymization settings updated" />}
             <form ref={form} action="/api/reviews/step-up/start" method="POST" onSubmit={onSubmit}>
                 <input type="hidden" name="kind" value="anonymization-update" />
                 <input type="hidden" name="expectedAutoAnonymizeAfterHours" value={current} />
@@ -55,7 +112,10 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
                             aria-label="Anonymize closed reviews after"
                             className={styles.retentionSelect}
                             value={selected}
-                            onChange={(event) => setSelected(event.target.value)}
+                            onChange={(event) => {
+                                setSelected(event.target.value);
+                                setDemoSuccess(false);
+                            }}
                         >
                             {DELAYS.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -114,16 +174,56 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
                     The selected delay starts when a future review closes. Reviews already closed keep their existing
                     schedules. Anonymization is irreversible, so save your review data before it expires.
                 </p>
-                <p>Saving this setting requires verification by email.</p>
+                <p>
+                    {demo
+                        ? 'Preview: enter the example verification code to simulate saving.'
+                        : 'Saving this setting requires verification by email.'}
+                </p>
                 <div className={styles.actions}>
                     <Button type="button" variant="secondary" onClick={() => warning.current?.close()}>
                         Cancel
                     </Button>
                     <Button type="button" onClick={proceed}>
-                        Continue to email verification
+                        {demo ? 'Continue to preview verification' : 'Continue to email verification'}
                     </Button>
                 </div>
             </dialog>
+            {demo && (
+                <dialog
+                    ref={verification}
+                    className={styles.consentDialog}
+                    aria-labelledby="retention-preview-verification"
+                    onClose={() => submitButton.current?.focus()}
+                >
+                    <h2 id="retention-preview-verification">Preview email verification</h2>
+                    <p>No email is sent. Use the demo code <strong>12345678</strong> to test saving.</p>
+                    <label className={styles.field}>
+                        Verification code
+                        <input
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]{8}"
+                            maxLength={8}
+                            autoComplete="off"
+                            value={demoCode}
+                            aria-invalid={demoError}
+                            onChange={(event) => {
+                                setDemoCode(event.target.value.replace(/\D/g, '').slice(0, 8));
+                                setDemoError(false);
+                            }}
+                        />
+                    </label>
+                    {demoError && <p role="alert" className={styles.error}>Invalid verification code.</p>}
+                    <div className={styles.actions}>
+                        <Button type="button" variant="secondary" onClick={() => verification.current?.close()}>
+                            Cancel
+                        </Button>
+                        <Button type="button" disabled={demoCode.length !== 8} onClick={savePreview}>
+                            Verify and save
+                        </Button>
+                    </div>
+                </dialog>
+            )}
         </>
     );
 }
