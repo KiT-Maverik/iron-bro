@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ownerSuperuserScopes, type OwnerSuperuserScope } from '@iron-bro/db/safe';
 import { ModalActions, ModalDialog, ModalError, useModalError } from '../../_components/ModalDialog';
 import { Button } from '../../_components/Button';
+import { Toast } from '../../_components/Toast';
 import { SuperuserPermissions } from './SuperuserPermissions';
 import { useSuperuserStepUp } from './useSuperuserStepUp';
 import styles from '../account.module.css';
@@ -24,6 +25,7 @@ export function SuperuserModal() {
     const [challenge, setChallenge] = useState<string | null>(null);
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
+    const [activatedToast, setActivatedToast] = useState(0);
     const { error, setError, errorClosing, setErrorClosing, errorLocked } = useModalError();
 
     useEffect(() => {
@@ -69,6 +71,7 @@ export function SuperuserModal() {
         try {
             await complete.mutateAsync({ challengeId: challenge, code });
             dialogRef.current?.close();
+            setActivatedToast((key) => key + 1);
             setChallenge(null);
             setCode('');
         } catch {
@@ -80,6 +83,7 @@ export function SuperuserModal() {
     }
 
     return (
+        <>
         <ModalDialog
             dialogRef={dialogRef}
             labelledBy="enable-superuser-title"
@@ -147,5 +151,9 @@ export function SuperuserModal() {
                 </ModalActions>
             </form>
         </ModalDialog>
+        {activatedToast > 0 && (
+            <Toast key={activatedToast} message="Super user mode activated" variant="warning" />
+        )}
+        </>
     );
 }
