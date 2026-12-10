@@ -5,7 +5,7 @@ import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 
 const links = [
-    ['/account/ironbros', 'My Iron Bro'],
+    ['/account/iron-bro', 'My Iron Bro'],
     ['/account/reviews', 'My Reviews'],
     ['/reviews', 'Review workspace'],
     ['/reviews/privacy', 'Review privacy'],

@@ -174,7 +174,7 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
 }) => {
     await ownerSession(page);
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/account/ironbros');
+    await page.goto('/account/iron-bro');
     await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
@@ -191,4 +191,39 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
         '/account/reviews/44444444-4444-4444-8444-444444444444',
     );
     await expect(page.getByText('Private foreign review')).toHaveCount(0);
+});
+
+test('legacy cabinet route redirects and shared button loading keeps its width', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/ironbros');
+    await expect(page).toHaveURL(/\/account\/iron-bro$/);
+    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
+
+    const preview = page.getByRole('button', { name: 'Preview action', exact: true });
+    const toggle = page.getByRole('button', { name: 'Toggle loading' });
+    await expect(preview).toBeEnabled();
+    const width = await preview.evaluate((button) => button.getBoundingClientRect().width);
+    await toggle.click();
+    await expect(preview).toHaveAttribute('aria-busy', 'true');
+    await expect(preview).toBeDisabled();
+    await expect(preview.locator('svg')).toBeVisible();
+    await expect(preview.locator('span').first()).toHaveCSS('opacity', '0');
+    expect(await preview.evaluate((button) => button.getBoundingClientRect().width)).toBe(width);
+    await toggle.click();
+    await expect(preview).toBeEnabled();
+    await expect(preview.locator('svg')).toHaveCount(0);
+});
+
+test('edit profile dialog focuses Close instead of triggering input autocomplete', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/iron-bro');
+    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Edit Iron Bro' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Close Iron Bro editor' })).toBeFocused();
+    await expect(dialog.getByRole('textbox', { name: 'Display name' })).not.toBeFocused();
+    await dialog.getByRole('button', { name: 'Close Iron Bro editor' }).click();
+    await expect(dialog).not.toBeVisible();
 });

@@ -16,7 +16,6 @@ type Agent = z.infer<typeof agentSchema>;
 export function IronbroProfile({ agent }: { agent: Agent }) {
     const router = useRouter();
     const dialog = useRef<HTMLDialogElement>(null);
-    const nameInput = useRef<HTMLInputElement>(null);
     const [displayName, setDisplayName] = useState(agent.displayName);
     const [alias, setAlias] = useState(agent.alias);
     const [bio, setBio] = useState(agent.bio ?? '');
@@ -85,7 +84,6 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
         setAliasAvailability(null);
         setEditing(true);
         dialog.current?.showModal();
-        nameInput.current?.focus();
     }
 
     async function save(event: FormEvent<HTMLFormElement>) {
@@ -161,7 +159,6 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                             maximum={limits.displayName.maxLength}
                         />
                         <input
-                            ref={nameInput}
                             name="displayName"
                             value={displayName}
                             onChange={(event) => setDisplayName(event.target.value)}

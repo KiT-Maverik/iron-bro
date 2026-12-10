@@ -21,6 +21,7 @@ export function ModalCloseButton({ dialogRef, label, className, buttonRef, disab
         <button
             ref={buttonRef}
             type="button"
+            autoFocus
             className={[styles.close, className].filter(Boolean).join(' ')}
             aria-label={label}
             disabled={disabled}
