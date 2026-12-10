@@ -236,13 +236,20 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toHaveCount(0);
     const superuserIndicator = page.getByRole('heading', { name: 'My Account' }).locator('span').last();
     await expect(superuserIndicator).toBeHidden();
-    await expect(page.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
-    const accessCard = page.getByRole('region', { name: 'Iron Bro access mode' });
+    const accessCard = page.getByRole('region', { name: 'Iron Bro access mode', exact: true });
+    await expect(accessCard.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
     await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-tone', 'premium');
     await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-variant', 'highlighted');
     await expect(accessCard.getByText('Good... Good, Ainakin!', { exact: true })).toBeVisible();
     await expect(accessCard.getByText('You can use the full potential of', { exact: false })).toBeVisible();
     await expect(accessCard.getByRole('link', { name: 'Iron Bro Force' })).toHaveAttribute('href', '/use-cases');
+    // The temporary example must not overwrite the server-backed account tier.
+    const example = page.getByRole('region', { name: 'Slopwalker example card' });
+    await expect(example.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
+    await expect(example.getByText('Ainakin Slopwalker', { exact: true })).toBeVisible();
+    await expect(example.getByText('Ah, little one, you overestimated your power.')).toBeVisible();
+    await expect(example.getByRole('timer', { name: 'Restriction time remaining' })).toHaveText(/^\d{2}:\d{2}$/);
+
     const superuserCard = page.getByRole('region', { name: 'Superuser mode' });
     await expect(superuserCard.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
     await expect(superuserCard.getByText('Disabled', { exact: true })).toHaveAttribute('data-variant', 'standard');
