@@ -476,6 +476,7 @@ export function HeaderAuthControls({
                     labelledBy="ironbro-login-title"
                     describedBy="ironbro-login-description"
                     dismissDisabled={busy}
+                    canDismiss={() => !inFlight.current}
                     onKeyDown={trapTab}
                     onCancel={(event) => {
                         if (inFlight.current) event.preventDefault();
