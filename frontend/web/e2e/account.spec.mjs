@@ -295,6 +295,32 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
 });
 
 
+test('All-operation Superuser access shows only one locked All operations switch in the card', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    const all = modal.getByRole('switch', { name: /All operations/ });
+    await expect(modal.getByText('Dangerous · do your business')).toBeVisible();
+    await all.check();
+    await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
+    await expect(modal).not.toBeVisible();
+
+    const card = page.getByRole('region', { name: 'Superuser mode' });
+    const permissions = card.getByRole('group', { name: 'Permissions' });
+    await expect(permissions.getByRole('switch')).toHaveCount(1);
+    await expect(permissions.getByRole('switch', { name: 'All operations' })).toBeChecked();
+    await expect(permissions.getByRole('switch', { name: 'All operations' })).toBeDisabled();
+    await expect(permissions.getByRole('switch', { name: 'Change password' })).toHaveCount(0);
+    await expect(permissions.getByText('Dangerous · do your business')).toHaveCount(0);
+    await expect(card.getByRole('heading', { name: 'Permissions' })).toHaveCount(0);
+    await card.getByRole('button', { name: 'Revoke' }).click();
+    await expect(card.getByText('Disabled', { exact: true })).toBeVisible();
+});
+
 test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/api-keys');
