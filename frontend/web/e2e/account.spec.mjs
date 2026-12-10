@@ -544,8 +544,11 @@ test('review Privacy and Security shares one page and preserves old privacy link
     await expect(nav.getByRole('link', { name: 'Privacy', exact: true })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Security', exact: true })).toHaveCount(0);
 
-    const apply = page.getByRole('button', { name: 'Apply', exact: true });
-    const security = page.getByRole('switch', { name: 'SEC Security' });
+    const safeguardsCard = page.locator('section').filter({ has: safeguards });
+    const apply = safeguardsCard.getByRole('button', { name: 'Apply', exact: true });
+    const securityGroup = page.getByRole('group', { name: 'Finding category safeguards' });
+    const security = securityGroup.getByRole('switch', { name: 'SEC Security' });
+    await expect(securityGroup.getByRole('switch').first()).toHaveAttribute('aria-label', 'SEC Security');
     const quality = page.getByRole('switch', { name: 'CDQ Code Quality' });
     const securityRow = security.locator('xpath=..');
     const qualityRow = quality.locator('xpath=..');
@@ -553,6 +556,7 @@ test('review Privacy and Security shares one page and preserves old privacy link
     await expect(qualityRow.locator('[data-variant="standard"][data-tone="neutral"]')).toHaveText('CDQ');
     await expect(apply).toBeDisabled();
     await expect(security).toBeChecked();
+    await expect(securityRow).not.toHaveClass(/scopeDanger/);
     await expect(quality).not.toBeChecked();
 
     await quality.check();
@@ -561,13 +565,20 @@ test('review Privacy and Security shares one page and preserves old privacy link
     await expect(apply).toBeDisabled();
 
     await security.uncheck();
+    await expect(securityRow).toHaveClass(/scopeDanger/);
     await expect(apply).toBeEnabled();
+    await security.check();
+    await expect(securityRow).not.toHaveClass(/scopeDanger/);
+    await expect(apply).toBeDisabled();
+    await security.uncheck();
+    await expect(securityRow).toHaveClass(/scopeDanger/);
     await apply.click();
     const warning = page.getByRole('dialog', { name: 'Disable the SEC safeguard?' });
     await expect(warning).toBeVisible();
     await warning.getByRole('button', { name: 'Keep protection on' }).click();
     await expect(warning).not.toBeVisible();
     await expect(security).not.toBeChecked();
+    await expect(securityRow).toHaveClass(/scopeDanger/);
     await expect(apply).toBeEnabled();
 });
 

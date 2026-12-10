@@ -41,3 +41,8 @@ export function batchDisablesSec(updates: ReturnType<typeof safeguardChanges>) {
         requireHumanApproval: item.expectedRequireHumanApproval,
     }) && !item.requireHumanApproval);
 }
+
+/** Put the security safeguard first without changing canonical category taxonomy or API order. */
+export function prioritizeSecuritySafeguard<T extends { category: string }>(policies: readonly T[]): T[] {
+    return [...policies].sort((a, b) => Number(b.category === 'SEC') - Number(a.category === 'SEC'));
+}

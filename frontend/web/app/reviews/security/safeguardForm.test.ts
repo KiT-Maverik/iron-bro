@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
     batchDisablesSec,
     needsSecDisableConfirmation,
+    prioritizeSecuritySafeguard,
     safeguardChanges,
     safeguardFormValues,
 } from './safeguardForm';
@@ -54,4 +55,19 @@ test('SEC disable needs the extra confirmation even inside a mixed batch', () =>
     ];
     assert.equal(batchDisablesSec(safeguardChanges(policies, { SEC: false, CDQ: true })), true);
     assert.equal(batchDisablesSec(safeguardChanges(policies, { SEC: true, CDQ: true })), false);
+});
+
+test('SEC is presented first and other category order is preserved', () => {
+    const policies = [
+        { category: 'AIE' }, { category: 'ARC' }, { category: 'CDQ' },
+        { category: 'MNT' }, { category: 'CRS' }, { category: 'SEC' },
+        { category: 'PRF' },
+    ];
+    const sorted = prioritizeSecuritySafeguard(policies);
+    assert.deepEqual(sorted.map((policy) => policy.category), [
+        'SEC', 'AIE', 'ARC', 'CDQ', 'MNT', 'CRS', 'PRF',
+    ]);
+    assert.deepEqual(policies.map((policy) => policy.category), [
+        'AIE', 'ARC', 'CDQ', 'MNT', 'CRS', 'SEC', 'PRF',
+    ], 'sorting must not mutate the API response');
 });
