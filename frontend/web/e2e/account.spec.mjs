@@ -661,6 +661,42 @@ test('review Privacy and Security shares one page and preserves old privacy link
     await expect(apply).toBeEnabled();
 });
 
+test('safeguards Apply displays loading until the BFF save completes', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/reviews/security');
+    const card = page.locator('section').filter({
+        has: page.getByRole('heading', { name: 'Finding submission safeguards' }),
+    });
+    const category = card.getByRole('switch', { name: 'CDQ Code Quality' });
+    const apply = card.getByRole('button', { name: 'Apply' });
+
+    await expect(category).toBeDisabled();
+    await card.getByRole('button', { name: 'Unlock' }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes' }).click();
+    await expect(modal).not.toBeVisible();
+    await expect(category).toBeEnabled();
+
+    let releaseSave;
+    await page.route('**/api/reviews/settings', async (route) => {
+        await new Promise((resolve) => { releaseSave = resolve; });
+        await route.continue();
+    });
+
+    await category.check();
+    await apply.click();
+    await expect.poll(() => typeof releaseSave).toBe('function');
+    await expect(apply).toHaveAttribute('data-loading', 'true');
+    await expect(apply).toHaveAttribute('aria-busy', 'true');
+    await expect(category).toBeDisabled();
+    releaseSave();
+    await expect(card.getByText('Safeguards updated')).toBeVisible();
+    await expect(apply).not.toHaveAttribute('data-loading');
+    await expect(category).toBeEnabled();
+});
+
 test('anonymization settings use production copy and auto-save without extra dialogs', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/reviews/security');
