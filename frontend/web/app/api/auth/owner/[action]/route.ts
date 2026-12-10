@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { ownerSuperuserScopes } from '@iron-bro/db/safe';
 import {
     OWNER_COOKIE,
     AuthBodyError,
@@ -14,6 +15,7 @@ import {
 export const runtime = 'nodejs';
 const challenge = z.object({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
 const passwordChange = z.object({ password: z.string().min(12).max(256).nullable() }).strict();
+const scopeSelection = z.array(z.enum(ownerSuperuserScopes)).min(1).max(ownerSuperuserScopes.length).refine((value) => new Set(value).size === value.length);
 
 /** Server-side only: this cookie is never readable by browser JavaScript. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
@@ -32,7 +34,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     try {
         if (action === 'stepup-start') {
-            const result = await authBackend('/api/web/owner/stepup/start', {}, token);
+            const scopes = scopeSelection.parse(JSON.parse(form.get('scopes') ?? 'null') as unknown);
+            const result = await authBackend('/api/web/owner/stepup/start', { scopes }, token);
             if (!result.ok) return NextResponse.json({ code: 'STEPUP_UNAVAILABLE' }, { status: result.status });
             // The challenge identifier is not a capability or secret; return it for the next form.
             return NextResponse.json(

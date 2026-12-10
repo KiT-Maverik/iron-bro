@@ -2,6 +2,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { ownerSuperuserScopes } from '@iron-bro/db/safe';
 import { OWNER_COOKIE, authBackend } from '../../api/auth/_lib/session';
 
 export const ownerSchema = z.object({
@@ -32,6 +33,7 @@ export const accountAccessSchema = z
         tier: z.enum(['the-high-ground', 'ainakin-slopwalker']).nullable(),
         restrictionExpiresAt: z.iso.datetime().nullable(),
         superuserExpiresAt: z.iso.datetime().nullable(),
+    superuserScopes: z.array(z.enum(ownerSuperuserScopes)),
     })
     .strict();
 export const reviewSchema = z.object({
