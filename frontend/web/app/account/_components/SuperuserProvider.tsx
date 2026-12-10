@@ -21,6 +21,62 @@ export const superuserScopeLabels: Record<OwnerSuperuserScope, string> = {
     'api-key:revoke': 'Revoke API keys',
 };
 
+/** Same operation switches in the modal and the read-only account status. */
+export function SuperuserPermissions({
+    scopes,
+    disabled = false,
+    readOnly = false,
+    onChange,
+}: {
+    scopes: readonly OwnerSuperuserScope[];
+    disabled?: boolean;
+    readOnly?: boolean;
+    onChange?: (scopes: OwnerSuperuserScope[]) => void;
+}) {
+    const locked = disabled || readOnly;
+    const allSelected = scopes.length === ownerSuperuserScopes.length;
+    return (
+        <div
+            className={`${styles.scopeSelection} ${readOnly ? styles.scopeSelectionReadOnly : ''}`}
+            role="group"
+            aria-label={readOnly ? 'Permissions' : 'Allowed operations'}
+        >
+            <label className={styles.scopeDanger}>
+                <span>
+                    <strong>All operations</strong>
+                    <span className={styles.scopeWarning}>Dangerous · grants every available sensitive operation</span>
+                </span>
+                <input
+                    type="checkbox"
+                    role="switch"
+                    checked={allSelected}
+                    disabled={locked}
+                    onChange={(event) => {
+                        if (!locked) onChange?.(event.target.checked ? [...ownerSuperuserScopes] : []);
+                    }}
+                />
+            </label>
+            {ownerSuperuserScopes.map((scope) => (
+                <label className={styles.scopeOption} key={scope}>
+                    <span>{superuserScopeLabels[scope]}</span>
+                    <input
+                        type="checkbox"
+                        role="switch"
+                        checked={scopes.includes(scope)}
+                        disabled={locked}
+                        onChange={(event) => {
+                            if (locked) return;
+                            onChange?.(event.target.checked
+                                ? [...scopes.filter((item) => item !== scope), scope]
+                                : scopes.filter((item) => item !== scope));
+                        }}
+                    />
+                </label>
+            ))}
+        </div>
+    );
+}
+
 type SuperuserContext = {
     access: AccountAccess;
     now: number | null;
@@ -31,7 +87,6 @@ type SuperuserContext = {
     previewScopes: readonly OwnerSuperuserScope[];
     busy: boolean;
     error: string | null;
-    message: string | null;
     openSuperuser: (initialScopes?: readonly OwnerSuperuserScope[]) => void;
     revoke: () => Promise<void>;
     refreshAccess: () => Promise<void>;
@@ -87,7 +142,6 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const { error: modalError, setError: setModalError, errorClosing, setErrorClosing: setModalErrorClosing, errorLocked: modalErrorLocked } = useModalError();
-    const [message, setMessage] = useState<string | null>(null);
 
     useEffect(() => {
         const initialTick = window.setTimeout(() => setNow(Date.now()), 0);
@@ -119,7 +173,6 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
         if (busy || dialogRef.current?.open) return;
         setModalError('');
         setModalErrorClosing(false);
-        setMessage(null);
         // Only select known operations, once each, in canonical order. Callers never get to
         // authorize themselves: the submitted list is separately checked by the backend.
         setSelectedScopes(ownerSuperuserScopes.filter((scope) => initialScopes.includes(scope)));
@@ -166,7 +219,6 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                 setPreviewExpiresAt(new Date(Date.now() + 5 * 60 * 1000).toISOString());
                 setPreviewScopes([...selectedScopes]);
                 dialogRef.current?.close();
-                setMessage('superuser mode enabled for up to five minutes.');
                 return;
             }
             const result = await ownerAction('stepup-complete', { challengeId: challenge, code });
@@ -178,7 +230,6 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
             dialogRef.current?.close();
             setChallenge(null);
             setCode('');
-            setMessage('superuser mode enabled for up to five minutes.');
             router.refresh();
         } catch {
             setModalError('could not verify the code. Try again.');
@@ -193,18 +244,15 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
         if (previewActive && !elevated) {
             setPreviewExpiresAt(null);
             setPreviewScopes([]);
-            setMessage('superuser mode revoked.');
             return;
         }
         submitting.current = true;
         setBusy(true);
         setError(null);
-        setMessage(null);
         try {
             const result = await ownerAction('stepup-revoke');
             if (!result.ok) throw new Error('revoke failed');
             setAccess((previous) => ({ ...previous, superuserExpiresAt: null, superuserScopes: [] }));
-            setMessage('superuser mode revoked.');
             router.refresh();
         } catch {
             setError('could not revoke superuser mode. Try again.');
@@ -214,9 +262,8 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
         }
     }
 
-    const allSelected = selectedScopes.length === ownerSuperuserScopes.length;
     return (
-        <Context.Provider value={{ access, now, elevated, previewActive, previewExpiresAt, previewScopes, busy, error, message, openSuperuser, revoke, refreshAccess, isAllowed }}>
+        <Context.Provider value={{ access, now, elevated, previewActive, previewExpiresAt, previewScopes, busy, error, openSuperuser, revoke, refreshAccess, isAllowed }}>
             {children}
             <ModalDialog
                 dialogRef={dialogRef}
@@ -233,38 +280,11 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                     setModalErrorClosing(false);
                 }}
             >
-                <div className={styles.scopeSelection} role="group" aria-label="Allowed operations">
-                    <label className={styles.scopeDanger}>
-                        <span>
-                            <strong>All operations</strong>
-                            <span className={styles.scopeWarning}>Dangerous · grants every available sensitive operation</span>
-                        </span>
-                        <input
-                            type="checkbox"
-                            role="switch"
-                            checked={allSelected}
-                            disabled={Boolean(challenge) || busy}
-                            onChange={(event) => setSelectedScopes(event.target.checked ? [...ownerSuperuserScopes] : [])}
-                        />
-                    </label>
-                    {ownerSuperuserScopes.map((scope) => (
-                        <label className={styles.scopeOption} key={scope}>
-                            <span>{superuserScopeLabels[scope]}</span>
-                            <input
-                                type="checkbox"
-                                role="switch"
-                                checked={selectedScopes.includes(scope)}
-                                disabled={Boolean(challenge) || busy}
-                                onChange={(event) => {
-                                    if (challenge || busy) return;
-                                    setSelectedScopes((previous) => event.target.checked
-                                        ? [...previous.filter((item) => item !== scope), scope]
-                                        : previous.filter((item) => item !== scope));
-                                }}
-                            />
-                        </label>
-                    ))}
-                </div>
+                <SuperuserPermissions
+                    scopes={selectedScopes}
+                    disabled={Boolean(challenge) || busy}
+                    onChange={setSelectedScopes}
+                />
                 <form
                     className={styles.form}
                     onSubmit={(event) => {
