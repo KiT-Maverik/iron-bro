@@ -200,7 +200,7 @@ test('login modal tabs and secret visibility controls', async ({ page }) => {
     await expect(emailTab).toHaveAttribute('aria-selected', 'true');
     await passwordTab.click();
     await expect(passwordTab).toBeFocused();
-    const password = dialog.getByLabel('Password', { exact: true });
+    const password = dialog.locator('input[name="password"]').and(dialog.getByLabel('Password', { exact: true }));
     await password.fill('sample-password');
     await dialog.getByRole('button', { name: 'Show Password' }).click();
     await expect(password).toHaveAttribute('type', 'text');
@@ -233,7 +233,7 @@ test('password sign-in handles failures and succeeds without navigating to the l
     const dialog = page.getByRole('dialog', { name: 'Log in' });
     await dialog.getByRole('tab', { name: 'Password' }).click();
     await dialog.getByLabel('Email', { exact: true }).fill('verified@example.com');
-    const password = dialog.getByLabel('Password', { exact: true });
+    const password = dialog.locator('input[name="password"]').and(dialog.getByLabel('Password', { exact: true }));
     await password.fill('incorrect-password');
     await dialog.getByRole('button', { name: 'Log in' }).click();
     await expect(dialog.getByRole('alert')).toContainText('Invalid credentials');
@@ -298,7 +298,7 @@ test('login submit buttons require complete valid credentials in each mode', asy
 
     await dialog.getByRole('tab', { name: 'Password' }).click();
     const login = dialog.getByRole('button', { name: 'Log in', exact: true });
-    const password = dialog.getByLabel('Password', { exact: true });
+    const password = dialog.locator('input[name="password"]').and(dialog.getByLabel('Password', { exact: true }));
     await expect(login).toBeDisabled();
     await email.fill('verified@example.com');
     await expect(login).toBeDisabled();
