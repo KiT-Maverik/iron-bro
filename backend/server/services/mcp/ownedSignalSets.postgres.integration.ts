@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq, inArray } from 'drizzle-orm';
-import { SignalSets_Table, Users_Table } from '@iron-bro/db/restricted';
+import { ContributionRestrictions_Table, SignalSets_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
     getPrivateSets,
@@ -154,4 +154,32 @@ test('public owned set directory does not expose a private set by its UUID', asy
         .from(SignalSets_Table)
         .where(eq(SignalSets_Table.id, saved.set.id));
     assert.deepEqual(persisted, { visibility: 'private', type: 'community', ownerUserId: owner });
+});
+
+test('contribution restriction blocks private writes but not owner-authenticated Community publication', async () => {
+    await db.insert(ContributionRestrictions_Table).values({
+        userId: otherOwner, expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    try {
+        await assert.rejects(
+            saveOwnedSignalSet({
+                name: 'Restricted private ' + randomUUID().slice(0, 8),
+                description: null, visibility: 'private', signalIds: [],
+            }, otherOwner),
+            (error: unknown) => error instanceof McpHttpError && error.status === 403,
+        );
+        const publicSet = await saveOwnedSignalSet({
+            name: 'Restricted public ' + randomUUID().slice(0, 8),
+            description: null, visibility: 'public', signalIds: [],
+        }, otherOwner);
+        created.push(publicSet.set.id);
+        assert.equal(publicSet.set.type, 'community');
+        await assert.rejects(
+            deleteOwnedSignalSet(publicSet.set.id, owner),
+            (error: unknown) => error instanceof McpHttpError && error.status === 404,
+        );
+    } finally {
+        await db.delete(ContributionRestrictions_Table)
+            .where(eq(ContributionRestrictions_Table.userId, otherOwner));
+    }
 });
