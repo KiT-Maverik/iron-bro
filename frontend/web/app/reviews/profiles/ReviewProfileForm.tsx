@@ -2,7 +2,7 @@
 
 import type { z } from 'zod';
 import { signalConstraints, reviewBatchSizes, defaultReviewBatchSize } from '@iron-bro/db/safe';
-import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
+import { GetReviewProfiles_Output_Schema, MAX_REVIEW_PROFILE_SETS } from '@iron-bro/contracts/mcp';
 import { categoryLabel, areaLabel } from '../../signals/_utils/categoryLabel';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
@@ -28,11 +28,13 @@ export function ReviewProfileForm({
     canEdit,
     onTextValidityChange,
     setOptions = [],
+    setOptionsAvailable = true,
 }: {
     selected?: ReviewProfile;
     canEdit: boolean;
     onTextValidityChange?: (field: ProfileTextFieldName, valid: boolean) => void;
     setOptions?: readonly ReviewProfileSetOption[];
+    setOptionsAvailable?: boolean;
 }) {
     const config = selected?.config;
     const arrayText = (v: string[] | 'withheld' | undefined) =>
@@ -84,6 +86,8 @@ export function ReviewProfileForm({
                         <ReviewProfileMultiSelect
                             key={`setIds-${selected?.id ?? 'new'}`}
                             name="setIds"
+                            disabled={!setOptionsAvailable}
+                            maxSelected={MAX_REVIEW_PROFILE_SETS}
                             label="Signal Sets"
                             placeholder="Any Signal Set"
                             initialValues={config?.setIds}
