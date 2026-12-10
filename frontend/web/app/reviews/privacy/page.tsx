@@ -26,7 +26,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
         }
     }
     return (
-        <ReviewShell title="Privacy" subtitle="Review retention and disclosure for the signed-in Iron Bro.">
+        <ReviewShell>
             {notice === 'anonymization-updated' && (
                 <p role="status" className={styles.success}>
                     Preference saved for future review closings.

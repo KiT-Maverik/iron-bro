@@ -504,7 +504,9 @@ test('account and review workspace share grouped cabinet navigation', async ({ p
     await expect(sidebar.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
 
     await page.goto('/reviews/compare');
-    await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Choose two owned reviews' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toHaveCount(0);
+    await expect(page.getByText('IRON BRO / CODE REVIEW')).toHaveCount(0);
     await expect(page.getByRole('navigation', { name: 'Reviews' })
         .getByRole('link', { name: 'Compare reviews' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);

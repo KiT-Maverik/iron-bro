@@ -24,7 +24,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
         }
     }
     return (
-        <ReviewShell title="Security" subtitle="Configure disclosure safeguards for the currently signed-in Iron Bro.">
+        <ReviewShell>
             {notice === 'safeguard-updated' && (
                 <p role="status" className={styles.success}>
                     Safeguard changed. Refresh this page if other sessions have updated the policy.

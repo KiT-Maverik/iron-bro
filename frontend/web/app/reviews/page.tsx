@@ -33,7 +33,7 @@ export default async function ReviewHistoryPage() {
         : null;
 
     return (
-        <ReviewShell title="Review workspace" subtitle="Review activity, progress and contribution access.">
+        <ReviewShell>
             {access ? (
                 <AccessStatus access={access} />
             ) : (

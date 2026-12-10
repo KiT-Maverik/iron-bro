@@ -28,7 +28,7 @@ export default async function ProfilesPage({
     if (response.status === 401) redirect('/?openLoginModal=true');
     if (!response.ok)
         return (
-            <ReviewShell title="Review Profiles">
+            <ReviewShell>
                 <p role="alert" className={styles.error}>
                     Could not load profiles. Check the selected profile ID.
                 </p>
@@ -54,7 +54,7 @@ export default async function ProfilesPage({
         : null;
     const arrayText = (v: string[] | 'withheld' | undefined) => (typeof v === 'string' ? v : (v ?? []).join(', '));
     return (
-        <ReviewShell title="Review Profiles" subtitle="Reusable private defaults for signal selection.">
+        <ReviewShell>
             {error && (
                 <p role="alert" className={styles.error}>
                     Could not save profile. Check field values, ownership, revision and current contribution access.

@@ -5,20 +5,6 @@
     background: #090e12;
     color: #edf3ec;
 }
-.head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 34px;
-}
-.head h1 {
-    font-size: clamp(34px, 5vw, 58px);
-    letter-spacing: -0.06em;
-    margin: 12px 0;
-}
-.head p,
 .hint {
     color: #acbfb1;
     font-size: 14px;

@@ -24,7 +24,7 @@ export default async function PrivateSetsPage({
     if (response.status === 401) redirect('/?openLoginModal=true');
     if (!response.ok)
         return (
-            <ReviewShell title="Signal Sets">
+            <ReviewShell>
                 <p role="alert" className={styles.error}>
                     Could not load this private collection.
                 </p>
@@ -35,10 +35,7 @@ export default async function PrivateSetsPage({
     const canEdit = access?.capabilities['private-set:write'] === true;
     const selected = setId ? sets[0] : undefined;
     return (
-        <ReviewShell
-            title="Signal Sets"
-            subtitle="Your own curated subsets of the published Iron Bro signal catalog."
-        >
+        <ReviewShell>
             {error && (
                 <p role="alert" className={styles.error}>
                     Operation failed. Check signal IDs, duplicates, revision and current contribution access.
