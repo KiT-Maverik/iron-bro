@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { WebAnonymizationPreference_Response } from '@iron-bro/contracts/api';
-import { useSuperuser } from '../../account/_components/SuperuserProvider';
+import { useSuperuserAccess } from '../../account/_components/useSuperuserAccess';
 import { SuperuserTrigger } from '../../account/_components/SuperuserTrigger';
 import { Note } from '../../_components/Note';
 import { Toast } from '../../_components/Toast';
@@ -18,18 +18,9 @@ export const DELAYS = [
     { value: '720', label: '1 month (30 days)' },
 ] as const;
 
-const PREVIEW_STORAGE_KEY = 'ironbro:anonymization-preview:v1';
-const allowedDelays = new Set(['off', '1', '4', '6', '8', '12', '24', '168', '720']);
 const toHours = (value: string) => value === 'off' ? null : Number(value);
 
-/** Preview and production share the same component; only persistence differs. */
-export function AnonymizationPreference({
-    setting,
-    demo = false,
-}: {
-    setting: WebAnonymizationPreference_Response;
-    demo?: boolean;
-}) {
+export function AnonymizationPreference({ setting }: { setting: WebAnonymizationPreference_Response }) {
     const initial = setting.autoAnonymizeAfterHours === null ? 'off' : String(setting.autoAnonymizeAfterHours);
     const [saved, setSaved] = useState(initial);
     const [selected, setSelected] = useState(initial);
@@ -38,25 +29,8 @@ export function AnonymizationPreference({
     const [toastKey, setToastKey] = useState(0);
     const select = useRef<HTMLSelectElement>(null);
     const saving = useRef(false);
-    const { isAllowed } = useSuperuser();
+    const { isAllowed } = useSuperuserAccess();
     const canEdit = isAllowed('reviews:anonymization');
-
-    useEffect(() => {
-        if (!demo) return;
-        // Restore preview state after hydration; no state changes during effect execution.
-        const frame = window.requestAnimationFrame(() => {
-            try {
-                const value = window.sessionStorage.getItem(PREVIEW_STORAGE_KEY);
-                if (value !== null && allowedDelays.has(value)) {
-                    setSaved(value);
-                    setSelected(value);
-                }
-            } catch {
-                // The preview remains usable without browser storage.
-            }
-        });
-        return () => window.cancelAnimationFrame(frame);
-    }, [demo]);
 
     async function persist(next: string) {
         if (saving.current || !canEdit || next === saved) return;
@@ -64,30 +38,22 @@ export function AnonymizationPreference({
         setPending(true);
         setError(null);
         try {
-            if (!demo) {
-                const response = await fetch('/api/reviews/settings', {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    cache: 'no-store',
-                    headers: { 'content-type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'anonymization-update',
-                        payload: {
-                            autoAnonymizeAfterHours: toHours(next),
-                            expectedAutoAnonymizeAfterHours: toHours(saved),
-                        },
-                    }),
-                });
-                if (!response.ok) {
-                    if (response.status === 409) throw new Error('Settings changed elsewhere. Refresh the page.');
-                    throw new Error('Could not update anonymization settings. Try again.');
-                }
-            } else {
-                try {
-                    window.sessionStorage.setItem(PREVIEW_STORAGE_KEY, next);
-                } catch {
-                    // A storage failure cannot affect the production path.
-                }
+            const response = await fetch('/api/reviews/settings', {
+                method: 'POST',
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'anonymization-update',
+                    payload: {
+                        autoAnonymizeAfterHours: toHours(next),
+                        expectedAutoAnonymizeAfterHours: toHours(saved),
+                    },
+                }),
+            });
+            if (!response.ok) {
+                if (response.status === 409) throw new Error('Settings changed elsewhere. Refresh the page.');
+                throw new Error('Could not update anonymization settings. Try again.');
             }
             setSaved(next);
             setSelected(next);
