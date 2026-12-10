@@ -210,7 +210,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                     </p>
                     {error === errors.ACCOUNT_ALREADY_EXISTS && (
                         <p>
-                            <a href="/login">Sign in to your existing Iron Bro account</a>
+                            <a href="/?login=1">Sign in to your existing Iron Bro account</a>
                         </p>
                     )}
                 </>
@@ -322,7 +322,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             </button>
                         </form>
                     )}
-                    <a href="/login">Already activated? Sign in</a>
+                    <a href="/?login=1">Already activated? Sign in</a>
                 </section>
             ) : status.step === 'email' || status.step === 'email_code' ? (
                 <section className={styles.form}>
@@ -498,7 +498,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                 </section>
             )}
             <p className={styles.hint}>
-                Need assistance? <a href="/login">Log in</a> to an existing verified account, or start a new
+                Need assistance? <a href="/?login=1">Log in</a> to an existing verified account, or start a new
                 registration after this draft expires.
             </p>
         </>
