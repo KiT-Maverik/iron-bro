@@ -14,12 +14,25 @@ async function ownerSession(page) {
 async function stats(request) {
     return (await request.get(authOrigin + '/_stats')).json();
 }
-async function confirmEmail(page) {
+async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate', 'api-key:revoke']) {
+    const returnPath = new URL(page.url()).pathname;
     await page.getByRole('button', { name: 'Dismiss greeting' }).click();
-    await page.getByRole('button', { name: 'Send confirmation code' }).click();
-    await page.getByLabel('Eight-digit email code').fill('12345678');
-    await page.getByRole('button', { name: 'Verify email' }).click();
-    await expect(page.getByText('Email verified. You can now make a security change.')).toBeVisible();
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable superuser' });
+    for (const [scope, label] of [
+        ['password:change', 'Change password'],
+        ['api-key:generate', 'Generate API keys'],
+        ['api-key:rotate', 'Rotate API keys'],
+        ['api-key:revoke', 'Revoke API keys'],
+    ]) {
+        if (scopes.includes(scope)) await modal.getByRole('switch', { name: label }).check();
+    }
+    await modal.getByRole('button', { name: 'Send confirmation code' }).click();
+    await modal.getByLabel('Confirmation code').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable', exact: true }).click();
+    await expect(modal).not.toBeVisible();
+    await page.goto(returnPath);
 }
 async function ack(page) {
     await page.getByRole('button', { name: 'I saved the key' }).click();
@@ -147,13 +160,14 @@ test('password set/remove refreshes the owner-backed UI, real logout invalidates
 }) => {
     await ownerSession(page);
     await page.goto('/account/security');
-    await confirmEmail(page);
+    await confirmEmail(page, ['password:change']);
     await expect(page.getByRole('heading', { name: 'Set optional password' })).toBeVisible();
     await page.getByLabel('New password', { exact: true }).fill('A sufficiently long password 2026!');
     await page.getByLabel('Confirm new password').fill('A sufficiently long password 2026!');
     await page.getByRole('button', { name: 'Save password' }).click();
     await expect(page.getByRole('heading', { name: 'Change password' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove password' })).toBeVisible();
+    await confirmEmail(page, ['password:change']);
     page.on('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Remove password' }).click();
     await expect(page.getByRole('heading', { name: 'Set optional password' })).toBeVisible();

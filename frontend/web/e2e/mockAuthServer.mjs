@@ -262,6 +262,9 @@ const server = createServer(async (req, res) => {
         if (input.password !== null && (typeof input.password !== 'string' || input.password.length < 12))
             return respond(res, 400, { code: 'INVALID_ARGUMENTS' });
         passwordEnabled = input.password !== null;
+        steppedUp = false;
+        stepupScopes = [];
+        stepupExpiresAt = null;
         return respond(res, 200, {
             scope: 'human',
             token,
