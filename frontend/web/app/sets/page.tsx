@@ -7,7 +7,7 @@ import { ListSignalSets_Input_Schema, PaginationPage_Schema, PaginationPageSize_
 import type { SignalSetDirectoryFilters } from './setTypes';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import { PageHeader } from '../_components/PageHeader';
-import { browserMocksEnabled, serverCatalogListOptions } from '../../seo/serverCatalog';
+import { serverCatalogListOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalSetsList } from './SignalSetsList';
 import { SignalSetsDirectory } from './SignalSetsDirectory';
@@ -55,15 +55,16 @@ export default async function SetsPage({ searchParams }: Props) {
         sortOrder: parsed.sortOrder ?? 'desc',
     };
 
-    let listing = <SignalSetsList page={page} pageSize={pageSize} filters={filters} />;
-    if (!browserMocksEnabled) {
-        const queryClient = createApiQueryClient();
-        await queryClient.fetchQuery({
-            ...publicQueryOptions.sets(serverCatalogListOptions, { limit: pageSize, page, ...filters }),
-            retry: false,
-        });
-        listing = <HydrationBoundary state={dehydrate(queryClient)}>{listing}</HydrationBoundary>;
-    }
+    const queryClient = createApiQueryClient();
+    await queryClient.fetchQuery({
+        ...publicQueryOptions.sets(serverCatalogListOptions, { limit: pageSize, page, ...filters }),
+        retry: false,
+    });
+    const listing = (
+        <HydrationBoundary state={dehydrate(queryClient)}>
+            <SignalSetsList page={page} pageSize={pageSize} filters={filters} />
+        </HydrationBoundary>
+    );
     return (
         <div className={siteStyles.site}>
             <SiteHeader />
