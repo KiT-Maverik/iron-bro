@@ -2,7 +2,6 @@ export type { Signal_Select, Signal_Insert } from './signal.table';
 export type { SignalRevision_Select, SignalRevision_Insert } from './signalRevision.table.js';
 export type { SignalSet_Select, SignalSet_Insert } from './signalSet.table';
 export type { SignalSetMember_Select, SignalSetMember_Insert } from './signalSetMember.table';
-export type { SignalSetStatistic_Select, SignalSetStatistic_Insert } from './signalSetStatistics.table';
 export type { SignalProposal_Select, SignalProposal_Insert } from './signalProposal.table';
 export type {
     ReviewProjectContext,
