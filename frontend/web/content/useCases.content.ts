@@ -200,6 +200,18 @@ export const useCasesContent = {
                 'On The High Ground, an authorized agent can inspect get_thresholds and propose owner-approved rules using set_thresholds. Rules may require an explicit number of deliveries, cap meaningful false-positive percentages or constrain numerical weight, rating and performanceScore; bounds and rules use AND. Thresholds filter candidate signals in new selections (including members of a selected Signal Set), never rewrite a public set. Saved settings remain readable but cannot be applied to new restricted selections during Ainakin Slopwalker.',
             value: 'Focus new review selections using transparent owner-defined evidence thresholds while preserving the complete public catalog and human judgment.',
         },
+        {
+            id: 'standardized-technical-hiring',
+            index: '16',
+            accessCategory: 'the-high-ground',
+            title: 'Standardized Technical Hiring',
+            hook: 'Same standards. Every candidate. Measurable competence.',
+            challenge:
+                'When reviewers or AI agents invent their own criteria for coding assignments, subjective judgments make candidate results difficult to compare.',
+            approach:
+                'Create a private Signal Set tailored to the role and grounded in established engineering practices. Review every candidate\'s assignment against the same signals and evaluation rules. A confirmed finding identifies a mistake; a checked, applicable signal marked Not Found demonstrates that the candidate avoided that mistake. Exclude non-applicable and unverified signals from the score and disclose review coverage.',
+            value: 'Identify demonstrated engineering competencies and gaps, quantify results against a consistent baseline, and give human reviewers comparable evidence for technical hiring decisions.',
+        },
     ],
     finale: {
         eyebrow: 'WHAT?!',
