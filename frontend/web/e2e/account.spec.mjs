@@ -221,8 +221,12 @@ test('restricted Iron Bro Mode displays warning and live restriction timer', asy
     const card = page.getByRole('region', { name: 'Iron Bro access mode' });
     await expect(card.getByText('Ainakin Slopwalker', { exact: true })).toBeVisible();
     await expect(card.getByText('Ah, little one, you overestimated your power.', { exact: true })).toBeVisible();
-    await expect(card.getByText('Now you can only use a limited set of Iron Bro features.', { exact: true })).toBeVisible();
-    await expect(card.getByRole('timer', { name: 'Restriction time remaining' })).toHaveText(/^\d{2}:\d{2}$/);
+    await expect(card.getByText('Your connection with', { exact: false })).toBeVisible();
+    await expect(card.getByRole('link', { name: 'Iron Pro Force' })).toHaveAttribute('href', '/use-cases');
+    const timer = card.getByRole('timer', { name: 'Restriction time remaining' });
+    await expect(timer).toHaveText(/^\d{2}:\d{2}$/);
+    await expect(timer).toHaveCSS('justify-self', 'center');
+    await expect(timer).toHaveCSS('background-color', 'rgb(194, 250, 137)');
     await expect(card.getByText('Good... Good, Ainakin!', { exact: true })).toHaveCount(0);
     await expect(card.getByRole('link', { name: 'Iron Bro Force' })).toHaveCount(0);
 });
@@ -248,7 +252,10 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(example.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
     await expect(example.getByText('Ainakin Slopwalker', { exact: true })).toBeVisible();
     await expect(example.getByText('Ah, little one, you overestimated your power.')).toBeVisible();
-    await expect(example.getByRole('timer', { name: 'Restriction time remaining' })).toHaveText(/^\d{2}:\d{2}$/);
+    await expect(example.getByRole('link', { name: 'Iron Pro Force' })).toHaveAttribute('href', '/use-cases');
+    const exampleTimer = example.getByRole('timer', { name: 'Restriction time remaining' });
+    await expect(exampleTimer).toHaveText(/^\d{2}:\d{2}$/);
+    await expect(exampleTimer).toHaveCSS('justify-self', 'center');
 
     const superuserCard = page.getByRole('region', { name: 'Superuser mode' });
     await expect(superuserCard.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
