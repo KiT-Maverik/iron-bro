@@ -141,7 +141,7 @@ export async function savePrivateSet(form: FormData): Promise<void> {
     const setId = optional(text(form, 'setId'));
     const revision = Number(text(form, 'revision'));
     const signalIds = text(form, 'signalIds')
-        .split(/[\n,]+/)
+        .split(/\r?\n/)
         .map((x) => x.trim())
         .filter(Boolean);
     const response = await callMutation('/api/web/private-sets', 'POST', {
