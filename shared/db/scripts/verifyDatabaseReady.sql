@@ -89,6 +89,10 @@ BEGIN
       OR (SELECT count(*) FROM pg_index WHERE indexrelid IN (
            to_regclass('review_profile_sets_public_uq'),to_regclass('review_profile_sets_private_uq'))
            AND indisunique AND indisvalid AND indisready) <> 2
+      OR NOT EXISTS (SELECT 1 FROM pg_trigger
+           WHERE tgrelid=to_regclass('review_profiles')
+           AND tgname='review_profiles_validate_facets_before_write'
+           AND tgenabled IN ('O','A') AND NOT tgisinternal)
     THEN
         RAISE EXCEPTION 'Review Profile relational schema incomplete: apply migrateReviewProfileRelationalFilters.sql';
     END IF;
