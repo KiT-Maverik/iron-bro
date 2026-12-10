@@ -215,7 +215,9 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await ownerSession(page);
     await page.goto('/account');
     await page.getByRole('button', { name: 'Dismiss greeting' }).click();
-    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toHaveCount(0);
+    const superuserIndicator = page.getByRole('heading', { name: 'My Account' }).locator('span').last();
+    await expect(superuserIndicator).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
     await expect(page.getByText('The High Ground')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
@@ -230,6 +232,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await modal.getByRole('button', { name: 'Enable', exact: true }).click();
     await expect(modal).not.toBeVisible();
     await expect(page.getByText(/Active · .* remaining/)).toBeVisible();
+    await expect(superuserIndicator).toBeVisible();
     await expect(page.getByText('Allowed: Change password')).toBeVisible();
     // A valid OTP only authorizes the explicitly selected password operation.
     const denied = await page.request.post(siteOrigin + '/api/account/keys/generate', {
@@ -244,6 +247,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     expect((await stats(request)).stepup).toBe(1);
     await page.getByRole('button', { name: 'Revoke', exact: true }).click();
     await expect(page.getByText('Inactive · requires an email code')).toBeVisible();
+    await expect(superuserIndicator).toBeHidden();
     await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeVisible();
 });
 
