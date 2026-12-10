@@ -198,7 +198,7 @@ test('a profile cannot link a private Signal Set owned by a different account at
     assert.ok(profile && foreignSet);
     await assert.rejects(db.insert(ReviewProfileSets_Table).values({
         reviewProfileId: profile.id, userId: another, privateSetId: foreignSet.id,
-    }), /foreign key constraint/);
+    }), (error: unknown) => (error as { cause?: { code?: string } }).cause?.code === '23503');
 });
 
 test('deleting an account with linked private sets cascades its profiles and junction rows', async () => {
