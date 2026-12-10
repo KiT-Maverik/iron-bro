@@ -1,3 +1,4 @@
+import { requestLoginDialog } from '../../_components/loginDialogRequest';
 import type { DiscussionComment, DiscussionCommentHandlers } from './discussionTypes';
 import styles from './SignalDiscussions.module.css';
 
@@ -55,41 +56,46 @@ export function DiscussionCommentActions({
                     </button>
                 </div>
             )}
-            {authenticated && (
-                <div className={styles.commentRightActions}>
-                    {!comment.mine && comment.visibility === 'public' && (
-                        <button
-                            type="button"
-                            className={styles.voteLink}
-                            disabled={busy || disabled}
-                            onClick={() => handlers.report(comment)}
-                        >
-                            Report
-                        </button>
-                    )}
-                    <button type="button" disabled={busy} onClick={() => handlers.reply(comment)}>
-                        Reply
+            <div className={styles.commentRightActions}>
+                {authenticated && !comment.mine && comment.visibility === 'public' && (
+                    <button
+                        type="button"
+                        className={styles.voteLink}
+                        disabled={busy || disabled}
+                        onClick={() => handlers.report(comment)}
+                    >
+                        Report
                     </button>
-                    {comment.mine && (
-                        <button
-                            type="button"
-                            className={styles.deleteAction}
-                            disabled={busy}
-                            aria-label="Delete comment"
-                            title="Delete comment"
-                            onClick={() => handlers.remove(comment)}
-                        >
-                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M3 6h18" />
-                                <path d="M8 6V4h8v2" />
-                                <path d="M19 6l-1 14H6L5 6" />
-                                <path d="M10 10v6M14 10v6" />
-                            </svg>
-                        </button>
-                    )}
-                </div>
-            )}
+                )}
+                <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                        if (authenticated) handlers.reply(comment);
+                        else requestLoginDialog();
+                    }}
+                >
+                    Reply
+                </button>
+                {authenticated && comment.mine && (
+                    <button
+                        type="button"
+                        className={styles.deleteAction}
+                        disabled={busy}
+                        aria-label="Delete comment"
+                        title="Delete comment"
+                        onClick={() => handlers.remove(comment)}
+                    >
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 6h18" />
+                            <path d="M8 6V4h8v2" />
+                            <path d="M19 6l-1 14H6L5 6" />
+                            <path d="M10 10v6M14 10v6" />
+                        </svg>
+                    </button>
+                )}
+            </div>
         </div>
     );
 }
