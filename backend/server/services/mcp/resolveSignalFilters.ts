@@ -8,7 +8,7 @@ import { McpHttpError } from './mcp.errors.js';
  */
 export type ReviewProfileFilters = Omit<McpSignalQuery, 'cursor' | 'reviewProfileId'>;
 
-const uniqueSorted = (items: readonly string[]) => [...new Set(items)].sort();
+const uniqueSorted = <T extends string>(items: readonly T[]): T[] => [...new Set(items)].sort();
 
 /** Profile + inline arrays are symmetric difference, NOT union or replacement. */
 export function xorFilterValues(profile: readonly string[], inline: readonly string[]): string[] {
@@ -70,14 +70,29 @@ export function resolveSignalFilters(
                 : uniqueSorted(profile.architectureStyles)
             : xorFilterValues(profile?.architectureStyles ?? [], raw.architectureStyles);
 
-    // Do not let schema defaults in the raw request masquerade as explicit overrides.
+    // Scalars remain accepted for existing agents; an array and its legacy alias
+    // must never be supplied together in the same request.
+    if (
+        (raw.categories !== undefined && raw.category !== undefined) ||
+        (raw.areas !== undefined && raw.area !== undefined) ||
+        (raw.setIds !== undefined && raw.setId !== undefined)
+    ) throw new McpHttpError(400, 'INVALID_FILTERS', 'Use either the plural filter or its scalar alias');
+
+    const categories = raw.categories ?? (raw.category === undefined ? profile?.categories : undefined);
+    const areas = raw.areas ?? (raw.area === undefined ? profile?.areas : undefined);
+    const setIds = raw.setIds ?? (raw.setId === undefined ? profile?.setIds : undefined);
+    const category = raw.categories === undefined ? raw.category ?? (categories ? undefined : profile?.category) : undefined;
+    const area = raw.areas === undefined ? raw.area ?? (areas ? undefined : profile?.area) : undefined;
+    const setId = raw.setIds === undefined ? raw.setId ?? (setIds ? undefined : profile?.setId) : undefined;
+
     const candidate = {
         ...(raw.signalId !== undefined ? { signalId: raw.signalId } : {}),
-        ...(raw.category !== undefined || profile?.category !== undefined
-            ? { category: raw.category ?? profile?.category }
-            : {}),
-        ...(raw.area !== undefined || profile?.area !== undefined ? { area: raw.area ?? profile?.area } : {}),
-        ...(raw.setId !== undefined || profile?.setId !== undefined ? { setId: raw.setId ?? profile?.setId } : {}),
+        ...(categories?.length ? { categories: uniqueSorted(categories) } : {}),
+        ...(areas?.length ? { areas: uniqueSorted(areas) } : {}),
+        ...(setIds?.length ? { setIds: uniqueSorted(setIds) } : {}),
+        ...(category !== undefined ? { category } : {}),
+        ...(area !== undefined ? { area } : {}),
+        ...(setId !== undefined ? { setId } : {}),
         ...(architectureStyles?.length ? { architectureStyles } : {}),
         ...(Object.keys(context).length ? { projectContext: context } : {}),
         size: raw.size ?? profile?.size ?? defaultReviewBatchSize,
