@@ -348,6 +348,19 @@
         transition: none;
     }
 }
+.ironBroModeCopy {
+    display: grid;
+    gap: 8px;
+}
+.ironBroModeCopy p {
+    margin: 0;
+}
+.ironBroModeQuote {
+    color: #edf3ec;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+}
 .overviewTimer {
     color: #a9d88b;
     font-variant-numeric: tabular-nums;
