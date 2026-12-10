@@ -52,7 +52,7 @@ const noStore = { 'Cache-Control': 'private, no-store' };
 function error(code: string, status: number) {
     return HttpResponse.json({ code }, { status, headers: noStore });
 }
-type Owner = { ok: true; key: string; ironbroId: string } | { ok: false; response: HttpResponse };
+type Owner = { ok: true; key: string; ironbroId: string } | { ok: false; response: Response };
 const meSchema = z.object({
     type: z.literal('human'),
     email: z.email(),
