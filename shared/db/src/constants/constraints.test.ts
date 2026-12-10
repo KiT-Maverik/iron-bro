@@ -15,6 +15,7 @@ import {
     reviewCheckConstraints,
 } from './reviewCheck.constraints.js';
 import { reviewSessionConstraints } from './reviewSession.constraints.js';
+import { reviewProfileConstraints } from './reviewProfile.constraints.js';
 import { signalConstraints, technologyFacetKeys, supportingPublicationConstraints } from './signal.constraints.js';
 import type { Framework, KnownTechnologyFacetValue, Language, TechnologyFacetArray } from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
@@ -27,6 +28,17 @@ describe('reusable entity constraints', () => {
         assert.deepEqual(SignalProposals_Table.source.enumValues, signalConstraints.source.enum);
         assert.deepEqual(SignalProposals_Table.status.enumValues, signalProposalConstraints.status.enum);
         assert.deepEqual(Subscriptions_Table.status.enumValues, subscriptionConstraints.status.enum);
+    });
+
+    test('Review Profile name and description lengths are canonically constrained', () => {
+        assert.deepEqual(
+            { min: reviewProfileConstraints.name.minLength, max: reviewProfileConstraints.name.maxLength },
+            { min: 1, max: 120 },
+        );
+        assert.deepEqual(
+            { min: reviewProfileConstraints.description.minLength, max: reviewProfileConstraints.description.maxLength },
+            { min: 1, max: 500 },
+        );
     });
 
     test('statistics parameter contract includes independent issuance events', () => {
