@@ -42,6 +42,7 @@ type ModalDialogProps = {
     closeClassName?: string;
     closeLabel?: string;
     dismissDisabled?: boolean;
+    canDismiss?: () => boolean;
     onClose?: () => void;
     onCancel?: (event: SyntheticEvent<HTMLDialogElement>) => void;
     onKeyDown?: (event: KeyboardEvent<HTMLDialogElement>) => void;
@@ -64,6 +65,7 @@ export function ModalDialog({
     closeClassName,
     closeLabel = 'Close dialog',
     dismissDisabled = false,
+    canDismiss,
     onClose,
     onCancel,
     onKeyDown,
@@ -72,6 +74,7 @@ export function ModalDialog({
     const onClick = (event: MouseEvent<HTMLDialogElement>) => {
         if (
             !dismissDisabled &&
+            (!canDismiss || canDismiss()) &&
             isModalBackdropClick(event.target, event.currentTarget, event.clientX, event.clientY)
         ) {
             dialogRef.current?.close();
@@ -89,7 +92,7 @@ export function ModalDialog({
             onClose={onClose}
             onKeyDown={onKeyDown}
             onCancel={(event) => {
-                if (dismissDisabled) event.preventDefault();
+                if (dismissDisabled || (canDismiss && !canDismiss())) event.preventDefault();
                 onCancel?.(event);
             }}
         >
