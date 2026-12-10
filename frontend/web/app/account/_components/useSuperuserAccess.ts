@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { OwnerSuperuserScope } from '@iron-bro/db/safe';
 import { accessQueryKey } from '../_lib/accessQueryKey';
+import { useSuperuserClock } from './useSuperuserClock';
 
 export type AccountAccess = {
     tier: 'the-high-ground' | 'ainakin-slopwalker' | null;
@@ -49,15 +49,7 @@ export function compactCountdownLabel(seconds: number) {
 /** The query cache owns server state. Time is only a local rendering clock, never an authorization grant. */
 export function useSuperuserAccess() {
     const query = useQuery(accessQueryOptions());
-    const [now, setNow] = useState<number | null>(null);
-    useEffect(() => {
-        const initial = window.setTimeout(() => setNow(Date.now()), 0);
-        const interval = window.setInterval(() => setNow(Date.now()), 1000);
-        return () => {
-            window.clearTimeout(initial);
-            window.clearInterval(interval);
-        };
-    }, []);
+    const now = useSuperuserClock();
     const remaining = secondsRemaining(query.data?.superuserExpiresAt ?? null, now);
     const elevated = remaining !== null && remaining > 0;
     const isAllowed = (scope: OwnerSuperuserScope) =>
