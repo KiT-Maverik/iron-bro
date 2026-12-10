@@ -161,3 +161,30 @@ export async function deletePrivateSet(form: FormData): Promise<void> {
     revalidatePath('/reviews/sets');
     redirect('/reviews/sets');
 }
+
+/** One authenticated owner action handles private and public (Community) sets. */
+export async function saveOwnedSignalSet(form: FormData): Promise<void> {
+    const setId = optional(text(form, 'setId'));
+    const visibility = text(form, 'visibility');
+    if (visibility !== 'private' && visibility !== 'public') redirect('/reviews/sets?error=visibility');
+    const signalIds = text(form, 'signalIds').split(/\r?\n/).map((id) => id.trim()).filter(Boolean);
+    const response = await callMutation('/api/web/owned-sets', 'POST', {
+        ...(setId ? { setId, expectedRevision: Number(text(form, 'revision')) } : {}),
+        visibility,
+        name: text(form, 'name'),
+        description: optional(text(form, 'description')) ?? null,
+        signalIds,
+    });
+    if (!response.ok) redirect('/reviews/sets?error=save');
+    revalidatePath('/reviews/sets');
+    revalidatePath('/sets');
+    redirect('/reviews/sets');
+}
+export async function deleteOwnedSignalSet(form: FormData): Promise<void> {
+    const setId = requireOrigin(getId(form, 'setId'), '/reviews/sets');
+    const response = await callMutation(`/api/web/owned-sets/${setId}`, 'DELETE');
+    if (!response.ok) redirect('/reviews/sets?error=delete');
+    revalidatePath('/reviews/sets');
+    revalidatePath('/sets');
+    redirect('/reviews/sets');
+}
