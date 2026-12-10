@@ -74,7 +74,7 @@ export function AccountOverview() {
                             {countdownLabel(displayRemaining ?? 0)} remaining
                         </p>
                         <p className={styles.muted}>
-                            Allowed: 
+                            {'Allowed: '}
                             {displayScopes.map((scope) => superuserScopeLabels[scope]).join(', ')}
                         </p>
                     </>
