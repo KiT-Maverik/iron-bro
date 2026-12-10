@@ -206,6 +206,38 @@ test('Escape/Close restores trigger focus; Tab and Shift+Tab stay within the mod
     await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeFocused();
 });
 
+test('login dialog never gains a transient scrollbar when password or OTP error expands content', async ({ page }) => {
+    await openLogin(page);
+    const dialog = page.getByRole('dialog', { name: 'Log in', exact: true });
+    const body = dialog.locator(':scope > div');
+
+    await dialog.getByRole('tab', { name: 'Password' }).click();
+    await expect(dialog.locator('input[name="password"]').and(dialog.getByLabel('Password', { exact: true }))).toBeVisible();
+    await expect(dialog).toHaveCSS('overflow-y', 'hidden');
+    expect(await body.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+
+    await dialog.getByRole('tab', { name: 'Email code' }).click();
+    await dialog.getByLabel('Email', { exact: true }).fill('outage@example.com');
+    await dialog.getByRole('button', { name: 'Send one-time code' }).click();
+    await expect(dialog.getByRole('alert')).toContainText('The authentication service is unavailable');
+    await expect(dialog).toHaveCSS('overflow-y', 'hidden');
+    expect(await body.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
+});
+
+test('short viewports still allow scrolling the login form inside the dialog', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 320 });
+    await openLogin(page);
+    const dialog = page.getByRole('dialog', { name: 'Log in', exact: true });
+    const body = dialog.locator(':scope > div');
+
+    await dialog.getByRole('tab', { name: 'Password' }).click();
+    await expect(dialog).toHaveCSS('overflow-y', 'hidden');
+    await expect(body).toHaveCSS('overflow-y', 'auto');
+    await expect.poll(() => body.evaluate((element) => element.scrollHeight > element.clientHeight + 1)).toBe(true);
+    await body.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+    await expect(dialog.getByRole('button', { name: 'Log in', exact: true })).toBeInViewport();
+});
+
 test('mobile dialog stays within viewport and exposes live status', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await openLogin(page);
