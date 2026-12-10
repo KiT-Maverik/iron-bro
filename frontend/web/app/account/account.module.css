@@ -253,15 +253,7 @@
     gap: 12px;
     font-weight: 600;
 }
-.profileFieldCount {
-    color: #a9b9ae;
-    font-variant-numeric: tabular-nums;
-    font-size: 12px;
-    font-weight: 500;
-    white-space: nowrap;
-}
-.profileFieldInvalid .profileFieldHeader,
-.profileFieldInvalid .profileFieldCount {
+.profileFieldInvalid .profileFieldHeader {
     color: #ff9b94;
 }
 .profileDialog .profileFieldInvalid input,
