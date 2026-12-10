@@ -516,7 +516,7 @@ export function HeaderAuthControls({
                                         <div className={styles.codeRevealInner}>
                                             <label className={styles.field} htmlFor="ironbro-verification-code">
                                                 <span className={styles.codeLabel}>
-                                                    <span>Code <span className={styles.codeHint}>(verification code)</span></span>
+                                                    <span>Verification code</span>
                                                     <span id="ironbro-code-expiry" className={styles.codeHint} role="status">
                                                         {remaining
                                                             ? `Expires in ${Math.ceil(remaining / 60)} ${Math.ceil(remaining / 60) === 1 ? 'minute' : 'minutes'}`
@@ -537,7 +537,7 @@ export function HeaderAuthControls({
                                                     onChange={(event) =>
                                                         setCode(event.target.value.replace(/\D/g, '').slice(0, 8))
                                                     }
-                                                    aria-label="Code"
+                                                    aria-label="Verification code"
                                                     aria-invalid={!!error}
                                                     aria-describedby={error ? 'ironbro-code-expiry ironbro-login-error' : 'ironbro-code-expiry'}
                                                     required
