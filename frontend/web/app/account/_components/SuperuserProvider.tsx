@@ -176,8 +176,9 @@ export function SuperuserProvider({
                     window.sessionStorage.removeItem('ironbro:preview-superuser:v1');
                     return;
                 }
-                const scopes = Array.isArray(record.scopes)
-                    ? ownerSuperuserScopes.filter((scope) => record.scopes?.includes(scope))
+                const storedScopes = record.scopes;
+                const scopes = Array.isArray(storedScopes)
+                    ? ownerSuperuserScopes.filter((scope) => storedScopes.includes(scope))
                     : [];
                 if (scopes.length) {
                     setAccess((previous) => ({
