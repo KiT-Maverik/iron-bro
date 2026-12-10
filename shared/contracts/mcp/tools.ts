@@ -155,7 +155,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_sets',
         title: 'List curated signal sets',
         description:
-            'List curated Iron Bro signal sets by optional type, category, area, languages and frameworks; selected facets must match the same member signal. Returns stable IDs, slugs, types, names and descriptions. Use returned IDs with setIds[] in start_review; sets are OR'ed within their group and intersect other filters. This read-only call does not create a review session or require reporting.',
+            'List curated Iron Bro signal sets by optional type, category, area, languages and frameworks; selected facets must match the same member signal. Returns stable IDs, slugs, types, names and descriptions. Use returned IDs with setIds[] in start_review; sets use OR within their group and intersect other filters. This read-only call does not create a review session or require reporting.',
         inputSchema: GetSets_Input_Schema,
         outputSchema: GetSets_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
