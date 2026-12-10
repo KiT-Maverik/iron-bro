@@ -246,3 +246,39 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(page.getByText('Inactive · requires an email code')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeVisible();
 });
+
+
+test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/api-keys');
+    const greeting = page.getByRole('button', { name: 'Dismiss greeting' });
+    if (await greeting.isVisible()) await greeting.click();
+
+    await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Unlock generate API keys' }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable superuser' });
+    await expect(modal).toBeVisible();
+    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Rotate API keys' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Revoke API keys' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Change password' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
+    await modal.getByRole('button', { name: 'Cancel' }).click();
+
+    await page.getByRole('button', { name: 'Unlock rotate API keys' }).first().click();
+    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Rotate API keys' })).toBeChecked();
+    await modal.getByRole('button', { name: 'Cancel' }).click();
+
+    await page.goto('/account/security');
+    await expect(page.getByRole('button', { name: 'Save password' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Unlock password changes' }).click();
+    await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
+    await modal.getByRole('button', { name: 'Send confirmation code' }).click();
+    await modal.getByLabel('Confirmation code').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable', exact: true }).click();
+    await expect(modal).not.toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save password' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Unlock password changes' })).toHaveCount(0);
+});
