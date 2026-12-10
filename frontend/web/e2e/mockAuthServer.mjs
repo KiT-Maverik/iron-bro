@@ -158,6 +158,23 @@ const server = createServer(async (req, res) => {
         ].map((capability) => [capability, true]));
         return respond(res, 200, { tier: 'the-high-ground', restrictionExpiresAt: null, capabilities });
     }
+    // Owner-scoped policy fixtures for the consolidated Privacy and Security UI.
+    if (req.method === 'GET' && req.url === '/api/web/privacy/anonymization') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return respond(res, 200, {
+            ironbroId, autoAnonymizeAfterHours: null, upcomingClosedReviews: [],
+        });
+    }
+    if (req.method === 'GET' && req.url === '/api/web/security/safeguards') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return respond(res, 200, {
+            ironbroId,
+            policies: [
+                { category: 'SEC', label: 'Security', defaultRequireHumanApproval: true, requireHumanApproval: true, override: null },
+                { category: 'CDQ', label: 'Code Quality', defaultRequireHumanApproval: false, requireHumanApproval: false, override: null },
+            ],
+        });
+    }
     if (req.url?.startsWith('/api/web/profiles') && req.method === 'GET') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
         return respond(res, 200, { profiles: [] });

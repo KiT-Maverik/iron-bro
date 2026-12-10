@@ -4,6 +4,7 @@ import {
     WebSafeguardPolicies_Response_Schema,
 } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
+import { Toast } from '../../_components/Toast';
 import { reviewWebSettingsFetch } from '../_lib/api';
 import { AnonymizationPreference } from '../privacy/AnonymizationPreference';
 import { SafeguardSettings } from './SafeguardSettings';
@@ -53,11 +54,7 @@ export default async function PrivacyAndSecurityPage({
                     Preference saved for future review closings.
                 </p>
             )}
-            {notice === 'safeguard-updated' && (
-                <p role="status" className={styles.success}>
-                    Safeguard changed. Refresh this page if other sessions have updated the policy.
-                </p>
-            )}
+            {notice === 'safeguard-updated' && <Toast message="Safeguards updated" />}
             {notice === 'security-unavailable' && (
                 <p role="alert" className={styles.error}>
                     The change could not be confirmed. Refresh the settings and request a new owner verification code.
@@ -82,19 +79,16 @@ export default async function PrivacyAndSecurityPage({
                 )}
             </section>
             <section className={styles.panel}>
-                <h2>Finding submission safeguards</h2>
-                <p className={styles.hint}>
-                    Choose which finding categories require human approval before your Iron Bro submits results.
-                    These safeguards do not change local code access or the separate report-consent rules.
-                    Every change requires email verification.
-                </p>
                 {policies ? (
                     <SafeguardSettings policies={policies.policies} />
                 ) : (
-                    <p role="alert" className={styles.error}>
-                        Safeguard settings could not be verified. No changes can be made. Check your sign-in or try
-                        again.
-                    </p>
+                    <>
+                        <h2>Finding submission safeguards</h2>
+                        <p role="alert" className={styles.error}>
+                            Safeguard settings could not be verified. No changes can be made. Check your sign-in or try
+                            again.
+                        </p>
+                    </>
                 )}
             </section>
         </ReviewShell>

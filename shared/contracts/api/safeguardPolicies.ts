@@ -11,6 +11,25 @@ export const WebSafeguardPolicy_UpdateRequest_Schema = z
     })
     .strict();
 
+/** One owner-authorized, atomic update of every changed category. */
+export const WebSafeguardPolicies_BatchUpdateRequest_Schema = z
+    .object({
+        updates: z
+            .array(WebSafeguardPolicy_UpdateRequest_Schema)
+            .min(1)
+            .max(signalCategoryCodeValues.length)
+            .refine(
+                (updates) => new Set(updates.map((update) => update.category)).size === updates.length,
+                'Duplicate safeguard category',
+            )
+            .refine(
+                (updates) => updates.every((update) =>
+                    update.requireHumanApproval !== update.expectedRequireHumanApproval),
+                'Each safeguard update must change its previous value',
+            ),
+    })
+    .strict();
+
 export const WebSafeguardPolicy_Schema = z
     .object({
         category: z.enum(signalCategoryCodeValues),
@@ -30,4 +49,5 @@ export const WebSafeguardPolicies_Response_Schema = z
     .strict();
 
 export type WebSafeguardPolicy_UpdateRequest = z.input<typeof WebSafeguardPolicy_UpdateRequest_Schema>;
+export type WebSafeguardPolicies_BatchUpdateRequest = z.input<typeof WebSafeguardPolicies_BatchUpdateRequest_Schema>;
 export type WebSafeguardPolicies_Response = z.output<typeof WebSafeguardPolicies_Response_Schema>;

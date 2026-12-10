@@ -441,11 +441,21 @@
     gap: 12px;
     margin-top: 16px;
 }
-.safeguardForm {
-    min-width: 0;
+.safeguardHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
-.safeguardForm > label {
+.safeguardHeading h2 {
+    margin: 0;
+}
+.safeguardHeading button {
+    flex-shrink: 0;
+}
+.safeguardGrid > label {
     box-sizing: border-box;
+    min-width: 0;
     height: 100%;
 }
 @media (max-width: 640px) {

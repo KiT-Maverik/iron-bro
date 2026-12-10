@@ -184,7 +184,7 @@ after(async () => {
 async function verifiedStepUp(
     app: ReturnType<typeof createApp>,
     bearer: string,
-    action: 'security-grant' | 'safeguard-update',
+    action: 'security-grant' | 'safeguard-update' | 'safeguards-update',
     payload: Record<string, unknown>,
     email: string,
 ): Promise<string> {
@@ -660,6 +660,76 @@ test('owner-only safeguard settings require independent step-up and take effect 
     );
 });
 
+test('batch safeguard Apply has one OTP, commits atomically and rejects stale compare-and-swap', async () => {
+    const app = createApp();
+    const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    assert.ok(principal);
+    const email = (await seedClaimedTestIronbro(principal.id)).email;
+    const { token } = await seedHumanTestSession(principal.id);
+    const bearer = 'Bearer ' + token;
+
+    const updates = [
+        { category: 'SEC', requireHumanApproval: false, expectedRequireHumanApproval: true },
+        { category: 'CDQ', requireHumanApproval: true, expectedRequireHumanApproval: false },
+    ];
+    const payload = { updates };
+    const noProof = await supertest(app)
+        .put('/api/web/security/safeguards')
+        .set('authorization', bearer)
+        .send(payload);
+    assert.equal(noProof.status, 403, 'one browser session never substitutes for human approval');
+
+    const proof = await verifiedStepUp(app, bearer, 'safeguards-update', payload, email);
+    const accepted = await supertest(app)
+        .put('/api/web/security/safeguards')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', proof)
+        .send(payload);
+    assert.equal(accepted.status, 200, JSON.stringify(accepted.body));
+    assert.equal(accepted.body.policies.find((p: { category: string }) => p.category === 'SEC').requireHumanApproval, false);
+    assert.equal(accepted.body.policies.find((p: { category: string }) => p.category === 'CDQ').requireHumanApproval, true);
+
+    const replay = await supertest(app)
+        .put('/api/web/security/safeguards')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', proof)
+        .send(payload);
+    assert.equal(replay.status, 403, 'batch OTP cannot be replayed');
+
+    // First update is fresh, second is stale. The first must NOT partially commit.
+    const stale = {
+        updates: [
+            { category: 'SEC', requireHumanApproval: true, expectedRequireHumanApproval: false },
+            { category: 'CDQ', requireHumanApproval: true, expectedRequireHumanApproval: false },
+        ],
+    };
+    const staleProof = await verifiedStepUp(app, bearer, 'safeguards-update', stale, email);
+    const rejected = await supertest(app)
+        .put('/api/web/security/safeguards')
+        .set('authorization', bearer)
+        .set('x-ironbro-human-stepup', staleProof)
+        .send(stale);
+    assert.equal(rejected.status, 409);
+    const after = await supertest(app).get('/api/web/security/safeguards').set('authorization', bearer);
+    assert.equal(after.body.policies.find((p: { category: string }) => p.category === 'SEC').requireHumanApproval, false);
+    assert.equal(after.body.policies.find((p: { category: string }) => p.category === 'CDQ').requireHumanApproval, true);
+
+    // A different or reordered payload cannot be authorized using the first OTP.
+    const invalid = await supertest(app)
+        .post('/api/web/security/step-up-challenges')
+        .set('authorization', bearer)
+        .send({ action: 'safeguards-update', payload: { updates: [updates[0], updates[0]] } });
+    assert.equal(invalid.status, 400, 'duplicate category never reaches email verification');
+
+    // Restore the defaults for isolation.
+    await updateSafeguardPolicy(principal.id, {
+        category: 'SEC', requireHumanApproval: true, expectedRequireHumanApproval: false,
+    });
+    await updateSafeguardPolicy(principal.id, {
+        category: 'CDQ', requireHumanApproval: false, expectedRequireHumanApproval: true,
+    });
+});
+
 test('disabling SEC does not grant a global withheld-context exemption', async () => {
     const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(principal);
@@ -688,10 +758,10 @@ test('disabling SEC does not grant a global withheld-context exemption', async (
 test('unclaimed agent cannot access or mutate human-owned safeguards', async () => {
     const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(principal);
-    const username = 'unclaimed-' + randomUUID().replaceAll('-', '');
+    const alias = 'unclaimed-' + randomUUID().replaceAll('-', '');
     await db.insert(Ironbros_Table).values({
         userId: principal.id,
-        username,
+        alias,
         displayName: 'Unclaimed Iron Bro',
     });
     await assert.rejects(

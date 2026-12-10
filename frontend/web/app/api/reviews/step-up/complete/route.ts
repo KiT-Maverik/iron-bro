@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     const fail = () =>
         NextResponse.redirect(
             new URL(
-                (flow?.action === 'safeguard-update' || flow?.action === 'anonymization-update'
+                (flow?.action === 'safeguard-update' || flow?.action === 'safeguards-update' || flow?.action === 'anonymization-update'
                     ? '/reviews/security'
                     : '/reviews') + '?notice=security-unavailable',
                 request.url,
@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
                 ),
             );
         }
-        if (flow.action === 'safeguard-update' || flow.action === 'anonymization-update') {
+        if (flow.action === 'safeguard-update' || flow.action === 'safeguards-update' || flow.action === 'anonymization-update') {
             const completed = await completeSettingsAction(
                 flow.action,
                 flow.payload,
