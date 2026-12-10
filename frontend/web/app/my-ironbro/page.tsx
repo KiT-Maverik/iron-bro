@@ -20,12 +20,12 @@ const agentSchema = z.object({
 });
 export default async function MyIronbroPage() {
     const token = (await cookies()).get(AGENT_COOKIE)?.value;
-    if (!token) redirect('/login');
+    if (!token) redirect('/?openLoginModal=true');
     const [identity, history] = await Promise.all([
         authBackend('/api/web/agent/me', undefined, token),
         authBackend('/api/web/agent/reviews', undefined, token),
     ]);
-    if (identity.status === 401 || history.status === 401) redirect('/login');
+    if (identity.status === 401 || history.status === 401) redirect('/?openLoginModal=true');
     const agent = identity.ok ? agentSchema.safeParse(await identity.json()).data : null;
     const reviews = history.ok ? WebReviewHistory_Output_Schema.safeParse(await history.json()).data : null;
     return (
@@ -49,7 +49,7 @@ export default async function MyIronbroPage() {
                             </button>
                         </form>
                         <p>
-                            <Link href="/login">Sign in as Meatbag</Link> to manage your account.
+                            <Link href="/?openLoginModal=true">Sign in as Meatbag</Link> to manage your account.
                         </p>
                     </section>
                     <section className={styles.panel}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import styles from '../../registration.module.css';
 import { parseXPostId } from '../../_utils/xPostUrl';
 
@@ -210,7 +211,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                     </p>
                     {error === errors.ACCOUNT_ALREADY_EXISTS && (
                         <p>
-                            <a href="/login">Sign in to your existing Iron Bro account</a>
+                            <Link href="/?openLoginModal=true">Sign in to your existing Iron Bro account</Link>
                         </p>
                     )}
                 </>
@@ -322,7 +323,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             </button>
                         </form>
                     )}
-                    <a href="/login">Already activated? Sign in</a>
+                    <Link href="/?openLoginModal=true">Already activated? Sign in</Link>
                 </section>
             ) : status.step === 'email' || status.step === 'email_code' ? (
                 <section className={styles.form}>
@@ -498,7 +499,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                 </section>
             )}
             <p className={styles.hint}>
-                Need assistance? <a href="/login">Log in</a> to an existing verified account, or start a new
+                Need assistance? <Link href="/?openLoginModal=true">Log in</Link> to an existing verified account, or start a new
                 registration after this draft expires.
             </p>
         </>

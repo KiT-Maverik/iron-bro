@@ -24,7 +24,7 @@ export default async function CompareReviewsPage({
             const response = await reviewWebFetch(
                 `/api/web/reviews/compare?left=${encodeURIComponent(left)}&right=${encodeURIComponent(right)}`,
             );
-            if (response.status === 401) redirect('/login');
+            if (response.status === 401) redirect('/?openLoginModal=true');
             if (response.ok) comparison = await parseReviewWebResponse(response, WebReviewComparison_Output_Schema);
             else
                 failure =

@@ -72,11 +72,11 @@ test('SSR verification failures fail closed rather than exposing account routes'
     assert.equal(await resolveNavigationIdentity({ agent: 'token' }, fail), 'anonymous');
 });
 
-test('modal form actions match Child #248 (native form POST / 303) rather than invented JSON endpoints', () => {
+test('modal login uses canonical JSON BFF endpoints', () => {
     assert.deepEqual(loginActions, {
-        otp: '/api/auth/login/email-start',
-        password: '/api/auth/login/password',
-        agent: '/api/auth/login/agent',
+        otp: '/api/auth/modal-otp/start',
+        password: '/api/auth/modal-login/password',
+        agent: '/api/auth/modal-login/agent',
     });
 });
 

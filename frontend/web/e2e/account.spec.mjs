@@ -39,7 +39,8 @@ test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner cre
     request,
 }) => {
     await page.goto('/account');
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\?openLoginModal=true$/);
+    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
     const anonymous = await request.get(siteOrigin + '/api/account/keys');
     expect(anonymous.status()).toBe(401);
     const noCookie = await request.post(siteOrigin + '/api/account/keys/generate', {
@@ -52,7 +53,8 @@ test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner cre
     await expect(page.getByRole('heading', { name: 'Test Iron Bro' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Manage API keys' })).toHaveCount(0);
     await page.goto('/account/api-keys');
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\?openLoginModal=true$/);
+    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
     expect((await stats(request)).keyCreates).toBe(0);
 });
 
@@ -156,9 +158,11 @@ test('password set/remove refreshes the owner-backed UI, real logout invalidates
     await page.getByRole('button', { name: 'Remove password' }).click();
     await expect(page.getByRole('heading', { name: 'Set optional password' })).toBeVisible();
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\?openLoginModal=true$/);
+    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
     await page.goto('/account');
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\?openLoginModal=true$/);
+    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
     const backend = await request.get(authOrigin + '/api/web/owner/me', {
         headers: { authorization: 'Bearer ' + ownerToken },
     });

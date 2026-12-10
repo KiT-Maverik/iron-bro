@@ -20,7 +20,7 @@ export default async function PrivateSetsPage({
         reviewWebFetch(`/api/web/private-sets${setId ? `?setId=${encodeURIComponent(setId)}` : ''}`),
         reviewWebFetch('/api/web/access'),
     ]);
-    if (response.status === 401) redirect('/login');
+    if (response.status === 401) redirect('/?openLoginModal=true');
     if (!response.ok)
         return (
             <ReviewShell title="Private sets">
