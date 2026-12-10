@@ -105,7 +105,7 @@ publicSignalDiscussionsRouter.get(
             getSignalComments({ ...input, visibility: 'public' }),
             listRevisions(input.signalId),
         ]);
-        return { ...discussion, revisions };
+        return { ...discussion, revisions, viewerCanPublishPublic: false };
     }),
 );
 
@@ -119,7 +119,7 @@ webSignalDiscussionsRouter.get(
             getSignalComments({ ...input, visibility: 'all' }, req.webUserId!),
             listRevisions(input.signalId),
         ]);
-        return { ...discussion, revisions };
+        return { ...discussion, revisions, viewerCanPublishPublic: Boolean(req.human) };
     }),
 );
 
@@ -174,9 +174,14 @@ webSignalDiscussionsRouter.post(
     },
     respond(async (req) => {
         const payload = CreateSignalComment_Input_Schema.parse(req.body);
-        const context = payload.visibility === 'public' ? await humanContext(req, payload) : null;
-        if (context) await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, context);
-        return createSignalComment(payload, req.webUserId!, payload.visibility === 'public', context?.humanOwnerId);
+        // The existing verified human owner session is sufficient for direct
+        // browser publication. Agent sessions must never inherit this permission:
+        // they still require the one-use public approval path in the MCP service.
+        const humanOwnerId =
+            payload.visibility === 'public' ? await currentVerifiedHumanOwnerId(req.webUserId!) : undefined;
+        if (payload.visibility === 'public' && (!req.human || req.human.meatbagId !== humanOwnerId))
+            throw new McpHttpError(403, 'HUMAN_OWNER_REQUIRED', 'Sign in as the verified human owner to publish.');
+        return createSignalComment(payload, req.webUserId!, Boolean(humanOwnerId), humanOwnerId);
     }),
 );
 webSignalDiscussionsRouter.post(

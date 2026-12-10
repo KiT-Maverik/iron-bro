@@ -224,7 +224,7 @@ export async function createSignalComment(
             throw new McpHttpError(
                 403,
                 'HUMAN_OWNER_CHANGED',
-                'Owner changed after OTP verification. Request fresh human confirmation.',
+                'Owner changed during public publication. Sign in again.',
             );
         // Serialize per-author retries before looking for a persisted key. This
         // prevents a concurrent retry from consuming the same one-use approval.

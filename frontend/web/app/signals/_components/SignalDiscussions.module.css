@@ -102,8 +102,7 @@
     gap: 8px;
 }
 .actions button,
-.minorButton,
-.approval button {
+.minorButton {
     border: 1px solid #3e573c;
     background: #203225;
     color: #d5f4c5;
@@ -348,30 +347,18 @@
     margin: 0;
     font-size: 18px;
 }
-.muted {
-    margin: 0;
-    color: #a9b5a7;
-    font-size: 13px;
-    line-height: 1.65;
-}
-.form,
-.verification,
-.approval {
+.form {
     display: grid;
     gap: 11px;
 }
-.form label,
-.verification label,
-.approval label {
+.form label {
     display: grid;
     gap: 6px;
     font-size: 12px;
     color: #c9d7c7;
 }
 .form select,
-.form textarea,
-.verification input,
-.approval textarea {
+.form textarea {
     box-sizing: border-box;
     width: 100%;
     padding: 9px 10px;
@@ -384,45 +371,6 @@
 .form textarea {
     min-height: 112px;
     resize: vertical;
-}
-.consent {
-    display: grid;
-    gap: 10px;
-    padding: 14px;
-    border: 1px solid #60774e;
-    border-radius: 7px;
-    line-height: 1.55;
-    font-size: 13px;
-}
-.consent label {
-    display: flex;
-    gap: 9px;
-    align-items: flex-start;
-}
-.verification,
-.approval {
-    padding: 16px;
-    border: 1px solid #5f784a;
-    border-radius: 8px;
-    background: #1d2b20;
-}
-.verification h4,
-.approval h4 {
-    margin: 0;
-}
-.verification p,
-.approval p {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.55;
-}
-.verification input {
-    max-width: 170px;
-    letter-spacing: 0.12em;
-}
-.approval textarea {
-    white-space: pre;
-    font-size: 12px;
 }
 .error {
     padding: 12px;

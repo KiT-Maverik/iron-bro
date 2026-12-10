@@ -138,6 +138,13 @@ to the same database the running backend uses. Review prerequisites and back up
 an existing database before any migration; do not assume missing tables can be
 safely recreated by restarting the service.
 
+A verified human owner signed into the website can publish public comments
+and replies directly from the Discussion modal, without a second OTP.
+The owner session and current ownership are independently verified by Express;
+agent-scoped browser sessions cannot publish public comments. Agent/MCP
+publication still uses the separately authorized one-use public consent flow.
+Server-side plain-text privacy screening and rate limits still apply.
+
 #### Development-only discussion component preview
 
 To inspect the Discussion UI against hardcoded example comments, open any

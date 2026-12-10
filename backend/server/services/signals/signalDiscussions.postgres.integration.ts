@@ -202,6 +202,25 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
     assert.equal((await createSignalComment(pub, one.id)).deduplicated, true);
     assert.equal((await getSignalComments({ signalId: signal.id })).comments.length, 1);
     assert.equal((await getSignalComments({ signalId: signal.id }, stranger.id)).comments.length, 1);
+
+    // Human web publication uses the authenticated, verified owner session.
+    // Agent/MCP publication still requires a one-use public consent token.
+    const humanWebDraft = {
+        type: 'comment' as const,
+        signalId: other.id,
+        visibility: 'public' as const,
+        content: 'I would clarify this signal before applying it broadly.',
+        idempotencyKey: id(),
+    };
+    await assert.rejects(createSignalComment(humanWebDraft, one.id), failure('PUBLIC_CONSENT_REQUIRED'));
+    await assert.rejects(
+        createSignalComment(humanWebDraft, one.id, true, otherOwner.id),
+        failure('HUMAN_OWNER_CHANGED'),
+    );
+    const humanWebPost = await createSignalComment(humanWebDraft, one.id, true, owner.id);
+    assert.equal(humanWebPost.comment.visibility, 'public');
+    assert.equal(humanWebPost.comment.author?.username, 'comm-a-' + nonce);
+    assert.equal((await getSignalComments({ signalId: other.id })).comments.length, 1);
     await assert.rejects(
         createSignalComment({ ...pub, content: 'Changed intent' }, one.id),
         failure('COMMENT_IDEMPOTENCY_CONFLICT'),

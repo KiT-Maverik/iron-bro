@@ -9,7 +9,6 @@ import type {
     DiscussionRevision,
     DiscussionSort,
     DiscussionVisibility,
-    PendingDiscussionApproval,
 } from './discussionTypes';
 import { DISCUSSION_PAGE_SIZE } from './discussionTypes';
 import { flattenDiscussionThreads } from './discussionThreads';
@@ -30,7 +29,6 @@ type Sort = DiscussionSort;
 type Comment = DiscussionComment;
 type Revision = DiscussionRevision;
 type PostResponse = { code?: string; message?: string };
-type PendingApproval = PendingDiscussionApproval;
 const LIMIT = DISCUSSION_PAGE_SIZE;
 
 async function readJson<T>(response: Response): Promise<T> {
@@ -67,6 +65,7 @@ export function SignalDiscussions({
     const [revisions, setRevisions] = useState<Revision[]>(initialDiscussion?.revisions ?? []);
     const [cursor, setCursor] = useState<string | null>(initialDiscussion?.nextCursor ?? null);
     const [authenticated, setAuthenticated] = useState(initialDiscussion?.viewerAuthenticated ?? false);
+    const [canPublishPublic, setCanPublishPublic] = useState(initialDiscussion?.viewerCanPublishPublic ?? false);
     // First-page comments arrive with SSR. Revalidate only when the user changes
     // a filter or requests a refresh; avoid a redundant Strict Mode effect fetch.
     const fetchInBrowser = useRef(initialDiscussion === null);
@@ -82,10 +81,6 @@ export function SignalDiscussions({
     const [content, setContent] = useState('');
     const [visibility, setVisibility] = useState<Visibility>('private');
     const [replyTo, setReplyTo] = useState<Comment | null>(null);
-    const [agentApproval, setAgentApproval] = useState(false);
-    const [pending, setPending] = useState<PendingApproval | null>(null);
-    const [otp, setOtp] = useState('');
-    const [approval, setApproval] = useState<{ token: string; payload: CreateSignalComment_Input } | null>(null);
     const [intentKey, setIntentKey] = useState('');
     const [pendingDelete, setPendingDelete] = useState<Comment | null>(null);
     const [deleteError, setDeleteError] = useState('');
@@ -111,6 +106,7 @@ export function SignalDiscussions({
                 setCursor(result.nextCursor);
                 setRevisions(result.revisions);
                 setAuthenticated(result.viewerAuthenticated);
+                setCanPublishPublic(result.viewerCanPublishPublic);
             })
             .catch(() => {
                 if (!controller.signal.aborted) setError('Could not load comments. Please try again.');
@@ -178,21 +174,14 @@ export function SignalDiscussions({
         setActionError('');
         setContent('');
         setReplyTo(null);
-        setPending(null);
-        setOtp('');
-        setApproval(null);
         setIntentKey(crypto.randomUUID());
     }
     function startReply(comment: Comment) {
         setComposerOpen(true);
         setReplyTo(comment);
         setContent('');
-        setVisibility(comment.visibility);
-        setAgentApproval(false);
+        setVisibility(canPublishPublic ? comment.visibility : 'private');
         setActionError('');
-        setPending(null);
-        setOtp('');
-        setApproval(null);
         setIntentKey(crypto.randomUUID());
     }
     function startNewThread() {
@@ -200,11 +189,7 @@ export function SignalDiscussions({
         setReplyTo(null);
         setContent('');
         setVisibility('private');
-        setAgentApproval(false);
         setActionError('');
-        setPending(null);
-        setOtp('');
-        setApproval(null);
         setIntentKey(crypto.randomUUID());
     }
 
@@ -219,51 +204,14 @@ export function SignalDiscussions({
         if (discussionDemo || !content.trim() || busy) return;
         setActionError('');
         setBusy(true);
-        const payload = draftPayload();
         try {
-            if (visibility === 'public') {
-                const challenge = await post<{ challengeId: string }>('challenge', { payload });
-                setPending({ payload, challengeId: challenge.challengeId, agentApproval });
-                setOtp('');
-            } else {
-                await post('create', payload);
-                clearDraft();
-                reload();
-            }
+            // Public posts are authorized by the verified human owner session.
+            // Agent-scoped sessions cannot take the human browser shortcut.
+            await post('create', draftPayload());
+            clearDraft();
+            reload();
         } catch (cause) {
             setActionError(cause instanceof Error ? cause.message : 'Could not submit comment.');
-        } finally {
-            setBusy(false);
-        }
-    }
-    async function verifyHuman(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        if (discussionDemo || !pending || busy) return;
-        setActionError('');
-        setBusy(true);
-        try {
-            const verified = await post<{ stepUpToken: string }>('verify', {
-                payload: pending.payload,
-                challengeId: pending.challengeId,
-                code: otp,
-            });
-            if (pending.agentApproval) {
-                const approved = await post<{ publicConsentToken: string }>(
-                    'approve',
-                    pending.payload,
-                    verified.stepUpToken,
-                );
-                setApproval({ token: approved.publicConsentToken, payload: pending.payload });
-                setPending(null);
-                setOtp('');
-                setContent('');
-            } else {
-                await post('create', pending.payload, verified.stepUpToken);
-                clearDraft();
-                reload();
-            }
-        } catch (cause) {
-            setActionError(cause instanceof Error ? cause.message : 'Verification or publication failed.');
         } finally {
             setBusy(false);
         }
@@ -425,13 +373,10 @@ export function SignalDiscussions({
                 >
                     <DiscussionComposer
                         authenticated={authenticated}
+                        canPublishPublic={canPublishPublic}
                         replyTo={replyTo}
                         content={content}
                         visibility={visibility}
-                        agentApproval={agentApproval}
-                        otp={otp}
-                        pending={pending}
-                        approval={approval}
                         busy={busy}
                         readOnly={discussionDemo}
                         onContentChange={(next) => {
@@ -442,19 +387,8 @@ export function SignalDiscussions({
                             setVisibility(next);
                             setIntentKey(crypto.randomUUID());
                         }}
-                        onAgentApprovalChange={setAgentApproval}
-                        onOtpChange={setOtp}
                         onSubmit={(event) => void submitDraft(event)}
-                        onVerify={(event) => void verifyHuman(event)}
                         onCancel={clearDraft}
-                        onCancelVerification={() => {
-                            setPending(null);
-                            setOtp('');
-                        }}
-                        onDismissApproval={() => {
-                            setApproval(null);
-                            setIntentKey(crypto.randomUUID());
-                        }}
                     />
                     {actionError && (
                         <p role="alert" className={styles.error}>

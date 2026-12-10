@@ -59,5 +59,9 @@ async function parseDiscussion(response: Response, authenticated: boolean): Prom
         (parsed.nextCursor !== null && typeof parsed.nextCursor !== 'string')
     )
         return null;
-    return { ...(data as Omit<DiscussionResponse, 'viewerAuthenticated'>), viewerAuthenticated: authenticated };
+    return {
+        ...(data as Omit<DiscussionResponse, 'viewerAuthenticated' | 'viewerCanPublishPublic'>),
+        viewerAuthenticated: authenticated,
+        viewerCanPublishPublic: authenticated && parsed.viewerCanPublishPublic === true,
+    };
 }
