@@ -571,7 +571,7 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
     const stepupStart = await supertest(app)
         .post('/api/web/owner/stepup/start')
         .set('authorization', 'Bearer ' + ownerBearer)
-        .send({});
+        .send({ scopes: ['api-key:rotate'] });
     assert.equal(stepupStart.status, 200, JSON.stringify(stepupStart.body));
     assert.equal(await dispatchPendingAuthMail(), 1);
     assert.match(emailCode, /^[0-9]{8}$/);
