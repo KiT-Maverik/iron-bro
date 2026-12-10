@@ -40,7 +40,7 @@ backend, the sitemap walks the **canonical public `listSignals` API** across
 the 22 categories with its 50-record cursor pages, deduplicates cross-category
 IDs, and adds `/signals/{id}` for **only published DB records**. Public signal-set APIs also supply `/sets/{id}` URLs. Personal reporter profile and Hall of Fame pages are retired. It refreshes
 hourly. An unavailable backend or unconfigured API origin leaves just the
-stable static pages; it never substitutes Markdown draft records or MSW
+stable static pages; it never substitutes Markdown draft records or fabricated
 fixtures. The current sitemap supports up to 50,000 URLs; growth beyond that
 needs a sitemap split.
 
@@ -48,50 +48,18 @@ The homepage is already a statically rendered Server Component. It has a page-sp
 
 Run `npm run -w @iron-bro/web test:seo`, followed by typecheck, lint and the Next.js build. Against a deployed **production** site with a reachable public Express backend, run `SEO_SMOKE_BASE_URL=https://your-site npm run -w @iron-bro/web test:seo:smoke`. To check detail HTML too, set `SEO_SMOKE_SIGNAL_PATH`, `SEO_SMOKE_BOOK_PATH`, and `SEO_SMOKE_SET_PATH` to real published URLs. This makes HTTP requests and inspects raw HTML without executing JavaScript.
 
-## Development API mocking (MSW)
+## Local development
 
-The public signal pages can run **without Express or PostgreSQL** using the
-development-only Mock Service Worker. No production API logic or TanStack hooks
-are replaced. The handlers intercept the same `@iron-bro/api` HTTP GET requests that
-the real client sends and validate responses using `@iron-bro/contracts/api`.
+Copy `frontend/web/.env.example` to `frontend/web/.env.local` and configure
+`NEXT_PUBLIC_API_BASE_URL` and `IRON_BRO_BACKEND_URL` to the running Express backend.
+Install dependencies from the repository root with `npm ci`, build the shared
+workspace packages with `npm run app:build:dependencies`, and start the web app with
+`npm run -w @iron-bro/web app:start:dev`.
 
-Copy `frontend/web/.env.example` to `frontend/web/.env.local`:
-
-```dotenv
-NEXT_PUBLIC_API_BASE_URL=http://localhost:4000
-NEXT_PUBLIC_ENABLE_MSW=true
-```
-
-Install dependencies once from the repository root with `npm ci`, then run
-`npm run -w @iron-bro/web dev`. The web dev script first builds the internal
-DB, contracts, API and API-hooks packages, then starts Next.js. You do **not**
-need to start the backend. Avoid invoking `next dev` directly after a clean
-checkout: that bypasses the required workspace build.
-The example API URL is required because the existing public API client builds
-absolute URLs before calling `fetch`; MSW intercepts the outgoing requests.
-When `NEXT_PUBLIC_ENABLE_MSW` is absent or not `true`, requests go to the real Express backend. Production builds ignore this flag entirely. During local browser-MSW development, server-side catalog prefetch is intentionally skipped because the worker cannot intercept Node.js HTTP requests; the normal client hooks load the mock fixtures.
-
-- `mocks/handlers.ts` implements category/limit/cursor filtering, full signal
-  details and the same 400/404 JSON errors as the public API.
-- `mocks/fixtures/*.ts` contains a **small, explicitly selected sample** of
-  actual Markdown records from `signals/` (including SE-018 and AR-023),
-  normalized to the public wire contract. This is not an automatically synced
-  or complete representation of the database. Unrepresented categories show
-  the empty state.
-- `app/_components/MockingGate.tsx` starts the worker before rendering any
-  TanStack Query consumers, preventing requests escaping to the offline backend.
-  A mock startup failure is visible instead of silently falling back to live
-  calls. Unhandled requests pass through as usual.
-- `public/mockServiceWorker.js` is the unmodified MSW 2.15.0 generated worker,
-  committed alongside the pinned `msw` development dependency. If upgrading
-  MSW, run `npm run -w @iron-bro/web msw:init` to regenerate that file and
-  review its diff. Do not hand-edit the generated worker.
-
-Validate the mocked transport using
-`npm run -w @iron-bro/web test:mocks`; it runs through the production public
-API client with `msw/node` against the same handlers, no server or database.
-This is a development/demo convenience, not evidence that records have been
-published or confirmed.
+The browser and Next.js server use the real API. When Express or its database
+is unavailable, requests surface an error rather than returning fabricated data.
+Browser integration tests use a separate test-only backend fixture; it is not
+loaded by the application during normal development.
 
 ## Public signal catalog (TanStack Query)
 
