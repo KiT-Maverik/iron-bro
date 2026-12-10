@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { signalCategoryCodeValues, signalCategoryLabels } from '@iron-bro/db/safe';
 import {
     WebAnonymizationPreference_Response_Schema,
     WebSafeguardPolicies_Response_Schema,
 } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
-import { SuperuserProvider } from '../../account/_components/SuperuserProvider';
+import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
+import { accessQueryKey } from '../../account/_lib/accessQueryKey';
 import { accountAccessSchema, getOwner, ownerData } from '../../account/_lib/server';
 import { Toast } from '../../_components/Toast';
 import { Note } from '../../_components/Note';
@@ -27,62 +27,33 @@ export default async function PrivacyAndSecurityPage({
     searchParams: Promise<{ notice?: string }>;
 }) {
     const { notice } = await searchParams;
-    // TEMPORARY (PR #270): force the existing frontend-only QA fixtures on this route,
-    // regardless of backend service configuration or deployment environment.
-    // REMOVE this override and all preview behavior before merging.
-    const preview = true;
-
-    let ownerAccess;
+    await getOwner();
+    const [ownerAccess, anonymizationResponse, safeguardsResponse] = await Promise.all([
+        ownerData('access', accountAccessSchema),
+        reviewWebSettingsFetch('/api/web/privacy/anonymization'),
+        reviewWebSettingsFetch('/api/web/security/safeguards'),
+    ]);
     let setting = null;
     let policies = null;
-    if (preview) {
-        // All fixtures are synthetic: this branch must not read or write account data.
-        ownerAccess = accountAccessSchema.parse({
-            tier: 'the-high-ground',
-            restrictionExpiresAt: null,
-            superuserExpiresAt: null,
-            superuserScopes: [],
-        });
-        setting = WebAnonymizationPreference_Response_Schema.parse({
-            ironbroId: '11111111-1111-4111-8111-111111111111',
-            autoAnonymizeAfterHours: null,
-            upcomingClosedReviews: [],
-        });
-        policies = WebSafeguardPolicies_Response_Schema.parse({
-            ironbroId: '11111111-1111-4111-8111-111111111111',
-            policies: signalCategoryCodeValues.map((category) => ({
-                category,
-                label: signalCategoryLabels[category],
-                defaultRequireHumanApproval: category === 'SEC',
-                requireHumanApproval: category === 'SEC',
-                override: null,
-            })),
-        });
-    } else {
-        await getOwner();
-        ownerAccess = await ownerData('access', accountAccessSchema);
-        const [anonymizationResponse, safeguardsResponse] = await Promise.all([
-            reviewWebSettingsFetch('/api/web/privacy/anonymization'),
-            reviewWebSettingsFetch('/api/web/security/safeguards'),
-        ]);
-        if (anonymizationResponse?.ok) {
-            try {
-                setting = WebAnonymizationPreference_Response_Schema.parse(await anonymizationResponse.json());
-            } catch {
-                setting = null;
-            }
-        }
-        if (safeguardsResponse?.ok) {
-            try {
-                policies = WebSafeguardPolicies_Response_Schema.parse(await safeguardsResponse.json());
-            } catch {
-                policies = null;
-            }
+    if (anonymizationResponse?.ok) {
+        try {
+            setting = WebAnonymizationPreference_Response_Schema.parse(await anonymizationResponse.json());
+        } catch {
+            setting = null;
         }
     }
+    if (safeguardsResponse?.ok) {
+        try {
+            policies = WebSafeguardPolicies_Response_Schema.parse(await safeguardsResponse.json());
+        } catch {
+            policies = null;
+        }
+    }
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(accessQueryKey, ownerAccess);
 
     return (
-        <SuperuserProvider initial={ownerAccess} previewMode={preview}>
+        <HydrationBoundary state={dehydrate(queryClient)}>
             <ReviewShell>
             {notice === 'anonymization-updated' && (
                 <p role="status" className={styles.success}>
@@ -97,7 +68,7 @@ export default async function PrivacyAndSecurityPage({
             )}
             <section className={styles.panel}>
                 {setting ? (
-                    <AnonymizationPreference setting={setting} demo={preview} />
+                    <AnonymizationPreference setting={setting} />
                 ) : (
                     <>
                         <h2>Automatic review anonymization</h2>
@@ -111,7 +82,7 @@ export default async function PrivacyAndSecurityPage({
             </section>
             <section className={styles.panel}>
                 {policies ? (
-                    <SafeguardSettings policies={policies.policies} demo={preview} />
+                    <SafeguardSettings policies={policies.policies} />
                 ) : (
                     <>
                         <h2>Finding submission safeguards</h2>
@@ -124,6 +95,6 @@ export default async function PrivacyAndSecurityPage({
                 )}
             </section>
             </ReviewShell>
-        </SuperuserProvider>
+        </HydrationBoundary>
     );
 }
