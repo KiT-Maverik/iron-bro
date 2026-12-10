@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { loadOwnerSettingsResponse } from './settingsResponse';
 import { OWNER_COOKIE, AGENT_COOKIE } from '../../api/auth/_lib/session';
+import { qaReviewCookieName, qaReviewGet, qaOwnerToken, useQaBackend } from '../../_lib/qaBackend';
 
 /** Shared first-party backend fetch with an explicit bearer, never a URL token. */
 function fetchReviewWithBearer(path: string, token: string, init?: RequestInit): Promise<Response> {
@@ -26,7 +27,7 @@ function fetchReviewWithBearer(path: string, token: string, init?: RequestInit):
 export async function reviewWebFetch(path: string, init?: RequestInit): Promise<Response> {
     if (!path.startsWith('/api/web/')) throw new Error('Invalid review API path');
     const jar = await cookies();
-    const token = jar.get(OWNER_COOKIE)?.value ?? jar.get(AGENT_COOKIE)?.value;
+    const token = jar.get(OWNER_COOKIE)?.value ?? jar.get(AGENT_COOKIE)?.value ?? qaOwnerToken();
     if (!token) redirect('/?openLoginModal=true');
     return fetchReviewWithBearer(path, token, init);
 }
@@ -34,6 +35,10 @@ export async function reviewWebFetch(path: string, init?: RequestInit): Promise<
 /** Settings: login redirect/401 is OUTSIDE the catch for true network failures. */
 export async function reviewWebSettingsFetch(path: string): Promise<Response | null> {
     if (!path.startsWith('/api/web/')) throw new Error('Invalid review API path');
+    if (useQaBackend()) {
+        const jar = await cookies();
+        return qaReviewGet(path, jar.get(qaReviewCookieName)?.value);
+    }
     return loadOwnerSettingsResponse(
         async () => (await cookies()).get(OWNER_COOKIE)?.value,
         (token) => fetchReviewWithBearer(path, token),
