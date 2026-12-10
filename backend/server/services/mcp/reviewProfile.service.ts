@@ -164,7 +164,7 @@ export async function saveReviewProfile(
         ];
         if (links.length) await tx.insert(ReviewProfileSets_Table).values(links);
         const config = reviewProfileConfigFromRow(saved, [...setIds].sort());
-        return { profile: toProfile(saved, config) } satisfies SaveReviewProfile_Output;
+        return { profile: { ...toProfile(saved), config } } satisfies SaveReviewProfile_Output;
     });
 }
 
