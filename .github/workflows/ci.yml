@@ -167,6 +167,7 @@ jobs:
               run: |
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateIronbroOwnership.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewProfileGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installDeliveryOwnershipGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
