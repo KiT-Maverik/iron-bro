@@ -40,11 +40,13 @@ const create = z
             .regex(ironbroProfileConstraints.username.regex),
         displayName: z
             .string()
-            .trim()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
+            .transform((value) => value.trim())
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
         bio: z
             .string()
-            .trim()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value.trim())
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
             .optional(),
         email: z.email().max(254),
