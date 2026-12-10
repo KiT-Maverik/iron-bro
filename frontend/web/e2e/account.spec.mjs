@@ -570,19 +570,32 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
         'Use review default (10)', '10 signals', '20 signals', '30 signals', '40 signals', '50 signals',
     ]);
     await expect(profileForm).toHaveCSS('max-width', 'none');
+    await expect(profileForm).toHaveAttribute('id', 'create-review-profile-form');
+    const createButton = page.getByRole('button', { name: 'Create profile' });
+    await expect(createButton).toBeVisible();
+    await expect(createButton).toHaveAttribute('form', 'create-review-profile-form');
+    await expect(createButton).toHaveAttribute('type', 'submit');
+    await expect(createButton).toHaveCSS('min-height', '34px');
+    const controls = createButton.locator('xpath=../..');
     const formBounds = await profileForm.boundingBox();
+    const controlsBounds = await controls.boundingBox();
     expect(formBounds).not.toBeNull();
-    expect(formBounds.width).toBeGreaterThan(900);
+    expect(controlsBounds).not.toBeNull();
+    expect(Math.abs(formBounds.width - controlsBounds.width)).toBeLessThan(2);
+    const createBounds = await createButton.boundingBox();
+    const backBounds = await page.getByRole('link', { name: 'Back to Review Profiles' }).boundingBox();
+    expect(createBounds).not.toBeNull();
+    expect(backBounds).not.toBeNull();
+    expect(createBounds.x + createBounds.width).toBeLessThan(backBounds.x);
+    const nameField = profileForm.getByRole('textbox', { name: 'Profile name' });
+    await expect(nameField).toHaveAttribute('required', '');
+    await expect(profileForm.locator('label').filter({ has: nameField }).locator('[aria-hidden="true"]')).toHaveText('*');
     const strategyBounds = await sampling.getByRole('combobox', { name: 'Default sampling strategy' }).boundingBox();
     const sizeBounds = await batchSize.boundingBox();
     expect(strategyBounds).not.toBeNull();
     expect(sizeBounds).not.toBeNull();
     expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
     await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
-    const createButton = page.getByRole('button', { name: 'Create profile' });
-    await expect(createButton).toBeVisible();
-    await expect(createButton).toHaveCSS('justify-self', 'center');
-    await expect(createButton).toHaveCSS('min-height', '34px');
     await expect(page.getByRole('navigation', { name: 'Reviews' })
         .getByRole('link', { name: 'Review Profiles' })).toHaveAttribute('aria-current', 'page');
 });
