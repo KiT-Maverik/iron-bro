@@ -82,6 +82,9 @@
     width: fit-content;
     max-width: 100%;
 }
+.reviewProfileRequired {
+    color: #ffbca8;
+}
 .reviewProfileEditTitle {
     margin: 0 0 14px;
     color: #edf3ec;
