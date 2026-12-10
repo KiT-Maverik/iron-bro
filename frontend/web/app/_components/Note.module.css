@@ -24,6 +24,17 @@
     font-weight: 700;
 }
 
+.error {
+    border-color: #824439;
+    border-left-color: #ff9c84;
+    background: #2b1b1b;
+    color: #f1d4cb;
+}
+
+.error .title {
+    color: #ffbca8;
+}
+
 .warning .title {
     color: #f1c98e;
 }
