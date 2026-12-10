@@ -49,13 +49,13 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
         const timeout = window.setTimeout(() => {
             void (async () => {
                 try {
-                    const response = await fetch('/api/ironbro/name/check', {
+                    const response = await fetch('/api/ironbro/alias/check', {
                         method: 'POST',
                         headers: { 'content-type': 'application/json' },
                         credentials: 'same-origin',
                         cache: 'no-store',
                         signal: controller.signal,
-                        body: JSON.stringify({ name: alias }),
+                        body: JSON.stringify({ alias }),
                     });
                     if (!response.ok) return;
                     const result: unknown = await response.json();

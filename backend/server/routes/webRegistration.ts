@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
-import { Ironbros_Table, ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliass } from '@iron-bro/db/restricted';
+import { Ironbros_Table, ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/restricted';
 import { db } from '../lib/postgres.js';
 import { authenticateMcpService } from './mcp/authenticateMcp.js';
 import { requireAuthClientBudget } from './authClientBudget.js';
@@ -53,7 +53,7 @@ const create = z
         idempotencyKey: z.uuid(),
     })
     .strict();
-const ironbroNameCheck = z.object({ name: create.shape.alias }).strict();
+const ironbroAliasCheck = z.object({ alias: create.shape.alias }).strict();
 const send = access.extend({ email: z.email().max(254), idempotencyKey: z.uuid() });
 const verifyEmail = access.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid() });
 const status = access.extend({
@@ -171,12 +171,12 @@ webRegistrationRouter.post(
     }),
 );
 webRegistrationRouter.post(
-    '/api/web/ironbro/name/check',
+    '/api/web/ironbro/alias/check',
     authenticateMcpService,
     endpoint(
-        ironbroNameCheck,
+        ironbroAliasCheck,
         async (raw, req) => {
-            const { name } = ironbroNameCheck.parse(raw);
+            const { alias } = ironbroAliasCheck.parse(raw);
             // A verified owner's current alias is available to that owner.
             // Registration remains anonymous; the optional owner credential can
             // only come from the Next.js BFF's HttpOnly session cookie.
@@ -190,11 +190,11 @@ webRegistrationRouter.post(
                     throw new McpHttpError(401, 'HUMAN_OWNER_REQUIRED', 'Invalid owner session');
                 }
             }
-            if (reservedIronbroAliass.some((reserved) => reserved === name)) return { available: false };
+            if (reservedIronbroAliases.some((reserved) => reserved === alias)) return { available: false };
             const [existing] = await db
                 .select({ ownerMeatbagId: Ironbros_Table.ownerMeatbagId })
                 .from(Ironbros_Table)
-                .where(eq(Ironbros_Table.alias, name))
+                .where(eq(Ironbros_Table.alias, alias))
                 .limit(1);
             // This is a non-reserving hint. The unique index wins all races.
             return { available: !existing || (ownerId !== undefined && existing.ownerMeatbagId === ownerId) };

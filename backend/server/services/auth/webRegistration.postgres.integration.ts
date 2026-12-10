@@ -437,15 +437,15 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
     const alias = randomUser();
     const email = alias + '@example.test';
     // A guest checks the same Iron Bro name endpoint, without account identity.
-    const checkName = (name: string, ownerToken?: string) =>
+    const checkAlias = (alias: string, ownerToken?: string) =>
         supertest(app)
-            .post('/api/web/ironbro/name/check')
+            .post('/api/web/ironbro/alias/check')
             .set({ ...headers, ...(ownerToken ? { authorization: 'Bearer ' + ownerToken } : {}) })
-            .send({ name });
-    assert.equal((await checkName(alias)).body.available, true);
-    assert.equal((await checkName('admin')).body.available, false);
-    assert.equal((await checkName('invalid name')).status, 400);
-    assert.equal((await supertest(app).post('/api/web/ironbro/name/check').send({ name: alias })).status, 401);
+            .send({ alias });
+    assert.equal((await checkAlias(alias)).body.available, true);
+    assert.equal((await checkAlias('admin')).body.available, false);
+    assert.equal((await checkAlias('invalid alias')).status, 400);
+    assert.equal((await supertest(app).post('/api/web/ironbro/alias/check').send({ alias })).status, 401);
 
     const access = await createDraft(alias, email);
     const proof = await completeVerification(access, email);
@@ -456,12 +456,12 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
     const ownerBearer = activation.body.session.token as string;
     const ironbroId = activation.body.ironbroId as string;
 
-    assert.deepEqual((await checkName(alias)).body, { available: false }, 'Guest sees an existing name as taken');
-    assert.deepEqual((await checkName(alias, ownerBearer)).body, { available: true }, 'Owner can retain its own name');
-    assert.deepEqual((await checkName('admin', ownerBearer)).body, { available: false });
-    assert.deepEqual((await checkName(randomUser(), ownerBearer)).body, { available: true });
+    assert.deepEqual((await checkAlias(alias)).body, { available: false }, 'Guest sees an existing name as taken');
+    assert.deepEqual((await checkAlias(alias, ownerBearer)).body, { available: true }, 'Owner can retain its own name');
+    assert.deepEqual((await checkAlias('admin', ownerBearer)).body, { available: false });
+    assert.deepEqual((await checkAlias(randomUser(), ownerBearer)).body, { available: true });
     assert.equal(
-        (await checkName(alias, 'ibh_' + 'x'.repeat(43))).status,
+        (await checkAlias(alias, 'ibh_' + 'x'.repeat(43))).status,
         401,
         'An invalid bearer cannot be treated as a guest',
     );

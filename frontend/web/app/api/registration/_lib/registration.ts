@@ -51,7 +51,7 @@ export async function privateWebBackend(
     });
 }
 
-/** Registration-only adapter; name availability has its own /ironbro/name/check path. */
+/** Registration-only adapter; alias availability has its own /ironbro/alias/check path. */
 export function registrationBackend(
     path: string,
     body: unknown,

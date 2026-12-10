@@ -310,8 +310,8 @@ const server = createServer(async (req, res) => {
             expiresAt: registration.expiresAt,
         });
     }
-    if (req.url === '/api/web/ironbro/name/check') {
-        return respond(res, 200, { available: input.name !== 'taken-name' });
+    if (req.url === '/api/web/ironbro/alias/check') {
+        return respond(res, 200, { available: input.alias !== 'taken-name' });
     }
     if (req.url?.startsWith('/api/web/registration/')) {
         if (!verifiedAccess(input)) return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
