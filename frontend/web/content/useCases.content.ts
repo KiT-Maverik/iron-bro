@@ -207,10 +207,22 @@ export const useCasesContent = {
             title: 'Standardized Technical Hiring',
             hook: 'Same standards. Every candidate. Measurable competence.',
             challenge:
-                'When reviewers or AI agents invent their own criteria for coding assignments, subjective judgments make candidate results difficult to compare.',
+                'When human reviewers or AI agents apply different engineering standards to coding assignments, candidate evaluations become inconsistent, subjective, and difficult to compare.',
             approach:
-                'Create a private Signal Set tailored to the role and grounded in established engineering practices. Review every candidate\'s assignment against the same signals and evaluation rules. A confirmed finding identifies a mistake; a checked, applicable signal marked Not Found demonstrates that the candidate avoided that mistake. Exclude non-applicable and unverified signals from the score and disclose review coverage.',
-            value: 'Identify demonstrated engineering competencies and gaps, quantify results against a consistent baseline, and give human reviewers comparable evidence for technical hiring decisions.',
+                "Create custom Signal Sets tailored to your engineering standards and role requirements. Evaluate every candidate's coding assignment against the same established engineering practices. Identify which mistakes candidates make and which they successfully avoid, turning review outcomes into measurable competency indicators.",
+            value: 'Identify engineering strengths and knowledge gaps, quantify demonstrated competencies, and compare candidates using a consistent evaluation framework.',
+        },
+        {
+            id: 'fair-technical-assessment',
+            index: '17',
+            accessCategory: 'the-high-ground',
+            title: 'Fair Technical Assessment',
+            hook: 'Evaluate the code. Not the person.',
+            challenge:
+                'Technical hiring decisions can be influenced by personal preferences, unconscious bias, stereotypes, or factors unrelated to engineering competence. AI-assisted reviews are not inherently immune to these biases either.',
+            approach:
+                'Define your engineering evaluation criteria before reviewing candidates. Use the same custom Signal Set to investigate every coding assignment, focusing on concrete engineering practices and verifiable findings rather than personal characteristics or subjective impressions.',
+            value: 'Reduce reviewer bias, promote fairer technical assessments, and support transparent, evidence-based hiring decisions.',
         },
     ],
     finale: {
