@@ -108,9 +108,9 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
         else if (value) projectContext[facet] = commaValues(value);
     }
     const styles = commaValues(text(form, 'architectureStyles'));
-    const category = optional(text(form, 'category'));
-    const area = optional(text(form, 'area'));
-    const setId = optional(text(form, 'setId'));
+    const categories = form.getAll('categories').map(String);
+    const areas = form.getAll('areas').map(String);
+    const setIds = form.getAll('setIds').map(String);
     const defaultMode = optional(text(form, 'defaultMode'));
     const batchSize = optional(text(form, 'defaultBatchSize'));
     const body = {
@@ -118,9 +118,9 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
         name: text(form, 'name'),
         description: optional(text(form, 'description')) ?? null,
         config: {
-            ...(category ? { category } : {}),
-            ...(area ? { area } : {}),
-            ...(setId ? { setId } : {}),
+            ...(categories.length ? { categories } : {}),
+            ...(areas.length ? { areas } : {}),
+            ...(setIds.length ? { setIds } : {}),
             ...(styles.length ? { architectureStyles: styles } : {}),
             ...(Object.keys(projectContext).length ? { projectContext } : {}),
             ...(defaultMode ? { defaultMode } : {}),
