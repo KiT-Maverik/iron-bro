@@ -230,7 +230,7 @@ export async function createFrozenReviewSelection(
                     if (!savedProfile)
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
-                const config = savedProfile ? parseStoredReviewProfileConfig(savedProfile.config) : undefined;
+                const config = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
                 // Explicit start_review batchSize wins over the shared saved batch-size default.
                 const effectiveBatchSize =
                     input.batchSize === undefined ? parseBatchSize(config?.defaultBatchSize) : batchSize;
