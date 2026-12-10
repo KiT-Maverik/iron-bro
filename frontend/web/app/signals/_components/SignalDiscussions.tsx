@@ -12,7 +12,6 @@ import type {
 } from './discussionTypes';
 import { DISCUSSION_PAGE_SIZE } from './discussionTypes';
 import { flattenDiscussionThreads } from './discussionThreads';
-import { createDiscussionDemo, withDemoInteractions } from './discussionDemo';
 import { DiscussionSidebar } from './DiscussionSidebar';
 import { DiscussionCommentList } from './DiscussionCommentList';
 import { SignalPagination } from './SignalPagination';
@@ -44,14 +43,14 @@ async function readJson<T>(response: Response): Promise<T> {
     return payload as T;
 }
 
-async function post<T>(action: string, payload: unknown, humanStepUpToken?: string): Promise<T> {
+async function post<T>(action: string, payload: unknown): Promise<T> {
     return readJson<T>(
         await fetch('/api/discussions', {
             method: 'POST',
             credentials: 'same-origin',
             cache: 'no-store',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ action, payload, ...(humanStepUpToken ? { humanStepUpToken } : {}) }),
+            body: JSON.stringify({ action, payload }),
         }),
     );
 }
@@ -59,11 +58,9 @@ async function post<T>(action: string, payload: unknown, humanStepUpToken?: stri
 export function SignalDiscussions({
     signalId,
     initialDiscussion = null,
-    discussionDemo = false,
 }: {
     signalId: string;
     initialDiscussion?: DiscussionResponse | null;
-    discussionDemo?: boolean;
 }) {
     const [comments, setComments] = useState<Comment[]>(initialDiscussion?.comments ?? []);
     const [revisions, setRevisions] = useState<Revision[]>(initialDiscussion?.revisions ?? []);
@@ -89,13 +86,9 @@ export function SignalDiscussions({
     const [intentKey, setIntentKey] = useState('');
     const [pendingDelete, setPendingDelete] = useState<Comment | null>(null);
     const [deleteError, setDeleteError] = useState('');
-    const [demoDeletedIds, setDemoDeletedIds] = useState<ReadonlySet<string>>(() => new Set());
-    const [demoVotes, setDemoVotes] = useState<ReadonlyMap<string, { score: number; myVote: -1 | 0 | 1 }>>(
-        () => new Map(),
-    );
 
     useEffect(() => {
-        if (discussionDemo || !fetchInBrowser.current) return;
+        if (!fetchInBrowser.current) return;
         const controller = new AbortController();
         const query = new URLSearchParams({ signalId, sort, limit: String(pageSize), page: String(page) });
         if (revisionId) query.set('revisionId', revisionId);
@@ -125,26 +118,11 @@ export function SignalDiscussions({
                 setLoading(false);
             });
         return () => controller.abort();
-    }, [signalId, sort, revisionId, refresh, discussionDemo, page, pageSize]);
-
-    function showPreview(nextPage: number, nextSize: CommentPageSize, nextSort: Sort, nextRevision: string) {
-        const offsetCursor = nextPage === 1 ? null : `preview:${(nextPage - 1) * nextSize}`;
-        const result = createDiscussionDemo(signalId, nextSort, nextRevision, offsetCursor, nextSize);
-        setComments(withDemoInteractions(result.comments, demoDeletedIds, demoVotes));
-        setTotalCount(result.totalCount);
-        setError('');
-        setLoading(false);
-    }
+    }, [signalId, sort, revisionId, refresh, page, pageSize]);
 
     function reload(resetToFirstPage = false) {
-        const nextPage = resetToFirstPage ? 1 : page;
-        if (discussionDemo) {
-            showPreview(nextPage, pageSize, sort, revisionId);
-            setPage(nextPage);
-            return;
-        }
         fetchInBrowser.current = true;
-        setPage(nextPage);
+        if (resetToFirstPage) setPage(1);
         setLoading(true);
         setError('');
         setRefresh((value) => value + 1);
@@ -155,25 +133,19 @@ export function SignalDiscussions({
 
     function changePage(nextPage: number) {
         if (loading || nextPage === page || nextPage < 1 || nextPage > totalPages) return;
-        if (discussionDemo) showPreview(nextPage, pageSize, sort, revisionId);
-        else {
-            fetchInBrowser.current = true;
-            setLoading(true);
-            setError('');
-            setComments([]);
-        }
+        fetchInBrowser.current = true;
+        setLoading(true);
+        setError('');
+        setComments([]);
         setPage(nextPage);
     }
 
     function changePageSize(nextSize: CommentPageSize) {
         if (nextSize === pageSize || loading) return;
-        if (discussionDemo) showPreview(1, nextSize, sort, revisionId);
-        else {
-            fetchInBrowser.current = true;
-            setLoading(true);
-            setError('');
-            setComments([]);
-        }
+        fetchInBrowser.current = true;
+        setLoading(true);
+        setError('');
+        setComments([]);
         setPage(1);
         setPageSize(nextSize);
     }
@@ -224,7 +196,7 @@ export function SignalDiscussions({
     }
     async function submitDraft(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (discussionDemo || !canComment || !content.trim() || busy) return;
+        if (!canComment || !content.trim() || busy) return;
         setActionError('');
         setBusy(true);
         try {
@@ -240,7 +212,7 @@ export function SignalDiscussions({
         }
     }
     async function mutate(action: 'vote' | 'delete' | 'report', payload: unknown) {
-        if (discussionDemo || busy) return;
+        if (busy) return;
         setBusy(true);
         setActionError('');
         try {
@@ -271,8 +243,7 @@ export function SignalDiscussions({
         setBusy(true);
         setDeleteError('');
         try {
-            if (!discussionDemo) await post('delete', { commentId: selected.id });
-            else setDemoDeletedIds((previous) => new Set([...previous, selected.id]));
+            await post('delete', { commentId: selected.id });
             // Keep the tombstone in place so threaded replies do not disappear.
             setComments((previous) =>
                 previous.map((comment) =>
@@ -287,23 +258,9 @@ export function SignalDiscussions({
         }
     }
 
-    function voteComment(comment: Comment, action: 'up' | 'down' | 'clear') {
-        if (!discussionDemo) {
-            void mutate('vote', { commentId: comment.id, action });
-            return;
-        }
-        if (busy || !authenticated || comment.deleted || comment.mine || comment.visibility !== 'public') return;
-        const nextVote = action === 'up' ? 1 : action === 'down' ? -1 : 0;
-        const score = comment.score + nextVote - comment.myVote;
-        setDemoVotes((previous) => new Map(previous).set(comment.id, { score, myVote: nextVote }));
-        setComments((previous) =>
-            previous.map((entry) => (entry.id === comment.id ? { ...entry, score, myVote: nextVote } : entry)),
-        );
-    }
-
     const commentHandlers: DiscussionCommentHandlers = {
         reply: startReply,
-        vote: voteComment,
+        vote: (comment, action) => void mutate('vote', { commentId: comment.id, action }),
         remove: requestDelete,
         report: (comment) => void mutate('report', { commentId: comment.id, reason: 'unsafe' }),
     };
@@ -311,12 +268,9 @@ export function SignalDiscussions({
     function changeSort(value: Sort) {
         if (value === sort) return;
         setError('');
-        if (discussionDemo) showPreview(1, pageSize, value, revisionId);
-        else {
-            setLoading(true);
-            fetchInBrowser.current = true;
-            setComments([]);
-        }
+        setLoading(true);
+        fetchInBrowser.current = true;
+        setComments([]);
         setPage(1);
         setSort(value);
     }
@@ -324,12 +278,9 @@ export function SignalDiscussions({
     function changeRevision(value: string) {
         if (value === revisionId) return;
         setError('');
-        if (discussionDemo) showPreview(1, pageSize, sort, value);
-        else {
-            setLoading(true);
-            fetchInBrowser.current = true;
-            setComments([]);
-        }
+        setLoading(true);
+        fetchInBrowser.current = true;
+        setComments([]);
         setPage(1);
         setRevisionId(value);
     }
@@ -347,11 +298,6 @@ export function SignalDiscussions({
                 onStartThread={startNewThread}
             />
             <div className={styles.discussionContent}>
-                {discussionDemo && (
-                    <p className={styles.demoNote} role="status">
-                        Preview comments — development-only sample data. Votes and deletions are simulated locally; nothing is sent to the backend.
-                    </p>
-                )}
                 {error && (
                     <div className={styles.error}>
                         <p role="alert">{error}</p>
@@ -374,7 +320,6 @@ export function SignalDiscussions({
                         handlers={commentHandlers}
                         authenticated={authenticated}
                         canComment={canComment}
-                        disabled={discussionDemo}
                         busy={busy}
                         hasError={Boolean(error)}
                     />
@@ -408,7 +353,6 @@ export function SignalDiscussions({
                         content={content}
                         visibility={visibility}
                         busy={busy}
-                        readOnly={discussionDemo}
                         onContentChange={(next) => {
                             setContent(next);
                             setIntentKey(crypto.randomUUID());

@@ -11,7 +11,6 @@ export function DiscussionCommentItem({
     handlers,
     authenticated,
     canComment,
-    disabled,
     busy,
 }: {
     entry: DiscussionThreadEntry;
@@ -19,7 +18,6 @@ export function DiscussionCommentItem({
     handlers: DiscussionCommentHandlers;
     authenticated: boolean;
     canComment: boolean;
-    disabled: boolean;
     busy: boolean;
 }) {
     const { comment, depth } = entry;
@@ -45,7 +43,6 @@ export function DiscussionCommentItem({
                     handlers={handlers}
                     authenticated={authenticated}
                     canComment={canComment}
-                    disabled={disabled}
                     busy={busy}
                 />
             </SidebarCard>

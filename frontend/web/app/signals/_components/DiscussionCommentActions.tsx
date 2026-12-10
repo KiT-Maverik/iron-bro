@@ -8,14 +8,12 @@ export function DiscussionCommentActions({
     handlers,
     authenticated,
     canComment,
-    disabled,
     busy,
 }: {
     comment: DiscussionComment;
     handlers: DiscussionCommentHandlers;
     authenticated: boolean;
     canComment: boolean;
-    disabled: boolean;
     busy: boolean;
 }) {
     if (comment.deleted) return null;
@@ -63,7 +61,7 @@ export function DiscussionCommentActions({
                     <button
                         type="button"
                         className={styles.voteLink}
-                        disabled={busy || disabled}
+                        disabled={busy}
                         onClick={() => handlers.report(comment)}
                     >
                         Report

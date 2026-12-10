@@ -10,7 +10,6 @@ import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { SignalStatistics } from './SignalStatistics';
 import { SignalDiscussions } from './SignalDiscussions';
 import type { DiscussionResponse } from './discussionTypes';
-import { createDiscussionDemo } from './discussionDemo';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { buildSignalReviewPrompt } from '../../../content/signalReviewPrompt';
 import styles from '../signals.module.css';
@@ -19,7 +18,6 @@ type Props = {
     signalSlug: string;
     backQuery?: string;
     initialDiscussion?: DiscussionResponse | null;
-    discussionDemo?: boolean;
 };
 type SignalTab = 'info' | 'performance' | 'discussion';
 type Publication = PublicSignal['supportingPublications'][number];
@@ -89,8 +87,8 @@ function SupportingPublications({
     );
 }
 
-export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null, discussionDemo = false }: Props) {
-    const [tab, setTab] = useState<SignalTab>(discussionDemo ? 'discussion' : 'info');
+export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }: Props) {
+    const [tab, setTab] = useState<SignalTab>('info');
     const backHref = backQuery ? '/signals?' + backQuery : '/signals';
     const { signal, getSignal: query } = useGetSignal(signalSlug);
 
@@ -122,7 +120,6 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null, 
 
     if (!signal) return null;
 
-    const discussionData = discussionDemo && !initialDiscussion ? createDiscussionDemo(signal.id) : initialDiscussion;
     const details = [
         { title: copy.detail.fields.description, body: signal.description },
         { title: copy.detail.fields.problem, body: signal.problem },
@@ -256,15 +253,14 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null, 
                     <SignalDiscussions
                         key={
                             signal.id +
-                            (discussionData?.viewerCanComment
+                            (initialDiscussion?.viewerCanComment
                                 ? ':human'
-                                : discussionData?.viewerAuthenticated
+                                : initialDiscussion?.viewerAuthenticated
                                   ? ':agent'
                                   : ':public')
                         }
                         signalId={signal.id}
-                        initialDiscussion={discussionData}
-                        discussionDemo={discussionDemo}
+                        initialDiscussion={initialDiscussion}
                     />
                 </div>
             </div>

@@ -9,7 +9,6 @@ import { browserMocksEnabled, loadSignal } from '../../../seo/serverCatalog';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import { SignalDetail } from '../_components/SignalDetail';
 import { getInitialSignalDiscussion } from '../_components/initialDiscussion.server';
-import { createDiscussionDemo } from '../_components/discussionDemo';
 import { resolveCatalogFilters, resolveCatalogPagination, catalogSearchQuery } from '../_utils/catalog';
 import siteStyles from '../../page.module.css';
 import styles from '../signals.module.css';
@@ -37,9 +36,7 @@ export default async function SignalPage({ params, searchParams }: PageProps) {
     const backQuery = Object.keys(query).length
         ? catalogSearchQuery(resolveCatalogFilters(query), query.category === 'all', resolveCatalogPagination(query))
         : undefined;
-    // The preview is explicit and development-only; never serve fake comments in production.
-    const discussionDemo = process.env.NODE_ENV === 'development' && query.discussionDemo === '1';
-    let detail = <SignalDetail signalSlug={slug} backQuery={backQuery} discussionDemo={discussionDemo} />;
+    let detail = <SignalDetail signalSlug={slug} backQuery={backQuery} />;
 
     if (!browserMocksEnabled) {
         const queryClient = createApiQueryClient();
@@ -51,16 +48,13 @@ export default async function SignalPage({ params, searchParams }: PageProps) {
         // Old UUID links remain valid, but are consolidated under one indexed slug URL.
         if (slug !== signal.slug)
             permanentRedirect('/signals/' + encodeURIComponent(signal.slug) + (backQuery ? '?' + backQuery : ''));
-        const initialDiscussion = discussionDemo
-            ? createDiscussionDemo(signal.id)
-            : await getInitialSignalDiscussion(signal.id);
+        const initialDiscussion = await getInitialSignalDiscussion(signal.id);
         detail = (
             <HydrationBoundary state={dehydrate(queryClient)}>
                 <SignalDetail
                     signalSlug={slug}
                     backQuery={backQuery}
                     initialDiscussion={initialDiscussion}
-                    discussionDemo={discussionDemo}
                 />
             </HydrationBoundary>
         );

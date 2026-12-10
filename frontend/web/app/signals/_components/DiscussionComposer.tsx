@@ -10,7 +10,6 @@ export function DiscussionComposer({
     content,
     visibility,
     busy,
-    readOnly,
     onContentChange,
     onVisibilityChange,
     onSubmit,
@@ -21,7 +20,6 @@ export function DiscussionComposer({
     content: string;
     visibility: DiscussionVisibility;
     busy: boolean;
-    readOnly: boolean;
     onContentChange: (next: string) => void;
     onVisibilityChange: (next: DiscussionVisibility) => void;
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
@@ -65,7 +63,7 @@ export function DiscussionComposer({
                         )}
                     </select>
                     <div className={styles.actions}>
-                        <button type="submit" disabled={busy || readOnly || !content.trim()}>
+                        <button type="submit" disabled={busy || !content.trim()}>
                             {busy ? 'Posting…' : replyTo ? 'Post reply' : 'Post comment'}
                         </button>
                         <button type="button" className={styles.minorButton} onClick={onCancel} disabled={busy}>

@@ -154,22 +154,6 @@ The browser passes `page` to the web-only discussion read API; the server
 computes the offset, so it does not need to decode MCP cursors or load every
 previous page. Existing MCP cursor pagination is unchanged.
 
-#### Development-only discussion component preview
-
-To inspect the Discussion UI against hardcoded example comments, open any
-**existing** signal route with `?discussionDemo=1`, for example
-`/signals/my-signal-slug?discussionDemo=1`, while running Next.js in
-`development` mode. The Discussion tab opens automatically with 83 illustrative entries across three 40-comment pages (and can switch page sizes), including
-multi-level replies to replies, votes, private notes, both revisions and
-deleted comments. Numbered pagination, Sort and Publication operate entirely on this
-in-memory fixture. Votes and Delete confirmations work locally, including
-retaining deleted comments as tombstones across page/filter changes; they
-never write to the backend. Posting and reporting remain disabled. A small
-preview label distinguishes the fixtures from real data.
-
-This mode is **opt-in and disabled in production**. Remove the query parameter
-to restore actual database-backed comments, including the ordinary empty state.
-
 **Database boundary:** This UI lists only signals actually returned from the
 PostgreSQL-backed public API. Markdown drafts in the `signals/` directory are
 **not automatically imported into the database**; an empty category is an

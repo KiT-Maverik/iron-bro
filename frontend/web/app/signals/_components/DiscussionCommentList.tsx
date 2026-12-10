@@ -9,7 +9,6 @@ export function DiscussionCommentList({
     handlers,
     authenticated,
     canComment,
-    disabled,
     busy,
     hasError,
 }: {
@@ -18,7 +17,6 @@ export function DiscussionCommentList({
     handlers: DiscussionCommentHandlers;
     authenticated: boolean;
     canComment: boolean;
-    disabled: boolean;
     busy: boolean;
     hasError: boolean;
 }) {
@@ -36,7 +34,6 @@ export function DiscussionCommentList({
                         handlers={handlers}
                         authenticated={authenticated}
                         canComment={canComment}
-                        disabled={disabled}
                         busy={busy}
                     />
                 ))}

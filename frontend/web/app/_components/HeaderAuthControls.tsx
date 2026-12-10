@@ -130,6 +130,7 @@ export function HeaderAuthControls({
     const trigger = useRef<HTMLButtonElement>(null);
     const accountLink = useRef<HTMLAnchorElement>(null);
     const returnFocusTo = useRef<HTMLElement | null>(null);
+    const pendingFocusRestore = useRef<HTMLElement | null>(null);
     const dialog = useRef<HTMLDialogElement>(null);
     const dialogBody = useRef<HTMLDivElement>(null);
     const closeButton = useRef<HTMLButtonElement>(null);
@@ -181,6 +182,19 @@ export function HeaderAuthControls({
         window.addEventListener(OPEN_LOGIN_DIALOG, openFromDiscussion);
         return () => window.removeEventListener(OPEN_LOGIN_DIALOG, openFromDiscussion);
     }, []);
+
+    useEffect(() => {
+        if (open || !pendingFocusRestore.current) return;
+        // Restore after React unmounts the native dialog; doing this inside
+        // onClose can be undone by the subsequent dialog/route render.
+        const animation = window.requestAnimationFrame(() => {
+            const previous = pendingFocusRestore.current;
+            pendingFocusRestore.current = null;
+            if (previous?.isConnected) previous.focus({ preventScroll: true });
+            else (trigger.current ?? accountLink.current)?.focus({ preventScroll: true });
+        });
+        return () => window.cancelAnimationFrame(animation);
+    }, [open]);
 
     const resetOtp = () => {
         setErrorClosing(false);
@@ -476,10 +490,8 @@ export function HeaderAuthControls({
                             url.searchParams.delete('openLoginModal');
                             window.history.replaceState(null, '', url.pathname + url.search + url.hash);
                         }
-                        const previous = returnFocusTo.current;
+                        pendingFocusRestore.current = returnFocusTo.current ?? trigger.current ?? accountLink.current;
                         returnFocusTo.current = null;
-                        if (previous?.isConnected) previous.focus();
-                        else (trigger.current ?? accountLink.current)?.focus();
                     }}
                 >
                     <div ref={dialogBody} className={styles.dialogBody}>
