@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { ironbroProfileConstraints, reservedIronbroUsernames } from '@iron-bro/db/safe';
+import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroUsernames } from '@iron-bro/db/safe';
 import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib/formBody';
 
 export type AccountBackend = (path: string, body?: unknown, token?: string) => Promise<Response>;
@@ -138,13 +138,11 @@ const profileUpdateSchema = z
         displayName: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.displayName.minLength)
-            .max(ironbroProfileConstraints.displayName.maxLength),
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
         bio: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.bio.minLength)
-            .max(ironbroProfileConstraints.bio.maxLength)
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
             .transform((value) => value || null),
     })
     .strict();
