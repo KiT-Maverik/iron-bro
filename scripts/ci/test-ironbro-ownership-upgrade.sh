@@ -35,7 +35,7 @@ INSERT INTO users DEFAULT VALUES;
 WITH numbered AS (
     SELECT id, row_number() OVER (ORDER BY id) AS seq FROM users
 )
-INSERT INTO ironbros (user_id, username, display_name, owner_meatbag_id, claimed_at)
+INSERT INTO ironbros (user_id, alias, display_name, owner_meatbag_id, claimed_at)
 SELECT numbered.id,
        CASE seq WHEN 1 THEN 'ownership-first' WHEN 2 THEN 'ownership-second'
                 WHEN 3 THEN 'ownership-unclaimed-a' ELSE 'ownership-unclaimed-b' END,
@@ -84,7 +84,7 @@ fi
 # unclaim one account without deleting it or its unchanged user/review history.
 psql "$database_url" -X -v ON_ERROR_STOP=1 -c "
 UPDATE ironbros SET owner_meatbag_id=NULL, claimed_at=NULL
-WHERE username='ownership-second'"
+WHERE alias='ownership-second'"
 remediated="$(fingerprint)"
 psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateIronbroOwnership.sql
 [[ "$remediated" == "$(fingerprint)" ]] || { echo "SECURITY FAILURE: successful migration modified rows" >&2; exit 1; }
@@ -98,7 +98,7 @@ psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateIronbroOw
 [[ "$remediated" == "$(fingerprint)" ]] || { echo "SECURITY FAILURE: repeated migration changed catalog" >&2; exit 1; }
 if psql "$database_url" -X -v ON_ERROR_STOP=1 -c "
 UPDATE ironbros SET owner_meatbag_id=(SELECT id FROM meatbags LIMIT 1), claimed_at=now()
-WHERE username='ownership-second'" >/dev/null 2>&1; then
+WHERE alias='ownership-second'" >/dev/null 2>&1; then
     echo "SECURITY FAILURE: owner uniqueness not enforced" >&2; exit 1
 fi
 [[ "$remediated" == "$(fingerprint)" ]] || { echo "SECURITY FAILURE: duplicate attempt modified rows" >&2; exit 1; }
