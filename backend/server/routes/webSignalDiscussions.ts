@@ -31,6 +31,7 @@ import { McpHttpError } from '../services/mcp/mcp.errors.js';
 const getQuery = GetSignalComments_Input_Schema.omit({ visibility: true, limit: true })
     .extend({
         limit: z.coerce.number().int().min(1).max(50).default(20),
+        page: z.coerce.number().int().min(1).max(10001).optional(),
     })
     .strict();
 const humanRequest = z
@@ -100,9 +101,9 @@ export const publicSignalDiscussionsRouter = Router();
 publicSignalDiscussionsRouter.get(
     '/api/public/discussions',
     respond(async (req) => {
-        const input = getQuery.parse(req.query);
+        const { page, ...input } = getQuery.parse(req.query);
         const [discussion, revisions] = await Promise.all([
-            getSignalComments({ ...input, visibility: 'public' }),
+            getSignalComments({ ...input, visibility: 'public' }, null, page),
             listRevisions(input.signalId),
         ]);
         return { ...discussion, revisions, viewerCanComment: false };
@@ -114,9 +115,9 @@ webSignalDiscussionsRouter.use('/api/web/discussions', requireWebSession);
 webSignalDiscussionsRouter.get(
     '/api/web/discussions',
     respond(async (req) => {
-        const input = getQuery.parse(req.query);
+        const { page, ...input } = getQuery.parse(req.query);
         const [discussion, revisions] = await Promise.all([
-            getSignalComments({ ...input, visibility: 'all' }, req.webUserId!),
+            getSignalComments({ ...input, visibility: 'all' }, req.webUserId!, page),
             listRevisions(input.signalId),
         ]);
         return { ...discussion, revisions, viewerCanComment: Boolean(req.human) };

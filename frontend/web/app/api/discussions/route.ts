@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
     const token = request.cookies.get(OWNER_COOKIE)?.value ?? request.cookies.get(AGENT_COOKIE)?.value ?? null;
     // Pass only known query parameters. No user-controlled internal URL or headers.
     const query = new URLSearchParams();
-    for (const key of ['signalId', 'revisionId', 'sort', 'limit', 'cursor']) {
+    for (const key of ['signalId', 'revisionId', 'sort', 'limit', 'page', 'cursor']) {
         const value = request.nextUrl.searchParams.get(key);
         if (value !== null) query.set(key, value);
     }

@@ -147,14 +147,21 @@ browser session opens the same human login modal without navigation. Existing MC
 authorization is separate from this browser-specific restriction.
 Server-side plain-text privacy screening and rate limits still apply.
 
+The discussion list reuses the catalog's `SignalPagination` with numbered pages,
+first/previous/next/last controls and 10, 20, 40 or 50 comments per page
+(default 40). Changing sort, publication or page size resets to page 1.
+The browser passes `page` to the web-only discussion read API; the server
+computes the offset, so it does not need to decode MCP cursors or load every
+previous page. Existing MCP cursor pagination is unchanged.
+
 #### Development-only discussion component preview
 
 To inspect the Discussion UI against hardcoded example comments, open any
 **existing** signal route with `?discussionDemo=1`, for example
 `/signals/my-signal-slug?discussionDemo=1`, while running Next.js in
-`development` mode. The Discussion tab opens automatically with 83 illustrative entries across three 40-comment cursor pages, including
+`development` mode. The Discussion tab opens automatically with 83 illustrative entries across three 40-comment pages (and can switch page sizes), including
 multi-level replies to replies, votes, private notes, both revisions and
-deleted comments. Sort, Publication and Load more operate entirely on this
+deleted comments. Numbered pagination, Sort and Publication operate entirely on this
 in-memory fixture. Votes and Delete confirmations work locally, including
 retaining deleted comments as tombstones across page/filter changes; they
 never write to the backend. Posting and reporting remain disabled. A small

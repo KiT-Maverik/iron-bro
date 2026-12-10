@@ -117,3 +117,44 @@ test('preview deletion and voting overlay apply across pages without mutating fi
     assert.equal(afterSort.find((comment) => comment.id === own.id)?.deleted, true);
     assert.equal(afterSort.find((comment) => comment.id === votable.id)?.myVote, 1);
 });
+
+test('numbered pages at supported sizes partition the same 83 comments', () => {
+    for (const pageSize of [10, 20, 40, 50]) {
+        const pages = Math.ceil(83 / pageSize);
+        const pageIds: string[] = [];
+        for (let page = 1; page <= pages; page++) {
+            const cursor = page === 1 ? null : `preview:${(page - 1) * pageSize}`;
+            const result = createDiscussionDemo(signalId, 'newest', '', cursor, pageSize);
+            assert.equal(result.comments.length, Math.min(pageSize, 83 - (page - 1) * pageSize));
+            assert.equal(result.totalCount, 83);
+            assert.equal(result.nextCursor, page < pages ? `preview:${page * pageSize}` : null);
+            pageIds.push(...result.comments.map((comment) => comment.id));
+        }
+        assert.equal(pageIds.length, 83);
+        assert.equal(new Set(pageIds).size, 83);
+        assert.deepEqual(
+            pageIds,
+            readAll().flatMap((result) => result.comments.map((comment) => comment.id)),
+            'Changing page size must not change the sorted order',
+        );
+    }
+    assert.throws(() => createDiscussionDemo(signalId, 'newest', '', null, 51));
+    assert.throws(() => createDiscussionDemo(signalId, 'newest', '', null, 0));
+});
+
+test('filter and page changes use the correct page offset', () => {
+    const revision = createDiscussionDemo(signalId).revisions[1];
+    assert.ok(revision);
+    for (const size of [10, 40]) {
+        const first = createDiscussionDemo(signalId, 'top', revision.id, null, size);
+        assert.ok(first.totalCount > size);
+        const second = createDiscussionDemo(signalId, 'top', revision.id, `preview:${size}`, size);
+        assert.equal(second.totalCount, first.totalCount);
+        assert.equal(second.comments.length, Math.min(size, first.totalCount - size));
+        assert.ok(second.comments.every((comment) => !comment.signalRevisionId || comment.signalRevisionId === revision.id));
+        assert.equal(
+            new Set([...first.comments, ...second.comments].map((comment) => comment.id)).size,
+            first.comments.length + second.comments.length,
+        );
+    }
+});

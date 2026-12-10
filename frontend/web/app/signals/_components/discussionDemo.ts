@@ -182,6 +182,7 @@ export function createDiscussionDemo(
     sort: DiscussionSort = 'newest',
     revisionId = '',
     cursor: string | null = null,
+    pageSize: number = DISCUSSION_PAGE_SIZE,
 ): DiscussionResponse {
     const allComments: Comment[] = allExamples.map((comment) => ({ ...comment, signalId }));
     const filtered = revisionId
@@ -192,7 +193,8 @@ export function createDiscussionDemo(
     if (cursor !== null && (!/^preview:[0-9]+$/.test(cursor) || !Number.isSafeInteger(offset) || offset < 0 || offset > sorted.length))
         throw new Error('Invalid preview cursor');
 
-    const nextOffset = offset + DISCUSSION_PAGE_SIZE;
+    if (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50) throw new Error('Invalid preview page size');
+    const nextOffset = offset + pageSize;
     return {
         comments: sorted.slice(offset, nextOffset),
         totalCount: filtered.length,

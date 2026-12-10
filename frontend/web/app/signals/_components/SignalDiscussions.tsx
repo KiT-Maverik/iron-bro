@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { CreateSignalComment_Input } from '@iron-bro/contracts/mcp';
 import type {
     DiscussionComment,
@@ -15,6 +15,7 @@ import { flattenDiscussionThreads } from './discussionThreads';
 import { createDiscussionDemo, withDemoInteractions } from './discussionDemo';
 import { DiscussionSidebar } from './DiscussionSidebar';
 import { DiscussionCommentList } from './DiscussionCommentList';
+import { SignalPagination } from './SignalPagination';
 import { DiscussionComposer } from './DiscussionComposer';
 import { DiscussionComposerDialog } from './DiscussionComposerDialog';
 import { DiscussionDeleteDialog } from './DiscussionDeleteDialog';
@@ -31,6 +32,8 @@ type Comment = DiscussionComment;
 type Revision = DiscussionRevision;
 type PostResponse = { code?: string; message?: string };
 const LIMIT = DISCUSSION_PAGE_SIZE;
+const COMMENT_PAGE_SIZES = [10, 20, 40, 50] as const;
+type CommentPageSize = (typeof COMMENT_PAGE_SIZES)[number];
 
 async function readJson<T>(response: Response): Promise<T> {
     const payload: unknown = await response.json().catch(() => ({}));
@@ -64,9 +67,11 @@ export function SignalDiscussions({
 }) {
     const [comments, setComments] = useState<Comment[]>(initialDiscussion?.comments ?? []);
     const [revisions, setRevisions] = useState<Revision[]>(initialDiscussion?.revisions ?? []);
-    const [cursor, setCursor] = useState<string | null>(initialDiscussion?.nextCursor ?? null);
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState<CommentPageSize>(LIMIT);
+    const [totalCount, setTotalCount] = useState(initialDiscussion?.totalCount ?? 0);
     const [authenticated, setAuthenticated] = useState(initialDiscussion?.viewerAuthenticated ?? false);
-    const [canComment, setCanPublishPublic] = useState(initialDiscussion?.viewerCanPublishPublic ?? false);
+    const [canComment, setCanComment] = useState(initialDiscussion?.viewerCanComment ?? false);
     // First-page comments arrive with SSR. Revalidate only when the user changes
     // a filter or requests a refresh; avoid a redundant Strict Mode effect fetch.
     const fetchInBrowser = useRef(initialDiscussion === null);
@@ -74,7 +79,6 @@ export function SignalDiscussions({
     const [revisionId, setRevisionId] = useState('');
     const [refresh, setRefresh] = useState(0);
     const [loading, setLoading] = useState(initialDiscussion === null);
-    const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
     const [actionError, setActionError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -93,7 +97,7 @@ export function SignalDiscussions({
     useEffect(() => {
         if (discussionDemo || !fetchInBrowser.current) return;
         const controller = new AbortController();
-        const query = new URLSearchParams({ signalId, sort, limit: String(LIMIT) });
+        const query = new URLSearchParams({ signalId, sort, limit: String(pageSize), page: String(page) });
         if (revisionId) query.set('revisionId', revisionId);
         void fetch('/api/discussions?' + query, {
             credentials: 'same-origin',
@@ -103,66 +107,76 @@ export function SignalDiscussions({
             .then((response) => readJson<DiscussionResponse>(response))
             .then((result) => {
                 if (controller.signal.aborted) return;
+                setTotalCount(result.totalCount);
+                const lastPage = Math.max(1, Math.ceil(result.totalCount / pageSize));
+                if (page > lastPage) {
+                    setPage(lastPage);
+                    return;
+                }
                 setComments(result.comments);
-                setCursor(result.nextCursor);
                 setRevisions(result.revisions);
                 setAuthenticated(result.viewerAuthenticated);
-                setCanPublishPublic(result.viewerCanPublishPublic);
+                setCanComment(result.viewerCanComment);
+                setLoading(false);
             })
             .catch(() => {
-                if (!controller.signal.aborted) setError('Could not load comments. Please try again.');
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) setLoading(false);
+                if (controller.signal.aborted) return;
+                setError('Could not load comments. Please try again.');
+                setLoading(false);
             });
         return () => controller.abort();
-    }, [signalId, sort, revisionId, refresh, discussionDemo]);
+    }, [signalId, sort, revisionId, refresh, discussionDemo, page, pageSize]);
 
-    function reload() {
+    function showPreview(nextPage: number, nextSize: CommentPageSize, nextSort: Sort, nextRevision: string) {
+        const offsetCursor = nextPage === 1 ? null : `preview:${(nextPage - 1) * nextSize}`;
+        const result = createDiscussionDemo(signalId, nextSort, nextRevision, offsetCursor, nextSize);
+        setComments(withDemoInteractions(result.comments, demoDeletedIds, demoVotes));
+        setTotalCount(result.totalCount);
+        setError('');
+        setLoading(false);
+    }
+
+    function reload(resetToFirstPage = false) {
+        const nextPage = resetToFirstPage ? 1 : page;
         if (discussionDemo) {
-            const firstPage = createDiscussionDemo(signalId, sort, revisionId);
-            setComments(withDemoInteractions(firstPage.comments, demoDeletedIds, demoVotes));
-            setCursor(firstPage.nextCursor);
-            setError('');
-            setLoading(false);
+            showPreview(nextPage, pageSize, sort, revisionId);
+            setPage(nextPage);
             return;
         }
         fetchInBrowser.current = true;
+        setPage(nextPage);
         setLoading(true);
         setError('');
         setRefresh((value) => value + 1);
     }
 
-    const loadMore = useCallback(async () => {
-        if (!cursor || loadingMore) return;
-        setLoadingMore(true);
-        setError('');
-        try {
-            const query = new URLSearchParams({ signalId, sort, limit: String(LIMIT), cursor });
-            if (revisionId) query.set('revisionId', revisionId);
-            const next = discussionDemo
-                ? createDiscussionDemo(signalId, sort, revisionId, cursor)
-                : await readJson<DiscussionResponse>(
-                      await fetch('/api/discussions?' + query, {
-                          credentials: 'same-origin',
-                          cache: 'no-store',
-                      }),
-                  );
-            setComments((prev) => {
-                const seen = new Set(prev.map((comment) => comment.id));
-                const additions = next.comments.filter((comment) => !seen.has(comment.id));
-                return [
-                    ...prev,
-                    ...(discussionDemo ? withDemoInteractions(additions, demoDeletedIds, demoVotes) : additions),
-                ];
-            });
-            setCursor(next.nextCursor);
-        } catch {
-            setError('Could not load more comments. Please try again.');
-        } finally {
-            setLoadingMore(false);
+    const totalPages = Math.max(1, Math.min(Math.ceil(totalCount / pageSize), Math.floor(10000 / pageSize) + 1));
+    const showPagination = totalCount > pageSize;
+
+    function changePage(nextPage: number) {
+        if (loading || nextPage === page || nextPage < 1 || nextPage > totalPages) return;
+        if (discussionDemo) showPreview(nextPage, pageSize, sort, revisionId);
+        else {
+            fetchInBrowser.current = true;
+            setLoading(true);
+            setError('');
+            setComments([]);
         }
-    }, [cursor, loadingMore, signalId, sort, revisionId, discussionDemo, demoDeletedIds, demoVotes]);
+        setPage(nextPage);
+    }
+
+    function changePageSize(nextSize: CommentPageSize) {
+        if (nextSize === pageSize || loading) return;
+        if (discussionDemo) showPreview(1, nextSize, sort, revisionId);
+        else {
+            fetchInBrowser.current = true;
+            setLoading(true);
+            setError('');
+            setComments([]);
+        }
+        setPage(1);
+        setPageSize(nextSize);
+    }
 
     const thread = useMemo(() => flattenDiscussionThreads(comments), [comments]);
     const revisionNumber = useMemo(
@@ -218,7 +232,7 @@ export function SignalDiscussions({
             // Agent-scoped sessions cannot take the human browser shortcut.
             await post('create', draftPayload());
             clearDraft();
-            reload();
+            reload(true);
         } catch (cause) {
             setActionError(cause instanceof Error ? cause.message : 'Could not submit comment.');
         } finally {
@@ -297,32 +311,26 @@ export function SignalDiscussions({
     function changeSort(value: Sort) {
         if (value === sort) return;
         setError('');
-        if (discussionDemo) {
-            const page = createDiscussionDemo(signalId, value, revisionId);
-            setComments(withDemoInteractions(page.comments, demoDeletedIds, demoVotes));
-            setCursor(page.nextCursor);
-        } else {
+        if (discussionDemo) showPreview(1, pageSize, value, revisionId);
+        else {
             setLoading(true);
             fetchInBrowser.current = true;
             setComments([]);
-            setCursor(null);
         }
+        setPage(1);
         setSort(value);
     }
 
     function changeRevision(value: string) {
         if (value === revisionId) return;
         setError('');
-        if (discussionDemo) {
-            const page = createDiscussionDemo(signalId, sort, value);
-            setComments(withDemoInteractions(page.comments, demoDeletedIds, demoVotes));
-            setCursor(page.nextCursor);
-        } else {
+        if (discussionDemo) showPreview(1, pageSize, sort, value);
+        else {
             setLoading(true);
             fetchInBrowser.current = true;
             setComments([]);
-            setCursor(null);
         }
+        setPage(1);
         setRevisionId(value);
     }
 
@@ -347,7 +355,7 @@ export function SignalDiscussions({
                 {error && (
                     <div className={styles.error}>
                         <p role="alert">{error}</p>
-                        <button type="button" className={styles.minorButton} onClick={reload} disabled={loading}>
+                        <button type="button" className={styles.minorButton} onClick={() => reload()} disabled={loading}>
                             Retry
                         </button>
                     </div>
@@ -369,10 +377,23 @@ export function SignalDiscussions({
                         disabled={discussionDemo}
                         busy={busy}
                         hasError={Boolean(error)}
-                        hasNextPage={Boolean(cursor)}
-                        loadingMore={loadingMore}
-                        onLoadMore={() => void loadMore()}
                     />
+                )}
+                {!loading && !error && showPagination && (
+                    <div className={catalogStyles.paginationSlot}>
+                        <SignalPagination
+                            currentPage={page}
+                            totalPages={totalPages}
+                            pageSize={pageSize}
+                            pageSizeOptions={COMMENT_PAGE_SIZES}
+                            hasNextPage={page < totalPages}
+                            isFetching={loading}
+                            ariaLabel="Comment pages"
+                            pageSizeLabel="Comments per page"
+                            onPageChange={changePage}
+                            onPageSizeChange={changePageSize}
+                        />
+                    </div>
                 )}
             </div>
             {composerOpen && (

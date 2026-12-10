@@ -12,9 +12,6 @@ export function DiscussionCommentList({
     disabled,
     busy,
     hasError,
-    hasNextPage,
-    loadingMore,
-    onLoadMore,
 }: {
     entries: readonly DiscussionThreadEntry[];
     revisionNumbers: ReadonlyMap<string, number>;
@@ -24,9 +21,6 @@ export function DiscussionCommentList({
     disabled: boolean;
     busy: boolean;
     hasError: boolean;
-    hasNextPage: boolean;
-    loadingMore: boolean;
-    onLoadMore: () => void;
 }) {
     return (
         <>
@@ -47,16 +41,6 @@ export function DiscussionCommentList({
                     />
                 ))}
             </ol>
-            {hasNextPage && (
-                <button
-                    type="button"
-                    className={styles.minorButton}
-                    disabled={loadingMore}
-                    onClick={onLoadMore}
-                >
-                    {loadingMore ? 'Loading…' : 'Load more comments'}
-                </button>
-            )}
         </>
     );
 }
