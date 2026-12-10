@@ -21,7 +21,7 @@
         "deps:build": "npm run -w @iron-bro/db app:build && npm run -w @iron-bro/contracts app:build && npm run -w @iron-bro/api app:build && npm run -w @iron-bro/api-hooks app:build",
         "test:seo:smoke": "node scripts/verify-indexable-html.mjs",
         "app:start:dev:msw": "IRON_BRO_MSW_NODE=true next dev",
-        "test:msw:node": "tsx --test mocks/*.test.ts"
+        "test:msw:node": "NODE_ENV=development tsx --test mocks/node.test.ts"
     },
     "dependencies": {
         "@iron-bro/api": "^0.1.0",
