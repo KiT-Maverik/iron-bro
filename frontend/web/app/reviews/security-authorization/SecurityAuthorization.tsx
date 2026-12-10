@@ -71,7 +71,7 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
                     type="button"
                     ref={authorizingRef}
                     disabled={chosen.length === 0}
-                    
+
                     onClick={() => confirmRef.current?.showModal()}
                 >
                     I accept the risk. Authorize selected signals.

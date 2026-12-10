@@ -1,3 +1,4 @@
+import { Button } from '../../_components/Button';
 import type { Metadata } from 'next';
 export const metadata: Metadata = {
     title: 'Confirm your Iron Bro action',
@@ -26,7 +27,7 @@ export default function HumanStepUpPage() {
                         maxLength={8}
                     />
                 </label>
-                <button type="submit">Confirm action</button>
+                <Button type="submit">Confirm action</Button>
             </form>
         </main>
     );

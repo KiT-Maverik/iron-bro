@@ -99,7 +99,7 @@ export function OfflineReviewViewer() {
                     </label>
                     <Button
                         type="button"
-                        
+
                         onClick={() => {
                             const value = pasteRef.current?.value ?? '';
                             if (value.trim()) load(value);
@@ -197,7 +197,7 @@ export function OfflineReviewViewer() {
                                 <nav className={styles.actions} aria-label="Offline check pages">
                                     <Button
                                         type="button"
-                                        
+
                                         disabled={page === 1}
                                         onClick={() => setPage((previous) => Math.max(1, previous - 1))}
                                     >
@@ -208,7 +208,7 @@ export function OfflineReviewViewer() {
                                     </span>
                                     <Button
                                         type="button"
-                                        
+
                                         disabled={page >= pages}
                                         onClick={() => setPage((previous) => Math.min(pages, previous + 1))}
                                     >

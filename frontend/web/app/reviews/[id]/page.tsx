@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -17,6 +16,7 @@ import { SharingForm } from '../_components/SharingForm';
 import { renameReview, completeReview, requestEarlyClose } from '../actions';
 import styles from '../reviews.module.css';
 import { Button } from '../../_components/Button';
+import { ButtonLink } from '../../_components/ButtonLink';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Review details — Iron Bro', robots: { index: false, follow: false } };
@@ -169,12 +169,12 @@ export default async function ReviewPage({
                         skipped and withheld results remain distinct in this file.
                     </p>
                     <div className={styles.actions}>
-                        <a className={styles.button} href={'/api/reviews/export/' + id}>
+                        <ButtonLink native href={'/api/reviews/export/' + id}>
                             Export JSON
-                        </a>
-                        <Link className={styles.button + ' ' + styles.secondary} href="/reviews/viewer">
+                        </ButtonLink>
+                        <ButtonLink variant="secondary" href="/reviews/viewer">
                             Open offline viewer
-                        </Link>
+                        </ButtonLink>
                     </div>
                 </section>
             )}

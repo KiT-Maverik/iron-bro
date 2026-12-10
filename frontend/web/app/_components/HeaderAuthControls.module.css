@@ -186,20 +186,6 @@
 .visibilityToggle[aria-pressed='true'] {
     color: #c2fa89;
 }
-.submit {
-    min-height: 42px;
-    cursor: pointer;
-    border: 1px solid #c2fa89;
-    border-radius: 6px;
-    background: #c2fa89;
-    color: #14220f;
-    font-weight: 800;
-    font-size: 14px;
-}
-.submit:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
 .help {
     margin: 0;
     font-size: 12px;
@@ -245,16 +231,6 @@
 .help a {
     color: #c2fa89;
 }
-.secondary {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    color: #c2fa89;
-    padding: 0;
-    cursor: pointer;
-    font: inherit;
-    text-decoration: underline;
-}
 @media (max-width: 800px) {
     .actions {
         margin-left: auto;
@@ -285,14 +261,11 @@
     justify-content: center;
     gap: 8px 16px;
 }
-.close:disabled,
-.secondary:disabled {
+.close:disabled {
     cursor: not-allowed;
     opacity: 0.55;
 }
 .field input:focus-visible,
-.submit:focus-visible,
-.secondary:focus-visible,
 .close:focus-visible,
 .visibilityToggle:focus-visible {
     outline: 2px solid #c2fa89;
