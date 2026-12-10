@@ -4,6 +4,7 @@ import { useId } from 'react';
 import type { RefObject } from 'react';
 
 import styles from './PromptPreviewDialog.module.css';
+import { ModalDialog } from './ModalDialog';
 
 type PromptPreviewDialogProps = {
     dialogRef: RefObject<HTMLDialogElement | null>;
@@ -44,26 +45,18 @@ export function PromptPreviewDialog({
     const descriptionId = useId();
 
     return (
-        <dialog
-            ref={dialogRef}
+        <ModalDialog
+            dialogRef={dialogRef}
             className={styles.dialog}
-            aria-labelledby={titleId}
-            aria-describedby={intro ? `${introId} ${descriptionId}` : descriptionId}
+            labelledBy={titleId}
+            describedBy={intro ? `${introId} ${descriptionId}` : descriptionId}
+            title={title}
+            headerClassName={styles.header}
+            titleClassName={styles.title}
+            closeClassName={styles.close}
+            closeLabel={closeLabel}
             onClose={onClose}
         >
-            <div className={styles.header}>
-                <h2 id={titleId} className={styles.title}>
-                    {title}
-                </h2>
-                <button
-                    type="button"
-                    className={styles.close}
-                    aria-label={closeLabel}
-                    onClick={() => dialogRef.current?.close()}
-                >
-                    ×
-                </button>
-            </div>
             {intro && (
                 <p id={introId} className={styles.intro}>
                     {intro}
@@ -104,6 +97,6 @@ export function PromptPreviewDialog({
                     {status === 'copied' ? copiedLabel : ''}
                 </span>
             </div>
-        </dialog>
+        </ModalDialog>
     );
 }
