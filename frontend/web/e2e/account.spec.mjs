@@ -628,7 +628,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(nameField).toHaveAttribute('required', '');
     await expect(nameField).toHaveAttribute('minlength', '1');
     await expect(descriptionField).toHaveAttribute('minlength', '1');
-    await expect(nameLabel.locator('[aria-hidden="true"]')).toHaveText('*');
+    await expect(nameLabel.locator('[aria-hidden="true"]')).toHaveCount(0);
     await expect(nameLabel.getByText('0 / 120')).toBeVisible();
     await expect(descriptionLabel.getByText('0 / 500')).toBeVisible();
     await nameField.fill('My Review Profile');
