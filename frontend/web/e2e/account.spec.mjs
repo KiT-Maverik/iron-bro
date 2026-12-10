@@ -542,11 +542,29 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(profileForm.locator('xpath=ancestor::section')).toHaveCount(0);
     const technology = page.getByRole('region', { name: 'Technology context' });
     await expect(technology.getByText('Comma-separated values or exactly')).toBeVisible();
-    await expect(technology.getByRole('textbox', { name: 'languages' })).toBeVisible();
+    for (const label of [
+        'Programming languages',
+        'Frameworks',
+        'Runtime environments',
+        'Technology ecosystems',
+        'Development tools',
+        'AI agent environments',
+    ]) {
+        await expect(technology.getByRole('textbox', { name: label, exact: true })).toBeVisible();
+    }
     const sampling = page.getByRole('region', { name: 'Signal sampling' });
     await expect(sampling.getByRole('combobox', { name: 'Default sampling strategy' })).toBeVisible();
-    await expect(sampling.getByRole('spinbutton', { name: 'Default batch size (1–10)' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Create profile' })).toBeVisible();
+    const batchSize = sampling.getByRole('combobox', { name: 'Default batch size' });
+    await expect(batchSize).toBeVisible();
+    await expect(batchSize.locator('option')).toHaveText([
+        'Use review default (10)', '10 signals', '20 signals', '30 signals', '40 signals', '50 signals',
+    ]);
+    await expect(profileForm).toHaveCSS('max-width', 'none');
+    await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
+    const createButton = page.getByRole('button', { name: 'Create profile' });
+    await expect(createButton).toBeVisible();
+    await expect(createButton).toHaveCSS('justify-self', 'center');
+    await expect(createButton).toHaveCSS('min-height', '34px');
     await expect(page.getByRole('navigation', { name: 'Reviews' })
         .getByRole('link', { name: 'Review Profiles' })).toHaveAttribute('aria-current', 'page');
 });
