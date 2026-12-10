@@ -18,6 +18,7 @@ export type { McpToolName } from './tools';
 
 export {
     ReviewProfileConfig_Schema,
+    parseStoredReviewProfileConfig,
     ReviewProfile_Schema,
     GetReviewProfiles_Input_Schema,
     GetReviewProfiles_Output_Schema,
