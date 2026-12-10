@@ -1,30 +1,46 @@
--- Forward-only migration for owner-created PUBLIC Community Signal Sets.
--- Editorial catalog entries remain ownerless and retain their existing type.
--- Run on existing databases before deploying the new web endpoints.
+-- One canonical Signal Set model: signal_sets + signal_set_members.
+-- Forward-only, transactional migration for existing databases. Back up before applying.
+-- Existing editorial rows remain public; existing private sets retain IDs, owners,
+-- descriptions, revisions, timestamps and memberships.
 BEGIN;
 
 ALTER TABLE signal_sets ADD COLUMN IF NOT EXISTS owner_user_id uuid;
+ALTER TABLE signal_sets ADD COLUMN IF NOT EXISTS visibility text;
 ALTER TABLE signal_sets ADD COLUMN IF NOT EXISTS revision integer;
-UPDATE signal_sets SET revision = 1 WHERE revision IS NULL;
-ALTER TABLE signal_sets ALTER COLUMN revision SET DEFAULT 1;
-ALTER TABLE signal_sets ALTER COLUMN revision SET NOT NULL;
 ALTER TABLE signal_sets ADD COLUMN IF NOT EXISTS created_at timestamptz;
 ALTER TABLE signal_sets ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+
+UPDATE signal_sets SET visibility = 'public' WHERE visibility IS NULL;
+UPDATE signal_sets SET revision = 1 WHERE revision IS NULL;
 UPDATE signal_sets SET created_at = NOW() WHERE created_at IS NULL;
 UPDATE signal_sets SET updated_at = NOW() WHERE updated_at IS NULL;
-ALTER TABLE signal_sets ALTER COLUMN created_at SET DEFAULT NOW();
-ALTER TABLE signal_sets ALTER COLUMN updated_at SET DEFAULT NOW();
-ALTER TABLE signal_sets ALTER COLUMN created_at SET NOT NULL;
-ALTER TABLE signal_sets ALTER COLUMN updated_at SET NOT NULL;
+ALTER TABLE signal_sets ALTER COLUMN visibility SET DEFAULT 'public', ALTER COLUMN visibility SET NOT NULL;
+ALTER TABLE signal_sets ALTER COLUMN revision SET DEFAULT 1, ALTER COLUMN revision SET NOT NULL;
+ALTER TABLE signal_sets ALTER COLUMN created_at SET DEFAULT NOW(), ALTER COLUMN created_at SET NOT NULL;
+ALTER TABLE signal_sets ALTER COLUMN updated_at SET DEFAULT NOW(), ALTER COLUMN updated_at SET NOT NULL;
 
 DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conrelid = 'signal_sets'::regclass
-      AND conname = 'signal_sets_owner_user_fk'
+      AND conname = 'signal_sets_owner_user_id_users_id_fk'
   ) THEN
-    ALTER TABLE signal_sets ADD CONSTRAINT signal_sets_owner_user_fk
+    ALTER TABLE signal_sets ADD CONSTRAINT signal_sets_owner_user_id_users_id_fk
       FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE CASCADE;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conrelid = 'signal_sets'::regclass
+      AND conname = 'signal_sets_visibility_valid'
+  ) THEN
+    ALTER TABLE signal_sets ADD CONSTRAINT signal_sets_visibility_valid
+      CHECK (visibility IN ('public', 'private'));
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conrelid = 'signal_sets'::regclass
+      AND conname = 'signal_sets_private_owner_valid'
+  ) THEN
+    ALTER TABLE signal_sets ADD CONSTRAINT signal_sets_private_owner_valid
+      CHECK (visibility = 'public' OR owner_user_id IS NOT NULL);
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conrelid = 'signal_sets'::regclass
@@ -33,8 +49,7 @@ BEGIN
     ALTER TABLE signal_sets ADD CONSTRAINT signal_sets_owned_community_valid
       CHECK (
         owner_user_id IS NULL OR (
-          type = 'community'
-          AND source_id IS NULL
+          type = 'community' AND source_id IS NULL
           AND length(btrim(name)) BETWEEN 1 AND 120
           AND (description IS NULL OR length(btrim(description)) BETWEEN 1 AND 500)
         )
@@ -49,4 +64,50 @@ BEGIN
 END $$;
 
 CREATE INDEX IF NOT EXISTS signal_sets_owner_updated_idx ON signal_sets (owner_user_id, updated_at);
+CREATE UNIQUE INDEX IF NOT EXISTS signal_sets_owned_name_uq
+  ON signal_sets (owner_user_id, name) WHERE owner_user_id IS NOT NULL;
+
+-- Fail instead of silently losing private data when the legacy table relationship is unexpected.
+DO $$
+DECLARE
+  old_sets bigint;
+  old_members bigint;
+  copied_sets bigint;
+  copied_members bigint;
+BEGIN
+  IF to_regclass('private_signal_sets') IS NOT NULL THEN
+    IF to_regclass('private_signal_set_members') IS NULL THEN
+      RAISE EXCEPTION 'Missing private_signal_set_members: cannot consolidate private sets safely';
+    END IF;
+    SELECT count(*) INTO old_sets FROM private_signal_sets;
+    SELECT count(*) INTO old_members FROM private_signal_set_members;
+
+    INSERT INTO signal_sets (
+      id, slug, name, description, source_id, type, visibility,
+      owner_user_id, revision, created_at, updated_at
+    )
+    SELECT
+      s.id, 'private-' || replace(s.id::text, '-', ''), s.name, s.description,
+      NULL, 'community', 'private', s.user_id, s.revision, s.created_at, s.updated_at
+    FROM private_signal_sets AS s;
+
+    GET DIAGNOSTICS copied_sets = ROW_COUNT;
+    IF copied_sets <> old_sets THEN
+      RAISE EXCEPTION 'Set migration incomplete: expected %, copied %', old_sets, copied_sets;
+    END IF;
+
+    INSERT INTO signal_set_members (set_id, signal_id)
+    SELECT set_id, signal_id FROM private_signal_set_members;
+    GET DIAGNOSTICS copied_members = ROW_COUNT;
+    IF copied_members <> old_members THEN
+      RAISE EXCEPTION 'Member migration incomplete: expected %, copied %', old_members, copied_members;
+    END IF;
+
+    DROP TABLE private_signal_set_members;
+    DROP TABLE private_signal_sets;
+  ELSIF to_regclass('private_signal_set_members') IS NOT NULL THEN
+    RAISE EXCEPTION 'Orphaned private_signal_set_members table; manual investigation required';
+  END IF;
+END $$;
+
 COMMIT;
