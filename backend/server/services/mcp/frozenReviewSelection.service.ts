@@ -3,7 +3,6 @@ import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { defaultReviewBatchSize, reviewBatchSizes, type ReviewBatchSize } from '@iron-bro/db/safe';
 import {
-    PrivateSignalSets_Table,
     ReviewAgentAssignments_Table,
     ReviewChecks_Table,
     ReviewProfiles_Table,
@@ -255,23 +254,17 @@ export async function createFrozenReviewSelection(
 
                 let privateSet = false;
                 if (effective.setId) {
-                    const [curated] = await tx
-                        .select({ id: SignalSets_Table.id })
-                        .from(SignalSets_Table)
+                    const [set] = await tx.select({
+                        id: SignalSets_Table.id,
+                        visibility: SignalSets_Table.visibility,
+                        ownerUserId: SignalSets_Table.ownerUserId,
+                    }).from(SignalSets_Table)
                         .where(eq(SignalSets_Table.id, effective.setId))
                         .limit(1);
-                    if (!curated) {
-                        const [owned] = await tx
-                            .select({ id: PrivateSignalSets_Table.id })
-                            .from(PrivateSignalSets_Table)
-                            .where(
-                                and(
-                                    eq(PrivateSignalSets_Table.id, effective.setId),
-                                    eq(PrivateSignalSets_Table.userId, userId),
-                                ),
-                            )
-                            .limit(1);
-                        if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+                    // Do not leak existence of private sets to other owners.
+                    if (!set || (set.visibility === 'private' && set.ownerUserId !== userId))
+                        throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+                    if (set.visibility === 'private') {
                         await requireContributionCapability(tx, userId, 'signals:use-saved-profile');
                         privateSet = true;
                     }
@@ -280,7 +273,7 @@ export async function createFrozenReviewSelection(
                     ? await readPremiumThresholds(tx as unknown as typeof db, userId)
                     : undefined;
                 const predicates = [
-                    ...buildSignalPredicates(effective, privateSet ? effective.setId! : null),
+                    ...buildSignalPredicates(effective),
                     ...buildThresholdPredicates(thresholds?.rules ?? []),
                 ];
                 let orderedIds: string[];
