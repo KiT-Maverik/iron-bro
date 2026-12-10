@@ -115,6 +115,11 @@ export function countdownLabel(seconds: number) {
         : `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
 }
 
+/** Compact countdown for the five-minute Superuser status chip (4:59, not 04:59). */
+export function compactCountdownLabel(seconds: number) {
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
 async function ownerAction(action: string, values: Record<string, string> = {}) {
     const response = await fetch('/api/auth/owner/' + action, {
         method: 'POST',
