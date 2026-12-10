@@ -205,12 +205,12 @@ test('account and review workspace share grouped cabinet navigation', async ({ p
         'href',
         '/account/ironbros',
     );
+    await expect(accountNav.getByRole('link', { name: 'Signal Sets' })).toHaveAttribute('href', '/reviews/sets');
     await expect(accountNav.getByRole('link', { name: 'API Keys' })).toBeVisible();
     const reviewLinks = [
         ['My Reviews', '/account/reviews'],
         ['Review workspace', '/reviews'],
         ['Review Profiles', '/reviews/profiles'],
-        ['Private Sets', '/reviews/sets'],
         ['Compare reviews', '/reviews/compare'],
         ['Offline viewer', '/reviews/viewer'],
         ['Privacy', '/reviews/privacy'],
@@ -219,6 +219,7 @@ test('account and review workspace share grouped cabinet navigation', async ({ p
     for (const [name, href] of reviewLinks) {
         await expect(reviewsNav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     }
+    await expect(reviewsNav.getByRole('link', { name: 'Signal Sets' })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'My Reviews' })).toHaveAttribute('aria-current', 'page');
     await expect(sidebar.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
 
