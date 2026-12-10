@@ -221,7 +221,7 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
             <ModalDialog
                 dialogRef={dialogRef}
                 labelledBy="enable-superuser-title"
-                title="Enable superuser"
+                title="Enable Superuser Mode"
                 closeLabel="Close superuser verification"
                 className={styles.superuserDialog}
                 dismissDisabled={busy}
