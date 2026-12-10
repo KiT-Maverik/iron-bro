@@ -6,7 +6,7 @@ import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPe
 import { Button } from '../../_components/Button';
 import { Chip } from '../../_components/Chip';
 import styles from '../reviews.module.css';
-import { batchDisablesSec, prioritizeSecuritySafeguard, safeguardChanges } from './safeguardForm';
+import { batchDisablesSec, safeguardChanges } from './safeguardForm';
 
 type Policy = WebSafeguardPolicies_Response['policies'][number];
 
@@ -19,7 +19,6 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
         () => Object.fromEntries(policies.map((policy) => [policy.category, policy.requireHumanApproval])),
     );
     const updates = safeguardChanges(policies, draft);
-    const displayPolicies = prioritizeSecuritySafeguard(policies);
     const warning = useRef<HTMLDialogElement>(null);
     const form = useRef<HTMLFormElement>(null);
     const apply = useRef<HTMLButtonElement>(null);
@@ -67,7 +66,7 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                     Changes are saved together after email verification.
                 </p>
                 <div className={styles.safeguardGrid} role="group" aria-label="Finding category safeguards">
-                    {displayPolicies.map((policy) => (
+                    {policies.map((policy) => (
                         <SuperuserPermissionSwitch
                             key={policy.category}
                             label={(
