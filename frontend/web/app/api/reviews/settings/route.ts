@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { sameOriginForm } from '../../auth/_lib/formBody';
 import { z } from 'zod';
 import {
     WebAnonymizationPreference_UpdateRequest_Schema,
@@ -25,7 +26,7 @@ const settingsRequest = z.discriminatedUnion('action', [
 ]);
 
 export async function POST(request: NextRequest) {
-    if (request.headers.get('origin') !== request.nextUrl.origin)
+    if (!sameOriginForm(request))
         return NextResponse.json({ code: 'FORBIDDEN' }, { status: 403 });
     if (Number(request.headers.get('content-length') ?? 0) > 8192)
         return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 413 });
