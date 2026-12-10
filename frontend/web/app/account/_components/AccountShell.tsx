@@ -10,7 +10,7 @@ export function AccountShell({ children, wide = false }: { children: ReactNode; 
         <div className={siteStyles.site}>
             <SiteHeader />
             <main className={styles.main}>
-                <div className={`${siteStyles.container} ${wide ? styles.wideContainer : ''}`}>>
+                <div className={`${siteStyles.container} ${wide ? styles.wideContainer : ''}`}>
                     <div className={styles.layout}>
                         <AccountNav />
                         <div className={styles.content}>{children}</div>
