@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { PrivateSignalSets_Table, PrivateSignalSetMembers_Table, Signals_Table } from '@iron-bro/db/restricted';
+import { PrivateSignalSets_Table, PrivateSignalSetMembers_Table, ReviewProfileSets_Table, Signals_Table } from '@iron-bro/db/restricted';
 import { SavePrivateSet_Input_Schema } from '@iron-bro/contracts/mcp';
 import type {
     GetPrivateSets_Input,
@@ -111,6 +111,13 @@ export async function deletePrivateSet(
     userId: string,
 ): Promise<DeletePrivateSet_Output> {
     return withContributionCapability(userId, 'private-set:write', async (tx) => {
+        const [linked] = await tx.select({ profileId: ReviewProfileSets_Table.reviewProfileId })
+            .from(ReviewProfileSets_Table)
+            .where(eq(ReviewProfileSets_Table.privateSetId, input.setId))
+            .limit(1);
+        if (linked)
+            throw new McpHttpError(409, 'SIGNAL_SET_IN_USE',
+                'Remove this private Signal Set from your Review Profiles before deleting it');
         const [deleted] = await tx
             .delete(PrivateSignalSets_Table)
             .where(and(eq(PrivateSignalSets_Table.id, input.setId), eq(PrivateSignalSets_Table.userId, userId)))
