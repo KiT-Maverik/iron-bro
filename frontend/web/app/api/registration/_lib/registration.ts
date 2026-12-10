@@ -31,13 +31,19 @@ export async function registrationBackend(
     path: string,
     body: unknown,
     clientHeaders?: Record<string, string>,
+    ownerToken?: string,
 ): Promise<Response> {
     const host = process.env.IRON_BRO_BACKEND_URL;
     const secret = process.env.IRON_BRO_INTERNAL_API_KEY;
     if (!host || !secret || secret.length < 32) throw new Error('Registration backend unavailable');
     return fetch(new URL('/api/web/registration/' + path, host), {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-ironbro-internal-key': secret, ...(clientHeaders ?? {}) },
+        headers: {
+            'content-type': 'application/json',
+            'x-ironbro-internal-key': secret,
+            ...(clientHeaders ?? {}),
+            ...(ownerToken ? { authorization: 'Bearer ' + ownerToken } : {}),
+        },
         body: JSON.stringify(body),
         cache: 'no-store',
         redirect: 'error',
