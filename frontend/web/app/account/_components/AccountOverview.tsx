@@ -4,16 +4,19 @@ import { Chip } from '../../_components/Chip';
 import { Button } from '../../_components/Button';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import { IronBroModeCard } from './IronBroModeCard';
-import { useSuperuser, secondsRemaining, compactCountdownLabel, SuperuserPermissions } from './SuperuserProvider';
+import { useSuperuserAccess, secondsRemaining, compactCountdownLabel } from './useSuperuserAccess';
+import { useSuperuserStepUp } from './useSuperuserStepUp';
+import { SuperuserPermissions } from './SuperuserPermissions';
 import styles from '../account.module.css';
 
 export function AccountOverview() {
-    const { access, now, elevated, busy, revoke, error } = useSuperuser();
-    const superuserRemaining = secondsRemaining(access.superuserExpiresAt, now);
+    const { access, now, elevated, error } = useSuperuserAccess();
+    const { revoke } = useSuperuserStepUp();
+    const superuserRemaining = secondsRemaining(access?.superuserExpiresAt ?? null, now);
 
     return (
         <div className={styles.overviewGrid}>
-            <IronBroModeCard tier={access.tier} restrictionExpiresAt={access.restrictionExpiresAt} now={now} />
+            <IronBroModeCard tier={access?.tier ?? null} restrictionExpiresAt={access?.restrictionExpiresAt ?? null} now={now} />
             <section className={styles.overviewCard} aria-label="Superuser mode">
                 <div className={styles.overviewCardHeading}>
                     <h2>Superuser Mode</h2>
@@ -45,8 +48,8 @@ export function AccountOverview() {
                                 type="button"
                                 size="sm"
                                 variant="danger"
-                                disabled={busy || !elevated}
-                                onClick={() => revoke()}
+                                disabled={revoke.isPending || !elevated}
+                                onClick={() => { void revoke.mutateAsync().catch(() => {}); }}
                             >
                                 Revoke
                             </Button>
@@ -69,10 +72,10 @@ export function AccountOverview() {
                         </p>
                     </div>
                     <div className={styles.superuserBodyPane} inert={!elevated} aria-hidden={!elevated}>
-                        <SuperuserPermissions scopes={access.superuserScopes} readOnly />
+                        <SuperuserPermissions scopes={access?.superuserScopes ?? []} readOnly />
                     </div>
                 </div>
-                {error && <p role="alert" className={styles.error}>{error}</p>}
+                {(error || revoke.error) && <p role="alert" className={styles.error}>Could not update Superuser status. Try again.</p>}
             </section>
         </div>
     );
