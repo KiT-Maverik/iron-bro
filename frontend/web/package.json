@@ -19,7 +19,9 @@
         "test:catalog": "tsx --test app/signals/_utils/*.test.ts",
         "test:seo": "tsx --test seo/*.test.ts",
         "deps:build": "npm run -w @iron-bro/db app:build && npm run -w @iron-bro/contracts app:build && npm run -w @iron-bro/api app:build && npm run -w @iron-bro/api-hooks app:build",
-        "test:seo:smoke": "node scripts/verify-indexable-html.mjs"
+        "test:seo:smoke": "node scripts/verify-indexable-html.mjs",
+        "app:start:dev:msw": "IRON_BRO_MSW_NODE=true next dev",
+        "test:msw:node": "tsx --test mocks/*.test.ts"
     },
     "dependencies": {
         "@iron-bro/api": "^0.1.0",
@@ -40,6 +42,7 @@
         "eslint": "^9.39.5",
         "eslint-config-next": "^16.4.6",
         "tsx": "^4.7.0",
-        "typescript": "^5.4.5"
+        "typescript": "^5.4.5",
+        "msw": "2.15.0"
     }
 }
