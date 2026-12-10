@@ -51,8 +51,31 @@ export function AnonymizationPreference({
         }
     }, [demo]);
     const form = useRef<HTMLFormElement>(null);
-    const submitButton = useRef<HTMLButtonElement>(null);
+    const select = useRef<HTMLSelectElement>(null);
     const confirmed = useRef(false);
+    const acceptedWarning = useRef(false);
+    const acceptedVerification = useRef(false);
+
+    function chooseDelay(next: string) {
+        if (next === current) return;
+        setSelected(next);
+        setDemoSuccess(false);
+        // A single value needs no Apply action: start its existing verified
+        // compare-and-swap flow immediately, without committing before consent.
+        warning.current?.showModal();
+    }
+
+    function closeWarning() {
+        if (!acceptedWarning.current) setSelected(current);
+        acceptedWarning.current = false;
+        select.current?.focus();
+    }
+
+    function closeVerification() {
+        if (!acceptedVerification.current) setSelected(current);
+        acceptedVerification.current = false;
+        select.current?.focus();
+    }
 
     function onSubmit(event: FormEvent<HTMLFormElement>) {
         if (selected === current) {
@@ -74,6 +97,7 @@ export function AnonymizationPreference({
     }
 
     function proceed() {
+        acceptedWarning.current = true;
         warning.current?.close();
         confirmed.current = true;
         form.current?.requestSubmit();
@@ -84,6 +108,7 @@ export function AnonymizationPreference({
             setDemoError(true);
             return;
         }
+        acceptedVerification.current = true;
         verification.current?.close();
         setDemoSaved(selected);
         setDemoSuccess(true);
@@ -109,14 +134,12 @@ export function AnonymizationPreference({
                     <h2>Automatic review anonymization</h2>
                     <div className={styles.retentionControls}>
                         <select
+                            ref={select}
                             name="autoAnonymizeAfterHours"
                             aria-label="Anonymize closed reviews after"
                             className={styles.retentionSelect}
                             value={selected}
-                            onChange={(event) => {
-                                setSelected(event.target.value);
-                                setDemoSuccess(false);
-                            }}
+                            onChange={(event) => chooseDelay(event.target.value)}
                         >
                             {DELAYS.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -127,14 +150,14 @@ export function AnonymizationPreference({
                                 <option value={current}>{current} hours (current setting)</option>
                             )}
                         </select>
-                        <Button ref={submitButton} type="submit" disabled={selected === current}>
-                            Apply
-                        </Button>
                     </div>
                 </div>
                 <p className={styles.hint}>
                     Anonymizing a closed review permanently deletes the review session and removes its connection to
-                    your Iron Bro account. Signal results remain as anonymous facts for catalog statistics.
+                    your Iron Bro account.
+                </p>
+                <p className={styles.hint}>
+                    Signal results remain as anonymous facts for catalog statistics.
                 </p>
                 <Note
                     title="WARNING:"
@@ -179,7 +202,7 @@ export function AnonymizationPreference({
                 ref={warning}
                 className={styles.consentDialog}
                 aria-labelledby="retention-confirm"
-                onClose={() => submitButton.current?.focus()}
+                onClose={closeWarning}
             >
                 <h2 id="retention-confirm">Confirm automatic anonymization</h2>
                 <p>
@@ -205,7 +228,7 @@ export function AnonymizationPreference({
                     ref={verification}
                     className={styles.consentDialog}
                     aria-labelledby="retention-preview-verification"
-                    onClose={() => submitButton.current?.focus()}
+                    onClose={closeVerification}
                 >
                     <h2 id="retention-preview-verification">Preview email verification</h2>
                     <p>No email is sent. Use the demo code <strong>12345678</strong> to test saving.</p>

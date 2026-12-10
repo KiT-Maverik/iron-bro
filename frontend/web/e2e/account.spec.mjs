@@ -595,17 +595,18 @@ test('anonymization preview simulates save and OTP without configuring the reten
     await expect(destructiveNote.getByRole('listitem').last()).toContainText('Personalized signal sampling');
     const delay = page.getByRole('combobox', { name: 'Anonymize closed reviews after' });
     const retentionCard = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
-    const apply = retentionCard.getByRole('button', { name: 'Apply', exact: true });
+    await expect(retentionCard.getByRole('button', { name: 'Apply', exact: true })).toHaveCount(0);
+    await expect(retentionCard.getByText('Signal results remain as anonymous facts for catalog statistics.')).toBeVisible();
     await expect(delay).toHaveValue('off');
-    await expect(apply).toBeDisabled();
+    const confirmation = page.getByRole('dialog', { name: 'Confirm automatic anonymization' });
+
     await delay.selectOption('168');
-    await expect(apply).toBeEnabled();
-    await delay.selectOption('off');
-    await expect(apply).toBeDisabled();
+    await expect(confirmation).toBeVisible();
+    await confirmation.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirmation).not.toBeVisible();
+    await expect(delay).toHaveValue('off');
 
     await delay.selectOption('720');
-    await apply.click();
-    const confirmation = page.getByRole('dialog', { name: 'Confirm automatic anonymization' });
     await expect(confirmation).toBeVisible();
     await confirmation.getByRole('button', { name: 'Continue to preview verification' }).click();
     const verification = page.getByRole('dialog', { name: 'Preview email verification' });
@@ -617,11 +618,14 @@ test('anonymization preview simulates save and OTP without configuring the reten
     await code.fill('12345678');
     await verification.getByRole('button', { name: 'Verify and save' }).click();
     await expect(verification).not.toBeVisible();
-    await expect(apply).toBeDisabled();
     await expect(page.getByText('Demo: Anonymization settings updated')).toBeVisible();
+    await expect(delay).toHaveValue('720');
     await page.reload();
     await expect(delay).toHaveValue('720');
-    await expect(apply).toBeDisabled();
+    await delay.selectOption('24');
+    await expect(confirmation).toBeVisible();
+    await confirmation.getByRole('button', { name: 'Cancel' }).click();
+    await expect(delay).toHaveValue('720');
 });
 
 test('Review workspace URL redirects to My Reviews', async ({ page }) => {
