@@ -254,7 +254,14 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null, 
                     Otherwise switching back restores stale initial props and flashes a loader. */}
                 <div hidden={tab !== 'discussion'}>
                     <SignalDiscussions
-                        key={signal.id + (discussionData?.viewerAuthenticated ? ':authenticated' : ':public')}
+                        key={
+                            signal.id +
+                            (discussionData?.viewerCanComment
+                                ? ':human'
+                                : discussionData?.viewerAuthenticated
+                                  ? ':agent'
+                                  : ':public')
+                        }
                         signalId={signal.id}
                         initialDiscussion={discussionData}
                         discussionDemo={discussionDemo}
