@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import styles from './EmptyState.module.css';
 
 type EmptyStateProps = {
     message: string;
-    description?: string;
+    description?: ReactNode;
 };
 
 /** Shared centered empty result card for directory, catalog and discussion views. */
