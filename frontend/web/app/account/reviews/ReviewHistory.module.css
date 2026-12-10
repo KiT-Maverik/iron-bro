@@ -45,8 +45,17 @@
     cursor: pointer;
     font-weight: 700;
 }
-.direction span {
-    font-size: 17px;
+.directionLabel {
+    display: inline-grid;
+    grid-template-areas: "label";
+    place-items: center;
+}
+.directionActive,
+.directionHidden {
+    grid-area: label;
+}
+.directionHidden {
+    visibility: hidden;
 }
 .select:focus-visible, .direction:focus-visible, .pagination a:focus-visible {
     outline: 2px solid #c2fa89;
