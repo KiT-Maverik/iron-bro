@@ -12,7 +12,7 @@ import {
  * or in a production deployment. Remove this entire module and its call sites before merge.
  * No credentials or authorization grants from this mock are accepted by a real backend.
  */
-export function useQaBackend() {
+export function isQaBackendEnabled() {
     return !process.env.IRON_BRO_BACKEND_URL &&
         (process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development');
 }
@@ -23,7 +23,7 @@ const ironbroId = '11111111-1111-4111-8111-111111111111';
 
 export const qaReviewCookieName = reviewCookie;
 export function qaOwnerToken() {
-    return useQaBackend() ? baseToken : null;
+    return isQaBackendEnabled() ? baseToken : null;
 }
 
 function getGrant(token?: string) {
@@ -59,7 +59,7 @@ function qaResponse(body: unknown, status = 200) {
 }
 
 export function qaAuthBackend(path: string, body?: unknown, token?: string): Response {
-    if (!useQaBackend()) throw new Error('QA backend unavailable');
+    if (!isQaBackendEnabled()) throw new Error('QA backend unavailable');
     if (path === '/api/web/owner/access') {
         const grant = getGrant(token);
         return qaResponse({
