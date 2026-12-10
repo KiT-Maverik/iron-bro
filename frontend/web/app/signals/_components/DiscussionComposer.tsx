@@ -33,7 +33,7 @@ export function DiscussionComposer({
             {!canComment ? (
                 <p>
                     To contribute,{' '}
-                    <button type="button" className={styles.inlineLink} onClick={() => requestHumanCommentLogin(authenticated)}>
+                    <button type="button" className={styles.inlineLink} onClick={() => requestHumanCommentLogin()}>
                         sign in through your Iron Bro
                     </button>
                     .

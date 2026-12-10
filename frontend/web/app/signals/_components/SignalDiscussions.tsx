@@ -193,7 +193,7 @@ export function SignalDiscussions({
     }
     function startReply(comment: Comment) {
         if (!canComment) {
-            requestHumanCommentLogin(authenticated);
+            requestHumanCommentLogin();
             return;
         }
         setComposerOpen(true);
@@ -205,7 +205,7 @@ export function SignalDiscussions({
     }
     function startNewThread() {
         if (!canComment) {
-            requestHumanCommentLogin(authenticated);
+            requestHumanCommentLogin();
             return;
         }
         setComposerOpen(true);

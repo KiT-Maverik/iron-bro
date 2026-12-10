@@ -68,7 +68,7 @@ export function DiscussionSidebar({
                         Write a comment
                     </button>
                 ) : (
-                    <button type="button" className={catalogStyles.applyFilters} onClick={() => requestHumanCommentLogin(authenticated)}>
+                    <button type="button" className={catalogStyles.applyFilters} onClick={() => requestHumanCommentLogin()}>
                         Sign in to comment
                     </button>
                 )}
