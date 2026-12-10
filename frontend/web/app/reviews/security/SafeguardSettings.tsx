@@ -124,7 +124,7 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                         ariaLabel={`${policy.category} ${policy.label}`}
                         danger={policy.category === 'SEC' && !(draft[policy.category] ?? policy.requireHumanApproval)}
                         checked={draft[policy.category] ?? policy.requireHumanApproval}
-                        disabled={pending || !canEdit}
+                        disabled={pending}
                         onChange={(checked) => {
                             setError(null);
                             setDraft((previous) => ({ ...previous, [policy.category]: checked }));
