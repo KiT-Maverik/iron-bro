@@ -86,7 +86,7 @@ export async function listOwnedSignalSets(
 
 /** One owner-scoped write path across private/public, with revision CAS and atomic members. */
 export async function saveOwnedSignalSet(
-    raw: SaveOwnedSignalSet_Input, userId: string,
+    raw: SaveOwnedSignalSet_Input, userId: string, privateOnly = false,
 ): Promise<SaveOwnedSignalSet_Output> {
     const input = SaveOwnedSignalSet_Input_Schema.parse(raw);
     if (Boolean(input.setId) !== Boolean(input.expectedRevision))
@@ -103,7 +103,7 @@ export async function saveOwnedSignalSet(
                 .where(and(eq(SignalSets_Table.id, input.setId), eq(SignalSets_Table.ownerUserId, userId)))
                 .for('update').limit(1)
             : [];
-        if (input.setId && !existing)
+        if (input.setId && (!existing || (privateOnly && existing.visibility !== 'private')))
             throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
         if ((input.visibility === 'private' || existing?.visibility === 'private') &&
             !entitlement.capabilities['private-set:write'])
@@ -155,14 +155,14 @@ export async function saveOwnedSignalSet(
             );
         await tx.update(SignalSets_Table).set(signalSetScoreAverages())
             .where(eq(SignalSets_Table.id, saved.id));
-        return { set: ownedProjection(saved, [...unique].sort()) } satisfies SaveOwnedSignalSet_Output;
+        return { set: { ...ownedProjection(saved), signalIds: [...unique].sort() } } satisfies SaveOwnedSignalSet_Output;
     }, { isolationLevel: 'read committed' });
 }
 
 /** Existing MCP tool always writes a PRIVATE set; it cannot publish public entries. */
 export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string): Promise<SavePrivateSet_Output> {
     const input = SavePrivateSet_Input_Schema.parse(raw);
-    const result = await saveOwnedSignalSet({ ...input, visibility: 'private' }, userId);
+    const result = await saveOwnedSignalSet({ ...input, visibility: 'private' }, userId, true);
     const set = result.set;
     return {
         set: {
@@ -173,14 +173,15 @@ export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string):
     } satisfies SavePrivateSet_Output;
 }
 
-export async function deleteOwnedSignalSet(setId: string, userId: string): Promise<{ deleted: true }> {
+export async function deleteOwnedSignalSet(setId: string, userId: string, privateOnly = false): Promise<{ deleted: true }> {
     return db.transaction(async (tx) => {
         const entitlement = await getContributionEntitlementInTransaction(tx, userId);
         const [owned] = await tx.select({ id: SignalSets_Table.id, visibility: SignalSets_Table.visibility })
             .from(SignalSets_Table)
             .where(and(eq(SignalSets_Table.id, setId), eq(SignalSets_Table.ownerUserId, userId)))
             .for('update').limit(1);
-        if (!owned) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+        if (!owned || (privateOnly && owned.visibility !== 'private'))
+            throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
         if (owned.visibility === 'private' && !entitlement.capabilities['private-set:write'])
             throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Private set write requires The High Ground');
         await tx.delete(SignalSets_Table)
@@ -189,10 +190,5 @@ export async function deleteOwnedSignalSet(setId: string, userId: string): Promi
     }, { isolationLevel: 'read committed' });
 }
 export async function deletePrivateSet(input: DeletePrivateSet_Input, userId: string): Promise<DeletePrivateSet_Output> {
-    const [owned] = await db.select({ visibility: SignalSets_Table.visibility }).from(SignalSets_Table)
-        .where(and(eq(SignalSets_Table.id, input.setId), eq(SignalSets_Table.ownerUserId, userId)))
-        .limit(1);
-    if (!owned || owned.visibility !== 'private')
-        throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private set not found');
-    return deleteOwnedSignalSet(input.setId, userId);
+    return deleteOwnedSignalSet(input.setId, userId, true);
 }
