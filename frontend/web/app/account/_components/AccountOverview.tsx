@@ -46,7 +46,7 @@ export function AccountOverview() {
                         )}
                     </div>
                 )}
-                {access.tier === null && <p className={styles.muted}>Register an Iron Bro to see its access mode.</p>
+                {access.tier === null && <p className={styles.muted}>Register an Iron Bro to see its access mode.</p>}
             </section>
             <section className={styles.overviewCard} aria-label="Superuser mode">
                 <div className={styles.overviewCardHeading}>
