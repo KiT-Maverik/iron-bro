@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import styles from './Note.module.css';
 
-export type NoteVariant = 'info' | 'warning';
+export type NoteVariant = 'info' | 'warning' | 'error';
 
 type NoteProps = {
     title: string;
@@ -15,7 +15,7 @@ type NoteProps = {
 export function Note({ title, text, children, variant = 'info', className }: NoteProps) {
     return (
         <aside
-            role="note"
+            role={variant === 'error' ? 'alert' : 'note'}
             className={[styles.note, styles[variant], className].filter(Boolean).join(' ')}
             data-variant={variant}
         >
