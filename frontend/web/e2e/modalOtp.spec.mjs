@@ -288,6 +288,14 @@ test('agent key sign-in creates a limited session and opens the Iron Bro page', 
     await expect(page).toHaveURL(/\/my-ironbro$/);
     await expect(page.getByRole('link', { name: /My Iron Bro/ })).toBeVisible();
 
+    // Navigating off the homepage opens the one-time Reverse CAPTCHA greeting.
+    // Dismiss that separate modal before testing focus restoration of the login
+    // dialog; the greeting's active focus trap otherwise correctly wins.
+    const greeting = page.getByRole('dialog', { name: "Prove you're a robot." });
+    await expect(greeting).toBeVisible();
+    await greeting.getByRole('button', { name: 'Dismiss greeting' }).click();
+    await expect(greeting).not.toBeVisible();
+
     // A limited agent session must still be able to open HUMAN sign-in from
     // Discussion, without visiting a removed /login route.
     await page.evaluate(() => {
