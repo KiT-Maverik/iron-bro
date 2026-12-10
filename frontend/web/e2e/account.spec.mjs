@@ -496,8 +496,7 @@ test('account and review pages share grouped cabinet navigation without redundan
         ['Review Profiles', '/reviews/profiles'],
         ['Compare reviews', '/reviews/compare'],
         ['Offline viewer', '/reviews/viewer'],
-        ['Privacy', '/reviews/privacy'],
-        ['Security', '/reviews/security'],
+        ['Privacy and Security', '/reviews/security'],
     ];
     for (const [name, href] of reviewLinks) {
         await expect(reviewsNav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
@@ -526,6 +525,24 @@ test('account and review pages share grouped cabinet navigation without redundan
         .getByRole('link', { name: 'Compare reviews' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
+});
+
+test('review Privacy and Security shares one page and preserves old privacy links', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/reviews/privacy?notice=anonymization-updated');
+    await expect(page).toHaveURL((url) => url.pathname === '/reviews/security' && url.searchParams.get('notice') === 'anonymization-updated');
+    const privacy = page.getByRole('heading', { name: 'Automatic review anonymization' });
+    const safeguards = page.getByRole('heading', { name: 'Finding submission safeguards' });
+    await expect(privacy).toBeVisible();
+    await expect(safeguards).toBeVisible();
+    const privacyRect = await privacy.boundingBox();
+    const safeguardsRect = await safeguards.boundingBox();
+    expect(privacyRect.y).toBeLessThan(safeguardsRect.y);
+    const nav = page.getByRole('navigation', { name: 'Reviews' });
+    await expect(nav.getByRole('link', { name: 'Privacy and Security' }))
+        .toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Privacy', exact: true })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Security', exact: true })).toHaveCount(0);
 });
 
 test('Review workspace URL redirects to My Reviews', async ({ page }) => {

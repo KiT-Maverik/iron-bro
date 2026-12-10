@@ -433,3 +433,23 @@
     margin: 0 8px 0 0;
     accent-color: #c2fa89;
 }
+
+/* Two switches per row on desktop, preserving the shared Superuser switch styling. */
+.safeguardGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+.safeguardForm {
+    min-width: 0;
+}
+.safeguardForm > label {
+    box-sizing: border-box;
+    height: 100%;
+}
+@media (max-width: 640px) {
+    .safeguardGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

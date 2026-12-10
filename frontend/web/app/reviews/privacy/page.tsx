@@ -1,59 +1,12 @@
-import type { Metadata } from 'next';
-import { WebAnonymizationPreference_Response_Schema } from '@iron-bro/contracts/api';
-import { ReviewShell } from '../_components/ReviewShell';
-import { reviewWebSettingsFetch } from '../_lib/api';
-import { AnonymizationPreference } from './AnonymizationPreference';
-import styles from '../reviews.module.css';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = {
-    title: 'Privacy settings — Iron Bro',
-    robots: { index: false, follow: false },
-    referrer: 'no-referrer',
-};
 
-export default async function PrivacyPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+/** Preserve old bookmarks and in-flight verification notices on the consolidated page. */
+export default async function PrivacyRedirect({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
     const { notice } = await searchParams;
-    // #241 owns this API and its schedule/worker; never substitute client timers.
-    const response = await reviewWebSettingsFetch('/api/web/privacy/anonymization');
-    let setting = null;
-    if (response?.ok) {
-        try {
-            setting = WebAnonymizationPreference_Response_Schema.parse(await response.json());
-        } catch {
-            setting = null;
-        }
-    }
-    return (
-        <ReviewShell>
-            {notice === 'anonymization-updated' && (
-                <p role="status" className={styles.success}>
-                    Preference saved for future review closings.
-                </p>
-            )}
-            {notice === 'security-unavailable' && (
-                <p role="alert" className={styles.error}>
-                    The preference was not confirmed. Refresh the policy and request a new owner verification code.
-                </p>
-            )}
-            <section className={styles.panel}>
-                <h2>Automatic review anonymization</h2>
-                <p className={styles.hint}>
-                    The timer begins <strong>after close</strong> for completed or cancelled reviews; open reviews
-                    cannot be automatically anonymized. A change to the delay affects future closings by default,
-                    without rescheduling reviews already closed. Anonymization irreversibly detaches live review data
-                    from its owner, while only privacy-reviewed aggregate facts remain. Backups may retain earlier
-                    copies until their separately configured expiry.
-                </p>
-                {setting ? (
-                    <AnonymizationPreference setting={setting} />
-                ) : (
-                    <p role="alert" className={styles.error}>
-                        Automatic anonymization settings are unavailable until the review-retention service is active.
-                        No timer or automatic deletion is being promised by this page.
-                    </p>
-                )}
-            </section>
-        </ReviewShell>
-    );
+    const nextNotice = notice === 'anonymization-updated' || notice === 'security-unavailable'
+        ? '?notice=' + notice
+        : '';
+    redirect('/reviews/security' + nextNotice);
 }

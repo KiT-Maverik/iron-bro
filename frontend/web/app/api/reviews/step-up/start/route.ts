@@ -17,11 +17,9 @@ export async function POST(request: NextRequest) {
     let kind = '';
     const destination = (code: string) => {
         const base =
-            kind === 'safeguard-update'
+            kind === 'safeguard-update' || kind === 'anonymization-update'
                 ? '/reviews/security'
-                : kind === 'anonymization-update'
-                  ? '/reviews/privacy'
-                  : '/reviews';
+                : '/reviews';
         return NextResponse.redirect(new URL(base + '?notice=security-' + code, request.url), 303);
     };
     try {

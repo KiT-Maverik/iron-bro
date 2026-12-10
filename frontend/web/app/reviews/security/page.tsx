@@ -1,30 +1,58 @@
 import type { Metadata } from 'next';
-import { WebSafeguardPolicies_Response_Schema } from '@iron-bro/contracts/api';
+import {
+    WebAnonymizationPreference_Response_Schema,
+    WebSafeguardPolicies_Response_Schema,
+} from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
 import { reviewWebSettingsFetch } from '../_lib/api';
+import { AnonymizationPreference } from '../privacy/AnonymizationPreference';
 import { SafeguardSettings } from './SafeguardSettings';
 import styles from '../reviews.module.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-    title: 'Security settings — Iron Bro',
+    title: 'Privacy and Security — Iron Bro',
     robots: { index: false, follow: false },
     referrer: 'no-referrer',
 };
 
-export default async function SecurityPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+export default async function PrivacyAndSecurityPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ notice?: string }>;
+}) {
     const { notice } = await searchParams;
-    const response = await reviewWebSettingsFetch('/api/web/security/safeguards');
-    let policies = null;
-    if (response?.ok) {
+    // Keep the two independently managed settings available if either API fails.
+    const [anonymizationResponse, safeguardsResponse] = await Promise.all([
+        reviewWebSettingsFetch('/api/web/privacy/anonymization'),
+        reviewWebSettingsFetch('/api/web/security/safeguards'),
+    ]);
+
+    let setting = null;
+    if (anonymizationResponse?.ok) {
         try {
-            policies = WebSafeguardPolicies_Response_Schema.parse(await response.json());
+            setting = WebAnonymizationPreference_Response_Schema.parse(await anonymizationResponse.json());
+        } catch {
+            setting = null;
+        }
+    }
+
+    let policies = null;
+    if (safeguardsResponse?.ok) {
+        try {
+            policies = WebSafeguardPolicies_Response_Schema.parse(await safeguardsResponse.json());
         } catch {
             policies = null;
         }
     }
+
     return (
         <ReviewShell>
+            {notice === 'anonymization-updated' && (
+                <p role="status" className={styles.success}>
+                    Preference saved for future review closings.
+                </p>
+            )}
             {notice === 'safeguard-updated' && (
                 <p role="status" className={styles.success}>
                     Safeguard changed. Refresh this page if other sessions have updated the policy.
@@ -32,19 +60,33 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
             )}
             {notice === 'security-unavailable' && (
                 <p role="alert" className={styles.error}>
-                    The action could not be completed. Nothing was confirmed. Sign in as the owner, refresh the
-                    settings, and request a new email code.
+                    The change could not be confirmed. Refresh the settings and request a new owner verification code.
                 </p>
             )}
             <section className={styles.panel}>
+                <h2>Automatic review anonymization</h2>
+                <p className={styles.hint}>
+                    The timer begins <strong>after close</strong> for completed or cancelled reviews; open reviews
+                    cannot be automatically anonymized. A change to the delay affects future closings by default,
+                    without rescheduling reviews already closed. Anonymization irreversibly detaches live review data
+                    from its owner, while only privacy-reviewed aggregate facts remain. Backups may retain earlier
+                    copies until their separately configured expiry.
+                </p>
+                {setting ? (
+                    <AnonymizationPreference setting={setting} />
+                ) : (
+                    <p role="alert" className={styles.error}>
+                        Automatic anonymization settings are unavailable until the review-retention service is active.
+                        No timer or automatic deletion is being promised by this page.
+                    </p>
+                )}
+            </section>
+            <section className={styles.panel}>
                 <h2>Finding submission safeguards</h2>
                 <p className={styles.hint}>
-                    These controls apply to the single Iron Bro owned by your verified Meatbag account. A safeguard
-                    requires independent human confirmation before the agent can{' '}
-                    <strong>submit findings to Iron Bro</strong>. It cannot restrict the agent&apos;s local access to
-                    code. A separately enforced withholding/report-consent policy still applies. Changes take effect at
-                    report enforcement time, including previously issued checks. Every change requires a fresh,
-                    action-bound email verification code.
+                    Choose which finding categories require human approval before your Iron Bro submits results.
+                    These safeguards do not change local code access or the separate report-consent rules.
+                    Every change requires email verification.
                 </p>
                 {policies ? (
                     <SafeguardSettings policies={policies.policies} />
