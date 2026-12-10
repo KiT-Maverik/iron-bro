@@ -12,8 +12,6 @@ export type ReviewProfileConfig = {
     architectureStyles?: ArchitectureStyleArray;
     projectContext?: ReviewProjectContext;
     defaultMode?: 'random' | 'balanced' | 'unexplored' | 'regression';
-    /** Legacy get_signals page size (1–10), not the frozen review batch size. */
-    defaultSize?: number;
     /** Same canonical numeric options as start_review.batchSize. */
     defaultBatchSize?: ReviewBatchSize;
 };
