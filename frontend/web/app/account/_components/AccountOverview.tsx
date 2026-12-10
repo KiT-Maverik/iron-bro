@@ -3,6 +3,7 @@
 import { SuperuserTrigger } from './SuperuserTrigger';
 import { useSuperuser, secondsRemaining, countdownLabel, superuserScopeLabels } from './SuperuserProvider';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 export function AccountOverview() {
     const { access, now, elevated, busy, revoke, error, message } = useSuperuser();
@@ -41,19 +42,19 @@ export function AccountOverview() {
                             <p className={styles.muted}>
                                 Allowed: {access.superuserScopes.map((scope) => superuserScopeLabels[scope]).join(', ')}
                             </p>
-                            <button
+                            <Button
                                 type="button"
-                                className={styles.button + ' ' + styles.buttonDanger}
+                                variant="danger"
                                 disabled={busy}
                                 onClick={() => void revoke()}
                             >
                                 Revoke
-                            </button>
+                            </Button>
                         </>
                     ) : (
                         <>
                             <p className={styles.muted}>Inactive · requires an email code</p>
-                            <SuperuserTrigger className={styles.button}>Enable</SuperuserTrigger>
+                            <SuperuserTrigger variant="primary">Enable</SuperuserTrigger>
                         </>
                     )}
                     {error && <p role="alert" className={styles.error}>{error}</p>}

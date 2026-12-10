@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ownerSuperuserScopes, type OwnerSuperuserScope } from '@iron-bro/db/safe';
 import { ModalDialog } from '../../_components/ModalDialog';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 export type AccountAccess = {
     tier: 'the-high-ground' | 'ainakin-slopwalker' | null;
@@ -253,24 +254,24 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                         </label>
                         {error && <p role="alert" className={styles.error}>{error}</p>}
                         <div className={styles.actions}>
-                            <button type="submit" className={styles.button} disabled={busy || !/^[0-9]{8}$/.test(code)}>
+                            <Button type="submit"  disabled={busy || !/^[0-9]{8}$/.test(code)}>
                                 {busy ? 'Verifying…' : 'Enable'}
-                            </button>
-                            <button type="button" className={styles.button + ' ' + styles.buttonSecondary} disabled={busy} onClick={() => dialogRef.current?.close()}>
+                            </Button>
+                            <Button type="button" variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
                                 Cancel
-                            </button>
+                            </Button>
                         </div>
                     </form>
                 ) : (
                     <div>
                         {error && <p role="alert" className={styles.error}>{error}</p>}
                         <div className={styles.actions}>
-                            <button type="button" className={styles.button} disabled={busy || selectedScopes.length === 0} onClick={() => void sendCode()}>
+                            <Button type="button"  disabled={busy || selectedScopes.length === 0} onClick={() => void sendCode()}>
                                 {busy ? 'Sending…' : 'Send confirmation code'}
-                            </button>
-                            <button type="button" className={styles.button + ' ' + styles.buttonSecondary} disabled={busy} onClick={() => dialogRef.current?.close()}>
+                            </Button>
+                            <Button type="button" variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
                                 Cancel
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}

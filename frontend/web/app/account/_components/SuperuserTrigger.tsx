@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import type { OwnerSuperuserScope } from '@iron-bro/db/safe';
 import { useSuperuser } from './SuperuserProvider';
-import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 type SuperuserTriggerProps = {
     /** Checked by the backend at OTP start; these only preselect visible switches. */
@@ -11,6 +11,7 @@ type SuperuserTriggerProps = {
     children?: ReactNode;
     ariaLabel?: string;
     className?: string;
+    variant?: 'primary' | 'secondary' | 'danger';
     disabled?: boolean;
     hideWhenAuthorized?: boolean;
 };
@@ -20,21 +21,23 @@ export function SuperuserTrigger({
     scopes = [],
     children = 'Unlock',
     ariaLabel,
-    className = styles.button + ' ' + styles.buttonSecondary,
+    className,
+    variant = 'secondary',
     disabled = false,
     hideWhenAuthorized = false,
 }: SuperuserTriggerProps) {
     const { openSuperuser, isAllowed, busy } = useSuperuser();
     if (hideWhenAuthorized && scopes.length > 0 && scopes.every((scope) => isAllowed(scope))) return null;
     return (
-        <button
+        <Button
             type="button"
+            variant={variant}
             className={className}
             aria-label={ariaLabel}
             disabled={disabled || busy}
             onClick={() => openSuperuser(scopes)}
         >
             {children}
-        </button>
+        </Button>
     );
 }
