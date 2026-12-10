@@ -55,7 +55,7 @@ test('modal OTP: invalid/expired code, success cookie and authenticated header w
     const startResponse = await sent;
     expect(startResponse.status()).toBe(200);
     await expect(page.getByRole('dialog')).toBeVisible();
-    const otp = page.getByRole('textbox', { name: 'Code', exact: true });
+    const otp = page.getByRole('textbox', { name: 'Verification code', exact: true });
     await expect(otp).toBeVisible();
     await expect(otp).not.toBeFocused();
     await expect(page.getByRole('button', { name: 'Close login dialog' })).toBeFocused();
@@ -113,7 +113,7 @@ test('busy submit prevents duplicate sends and Escape dismissal', async ({ page,
     await expect(page.getByRole('button', { name: 'Please wait…' })).toBeDisabled();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Code', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Verification code', exact: true })).toBeVisible();
     const stats = await (await request.get(authOrigin + '/_stats')).json();
     expect(stats.start).toBe(1);
 });
@@ -127,7 +127,7 @@ test('resend cooldown and change email do not automatically focus input fields',
     await page.clock.fastForward(61_000);
     await page.getByRole('button', { name: 'Resend code', exact: true }).click();
     await expect(page.getByRole('button', { name: /Resend code in/ })).toBeDisabled();
-    await expect(page.getByRole('textbox', { name: 'Code', exact: true })).not.toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'Verification code', exact: true })).not.toBeFocused();
     await page.getByRole('button', { name: 'Change email' }).click();
     await expect(page.getByLabel('Email', { exact: true })).toBeEnabled();
     await expect(page.getByLabel('Email', { exact: true })).not.toBeFocused();
@@ -265,7 +265,7 @@ test('login submit buttons require complete valid credentials in each mode', asy
     await expect(send).toBeEnabled();
     await send.click();
     const verify = dialog.getByRole('button', { name: 'Verify and sign in' });
-    const code = dialog.getByRole('textbox', { name: 'Code', exact: true });
+    const code = dialog.getByRole('textbox', { name: 'Verification code', exact: true });
     await expect(verify).toBeDisabled();
     await code.fill('1234567');
     await expect(verify).toBeDisabled();
@@ -309,7 +309,7 @@ test('OTP preview expands the same form and replaces signup with footer actions'
     await expect(verify).toBeVisible();
     expect(await verify.evaluate((element, original) => element === original, originalButton)).toBe(true);
     await expect(email).toBeDisabled();
-    await expect(dialog.getByRole('textbox', { name: 'Code', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('textbox', { name: 'Verification code', exact: true })).toBeVisible();
     await expect(dialog.getByText(/Expires in/)).toBeVisible();
     await expect(dialog.getByRole('link', { name: 'Sign up' })).toHaveCount(0);
     await expect(dialog.getByRole('button', { name: /Resend code in/ })).toBeDisabled();
