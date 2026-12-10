@@ -992,20 +992,6 @@ main > .section:last-child {
     align-items: center;
     gap: 12px;
 }
-.legendBadge {
-    flex-shrink: 0;
-    padding: 5px 8px;
-    border: 1px solid #527552;
-    border-radius: 6px;
-    color: var(--accent);
-    font:
-        700 9px/1.4 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-}
 .legendCard .legendCardHeading h3 {
     min-width: 0;
     margin: 0;
@@ -1676,7 +1662,7 @@ main > .section:last-child {
         align-items: flex-start;
         flex-wrap: wrap;
     }
-    .legendBadge {
+    .legendTierChip {
         white-space: normal;
     }
 }
