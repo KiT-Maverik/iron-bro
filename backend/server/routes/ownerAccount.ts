@@ -8,6 +8,7 @@ import {
     listOwnedKeys,
     mutateOwnedKey,
     acknowledgeOwnedKey,
+    updateOwnedIronbroProfile,
 } from '../services/auth/accountKeys.service.js';
 import {
     requireHumanOwner,
@@ -22,6 +23,19 @@ const historyQuery = query.extend({ cursor: uuid.optional() }).strict();
 const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid }).strict();
 const mutation = creation.extend({ credentialId: uuid }).strict();
 const acknowledge = z.object({ credentialId: uuid, idempotencyKey: uuid }).strict();
+
+const reservedAliases = new Set(['admin', 'api', 'system', 'support', 'ironbro']);
+const profileUpdate = z
+    .object({
+        username: z
+            .string()
+            .trim()
+            .regex(/^[a-z][a-z0-9-]{2,63}$/)
+            .refine((value) => !reservedAliases.has(value)),
+        displayName: z.string().trim().min(2).max(64),
+        bio: z.string().trim().max(500).nullable(),
+    })
+    .strict();
 
 function endpoint(operation: (req: HumanAuthenticatedRequest) => Promise<unknown>) {
     return async (req: Request, res: Response) => {
@@ -52,6 +66,10 @@ const owner = (req: HumanAuthenticatedRequest) => req.human!.meatbagId;
 ownerAccountRouter.get(
     '/api/web/owner/ironbros',
     endpoint(async (req) => listOwnedIronbros(owner(req))),
+);
+ownerAccountRouter.post(
+    '/api/web/owner/ironbros/profile',
+    endpoint(async (req) => updateOwnedIronbroProfile(owner(req), profileUpdate.parse(req.body))),
 );
 ownerAccountRouter.get(
     '/api/web/owner/reviews',
