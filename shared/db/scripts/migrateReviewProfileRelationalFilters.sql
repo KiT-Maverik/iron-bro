@@ -35,8 +35,8 @@ ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_agent_environments_se
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_architecture_styles_agnostic_valid CHECK (NOT ('agnostic' = ANY(architecture_styles)) OR architecture_styles = ARRAY['agnostic']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_languages_agnostic_valid CHECK (NOT ('agnostic' = ANY(languages)) OR languages = ARRAY['agnostic']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_frameworks_agnostic_valid CHECK (NOT ('agnostic' = ANY(frameworks)) OR frameworks = ARRAY['agnostic']::text[]);
-CREATE UNIQUE INDEX review_profiles_id_owner_uq ON review_profiles(id, user_id);
-CREATE UNIQUE INDEX private_sets_id_owner_uq ON private_signal_sets(id, user_id);
+ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_id_owner_uq UNIQUE (id, user_id);
+ALTER TABLE private_signal_sets ADD CONSTRAINT private_sets_id_owner_uq UNIQUE (id, user_id);
 CREATE TABLE review_profile_sets (
     review_profile_id uuid NOT NULL,
     user_id uuid NOT NULL,
