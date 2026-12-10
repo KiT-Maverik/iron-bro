@@ -2,6 +2,7 @@ import { inArray, sql } from 'drizzle-orm';
 import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table';
 import { ReviewProfiles_Table } from './reviewProfile.table';
+import { reviewBatchSizes, defaultReviewBatchSize } from '../constants/reviewSession.constraints.js';
 
 /** A durable multi-delivery, owner-scoped logical review. */
 export const ReviewSessions_Table = pgTable(
@@ -16,7 +17,7 @@ export const ReviewSessions_Table = pgTable(
         /** Every review freezes an immutable selection plan at creation. */
         selectionSnapshot: jsonb('selection_snapshot').$type<Record<string, unknown>>().notNull(),
         /** Strict per-delivery size, separate from the total population cap. */
-        batchSize: integer('batch_size').notNull().default(10),
+        batchSize: integer('batch_size').notNull().default(defaultReviewBatchSize),
         /** Creation idempotency is separate from per-delivery idempotency. */
         creationKey: uuid('creation_key'),
         creationFingerprint: text('creation_fingerprint'),
@@ -56,7 +57,7 @@ export const ReviewSessions_Table = pgTable(
             'logical_reviews_creation_fingerprint_valid',
             sql`(${table.creationKey} IS NULL AND ${table.creationFingerprint} IS NULL) OR (${table.creationKey} IS NOT NULL AND ${table.creationFingerprint} ~ '^[a-f0-9]{64}$')`,
         ),
-        check('logical_reviews_batch_size_valid', sql`${table.batchSize} IN (10,20,30,40,50)`),
+        check('logical_reviews_batch_size_valid', sql`${table.batchSize} IN (${sql.raw(reviewBatchSizes.join(', '))})`),
         check(
             'logical_reviews_selection_limit_valid',
             sql`${table.selectionLimit} IS NULL OR ${table.selectionLimit} > 0`,
