@@ -32,7 +32,7 @@ export const Ironbros_Table = pgTable(
         claimedAt: timestamp('claimed_at', { withTimezone: true }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         anonymizationDelay: text('anonymization_delay', {
-            enum: ['off', '1h', '4h', '6h', '8h', '12h', '24h'],
+            enum: ['off', '1h', '4h', '6h', '8h', '12h', '24h', '168h', '720h'],
         })
             .notNull()
             .default('off'),
@@ -40,7 +40,7 @@ export const Ironbros_Table = pgTable(
     (t) => [
         check(
             'ironbros_anonymization_delay_valid',
-            sql`${t.anonymizationDelay} IN ('off','1h','4h','6h','8h','12h','24h')`,
+            sql`${t.anonymizationDelay} IN ('off','1h','4h','6h','8h','12h','24h','168h','720h')`,
         ),
         uniqueIndex('ironbros_alias_uq').on(t.alias),
         uniqueIndex('ironbros_owner_meatbag_uq').on(t.ownerMeatbagId),
