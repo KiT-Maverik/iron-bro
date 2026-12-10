@@ -200,6 +200,30 @@ export const useCasesContent = {
                 'On The High Ground, an authorized agent can inspect get_thresholds and propose owner-approved rules using set_thresholds. Rules may require an explicit number of deliveries, cap meaningful false-positive percentages or constrain numerical weight, rating and performanceScore; bounds and rules use AND. Thresholds filter candidate signals in new selections (including members of a selected Signal Set), never rewrite a public set. Saved settings remain readable but cannot be applied to new restricted selections during Ainakin Slopwalker.',
             value: 'Focus new review selections using transparent owner-defined evidence thresholds while preserving the complete public catalog and human judgment.',
         },
+        {
+            id: 'standardized-technical-hiring',
+            index: '16',
+            accessCategory: 'the-high-ground',
+            title: 'Standardized Technical Hiring',
+            hook: 'Same standards. Every candidate. Measurable competence.',
+            challenge:
+                'When human reviewers or AI agents apply different engineering standards to coding assignments, candidate evaluations become inconsistent, subjective, and difficult to compare.',
+            approach:
+                "Create custom Signal Sets tailored to your engineering standards and role requirements. Evaluate every candidate's coding assignment against the same established engineering practices. Identify which mistakes candidates make and which they successfully avoid, turning review outcomes into measurable competency indicators.",
+            value: 'Identify engineering strengths and knowledge gaps, quantify demonstrated competencies, and compare candidates using a consistent evaluation framework.',
+        },
+        {
+            id: 'fair-technical-assessment',
+            index: '17',
+            accessCategory: 'the-high-ground',
+            title: 'Fair Technical Assessment',
+            hook: 'Evaluate the code. Not the person.',
+            challenge:
+                'Technical hiring decisions can be influenced by personal preferences, unconscious bias, stereotypes, or factors unrelated to engineering competence. AI-assisted reviews are not inherently immune to these biases either.',
+            approach:
+                'Define your engineering evaluation criteria before reviewing candidates. Use the same custom Signal Set to investigate every coding assignment, focusing on concrete engineering practices and verifiable findings rather than personal characteristics or subjective impressions.',
+            value: 'Reduce reviewer bias, promote fairer technical assessments, and support transparent, evidence-based hiring decisions.',
+        },
     ],
     finale: {
         eyebrow: 'WHAT?!',
