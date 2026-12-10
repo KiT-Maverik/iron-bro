@@ -1,12 +1,20 @@
 import type { z } from 'zod';
 import { signalConstraints } from '@iron-bro/db/safe';
-import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
+import { GetReviewProfiles_Output_Schema, ReviewBatchSize_Schema } from '@iron-bro/contracts/mcp';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
 import styles from '../reviews.module.css';
 
 type ReviewProfile = z.output<typeof GetReviewProfiles_Output_Schema>['profiles'][number];
-const facets = ['languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments'] as const;
+const facets = [
+    { key: 'languages', label: 'Programming languages' },
+    { key: 'frameworks', label: 'Frameworks' },
+    { key: 'runtimes', label: 'Runtime environments' },
+    { key: 'ecosystems', label: 'Technology ecosystems' },
+    { key: 'tools', label: 'Development tools' },
+    { key: 'agentEnvironments', label: 'AI agent environments' },
+] as const;
+const batchSizes = ReviewBatchSize_Schema.options.map((option) => option.value);
 
 /** Same editor for new profiles and revisions of existing saved profiles. */
 export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProfile; canEdit: boolean }) {
@@ -32,6 +40,9 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                             <>
                                 <input type="hidden" name="profileId" value={selected.id} />
                                 <input type="hidden" name="revision" value={selected.revision} />
+                                {config?.defaultSize !== undefined && (
+                                    <input type="hidden" name="defaultSize" value={config.defaultSize} />
+                                )}
                             </>
                         )}
                         <label className={styles.field}>
@@ -79,9 +90,9 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                 default.
                             </p>
                             <div className={styles.reviewProfileFields}>
-                                {facets.map((key) => (
+                                {facets.map(({ key, label }) => (
                                     <label className={styles.field} key={key}>
-                                        {key}
+                                        {label}
                                         <input name={key} defaultValue={arrayText(config?.projectContext?.[key])} />
                                     </label>
                                 ))}
@@ -102,18 +113,21 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                     </select>
                                 </label>
                                 <label className={styles.field}>
-                                    Default batch size (1–10)
-                                    <input
-                                        name="defaultSize"
-                                        type="number"
-                                        min={1}
-                                        max={10}
-                                        defaultValue={config?.defaultSize ?? ''}
-                                    />
+                                    Default batch size
+                                    <select name="defaultBatchSize" defaultValue={config?.defaultBatchSize ?? ''}>
+                                        <option value="">Use review default (10)</option>
+                                        {batchSizes.map((size) => (
+                                            <option key={size} value={size}>
+                                                {size} signals
+                                            </option>
+                                        ))}
+                                    </select>
                                 </label>
                             </div>
                         </section>
-                        <Button type="submit">{selected ? 'Save revision' : 'Create profile'}</Button>
+                        <Button type="submit" size="sm" className={styles.reviewProfileSubmit}>
+                            {selected ? 'Save revision' : 'Create profile'}
+                        </Button>
                     </form>
                 )}
         </>
