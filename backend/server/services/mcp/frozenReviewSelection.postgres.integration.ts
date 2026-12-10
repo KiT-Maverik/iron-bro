@@ -7,8 +7,6 @@ import {
     ReviewAgentAssignments_Table,
     ContributionRestrictions_Table,
     ReviewChecks_Table,
-    PrivateSignalSets_Table,
-    PrivateSignalSetMembers_Table,
     ReviewProfiles_Table,
     ReviewSessionSignals_Table,
     ReviewSessions_Table,
@@ -174,7 +172,7 @@ after(async () => {
         // Session CASCADE cleans deliveries, checks, idempotency and report intents.
         await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, ids.users));
         await db.delete(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.userId, ids.users));
-        await db.delete(PrivateSignalSets_Table).where(inArray(PrivateSignalSets_Table.userId, ids.users));
+        await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.ownerUserId, ids.users));
         await db.delete(ThresholdPolicies_Table).where(inArray(ThresholdPolicies_Table.userId, ids.users));
         await db.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, publicSet));
         await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, [publicSet, emptySet]));
@@ -600,17 +598,17 @@ test('sampling modes freeze a complete unique order and retain deterministic see
 
 test('private sets are owner-scoped and Free batches preserve the report gate', async () => {
     const [privateSet] = await db
-        .insert(PrivateSignalSets_Table)
-        .values({ userId: owner, name: 'Frozen private set ' + fixtureSlug })
-        .returning({ id: PrivateSignalSets_Table.id });
-    await db.insert(PrivateSignalSetMembers_Table).values([
+        .insert(SignalSets_Table)
+        .values({ ownerUserId: owner, name: 'Frozen private set ' + fixtureSlug, slug: 'private-test-' + fixtureSlug, visibility: 'private', type: 'community' })
+        .returning({ id: SignalSets_Table.id });
+    await db.insert(SignalSetMembers_Table).values([
         { setId: privateSet!.id, signalId: ids.signals[0]! },
         { setId: privateSet!.id, signalId: ids.signals[1]! },
     ]);
     const privateCreated = await newSelection(owner, { setId: privateSet!.id });
     assert.equal(privateCreated.selectionCount, 2);
     await assert.rejects(newSelection(another, { setId: privateSet!.id }), isCode('SIGNAL_SET_NOT_FOUND'));
-    await db.delete(PrivateSignalSets_Table).where(eq(PrivateSignalSets_Table.id, privateSet!.id));
+    await db.delete(SignalSets_Table).where(eq(SignalSets_Table.id, privateSet!.id));
     const privateBatch = await issueFrozenReviewBatch(privateCreated.reviewSessionId, owner, randomUUID());
     assert.equal(privateBatch.signalIds.length, 2, 'private set deletion must not recalculate frozen members');
 
