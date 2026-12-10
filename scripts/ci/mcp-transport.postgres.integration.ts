@@ -90,7 +90,7 @@ async function bearer(_subject: string): Promise<string> {
     assert.ok(meatbag);
     await db.insert(Ironbros_Table).values({
         userId: user.id,
-        username: 'ci-' + randomUUID().replaceAll('-', ''),
+        alias: 'ci-' + randomUUID().replaceAll('-', ''),
         displayName: 'Test Iron Bro',
         ownerMeatbagId: meatbag.id,
         claimedAt: new Date(),
@@ -621,7 +621,7 @@ test('anonymous MCP registration creates only a sealed one-hour draft, not a use
                 params: {
                     name: 'register_ironbro',
                     arguments: {
-                        username,
+                        alias: username,
                         displayName: 'MCP Registration Test',
                         idempotencyKey: randomUUID(),
                     },
@@ -659,6 +659,6 @@ test('anonymous MCP registration creates only a sealed one-hour draft, not a use
     const users = await db
         .select({ userId: Ironbros_Table.userId })
         .from(Ironbros_Table)
-        .where(eq(Ironbros_Table.username, username));
+        .where(eq(Ironbros_Table.alias, username));
     assert.equal(users.length, 0, 'MCP bootstrap must not create an active account before verification');
 });
