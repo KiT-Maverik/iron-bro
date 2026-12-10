@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { Chip } from '../../_components/Chip';
 import { Button } from '../../_components/Button';
 import { SuperuserTrigger } from './SuperuserTrigger';
@@ -8,26 +7,13 @@ import { IronBroModeCard } from './IronBroModeCard';
 import { useSuperuser, secondsRemaining, compactCountdownLabel, SuperuserPermissions } from './SuperuserProvider';
 import styles from '../account.module.css';
 
-export function AccountOverview({ showSlopwalkerExample = false }: { showSlopwalkerExample?: boolean }) {
+export function AccountOverview() {
     const { access, now, elevated, busy, revoke, error } = useSuperuser();
-    const [slopwalkerExampleExpiresAt, setSlopwalkerExampleExpiresAt] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!showSlopwalkerExample) return;
-        // The temporary comparison is visual only. Create one stable 45-minute countdown.
-        const start = window.setTimeout(() => {
-            setSlopwalkerExampleExpiresAt(new Date(Date.now() + 45 * 60_000).toISOString());
-        }, 0);
-        return () => window.clearTimeout(start);
-    }, [showSlopwalkerExample]);
     const superuserRemaining = secondsRemaining(access.superuserExpiresAt, now);
 
     return (
         <div className={styles.overviewGrid}>
             <IronBroModeCard tier={access.tier} restrictionExpiresAt={access.restrictionExpiresAt} now={now} />
-            {slopwalkerExampleExpiresAt && (
-                <IronBroModeCard tier="ainakin-slopwalker" restrictionExpiresAt={slopwalkerExampleExpiresAt} now={now} example />
-            )}
             <section className={styles.overviewCard} aria-label="Superuser mode">
                 <div className={styles.overviewCardHeading}>
                     <h2>Superuser Mode</h2>
