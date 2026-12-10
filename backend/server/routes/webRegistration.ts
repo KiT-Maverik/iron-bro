@@ -53,7 +53,7 @@ const create = z
         idempotencyKey: z.uuid(),
     })
     .strict();
-const usernameCheck = z.object({ username: create.shape.username }).strict();
+const ironbroNameCheck = z.object({ name: create.shape.username }).strict();
 const send = access.extend({ email: z.email().max(254), idempotencyKey: z.uuid() });
 const verifyEmail = access.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid() });
 const status = access.extend({
@@ -171,11 +171,12 @@ webRegistrationRouter.post(
     }),
 );
 webRegistrationRouter.post(
-    '/api/web/registration/username/check',
+    '/api/web/ironbro/name/check',
+    authenticateMcpService,
     endpoint(
-        usernameCheck,
+        ironbroNameCheck,
         async (raw, req) => {
-            const { username } = usernameCheck.parse(raw);
+            const { name } = ironbroNameCheck.parse(raw);
             // A verified owner's current alias is available to that owner.
             // Registration remains anonymous; the optional owner credential can
             // only come from the Next.js BFF's HttpOnly session cookie.
@@ -189,11 +190,11 @@ webRegistrationRouter.post(
                     throw new McpHttpError(401, 'HUMAN_OWNER_REQUIRED', 'Invalid owner session');
                 }
             }
-            if (reservedIronbroUsernames.some((reserved) => reserved === username)) return { available: false };
+            if (reservedIronbroUsernames.some((reserved) => reserved === name)) return { available: false };
             const [existing] = await db
                 .select({ ownerMeatbagId: Ironbros_Table.ownerMeatbagId })
                 .from(Ironbros_Table)
-                .where(eq(Ironbros_Table.username, username))
+                .where(eq(Ironbros_Table.username, name))
                 .limit(1);
             // This is a non-reserving hint. The unique index wins all races.
             return { available: !existing || (ownerId !== undefined && existing.ownerMeatbagId === ownerId) };
