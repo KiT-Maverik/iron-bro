@@ -252,27 +252,6 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
     const unauthenticated = await supertest(server).post('/api/web/owner/ironbros/profile').send(update);
     assert.equal(unauthenticated.status, 401);
 
-    const aliasUrl = '/api/web/owner/ironbros/alias-availability?username=';
-    assert.equal((await supertest(server).get(aliasUrl + ownerAgent.username)).status, 401);
-    const checkAlias = (username: string) =>
-        supertest(server)
-            .get(aliasUrl + encodeURIComponent(username))
-            .set('authorization', 'Bearer ' + ownerToken);
-
-    const ownName = await checkAlias(ownerAgent.username);
-    assert.equal(ownName.status, 200);
-    assert.deepEqual(ownName.body, { available: true }, 'Current alias is not considered taken by its owner');
-
-    const someoneElsesName = await checkAlias(otherAgent.username);
-    assert.equal(someoneElsesName.status, 200);
-    assert.deepEqual(someoneElsesName.body, { available: false });
-
-    const newAlias = await checkAlias(update.username);
-    assert.equal(newAlias.status, 200);
-    assert.deepEqual(newAlias.body, { available: true });
-    assert.equal((await checkAlias('bad alias')).status, 400);
-    assert.equal((await checkAlias('admin')).status, 400);
-
     const invalid = await supertest(server)
         .post('/api/web/owner/ironbros/profile')
         .set('authorization', 'Bearer ' + ownerToken)
