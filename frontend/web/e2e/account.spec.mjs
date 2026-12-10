@@ -211,7 +211,8 @@ test('legacy cabinet route redirects and shared button loading keeps its width',
     expect(await preview.evaluate((button) => button.getBoundingClientRect().width)).toBe(width);
     await toggle.click();
     await expect(preview).toBeEnabled();
-    await expect(preview.locator('svg')).toHaveCount(0);
+    await expect(preview.locator('svg')).toBeHidden();
+    await expect(preview.locator('span').first()).toHaveCSS('opacity', '1');
 });
 
 test('edit profile dialog focuses Close instead of triggering input autocomplete', async ({ page }) => {

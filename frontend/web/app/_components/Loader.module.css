@@ -40,3 +40,8 @@
         transform: scaleY(0.86);
     }
 }
+
+/* An always-mounted, visually hidden button loader must not animate at rest. */
+.loader[data-active='false'] .bar {
+    animation-play-state: paused;
+}

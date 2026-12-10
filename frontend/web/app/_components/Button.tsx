@@ -61,12 +61,13 @@ export function Button({
             className={[styles.button, styles[variant], styles[size], className].filter(Boolean).join(' ')}
             disabled={disabled || isLoading}
             aria-busy={isLoading || undefined}
+            data-loading={isLoading ? 'true' : undefined}
             onClick={handleClick}
         >
-            <span className={[styles.content, isLoading && styles.contentHidden].filter(Boolean).join(' ')}>
+            <span className={styles.content}>
                 {children}
             </span>
-            {isLoading && <Loader size={20} className={styles.spinner} aria-hidden="true" />}
+            <Loader size={20} active={isLoading} className={styles.spinner} aria-hidden="true" />
         </button>
     );
 }
