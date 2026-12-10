@@ -9,7 +9,7 @@ import { savePrivateSet, deletePrivateSet } from '../actions';
 import styles from '../reviews.module.css';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Private signal sets — Iron Bro', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Signal Sets — Iron Bro', robots: { index: false, follow: false } };
 export default async function PrivateSetsPage({
     searchParams,
 }: {
@@ -23,7 +23,7 @@ export default async function PrivateSetsPage({
     if (response.status === 401) redirect('/?openLoginModal=true');
     if (!response.ok)
         return (
-            <ReviewShell title="Private sets">
+            <ReviewShell title="Signal Sets">
                 <p role="alert" className={styles.error}>
                     Could not load this private collection.
                 </p>
@@ -35,7 +35,7 @@ export default async function PrivateSetsPage({
     const selected = setId ? sets[0] : undefined;
     return (
         <ReviewShell
-            title="Private signal sets"
+            title="Signal Sets"
             subtitle="Your own curated subsets of the published Iron Bro signal catalog."
         >
             {error && (
@@ -44,12 +44,12 @@ export default async function PrivateSetsPage({
                 </p>
             )}
             <section className={styles.panel}>
-                <h2>Your sets</h2>
+                <h2>Your signal sets</h2>
                 <p className={styles.hint}>
                     Private sets stay owner-only and never appear in the public sets directory. They stay readable in
                     both contribution modes.
                 </p>
-                {sets.length === 0 && <p>No private sets saved.</p>}
+                {sets.length === 0 && <p>No signal sets saved.</p>}
                 <div className={styles.grid}>
                     {sets.map((set) => (
                         <Link className={styles.item} key={set.id} href={`/reviews/sets?setId=${set.id}`}>
@@ -64,12 +64,12 @@ export default async function PrivateSetsPage({
                 </div>
                 {setId && (
                     <p>
-                        <Link href="/reviews/sets">All private sets / create new</Link>
+                        <Link href="/reviews/sets">All signal sets / create new</Link>
                     </p>
                 )}
             </section>
             <section className={styles.panel}>
-                <h2>{selected ? 'Edit private set' : 'Create private set'}</h2>
+                <h2>{selected ? 'Edit signal set' : 'Create signal set'}</h2>
                 {!canEdit ? (
                     <p className={styles.warning}>
                         The High Ground is required to create or modify private sets. Your saved sets remain available
@@ -100,7 +100,7 @@ export default async function PrivateSetsPage({
                             accepted. The set ID can be selected in an authorized High Ground review.
                         </p>
                         <button type="submit" className={styles.button}>
-                            {selected ? 'Save revision' : 'Create set'}
+                            {selected ? 'Save revision' : 'Create signal set'}
                         </button>
                     </form>
                 )}
@@ -108,7 +108,7 @@ export default async function PrivateSetsPage({
                     <form action={deletePrivateSet}>
                         <input type="hidden" name="setId" value={selected.id} />
                         <button type="submit" className={`${styles.button} ${styles.secondary}`}>
-                            Delete this private set
+                            Delete this signal set
                         </button>
                     </form>
                 )}
