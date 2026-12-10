@@ -4,6 +4,7 @@ import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } 
 import styles from '../account.module.css';
 
 const links = [
+    ['/account', 'Overview'],
     ['/account/ironbros', 'My Iron Bro'],
     ['/account/reviews', 'My Reviews'],
     ['/reviews', 'Review workspace'],

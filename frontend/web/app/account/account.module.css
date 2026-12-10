@@ -290,3 +290,33 @@
         transition: none;
     }
 }
+
+/* Overview cards share the account palette and remain readable in narrow columns. */
+.overviewGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 16px;
+}
+.overviewCard {
+    min-width: 0;
+    padding: clamp(16px, 3vw, 24px);
+    background: #11191e;
+    border: 1px solid #37463e;
+    border-radius: 10px;
+    color: #edf3ec;
+}
+.overviewCard h2 { font-size: 17px; margin: 0 0 15px; }
+.overviewMode { font-weight: 700; font-size: 20px; margin: 0 0 10px; }
+.overviewTimer { color: #a9d88b; font-variant-numeric: tabular-nums; margin: 8px 0; }
+.overviewCard .button { margin-top: 12px; }
+.superuserDialog {
+    width: min(460px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid #58745b;
+    border-radius: 12px;
+    background: #11191e;
+    color: #edf3ec;
+}
+.superuserDialog::backdrop { background: rgb(0 0 0 / 72%); }
+.superuserDialog .form { margin-top: 16px; }
