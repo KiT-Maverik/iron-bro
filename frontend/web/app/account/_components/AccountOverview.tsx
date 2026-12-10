@@ -60,7 +60,7 @@ export function AccountOverview() {
                             </Button>
                         ) : (
                             <SuperuserTrigger variant="primary" size="sm">
-                                Enable SU
+                                Enable
                             </SuperuserTrigger>
                         )}
                     </div>
