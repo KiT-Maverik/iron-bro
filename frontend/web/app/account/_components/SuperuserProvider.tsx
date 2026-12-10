@@ -291,8 +291,8 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                                     onChange={(event) => setCode(event.target.value)}
                                     inputMode="numeric"
                                     autoComplete="one-time-code"
-                                    pattern="[0-9]{8}"
-                                    minLength={8}
+                                    pattern={uiPreview ? undefined : '[0-9]{8}'}
+                                    minLength={uiPreview ? undefined : 8}
                                     maxLength={8}
                                     required={!uiPreview}
                                 />
