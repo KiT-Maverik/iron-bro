@@ -8,6 +8,7 @@
     },
     "scripts": {
         "app:start:dev": "next dev",
+        "app:start:dev:msw": "NEXT_PUBLIC_ENABLE_MSW=true next dev",
         "app:start": "next start",
         "app:build": "next build",
         "code:check-types": "next typegen && tsc --noEmit",
