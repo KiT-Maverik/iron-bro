@@ -13,6 +13,7 @@ import type { DiscussionResponse } from './discussionTypes';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import { buildSignalReviewPrompt } from '../../../content/signalReviewPrompt';
 import styles from '../signals.module.css';
+import { Button } from '../../_components/Button';
 
 type Props = {
     signalSlug: string;
@@ -107,9 +108,9 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }
                 <h1>{notFound ? copy.detail.notFound : copy.detail.error}</h1>
                 {!notFound && <p>{query.error.message}</p>}
                 {!notFound && (
-                    <button type="button" onClick={() => void query.refetch()}>
+                    <Button variant="secondary" type="button" onClick={() => query.refetch()}>
                         {copy.detail.retry}
-                    </button>
+                    </Button>
                 )}
                 <p>
                     <Link href={backHref}>{copy.detail.catalog}</Link>

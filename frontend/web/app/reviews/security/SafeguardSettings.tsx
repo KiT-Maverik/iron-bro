@@ -3,6 +3,7 @@
 import { useRef, type FormEvent } from 'react';
 import type { WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 import { needsSecDisableConfirmation, safeguardFormValues } from './safeguardForm';
 
 type Policy = WebSafeguardPolicies_Response['policies'][number];
@@ -72,9 +73,9 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                                 name="requireHumanApproval"
                                 value={safeguardFormValues(policy).requireHumanApproval}
                             />
-                            <button className={styles.button} type="submit">
+                            <Button type="submit">
                                 {policy.requireHumanApproval ? 'Disable safeguard' : 'Require human authorization'}
-                            </button>
+                            </Button>
                         </form>
                     </section>
                 ))}
@@ -96,16 +97,12 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                 </p>
                 <p>Disabling still requires a fresh email verification code from the owner.</p>
                 <div className={styles.actions}>
-                    <button
-                        type="button"
-                        className={styles.button + ' ' + styles.secondary}
-                        onClick={() => warning.current?.close()}
-                    >
+                    <Button type="button" variant="secondary" onClick={() => warning.current?.close()}>
                         Keep protection on
-                    </button>
-                    <button type="button" className={styles.button} onClick={confirm}>
+                    </Button>
+                    <Button type="button" onClick={confirm}>
                         Continue to owner verification
-                    </button>
+                    </Button>
                 </div>
             </dialog>
         </>

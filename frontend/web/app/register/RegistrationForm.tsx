@@ -3,14 +3,14 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ironbroProfileConstraints } from '@iron-bro/db/safe';
 import styles from './registration.module.css';
+import { Button } from '../_components/Button';
 
 function message(code: string) {
     if (code === 'REGISTRATION_LIMIT' || code === 'AUTH_RATE_LIMITED')
         return 'Registration is busy. Please try again later.';
     if (code === 'RESERVED_ALIAS' || code === 'ALIAS_TAKEN')
         return 'That Iron Bro alias is unavailable. Please choose another.';
-    if (code === 'INVALID_ARGUMENTS' || code === 'INVALID_REQUEST')
-        return 'Check your alias, display name and email.';
+    if (code === 'INVALID_ARGUMENTS' || code === 'INVALID_REQUEST') return 'Check your alias, display name and email.';
     return 'Registration is temporarily unavailable. Please try again.';
 }
 export function RegistrationForm() {
@@ -146,9 +146,16 @@ export function RegistrationForm() {
                     {error}
                 </p>
             )}
-            <button type="submit" disabled={busy || available === false} aria-busy={busy} className={styles.primary}>
-                {busy ? 'Starting registration…' : 'Continue'}
-            </button>
+            <Button
+                type="submit"
+                loading={busy}
+                disabled={busy || available === false}
+                aria-busy={busy}
+                variant="primary"
+                size="lg"
+            >
+                Continue
+            </Button>
             <p className={styles.hint}>
                 Your registration link expires exactly one hour after creation. Keep it private.
             </p>

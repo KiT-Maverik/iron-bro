@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { ButtonLink } from '../../_components/ButtonLink';
 import { WebAnonymizationPreference_Response_Schema } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
 import { reviewWebSettingsFetch } from '../_lib/api';
@@ -63,9 +63,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
                     irreversible-action confirmation. This settings page does not run deletion or silently change an
                     existing review.
                 </p>
-                <Link className={styles.button} href="/reviews">
-                    Open My Reviews
-                </Link>
+                <ButtonLink href="/reviews">Open My Reviews</ButtonLink>
             </section>
         </ReviewShell>
     );

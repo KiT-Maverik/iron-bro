@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { SiteFooter, SiteHeader } from '../../_components/SiteChrome';
 import siteStyles from '../../page.module.css';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 export function ReviewShell({ children, title, subtitle }: { children: ReactNode; title: string; subtitle?: string }) {
     return (
@@ -17,9 +18,9 @@ export function ReviewShell({ children, title, subtitle }: { children: ReactNode
                             {subtitle && <p>{subtitle}</p>}
                         </div>
                         <form method="POST" action="/api/auth/logout">
-                            <button type="submit" className={`${styles.button} ${styles.secondary}`}>
+                            <Button type="submit" variant="secondary">
                                 Sign out
-                            </button>
+                            </Button>
                         </form>
                     </header>
                     <nav aria-label="Review dashboard" className={styles.nav}>

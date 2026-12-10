@@ -21,6 +21,7 @@ import { DiscussionDeleteDialog } from './DiscussionDeleteDialog';
 import { requestHumanCommentLogin } from './discussionLogin';
 import catalogStyles from '../signals.module.css';
 import styles from './SignalDiscussions.module.css';
+import { Button } from '../../_components/Button';
 
 export type { DiscussionResponse } from './discussionTypes';
 export { flattenDiscussionThreads } from './discussionThreads';
@@ -301,9 +302,16 @@ export function SignalDiscussions({
                 {error && (
                     <div className={styles.error}>
                         <p role="alert">{error}</p>
-                        <button type="button" className={styles.minorButton} onClick={() => reload()} disabled={loading}>
+                        <Button
+                            variant="secondary"
+                            type="button"
+                            loading={loading}
+                            className={styles.minorButton}
+                            onClick={() => reload()}
+                            disabled={loading}
+                        >
                             Retry
-                        </button>
+                        </Button>
                     </div>
                 )}
                 {actionError && !composerOpen && (
@@ -312,7 +320,9 @@ export function SignalDiscussions({
                     </p>
                 )}
                 {loading ? (
-                    <p role="status" className={styles.loading}>Loading comments…</p>
+                    <p role="status" className={styles.loading}>
+                        Loading comments…
+                    </p>
                 ) : (
                     <DiscussionCommentList
                         entries={thread}

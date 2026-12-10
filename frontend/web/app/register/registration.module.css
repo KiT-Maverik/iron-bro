@@ -73,35 +73,6 @@
     color: #b7d0c3;
     border-style: dashed;
 }
-.primary,
-.secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    cursor: pointer;
-    padding: 13px 17px;
-    min-height: 48px;
-    border-radius: 9px;
-    font: inherit;
-    font-weight: 700;
-    text-decoration: none;
-}
-.primary {
-    background: #bbfb7c;
-    border: 1px solid #bbfb7c;
-    color: #172211;
-}
-.secondary {
-    background: transparent;
-    border: 1px solid #9ec692;
-    color: #d6ffb1;
-}
-.primary[disabled],
-.secondary[disabled] {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
 .progress {
     margin: 30px 0;
     padding: 0;

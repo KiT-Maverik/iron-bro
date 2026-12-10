@@ -2,9 +2,10 @@
 import { usePathname } from 'next/navigation';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 const links = [
-    ['/account/ironbros', 'My Iron Bro'],
+    ['/account/my-iron-bro', 'My Iron Bro'],
     ['/account/reviews', 'My Reviews'],
     ['/reviews', 'Review workspace'],
     ['/reviews/privacy', 'Review privacy'],
@@ -22,20 +23,16 @@ export function AccountNav() {
                 <SidebarCardDivider />
                 <nav className={styles.links} aria-label="Meatbag account">
                     {links.map(([href, label]) => (
-                        <SidebarCardLink
-                            key={href}
-                            href={href}
-                            active={path === href || path.startsWith(href + '/')}
-                        >
+                        <SidebarCardLink key={href} href={href} active={path === href || path.startsWith(href + '/')}>
                             {label}
                         </SidebarCardLink>
                     ))}
                 </nav>
                 <SidebarCardDivider />
                 <form method="post" action="/api/auth/logout">
-                    <button type="submit" className={styles.signout}>
+                    <Button variant="ghost" type="submit" className={styles.signout}>
                         Sign out
-                    </button>
+                    </Button>
                 </form>
             </SidebarCard>
         </aside>

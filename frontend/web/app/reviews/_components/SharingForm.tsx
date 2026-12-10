@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { changeSharing, type SharingState } from '../actions';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 const initial: SharingState = { sharePath: null, error: null };
 export function SharingForm({ id, sharing, allowed }: { id: string; sharing: boolean; allowed: boolean }) {
@@ -23,23 +24,25 @@ export function SharingForm({ id, sharing, allowed }: { id: string; sharing: boo
             {allowed ? (
                 <form action={submit} className={styles.actions}>
                     <input type="hidden" name="id" value={id} />
-                    <button
-                        className={styles.button}
+                    <Button
+                        type="submit"
+
                         name="sharingAction"
                         value={sharing ? 'rotate' : 'enable'}
                         disabled={pending}
                     >
                         {sharing ? 'Rotate link' : 'Enable unlisted link'}
-                    </button>
+                    </Button>
                     {sharing && (
-                        <button
-                            className={`${styles.button} ${styles.secondary}`}
+                        <Button
+                            type="submit"
+                            variant="secondary"
                             name="sharingAction"
                             value="disable"
                             disabled={pending}
                         >
                             Disable
-                        </button>
+                        </Button>
                     )}
                 </form>
             ) : (

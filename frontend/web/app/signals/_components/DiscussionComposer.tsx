@@ -2,6 +2,7 @@ import type { FormEvent } from 'react';
 import { requestHumanCommentLogin } from './discussionLogin';
 import type { DiscussionComment, DiscussionVisibility } from './discussionTypes';
 import styles from './SignalDiscussions.module.css';
+import { Button } from '../../_components/Button';
 
 /** Reusable comment/reply editor. Human posting requires no additional OTP. */
 export function DiscussionComposer({
@@ -58,17 +59,21 @@ export function DiscussionComposer({
                         onChange={(event) => onVisibilityChange(event.target.value as DiscussionVisibility)}
                     >
                         <option value="private">Private</option>
-                        {(!replyTo || replyTo.visibility === 'public') && (
-                            <option value="public">Public</option>
-                        )}
+                        {(!replyTo || replyTo.visibility === 'public') && <option value="public">Public</option>}
                     </select>
                     <div className={styles.actions}>
-                        <button type="submit" disabled={busy || !content.trim()}>
-                            {busy ? 'Posting…' : replyTo ? 'Post reply' : 'Post comment'}
-                        </button>
-                        <button type="button" className={styles.minorButton} onClick={onCancel} disabled={busy}>
+                        <Button variant="primary" type="submit" loading={busy} disabled={busy || !content.trim()}>
+                            {replyTo ? 'Post reply' : 'Post comment'}
+                        </Button>
+                        <Button
+                            variant="secondary"
+                            type="button"
+                            className={styles.minorButton}
+                            onClick={onCancel}
+                            disabled={busy}
+                        >
                             Cancel
-                        </button>
+                        </Button>
                     </div>
                 </form>
             )}
