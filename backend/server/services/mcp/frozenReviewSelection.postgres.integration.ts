@@ -35,6 +35,7 @@ import {
 import { getPendingAssignmentChecks, getReviewAssignmentProgress } from './reviewAssignments.service.js';
 import { getPendingReviewSignals, nextReviewBatch } from './reviewProtocol.service.js';
 import { getPublishedSignalRevision } from '../signals/getSignalRevision.service.js';
+import { saveReviewProfile, getReviewProfiles } from './reviewProfile.service.js';
 import { completeReviewSession } from './reviewSession.service.js';
 import { saveReport as persistReport } from './mcp.service.js';
 
@@ -228,6 +229,59 @@ test('deleting an account with linked private sets cascades its profiles and jun
         .where(eq(ReviewProfiles_Table.id, profile.id))).length, 0);
     assert.equal((await db.select().from(PrivateSignalSets_Table)
         .where(eq(PrivateSignalSets_Table.id, ownedSet.id))).length, 0);
+});
+
+test('Review Profile API round-trips plural defaults and relational Signal Sets', async () => {
+    const [ownedSet] = await db.insert(PrivateSignalSets_Table).values({
+        userId: owner,
+        name: 'Round-trip set ' + fixtureSlug,
+    }).returning({ id: PrivateSignalSets_Table.id });
+    assert.ok(ownedSet);
+    await db.insert(PrivateSignalSetMembers_Table).values({
+        setId: ownedSet.id,
+        signalId: ids.signals[1]!,
+    });
+    const initial = await saveReviewProfile({
+        name: 'Multi-filter profile ' + fixtureSlug,
+        config: {
+            categories: ['SEC', 'EFC'],
+            areas: ['frontend', 'backend'],
+            setIds: [publicSet, ownedSet.id],
+            projectContext: { languages: ['typescript'] },
+            defaultBatchSize: 20,
+        },
+    }, owner);
+    assert.equal(initial.profile.revision, 1);
+    const [loaded] = (await getReviewProfiles({ profileId: initial.profile.id }, owner)).profiles;
+    assert.deepEqual(loaded?.config?.categories, ['SEC', 'EFC']);
+    assert.deepEqual(loaded?.config?.areas, ['frontend', 'backend']);
+    assert.deepEqual(loaded?.config?.setIds, [publicSet, ownedSet.id].sort());
+    const review = await newSelection(owner, {
+        setId: undefined,
+        reviewProfileId: initial.profile.id,
+    });
+    assert.equal(review.selectionCount, 64);
+    const [persisted] = await db.select({ snapshot: ReviewSessions_Table.selectionSnapshot })
+        .from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, review.reviewSessionId));
+    const filters = persisted?.snapshot?.filters as { categories?: string[]; areas?: string[]; setIds?: string[] };
+    assert.deepEqual(filters.categories, ['EFC', 'SEC']);
+    assert.deepEqual(filters.areas, ['backend', 'frontend']);
+    assert.deepEqual(filters.setIds, [publicSet, ownedSet.id].sort());
+
+    const updated = await saveReviewProfile({
+        profileId: initial.profile.id,
+        expectedRevision: initial.profile.revision,
+        name: initial.profile.name,
+        description: null,
+        config: { categories: ['EFC'], areas: ['backend'], setIds: [ownedSet.id] },
+    }, owner);
+    assert.equal(updated.profile.revision, 2);
+    assert.deepEqual((await getReviewProfiles({ profileId: initial.profile.id }, owner))
+        .profiles[0]?.config?.setIds, [ownedSet.id]);
+    const before = await db.select({ snapshot: ReviewSessions_Table.selectionSnapshot })
+        .from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, review.reviewSessionId));
+    assert.deepEqual(before[0]?.snapshot, persisted?.snapshot,
+        'Profile edits must never rewrite a frozen review selection');
 });
 
 test('mixed public/private set IDs form a deduplicated union under plural category and area filters', async () => {
