@@ -22,8 +22,6 @@ export { SignalSources_Table } from './signalSource.table';
 export { SignalProposalSources_Table } from './signalProposalSource.table';
 export { SignalPublicationProposals_Table } from './signalPublicationProposal.table';
 
-export { PrivateSignalSets_Table, PrivateSignalSetMembers_Table } from './privateSignalSet.table';
-
 export { ReviewCiTokens_Table } from './reviewCiToken.table';
 
 export { SignalCategoryCounters_Table } from './signalCategoryCounter.table';
