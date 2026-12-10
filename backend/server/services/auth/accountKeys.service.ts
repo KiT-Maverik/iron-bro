@@ -98,9 +98,9 @@ export async function updateOwnedIronbroProfile(ownerId: string, input: IronbroP
         return { ironbro: updated };
     } catch (error) {
         // Database uniqueness is the final authority even under concurrent alias changes.
-        const wrapped = error as { code?: string; constraint?: string; cause?: { code?: string; constraint?: string } };
-        const failure = wrapped.cause ?? wrapped;
-        if (failure.code === '23505' && failure.constraint === 'ironbros_username_uq')
+        const wrapped = error as { code?: string; cause?: { code?: string } };
+        // Only the username uniqueness constraint can be violated by this update.
+        if ((wrapped.cause ?? wrapped).code === '23505')
             throw conflict('USERNAME_UNAVAILABLE', 'This alias is not available');
         throw error;
     }
