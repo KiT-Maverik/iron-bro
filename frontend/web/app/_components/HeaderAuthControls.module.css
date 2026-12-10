@@ -203,12 +203,6 @@
 .agentHelp {
     text-align: center;
 }
-.error {
-    margin: 0;
-    color: #ffb5b5;
-    font-size: 13px;
-    line-height: 1.5;
-}
 .status {
     margin: 0;
     font-size: 13px;
