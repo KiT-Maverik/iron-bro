@@ -1,7 +1,7 @@
 import {
     ironbroProfileConstraints,
     ironbroProfileLengthValid,
-    reservedIronbroAliass,
+    reservedIronbroAliases,
 } from '@iron-bro/db/safe';
 
 export type FieldFeedback = { invalid: boolean; error: string | null };
@@ -25,7 +25,7 @@ export function bioFeedback(value: string): FieldFeedback {
 
 export function aliasFeedback(value: string, taken = false): FieldFeedback {
     const limits = ironbroProfileConstraints.alias;
-    const reserved = reservedIronbroAliass.some((name) => name === value);
+    const reserved = reservedIronbroAliases.some((name) => name === value);
     const invalid = !ironbroProfileLengthValid(value, limits) || !limits.regex.test(value) || reserved || taken;
     const error = !value
         ? 'is required'

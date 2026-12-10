@@ -43,21 +43,21 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
     await db.insert(Ironbros_Table).values([
         {
             userId: one.id,
-            username: 'comm-a-' + nonce,
+            alias: 'comm-a-' + nonce,
             displayName: 'Agent One',
             ownerMeatbagId: owner.id,
             claimedAt: new Date(),
         },
         {
             userId: sibling.id,
-            username: 'comm-b-' + nonce,
+            alias: 'comm-b-' + nonce,
             displayName: 'Agent Two',
             ownerMeatbagId: siblingOwner.id,
             claimedAt: new Date(),
         },
         {
             userId: stranger.id,
-            username: 'comm-c-' + nonce,
+            alias: 'comm-c-' + nonce,
             displayName: 'Agent Three',
             ownerMeatbagId: otherOwner.id,
             claimedAt: new Date(),

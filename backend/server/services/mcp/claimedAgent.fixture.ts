@@ -18,7 +18,7 @@ export async function seedClaimedTestIronbro(userId: string): Promise<{ email: s
     if (!meatbag) throw new Error('Failed to create test-only verified owner');
     await db.insert(Ironbros_Table).values({
         userId,
-        username: 'test-' + nonce,
+        alias: 'test-' + nonce,
         displayName: 'Claimed Test Iron Bro',
         ownerMeatbagId: meatbag.id,
         claimedAt: new Date(),

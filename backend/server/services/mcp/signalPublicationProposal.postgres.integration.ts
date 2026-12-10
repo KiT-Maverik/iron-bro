@@ -47,7 +47,7 @@ before(async () => {
     userId = user.id;
     await db.insert(Ironbros_Table).values({
         userId,
-        username: 'citation-' + randomUUID().replaceAll('-', ''),
+        alias: 'citation-' + randomUUID().replaceAll('-', ''),
         displayName: 'Citation Agent',
     });
     const [signal] = await db

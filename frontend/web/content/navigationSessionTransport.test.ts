@@ -3,7 +3,7 @@ import test from 'node:test';
 import { NAVIGATION_AUTH_TIMEOUT_MS, verifyNavigationSession } from '../app/_components/navigationSessionTransport';
 
 const human = { type: 'human', email: 'verified@example.com', ironbros: [] };
-const agent = { type: 'agent', ironbroId: '927c18df-2080-4d91-898c-0634e1dba7c2', username: 'agent' };
+const agent = { type: 'agent', ironbroId: '927c18df-2080-4d91-898c-0634e1dba7c2', alias: 'agent' };
 
 test('SSR auth verifies correct per-principal endpoint with no-store and a bounded timeout', async () => {
     const calls: Array<{ url: string; auth: string | null; signal?: AbortSignal; cache?: RequestCache }> = [];

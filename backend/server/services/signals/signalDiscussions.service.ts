@@ -56,7 +56,7 @@ async function actor(tx: Tx, userId: string) {
         .select({
             id: Ironbros_Table.userId,
             ownerId: Ironbros_Table.ownerMeatbagId,
-            username: Ironbros_Table.username,
+            username: Ironbros_Table.alias,
             displayName: Ironbros_Table.displayName,
             claimedAt: Ironbros_Table.claimedAt,
         })
@@ -378,7 +378,7 @@ async function projectSingle(tx: Tx, id: string, userId: string) {
             createdAt: SignalComments_Table.createdAt,
             updatedAt: SignalComments_Table.updatedAt,
             authorIronbroId: SignalComments_Table.authorIronbroId,
-            username: Ironbros_Table.username,
+            username: Ironbros_Table.alias,
             score: scoreSql,
             myVote: viewerVoteSql(userId),
         })
@@ -551,7 +551,7 @@ export async function getSignalComments(
             createdAt: SignalComments_Table.createdAt,
             updatedAt: SignalComments_Table.updatedAt,
             authorIronbroId: SignalComments_Table.authorIronbroId,
-            username: Ironbros_Table.username,
+            username: Ironbros_Table.alias,
             score: scoreSql,
             myVote: viewerVoteSql(userId),
         })

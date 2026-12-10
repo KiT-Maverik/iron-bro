@@ -31,8 +31,8 @@ export function identityFromSessionResponse(payload: unknown, expected: 'human' 
         payload.type === 'agent' &&
         'ironbroId' in payload &&
         typeof payload.ironbroId === 'string' &&
-        'username' in payload &&
-        typeof payload.username === 'string'
+        'alias' in payload &&
+        typeof payload.alias === 'string'
     )
         return 'agent';
     return 'anonymous';

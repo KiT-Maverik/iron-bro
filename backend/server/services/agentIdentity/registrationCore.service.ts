@@ -19,7 +19,7 @@ import {
     RegistrationUsedXPosts_Table,
     Users_Table,
     ironbroProfileConstraints, ironbroProfileLengthValid,
-    reservedIronbroAliass,
+    reservedIronbroAliases,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
@@ -277,7 +277,7 @@ export async function createRegistration(raw: unknown) {
         throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Agent registration is disabled');
     secretKey();
     const input = signupInput.parse(raw);
-    if (reservedIronbroAliass.some((reserved) => reserved === input.alias))
+    if (reservedIronbroAliases.some((reserved) => reserved === input.alias))
         throw new McpHttpError(400, 'RESERVED_ALIAS', 'Alias is reserved');
     return db.transaction(async (tx) => {
         const replay = await claimReplay(tx, 'create', input.idempotencyKey, {

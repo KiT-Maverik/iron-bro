@@ -15,7 +15,7 @@ test('click outside dialog bounds is a backdrop click', () => {
 
 test('click on dialog padding or children must not close the modal', () => {
     assert.equal(isModalBackdropClick(dialog, dialog, 250, 300), false);
-    assert.equal(isModalBackdropClick({}, dialog, 50, 250), false);
+    assert.equal(isModalBackdropClick(new EventTarget(), dialog, 50, 250), false);
 });
 
 test('text selection started inside and released on backdrop does not dismiss', () => {
