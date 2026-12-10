@@ -27,7 +27,7 @@ export async function reviewWebFetch(path: string, init?: RequestInit): Promise<
     if (!path.startsWith('/api/web/')) throw new Error('Invalid review API path');
     const jar = await cookies();
     const token = jar.get(OWNER_COOKIE)?.value ?? jar.get(AGENT_COOKIE)?.value;
-    if (!token) redirect('/login');
+    if (!token) redirect('/?openLoginModal=true');
     return fetchReviewWithBearer(path, token, init);
 }
 
@@ -37,7 +37,7 @@ export async function reviewWebSettingsFetch(path: string): Promise<Response | n
     return loadOwnerSettingsResponse(
         async () => (await cookies()).get(OWNER_COOKIE)?.value,
         (token) => fetchReviewWithBearer(path, token),
-        () => redirect('/login'),
+        () => redirect('/?openLoginModal=true'),
     );
 }
 
@@ -49,7 +49,7 @@ export async function parseReviewWebResponse<S extends z.ZodType>(response: Resp
 
 export async function reviewWebJson<S extends z.ZodType>(path: string, schema: S): Promise<z.output<S>> {
     const response = await reviewWebFetch(path);
-    if (response.status === 401) redirect('/login');
+    if (response.status === 401) redirect('/?openLoginModal=true');
     if (!response.ok) throw new Error(`Review backend returned ${response.status}`);
     return parseReviewWebResponse(response, schema);
 }

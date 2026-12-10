@@ -334,7 +334,6 @@ export function SignalDiscussions({
                 revisionId={revisionId}
                 revisions={revisions}
                 onRevisionChange={changeRevision}
-                authenticated={authenticated}
                 canComment={canComment}
                 composerOpen={composerOpen}
                 onStartThread={startNewThread}
@@ -383,7 +382,6 @@ export function SignalDiscussions({
                     onClose={clearDraft}
                 >
                     <DiscussionComposer
-                        authenticated={authenticated}
                         canComment={canComment}
                         replyTo={replyTo}
                         content={content}

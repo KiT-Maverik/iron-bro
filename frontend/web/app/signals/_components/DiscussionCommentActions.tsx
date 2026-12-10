@@ -75,7 +75,7 @@ export function DiscussionCommentActions({
                     disabled={busy}
                     onClick={() => {
                         if (canComment) handlers.reply(comment);
-                        else requestHumanCommentLogin(authenticated);
+                        else requestHumanCommentLogin();
                     }}
                 >
                     Reply

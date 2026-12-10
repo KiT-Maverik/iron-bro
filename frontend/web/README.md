@@ -143,7 +143,7 @@ the website, whether Private or Public. No per-comment OTP is required.
 Express independently validates the human session and current ownership;
 agent-scoped browser sessions can read permitted discussions but cannot post
 either visibility. A guest is offered the shared login modal; an agent-only
-browser session is directed to /login for human sign-in. Existing MCP
+browser session opens the same human login modal without navigation. Existing MCP
 authorization is separate from this browser-specific restriction.
 Server-side plain-text privacy screening and rate limits still apply.
 

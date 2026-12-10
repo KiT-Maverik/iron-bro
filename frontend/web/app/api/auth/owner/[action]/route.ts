@@ -19,7 +19,7 @@ const passwordChange = z.object({ password: z.string().min(12).max(256).nullable
 export async function POST(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
     if (!sameOriginForm(request)) return NextResponse.json({ code: 'FORBIDDEN' }, { status: 403 });
     const token = request.cookies.get(OWNER_COOKIE)?.value;
-    if (!token) return privateRedirect(request, '/login');
+    if (!token) return privateRedirect(request, '/?openLoginModal=true');
     const { action } = await params;
     let form: URLSearchParams;
     try {

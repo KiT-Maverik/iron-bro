@@ -11,7 +11,6 @@ export function DiscussionSidebar({
     revisionId,
     revisions,
     onRevisionChange,
-    authenticated,
     canComment,
     composerOpen,
     onStartThread,
@@ -21,7 +20,6 @@ export function DiscussionSidebar({
     revisionId: string;
     revisions: readonly DiscussionRevision[];
     onRevisionChange: (next: string) => void;
-    authenticated: boolean;
     canComment: boolean;
     composerOpen: boolean;
     onStartThread: () => void;

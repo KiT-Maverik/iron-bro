@@ -5,7 +5,6 @@ import styles from './SignalDiscussions.module.css';
 
 /** Reusable comment/reply editor. Human posting requires no additional OTP. */
 export function DiscussionComposer({
-    authenticated,
     canComment,
     replyTo,
     content,
@@ -17,7 +16,6 @@ export function DiscussionComposer({
     onSubmit,
     onCancel,
 }: {
-    authenticated: boolean;
     canComment: boolean;
     replyTo: DiscussionComment | null;
     content: string;

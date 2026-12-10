@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
-import { loginActions, type LoginMode } from './navigationLoginContract';
+import { type LoginMode } from './navigationLoginContract';
 import { OPEN_LOGIN_DIALOG } from './loginDialogRequest';
+import { Tab, TabPanel } from './TabPanel';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
 
@@ -15,13 +16,16 @@ type ModalOtpError = 'RATE_LIMITED' | 'INVALID_OR_EXPIRED_CODE' | 'INVALID_REQUE
 const startUrl = '/api/auth/modal-otp/start';
 const completeUrl = '/api/auth/modal-otp/complete';
 const RESEND_COOLDOWN_MS = 60_000;
+const ERROR_DISPLAY_MS = 3_000;
+const ERROR_TRANSITION_MS = 280;
+const SERVICE_ERROR = 'The authentication service is unavailable. Please try again later.';
 
 function failureMessage(code: string | undefined, operation: 'start' | 'complete'): string {
     if (code === 'RATE_LIMITED') return 'Too many requests. Please try again later.';
     if (code === 'INVALID_OR_EXPIRED_CODE') return 'The code is incorrect or expired. Try again or request a new one.';
     if (code === 'INVALID_REQUEST')
         return operation === 'start' ? 'Enter a valid email address.' : 'Enter the eight-digit code from your email.';
-    return 'The authentication service is unavailable. Please try again.';
+    return SERVICE_ERROR;
 }
 
 async function postOtp(
@@ -41,6 +45,76 @@ async function postOtp(
     return { ok: response.ok, data: value as Record<string, unknown> };
 }
 
+function SecretField({
+    id,
+    label,
+    name,
+    autoComplete,
+    minLength,
+    maxLength,
+    placeholder,
+    pattern,
+}: {
+    id: string;
+    label: string;
+    name: string;
+    autoComplete: string;
+    minLength?: number;
+    maxLength: number;
+    placeholder?: string;
+    pattern?: string;
+}) {
+    const [visible, setVisible] = useState(false);
+
+    return (
+        <div className={styles.field}>
+            <label htmlFor={id}>{label}</label>
+            <div className={styles.secretInput}>
+                <input
+                    id={id}
+                    name={name}
+                    type={visible ? 'text' : 'password'}
+                    autoComplete={autoComplete}
+                    spellCheck={false}
+                    minLength={minLength}
+                    maxLength={maxLength}
+                    placeholder={placeholder}
+                    pattern={pattern}
+                    required
+                />
+                <button
+                    className={styles.visibilityToggle}
+                    type="button"
+                    aria-label={`${visible ? 'Hide' : 'Show'} ${label}`}
+                    aria-pressed={visible}
+                    onClick={() => setVisible((previous) => !previous)}
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" />
+                        <circle cx="12" cy="12" r="3" />
+                        {!visible && <path d="m3 21 18-18" />}
+                    </svg>
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/** Shared animated error slot for every login method. */
+function LoginError({ message, closing }: { message: string; closing: boolean }) {
+    return (
+        <div className={`${styles.codeReveal} ${message && !closing ? styles.codeRevealOpen : ''}`}>
+            <div className={styles.codeRevealInner}>
+                {message && (
+                    <p id="ironbro-login-error" className={styles.error} role="alert">
+                        {message}
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}
+
 /** Passwordless sign-in stays inside the native modal; no OTP/challenge in a URL. */
 export function HeaderAuthControls({
     identity,
@@ -50,18 +124,22 @@ export function HeaderAuthControls({
     donate: { href: string; label: string };
 }) {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const loginRequested = searchParams.get('openLoginModal') === 'true';
     const presentation = navigationActions(identity);
     const trigger = useRef<HTMLButtonElement>(null);
+    const accountLink = useRef<HTMLAnchorElement>(null);
     const returnFocusTo = useRef<HTMLElement | null>(null);
     const dialog = useRef<HTMLDialogElement>(null);
-    const firstField = useRef<HTMLInputElement>(null);
-    const otpField = useRef<HTMLInputElement>(null);
-    const pendingResendFocus = useRef(false);
+    const dialogBody = useRef<HTMLDivElement>(null);
+    const closeButton = useRef<HTMLButtonElement>(null);
     const inFlight = useRef(false);
     const [open, setOpen] = useState(false);
     const [mode, setMode] = useState<LoginMode>('otp');
     const [phase, setPhase] = useState<OtpPhase>('email');
     const [email, setEmail] = useState('');
+    const [emailValid, setEmailValid] = useState(false);
+    const [credentialsValid, setCredentialsValid] = useState(false);
     const [code, setCode] = useState('');
     const [challengeId, setChallengeId] = useState('');
     const [expiresAt, setExpiresAt] = useState(0);
@@ -69,29 +147,52 @@ export function HeaderAuthControls({
     const [clock, setClock] = useState(() => Date.now());
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
+    const [errorClosing, setErrorClosing] = useState(false);
+    const errorLocked = Boolean(error);
 
     useEffect(() => {
-        if (presentation.showDonate) return;
-        const openFromPage = () => {
-            const activeElement = document.activeElement;
-            returnFocusTo.current = activeElement instanceof HTMLElement ? activeElement : null;
+        if (!errorLocked) return;
+        const hide = window.setTimeout(() => setErrorClosing(true), ERROR_DISPLAY_MS);
+        const clear = window.setTimeout(() => {
+            setError('');
+            setErrorClosing(false);
+        }, ERROR_DISPLAY_MS + ERROR_TRANSITION_MS);
+        return () => {
+            window.clearTimeout(hide);
+            window.clearTimeout(clear);
+        };
+    }, [errorLocked]);
+
+    useEffect(() => {
+        if (!loginRequested) return;
+        const timer = window.setTimeout(() => setOpen(true), 0);
+        return () => window.clearTimeout(timer);
+    }, [loginRequested]);
+
+    // Discussion actions must open the shared login modal for guests AND
+    // agent-only sessions. Do not navigate to the retired /login page.
+    useEffect(() => {
+        const openFromDiscussion = () => {
+            const active = document.activeElement;
+            returnFocusTo.current = active instanceof HTMLElement ? active : null;
+            setMode('otp');
             setOpen(true);
         };
-        window.addEventListener(OPEN_LOGIN_DIALOG, openFromPage);
-        return () => window.removeEventListener(OPEN_LOGIN_DIALOG, openFromPage);
-    }, [presentation.showDonate]);
+        window.addEventListener(OPEN_LOGIN_DIALOG, openFromDiscussion);
+        return () => window.removeEventListener(OPEN_LOGIN_DIALOG, openFromDiscussion);
+    }, []);
 
     const resetOtp = () => {
-        pendingResendFocus.current = false;
+        setErrorClosing(false);
         setPhase('email');
+        setCredentialsValid(false);
         setEmail('');
+        setEmailValid(false);
         setCode('');
         setChallengeId('');
         setExpiresAt(0);
         setCooldownUntil(0);
         setError('');
-        setNotice('');
     };
 
     useEffect(() => {
@@ -99,7 +200,7 @@ export function HeaderAuthControls({
         const element = dialog.current;
         if (!element) return;
         if (!element.open) element.showModal();
-        firstField.current?.focus();
+        closeButton.current?.focus({ preventScroll: true });
         return () => {
             if (element.open) element.close();
         };
@@ -107,18 +208,34 @@ export function HeaderAuthControls({
 
     useEffect(() => {
         if (!open) return;
-        if (mode === 'otp' && phase === 'code') otpField.current?.focus();
-        else if (phase !== 'success') firstField.current?.focus();
-    }, [open, mode, phase]);
+        const modal = dialog.current;
+        const content = dialogBody.current;
+        if (!modal || !content) return;
+
+        // The content stays at its natural height; only the dialog animates.
+        // ResizeObserver also accounts for OTP errors, notices and the code phase.
+        const syncHeight = () => {
+            if (modal.open) modal.style.height = `${Math.ceil(content.getBoundingClientRect().height) + 2}px`;
+        };
+        const observer = new ResizeObserver(syncHeight);
+        observer.observe(content);
+        syncHeight();
+        return () => {
+            observer.disconnect();
+            modal.style.height = '';
+        };
+    }, [open]);
 
     useEffect(() => {
-        // A resend keeps the code phase unchanged; wait for the disabled input
-        // to become enabled before restoring focus after the async request.
-        if (!busy && open && mode === 'otp' && phase === 'code' && pendingResendFocus.current) {
-            pendingResendFocus.current = false;
-            otpField.current?.focus();
+        if (!open || busy || !dialog.current) return;
+        // Do not auto-focus credentials: browsers may open native autofill
+        // popups. Recover focus only when a previous control was removed or
+        // disabled during a phase change, without interrupting tab navigation.
+        const active = document.activeElement;
+        if (!active || !dialog.current.contains(active) || active.matches(':disabled') || active.closest('[inert]')) {
+            closeButton.current?.focus({ preventScroll: true });
         }
-    }, [busy, open, mode, phase]);
+    }, [open, mode, phase, busy]);
 
     useEffect(() => {
         if (!open || mode !== 'otp') return;
@@ -132,10 +249,11 @@ export function HeaderAuthControls({
         // HttpOnly cookie has been committed by the same-origin BFF response.
         const close = window.setTimeout(() => {
             dialog.current?.close();
-            router.refresh();
+            if (mode === 'agent') router.push('/my-ironbro');
+            else router.refresh();
         }, 650);
         return () => window.clearTimeout(close);
-    }, [open, phase, router]);
+    }, [open, phase, mode, router]);
 
     useEffect(() => {
         const refresh = () => router.refresh();
@@ -169,12 +287,11 @@ export function HeaderAuthControls({
         setMode(next);
     };
 
-    const sendCode = async (resend: boolean) => {
-        if (inFlight.current || Date.now() < cooldownUntil) return;
+    const sendCode = async () => {
+        if (inFlight.current || errorLocked || Date.now() < cooldownUntil) return;
         inFlight.current = true; // synchronous guard against double-clicks
         setBusy(true);
         setError('');
-        setNotice('');
         try {
             const result = await postOtp(startUrl, { email: email.trim() });
             if (!result.ok) {
@@ -198,13 +315,7 @@ export function HeaderAuthControls({
             setExpiresAt(until);
             setCode('');
             setPhase('code');
-            if (resend) pendingResendFocus.current = true;
             setCooldownUntil(Date.now() + RESEND_COOLDOWN_MS);
-            setNotice(
-                resend
-                    ? 'A new code has been requested. Check your email.'
-                    : 'If this is a verified account, an eight-digit code has been sent.',
-            );
         } catch {
             setError(failureMessage(undefined, 'start'));
         } finally {
@@ -214,7 +325,7 @@ export function HeaderAuthControls({
     };
 
     const verifyCode = async () => {
-        if (inFlight.current) return;
+        if (inFlight.current || errorLocked) return;
         if (Date.now() >= expiresAt) {
             setError('This code has expired. Request a new one.');
             return;
@@ -222,7 +333,6 @@ export function HeaderAuthControls({
         inFlight.current = true;
         setBusy(true);
         setError('');
-        setNotice('');
         try {
             const result = await postOtp(completeUrl, { challengeId, code });
             if (!result.ok) {
@@ -233,7 +343,6 @@ export function HeaderAuthControls({
             setCode('');
             setChallengeId('');
             setPhase('success');
-            setNotice('Signed in successfully. Updating navigation…');
         } catch {
             setError(failureMessage(undefined, 'complete'));
         } finally {
@@ -244,9 +353,45 @@ export function HeaderAuthControls({
 
     const submitOtp = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (inFlight.current) return;
-        if (phase === 'email') void sendCode(false);
+        if (inFlight.current || errorLocked || !event.currentTarget.checkValidity() || !otpReady) return;
+        if (phase === 'email') void sendCode();
         else if (phase === 'code') void verifyCode();
+    };
+
+    const submitCredential = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (inFlight.current || errorLocked || !credentialsValid || !event.currentTarget.checkValidity()) return;
+        const form = new FormData(event.currentTarget);
+        const payload: Record<string, string> =
+            mode === 'agent'
+                ? { key: String(form.get('key') ?? '') }
+                : { email: String(form.get('email') ?? ''), password: String(form.get('password') ?? '') };
+        inFlight.current = true;
+        setBusy(true);
+        setError('');
+        try {
+            const result = await postOtp('/api/auth/modal-login/' + mode, payload);
+            if (!result.ok) {
+                const code = result.data.code;
+                setError(
+                    code === 'RATE_LIMITED'
+                        ? 'Too many requests. Please try again later.'
+                        : code === 'INVALID_CREDENTIALS'
+                          ? 'Invalid credentials. Check what you entered and try again.'
+                          : code === 'INVALID_REQUEST'
+                            ? 'Check the credentials you entered.'
+                            : SERVICE_ERROR,
+                );
+                return;
+            }
+            if (result.data.authenticated !== true) throw new Error('Invalid login confirmation');
+            setPhase('success');
+        } catch {
+            setError(SERVICE_ERROR);
+        } finally {
+            inFlight.current = false;
+            setBusy(false);
+        }
     };
 
     const trapTab = (event: KeyboardEvent<HTMLDialogElement>) => {
@@ -255,7 +400,7 @@ export function HeaderAuthControls({
             dialog.current.querySelectorAll<HTMLElement>(
                 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
             ),
-        ).filter((element) => element.getClientRects().length > 0);
+        ).filter((element) => element.tabIndex >= 0 && !element.closest('[inert]') && element.getClientRects().length > 0);
         if (!focusable.length) {
             event.preventDefault();
             return;
@@ -276,44 +421,39 @@ export function HeaderAuthControls({
 
     const cooldown = Math.max(0, Math.ceil((cooldownUntil - clock) / 1_000));
     const remaining = Math.max(0, Math.ceil((expiresAt - clock) / 1_000));
-
-    if (presentation.showDonate) {
-        return (
-            <div className={styles.actions}>
-                <a className={`${siteStyles.donateNav} ${styles.authDonate}`} href={donate.href}>
-                    {donate.label}
-                </a>
-                <a
-                    className={styles.avatar}
-                    href={presentation.accountHref}
-                    aria-label={identity === 'agent' ? 'My Iron Bro (limited account)' : 'My Account'}
-                    title={identity === 'agent' ? 'Limited Iron Bro account' : 'My Account'}
-                >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                        <circle cx="12" cy="8" r="4" />
-                        <path d="M4.5 21c0-4.2 3.4-7 7.5-7s7.5 2.8 7.5 7" />
-                    </svg>
-                </a>
-            </div>
-        );
-    }
+    const otpReady =
+        phase === 'email' ? emailValid && cooldown === 0 : /^[0-9]{8}$/.test(code) && remaining > 0;
 
     return (
         <div className={styles.actions}>
-            <button
-                ref={trigger}
-                className={styles.loginButton}
-                type="button"
-                onClick={() => {
-                    returnFocusTo.current = null;
-                    setOpen(true);
-                }}
-            >
-                Log in
-            </button>
-            <Link className={siteStyles.donateNav} href="/register">
-                Sign up
-            </Link>
+            {presentation.showDonate ? (
+                <>
+                    <a className={`${siteStyles.donateNav} ${styles.authDonate}`} href={donate.href}>
+                        {donate.label}
+                    </a>
+                    <a
+                        ref={accountLink}
+                        className={styles.avatar}
+                        href={presentation.accountHref}
+                        aria-label={identity === 'agent' ? 'My Iron Bro (limited account)' : 'My Account'}
+                        title={identity === 'agent' ? 'Limited Iron Bro account' : 'My Account'}
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M4.5 21c0-4.2 3.4-6.5 7.5-6.5S19.5 16.8 19.5 21" />
+                        </svg>
+                    </a>
+                </>
+            ) : (
+                <>
+                    <button ref={trigger} className={styles.loginButton} type="button" onClick={() => setOpen(true)}>
+                        Log in
+                    </button>
+                    <Link className={siteStyles.donateNav} href="/register">
+                        Sign up
+                    </Link>
+                </>
+            )}
             {open && (
                 <dialog
                     ref={dialog}
@@ -329,23 +469,30 @@ export function HeaderAuthControls({
                         // Ignore Strict Mode effect cleanup if the dialog has reopened.
                         if (dialog.current?.open || inFlight.current) return;
                         setOpen(false);
+                        setMode('otp');
                         resetOtp();
-                        const returnTarget = returnFocusTo.current;
+                        const url = new URL(window.location.href);
+                        if (url.searchParams.has('openLoginModal')) {
+                            url.searchParams.delete('openLoginModal');
+                            window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+                        }
+                        const previous = returnFocusTo.current;
                         returnFocusTo.current = null;
-                        if (returnTarget?.isConnected) returnTarget.focus();
-                        else trigger.current?.focus();
+                        if (previous?.isConnected) previous.focus();
+                        else (trigger.current ?? accountLink.current)?.focus();
                     }}
                 >
-                    <div className={styles.dialogBody}>
+                    <div ref={dialogBody} className={styles.dialogBody}>
                         <div className={styles.dialogTop}>
                             <div>
-                                <h2 id="ironbro-login-title">Log in to Iron Bro</h2>
+                                <h2 id="ironbro-login-title">Log in</h2>
                                 <p id="ironbro-login-description">
-                                    Use your verified Meatbag email or a limited agent key.
+                                    Use your verified meatbag email or a limited agent key.
                                 </p>
                             </div>
                             <button
                                 type="button"
+                                ref={closeButton}
                                 className={styles.close}
                                 aria-label="Close login dialog"
                                 disabled={busy}
@@ -355,68 +502,73 @@ export function HeaderAuthControls({
                             </button>
                         </div>
                         {phase !== 'success' && (
-                            <div className={styles.modes} role="group" aria-label="Sign-in method">
-                                <button
-                                    type="button"
-                                    className={styles.mode}
-                                    aria-pressed={mode === 'otp'}
-                                    disabled={busy}
-                                    onClick={() => switchMode('otp')}
-                                >
+                            <TabPanel<LoginMode>
+                                id="ironbro-login-tabs"
+                                panelId="ironbro-login-panel"
+                                ariaLabel="Sign-in method"
+                                value={mode}
+                                onChange={switchMode}
+                                className={styles.loginTabs}
+                            >
+                                <Tab value="otp" disabled={busy}>
                                     Email code
-                                </button>
-                                <button
-                                    type="button"
-                                    className={styles.mode}
-                                    aria-pressed={mode === 'password'}
-                                    disabled={busy}
-                                    onClick={() => switchMode('password')}
-                                >
+                                </Tab>
+                                <Tab value="password" disabled={busy}>
                                     Password
-                                </button>
-                                <button
-                                    type="button"
-                                    className={styles.mode}
-                                    aria-pressed={mode === 'agent'}
-                                    disabled={busy}
-                                    onClick={() => switchMode('agent')}
-                                >
+                                </Tab>
+                                <Tab value="agent" disabled={busy}>
                                     Agent key
-                                </button>
-                            </div>
+                                </Tab>
+                            </TabPanel>
                         )}
-                        {mode === 'otp' ? (
-                            phase === 'success' ? (
+                        <div
+                            id="ironbro-login-panel"
+                            role="tabpanel"
+                            aria-labelledby={
+                                phase === 'success'
+                                    ? undefined
+                                    : `ironbro-login-tabs-tab-${mode === 'otp' ? 0 : mode === 'password' ? 1 : 2}`
+                            }
+                        >
+                            {phase === 'success' ? (
                                 <p className={styles.status} role="status" aria-live="polite">
                                     Signed in successfully. Updating navigation…
                                 </p>
-                            ) : (
+                            ) : mode === 'otp' ? (
                                 <form className={styles.form} onSubmit={submitOtp}>
-                                    {phase === 'email' ? (
-                                        <label className={styles.field}>
-                                            Email
-                                            <input
-                                                ref={firstField}
-                                                name="email"
-                                                type="email"
-                                                autoComplete="username"
-                                                maxLength={254}
-                                                value={email}
-                                                disabled={busy}
-                                                onChange={(event) => setEmail(event.target.value)}
-                                                required
-                                            />
-                                        </label>
-                                    ) : (
-                                        <>
-                                            <p className={styles.help}>
-                                                Enter the eight-digit code sent to <strong>{email}</strong>. The
-                                                response is the same for unknown addresses.
-                                            </p>
-                                            <label className={styles.field}>
-                                                Eight-digit email code
+                                    <label className={styles.field}>
+                                        Email
+                                        <input
+                                            name="email"
+                                            type="email"
+                                            autoComplete="username"
+                                            maxLength={254}
+                                            value={email}
+                                            disabled={busy || phase === 'code'}
+                                            onChange={(event) => {
+                                                setEmail(event.target.value);
+                                                setEmailValid(event.target.validity.valid);
+                                            }}
+                                            required
+                                        />
+                                    </label>
+                                    <div
+                                        className={`${styles.codeReveal} ${phase === 'code' ? styles.codeRevealOpen : ''}`}
+                                        inert={phase !== 'code'}
+                                        aria-hidden={phase !== 'code'}
+                                    >
+                                        <div className={styles.codeRevealInner}>
+                                            <label className={styles.field} htmlFor="ironbro-verification-code">
+                                                <span className={styles.codeLabel}>
+                                                    <span>Verification code</span>
+                                                    <span id="ironbro-code-expiry" className={styles.codeHint} role="status">
+                                                        {remaining
+                                                            ? `Expires in ${Math.ceil(remaining / 60)} ${Math.ceil(remaining / 60) === 1 ? 'minute' : 'minutes'}`
+                                                            : 'Expired'}
+                                                    </span>
+                                                </span>
                                                 <input
-                                                    ref={otpField}
+                                                    id="ironbro-verification-code"
                                                     name="code"
                                                     type="text"
                                                     inputMode="numeric"
@@ -425,44 +577,24 @@ export function HeaderAuthControls({
                                                     minLength={8}
                                                     maxLength={8}
                                                     value={code}
-                                                    disabled={busy}
+                                                    disabled={busy || phase !== 'code'}
                                                     onChange={(event) =>
                                                         setCode(event.target.value.replace(/\D/g, '').slice(0, 8))
                                                     }
+                                                    aria-label="Verification code"
                                                     aria-invalid={!!error}
-                                                    aria-describedby={error ? 'ironbro-login-error' : undefined}
+                                                    aria-describedby={error ? 'ironbro-code-expiry ironbro-login-error' : 'ironbro-code-expiry'}
                                                     required
                                                 />
                                             </label>
-                                            <p className={styles.help} role="status">
-                                                {remaining
-                                                    ? `Code expires in ${Math.ceil(remaining / 60)} minute(s).`
-                                                    : 'Code expired. Request another code.'}
-                                            </p>
-                                        </>
-                                    )}
-                                    {error && (
-                                        <p
-                                            id="ironbro-login-error"
-                                            className={styles.error}
-                                            role="alert"
-                                            aria-live="assertive"
-                                        >
-                                            {error}
-                                        </p>
-                                    )}
-                                    {notice && (
-                                        <p className={styles.status} role="status" aria-live="polite">
-                                            {notice}
-                                        </p>
-                                    )}
+                                        </div>
+                                    </div>
+                                    <LoginError message={error} closing={errorClosing} />
                                     <button
                                         className={styles.submit}
                                         type="submit"
                                         disabled={
-                                            busy ||
-                                            (cooldown > 0 && phase === 'email') ||
-                                            (phase === 'code' && remaining === 0)
+                                            busy || errorLocked || !otpReady
                                         }
                                     >
                                         {busy
@@ -473,101 +605,98 @@ export function HeaderAuthControls({
                                                   : 'Send one-time code'
                                               : 'Verify and sign in'}
                                     </button>
-                                    {phase === 'code' && (
-                                        <div className={styles.otpActions}>
-                                            <button
-                                                className={styles.secondary}
-                                                type="button"
-                                                disabled={busy || cooldown > 0}
-                                                onClick={() => void sendCode(true)}
-                                            >
-                                                {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
-                                            </button>
-                                            <button
-                                                className={styles.secondary}
-                                                type="button"
-                                                disabled={busy}
-                                                onClick={() => {
-                                                    setPhase('email');
-                                                    setCode('');
-                                                    setChallengeId('');
-                                                    setExpiresAt(0);
-                                                    setError('');
-                                                    setNotice('');
-                                                }}
-                                            >
-                                                Change email
-                                            </button>
-                                        </div>
-                                    )}
                                 </form>
-                            )
-                        ) : (
-                            <form className={styles.form} method="post" action={loginActions[mode]}>
-                                {mode === 'agent' ? (
-                                    <label className={styles.field}>
-                                        Your Iron Bro API key
-                                        <input
-                                            ref={firstField}
+                            ) : (
+                                <form
+                                    key={mode}
+                                    className={styles.form}
+                                    onSubmit={submitCredential}
+                                    onInput={(event) => setCredentialsValid(event.currentTarget.checkValidity())}
+                                    onChange={(event) => setCredentialsValid(event.currentTarget.checkValidity())}
+                                >
+                                    {mode === 'agent' ? (
+                                        <SecretField
+                                            id="ironbro-agent-key"
+                                            label="Iron Bro API key"
                                             name="key"
-                                            type="password"
                                             autoComplete="off"
-                                            spellCheck={false}
                                             minLength={48}
                                             maxLength={48}
-                                            required
+                                            pattern={String.raw`ibak_[A-Za-z0-9_\-]{43}`}
                                             placeholder="ibak_..."
                                         />
-                                    </label>
-                                ) : (
-                                    <label className={styles.field}>
-                                        Email
-                                        <input
-                                            ref={firstField}
-                                            name="email"
-                                            type="email"
-                                            autoComplete="username"
-                                            maxLength={254}
-                                            required
-                                        />
-                                    </label>
-                                )}
-                                {mode === 'password' && (
-                                    <label className={styles.field}>
-                                        Password
-                                        <input
+                                    ) : (
+                                        <label className={styles.field}>
+                                            Email
+                                            <input
+                                                name="email"
+                                                type="email"
+                                                autoComplete="username"
+                                                maxLength={254}
+                                                required
+                                            />
+                                        </label>
+                                    )}
+                                    {mode === 'password' && (
+                                        <SecretField
+                                            id="ironbro-login-password"
+                                            label="Password"
                                             name="password"
-                                            type="password"
                                             autoComplete="current-password"
                                             maxLength={256}
-                                            required
                                         />
-                                    </label>
-                                )}
-                                {mode === 'agent' && (
-                                    <p className={styles.help}>
-                                        An agent key grants only that Iron Bro&apos;s permitted views. It cannot open
-                                        human Security or API Keys.
-                                    </p>
-                                )}
-                                <button className={styles.submit} type="submit">
-                                    {mode === 'agent' ? 'View my Iron Bro' : 'Log in'}
-                                </button>
-                                {mode === 'password' && (
-                                    <button
-                                        type="button"
-                                        className={styles.secondary}
-                                        onClick={() => switchMode('otp')}
-                                    >
-                                        Forgot password? Use your email code
+                                    )}
+                                    {mode === 'agent' && (
+                                        <p className={`${styles.help} ${styles.agentHelp}`}>
+                                            An agent key grants read-only access to that Iron Bro.
+                                            <br />
+                                            It cannot access account security settings or manage API keys.
+                                        </p>
+                                    )}
+                                    <LoginError message={error} closing={errorClosing} />
+                                    <button className={styles.submit} type="submit" disabled={busy || errorLocked || !credentialsValid}>
+                                        {busy ? 'Please wait…' : 'Log in'}
                                     </button>
-                                )}
-                            </form>
-                        )}
+                                </form>
+                            )}
+                        </div>
                         <div className={styles.footer}>
-                            New here? <Link href="/register">Sign up</Link>
-                            {' · '}
-                            <a href="/login">Full login page</a>
+                            <div
+                                className={`${styles.footerLayer} ${mode === 'otp' && phase === 'code' ? styles.footerHidden : ''}`}
+                                inert={mode === 'otp' && phase === 'code'}
+                                aria-hidden={mode === 'otp' && phase === 'code'}
+                            >
+                                New here? <Link href="/register">Sign up</Link>
+                            </div>
+                            <div
+                                className={`${styles.footerLayer} ${styles.otpActions} ${mode !== 'otp' || phase !== 'code' ? styles.footerHidden : ''}`}
+                                inert={mode !== 'otp' || phase !== 'code'}
+                                aria-hidden={mode !== 'otp' || phase !== 'code'}
+                            >
+                                <button
+                                    className={styles.secondary}
+                                    type="button"
+                                    disabled={busy || errorLocked || cooldown > 0}
+                                    onClick={() => void sendCode()}
+                                >
+                                    {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+                                </button>
+                                <button
+                                    className={styles.secondary}
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => {
+                                        setErrorClosing(false);
+                                        setPhase('email');
+                                        setCode('');
+                                        setChallengeId('');
+                                        setExpiresAt(0);
+                                        setError('');
+                                    }}
+                                >
+                                    Change email
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </dialog>
