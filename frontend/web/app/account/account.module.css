@@ -239,6 +239,9 @@
     margin: 0 0 2px;
     font-size: 24px;
 }
+.profileDialog .form {
+    margin-top: 18px;
+}
 .profileDialog .field input,
 .profileDialog .field textarea {
     max-width: none;
