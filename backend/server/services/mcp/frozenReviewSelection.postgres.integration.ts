@@ -695,7 +695,7 @@ test('Review Profile batch defaults apply to start_review unless an explicit bat
         })
         .returning({ id: ReviewProfiles_Table.id });
     assert.ok(profile);
-    await db.insert(ReviewProfileSets_Table).values({ reviewProfileId: profile.id, publicSetId: publicSet });
+    await db.insert(ReviewProfileSets_Table).values({ reviewProfileId: profile.id, userId: another, publicSetId: publicSet });
 
     const key = randomUUID();
     const withDefault = await newSelection(another, {
@@ -738,7 +738,7 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
             languages: ['typescript'],
         })
         .returning({ id: ReviewProfiles_Table.id });
-    await db.insert(ReviewProfileSets_Table).values({ reviewProfileId: profile!.id, publicSetId: publicSet });
+    await db.insert(ReviewProfileSets_Table).values({ reviewProfileId: profile!.id, userId: another, publicSetId: publicSet });
     const created = await newSelection(another, {
         reviewProfileId: profile!.id,
         setId: undefined,
