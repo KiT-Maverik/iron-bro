@@ -61,21 +61,15 @@ export default async function PrivacyAndSecurityPage({
                 </p>
             )}
             <section className={styles.panel}>
-                <h2>Automatic review anonymization</h2>
-                <p className={styles.hint}>
-                    The timer begins <strong>after close</strong> for completed or cancelled reviews; open reviews
-                    cannot be automatically anonymized. A change to the delay affects future closings by default,
-                    without rescheduling reviews already closed. Anonymization irreversibly detaches live review data
-                    from its owner, while only privacy-reviewed aggregate facts remain. Backups may retain earlier
-                    copies until their separately configured expiry.
-                </p>
                 {setting ? (
                     <AnonymizationPreference setting={setting} />
                 ) : (
-                    <p role="alert" className={styles.error}>
-                        Automatic anonymization settings are unavailable until the review-retention service is active.
-                        No timer or automatic deletion is being promised by this page.
-                    </p>
+                    <>
+                        <h2>Automatic review anonymization</h2>
+                        <p role="alert" className={styles.error}>
+                            Could not load anonymization settings. Try again later.
+                        </p>
+                    </>
                 )}
             </section>
             <section className={styles.panel}>
