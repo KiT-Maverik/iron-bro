@@ -5,8 +5,9 @@ import {
     ReviewProfiles_Table,
     SignalSets_Table,
     Signals_Table,
+    defaultReviewBatchSize,
 } from '@iron-bro/db/restricted';
-import { McpSignalQuery_Schema, ReviewProfileConfig_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
+import { McpSignalQuery_Schema, parseStoredReviewProfileConfig, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import type { SearchReviewProfileSignals_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
@@ -57,9 +58,9 @@ export async function listReviewProfileSignals(
                     if (!savedProfile)
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
-                const storedConfig = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+                const storedConfig = savedProfile ? parseStoredReviewProfileConfig(savedProfile.config) : undefined;
                 const defaults = storedConfig
-                    ? ({ ...storedConfig, size: storedConfig.defaultSize } satisfies ReviewProfileFilters)
+                    ? ({ ...storedConfig, size: storedConfig.defaultBatchSize } satisfies ReviewProfileFilters)
                     : undefined;
                 const { effective, includeEffectiveFilters } = resolveSignalFilters(input, defaults);
                 const hasStackFilters = Boolean(
@@ -137,7 +138,7 @@ export async function listReviewProfileSignals(
                         ),
                     )
                     .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
-                    .limit((effective.size ?? 10) + 1);
+                    .limit((effective.size ?? defaultReviewBatchSize) + 1);
                 const { signals, pagination } = createSignalPage(filters, rows, totals?.totalMatches ?? 0);
                 const { cursor: _cursor, ...expanded } = effective;
                 return {
