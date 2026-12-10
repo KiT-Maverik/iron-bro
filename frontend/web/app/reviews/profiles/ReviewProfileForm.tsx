@@ -112,8 +112,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                 </label>
                                 <label className={styles.field}>
                                     Default batch size
-                                    <select name="defaultBatchSize" defaultValue={config?.defaultBatchSize ?? ''}>
-                                        <option value="">Use review default ({defaultReviewBatchSize})</option>
+                                    <select name="defaultBatchSize" defaultValue={config?.defaultBatchSize ?? defaultReviewBatchSize}>
                                         {reviewBatchSizes.map((size) => (
                                             <option key={size} value={size}>
                                                 {size} signals
