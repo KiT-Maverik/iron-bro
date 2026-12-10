@@ -55,7 +55,7 @@ test('modal OTP: invalid/expired code, success cookie and authenticated header w
     const startResponse = await sent;
     expect(startResponse.status()).toBe(200);
     await expect(page.getByRole('dialog')).toBeVisible();
-    const otp = page.getByLabel('Eight-digit email code');
+    const otp = page.getByRole('textbox', { name: 'Code', exact: true });
     await expect(otp).toBeVisible();
     await expect(otp).not.toBeFocused();
     await expect(page.getByRole('button', { name: 'Close login dialog' })).toBeFocused();
@@ -113,7 +113,7 @@ test('busy submit prevents duplicate sends and Escape dismissal', async ({ page,
     await expect(page.getByRole('button', { name: 'Please wait…' })).toBeDisabled();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByLabel('Eight-digit email code')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Code', exact: true })).toBeVisible();
     const stats = await (await request.get(authOrigin + '/_stats')).json();
     expect(stats.start).toBe(1);
 });
@@ -126,10 +126,10 @@ test('resend cooldown and change email do not automatically focus input fields',
     await expect(page.getByRole('button', { name: /Resend code in/ })).toBeDisabled();
     await page.clock.fastForward(61_000);
     await page.getByRole('button', { name: 'Resend code', exact: true }).click();
-    await expect(page.getByText('A new code has been requested. Check your email.')).toBeVisible();
-    await expect(page.getByLabel('Eight-digit email code')).not.toBeFocused();
+    await expect(page.getByRole('button', { name: /Resend code in/ })).toBeDisabled();
+    await expect(page.getByRole('textbox', { name: 'Code', exact: true })).not.toBeFocused();
     await page.getByRole('button', { name: 'Change email' }).click();
-    await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Email', { exact: true })).toBeEnabled();
     await expect(page.getByLabel('Email', { exact: true })).not.toBeFocused();
     const stats = await (await request.get(authOrigin + '/_stats')).json();
     expect(stats.start).toBe(2);
@@ -165,7 +165,7 @@ test('mobile dialog stays within viewport and exposes live status', async ({ pag
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(376);
     await page.getByLabel('Email', { exact: true }).fill('verified@example.com');
     await page.getByRole('button', { name: 'Send one-time code' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'eight-digit code' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Expires in' })).toBeVisible();
 });
 
 test('login modal tabs and secret visibility controls', async ({ page }) => {
@@ -265,7 +265,7 @@ test('login submit buttons require complete valid credentials in each mode', asy
     await expect(send).toBeEnabled();
     await send.click();
     const verify = dialog.getByRole('button', { name: 'Verify and sign in' });
-    const code = dialog.getByLabel('Eight-digit email code');
+    const code = dialog.getByRole('textbox', { name: 'Code', exact: true });
     await expect(verify).toBeDisabled();
     await code.fill('1234567');
     await expect(verify).toBeDisabled();
@@ -294,4 +294,29 @@ test('login submit buttons require complete valid credentials in each mode', asy
     await expect(login).toBeEnabled();
     await key.clear();
     await expect(login).toBeDisabled();
+});
+
+test('OTP preview expands the same form and replaces signup with footer actions', async ({ page, request }) => {
+    await page.goto('/?otpPreview=1');
+    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Log in', exact: true });
+    const email = dialog.getByLabel('Email', { exact: true });
+    await email.fill('verified@example.com');
+    const send = dialog.getByRole('button', { name: 'Send one-time code' });
+    const originalButton = await send.elementHandle();
+    await send.click();
+    const verify = dialog.getByRole('button', { name: 'Verify and sign in' });
+    await expect(verify).toBeVisible();
+    expect(await verify.evaluate((element, original) => element === original, originalButton)).toBe(true);
+    await expect(email).toBeDisabled();
+    await expect(dialog.getByRole('textbox', { name: 'Code', exact: true })).toBeVisible();
+    await expect(dialog.getByText(/Expires in/)).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'Sign up' })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: /Resend code in/ })).toBeDisabled();
+    await dialog.getByRole('button', { name: 'Change email' }).click();
+    await expect(email).toBeEnabled();
+    await expect(dialog.getByRole('link', { name: 'Sign up' })).toBeVisible();
+    const stats = await (await request.get(authOrigin + '/_stats')).json();
+    expect(stats.start).toBe(0);
+    expect(stats.complete).toBe(0);
 });
