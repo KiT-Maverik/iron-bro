@@ -5,6 +5,7 @@ import { homePageContent as content } from '../content/home.content';
 import { landingUseCasesContent } from '../content/landingUseCases.content';
 import { CopyAgentPromptButton } from './_components/CopyAgentPromptButton';
 import { GreenDot } from './_components/GreenDot';
+import { Chip } from './_components/Chip';
 import { SiteFooter, SiteHeader } from './_components/SiteChrome';
 import styles from './page.module.css';
 
@@ -191,7 +192,7 @@ export default function HomePage() {
                                     >
                                         <div className={styles.legendCardHeading}>
                                             <h3>{item.title}</h3>
-                                            <span className={styles.legendBadge}>THE HIGH GROUND</span>
+                                            <Chip tone="premium" className={styles.legendTierChip}>The High Ground</Chip>
                                         </div>
                                         <p>{item.hook}</p>
                                         <p>{item.description}</p>
