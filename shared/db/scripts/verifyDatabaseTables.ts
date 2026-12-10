@@ -31,6 +31,55 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error(`Incomplete Iron Bro database: missing Drizzle tables: ${missing.join(', ')}`);
     }
 
+    const retiredSetTables = [
+        'private_signal_sets',
+        'private_signal_set_members',
+        'signal_set_statistics',
+    ].filter((table) => present.has(table));
+    if (retiredSetTables.length) {
+        throw new Error(
+            'Legacy Signal Set tables remain: ' + retiredSetTables.join(', ') +
+            '. Apply migrateOwnedCommunitySignalSets.sql before deployment',
+        );
+    }
+
+    const ownedSetModel = await client.query<{ missing: string }>(`
+        WITH columns(name, must_be_not_null) AS (
+            VALUES ('owner_user_id', false), ('visibility', true),
+                   ('revision', true), ('created_at', true), ('updated_at', true)
+        ), required_checks(name) AS (
+            VALUES ('signal_sets_owned_community_valid'),
+                   ('signal_sets_private_owner_valid'),
+                   ('signal_sets_visibility_valid'),
+                   ('signal_sets_revision_positive')
+        )
+        SELECT 'column:' || c.name AS missing FROM columns AS c
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_attribute AS a
+            JOIN pg_catalog.pg_class AS t ON a.attrelid = t.oid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = 'signal_sets' AND a.attname = c.name
+              AND a.attnum > 0 AND NOT a.attisdropped
+              AND (NOT c.must_be_not_null OR a.attnotnull)
+        )
+        UNION ALL
+        SELECT 'check:' || r.name AS missing FROM required_checks AS r
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_constraint AS c
+            JOIN pg_catalog.pg_class AS t ON c.conrelid = t.oid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = 'signal_sets' AND c.conname = r.name
+              AND c.contype = 'c' AND c.convalidated
+        )
+    `);
+    if (ownedSetModel.rows.length) {
+        throw new Error(
+            'Incomplete consolidated Signal Set model: ' +
+            ownedSetModel.rows.map((row) => row.missing).join(', ') +
+            '. Apply migrateOwnedCommunitySignalSets.sql before deployment',
+        );
+    }
+
     // Application-generated Drizzle tables do not install composite constraints
     // or the parent guard: validate the explicit SQL migration separately.
     const discussionsReady = await client.query<{
