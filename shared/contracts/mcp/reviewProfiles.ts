@@ -24,19 +24,21 @@ export const ReviewProfileConfig_Schema = z
         defaultMode: SamplingMode_Schema.optional().describe(
             'Default strategy for sampled deliveries, not ordinary sequential retrieval.',
         ),
-        defaultSize: z
-            .number()
-            .int()
-            .min(1)
-            .max(10)
-            .optional()
-            .describe('Legacy default page size (1–10) for get_signals; distinct from review batch size.'),
         defaultBatchSize: ReviewBatchSize_Schema.optional().describe(
             'Default checks per start_review batch (10, 20, 30, 40 or 50); explicit batchSize overrides it.',
         ),
     })
     .strict()
     .describe('Private, partial reusable Review Profile filter defaults. No repository or source content.');
+
+/** Historical profiles may still contain the retired 1–10 defaultSize key. */
+export function parseStoredReviewProfileConfig(raw: unknown) {
+    if (raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {
+        const { defaultSize: _retiredPageSize, ...current } = raw as Record<string, unknown>;
+        return ReviewProfileConfig_Schema.parse(current);
+    }
+    return ReviewProfileConfig_Schema.parse(raw);
+}
 
 export const ReviewProfile_Schema = z
     .object({
