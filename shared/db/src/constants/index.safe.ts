@@ -31,6 +31,7 @@ export { signalProposalConstraints } from './signalProposal.constraints.js';
 export { userConstraints } from './user.constraints.js';
 export { ironbroProfileConstraints, reservedIronbroAliases, ironbroProfileTextLength, ironbroProfileLengthValid } from './ironbroProfile.constraints.js';
 export { reviewSessionConstraints, reportDisclosureValue, reviewBatchSizes, defaultReviewBatchSize } from './reviewSession.constraints.js';
+export { reviewProfileConstraints } from './reviewProfile.constraints.js';
 export type { ReviewBatchSize } from './reviewSession.constraints.js';
 export { reportContributorContextConstraints } from './reportContributorContext.constraints.js';
 export {
