@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ironbroProfileConstraints, ironbroProfileTextLength } from '@iron-bro/db/safe';
 import type { z } from 'zod';
 import type { agentSchema } from '../_lib/server';
-import { ModalDialog } from '../../_components/ModalDialog';
+import { ModalActions, ModalDialog } from '../../_components/ModalDialog';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import { aliasFeedback, bioFeedback, displayNameFeedback } from '../_lib/profileValidation';
 import styles from '../account.module.css';
@@ -217,7 +217,7 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                             {error}
                         </p>
                     )}
-                    <div className={styles.profileDialogActions}>
+                    <ModalActions>
                         <Button
                             type="button"
                             variant="secondary"
@@ -229,7 +229,7 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                         <Button type="submit" loading={busy} disabled={busy || formInvalid}>
                             Save changes
                         </Button>
-                    </div>
+                    </ModalActions>
                 </form>
             </ModalDialog>
         </>

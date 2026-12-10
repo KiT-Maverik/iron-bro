@@ -23,6 +23,7 @@ import {
     finishEmailOtp,
     ownerSnapshot,
     revokeSession,
+    requireRecentOwnerStepup,
     signInAgentKey,
     signInWithPassword,
     startEmailOtp,
@@ -110,11 +111,20 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     )!.value;
     const principal = await authenticateHuman(success.token);
     assert.equal(principal.meatbagId, owner.meatbagId);
+    assert.equal(principal.stepupAt, null, 'Ordinary email login does not grant five-minute superuser privileges');
+    assert.deepEqual(principal.stepupScopes, []);
+    assert.throws(() => requireRecentOwnerStepup(principal, 'password:change'), /Confirm control/);
     assert.equal((await ownerSnapshot(owner.meatbagId)).type, 'human');
 
-    const stepup = await startEmailOtp(email, 'stepup', principal);
+    const stepup = await startEmailOtp(email, 'stepup', principal, ['password:change']);
     assert.equal(await dispatchPendingAuthMail(), 1);
     const refreshed = await finishEmailOtp(stepup.challengeId, emails.at(-1)!, 'stepup', success.token);
+    const elevated = await authenticateHuman(refreshed.token);
+    assert.deepEqual(elevated.stepupScopes, ['password:change']);
+    assert.doesNotThrow(() => requireRecentOwnerStepup(elevated, 'password:change'));
+    assert.throws(() => requireRecentOwnerStepup(elevated, 'api-key:generate'), /Confirm control/);
+    assert.ok(elevated.stepupAt);
+    assert.equal((await db.select({ scopes: MeatbagSessions_Table.stepupScopes }).from(MeatbagSessions_Table).where(eq(MeatbagSessions_Table.id, elevated.sessionId)))[0]?.scopes[0], 'password:change');
     await assert.rejects(authenticateHuman(success.token), 'Rotated token must be revoked');
     await assert.rejects(finishEmailOtp(stepup.challengeId, emails.at(-1)!, 'stepup', success.token));
 

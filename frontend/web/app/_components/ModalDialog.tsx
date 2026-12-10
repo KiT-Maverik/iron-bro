@@ -1,10 +1,61 @@
 'use client';
 
-import { useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent } from 'react';
 import { isModalBackdropClick, shouldDismissBackdropPress } from './modalBackdrop';
 import styles from './ModalDialog.module.css';
 
 export type ModalDialogRef = RefObject<HTMLDialogElement | null>;
+
+const ERROR_DISPLAY_MS = 3_000;
+const ERROR_TRANSITION_MS = 280;
+
+/**
+ * Consistent, short-lived modal errors. Keep the message mounted during exit so
+ * the content beneath it moves up smoothly rather than jumping.
+ */
+export function useModalError() {
+    const [error, setError] = useState('');
+    const [errorClosing, setErrorClosing] = useState(false);
+
+    useEffect(() => {
+        if (!error) return;
+        const hide = window.setTimeout(() => setErrorClosing(true), ERROR_DISPLAY_MS);
+        const clear = window.setTimeout(() => {
+            setError('');
+            setErrorClosing(false);
+        }, ERROR_DISPLAY_MS + ERROR_TRANSITION_MS);
+        return () => {
+            window.clearTimeout(hide);
+            window.clearTimeout(clear);
+        };
+    }, [error]);
+
+    return { error, setError, errorClosing, setErrorClosing, errorLocked: Boolean(error) };
+}
+
+export function ModalError({
+    message,
+    closing = false,
+    id,
+}: {
+    message: string | null;
+    closing?: boolean;
+    id?: string;
+}) {
+    return (
+        <div className={[styles.errorReveal, message && !closing ? styles.errorRevealOpen : ''].filter(Boolean).join(' ')}>
+            <div className={styles.errorRevealInner}>
+                {message && <p id={id} className={styles.errorText} role="alert">{message}</p>}
+            </div>
+        </div>
+    );
+}
+
+/** Right-aligned action row; render cancellation before the primary action. */
+export function ModalActions({ children, className }: { children: ReactNode; className?: string }) {
+    return <div className={[styles.actions, className].filter(Boolean).join(' ')}>{children}</div>;
+}
+
 
 type ModalCloseButtonProps = {
     dialogRef: ModalDialogRef;

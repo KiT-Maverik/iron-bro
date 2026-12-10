@@ -5,8 +5,17 @@ const siteOrigin = 'http://127.0.0.1:3101';
 const ownerToken = 'ibh_' + 'a'.repeat(43);
 const agentToken = 'ibagent_' + 'b'.repeat(43);
 
-test.beforeEach(async ({ request }) => {
+test.beforeEach(async ({ request, page }) => {
     await request.get(authOrigin + '/_reset');
+    // The non-security Reverse Captcha is a separate greeting contract.
+    // Avoid races with its client-only showModal effect in account workflow tests.
+    await page.addInitScript(() => {
+        try {
+            window.localStorage.setItem('iron-bro:reverse-captcha:greeted:v1', 'true');
+        } catch {
+            // Keep account tests usable in storage-restricted browsers.
+        }
+    });
 });
 async function ownerSession(page) {
     await page.context().addCookies([{ name: 'ironbro_meatbag_session', value: ownerToken, url: siteOrigin }]);
@@ -14,12 +23,24 @@ async function ownerSession(page) {
 async function stats(request) {
     return (await request.get(authOrigin + '/_stats')).json();
 }
-async function confirmEmail(page) {
-    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
-    await page.getByRole('button', { name: 'Send confirmation code' }).click();
-    await page.getByLabel('Eight-digit email code').fill('12345678');
-    await page.getByRole('button', { name: 'Verify email' }).click();
-    await expect(page.getByText('Email verified. You can now make a security change.')).toBeVisible();
+async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate', 'api-key:revoke']) {
+    const returnPath = new URL(page.url()).pathname;
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    for (const [scope, label] of [
+        ['password:change', 'Change password'],
+        ['api-key:generate', 'Generate API keys'],
+        ['api-key:rotate', 'Rotate API keys'],
+        ['api-key:revoke', 'Revoke API keys'],
+    ]) {
+        if (scopes.includes(scope)) await modal.getByRole('switch', { name: label }).check();
+    }
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
+    await expect(modal).not.toBeVisible();
+    await page.goto(returnPath);
 }
 async function ack(page) {
     await page.getByRole('button', { name: 'I saved the key' }).click();
@@ -147,13 +168,14 @@ test('password set/remove refreshes the owner-backed UI, real logout invalidates
 }) => {
     await ownerSession(page);
     await page.goto('/account/security');
-    await confirmEmail(page);
+    await confirmEmail(page, ['password:change']);
     await expect(page.getByRole('heading', { name: 'Set optional password' })).toBeVisible();
     await page.getByLabel('New password', { exact: true }).fill('A sufficiently long password 2026!');
     await page.getByLabel('Confirm new password').fill('A sufficiently long password 2026!');
     await page.getByRole('button', { name: 'Save password' }).click();
     await expect(page.getByRole('heading', { name: 'Change password' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove password' })).toBeVisible();
+    await confirmEmail(page, ['password:change']);
     page.on('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Remove password' }).click();
     await expect(page.getByRole('heading', { name: 'Set optional password' })).toBeVisible();
@@ -175,7 +197,6 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await ownerSession(page);
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/account/my-iron-bro');
-    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
     await expect(page.getByRole('combobox')).toHaveCount(0);
@@ -193,11 +214,178 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await expect(page.getByText('Private foreign review')).toHaveCount(0);
 });
 
+test('restricted Iron Bro Mode displays warning and live restriction timer', async ({ page, request }) => {
+    await request.get(authOrigin + '/_set_restricted_mode');
+    await ownerSession(page);
+    await page.goto('/account');
+    const card = page.getByRole('region', { name: 'Iron Bro access mode' });
+    await expect(card.getByText('Ainakin Slopwalker', { exact: true })).toBeVisible();
+    await expect(card.getByText('Ah, little one, you overestimated your power.', { exact: true })).toBeVisible();
+    await expect(card.getByText('Your connection with', { exact: false })).toBeVisible();
+    await expect(card.getByRole('link', { name: 'Iron Pro Force' })).toHaveAttribute('href', '/use-cases');
+    const timer = card.getByRole('timer', { name: 'Restriction time remaining' });
+    await expect(timer).toHaveText(/^\d{2}:\d{2}$/);
+    await expect(timer).toHaveCSS('justify-self', 'center');
+    await expect(timer).toHaveCSS('background-color', 'rgba(194, 250, 137, 0.035)');
+    await expect(timer).toHaveCSS('border-top-color', 'rgba(194, 250, 137, 0.67)');
+    await expect(timer).toHaveCSS('color', 'rgb(194, 250, 137)');
+    await expect(timer).toHaveCSS('min-height', '36px');
+    await expect(card.getByText('Good... Good, Ainakin!', { exact: true })).toHaveCount(0);
+    await expect(card.getByRole('link', { name: 'Iron Bro Force' })).toHaveCount(0);
+});
+
+test('Overview shows real account mode and server-backed five-minute Superuser Mode with revocation', async ({
+    page,
+    request,
+}) => {
+    await ownerSession(page);
+    await page.goto('/account');
+    await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toHaveCount(0);
+    const superuserIndicator = page.getByRole('heading', { name: 'My Account' }).locator('span').last();
+    await expect(superuserIndicator).toBeHidden();
+    const accessCard = page.getByRole('region', { name: 'Iron Bro access mode', exact: true });
+    await expect(accessCard.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
+    await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-tone', 'premium');
+    await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-variant', 'highlighted');
+    await expect(accessCard.getByText('Good... Good, Ainakin!', { exact: true })).toBeVisible();
+    await expect(accessCard.getByText('You can use the full potential of', { exact: false })).toBeVisible();
+    await expect(accessCard.getByRole('link', { name: 'Iron Bro Force' })).toHaveAttribute('href', '/use-cases');
+    // Only the server-backed Iron Bro mode card is rendered.
+    await expect(page.getByRole('region', { name: 'Slopwalker example card' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Iron Bro access mode' })).toHaveCount(1);
+
+    const superuserCard = page.getByRole('region', { name: 'Superuser mode' });
+    await expect(superuserCard.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
+    await expect(superuserCard.getByText('Disabled', { exact: true })).toHaveAttribute('data-variant', 'standard');
+    await expect(superuserCard.getByText('Inactive · requires an email code')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    await expect(modal).toBeVisible();
+    await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
+    await modal.getByRole('switch', { name: 'Change password' }).check();
+    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
+    const codeInput = modal.locator('input[name="code"]');
+    await expect(codeInput).toBeHidden();
+    const sendCodeButton = modal.getByRole('button', { name: 'Send Confirmation Code' });
+    await expect(sendCodeButton).toHaveAttribute('type', 'button');
+    await sendCodeButton.click();
+    const confirmButton = modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true });
+    await expect(confirmButton).toHaveAttribute('type', 'button');
+    await expect(modal.getByLabel('Enter confirmation code sent to your email')).toBeVisible();
+    await expect(modal.locator('[class*="superuserCodeReveal"]').first()).toHaveCSS('opacity', '1');
+    await expect(modal).toBeVisible();
+    expect((await stats(request)).stepup).toBe(0);
+    const cancelRect = await modal.getByRole('button', { name: 'Cancel' }).boundingBox();
+    const confirmRect = await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).boundingBox();
+    expect(cancelRect && confirmRect).toBeTruthy();
+    expect(cancelRect.x).toBeLessThan(confirmRect.x);
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
+    await expect(modal).not.toBeVisible();
+    const activeTimer = superuserCard.locator('[data-variant="highlighted"][data-tone="positive"]');
+    await expect(activeTimer).toHaveText(/^[0-5]:[0-5]\d$/);
+    await expect(superuserCard.getByText('Enabled', { exact: true })).toHaveCount(0);
+    await expect(superuserCard.getByText(/remaining/i)).toHaveCount(0);
+    await expect(superuserIndicator).toBeVisible();
+    await expect(superuserCard.getByRole('heading', { name: 'Permissions' })).toHaveCount(0);
+    const permissions = superuserCard.getByRole('group', { name: 'Permissions' });
+    await expect(permissions.getByRole('switch')).toHaveCount(1);
+    await expect(permissions.getByRole('switch', { name: 'Change password' })).toBeChecked();
+    await expect(permissions.getByRole('switch', { name: 'Change password' })).toBeDisabled();
+    await expect(permissions.getByRole('switch', { name: 'Generate API keys' })).toHaveCount(0);
+    await expect(permissions.getByRole('switch', { name: /All operations/ })).toHaveCount(0);
+    await expect(superuserCard.getByText('Allows sensitive account operations', { exact: false })).not.toBeVisible();
+    await expect(superuserCard.locator('[class*="superuserBodyActive"]')).toHaveCount(1);
+    await expect(superuserCard.getByRole('button', { name: 'Revoke' })).toHaveCSS('opacity', '1');
+    await expect(superuserCard.getByText(/superuser mode enabled/i)).toHaveCount(0);
+    // A valid OTP only authorizes the explicitly selected password operation.
+    const denied = await page.request.post(siteOrigin + '/api/account/keys/generate', {
+        form: {
+            ironbroId: '11111111-1111-4111-8111-111111111111',
+            idempotencyKey: '55555555-5555-4555-8555-555555555555',
+        },
+        headers: { origin: siteOrigin },
+    });
+    expect(denied.status()).toBe(403);
+
+    expect((await stats(request)).stepup).toBe(1);
+    await page.getByRole('button', { name: 'Revoke', exact: true }).click();
+    await expect(superuserCard.getByText('Disabled', { exact: true })).toHaveAttribute('data-variant', 'standard');
+    await expect(superuserCard.getByRole('heading', { name: 'Permissions' })).toHaveCount(0);
+    await expect(superuserCard.getByRole('group', { name: 'Permissions' })).toHaveCount(0);
+    await expect(superuserCard.getByText(/superuser mode revoked/i)).toHaveCount(0);
+    await expect(superuserIndicator).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeVisible();
+    await expect(superuserCard.locator('[class*="superuserBodyActive"]')).toHaveCount(0);
+    await expect(superuserCard.getByText('Allows sensitive account operations', { exact: false })).toBeVisible();
+});
+
+
+test('All-operation Superuser access shows only one locked All operations switch in the card', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    const all = modal.getByRole('switch', { name: /All operations/ });
+    await expect(modal.getByText('Dangerous · grants every available sensitive operation')).toBeVisible();
+    await expect(modal.getByText('Dangerous · act fast and hit "Revoke"')).toHaveCount(0);
+    await all.check();
+    await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
+    await expect(modal).not.toBeVisible();
+
+    const card = page.getByRole('region', { name: 'Superuser mode' });
+    const permissions = card.getByRole('group', { name: 'Permissions' });
+    await expect(permissions.getByRole('switch')).toHaveCount(1);
+    await expect(permissions.getByRole('switch', { name: 'All operations' })).toBeChecked();
+    await expect(permissions.getByRole('switch', { name: 'All operations' })).toBeDisabled();
+    await expect(permissions.getByRole('switch', { name: 'Change password' })).toHaveCount(0);
+    await expect(permissions.getByText('Dangerous · act fast and hit "Revoke"')).toBeVisible();
+    await expect(permissions.getByText('Dangerous · grants every available sensitive operation')).toHaveCount(0);
+    await expect(card.getByRole('heading', { name: 'Permissions' })).toHaveCount(0);
+    await card.getByRole('button', { name: 'Revoke' }).click();
+    await expect(card.getByText('Disabled', { exact: true })).toBeVisible();
+});
+
+test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/api-keys');
+
+    await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Unlock generate API keys' }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    await expect(modal).toBeVisible();
+    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Rotate API keys' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Revoke API keys' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Change password' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
+    await modal.getByRole('button', { name: 'Cancel' }).click();
+
+    await page.getByRole('button', { name: 'Unlock rotate API keys' }).first().click();
+    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Rotate API keys' })).toBeChecked();
+    await modal.getByRole('button', { name: 'Cancel' }).click();
+
+    await page.goto('/account/security');
+    await expect(page.getByRole('button', { name: 'Save password' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Unlock password changes' }).click();
+    await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
+    await expect(modal).not.toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save password' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Unlock password changes' })).toHaveCount(0);
+});
+
 test('legacy cabinet route redirects to My Iron Bro', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/ironbros');
     await expect(page).toHaveURL(/\/account\/my-iron-bro$/);
-    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Button loading preview' })).toHaveCount(0);
 });
@@ -205,7 +393,6 @@ test('legacy cabinet route redirects to My Iron Bro', async ({ page }) => {
 test('edit profile dialog focuses Close instead of triggering input autocomplete', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/my-iron-bro');
-    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Edit Iron Bro' });
@@ -220,4 +407,67 @@ test('previous My Iron Bro URL redirects to the renamed account route', async ({
     await ownerSession(page);
     await page.goto('/account/iron-bro');
     await expect(page).toHaveURL(/\/account\/my-iron-bro$/);
+});
+
+test('landing and use cases share the same standard High Ground chip', async ({ page }) => {
+    await page.goto('/');
+    const flagship = page.getByRole('article').filter({
+        has: page.getByRole('heading', { name: 'One review. Multiple AI agents.' }),
+    });
+    await expect(flagship).toHaveCount(1);
+    const landingChip = flagship.getByText('The High Ground', { exact: true });
+    await expect(landingChip).toHaveAttribute('data-tone', 'premium');
+    await expect(landingChip).toHaveAttribute('data-variant', 'standard');
+
+    await page.goto('/use-cases');
+    const catalogChip = page.getByRole('article').filter({
+        has: page.getByRole('heading', { name: 'One review. Multiple AI agents.' }),
+    }).getByText('The High Ground', { exact: true });
+    await expect(catalogChip).toHaveAttribute('data-tone', 'premium');
+    await expect(catalogChip).toHaveAttribute('data-variant', 'standard');
+});
+
+test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-first action row', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account');
+
+    let releaseRequest;
+    await page.route('**/api/auth/owner/stepup-start', async (route) => {
+        await new Promise((resolve) => { releaseRequest = resolve; });
+        await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
+    });
+
+    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    await dialog.getByRole('switch', { name: 'Generate API keys' }).check();
+
+    const cancel = dialog.getByRole('button', { name: 'Cancel' });
+    const send = dialog.getByRole('button', { name: 'Send Confirmation Code' });
+    const selectedSwitch = dialog.getByRole('switch', { name: 'Generate API keys' });
+    const backgroundEnable = page.getByRole('region', { name: 'Superuser mode' }).getByRole('button', { name: 'Enable' });
+    const cancelRect = await cancel.boundingBox();
+    const sendRect = await send.boundingBox();
+    const dialogRect = await dialog.boundingBox();
+    expect(cancelRect && sendRect && dialogRect).toBeTruthy();
+    expect(cancelRect.x).toBeLessThan(sendRect.x);
+    expect(sendRect.x + sendRect.width).toBeLessThanOrEqual(dialogRect.x + dialogRect.width);
+    expect(dialogRect.x + dialogRect.width - (sendRect.x + sendRect.width)).toBeLessThan(52);
+
+    const startingY = sendRect.y;
+    await send.click();
+    await expect.poll(() => typeof releaseRequest).toBe('function');
+    await expect(selectedSwitch).toBeDisabled();
+    await expect(selectedSwitch).toHaveCSS('opacity', '1');
+    await expect(backgroundEnable).toHaveCSS('opacity', '1');
+    await expect(backgroundEnable).toHaveAttribute('aria-disabled', 'true');
+    releaseRequest();
+
+    await expect(dialog.getByRole('alert')).toHaveText('could not send a confirmation code. Try again.');
+    await expect(send).toBeDisabled();
+    await expect.poll(async () => (await send.boundingBox())?.y ?? 0).toBeGreaterThan(startingY + 5);
+
+    await expect(dialog.getByRole('alert')).toHaveCount(0, { timeout: 7_000 });
+    await expect(send).toBeEnabled();
+    await cancel.click();
+    await expect(dialog).not.toBeVisible();
 });

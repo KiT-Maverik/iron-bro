@@ -2,6 +2,8 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/restricted';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
+import { getContributionEntitlement } from '../services/contribution/contribution.service.js';
+import { activeSuperuserExpiry } from '../services/auth/meatbagAuth.service.js';
 import {
     listOwnedIronbros,
     listOwnedReviews,
@@ -13,19 +15,21 @@ import {
 } from '../services/auth/accountKeys.service.js';
 import {
     requireHumanOwner,
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware,
     type HumanAuthenticatedRequest,
 } from './requireOwnerAuth.js';
 
 export const ownerAccountRouter = Router();
 const uuid = z.uuid();
 const query = z.object({ ironbroId: uuid.optional() }).strict();
-const historyQuery = query.extend({
-    cursor: uuid.optional(),
-    status: z.enum(['open', 'completed', 'cancelled']).optional(),
-    sortBy: z.enum(['created', 'name']).optional(),
-    order: z.enum(['asc', 'desc']).optional(),
-}).strict();
+const historyQuery = query
+    .extend({
+        cursor: uuid.optional(),
+        status: z.enum(['open', 'completed', 'cancelled']).optional(),
+        sortBy: z.enum(['created', 'name']).optional(),
+        order: z.enum(['asc', 'desc']).optional(),
+    })
+    .strict();
 const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid }).strict();
 const mutation = creation.extend({ credentialId: uuid }).strict();
 const acknowledge = z.object({ credentialId: uuid, idempotencyKey: uuid }).strict();
@@ -80,6 +84,21 @@ function endpoint(operation: (req: HumanAuthenticatedRequest) => Promise<unknown
 ownerAccountRouter.use('/api/web/owner', requireHumanOwner);
 const owner = (req: HumanAuthenticatedRequest) => req.human!.meatbagId;
 ownerAccountRouter.get(
+    '/api/web/owner/access',
+    endpoint(async (req) => {
+        const owned = await listOwnedIronbros(owner(req));
+        if (owned.ironbros.length > 1) throw new Error('Account ownership integrity violation');
+        const ironbroId = owned.ironbros[0]?.ironbroId;
+        const entitlement = ironbroId ? await getContributionEntitlement(ironbroId) : null;
+        return {
+            tier: entitlement?.tier ?? null,
+            restrictionExpiresAt: entitlement?.restrictionExpiresAt ?? null,
+            superuserExpiresAt: activeSuperuserExpiry(req.human!),
+            superuserScopes: activeSuperuserExpiry(req.human!) ? req.human!.stepupScopes : [],
+        };
+    }),
+);
+ownerAccountRouter.get(
     '/api/web/owner/ironbros',
     endpoint(async (req) => listOwnedIronbros(owner(req))),
 );
@@ -110,22 +129,22 @@ ownerAccountRouter.get(
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/generate',
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware('api-key:generate'),
     endpoint(async (req) => mutateOwnedKey(owner(req), 'generate', creation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/rotate',
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware('api-key:rotate'),
     endpoint(async (req) => mutateOwnedKey(owner(req), 'rotate', mutation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/revoke',
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware('api-key:revoke'),
     endpoint(async (req) => mutateOwnedKey(owner(req), 'revoke', mutation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/ack',
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware('api-key:ack'),
     endpoint(async (req) => {
         const input = acknowledge.parse(req.body);
         return acknowledgeOwnedKey(owner(req), input.credentialId, input.idempotencyKey);

@@ -63,6 +63,12 @@ const initial = () => [
 let keys = initial();
 let receipts = new Map();
 let steppedUp = false;
+let stepupExpiresAt = null;
+let stepupScopes = [];
+let pendingScopes = [];
+let ownerTier = 'the-high-ground';
+let ownerRestrictionExpiresAt = null;
+const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke'];
 let passwordEnabled = false;
 let loggedOut = false;
 const ownerAuth = (req) => req.headers.authorization === `Bearer ${token}` && !loggedOut;
@@ -103,12 +109,23 @@ const server = createServer(async (req, res) => {
         keys = initial();
         receipts = new Map();
         steppedUp = false;
+        stepupExpiresAt = null;
+        stepupScopes = [];
+        pendingScopes = [];
+        ownerTier = 'the-high-ground';
+        ownerRestrictionExpiresAt = null;
         passwordEnabled = false;
         loggedOut = false;
         counts = { start: 0, complete: 0, rejected: 0, keyRequests: [], keyCreates: 0, stepup: 0, revoked: 0 };
         return respond(res, 200, { reset: true });
     }
     if (req.url === '/_stats') return respond(res, 200, counts);
+    // Browser-test-only fixture: exercise the restricted Iron Bro Mode card.
+    if (req.url === '/_set_restricted_mode') {
+        ownerTier = 'ainakin-slopwalker';
+        ownerRestrictionExpiresAt = new Date(Date.now() + 120_000).toISOString();
+        return respond(res, 200, { tier: ownerTier, restrictionExpiresAt: ownerRestrictionExpiresAt });
+    }
     if (req.url?.startsWith('/_reset_registration')) {
         const url = new URL(req.url, 'http://127.0.0.1:' + port);
         registration = newRegistration(url.searchParams.get('phase') ?? 'email');
@@ -125,6 +142,15 @@ const server = createServer(async (req, res) => {
             phase: registration.phase,
             xVerifyRequests: registration.xVerifyRequests,
             activationRequests: registration.activationRequests,
+        });
+    }
+    if (req.url === '/api/web/owner/access') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return respond(res, 200, {
+            tier: ownerTier,
+            restrictionExpiresAt: ownerRestrictionExpiresAt,
+            superuserExpiresAt: stepupExpiresAt && Date.parse(stepupExpiresAt) > Date.now() ? stepupExpiresAt : null,
+            superuserScopes: stepupExpiresAt && Date.parse(stepupExpiresAt) > Date.now() ? stepupScopes : [],
         });
     }
     if (req.url === '/api/web/owner/me') {
@@ -205,6 +231,9 @@ const server = createServer(async (req, res) => {
 
     if (req.url === '/api/web/owner/stepup/start') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        if (!Array.isArray(input.scopes) || !input.scopes.length || new Set(input.scopes).size !== input.scopes.length || input.scopes.some((scope) => !knownSuperuserScopes.includes(scope)))
+            return respond(res, 400, { code: 'INVALID_SUPERUSER_SCOPES' });
+        pendingScopes = [...input.scopes];
         return respond(res, 200, {
             accepted: true,
             challengeId,
@@ -216,7 +245,21 @@ const server = createServer(async (req, res) => {
         if (input.challengeId !== challengeId || input.code !== '12345678')
             return respond(res, 401, { code: 'INVALID_CODE' });
         steppedUp = true;
+        stepupScopes = [...pendingScopes];
+        pendingScopes = [];
+        stepupExpiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
         counts.stepup++;
+        return respond(res, 200, {
+            scope: 'human',
+            token,
+            expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+        });
+    }
+    if (req.url === '/api/web/owner/stepup/revoke') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        steppedUp = false;
+        stepupExpiresAt = null;
+        stepupScopes = [];
         return respond(res, 200, {
             scope: 'human',
             token,
@@ -225,10 +268,13 @@ const server = createServer(async (req, res) => {
     }
     if (req.url === '/api/web/owner/password') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
-        if (!steppedUp) return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
+        if (!steppedUp || !stepupScopes.includes('password:change')) return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
         if (input.password !== null && (typeof input.password !== 'string' || input.password.length < 12))
             return respond(res, 400, { code: 'INVALID_ARGUMENTS' });
         passwordEnabled = input.password !== null;
+        steppedUp = false;
+        stepupScopes = [];
+        stepupExpiresAt = null;
         return respond(res, 200, {
             scope: 'human',
             token,
@@ -238,7 +284,8 @@ const server = createServer(async (req, res) => {
     if (req.url?.startsWith('/api/web/owner/keys/')) {
         const action = req.url.slice('/api/web/owner/keys/'.length);
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
-        if (!steppedUp) return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
+        const allowed = action === 'ack' ? stepupScopes.includes('api-key:generate') || stepupScopes.includes('api-key:rotate') : stepupScopes.includes('api-key:' + action);
+        if (!steppedUp || !allowed) return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
         if (action === 'ack') {
             const receipt = receipts.get(input.idempotencyKey);
             if (!receipt || receipt.credentialId !== input.credentialId)

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
 import { type LoginMode } from './navigationLoginContract';
 import { OPEN_LOGIN_DIALOG } from './loginDialogRequest';
-import { ModalDialog, ModalCloseButton } from './ModalDialog';
+import { ModalDialog, ModalCloseButton, ModalError, useModalError } from './ModalDialog';
 import { Tab, TabPanel } from './TabPanel';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
@@ -18,8 +18,6 @@ type ModalOtpError = 'RATE_LIMITED' | 'INVALID_OR_EXPIRED_CODE' | 'INVALID_REQUE
 const startUrl = '/api/auth/modal-otp/start';
 const completeUrl = '/api/auth/modal-otp/complete';
 const RESEND_COOLDOWN_MS = 60_000;
-const ERROR_DISPLAY_MS = 3_000;
-const ERROR_TRANSITION_MS = 280;
 const SERVICE_ERROR = 'The authentication service is unavailable. Please try again later.';
 
 function failureMessage(code: string | undefined, operation: 'start' | 'complete'): string {
@@ -102,21 +100,6 @@ function SecretField({
     );
 }
 
-/** Shared animated error slot for every login method. */
-function LoginError({ message, closing }: { message: string; closing: boolean }) {
-    return (
-        <div className={`${styles.codeReveal} ${message && !closing ? styles.codeRevealOpen : ''}`}>
-            <div className={styles.codeRevealInner}>
-                {message && (
-                    <p id="ironbro-login-error" className={styles.error} role="alert">
-                        {message}
-                    </p>
-                )}
-            </div>
-        </div>
-    );
-}
-
 /** Passwordless sign-in stays inside the native modal; no OTP/challenge in a URL. */
 export function HeaderAuthControls({
     identity,
@@ -149,22 +132,7 @@ export function HeaderAuthControls({
     const [cooldownUntil, setCooldownUntil] = useState(0);
     const [clock, setClock] = useState(() => Date.now());
     const [busy, setBusy] = useState(false);
-    const [error, setError] = useState('');
-    const [errorClosing, setErrorClosing] = useState(false);
-    const errorLocked = Boolean(error);
-
-    useEffect(() => {
-        if (!errorLocked) return;
-        const hide = window.setTimeout(() => setErrorClosing(true), ERROR_DISPLAY_MS);
-        const clear = window.setTimeout(() => {
-            setError('');
-            setErrorClosing(false);
-        }, ERROR_DISPLAY_MS + ERROR_TRANSITION_MS);
-        return () => {
-            window.clearTimeout(hide);
-            window.clearTimeout(clear);
-        };
-    }, [errorLocked]);
+    const { error, setError, errorClosing, setErrorClosing, errorLocked } = useModalError();
 
     useEffect(() => {
         if (!loginRequested) return;
@@ -611,7 +579,7 @@ export function HeaderAuthControls({
                                             </label>
                                         </div>
                                     </div>
-                                    <LoginError message={error} closing={errorClosing} />
+                                    <ModalError id="ironbro-login-error" message={error} closing={errorClosing} />
                                     <Button type="submit" loading={busy} disabled={busy || errorLocked || !otpReady}>
                                         {phase === 'email'
                                             ? cooldown > 0
@@ -667,7 +635,7 @@ export function HeaderAuthControls({
                                             It cannot access account security settings or manage API keys.
                                         </p>
                                     )}
-                                    <LoginError message={error} closing={errorClosing} />
+                                    <ModalError id="ironbro-login-error" message={error} closing={errorClosing} />
                                     <Button
                                         type="submit"
                                         loading={busy}

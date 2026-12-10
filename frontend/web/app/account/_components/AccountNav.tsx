@@ -3,8 +3,11 @@ import { usePathname } from 'next/navigation';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
+import { GreenDot } from '../../_components/GreenDot';
+import { useSuperuser } from './SuperuserProvider';
 
 const links = [
+    ['/account', 'Overview'],
     ['/account/my-iron-bro', 'My Iron Bro'],
     ['/account/reviews', 'My Reviews'],
     ['/reviews', 'Review workspace'],
@@ -16,14 +19,21 @@ const links = [
 
 export function AccountNav() {
     const path = usePathname();
+    const { elevated } = useSuperuser();
     return (
         <aside className={styles.sidebar}>
             <SidebarCard>
-                <SidebarCardHeading>My Account</SidebarCardHeading>
+                <SidebarCardHeading>
+                    <span className={styles.accountHeadingRow}>
+                        <GreenDot visible={false} />
+                        My Account
+                        <GreenDot visible={elevated} />
+                    </span>
+                </SidebarCardHeading>
                 <SidebarCardDivider />
                 <nav className={styles.links} aria-label="Meatbag account">
                     {links.map(([href, label]) => (
-                        <SidebarCardLink key={href} href={href} active={path === href || path.startsWith(href + '/')}>
+                        <SidebarCardLink key={href} href={href} active={path === href || (href !== '/account' && path.startsWith(href + '/'))}>
                             {label}
                         </SidebarCardLink>
                     ))}

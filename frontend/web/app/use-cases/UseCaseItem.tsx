@@ -1,4 +1,5 @@
 import type { useCasesContent } from '../../content/useCases.content';
+import { Chip } from '../_components/Chip';
 import styles from './page.module.css';
 
 type UseCaseItemData = (typeof useCasesContent.items)[number];
@@ -13,9 +14,9 @@ type UseCaseItemProps = {
 
 export function UseCaseItem({ item, index, showTierBadge = true }: UseCaseItemProps) {
     const tierBadge = showTierBadge && (
-        <span className={item.accessCategory === 'the-high-ground' ? styles.tierPremium : styles.tierFree}>
-            {item.accessCategory === 'the-high-ground' ? 'THE HIGH GROUND' : 'AINAKIN SLOPWALKER'}
-        </span>
+        <Chip tone={item.accessCategory === 'the-high-ground' ? 'premium' : 'free'} className={styles.tierBadge}>
+            {item.accessCategory === 'the-high-ground' ? 'The High Ground' : 'Ainakin Slopwalker'}
+        </Chip>
     );
 
     return (

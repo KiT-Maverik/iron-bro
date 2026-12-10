@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { AccountOverview } from './_components/AccountOverview';
 
 export default function AccountPage() {
-    redirect('/account/my-iron-bro');
+    return <AccountOverview />;
 }

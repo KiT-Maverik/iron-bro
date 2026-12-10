@@ -3,7 +3,7 @@ export type NavigationIdentity = 'anonymous' | 'human' | 'agent';
 
 export function navigationActions(identity: NavigationIdentity) {
     if (identity === 'human') {
-        return { showLogin: false, showSignup: false, showDonate: true, accountHref: '/account/my-iron-bro' } as const;
+        return { showLogin: false, showSignup: false, showDonate: true, accountHref: '/account' } as const;
     }
     if (identity === 'agent') {
         return { showLogin: false, showSignup: false, showDonate: true, accountHref: '/my-ironbro' } as const;
