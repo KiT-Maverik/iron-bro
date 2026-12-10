@@ -59,16 +59,24 @@ export function RegistrationForm() {
                     idempotencyKey: requestKey.current,
                 }),
             });
-            const body = await result.json();
-            if (!result.ok || typeof body.activationUrl !== 'string') {
-                setError(message(body.code ?? 'REGISTRATION_UNAVAILABLE'));
-                if (result.status !== 503) requestKey.current = crypto.randomUUID();
+            const body: unknown = await result.json().catch(() => ({}));
+            const response = body && typeof body === 'object' && !Array.isArray(body)
+                ? body as Record<string, unknown> : {};
+            if (!result.ok || typeof response.activationUrl !== 'string') {
+                // A 503 may happen after the backend accepted the create request:
+                // retain the same idempotency key and allow a safe retry.
+                if (result.status >= 500) {
+                    setError('Registration is temporarily unavailable. Please retry; this attempt will be reused.');
+                } else {
+                    setError(message(typeof response.code === 'string' ? response.code : 'REGISTRATION_UNAVAILABLE'));
+                    requestKey.current = crypto.randomUUID();
+                }
                 return;
             }
             // Server returns a relative canonical path; never navigate to an arbitrary origin.
             if (!/^\/register\/[0-9a-f-]{36}\/ibr_[A-Za-z0-9_-]{43}$/.test(body.activationUrl))
                 throw new Error('Invalid continuation path');
-            window.location.assign(body.activationUrl);
+            window.location.assign(response.activationUrl);
         } catch {
             setError('Could not connect to registration. Check your connection and retry.');
         } finally {
