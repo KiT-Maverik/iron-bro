@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
+import { ironbroProfileConstraints } from '@iron-bro/db/safe';
 import styles from './registration.module.css';
 
 function message(code: string) {
@@ -20,9 +21,9 @@ export function RegistrationForm() {
     const [error, setError] = useState('');
     const [available, setAvailable] = useState<boolean | null>(null);
     const requestKey = useRef(crypto.randomUUID());
-    async function checkUsername() {
+    async function checkIronbroName() {
         const value = username.trim().toLowerCase();
-        if (!/^[a-z][a-z0-9-]{2,63}$/.test(value)) {
+        if (!ironbroProfileConstraints.username.regex.test(value)) {
             setAvailable(null);
             return;
         }
@@ -83,16 +84,16 @@ export function RegistrationForm() {
                 type="text"
                 autoComplete="off"
                 placeholder="my-iron-bro"
-                pattern="[a-z][a-z0-9-]{2,63}"
-                minLength={3}
-                maxLength={64}
+                pattern={ironbroProfileConstraints.username.regex.source}
+                minLength={ironbroProfileConstraints.username.minLength}
+                maxLength={ironbroProfileConstraints.username.maxLength}
                 value={username}
                 onChange={(e) => {
                     setUsername(e.target.value.toLowerCase());
                     setAvailable(null);
                     requestKey.current = crypto.randomUUID();
                 }}
-                onBlur={checkUsername}
+                onBlur={checkIronbroName}
                 required
                 aria-describedby="username-help"
             />
@@ -113,8 +114,8 @@ export function RegistrationForm() {
                 name="displayName"
                 type="text"
                 autoComplete="nickname"
-                maxLength={64}
-                minLength={2}
+                maxLength={ironbroProfileConstraints.displayName.maxLength}
+                minLength={ironbroProfileConstraints.displayName.minLength}
                 value={displayName}
                 onChange={(e) => {
                     setDisplayName(e.target.value);
