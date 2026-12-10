@@ -11,6 +11,7 @@ import {
     uniqueIndex,
     uuid,
 } from 'drizzle-orm/pg-core';
+import { ironbroProfileConstraints } from '../constants/ironbroProfile.constraints.js';
 
 /**
  * Provisional registration only. No users/ironbros row exists until activation.
@@ -55,8 +56,18 @@ export const RegistrationDrafts_Table = pgTable(
         index('registration_drafts_expiry_idx').on(t.expiresAt),
         index('registration_drafts_delivery_expiry_idx').on(t.deliveryExpiresAt),
         check('registration_drafts_source_valid', sql`${t.source} IN ('web', 'mcp')`),
-        check('registration_drafts_username_valid', sql`${t.username} ~ '^[a-z][a-z0-9-]{2,63}$'`),
-        check('registration_drafts_display_valid', sql`length(btrim(${t.displayName})) BETWEEN 2 AND 64`),
+        check(
+            'registration_drafts_username_valid',
+            sql`${t.username} ~ ${sql.raw("'" + ironbroProfileConstraints.username.regex.source + "'")}`,
+        ),
+        check(
+            'registration_drafts_display_valid',
+            sql`length(btrim(${t.displayName})) BETWEEN ${sql.raw(String(ironbroProfileConstraints.displayName.minLength))} AND ${sql.raw(String(ironbroProfileConstraints.displayName.maxLength))}`,
+        ),
+        check(
+            'registration_drafts_bio_valid',
+            sql`${t.bio} IS NULL OR length(btrim(${t.bio})) BETWEEN ${sql.raw(String(ironbroProfileConstraints.bio.minLength))} AND ${sql.raw(String(ironbroProfileConstraints.bio.maxLength))}`,
+        ),
         check('registration_drafts_access_hash_valid', sql`${t.accessHash} ~ '^[a-f0-9]{64}$'`),
         check(
             'registration_drafts_email_attempts_valid',
