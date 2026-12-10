@@ -310,11 +310,6 @@
 .superuserDialog .form {
     margin-top: 16px;
 }
-.superuserRequest {
-    display: grid;
-    gap: 16px;
-    margin-top: 16px;
-}
 
 .scopeSelection { display: grid; gap: 8px; margin-top: 16px; }
 .scopeDanger, .scopeOption { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid #37463e; border-radius: 8px; padding: 12px; cursor: pointer; }
@@ -325,7 +320,8 @@
 .scopeDanger input::after, .scopeOption input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #e7ede7; transition: transform 140ms ease; }
 .scopeDanger input:checked::after, .scopeOption input:checked::after { transform: translateX(16px); background: #152516; }
 .scopeDanger input:focus-visible, .scopeOption input:focus-visible { outline: 2px solid #c2fa89; outline-offset: 3px; }
-.scopeDanger input:disabled, .scopeOption input:disabled { opacity: .65; cursor: not-allowed; }
+/* Keep selected switch colors stable while an OTP request is in flight or scopes become locked. */
+.scopeDanger input:disabled, .scopeOption input:disabled { opacity: 1; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .scopeDanger input, .scopeOption input, .scopeDanger input::after, .scopeOption input::after { transition: none; } }
 
 /* Balanced glowing markers keep "My Account" perfectly centered. */
