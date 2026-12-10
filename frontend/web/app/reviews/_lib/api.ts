@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { loadOwnerSettingsResponse } from './settingsResponse';
 import { OWNER_COOKIE, AGENT_COOKIE } from '../../api/auth/_lib/session';
-import { qaReviewCookieName, qaReviewGet, qaOwnerToken, useQaBackend } from '../../_lib/qaBackend';
+import { qaReviewCookieName, qaReviewGet, qaOwnerToken, isQaBackendEnabled } from '../../_lib/qaBackend';
 
 /** Shared first-party backend fetch with an explicit bearer, never a URL token. */
 function fetchReviewWithBearer(path: string, token: string, init?: RequestInit): Promise<Response> {
@@ -35,7 +35,7 @@ export async function reviewWebFetch(path: string, init?: RequestInit): Promise<
 /** Settings: login redirect/401 is OUTSIDE the catch for true network failures. */
 export async function reviewWebSettingsFetch(path: string): Promise<Response | null> {
     if (!path.startsWith('/api/web/')) throw new Error('Invalid review API path');
-    if (useQaBackend()) {
+    if (isQaBackendEnabled()) {
         const jar = await cookies();
         return qaReviewGet(path, jar.get(qaReviewCookieName)?.value);
     }
