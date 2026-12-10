@@ -24,11 +24,6 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
     return (
         <>
             {selected && <h2 className={styles.reviewProfileEditTitle}>Edit Review Profile</h2>}
-            <p className={styles.reviewProfileIntro}>
-                    Each field is optional except the profile name. Explicit scalar request values replace these
-                    defaults, while array values XOR-toggle stored values. To keep a stored array entry, omit it from
-                    the inline request.
-                </p>
                 {!canEdit ? (
                     <p className={styles.warning}>
                         Creating or editing Review Profiles requires The High Ground. Saved profiles remain readable during the
