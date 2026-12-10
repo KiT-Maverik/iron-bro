@@ -59,10 +59,10 @@ test('registration service 503 displays retryable error and preserves create ide
         }
     });
     await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('alert')).toContainText('Registration is temporarily unavailable');
+    await expect(page.locator('form').getByRole('alert')).toContainText('Registration is temporarily unavailable');
     await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled();
     await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('alert')).toContainText('Registration is temporarily unavailable');
+    await expect(page.locator('form').getByRole('alert')).toContainText('Registration is temporarily unavailable');
     expect(sentKeys).toHaveLength(2);
     expect(sentKeys[0]).toBe(sentKeys[1]);
 });
