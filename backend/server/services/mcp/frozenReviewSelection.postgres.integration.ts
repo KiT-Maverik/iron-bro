@@ -656,7 +656,7 @@ test('Review Profile batch defaults apply to start_review unless an explicit bat
         .values({
             userId: another,
             name: 'Batch default profile ' + fixtureSlug,
-            config: { setId: publicSet, defaultSize: 8, defaultBatchSize: 30 },
+            config: { setId: publicSet, defaultBatchSize: 30 },
         })
         .returning({ id: ReviewProfiles_Table.id });
     assert.ok(profile);
