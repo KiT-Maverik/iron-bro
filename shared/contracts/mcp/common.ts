@@ -6,8 +6,10 @@ import {
     signalConstraints,
     Signal_Select_Schema,
     technologyFacetKeys,
+    defaultReviewBatchSize,
 } from '@iron-bro/db/safe';
 import type { SignalDelivery_Select, Signal_Select } from '@iron-bro/db/safe';
+import { ReviewBatchSize_Schema } from './reviewBatchSize';
 
 /**
  * Public MCP wire schemas reuse generated DB shapes, but expose only the
@@ -251,15 +253,9 @@ export const McpSignalQuery_Schema = z
         projectContext: McpProjectContext_Schema.optional().describe(
             'Project stack facets XOR-toggle the matching saved Review Profile facet (values in both are removed); omitted facets inherit, [] is no-op, and withheld explicitly overrides. Supplying projectContext plus reviewProfileId is the ONLY case that returns effectiveFilters.',
         ),
-        size: z
-            .number()
-            .int()
-            .min(1)
-            .max(10)
-            .optional()
-            .describe(
-                'Explicit scalar size (1–10) overrides the Review Profile size; otherwise profile size or default 10 applies after merging.',
-            ),
+        size: ReviewBatchSize_Schema.optional().describe(
+            'Read-only signal page size: 10, 20, 30, 40 or 50. Overrides the saved profile defaultBatchSize; falls back to ' + defaultReviewBatchSize + '.',
+        ),
     })
     .strict()
     .describe('Find signals relevant to the project without uploading source code.');
