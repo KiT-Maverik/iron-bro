@@ -535,8 +535,17 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
 
     await createLink.click();
     await expect(page).toHaveURL(/\/reviews\/profiles\/create$/);
-    await expect(page.getByRole('heading', { name: 'Create Review Profile' })).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Profile name' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Create Review Profile' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Back to Review Profiles' })).toHaveAttribute('href', '/reviews/profiles');
+    const profileForm = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
+    await expect(profileForm).toBeVisible();
+    await expect(profileForm.locator('xpath=ancestor::section')).toHaveCount(0);
+    const technology = page.getByRole('region', { name: 'Technology context' });
+    await expect(technology.getByText('Comma-separated values or exactly')).toBeVisible();
+    await expect(technology.getByRole('textbox', { name: 'languages' })).toBeVisible();
+    const sampling = page.getByRole('region', { name: 'Signal sampling' });
+    await expect(sampling.getByRole('combobox', { name: 'Default sampling strategy' })).toBeVisible();
+    await expect(sampling.getByRole('spinbutton', { name: 'Default batch size (1–10)' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Create profile' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Reviews' })
         .getByRole('link', { name: 'Review Profiles' })).toHaveAttribute('aria-current', 'page');
