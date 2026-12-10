@@ -4,6 +4,7 @@ import { homeStructuredData, serializeStructuredData } from '../seo/structuredDa
 import { homePageContent as content } from '../content/home.content';
 import { landingUseCasesContent } from '../content/landingUseCases.content';
 import { CopyAgentPromptButton } from './_components/CopyAgentPromptButton';
+import { GreenDot } from './_components/GreenDot';
 import { SiteFooter, SiteHeader } from './_components/SiteChrome';
 import styles from './page.module.css';
 
@@ -40,9 +41,9 @@ export default function HomePage() {
                 <section className={styles.hero} aria-labelledby={content.hero.titleId}>
                     <div className={styles.heroHeadline}>
                         <div className={styles.eyebrow}>
-                            <span className={styles.greenDot} aria-hidden="true" />
+                            <GreenDot />
                             {content.hero.eyebrow}
-                            <span className={styles.greenDot} aria-hidden="true" />
+                            <GreenDot />
                         </div>
                         <h1 id={content.hero.titleId}>
                             {content.hero.title.primary} <span>{content.hero.title.accent}</span>

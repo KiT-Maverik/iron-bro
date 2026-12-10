@@ -2,6 +2,7 @@
 import { usePathname } from 'next/navigation';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import styles from '../account.module.css';
+import { GreenDot } from '../../_components/GreenDot';
 
 const links = [
     ['/account', 'Overview'],
@@ -19,7 +20,13 @@ export function AccountNav() {
     return (
         <aside className={styles.sidebar}>
             <SidebarCard>
-                <SidebarCardHeading>My Account</SidebarCardHeading>
+                <SidebarCardHeading>
+                    <span className={styles.accountHeadingRow}>
+                        <GreenDot visible={false} />
+                        My Account
+                        <GreenDot />
+                    </span>
+                </SidebarCardHeading>
                 <SidebarCardDivider />
                 <nav className={styles.links} aria-label="Meatbag account">
                     {links.map(([href, label]) => (

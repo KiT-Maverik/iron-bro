@@ -351,3 +351,11 @@
 .scopeDanger input:focus-visible, .scopeOption input:focus-visible { outline: 2px solid #c2fa89; outline-offset: 3px; }
 .scopeDanger input:disabled, .scopeOption input:disabled { opacity: .65; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .scopeDanger input, .scopeOption input, .scopeDanger input::after, .scopeOption input::after { transition: none; } }
+
+/* Balanced glowing markers keep "My Account" perfectly centered. */
+.accountHeadingRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
