@@ -135,7 +135,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
             ) : (
                 <>
                     <p>
-                        <strong>{agent.displayName}</strong> (@{agent.username})
+                        <strong>{agent.displayName}</strong> (@{agent.alias})
                     </p>
                     <p className={styles.muted}>
                         Generate creates an additional valid key. Rotate creates a replacement and atomically revokes

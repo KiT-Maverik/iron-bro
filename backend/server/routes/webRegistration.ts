@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
-import { Ironbros_Table } from '@iron-bro/db/restricted';
+import { Ironbros_Table, ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/restricted';
 import { db } from '../lib/postgres.js';
 import { authenticateMcpService } from './mcp/authenticateMcp.js';
 import { requireAuthClientBudget } from './authClientBudget.js';
@@ -18,7 +18,7 @@ import {
     activateRegistrationForWeb,
     acknowledgeRegistrationActivation,
 } from '../services/agentIdentity/registrationCore.service.js';
-import { issueVerifiedMeatbagSessionAfterActivation } from '../services/auth/meatbagAuth.service.js';
+import { authenticateHuman, issueVerifiedMeatbagSessionAfterActivation } from '../services/auth/meatbagAuth.service.js';
 import { setInitialRegistrationPassword } from '../services/auth/registrationPassword.service.js';
 
 /** Private, internal-key-authenticated Web adapter. Never mount under MCP. */
@@ -33,14 +33,27 @@ const access = z
 const proof = access.extend({ proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/) });
 const create = z
     .object({
-        username: z.string().regex(/^[a-z][a-z0-9-]{2,63}$/),
-        displayName: z.string().trim().min(2).max(64),
-        bio: z.string().trim().max(500).optional(),
+        alias: z
+            .string()
+            .min(ironbroProfileConstraints.alias.minLength)
+            .max(ironbroProfileConstraints.alias.maxLength)
+            .regex(ironbroProfileConstraints.alias.regex),
+        displayName: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
+        bio: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .optional(),
         email: z.email().max(254),
         idempotencyKey: z.uuid(),
     })
     .strict();
-const usernameCheck = z.object({ username: create.shape.username }).strict();
+const ironbroAliasCheck = z.object({ alias: create.shape.alias }).strict();
 const send = access.extend({ email: z.email().max(254), idempotencyKey: z.uuid() });
 const verifyEmail = access.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid() });
 const status = access.extend({
@@ -64,8 +77,13 @@ function registrationUrl(id: string, capability: string) {
         throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'Registration origin invalid');
     return url.origin + '/register/' + id + '/' + capability;
 }
-type Action = (raw: unknown) => Promise<unknown>;
-function endpoint(schema: z.ZodType, action: Action, budget?: 'otp' | 'verify' | 'password') {
+type Action = (raw: unknown, request: Request) => Promise<unknown>;
+function endpoint(
+    schema: z.ZodType,
+    action: Action,
+    budget?: 'otp' | 'verify' | 'password',
+    ownerAvailabilityCheck = false,
+) {
     return async (req: Request, res: Response) => {
         res.set({
             'Cache-Control': 'private, no-store',
@@ -76,12 +94,13 @@ function endpoint(schema: z.ZodType, action: Action, budget?: 'otp' | 'verify' |
         });
         try {
             if (
-                process.env.IRON_BRO_REGISTRATION_ENABLED !== 'true' ||
-                process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED !== 'true'
+                (process.env.IRON_BRO_REGISTRATION_ENABLED !== 'true' ||
+                    process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED !== 'true') &&
+                !(ownerAvailabilityCheck && req.get('authorization')?.startsWith('Bearer '))
             )
                 throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Registration is not enabled');
             if (budget) await requireAuthClientBudget(req, budget);
-            res.json(await action(schema.parse(req.body)));
+            res.json(await action(schema.parse(req.body), req));
         } catch (error) {
             if (error instanceof z.ZodError)
                 res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid registration request' });
@@ -134,7 +153,7 @@ webRegistrationRouter.post(
         }
         return {
             step: state.phase,
-            username: state.username,
+            alias: state.alias,
             displayName: state.displayName,
             expiresAt: state.expiresAt,
             ...(verifiedEmail ? { verifiedEmail } : {}),
@@ -152,21 +171,36 @@ webRegistrationRouter.post(
     }),
 );
 webRegistrationRouter.post(
-    '/api/web/registration/username/check',
+    '/api/web/ironbro/alias/check',
+    authenticateMcpService,
     endpoint(
-        usernameCheck,
-        async (raw) => {
-            const { username } = usernameCheck.parse(raw);
-            if (['admin', 'api', 'system', 'support', 'ironbro'].includes(username)) return { available: false };
-            const existing = await db
-                .select({ username: Ironbros_Table.username })
+        ironbroAliasCheck,
+        async (raw, req) => {
+            const { alias } = ironbroAliasCheck.parse(raw);
+            // A verified owner's current alias is available to that owner.
+            // Registration remains anonymous; the optional owner credential can
+            // only come from the Next.js BFF's HttpOnly session cookie.
+            let ownerId: string | undefined;
+            const auth = req.get('authorization');
+            if (auth) {
+                try {
+                    if (!auth.startsWith('Bearer ')) throw new Error('Invalid owner authorization');
+                    ownerId = (await authenticateHuman(auth.slice('Bearer '.length))).meatbagId;
+                } catch {
+                    throw new McpHttpError(401, 'HUMAN_OWNER_REQUIRED', 'Invalid owner session');
+                }
+            }
+            if (reservedIronbroAliases.some((reserved) => reserved === alias)) return { available: false };
+            const [existing] = await db
+                .select({ ownerMeatbagId: Ironbros_Table.ownerMeatbagId })
                 .from(Ironbros_Table)
-                .where(eq(Ironbros_Table.username, username))
+                .where(eq(Ironbros_Table.alias, alias))
                 .limit(1);
-            // This is a hint, not a reservation; atomic conflict check remains at activation.
-            return { available: existing.length === 0 };
+            // This is a non-reserving hint. The unique index wins all races.
+            return { available: !existing || (ownerId !== undefined && existing.ownerMeatbagId === ownerId) };
         },
         'verify',
+        true,
     ),
 );
 webRegistrationRouter.post(

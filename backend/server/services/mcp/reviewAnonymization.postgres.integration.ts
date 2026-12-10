@@ -57,7 +57,7 @@ before(async () => {
     ).rows[0]!.id;
     ownerHumanId = ownerHuman;
     await query(
-        "INSERT INTO ironbros(user_id,username,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Anon Test Owner',$3,now())",
+        "INSERT INTO ironbros(user_id,alias,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Anon Test Owner',$3,now())",
         [owner, 'anon-' + randomUUID().replaceAll('-', ''), ownerHuman],
     );
     // One owner per Iron Bro; independent preferences live on independently owned accounts.
@@ -67,7 +67,7 @@ before(async () => {
         ])
     ).rows[0]!.id;
     await query(
-        "INSERT INTO ironbros(user_id,username,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Second Anon Iron Bro',$3,now())",
+        "INSERT INTO ironbros(user_id,alias,display_name,owner_meatbag_id,claimed_at) VALUES($1,$2,'Second Anon Iron Bro',$3,now())",
         [otherUser, 'anon-' + randomUUID().replaceAll('-', ''), otherHumanId],
     );
     signal = (

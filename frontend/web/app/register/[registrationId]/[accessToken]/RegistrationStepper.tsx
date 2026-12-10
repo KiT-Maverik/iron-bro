@@ -10,7 +10,7 @@ type Access = { registrationId: string; accessToken: string };
 type Phase = 'email' | 'email_code' | 'x' | 'activation';
 type Status = {
     step: Phase;
-    username: string;
+    alias: string;
     displayName: string;
     expiresAt: string;
     verifiedEmail?: string;
@@ -37,7 +37,7 @@ const errors: Record<string, string> = {
     X_UNAVAILABLE: 'Could not reach X. Retry later without changing your published post.',
     X_VERIFICATION_IN_PROGRESS: 'The verification request is still processing. Retry shortly.',
     X_VERIFICATION_LIMIT: 'Too many X verification attempts. Try again later.',
-    USERNAME_TAKEN: 'That username was taken before activation. Start again with another username.',
+    ALIAS_TAKEN: 'That alias was taken before activation. Start again with another alias.',
     ACCOUNT_ALREADY_EXISTS:
         'This verified Meatbag already owns an Iron Bro account. Sign in to manage its credentials.',
     PASSWORD_WEAK: 'Use a stronger password: 12–256 bytes, with letters and other characters.',
@@ -179,7 +179,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
     return (
         <>
             <p className={styles.eyebrow}>ONE REGISTRATION · ONE HOUR</p>
-            <h1>Welcome, @{status.username}</h1>
+            <h1>Welcome, @{status.alias}</h1>
             <p className={styles.muted}>
                 Verify control of an email address and a public X post before activation. You or your authorized agent
                 can complete the verification steps.

@@ -17,7 +17,7 @@ test('owner session displays Donate before account avatar and limited agent has 
     const owner = navigationActions('human');
     const agent = navigationActions('agent');
     assert.equal(owner.showDonate, true);
-    assert.equal(owner.accountHref, '/account');
+    assert.equal(owner.accountHref, '/account/ironbros');
     assert.equal(owner.showLogin, false);
     assert.equal(owner.showSignup, false);
     assert.equal(agent.showDonate, true);
@@ -29,12 +29,12 @@ test('My Reviews moves from footer into human-only account, while Donate stays p
     const hrefs: string[] = homePageContent.footer.links.map((link) => link.href);
     assert.ok(hrefs.includes('/donate'));
     assert.ok(!hrefs.includes('/reviews'));
-    assert.equal(navigationActions('human').accountHref, '/account');
+    assert.equal(navigationActions('human').accountHref, '/account/ironbros');
     assert.equal(navigationActions('agent').accountHref, '/my-ironbro');
 });
 test('verified principal checks cannot elevate an agent into an owner', () => {
     const owner = { type: 'human', email: 'a@b.com', ironbros: [] };
-    const agent = { type: 'agent', ironbroId: '00000000-0000-4000-8000-000000000001', username: 'ib' };
+    const agent = { type: 'agent', ironbroId: '00000000-0000-4000-8000-000000000001', alias: 'ib' };
     assert.equal(identityFromSessionResponse(owner, 'human'), 'human');
     assert.equal(identityFromSessionResponse(agent, 'agent'), 'agent');
     assert.equal(identityFromSessionResponse(agent, 'human'), 'anonymous');

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/safe';
 import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib/formBody';
 
 export type AccountBackend = (path: string, body?: unknown, token?: string) => Promise<Response>;
@@ -31,7 +32,13 @@ const metadata = z.object({
         }),
     ),
 });
-const querySchema = z.object({ ironbroId: uuid.optional(), cursor: uuid.optional() }).strict();
+const querySchema = z.object({
+    ironbroId: uuid.optional(),
+    cursor: uuid.optional(),
+    status: z.enum(['open', 'completed', 'cancelled']).optional(),
+    sortBy: z.enum(['created', 'name']).optional(),
+    order: z.enum(['asc', 'desc']).optional(),
+}).strict();
 const resourceNames = new Set(['ironbros', 'reviews', 'keys']);
 
 /** Exact NextRequest -> NextResponse code path shared by production route and tests. */
@@ -45,7 +52,8 @@ export async function handleAccountRead(
     const token = request.cookies.get(deps.ownerCookie)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
     const input = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
-    if (!input.success || (resource !== 'reviews' && input.data.cursor))
+    if (!input.success || (resource !== 'reviews' &&
+        (input.data.cursor || input.data.status || input.data.sortBy || input.data.order)))
         return json({ code: 'INVALID_ARGUMENTS' }, 400);
     const query = new URLSearchParams(input.data as Record<string, string>);
     try {
@@ -120,6 +128,72 @@ export async function handleAccountMutation(
     } catch {
         // Preserve the idempotency UUID on the client's retry: ambiguous POSTs
         // must never silently mint a new key.
+        return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
+    }
+}
+
+
+const profileUpdateSchema = z
+    .object({
+        alias: z
+            .string()
+            .trim()
+            .min(ironbroProfileConstraints.alias.minLength)
+            .max(ironbroProfileConstraints.alias.maxLength)
+            .regex(ironbroProfileConstraints.alias.regex)
+            .refine((alias) => !reservedIronbroAliases.some((reserved) => reserved === alias)),
+        displayName: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
+        bio: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value || null),
+    })
+    .strict();
+
+/** Only a verified Meatbag owner can change the public Iron Bro profile. */
+export async function handleIronbroProfileUpdate(
+    request: NextRequest,
+    deps: AccountDependencies,
+): Promise<NextResponse> {
+    if (!sameOriginForm(request)) return json({ code: 'FORBIDDEN' }, 403);
+    const token = request.cookies.get(deps.ownerCookie)?.value;
+    if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
+
+    let payload: z.output<typeof profileUpdateSchema>;
+    try {
+        const form = await parseBoundedForm(request);
+        payload = profileUpdateSchema.parse(Object.fromEntries(form));
+    } catch (error) {
+        return json({ code: 'INVALID_ARGUMENTS' }, error instanceof AuthBodyError ? error.status : 400);
+    }
+
+    try {
+        const response = await deps.backend('/api/web/owner/ironbros/profile', payload, token);
+        if (!response.ok) {
+            return json(
+                {
+                    code:
+                        response.status === 409
+                            ? 'ALIAS_UNAVAILABLE'
+                            : response.status === 401
+                              ? 'HUMAN_OWNER_REQUIRED'
+                              : response.status === 404
+                                ? 'NOT_FOUND'
+                                : response.status === 400
+                                  ? 'INVALID_ARGUMENTS'
+                                  : 'ACCOUNT_UNAVAILABLE',
+                },
+                response.status,
+            );
+        }
+        return json({ updated: true });
+    } catch {
         return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
     }
 }

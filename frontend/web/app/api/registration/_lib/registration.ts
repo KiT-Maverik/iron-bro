@@ -12,7 +12,7 @@ export const registrationProof = z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/)
 export const registrationStatus = z
     .object({
         step: z.enum(['email', 'email_code', 'x', 'activation']),
-        username: z.string(),
+        alias: z.string(),
         displayName: z.string(),
         expiresAt: z.iso.datetime(),
         verifiedEmail: z.email().optional(),
@@ -27,20 +27,35 @@ export async function webProof(registrationId: string) {
     return value && registrationProof.safeParse(value).success ? value : undefined;
 }
 /** Next BFF -> Express over private service boundary; never echo keys in logs. */
-export async function registrationBackend(
+export async function privateWebBackend(
     path: string,
     body: unknown,
     clientHeaders?: Record<string, string>,
+    ownerToken?: string,
 ): Promise<Response> {
     const host = process.env.IRON_BRO_BACKEND_URL;
     const secret = process.env.IRON_BRO_INTERNAL_API_KEY;
-    if (!host || !secret || secret.length < 32) throw new Error('Registration backend unavailable');
-    return fetch(new URL('/api/web/registration/' + path, host), {
+    if (!host || !secret || secret.length < 32) throw new Error('Private backend unavailable');
+    return fetch(new URL('/api/web/' + path, host), {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-ironbro-internal-key': secret, ...(clientHeaders ?? {}) },
+        headers: {
+            'content-type': 'application/json',
+            'x-ironbro-internal-key': secret,
+            ...(clientHeaders ?? {}),
+            ...(ownerToken ? { authorization: 'Bearer ' + ownerToken } : {}),
+        },
         body: JSON.stringify(body),
         cache: 'no-store',
         redirect: 'error',
         signal: AbortSignal.timeout(12000),
     });
+}
+
+/** Registration-only adapter; alias availability has its own /ironbro/alias/check path. */
+export function registrationBackend(
+    path: string,
+    body: unknown,
+    clientHeaders?: Record<string, string>,
+): Promise<Response> {
+    return privateWebBackend('registration/' + path, body, clientHeaders);
 }

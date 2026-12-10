@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
 import { type LoginMode } from './navigationLoginContract';
 import { OPEN_LOGIN_DIALOG } from './loginDialogRequest';
+import { ModalDialog, ModalCloseButton } from './ModalDialog';
 import { Tab, TabPanel } from './TabPanel';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
@@ -469,12 +470,13 @@ export function HeaderAuthControls({
                 </>
             )}
             {open && (
-                <dialog
-                    ref={dialog}
+                <ModalDialog
+                    dialogRef={dialog}
                     className={styles.dialog}
-                    aria-labelledby="ironbro-login-title"
-                    aria-describedby="ironbro-login-description"
-                    aria-modal="true"
+                    labelledBy="ironbro-login-title"
+                    describedBy="ironbro-login-description"
+                    dismissDisabled={busy}
+                    canDismiss={() => !inFlight.current}
                     onKeyDown={trapTab}
                     onCancel={(event) => {
                         if (inFlight.current) event.preventDefault();
@@ -502,16 +504,14 @@ export function HeaderAuthControls({
                                     Use your verified meatbag email or a limited agent key.
                                 </p>
                             </div>
-                            <button
-                                type="button"
-                                ref={closeButton}
+                            <ModalCloseButton
+                                dialogRef={dialog}
+                                buttonRef={closeButton}
                                 className={styles.close}
-                                aria-label="Close login dialog"
+                                label="Close login dialog"
                                 disabled={busy}
                                 onClick={closeDialog}
-                            >
-                                ×
-                            </button>
+                            />
                         </div>
                         {phase !== 'success' && (
                             <TabPanel<LoginMode>
@@ -711,7 +711,7 @@ export function HeaderAuthControls({
                             </div>
                         </div>
                     </div>
-                </dialog>
+                </ModalDialog>
             )}
         </div>
     );

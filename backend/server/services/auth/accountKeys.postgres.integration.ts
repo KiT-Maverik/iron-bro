@@ -38,7 +38,7 @@ async function makeIdentity() {
     const [user] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     await db.insert(Ironbros_Table).values({
         userId: user.id,
-        username: 'ac-' + randomBytes(5).toString('hex'),
+        alias: 'ac-' + randomBytes(5).toString('hex'),
         displayName: 'Account Test Iron Bro',
         ownerMeatbagId: owner.id,
         claimedAt: new Date(),
@@ -234,4 +234,78 @@ test('expired recovery cannot expose secret, operator cleanup destroys sealed da
     assert.equal(receipt.sealedKey, null);
     assert.equal((await listOwnedIronbros(a.ownerId)).ironbros.length, 1);
     assert.equal((await listOwnedReviews(a.ownerId)).reviews.length, 0);
+});
+
+test('only a verified owner can edit Iron Bro display name, alias and bio', async () => {
+    const owner = await makeIdentity();
+    const other = await makeIdentity();
+    const ownerToken = await makeSession(owner.ownerId, false);
+    const ownerAgent = (await listOwnedIronbros(owner.ownerId)).ironbros[0];
+    const otherAgent = (await listOwnedIronbros(other.ownerId)).ironbros[0];
+    const server = express().use(express.json()).use(ownerAccountRouter);
+    const update = {
+        displayName: 'Iron Bro Prime Updated',
+        alias: 'prime-' + randomBytes(5).toString('hex'),
+        bio: 'Built for real code reviews.',
+    };
+
+    const unauthenticated = await supertest(server).post('/api/web/owner/ironbros/profile').send(update);
+    assert.equal(unauthenticated.status, 401);
+
+    const invalid = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send({ ...update, alias: 'admin' });
+    assert.equal(invalid.status, 400);
+
+    for (const invalidProfile of [
+        { ...update, displayName: 'a' },
+        { ...update, displayName: 'x'.repeat(65) },
+        { ...update, alias: 'ab' },
+        { ...update, alias: 'a' + 'b'.repeat(64) },
+        { ...update, alias: '@ironbro-prime' },
+        { ...update, bio: 'x'.repeat(501) },
+        { ...update, bio: '🤖'.repeat(501) },
+    ]) {
+        const rejected = await supertest(server)
+            .post('/api/web/owner/ironbros/profile')
+            .set('authorization', 'Bearer ' + ownerToken)
+            .send(invalidProfile);
+        assert.equal(rejected.status, 400, 'All shared profile bounds must be enforced by the owner API');
+    }
+
+    const taken = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send({ ...update, alias: otherAgent.alias });
+    assert.equal(taken.status, 409);
+    assert.equal(taken.body.code, 'ALIAS_UNAVAILABLE');
+
+    const saved = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send(update);
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.ironbro.ironbroId, ownerAgent.ironbroId);
+    assert.equal(saved.body.ironbro.alias, update.alias);
+
+    const afterUpdate = (await listOwnedIronbros(owner.ownerId)).ironbros[0];
+    assert.equal(afterUpdate.displayName, update.displayName);
+    assert.equal(afterUpdate.alias, update.alias);
+    assert.equal(afterUpdate.bio, update.bio);
+    assert.equal(afterUpdate.ironbroId, ownerAgent.ironbroId);
+
+    const cleared = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send({ ...update, bio: null });
+    assert.equal(cleared.status, 200);
+    assert.equal((await listOwnedIronbros(owner.ownerId)).ironbros[0].bio, null);
+    const unicode = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send({ ...update, displayName: '🤖'.repeat(64), bio: '🤖'.repeat(500) });
+    assert.equal(unicode.status, 200, 'Valid Unicode code-point limits should not count surrogate pairs twice');
+    assert.equal((await listOwnedIronbros(owner.ownerId)).ironbros[0].bio, '🤖'.repeat(500));
+    assert.equal((await listOwnedIronbros(other.ownerId)).ironbros[0].alias, otherAgent.alias);
 });

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { ironbroProfileConstraints, ironbroProfileLengthValid } from '@iron-bro/db/safe';
 import { boundedJson } from '../../auth/modal-otp/_lib/handler';
 import { isOriginAuthorized } from '../../auth/modal-otp/_lib/protocol';
 import {
@@ -23,13 +24,22 @@ import {
 export const runtime = 'nodejs';
 const registrationCreate = z
     .object({
-        username: z
+        alias: z
             .string()
             .trim()
             .toLowerCase()
-            .regex(/^[a-z][a-z0-9-]{2,63}$/),
-        displayName: z.string().trim().min(2).max(64),
-        bio: z.string().trim().max(500).optional(),
+            .regex(ironbroProfileConstraints.alias.regex),
+        displayName: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
+        bio: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .optional(),
         email: z
             .email()
             .max(254)
@@ -47,7 +57,6 @@ const activate = registrationAccess.extend({
 });
 const schemas: Record<string, z.ZodType> = {
     create: registrationCreate,
-    'username/check': registrationCreate.pick({ username: true }),
     status: registrationAccess,
     'email/send': send,
     'email/verify': emailVerify,
@@ -150,7 +159,6 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
             return secureJson({ activationUrl: target.pathname, expiresAt: output.expiresAt });
         }
         if (action === 'status') return secureJson(registrationStatus.parse(data));
-        if (action === 'username/check') return secureJson(z.object({ available: z.boolean() }).strict().parse(data));
         if (action === 'email/verify') {
             const output = z
                 .object({ verified: z.literal(true), proof: registrationProof })

@@ -176,8 +176,8 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/account/ironbros');
     await page.getByRole('button', { name: 'Dismiss greeting' }).click();
-    await expect(page.getByRole('heading', { name: 'My Iron Bro' })).toBeVisible();
-    await expect(page.getByText('Test Iron Bro').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
     await expect(page.getByRole('combobox')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'API Keys', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2)).toBe(true);

@@ -4,7 +4,7 @@ import { resolveNavigationIdentity } from '../app/_components/navigationSessionR
 import { verifyNavigationSession } from '../app/_components/navigationSessionTransport';
 
 const human = { type: 'human', email: 'verified@example.com', ironbros: [] };
-const agent = { type: 'agent', ironbroId: '927c18df-2080-4d91-898c-0634e1dba7c2', username: 'agent' };
+const agent = { type: 'agent', ironbroId: '927c18df-2080-4d91-898c-0634e1dba7c2', alias: 'agent' };
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 test('whole SSR identity: slow owner and fast agent fall back in one deadline', async () => {

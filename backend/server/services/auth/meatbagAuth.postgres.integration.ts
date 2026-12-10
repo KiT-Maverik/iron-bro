@@ -63,10 +63,10 @@ after(async () => {
 async function createIdentity(email: string) {
     const [owner] = await db.insert(Meatbags_Table).values({ email }).returning({ id: Meatbags_Table.id });
     const [user] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
-    const username = 'auth-' + randomBytes(5).toString('hex');
+    const alias = 'auth-' + randomBytes(5).toString('hex');
     await db.insert(Ironbros_Table).values({
         userId: user.id,
-        username,
+        alias,
         displayName: 'Auth Test',
         ownerMeatbagId: owner.id,
         claimedAt: new Date(),

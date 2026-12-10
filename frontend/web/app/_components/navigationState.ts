@@ -3,7 +3,7 @@ export type NavigationIdentity = 'anonymous' | 'human' | 'agent';
 
 export function navigationActions(identity: NavigationIdentity) {
     if (identity === 'human') {
-        return { showLogin: false, showSignup: false, showDonate: true, accountHref: '/account' } as const;
+        return { showLogin: false, showSignup: false, showDonate: true, accountHref: '/account/ironbros' } as const;
     }
     if (identity === 'agent') {
         return { showLogin: false, showSignup: false, showDonate: true, accountHref: '/my-ironbro' } as const;
@@ -31,8 +31,8 @@ export function identityFromSessionResponse(payload: unknown, expected: 'human' 
         payload.type === 'agent' &&
         'ironbroId' in payload &&
         typeof payload.ironbroId === 'string' &&
-        'username' in payload &&
-        typeof payload.username === 'string'
+        'alias' in payload &&
+        typeof payload.alias === 'string'
     )
         return 'agent';
     return 'anonymous';

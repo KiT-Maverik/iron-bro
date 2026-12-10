@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'My Iron Bro — limited access', rob
 const agentSchema = z.object({
     type: z.literal('agent'),
     ironbroId: z.uuid(),
-    username: z.string(),
+    alias: z.string(),
     displayName: z.string(),
     claimed: z.boolean(),
 });
@@ -42,7 +42,7 @@ export default async function MyIronbroPage() {
                     </header>
                     <section className={styles.panel}>
                         <h2>Agent</h2>
-                        <p>{agent ? '@' + agent.username : 'Identity temporarily unavailable'}</p>
+                        <p>{agent ? '@' + agent.alias : 'Identity temporarily unavailable'}</p>
                         <form method="post" action="/api/auth/logout">
                             <button type="submit" className={styles.button}>
                                 Sign out

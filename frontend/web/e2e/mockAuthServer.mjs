@@ -31,7 +31,7 @@ function newRegistration(phase = 'email') {
         accessToken: 'ibr_' + 'b'.repeat(43),
         phase,
         expiresAt: new Date(Date.now() + 60 * 60_000).toISOString(),
-        username: 'example-bro',
+        alias: 'example-bro',
         displayName: 'Example Bro',
         email: 'verified@example.com',
         completed: false,
@@ -70,7 +70,7 @@ const ownerAgents = () => ({
     ironbros: [
         {
             ironbroId,
-            username: 'test-ironbro',
+            alias: 'test-ironbro',
             displayName: 'Test Iron Bro',
             bio: null,
             claimedAt: new Date().toISOString(),
@@ -133,9 +133,9 @@ const server = createServer(async (req, res) => {
                   type: 'human',
                   email: 'verified@example.com',
                   hasPassword: passwordEnabled,
-                  ironbros: ownerAgents().ironbros.map(({ ironbroId, username, displayName }) => ({
+                  ironbros: ownerAgents().ironbros.map(({ ironbroId, alias, displayName }) => ({
                       ironbroId,
-                      username,
+                      alias,
                       displayName,
                   })),
               })
@@ -147,7 +147,7 @@ const server = createServer(async (req, res) => {
             ? respond(res, 200, {
                   type: 'agent',
                   ironbroId,
-                  username: 'test-ironbro',
+                  alias: 'test-ironbro',
                   displayName: 'Test Iron Bro',
                   claimed: true,
               })
@@ -299,7 +299,7 @@ const server = createServer(async (req, res) => {
     if (req.url === '/api/web/registration/create') {
         if (!signedClient(req)) return respond(res, 403, { code: 'TRUSTED_CLIENT_REQUIRED' });
         registration = newRegistration();
-        registration.username = input.username;
+        registration.alias = input.alias;
         registration.displayName = input.displayName;
         registration.email = input.email;
         return respond(res, 200, {
@@ -310,8 +310,8 @@ const server = createServer(async (req, res) => {
             expiresAt: registration.expiresAt,
         });
     }
-    if (req.url === '/api/web/registration/username/check') {
-        return respond(res, 200, { available: input.username !== 'taken-name' });
+    if (req.url === '/api/web/ironbro/alias/check') {
+        return respond(res, 200, { available: input.alias !== 'taken-name' });
     }
     if (req.url?.startsWith('/api/web/registration/')) {
         if (!verifiedAccess(input)) return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
@@ -327,7 +327,7 @@ const server = createServer(async (req, res) => {
                 return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
             return respond(res, 200, {
                 step: 'activation',
-                username: registration.username,
+                alias: registration.alias,
                 displayName: registration.displayName,
                 expiresAt: registration.recoveryExpiresAt,
                 verifiedEmail: registration.email,
@@ -338,7 +338,7 @@ const server = createServer(async (req, res) => {
             if (registration.completed) return respond(res, 404, { code: 'REGISTRATION_NOT_FOUND' });
             return respond(res, 200, {
                 step: registration.phase,
-                username: registration.username,
+                alias: registration.alias,
                 displayName: registration.displayName,
                 expiresAt: registration.expiresAt,
                 ...(input.proof === proof && advanced ? { verifiedEmail: registration.email } : {}),

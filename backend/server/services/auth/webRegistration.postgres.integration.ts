@@ -124,9 +124,9 @@ after(async () => {
     await closeDatabaseConnection();
 });
 
-async function createDraft(username: string, email: string) {
+async function createDraft(alias: string, email: string) {
     const created = await post('create', {
-        username,
+        alias,
         displayName: 'Registration Transport Test',
         email,
         idempotencyKey: randomUUID(),
@@ -162,11 +162,11 @@ async function completeVerification(access: { registrationId: string; accessToke
 }
 
 test('real private Express route enforces trusted-client and capability/proof boundaries before issuing secrets', async () => {
-    const username = randomUser();
-    const email = username + '@example.test';
+    const alias = randomUser();
+    const email = alias + '@example.test';
 
     const noServiceKey = await supertest(app).post('/api/web/registration/create').send({
-        username,
+        alias,
         displayName: 'Test Iron Bro',
         email,
         idempotencyKey: randomUUID(),
@@ -175,16 +175,16 @@ test('real private Express route enforces trusted-client and capability/proof bo
     const noClient = await supertest(app)
         .post('/api/web/registration/create')
         .set(internal)
-        .send({ username, displayName: 'Test Iron Bro', email, idempotencyKey: randomUUID() });
+        .send({ alias, displayName: 'Test Iron Bro', email, idempotencyKey: randomUUID() });
     assert.equal(noClient.status, 403);
 
-    const access = await createDraft(username, email);
+    const access = await createDraft(alias, email);
     const invalid = { ...access, accessToken: 'ibr_' + 'z'.repeat(43) };
     assert.equal((await post('status', invalid)).status, 404);
     assert.equal((await post('activate', { ...access, proof: 'ibproof_' + 'x'.repeat(43) })).status, 404);
     assert.equal((await post('activate', access)).status, 400);
     assert.equal((await post('status', access)).body.step, 'email');
-    assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0);
+    assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.alias, alias))).length, 0);
 
     const sent = await post('email/send', { ...access, email, idempotencyKey: randomUUID() });
     assert.equal(sent.status, 200);
@@ -215,14 +215,14 @@ test('real private Express route enforces trusted-client and capability/proof bo
         404,
         'MCP registration surface must not expose protected Web activation',
     );
-    assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username))).length, 0);
+    assert.equal((await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.alias, alias))).length, 0);
 });
 
 test('real Web activation owns existing verified Meatbag, stores password, replays same key and acknowledges', async () => {
-    const username = randomUser();
-    const email = username + '@example.test';
+    const alias = randomUser();
+    const email = alias + '@example.test';
     const [preexistingOwner] = await db.insert(Meatbags_Table).values({ email }).returning({ id: Meatbags_Table.id });
-    const access = await createDraft(username, email);
+    const access = await createDraft(alias, email);
     const proof = await completeVerification(access, email);
     const ownerBefore = await db
         .select()
@@ -244,7 +244,7 @@ test('real Web activation owns existing verified Meatbag, stores password, repla
     assert.equal((await authenticateHuman(first.body.session.token)).meatbagId, preexistingOwner.id);
     const key = await verifyAgentKey(first.body.apiKey);
     assert.equal(key.claimed, true);
-    const [ownerRecord] = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.username, username));
+    const [ownerRecord] = await db.select().from(Ironbros_Table).where(eq(Ironbros_Table.alias, alias));
     assert.equal(ownerRecord.ownerMeatbagId, preexistingOwner.id);
     const [stored] = await db
         .select()
@@ -420,7 +420,7 @@ test('different verified drafts concurrently activating the same owner issue one
             const [other] = await tx.insert(Users_Table).values({}).returning({ id: Users_Table.id });
             await tx.insert(Ironbros_Table).values({
                 userId: other.id,
-                username: randomUser(),
+                alias: randomUser(),
                 displayName: 'Forbidden duplicate account',
                 ownerMeatbagId: owner[0].id,
                 claimedAt: new Date(),
@@ -434,9 +434,20 @@ test('different verified drafts concurrently activating the same owner issue one
 });
 
 test('combined Web registration, owner OTP step-up, agent scope, key rotation and logout use one identity', async () => {
-    const username = randomUser();
-    const email = username + '@example.test';
-    const access = await createDraft(username, email);
+    const alias = randomUser();
+    const email = alias + '@example.test';
+    // A guest checks the same Iron Bro name endpoint, without account identity.
+    const checkAlias = (alias: string, ownerToken?: string) =>
+        supertest(app)
+            .post('/api/web/ironbro/alias/check')
+            .set({ ...headers, ...(ownerToken ? { authorization: 'Bearer ' + ownerToken } : {}) })
+            .send({ alias });
+    assert.equal((await checkAlias(alias)).body.available, true);
+    assert.equal((await checkAlias('admin')).body.available, false);
+    assert.equal((await checkAlias('invalid alias')).status, 400);
+    assert.equal((await supertest(app).post('/api/web/ironbro/alias/check').send({ alias })).status, 401);
+
+    const access = await createDraft(alias, email);
     const proof = await completeVerification(access, email);
 
     const activation = await post('activate', { ...access, proof });
@@ -444,6 +455,16 @@ test('combined Web registration, owner OTP step-up, agent scope, key rotation an
     const originalKey = activation.body.apiKey as string;
     const ownerBearer = activation.body.session.token as string;
     const ironbroId = activation.body.ironbroId as string;
+
+    assert.deepEqual((await checkAlias(alias)).body, { available: false }, 'Guest sees an existing name as taken');
+    assert.deepEqual((await checkAlias(alias, ownerBearer)).body, { available: true }, 'Owner can retain its own name');
+    assert.deepEqual((await checkAlias('admin', ownerBearer)).body, { available: false });
+    assert.deepEqual((await checkAlias(randomUser(), ownerBearer)).body, { available: true });
+    assert.equal(
+        (await checkAlias(alias, 'ibh_' + 'x'.repeat(43))).status,
+        401,
+        'An invalid bearer cannot be treated as a guest',
+    );
 
     const ownerMe = await supertest(app)
         .get('/api/web/owner/me')

@@ -11,14 +11,14 @@ export const ownerSchema = z.object({
     ironbros: z.array(
         z.object({
             ironbroId: z.uuid(),
-            username: z.string(),
+            alias: z.string(),
             displayName: z.string(),
         }),
     ),
 });
 export const agentSchema = z.object({
     ironbroId: z.uuid(),
-    username: z.string(),
+    alias: z.string(),
     displayName: z.string(),
     bio: z.string().nullable(),
     claimedAt: z.iso.datetime().nullable(),

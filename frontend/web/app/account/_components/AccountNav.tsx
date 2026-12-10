@@ -4,7 +4,6 @@ import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } 
 import styles from '../account.module.css';
 
 const links = [
-    ['/account', 'Overview'],
     ['/account/ironbros', 'My Iron Bro'],
     ['/account/reviews', 'My Reviews'],
     ['/reviews', 'Review workspace'],
@@ -26,7 +25,7 @@ export function AccountNav() {
                         <SidebarCardLink
                             key={href}
                             href={href}
-                            active={href === '/account' ? path === href : path === href || path.startsWith(href + '/')}
+                            active={path === href || path.startsWith(href + '/')}
                         >
                             {label}
                         </SidebarCardLink>

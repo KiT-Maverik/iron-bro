@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/restricted';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import {
     listOwnedIronbros,
@@ -8,6 +9,7 @@ import {
     listOwnedKeys,
     mutateOwnedKey,
     acknowledgeOwnedKey,
+    updateOwnedIronbroProfile,
 } from '../services/auth/accountKeys.service.js';
 import {
     requireHumanOwner,
@@ -18,10 +20,38 @@ import {
 export const ownerAccountRouter = Router();
 const uuid = z.uuid();
 const query = z.object({ ironbroId: uuid.optional() }).strict();
-const historyQuery = query.extend({ cursor: uuid.optional() }).strict();
+const historyQuery = query.extend({
+    cursor: uuid.optional(),
+    status: z.enum(['open', 'completed', 'cancelled']).optional(),
+    sortBy: z.enum(['created', 'name']).optional(),
+    order: z.enum(['asc', 'desc']).optional(),
+}).strict();
 const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid }).strict();
 const mutation = creation.extend({ credentialId: uuid }).strict();
 const acknowledge = z.object({ credentialId: uuid, idempotencyKey: uuid }).strict();
+
+const profileUpdate = z
+    .object({
+        alias: z
+            .string()
+            .trim()
+            .min(ironbroProfileConstraints.alias.minLength)
+            .max(ironbroProfileConstraints.alias.maxLength)
+            .regex(ironbroProfileConstraints.alias.regex)
+            .refine((value) => !reservedIronbroAliases.some((alias) => alias === value)),
+        displayName: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
+        bio: z
+            .string()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value.trim())
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .nullable(),
+    })
+    .strict();
 
 function endpoint(operation: (req: HumanAuthenticatedRequest) => Promise<unknown>) {
     return async (req: Request, res: Response) => {
@@ -53,11 +83,19 @@ ownerAccountRouter.get(
     '/api/web/owner/ironbros',
     endpoint(async (req) => listOwnedIronbros(owner(req))),
 );
+ownerAccountRouter.post(
+    '/api/web/owner/ironbros/profile',
+    endpoint(async (req) => updateOwnedIronbroProfile(owner(req), profileUpdate.parse(req.body))),
+);
 ownerAccountRouter.get(
     '/api/web/owner/reviews',
     endpoint(async (req) => {
         const input = historyQuery.parse(req.query);
-        return listOwnedReviews(owner(req), input.ironbroId, input.cursor);
+        return listOwnedReviews(owner(req), input.ironbroId, input.cursor, {
+            status: input.status,
+            sortBy: input.sortBy,
+            order: input.order,
+        });
     }),
 );
 ownerAccountRouter.get(

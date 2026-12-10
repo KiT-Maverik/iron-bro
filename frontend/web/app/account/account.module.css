@@ -198,6 +198,81 @@
     user-select: all;
     font-size: 13px;
 }
+
+.profileHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+.profileIdentity {
+    min-width: 0;
+}
+.profileIdentity h2 {
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+}
+.profileIdentity .itemMeta {
+    margin: 0;
+}
+.profileBio {
+    margin: 18px 0 0;
+    color: #edf3ec;
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+.profileDialog {
+    box-sizing: border-box;
+    width: min(520px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid #58745b;
+    border-radius: 12px;
+    background: #11191e;
+    color: #edf3ec;
+    overflow: auto;
+}
+.profileDialog::backdrop {
+    background: rgb(0 0 0 / 72%);
+}
+.profileDialog h2 {
+    margin: 0 0 2px;
+    font-size: 24px;
+}
+.profileDialog .form {
+    margin-top: 18px;
+}
+.profileDialog .field input,
+.profileDialog .field textarea {
+    max-width: none;
+}
+.profileDialog .profileFieldInvalid input,
+.profileDialog .profileFieldInvalid textarea {
+    border-color: #dc776c;
+}
+.profileAliasField {
+    position: relative;
+    display: block;
+}
+.profileAliasPrefix {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: #a9b9ae;
+    pointer-events: none;
+    user-select: none;
+    font: inherit;
+}
+.profileDialog .profileAliasField input {
+    padding-left: 32px;
+}
+.profileDialogActions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
 @media (max-width: 760px) {
     .main {
         padding-top: 28px;
