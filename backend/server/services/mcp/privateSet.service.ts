@@ -18,7 +18,6 @@ import { McpHttpError } from './mcp.errors.js';
 import { getContributionEntitlementInTransaction } from '../contribution/contribution.service.js';
 
 type SetRow = typeof SignalSets_Table.$inferSelect;
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const privateProjection = (set: SetRow, signalIds?: string[]) => ({
     id: set.id,
@@ -36,8 +35,8 @@ const ownedProjection = (set: SetRow, signalIds?: string[]): OwnedSignalSet => (
     // Slugs are routable only for public sets. Private set IDs remain owner-only.
     slug: set.visibility === 'public' ? set.slug : null,
 });
-async function memberIds(tx: typeof db | Transaction, setId: string): Promise<string[]> {
-    const rows = await tx.select({ signalId: SignalSetMembers_Table.signalId })
+async function memberIds(setId: string): Promise<string[]> {
+    const rows = await db.select({ signalId: SignalSetMembers_Table.signalId })
         .from(SignalSetMembers_Table)
         .where(eq(SignalSetMembers_Table.setId, setId))
         .orderBy(asc(SignalSetMembers_Table.signalId));
@@ -57,7 +56,7 @@ export async function getPrivateSets(input: GetPrivateSets_Input, userId: string
         throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private set not found');
     if (!input.setId)
         return { sets: rows.map((row) => privateProjection(row)) } satisfies GetPrivateSets_Output;
-    return { sets: [privateProjection(rows[0]!, await memberIds(db, rows[0]!.id))] };
+    return { sets: [privateProjection(rows[0]!, await memberIds(rows[0]!.id))] };
 }
 
 /** Owner-only paginated index of BOTH private and public (Community) contributions. */
@@ -80,7 +79,7 @@ export async function listOwnedSignalSets(
         throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
     return {
         sets: await Promise.all(rows.map(async (row) =>
-            ownedProjection(row, input.setId ? await memberIds(db, row.id) : undefined))),
+            ownedProjection(row, input.setId ? await memberIds(row.id) : undefined))),
         totalCount: totals[0]?.value ?? 0,
     };
 }
@@ -164,13 +163,14 @@ export async function saveOwnedSignalSet(
 export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string): Promise<SavePrivateSet_Output> {
     const input = SavePrivateSet_Input_Schema.parse(raw);
     const result = await saveOwnedSignalSet({ ...input, visibility: 'private' }, userId);
-    return { set: privateProjection({
-        ...result.set,
-        slug: result.set.slug ?? '',
-        type: 'community', sourceId: null, ownerUserId: userId,
-        weight: 0, rating: 0, performanceScore: 0, consensusScore: null,
-        createdAt: new Date(result.set.createdAt), updatedAt: new Date(result.set.updatedAt),
-    } as SetRow, result.set.signalIds) };
+    const set = result.set;
+    return {
+        set: {
+            id: set.id, name: set.name, description: set.description,
+            revision: set.revision, signalIds: set.signalIds,
+            createdAt: set.createdAt, updatedAt: set.updatedAt,
+        },
+    } satisfies SavePrivateSet_Output;
 }
 
 export async function deleteOwnedSignalSet(setId: string, userId: string): Promise<{ deleted: true }> {
