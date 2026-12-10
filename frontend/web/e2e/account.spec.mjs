@@ -73,7 +73,7 @@ test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner cre
     await page.goto('/my-ironbro');
     await expect(page.getByRole('heading', { name: 'Test Iron Bro' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Manage API keys' })).toHaveCount(0);
-    await page.goto('/account/api-keys');
+    await page.goto('/account/my-iron-bro');
     await expect(page).toHaveURL(/\?openLoginModal=true$/);
     await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
     expect((await stats(request)).keyCreates).toBe(0);
@@ -85,11 +85,14 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
     context,
 }) => {
     await ownerSession(page);
-    await page.goto('/account/api-keys');
-    await expect(page.getByRole('heading', { name: 'API Keys', exact: true })).toBeVisible();
+    await page.goto('/account/my-iron-bro');
+    await expect(page.getByRole('heading', { name: 'Manage API keys', exact: true })).toBeVisible();
+    const card = page.getByRole('heading', { name: 'Manage API keys', exact: true }).locator('xpath=../..');
+    await expect(card.getByRole('button', { name: 'Unlock generate API keys' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
     await confirmEmail(page);
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: siteOrigin });
-    await duplicateClick(page, 'Generate new API key');
+    await duplicateClick(page, 'Create');
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
     const secret = await page
         .locator('code')
@@ -97,7 +100,7 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
         .last()
         .innerText();
     expect(secret).toMatch(/^ibak_[A-Za-z0-9_-]{43}$/);
-    await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
     const values = await stats(request);
     expect(values.keyCreates).toBe(1);
     expect(values.keyRequests).toHaveLength(1);
@@ -108,13 +111,13 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
     expect(clipboard).toBe(secret);
     await ack(page);
     await expect(page.locator('code').filter({ hasText: secret })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Create' })).toBeEnabled();
     expect((await stats(request)).keyCreates).toBe(1);
 });
 
 test('double Rotate and Revoke are serialized, old credential is deactivated once', async ({ page, request }) => {
     await ownerSession(page);
-    await page.goto('/account/api-keys');
+    await page.goto('/account/my-iron-bro');
     await confirmEmail(page);
     await duplicateClick(page, 'Rotate');
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
@@ -137,7 +140,7 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
 
 test('lost HTTP response retries with same idempotency UUID, never creates a second key', async ({ page, request }) => {
     await ownerSession(page);
-    await page.goto('/account/api-keys');
+    await page.goto('/account/my-iron-bro');
     await confirmEmail(page);
     let drop = true;
     await page.route('**/api/account/keys/generate', async (route) => {
@@ -148,12 +151,12 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
             await route.abort('failed');
         } else await route.continue();
     });
-    await page.getByRole('button', { name: 'Generate new API key' }).click();
+    await page.getByRole('button', { name: 'Create' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Network response lost' })).toContainText(
         'Network response lost',
     );
     expect((await stats(request)).keyCreates).toBe(1);
-    await page.getByRole('button', { name: 'Generate new API key' }).click();
+    await page.getByRole('button', { name: 'Create' }).click();
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
     const snapshot = await stats(request);
     expect(snapshot.keyCreates).toBe(1);
@@ -351,9 +354,9 @@ test('All-operation Superuser access shows only one locked All operations switch
 
 test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({ page }) => {
     await ownerSession(page);
-    await page.goto('/account/api-keys');
+    await page.goto('/account/my-iron-bro');
 
-    await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
     await page.getByRole('button', { name: 'Unlock generate API keys' }).click();
     const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
     await expect(modal).toBeVisible();
@@ -486,7 +489,7 @@ test('account and review pages share grouped cabinet navigation without redundan
     );
     await expect(accountNav.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/account');
     await expect(accountNav.getByRole('link', { name: 'Signal Sets' })).toHaveAttribute('href', '/reviews/sets');
-    await expect(accountNav.getByRole('link', { name: 'API Keys' })).toBeVisible();
+    await expect(accountNav.getByRole('link', { name: 'API Keys' })).toHaveCount(0);
     const reviewLinks = [
         ['My Reviews', '/account/reviews'],
         ['Review Profiles', '/reviews/profiles'],
