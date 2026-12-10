@@ -46,7 +46,7 @@ CREATE TABLE review_profile_sets (
     CONSTRAINT review_profile_sets_owner_profile_fk
         FOREIGN KEY (review_profile_id, user_id) REFERENCES review_profiles(id, user_id) ON DELETE CASCADE,
     CONSTRAINT review_profile_sets_owner_private_fk
-        FOREIGN KEY (private_set_id, user_id) REFERENCES private_signal_sets(id, user_id) ON DELETE RESTRICT
+        FOREIGN KEY (private_set_id, user_id) REFERENCES private_signal_sets(id, user_id) ON DELETE CASCADE
 );
 CREATE UNIQUE INDEX review_profile_sets_public_uq ON review_profile_sets(review_profile_id, public_set_id);
 CREATE UNIQUE INDEX review_profile_sets_private_uq ON review_profile_sets(review_profile_id, private_set_id);
