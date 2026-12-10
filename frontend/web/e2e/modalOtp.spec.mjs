@@ -63,9 +63,15 @@ test('modal OTP: invalid/expired code, success cookie and authenticated header w
     await otp.fill('00000000');
     await page.getByRole('button', { name: 'Verify and sign in' }).click();
     await expect(page.getByRole('dialog').getByRole('alert')).toContainText('incorrect or expired');
+    await expect(page.getByRole('button', { name: 'Verify and sign in' })).toBeDisabled();
+    await expect(page.getByRole('dialog').getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Verify and sign in' })).toBeEnabled();
     await otp.fill('99999999');
     await page.getByRole('button', { name: 'Verify and sign in' }).click();
     await expect(page.getByRole('dialog').getByRole('alert')).toContainText('incorrect or expired');
+    await expect(page.getByRole('button', { name: 'Verify and sign in' })).toBeDisabled();
+    await expect(page.getByRole('dialog').getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Verify and sign in' })).toBeEnabled();
 
     await otp.fill('12345678');
     await page.getByRole('button', { name: 'Verify and sign in' }).click();
@@ -90,6 +96,8 @@ test('rate limit and email provider outage are announced accessibly', async ({ p
     await page.getByLabel('Email', { exact: true }).fill('rate@example.com');
     await page.getByRole('button', { name: 'Send one-time code' }).click();
     await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Too many requests');
+    await expect(page.getByRole('button', { name: /Request code in/ })).toBeDisabled();
+    await expect(page.getByRole('dialog').getByRole('alert')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Request code in/ })).toBeDisabled();
 });
 
@@ -229,6 +237,9 @@ test('password sign-in handles failures and succeeds without navigating to the l
     await password.fill('incorrect-password');
     await dialog.getByRole('button', { name: 'Log in' }).click();
     await expect(dialog.getByRole('alert')).toContainText('Invalid credentials');
+    await expect(dialog.getByRole('button', { name: 'Log in' })).toBeDisabled();
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: 'Log in' })).toBeEnabled();
     await expect(page).toHaveURL('/');
     await password.fill('sample-password');
     await dialog.getByRole('button', { name: 'Log in' }).click();
