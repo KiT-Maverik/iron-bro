@@ -238,6 +238,8 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
     await modal.getByRole('switch', { name: 'Change password' }).check();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
+    const codeInput = modal.locator('input[name="code"]');
+    await expect(codeInput).toBeHidden();
     const sendCodeButton = modal.getByRole('button', { name: 'Send Confirmation Code' });
     await expect(sendCodeButton).toHaveAttribute('type', 'button');
     await sendCodeButton.click();
