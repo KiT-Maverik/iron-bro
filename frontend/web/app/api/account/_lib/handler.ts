@@ -137,11 +137,13 @@ const profileUpdateSchema = z
             .refine((alias) => !reservedIronbroUsernames.some((reserved) => reserved === alias)),
         displayName: z
             .string()
-            .trim()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
+            .transform((value) => value.trim())
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
         bio: z
             .string()
-            .trim()
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
+            .transform((value) => value.trim())
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
             .transform((value) => value || null),
     })
