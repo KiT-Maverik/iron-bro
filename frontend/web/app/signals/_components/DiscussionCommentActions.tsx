@@ -47,8 +47,28 @@ export function DiscussionCommentActions({
                         Reply
                     </button>
                     {comment.mine && (
-                        <button type="button" disabled={actionsDisabled} onClick={() => handlers.remove(comment)}>
-                            Delete
+                        <button
+                            type="button"
+                            className={styles.deleteAction}
+                            disabled={actionsDisabled}
+                            aria-label="Delete comment"
+                            title="Delete comment"
+                            onClick={() => handlers.remove(comment)}
+                        >
+                            <svg
+                                aria-hidden="true"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="M3 6h18" />
+                                <path d="M8 6V4h8v2" />
+                                <path d="M19 6l-1 14H6L5 6" />
+                                <path d="M10 10v6M14 10v6" />
+                            </svg>
                         </button>
                     )}
                     {!comment.mine && comment.visibility === 'public' && (

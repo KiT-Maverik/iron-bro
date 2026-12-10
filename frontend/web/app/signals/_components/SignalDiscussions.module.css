@@ -30,43 +30,69 @@
 }
 .commentList {
     display: grid;
-    gap: 0;
+    gap: 14px;
     padding: 0;
     margin: 0;
     list-style: none;
-    border-top: 1px solid rgba(211, 230, 216, 0.14);
 }
 .commentList[hidden] {
     display: none;
 }
 .comment {
     min-width: 0;
-    padding: 20px 0;
-    border-bottom: 1px solid rgba(211, 230, 216, 0.14);
+    margin-inline-start: var(--discussion-indent, 0px);
     overflow-wrap: anywhere;
 }
+/* Reuse the shared SidebarCard shape, but make the discussion surface distinctly darker. */
+.comment .commentCard {
+    gap: 14px;
+    padding: 20px 22px;
+    background: #080e11;
+    border-color: rgba(211, 230, 216, 0.14);
+}
 .commentMeta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px 12px;
+    min-width: 0;
     font-size: 12px;
     color: #9aa999;
 }
-.commentMeta strong {
+.commentIdentity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    min-width: 0;
+    padding-block: 3px;
+}
+.commentIdentity strong {
     color: #d5f4c5;
     font-weight: 650;
 }
-.visibility {
+.privateBadge,
+.revisionBadge {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
     border: 1px solid #485846;
     border-radius: 99px;
-    padding: 1px 7px;
+    padding: 2px 8px;
+    color: #b2c5aa;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+.revisionBadge {
+    justify-self: end;
+    text-align: right;
 }
 .content {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     line-height: 1.7;
-    margin: 12px 0;
+    margin: 0;
     font-size: 14px;
 }
 .actions {
@@ -99,6 +125,29 @@
 .actions button[aria-pressed='true'] {
     border-color: #c2fa89;
     background: #345e2d;
+}
+/* Icon-only owner action: no fill or outline, anchored at the card's bottom-right. */
+.actions button.deleteAction {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    margin-inline-start: auto;
+    padding: 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #83958a;
+}
+.actions button.deleteAction svg {
+    width: 18px;
+    height: 18px;
+}
+.actions button.deleteAction:hover:not(:disabled) {
+    border: 0;
+    background: transparent;
+    color: #ffc4bb;
 }
 .composer {
     display: grid;
@@ -217,6 +266,15 @@
     outline-offset: 2px;
 }
 @media (max-width: 620px) {
+    .comment {
+        margin-inline-start: var(--discussion-indent-mobile, 0px);
+    }
+    .comment .commentCard {
+        padding: 16px;
+    }
+    .commentMeta {
+        gap: 8px;
+    }
     .composer {
         padding: 15px;
     }

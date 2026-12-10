@@ -16,14 +16,18 @@ export function DiscussionCommentMeta({
     revisionNumber?: number;
 }) {
     return (
-        <div className={styles.commentMeta}>
-            <strong>{comment.deleted ? 'Deleted comment' : comment.author ? '@' + comment.author.username : 'Iron Bro'}</strong>
-            <span className={styles.visibility}>
-                {comment.visibility === 'public' ? 'Public' : 'Private · owner only'}
+        <header className={styles.commentMeta}>
+            <div className={styles.commentIdentity}>
+                <strong>{comment.deleted ? 'Deleted comment' : comment.author ? '@' + comment.author.username : 'Iron Bro'}</strong>
+                <time dateTime={comment.createdAt}>{formatCommentDate(comment.createdAt)}</time>
+                {comment.visibility === 'private' && (
+                    <span className={styles.privateBadge}>Private · owner only</span>
+                )}
+                {depth > 3 && <span>Nested reply</span>}
+            </div>
+            <span className={styles.revisionBadge}>
+                {comment.signalRevisionId ? `Revision ${revisionNumber ?? 'earlier'}` : 'Signal-wide'}
             </span>
-            <time dateTime={comment.createdAt}>{formatCommentDate(comment.createdAt)}</time>
-            <span>{comment.signalRevisionId ? `Revision ${revisionNumber ?? 'earlier'}` : 'Signal-wide'}</span>
-            {depth > 3 && <span>Nested reply</span>}
-        </div>
+        </header>
     );
 }
