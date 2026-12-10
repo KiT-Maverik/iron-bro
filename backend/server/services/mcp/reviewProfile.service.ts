@@ -7,7 +7,7 @@ import type {
     GetReviewProfiles_Output,
     SaveReviewProfile_Output,
 } from '@iron-bro/contracts/mcp';
-import { SaveReviewProfile_Input_Schema, ReviewProfileConfig_Schema, parseStoredReviewProfileConfig } from '@iron-bro/contracts/mcp';
+import { SaveReviewProfile_Input_Schema, ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { withContributionCapability } from '../contribution/contribution.service.js';
@@ -17,7 +17,7 @@ const toProfile = (row: ReviewProfile_Select, includeConfig: boolean) => ({
     name: row.name,
     description: row.description,
     revision: row.revision,
-    ...(includeConfig ? { config: parseStoredReviewProfileConfig(row.config) } : {}),
+    ...(includeConfig ? { config: ReviewProfileConfig_Schema.parse(row.config) } : {}),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
 });
