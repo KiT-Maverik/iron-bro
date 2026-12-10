@@ -624,8 +624,8 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     expect(howToBounds.x + howToBounds.width).toBeLessThan(createBounds.x);
     const nameField = profileForm.getByRole('textbox', { name: 'Profile name' });
     const descriptionField = profileForm.getByRole('textbox', { name: 'Description' });
-    const nameLabel = profileForm.locator('label').filter({ has: nameField });
-    const descriptionLabel = profileForm.locator('label').filter({ has: descriptionField });
+    const nameLabel = nameField.locator('xpath=..');
+    const descriptionLabel = descriptionField.locator('xpath=..');
     await expect(nameField).toHaveAttribute('required', '');
     await expect(nameField).toHaveAttribute('minlength', '1');
     await expect(descriptionField).toHaveAttribute('minlength', '1');
