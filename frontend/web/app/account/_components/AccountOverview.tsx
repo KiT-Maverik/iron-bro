@@ -8,10 +8,14 @@ import { useSuperuser, secondsRemaining, countdownLabel, superuserScopeLabels } 
 import styles from '../account.module.css';
 
 export function AccountOverview() {
-    const { access, now, elevated, busy, revoke, error, message } = useSuperuser();
+    const { access, now, elevated, previewActive, previewExpiresAt, previewScopes, busy, revoke, error, message } = useSuperuser();
     const restrictionRemaining = secondsRemaining(access.restrictionExpiresAt, now);
     const restricted = access.tier === 'ainakin-slopwalker' && restrictionRemaining !== 0;
     const superuserRemaining = secondsRemaining(access.superuserExpiresAt, now);
+    const previewOnly = previewActive && !elevated;
+    const displayEnabled = elevated || previewOnly;
+    const displayRemaining = previewOnly ? secondsRemaining(previewExpiresAt, now) : superuserRemaining;
+    const displayScopes = previewOnly ? previewScopes : access.superuserScopes;
 
     return (
         <div className={styles.overviewGrid}>
@@ -40,11 +44,11 @@ export function AccountOverview() {
             <section className={styles.overviewCard} aria-label="Superuser mode">
                 <div className={styles.overviewCardHeading}>
                     <h2>Superuser Mode</h2>
-                    <Chip variant={elevated ? 'highlighted' : 'standard'} tone={elevated ? 'positive' : 'neutral'}>
-                        {elevated ? 'Enabled' : 'Disabled'}
+                    <Chip variant={displayEnabled ? 'highlighted' : 'standard'} tone={displayEnabled ? 'positive' : 'neutral'}>
+                        {previewOnly ? 'Preview enabled' : elevated ? 'Enabled' : 'Disabled'}
                     </Chip>
                     <div className={styles.overviewHeaderAction}>
-                        {elevated ? (
+                        {displayEnabled ? (
                             <Button
                                 type="button"
                                 size="sm"
@@ -64,16 +68,18 @@ export function AccountOverview() {
                 <p className={styles.muted}>
                     Allows sensitive account operations, including password and API key changes, after email verification.
                 </p>
-                {elevated && (
+                {displayEnabled && (
                     <>
                         <p className={styles.overviewTimer} role="status">
-                            {countdownLabel(superuserRemaining ?? 0)} remaining
+                            {countdownLabel(displayRemaining ?? 0)} remaining
                         </p>
                         <p className={styles.muted}>
-                            Allowed: {access.superuserScopes.map((scope) => superuserScopeLabels[scope]).join(', ')}
+                            {previewOnly ? 'Selected for preview: ' : 'Allowed: '}
+                            {displayScopes.map((scope) => superuserScopeLabels[scope]).join(', ')}
                         </p>
                     </>
                 )}
+                {previewOnly && <p role="status" className={styles.muted}>Local UI preview only. Sensitive operations remain locked.</p>}
                 {error && <p role="alert" className={styles.error}>{error}</p>}
                 {message && <p role="status" className={styles.success}>{message}</p>}
             </section>
