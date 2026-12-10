@@ -293,10 +293,6 @@
 .overviewHeaderAction {
     flex-shrink: 0;
 }
-.overviewHeaderButton {
-    min-height: 34px;
-    padding: 6px 10px;
-}
 .overviewTimer {
     color: #a9d88b;
     font-variant-numeric: tabular-nums;
