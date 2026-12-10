@@ -27,11 +27,6 @@
     border-radius: 10px;
     margin: 0 0 16px;
 }
-.reviewProfilesActions {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 16px;
-}
 .panel h2 {
     margin-top: 0;
     font-size: 22px;
