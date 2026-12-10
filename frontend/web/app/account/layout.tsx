@@ -14,10 +14,13 @@ export default async function AccountLayout({ children }: { children: ReactNode 
     // A limited ibagent_ cookie does not pass this check.
     await getOwner();
     const access = await ownerData('access', accountAccessSchema);
-    // TEMPORARY local-only UI preview until outbound email is configured.
+    // TEMPORARY non-production UI preview until outbound email is configured.
+    // Works in local development and Vercel PR previews, but never production.
     // Real OTP and all sensitive backend permissions remain unchanged.
     const superuserUiPreview =
-        process.env.NODE_ENV === 'development' && process.env.IRON_BRO_SUPERUSER_UI_STUB !== '0';
+        (process.env.NODE_ENV === 'development' || process.env.VERCEL_ENV === 'preview') &&
+        process.env.VERCEL_ENV !== 'production' &&
+        process.env.IRON_BRO_SUPERUSER_UI_STUB !== '0';
     return (
         <SuperuserProvider initial={access} uiPreview={superuserUiPreview}>
             <div className={siteStyles.site}>
