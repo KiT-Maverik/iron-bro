@@ -58,7 +58,7 @@ export async function listReviewProfileSignals(
                     if (!savedProfile)
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
-                const storedConfig = savedProfile ? parseStoredReviewProfileConfig(savedProfile.config) : undefined;
+                const storedConfig = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
                 const defaults = storedConfig
                     ? ({ ...storedConfig, size: storedConfig.defaultBatchSize } satisfies ReviewProfileFilters)
                     : undefined;
