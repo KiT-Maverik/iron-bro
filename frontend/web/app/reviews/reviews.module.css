@@ -27,16 +27,10 @@
     border-radius: 10px;
     margin: 0 0 16px;
 }
-.reviewProfilesHeader {
+.reviewProfilesActions {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+    justify-content: flex-end;
     margin-bottom: 16px;
-}
-.reviewProfilesHeader h2 {
-    margin: 0;
 }
 .panel h2 {
     margin-top: 0;
