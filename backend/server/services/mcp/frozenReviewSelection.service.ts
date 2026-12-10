@@ -20,7 +20,7 @@ import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 import {
     ExplicitReviewSignalIds_Schema,
     ReviewBatchSize_Schema,
-    parseStoredReviewProfileConfig,
+    ReviewProfileConfig_Schema,
 } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
