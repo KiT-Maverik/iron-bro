@@ -64,7 +64,6 @@ export function ReviewProfileTextField({
                     onChange={onChange}
                     onBlur={onBlur}
                     minLength={limits.minLength}
-                    maxLength={limits.maxLength}
                     aria-invalid={invalid}
                     aria-describedby={error ? errorId : undefined}
                     required
@@ -76,7 +75,6 @@ export function ReviewProfileTextField({
                     onChange={onChange}
                     onBlur={onBlur}
                     minLength={limits.minLength}
-                    maxLength={limits.maxLength}
                     aria-invalid={invalid}
                     aria-describedby={error ? errorId : undefined}
                 />
