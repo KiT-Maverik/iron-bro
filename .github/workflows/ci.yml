@@ -94,15 +94,15 @@ jobs:
               run: npm run -w @iron-bro/server test:smoke
 
             - name: Run all tests in all workspaces
-              if: steps.tier.outputs.value == 'production'
+              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
               run: npm test
 
             - name: Build backend for production
-              if: steps.tier.outputs.value == 'production'
+              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
               run: npm run -w @iron-bro/server app:build
 
             - name: Build frontend for production
-              if: steps.tier.outputs.value == 'production'
+              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
               run: npm run -w @iron-bro/web app:build
             # Pinned browser runtime is isolated from npm ci's locked workspace tree.
             - name: Verify offline viewer in real Chromium (network, XSS, size and keyboard)
