@@ -107,6 +107,13 @@
 .reviewProfileSection > p {
     margin: 0;
 }
+.reviewProfileSamplingFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+}
+@media (max-width: 600px) {
+    .reviewProfileSamplingFields { grid-template-columns: minmax(0, 1fr); }
+}
 .reviewProfileFields {
     display: grid;
     width: 100%;
