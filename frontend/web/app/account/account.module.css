@@ -246,13 +246,44 @@
 .profileDialog .field textarea {
     max-width: none;
 }
-.profileAliasField {
+.profileFieldHeader {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-weight: 600;
 }
-.profileAliasField > span {
-    color: #b5c8b8;
+.profileFieldCount {
+    color: #a9b9ae;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.profileFieldInvalid .profileFieldHeader,
+.profileFieldInvalid .profileFieldCount {
+    color: #ff9b94;
+}
+.profileDialog .profileFieldInvalid input,
+.profileDialog .profileFieldInvalid textarea {
+    border-color: #dc776c;
+}
+.profileAliasField {
+    position: relative;
+    display: block;
+}
+.profileAliasPrefix {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: #a9b9ae;
+    pointer-events: none;
+    user-select: none;
+    font: inherit;
+}
+.profileDialog .profileAliasField input {
+    padding-left: 32px;
 }
 .profileDialogActions {
     display: flex;
