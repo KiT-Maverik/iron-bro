@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function AccountPage() {
-    redirect('/account/iron-bro');
+    redirect('/account/my-iron-bro');
 }

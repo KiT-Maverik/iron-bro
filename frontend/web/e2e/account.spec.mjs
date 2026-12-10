@@ -174,7 +174,7 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
 }) => {
     await ownerSession(page);
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/account/iron-bro');
+    await page.goto('/account/my-iron-bro');
     await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
@@ -196,7 +196,7 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
 test('legacy cabinet route redirects and shared button loading keeps its width', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/ironbros');
-    await expect(page).toHaveURL(/\/account\/iron-bro$/);
+    await expect(page).toHaveURL(/\/account\/my-iron-bro$/);
     await page.getByRole('button', { name: 'Dismiss greeting' }).click();
 
     const preview = page.getByRole('button', { name: 'Preview action', exact: true });
@@ -216,7 +216,7 @@ test('legacy cabinet route redirects and shared button loading keeps its width',
 
 test('edit profile dialog focuses Close instead of triggering input autocomplete', async ({ page }) => {
     await ownerSession(page);
-    await page.goto('/account/iron-bro');
+    await page.goto('/account/my-iron-bro');
     await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
 
@@ -226,4 +226,10 @@ test('edit profile dialog focuses Close instead of triggering input autocomplete
     await expect(dialog.getByRole('textbox', { name: 'Display name' })).not.toBeFocused();
     await dialog.getByRole('button', { name: 'Close Iron Bro editor' }).click();
     await expect(dialog).not.toBeVisible();
+});
+
+test('previous My Iron Bro URL redirects to the renamed account route', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/iron-bro');
+    await expect(page).toHaveURL(/\/account\/my-iron-bro$/);
 });
