@@ -62,9 +62,6 @@
     outline: 2px solid #c2fa89;
     outline-offset: 3px;
 }
-.workspaceLink {
-    margin: 14px 0 0;
-}
 .pagination {
     display: flex;
     align-items: center;

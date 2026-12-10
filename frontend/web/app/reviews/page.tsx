@@ -13,7 +13,7 @@ import { reviewWebFetch, parseReviewWebResponse } from './_lib/api';
 import styles from './reviews.module.css';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'My Reviews — Iron Bro', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Review workspace — Iron Bro', robots: { index: false, follow: false } };
 
 export default async function ReviewHistoryPage() {
     const [accessResponse, historyResponse, currentResponse] = await Promise.all([
@@ -33,7 +33,7 @@ export default async function ReviewHistoryPage() {
         : null;
 
     return (
-        <ReviewShell title="My Reviews" subtitle="Your private, owner-scoped review activity and contribution access.">
+        <ReviewShell title="Review workspace" subtitle="Review activity, progress and contribution access.">
             {access ? (
                 <AccessStatus access={access} />
             ) : (

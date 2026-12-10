@@ -192,3 +192,40 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     );
     await expect(page.getByText('Private foreign review')).toHaveCount(0);
 });
+
+test('account and review workspace share grouped cabinet navigation', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/reviews');
+
+    const sidebar = page.locator('aside');
+    await expect(sidebar.locator(':scope > div')).toHaveCount(3);
+    const accountNav = sidebar.getByRole('navigation', { name: 'My Account' });
+    const reviewsNav = sidebar.getByRole('navigation', { name: 'Reviews' });
+    await expect(accountNav.getByRole('link', { name: 'My Iron Bro' })).toHaveAttribute(
+        'href',
+        '/account/ironbros',
+    );
+    await expect(accountNav.getByRole('link', { name: 'API Keys' })).toBeVisible();
+    const reviewLinks = [
+        ['My Reviews', '/account/reviews'],
+        ['Review workspace', '/reviews'],
+        ['Review Profiles', '/reviews/profiles'],
+        ['Private Sets', '/reviews/sets'],
+        ['Compare reviews', '/reviews/compare'],
+        ['Offline viewer', '/reviews/viewer'],
+        ['Privacy', '/reviews/privacy'],
+        ['Security', '/reviews/security'],
+    ];
+    for (const [name, href] of reviewLinks) {
+        await expect(reviewsNav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+    }
+    await expect(reviewsNav.getByRole('link', { name: 'My Reviews' })).toHaveAttribute('aria-current', 'page');
+    await expect(sidebar.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
+
+    await page.goto('/reviews/compare');
+    await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Reviews' })
+        .getByRole('link', { name: 'Compare reviews' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
+});

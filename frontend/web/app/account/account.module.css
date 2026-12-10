@@ -12,6 +12,9 @@
     align-items: start;
 }
 .sidebar {
+    display: grid;
+    gap: 16px;
+    align-content: start;
     min-width: 0;
 }
 .links {

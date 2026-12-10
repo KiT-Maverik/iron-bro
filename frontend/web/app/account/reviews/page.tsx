@@ -42,11 +42,6 @@ export default async function AccountReviewsPage({ searchParams }: { searchParam
                 <h2>Review history</h2>
                 <ReviewHistoryControls status={state.status} sortBy={state.sortBy} order={state.order} />
             </div>
-            <p className={historyStyles.workspaceLink}>
-                <Link className={styles.link} href="/reviews">
-                    Open full review workspace for export, sharing, comparison and profiles
-                </Link>
-            </p>
             {result.reviews.length ? (
                 <ul className={styles.list}>
                     {result.reviews.map((review) => (
