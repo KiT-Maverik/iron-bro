@@ -17,4 +17,3 @@ test('one batch-size preference is shared by review and read-only signal retriev
     assert.equal(ReviewProfileConfig_Schema.safeParse({ defaultSize: 8 }).success, false);
     assert.equal(ReviewProfileConfig_Schema.safeParse({ defaultSize: 10 }).success, false);
 });
-
