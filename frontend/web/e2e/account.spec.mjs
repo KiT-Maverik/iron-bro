@@ -543,6 +543,28 @@ test('review Privacy and Security shares one page and preserves old privacy link
         .toHaveAttribute('aria-current', 'page');
     await expect(nav.getByRole('link', { name: 'Privacy', exact: true })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Security', exact: true })).toHaveCount(0);
+
+    const apply = page.getByRole('button', { name: 'Apply', exact: true });
+    const security = page.getByRole('switch', { name: '[SEC] Security' });
+    const quality = page.getByRole('switch', { name: '[CDQ] Code Quality' });
+    await expect(apply).toBeDisabled();
+    await expect(security).toBeChecked();
+    await expect(quality).not.toBeChecked();
+
+    await quality.check();
+    await expect(apply).toBeEnabled();
+    await quality.uncheck();
+    await expect(apply).toBeDisabled();
+
+    await security.uncheck();
+    await expect(apply).toBeEnabled();
+    await apply.click();
+    const warning = page.getByRole('dialog', { name: 'Disable the SEC safeguard?' });
+    await expect(warning).toBeVisible();
+    await warning.getByRole('button', { name: 'Keep protection on' }).click();
+    await expect(warning).not.toBeVisible();
+    await expect(security).not.toBeChecked();
+    await expect(apply).toBeEnabled();
 });
 
 test('Review workspace URL redirects to My Reviews', async ({ page }) => {
