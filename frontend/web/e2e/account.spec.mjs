@@ -261,15 +261,16 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(superuserCard.getByText('Enabled', { exact: true })).toHaveCount(0);
     await expect(superuserCard.getByText(/remaining/i)).toHaveCount(0);
     await expect(superuserIndicator).toBeVisible();
-    await expect(superuserCard.getByRole('heading', { name: 'Permissions' })).toHaveCSS('text-align', 'center');
+    await expect(superuserCard.getByRole('heading', { name: 'Permissions' })).toHaveCount(0);
     const permissions = superuserCard.getByRole('group', { name: 'Permissions' });
+    await expect(permissions.getByRole('switch')).toHaveCount(1);
     await expect(permissions.getByRole('switch', { name: 'Change password' })).toBeChecked();
     await expect(permissions.getByRole('switch', { name: 'Change password' })).toBeDisabled();
-    await expect(permissions.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
-    await expect(permissions.getByRole('switch', { name: 'Generate API keys' })).toBeDisabled();
-    await expect(permissions.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
-    await expect(permissions.getByRole('switch', { name: /All operations/ })).toBeDisabled();
-    await expect(superuserCard.getByText('Allows sensitive account operations', { exact: false })).toHaveCount(0);
+    await expect(permissions.getByRole('switch', { name: 'Generate API keys' })).toHaveCount(0);
+    await expect(permissions.getByRole('switch', { name: /All operations/ })).toHaveCount(0);
+    await expect(superuserCard.getByText('Allows sensitive account operations', { exact: false })).not.toBeVisible();
+    await expect(superuserCard.locator('[class*="superuserBodyActive"]')).toHaveCount(1);
+    await expect(superuserCard.getByRole('button', { name: 'Revoke' })).toHaveCSS('opacity', '1');
     await expect(superuserCard.getByText(/superuser mode enabled/i)).toHaveCount(0);
     // A valid OTP only authorizes the explicitly selected password operation.
     const denied = await page.request.post(siteOrigin + '/api/account/keys/generate', {
@@ -289,6 +290,8 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(superuserCard.getByText(/superuser mode revoked/i)).toHaveCount(0);
     await expect(superuserIndicator).toBeHidden();
     await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeVisible();
+    await expect(superuserCard.locator('[class*="superuserBodyActive"]')).toHaveCount(0);
+    await expect(superuserCard.getByText('Allows sensitive account operations', { exact: false })).toBeVisible();
 });
 
 
