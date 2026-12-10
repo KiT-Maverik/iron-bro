@@ -296,9 +296,8 @@ test('login submit buttons require complete valid credentials in each mode', asy
     await expect(login).toBeDisabled();
 });
 
-test('OTP preview expands the same form and replaces signup with footer actions', async ({ page, request }) => {
-    await page.goto('/?otpPreview=1');
-    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+test('OTP expands the same form and replaces signup with footer actions', async ({ page, request }) => {
+    await openLogin(page);
     const dialog = page.getByRole('dialog', { name: 'Log in', exact: true });
     const email = dialog.getByLabel('Email', { exact: true });
     await email.fill('verified@example.com');
@@ -317,6 +316,6 @@ test('OTP preview expands the same form and replaces signup with footer actions'
     await expect(email).toBeEnabled();
     await expect(dialog.getByRole('link', { name: 'Sign up' })).toBeVisible();
     const stats = await (await request.get(authOrigin + '/_stats')).json();
-    expect(stats.start).toBe(0);
+    expect(stats.start).toBe(1);
     expect(stats.complete).toBe(0);
 });
