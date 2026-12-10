@@ -8,6 +8,7 @@ import { ReviewShell } from '../_components/ReviewShell';
 import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import { saveReviewProfile } from '../actions';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Review Profiles — Iron Bro', robots: { index: false, follow: false } };
@@ -201,9 +202,9 @@ export default async function ProfilesPage({
                                 defaultValue={config?.defaultSize ?? ''}
                             />
                         </label>
-                        <button type="submit" className={styles.button}>
+                        <Button type="submit" >
                             {selected ? 'Save revision' : 'Create profile'}
-                        </button>
+                        </Button>
                     </form>
                 )}
             </section>

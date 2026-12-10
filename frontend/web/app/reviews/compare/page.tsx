@@ -6,6 +6,7 @@ import { ReviewStats } from '../_components/ReviewStats';
 import { WebReviewComparison_Output_Schema, type WebReviewComparison_Output } from '@iron-bro/contracts/api';
 import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Compare reviews — Iron Bro', robots: { index: false, follow: false } };
@@ -46,7 +47,7 @@ export default async function CompareReviewsPage({
                         Later review UUID
                         <input name="right" required defaultValue={right} />
                     </label>
-                    <button className={styles.button}>Compare</button>
+                    <Button type="submit" >Compare</Button>
                 </form>
                 {failure && (
                     <p role="alert" className={styles.error}>

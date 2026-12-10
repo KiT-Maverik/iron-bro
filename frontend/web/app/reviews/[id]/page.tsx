@@ -16,6 +16,7 @@ import { AccessStatus } from '../_components/AccessStatus';
 import { SharingForm } from '../_components/SharingForm';
 import { renameReview, completeReview, requestEarlyClose } from '../actions';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Review details — Iron Bro', robots: { index: false, follow: false } };
@@ -121,9 +122,9 @@ export default async function ReviewPage({
                         Description
                         <textarea name="description" maxLength={500} defaultValue={review.description ?? ''} />
                     </label>
-                    <button className={styles.button} type="submit">
+                    <Button  type="submit">
                         Save metadata
-                    </button>
+                    </Button>
                 </form>
             </section>
             <section className={styles.panel}>
@@ -138,17 +139,17 @@ export default async function ReviewPage({
                         {canComplete && (
                             <form action={completeReview}>
                                 <input type="hidden" name="id" value={id} />
-                                <button className={styles.button}>Complete fully reported review</button>
+                                <Button type="submit" >Complete fully reported review</Button>
                             </form>
                         )}
                         <form action={requestEarlyClose}>
                             <input type="hidden" name="id" value={id} />
                             <input type="hidden" name="idempotencyKey" value={randomUUID()} />
-                            <button className={`${styles.button} ${styles.secondary}`}>
+                            <Button type="submit" variant="secondary">
                                 {confirmClose
                                     ? 'Close early despite pending reports (24h consequence)'
                                     : 'Request early close'}
-                            </button>
+                            </Button>
                         </form>
                     </div>
                 ) : (

@@ -1,3 +1,4 @@
+import { Button } from '../../_components/Button';
 import type { Metadata } from 'next';
 import { z } from 'zod';
 
@@ -28,7 +29,7 @@ export default async function AnonymizeReviewPage({
                 <form method="post" action="/api/reviews/step-up/start">
                     <input type="hidden" name="kind" value="review-anonymize" />
                     <input type="hidden" name="reviewSessionId" value={valid.data} />
-                    <button type="submit">Send one-time email confirmation to the verified owner</button>
+                    <Button type="submit">Send one-time email confirmation to the verified owner</Button>
                 </form>
             )}
         </main>

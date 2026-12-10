@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 import { buildSafeguardWithholdPrompt, type SafeguardedSignal } from './authorizationCopy';
 
 export function SecurityAuthorization({ requestId, signals }: { requestId: string; signals: SafeguardedSignal[] }) {
@@ -66,18 +67,18 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
                 </fieldset>
             </form>
             <div className={styles.actions}>
-                <button
+                <Button
                     type="button"
                     ref={authorizingRef}
                     disabled={chosen.length === 0}
-                    className={styles.button}
+                    
                     onClick={() => confirmRef.current?.showModal()}
                 >
                     I accept the risk. Authorize selected signals.
-                </button>
-                <button type="button" className={styles.button + ' ' + styles.secondary} onClick={withhold}>
+                </Button>
+                <Button type="button" variant="secondary" onClick={withhold}>
                     Thanks, Iron Bro. I&apos;d rather withhold.
-                </button>
+                </Button>
             </div>
             {copied && (
                 <p role="status" className={styles.success}>
@@ -110,16 +111,16 @@ export function SecurityAuthorization({ requestId, signals }: { requestId: strin
                     and applies only to the checked signal IDs. All others remain pending, not automatically withheld.
                 </p>
                 <div className={styles.actions}>
-                    <button
+                    <Button
                         type="button"
-                        className={styles.button + ' ' + styles.secondary}
+                        variant="secondary"
                         onClick={() => confirmRef.current?.close()}
                     >
                         Keep them private
-                    </button>
-                    <button type="submit" form="security-grant-form" className={styles.button}>
+                    </Button>
+                    <Button type="submit" form="security-grant-form" >
                         Confirm and verify my identity
-                    </button>
+                    </Button>
                 </div>
             </dialog>
         </div>

@@ -4,6 +4,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { readPortableReview, REVIEW_EXPORT_MAX_BYTES, type PortableReviewExport } from '@iron-bro/contracts/api';
 import { ReviewStats } from '../_components/ReviewStats';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 const PAGE_SIZE = 50;
 
@@ -96,9 +97,9 @@ export function OfflineReviewViewer() {
                         Or paste review JSON
                         <textarea ref={pasteRef} rows={5} placeholder="Paste an ironbro.review JSON document" />
                     </label>
-                    <button
+                    <Button
                         type="button"
-                        className={styles.button}
+                        
                         onClick={() => {
                             const value = pasteRef.current?.value ?? '';
                             if (value.trim()) load(value);
@@ -106,7 +107,7 @@ export function OfflineReviewViewer() {
                         }}
                     >
                         View pasted JSON
-                    </button>
+                    </Button>
                 </div>
                 {message && (
                     <p role="alert" className={styles.error}>
@@ -194,25 +195,25 @@ export function OfflineReviewViewer() {
                                     </table>
                                 </div>
                                 <nav className={styles.actions} aria-label="Offline check pages">
-                                    <button
+                                    <Button
                                         type="button"
-                                        className={styles.button}
+                                        
                                         disabled={page === 1}
                                         onClick={() => setPage((previous) => Math.max(1, previous - 1))}
                                     >
                                         Previous
-                                    </button>
+                                    </Button>
                                     <span aria-live="polite">
                                         Page {page} of {pages}
                                     </span>
-                                    <button
+                                    <Button
                                         type="button"
-                                        className={styles.button}
+                                        
                                         disabled={page >= pages}
                                         onClick={() => setPage((previous) => Math.min(pages, previous + 1))}
                                     >
                                         Next
-                                    </button>
+                                    </Button>
                                 </nav>
                             </>
                         )}
