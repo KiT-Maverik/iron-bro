@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { check, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table';
 import { Signals_Table } from './signal.table';
+import { privateSignalSetConstraints } from '../constants/signalSet.constraints.js';
 
 /** Premium private collections: published signals only; public curated sets remain separate. */
 export const PrivateSignalSets_Table = pgTable(
@@ -23,10 +24,10 @@ export const PrivateSignalSets_Table = pgTable(
     (table) => [
         uniqueIndex('private_sets_owner_name_uq').on(table.userId, table.name),
         index('private_sets_owner_updated_idx').on(table.userId, table.updatedAt),
-        check('private_sets_name_valid', sql`length(btrim(${table.name})) BETWEEN 1 AND 120`),
+        check('private_sets_name_valid', sql`length(btrim(${table.name})) BETWEEN ${privateSignalSetConstraints.name.minLength} AND ${privateSignalSetConstraints.name.maxLength}`),
         check(
             'private_sets_description_valid',
-            sql`${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN 1 AND 500`,
+            sql`${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN ${privateSignalSetConstraints.description.minLength} AND ${privateSignalSetConstraints.description.maxLength}`,
         ),
         check('private_sets_revision_positive', sql`${table.revision} > 0`),
     ],
