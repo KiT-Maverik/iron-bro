@@ -24,7 +24,7 @@ export default async function ProfilesPage({
         reviewWebFetch(`/api/web/profiles${params}`),
         reviewWebFetch('/api/web/access'),
     ]);
-    if (response.status === 401) redirect('/login');
+    if (response.status === 401) redirect('/?login=1');
     if (!response.ok)
         return (
             <ReviewShell title="Review Profiles">
