@@ -18,7 +18,7 @@ import {
     RegistrationFunnelDaily_Table,
     RegistrationUsedXPosts_Table,
     Users_Table,
-    ironbroProfileConstraints,
+    ironbroProfileConstraints, ironbroProfileLengthValid,
     reservedIronbroUsernames,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
@@ -46,13 +46,11 @@ const signupInput = z
         displayName: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.displayName.minLength)
-            .max(ironbroProfileConstraints.displayName.maxLength),
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
         bio: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.bio.minLength)
-            .max(ironbroProfileConstraints.bio.maxLength)
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
             .optional(),
         source: z.enum(['web', 'mcp']),
         email: z
