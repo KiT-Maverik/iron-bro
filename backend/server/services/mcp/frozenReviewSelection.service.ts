@@ -27,7 +27,7 @@ import { buildSignalPredicates } from './signalPredicates.js';
 import { buildThresholdPredicates, readPremiumThresholds } from './thresholdSelection.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
 import { resolveSelectedSignalSets } from './resolveSignalSets.js';
-import { loadReviewProfileConfig } from './reviewProfile.service.js';
+import { loadReviewProfileSelection } from './reviewProfile.service.js';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import { retryConsistentSelection } from './selectionSnapshot.js';
 import { issuanceFingerprint } from './issuanceIdempotency.js';
@@ -230,7 +230,10 @@ export async function createFrozenReviewSelection(
                     if (!savedProfile)
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
-                const config = savedProfile ? await loadReviewProfileConfig(tx as unknown as typeof db, savedProfile) : undefined;
+                const profileSelection = savedProfile
+                    ? await loadReviewProfileSelection(tx as unknown as typeof db, savedProfile)
+                    : undefined;
+                const config = profileSelection?.config;
                 // Explicit start_review batchSize wins over the shared saved batch-size default.
                 const effectiveBatchSize =
                     input.batchSize === undefined ? parseBatchSize(config?.defaultBatchSize) : batchSize;
@@ -257,9 +260,11 @@ export async function createFrozenReviewSelection(
                     throw new McpHttpError(400, 'FILTER_REQUIRED', 'Review Profile has no eligible selection filters');
 
                 const selectedSetIds = effective.setIds ?? (effective.setId ? [effective.setId] : []);
-                const { privateSetIds } = await resolveSelectedSignalSets(
-                    tx as unknown as typeof db, userId, selectedSetIds,
-                );
+                const privateSetIds = savedProfile && raw.setIds === undefined && raw.setId === undefined
+                    ? profileSelection!.privateSetIds
+                    : (await resolveSelectedSignalSets(
+                        tx as unknown as typeof db, userId, selectedSetIds,
+                    )).privateSetIds;
                 if (privateSetIds.length)
                     await requireContributionCapability(tx, userId, 'signals:use-saved-profile');
                 const thresholds = isPremium
