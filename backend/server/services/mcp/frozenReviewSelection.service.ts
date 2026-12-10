@@ -1,6 +1,7 @@
 import { and, asc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
+import { defaultReviewBatchSize, reviewBatchSizes, type ReviewBatchSize } from '@iron-bro/db/safe';
 import {
     PrivateSignalSets_Table,
     ReviewAgentAssignments_Table,
@@ -72,10 +73,10 @@ export type FrozenReviewCreated = {
 };
 
 /** Only the five canonical numeric sizes are accepted; never coerce or clamp. */
-function parseBatchSize(value: unknown): 10 | 20 | 30 | 40 | 50 {
-    const result = ReviewBatchSize_Schema.safeParse(value === undefined ? 10 : value);
+function parseBatchSize(value: unknown): ReviewBatchSize {
+    const result = ReviewBatchSize_Schema.safeParse(value === undefined ? defaultReviewBatchSize : value);
     if (!result.success)
-        throw new McpHttpError(400, 'INVALID_BATCH_SIZE', 'batchSize must be exactly 10, 20, 30, 40 or 50');
+        throw new McpHttpError(400, 'INVALID_BATCH_SIZE', `batchSize must be exactly ${reviewBatchSizes.join(', ')}`);
     return result.data;
 }
 
@@ -230,7 +231,7 @@ export async function createFrozenReviewSelection(
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
                 const config = savedProfile ? parseStoredReviewProfileConfig(savedProfile.config) : undefined;
-                // Explicit start_review batchSize wins; profile defaults are distinct from get_signals page size.
+                // Explicit start_review batchSize wins over the shared saved batch-size default.
                 const effectiveBatchSize =
                     input.batchSize === undefined ? parseBatchSize(config?.defaultBatchSize) : batchSize;
                 const defaults = config
