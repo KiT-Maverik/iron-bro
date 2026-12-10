@@ -323,3 +323,21 @@ test('previous My Iron Bro URL redirects to the renamed account route', async ({
     await page.goto('/account/iron-bro');
     await expect(page).toHaveURL(/\/account\/my-iron-bro$/);
 });
+
+test('landing and use cases share the same standard High Ground chip', async ({ page }) => {
+    await page.goto('/');
+    const flagship = page.getByRole('article').filter({
+        has: page.getByRole('heading', { name: 'One review. Multiple AI agents.' }),
+    });
+    await expect(flagship).toHaveCount(1);
+    const landingChip = flagship.getByText('The High Ground', { exact: true });
+    await expect(landingChip).toHaveAttribute('data-tone', 'premium');
+    await expect(landingChip).toHaveAttribute('data-variant', 'standard');
+
+    await page.goto('/use-cases');
+    const catalogChip = page.getByRole('article').filter({
+        has: page.getByRole('heading', { name: 'One review. Multiple AI agents.' }),
+    }).getByText('The High Ground', { exact: true });
+    await expect(catalogChip).toHaveAttribute('data-tone', 'premium');
+    await expect(catalogChip).toHaveAttribute('data-variant', 'standard');
+});
