@@ -13,8 +13,8 @@ export const OwnedSignalSet_Schema = z.object({
     description: z.string().nullable(),
     revision: z.number().int().positive(),
     visibility: OwnedSignalSetVisibility_Schema,
-    /** Owned public sets are automatically Community; private sets have no public catalog type. */
-    type: z.literal('community').nullable(),
+    /** User-owned Signal Sets are Community by editorial type, independent of visibility. */
+    type: z.literal('community'),
     slug: z.string().nullable(),
     signalIds: z.array(z.uuid()).optional(),
     createdAt: z.iso.datetime(),
