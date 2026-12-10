@@ -123,3 +123,59 @@ export async function handleAccountMutation(
         return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
     }
 }
+
+
+const reservedProfileAliases = new Set(['admin', 'api', 'system', 'support', 'ironbro']);
+const profileUpdateSchema = z
+    .object({
+        username: z
+            .string()
+            .trim()
+            .regex(/^[a-z][a-z0-9-]{2,63}$/)
+            .refine((alias) => !reservedProfileAliases.has(alias)),
+        displayName: z.string().trim().min(2).max(64),
+        bio: z.string().trim().max(500).transform((value) => value || null),
+    })
+    .strict();
+
+/** Only a verified Meatbag owner can change the public Iron Bro profile. */
+export async function handleIronbroProfileUpdate(
+    request: NextRequest,
+    deps: AccountDependencies,
+): Promise<NextResponse> {
+    if (!sameOriginForm(request)) return json({ code: 'FORBIDDEN' }, 403);
+    const token = request.cookies.get(deps.ownerCookie)?.value;
+    if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
+
+    let payload: z.output<typeof profileUpdateSchema>;
+    try {
+        const form = await parseBoundedForm(request);
+        payload = profileUpdateSchema.parse(Object.fromEntries(form));
+    } catch (error) {
+        return json({ code: 'INVALID_ARGUMENTS' }, error instanceof AuthBodyError ? error.status : 400);
+    }
+
+    try {
+        const response = await deps.backend('/api/web/owner/ironbros/profile', payload, token);
+        if (!response.ok) {
+            return json(
+                {
+                    code:
+                        response.status === 409
+                            ? 'USERNAME_UNAVAILABLE'
+                            : response.status === 401
+                              ? 'HUMAN_OWNER_REQUIRED'
+                              : response.status === 404
+                                ? 'NOT_FOUND'
+                                : response.status === 400
+                                  ? 'INVALID_ARGUMENTS'
+                                  : 'ACCOUNT_UNAVAILABLE',
+                },
+                response.status,
+            );
+        }
+        return json({ updated: true });
+    } catch {
+        return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
+    }
+}
