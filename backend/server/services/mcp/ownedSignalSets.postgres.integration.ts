@@ -158,20 +158,31 @@ test('public owned set directory does not expose a private set by its UUID', asy
 
 test('contribution restriction blocks private writes but not owner-authenticated Community publication', async () => {
     await db.insert(ContributionRestrictions_Table).values({
-        userId: otherOwner, expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        userId: otherOwner,
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
     });
     try {
         await assert.rejects(
-            saveOwnedSignalSet({
-                name: 'Restricted private ' + randomUUID().slice(0, 8),
-                description: null, visibility: 'private', signalIds: [],
-            }, otherOwner),
+            saveOwnedSignalSet(
+                {
+                    name: 'Restricted private ' + randomUUID().slice(0, 8),
+                    description: null,
+                    visibility: 'private',
+                    signalIds: [],
+                },
+                otherOwner,
+            ),
             (error: unknown) => error instanceof McpHttpError && error.status === 403,
         );
-        const publicSet = await saveOwnedSignalSet({
-            name: 'Restricted public ' + randomUUID().slice(0, 8),
-            description: null, visibility: 'public', signalIds: [],
-        }, otherOwner);
+        const publicSet = await saveOwnedSignalSet(
+            {
+                name: 'Restricted public ' + randomUUID().slice(0, 8),
+                description: null,
+                visibility: 'public',
+                signalIds: [],
+            },
+            otherOwner,
+        );
         created.push(publicSet.set.id);
         assert.equal(publicSet.set.type, 'community');
         await assert.rejects(
@@ -179,7 +190,6 @@ test('contribution restriction blocks private writes but not owner-authenticated
             (error: unknown) => error instanceof McpHttpError && error.status === 404,
         );
     } finally {
-        await db.delete(ContributionRestrictions_Table)
-            .where(eq(ContributionRestrictions_Table.userId, otherOwner));
+        await db.delete(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, otherOwner));
     }
 });
