@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { Chip } from '../../_components/Chip';
 import { Button } from '../../_components/Button';
 import { SuperuserTrigger } from './SuperuserTrigger';
-import { useSuperuser, secondsRemaining, countdownLabel, superuserScopeLabels } from './SuperuserProvider';
+import { useSuperuser, secondsRemaining, countdownLabel, compactCountdownLabel, SuperuserPermissions } from './SuperuserProvider';
 import styles from '../account.module.css';
 
 export function AccountOverview() {
-    const { access, now, elevated, previewActive, previewExpiresAt, previewScopes, busy, revoke, error, message } = useSuperuser();
+    const { access, now, elevated, previewActive, previewExpiresAt, previewScopes, busy, revoke, error } = useSuperuser();
     const restrictionRemaining = secondsRemaining(access.restrictionExpiresAt, now);
     const restricted = access.tier === 'ainakin-slopwalker' && restrictionRemaining !== 0;
     const superuserRemaining = secondsRemaining(access.superuserExpiresAt, now);
@@ -45,7 +45,7 @@ export function AccountOverview() {
                 <div className={styles.overviewCardHeading}>
                     <h2>Superuser Mode</h2>
                     <Chip variant={displayEnabled ? 'highlighted' : 'standard'} tone={displayEnabled ? 'positive' : 'neutral'}>
-                        {displayEnabled ? 'Enabled' : 'Disabled'}
+                        {displayEnabled ? compactCountdownLabel(displayRemaining ?? 0) : 'Disabled'}
                     </Chip>
                     <div className={styles.overviewHeaderAction}>
                         {displayEnabled ? (
@@ -65,22 +65,17 @@ export function AccountOverview() {
                         )}
                     </div>
                 </div>
-                <p className={styles.muted}>
-                    Allows sensitive account operations, including password and API key changes, after email verification.
-                </p>
-                {displayEnabled && (
-                    <>
-                        <p className={styles.overviewTimer} role="status">
-                            {countdownLabel(displayRemaining ?? 0)} remaining
-                        </p>
-                        <p className={styles.muted}>
-                            {'Allowed: '}
-                            {displayScopes.map((scope) => superuserScopeLabels[scope]).join(', ')}
-                        </p>
-                    </>
+                {displayEnabled ? (
+                    <div className={styles.permissions}>
+                        <h3 className={styles.permissionsHeading}>Permissions</h3>
+                        <SuperuserPermissions scopes={displayScopes} readOnly />
+                    </div>
+                ) : (
+                    <p className={styles.muted}>
+                        Allows sensitive account operations, including password and API key changes, after email verification.
+                    </p>
                 )}
                 {error && <p role="alert" className={styles.error}>{error}</p>}
-                {message && <p role="status" className={styles.success}>{message}</p>}
             </section>
         </div>
     );
