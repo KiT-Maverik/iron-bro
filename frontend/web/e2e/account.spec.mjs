@@ -214,6 +214,19 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await expect(page.getByText('Private foreign review')).toHaveCount(0);
 });
 
+test('restricted Iron Bro Mode displays warning and live restriction timer', async ({ page, request }) => {
+    await request.get(authOrigin + '/_set_restricted_mode');
+    await ownerSession(page);
+    await page.goto('/account');
+    const card = page.getByRole('region', { name: 'Iron Bro access mode' });
+    await expect(card.getByText('Ainakin Slopwalker', { exact: true })).toBeVisible();
+    await expect(card.getByText('Ah, little one, you overestimated your power.', { exact: true })).toBeVisible();
+    await expect(card.getByText('Now you can only use a limited set of Iron Bro features.', { exact: true })).toBeVisible();
+    await expect(card.getByRole('timer', { name: 'Restriction time remaining' })).toHaveText(/^\d{2}:\d{2}$/);
+    await expect(card.getByText('Good... Good, Ainakin!', { exact: true })).toHaveCount(0);
+    await expect(card.getByRole('link', { name: 'Iron Bro Force' })).toHaveCount(0);
+});
+
 test('Overview shows real account mode and server-backed five-minute Superuser Mode with revocation', async ({
     page,
     request,
