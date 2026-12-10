@@ -1,14 +1,9 @@
 import type { Metadata } from 'next';
-import { Button } from '../../../_components/Button';
-import { ButtonLink } from '../../../_components/ButtonLink';
-import { PageControls } from '../../../_components/PageControls';
 import { redirect } from 'next/navigation';
 import { WebAccess_Output_Schema } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../../_components/ReviewShell';
 import { reviewWebFetch, parseReviewWebResponse } from '../../_lib/api';
-import { ReviewProfileForm } from '../ReviewProfileForm';
-import { ReviewProfilesHowTo } from '../ReviewProfilesHowTo';
-import styles from '../../reviews.module.css';
+import { CreateReviewProfileEditor } from './CreateReviewProfileEditor';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Create Review Profile — Iron Bro', robots: { index: false, follow: false } };
@@ -26,27 +21,7 @@ export default async function CreateReviewProfilePage({
     const canEdit = access?.capabilities['review-profile:write'] === true;
     return (
         <ReviewShell>
-            <PageControls
-                right={
-                    <>
-                        <ButtonLink href="/reviews/profiles" size="sm" variant="secondary">
-                            Back
-                        </ButtonLink>
-                        <ReviewProfilesHowTo />
-                        {canEdit && (
-                            <Button type="submit" form="create-review-profile-form" size="sm">
-                                Create profile
-                            </Button>
-                        )}
-                    </>
-                }
-            />
-            {error && (
-                <p role="alert" className={styles.error}>
-                    Could not save profile. Check field values and your current contribution access.
-                </p>
-            )}
-            <ReviewProfileForm canEdit={canEdit} />
+            <CreateReviewProfileEditor canEdit={canEdit} saveError={Boolean(error)} />
         </ReviewShell>
     );
 }
