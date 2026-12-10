@@ -5,6 +5,17 @@
     padding: var(--page-content-top-gap) 0 var(--page-footer-content-gap);
     background: #090e12;
 }
+.wideContainer.wideContainer {
+    width: calc(100% - 80px);
+    max-width: none;
+    margin-inline: auto;
+}
+@media (max-width: 800px) {
+    .wideContainer.wideContainer { width: calc(100% - 42px); }
+}
+@media (max-width: 490px) {
+    .wideContainer.wideContainer { width: calc(100% - 32px); }
+}
 .layout {
     display: grid;
     grid-template-columns: minmax(205px, 260px) minmax(0, 1fr);
