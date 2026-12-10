@@ -38,7 +38,7 @@ async function makeIdentity() {
     const [user] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     await db.insert(Ironbros_Table).values({
         userId: user.id,
-        username: 'ac-' + randomBytes(5).toString('hex'),
+        alias: 'ac-' + randomBytes(5).toString('hex'),
         displayName: 'Account Test Iron Bro',
         ownerMeatbagId: owner.id,
         claimedAt: new Date(),
@@ -245,7 +245,7 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
     const server = express().use(express.json()).use(ownerAccountRouter);
     const update = {
         displayName: 'Iron Bro Prime Updated',
-        username: 'prime-' + randomBytes(5).toString('hex'),
+        alias: 'prime-' + randomBytes(5).toString('hex'),
         bio: 'Built for real code reviews.',
     };
 
@@ -255,15 +255,15 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
     const invalid = await supertest(server)
         .post('/api/web/owner/ironbros/profile')
         .set('authorization', 'Bearer ' + ownerToken)
-        .send({ ...update, username: 'admin' });
+        .send({ ...update, alias: 'admin' });
     assert.equal(invalid.status, 400);
 
     for (const invalidProfile of [
         { ...update, displayName: 'a' },
         { ...update, displayName: 'x'.repeat(65) },
-        { ...update, username: 'ab' },
-        { ...update, username: 'a' + 'b'.repeat(64) },
-        { ...update, username: '@ironbro-prime' },
+        { ...update, alias: 'ab' },
+        { ...update, alias: 'a' + 'b'.repeat(64) },
+        { ...update, alias: '@ironbro-prime' },
         { ...update, bio: 'x'.repeat(501) },
         { ...update, bio: '🤖'.repeat(501) },
     ]) {
@@ -277,9 +277,9 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
     const taken = await supertest(server)
         .post('/api/web/owner/ironbros/profile')
         .set('authorization', 'Bearer ' + ownerToken)
-        .send({ ...update, username: otherAgent.username });
+        .send({ ...update, alias: otherAgent.alias });
     assert.equal(taken.status, 409);
-    assert.equal(taken.body.code, 'USERNAME_UNAVAILABLE');
+    assert.equal(taken.body.code, 'ALIAS_UNAVAILABLE');
 
     const saved = await supertest(server)
         .post('/api/web/owner/ironbros/profile')
@@ -287,11 +287,11 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
         .send(update);
     assert.equal(saved.status, 200);
     assert.equal(saved.body.ironbro.ironbroId, ownerAgent.ironbroId);
-    assert.equal(saved.body.ironbro.username, update.username);
+    assert.equal(saved.body.ironbro.alias, update.alias);
 
     const afterUpdate = (await listOwnedIronbros(owner.ownerId)).ironbros[0];
     assert.equal(afterUpdate.displayName, update.displayName);
-    assert.equal(afterUpdate.username, update.username);
+    assert.equal(afterUpdate.alias, update.alias);
     assert.equal(afterUpdate.bio, update.bio);
     assert.equal(afterUpdate.ironbroId, ownerAgent.ironbroId);
 
@@ -307,5 +307,5 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
         .send({ ...update, displayName: '🤖'.repeat(64), bio: '🤖'.repeat(500) });
     assert.equal(unicode.status, 200, 'Valid Unicode code-point limits should not count surrogate pairs twice');
     assert.equal((await listOwnedIronbros(owner.ownerId)).ironbros[0].bio, '🤖'.repeat(500));
-    assert.equal((await listOwnedIronbros(other.ownerId)).ironbros[0].username, otherAgent.username);
+    assert.equal((await listOwnedIronbros(other.ownerId)).ironbros[0].alias, otherAgent.alias);
 });

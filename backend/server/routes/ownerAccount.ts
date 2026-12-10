@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroUsernames } from '@iron-bro/db/restricted';
+import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliass } from '@iron-bro/db/restricted';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import {
     listOwnedIronbros,
@@ -27,13 +27,13 @@ const acknowledge = z.object({ credentialId: uuid, idempotencyKey: uuid }).stric
 
 const profileUpdate = z
     .object({
-        username: z
+        alias: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.username.minLength)
-            .max(ironbroProfileConstraints.username.maxLength)
-            .regex(ironbroProfileConstraints.username.regex)
-            .refine((value) => !reservedIronbroUsernames.some((alias) => alias === value)),
+            .min(ironbroProfileConstraints.alias.minLength)
+            .max(ironbroProfileConstraints.alias.maxLength)
+            .regex(ironbroProfileConstraints.alias.regex)
+            .refine((value) => !reservedIronbroAliass.some((alias) => alias === value)),
         displayName: z
             .string()
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))

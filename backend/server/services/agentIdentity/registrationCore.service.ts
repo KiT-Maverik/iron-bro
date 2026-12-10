@@ -19,7 +19,7 @@ import {
     RegistrationUsedXPosts_Table,
     Users_Table,
     ironbroProfileConstraints, ironbroProfileLengthValid,
-    reservedIronbroUsernames,
+    reservedIronbroAliass,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
@@ -37,12 +37,12 @@ const draftInput = z
     .strict();
 const signupInput = z
     .object({
-        username: z
+        alias: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.username.minLength)
-            .max(ironbroProfileConstraints.username.maxLength)
-            .regex(ironbroProfileConstraints.username.regex),
+            .min(ironbroProfileConstraints.alias.minLength)
+            .max(ironbroProfileConstraints.alias.maxLength)
+            .regex(ironbroProfileConstraints.alias.regex),
         displayName: z
             .string()
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
@@ -277,11 +277,11 @@ export async function createRegistration(raw: unknown) {
         throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Agent registration is disabled');
     secretKey();
     const input = signupInput.parse(raw);
-    if (reservedIronbroUsernames.some((reserved) => reserved === input.username))
-        throw new McpHttpError(400, 'RESERVED_USERNAME', 'Username is reserved');
+    if (reservedIronbroAliass.some((reserved) => reserved === input.alias))
+        throw new McpHttpError(400, 'RESERVED_ALIAS', 'Alias is reserved');
     return db.transaction(async (tx) => {
         const replay = await claimReplay(tx, 'create', input.idempotencyKey, {
-            username: input.username,
+            alias: input.alias,
             displayName: input.displayName,
             bio: input.bio ?? null,
             email: input.email,
@@ -307,7 +307,7 @@ export async function createRegistration(raw: unknown) {
         const [draft] = await tx
             .insert(RegistrationDrafts_Table)
             .values({
-                username: input.username,
+                alias: input.alias,
                 displayName: input.displayName,
                 bio: input.bio ?? null,
                 source: input.source,
@@ -348,7 +348,7 @@ export async function getRegistrationStatus(raw: unknown) {
             emailStartedAt: RegistrationDrafts_Table.emailStartedAt,
             emailVerifiedAt: RegistrationDrafts_Table.emailVerifiedAt,
             xVerifiedAt: RegistrationDrafts_Table.xVerifiedAt,
-            username: RegistrationDrafts_Table.username,
+            alias: RegistrationDrafts_Table.alias,
             displayName: RegistrationDrafts_Table.displayName,
         })
         .from(RegistrationDrafts_Table)
@@ -369,7 +369,7 @@ export async function getRegistrationStatus(raw: unknown) {
             : 'email';
     return {
         phase,
-        username: draft.username,
+        alias: draft.alias,
         displayName: draft.displayName,
         expiresAt: draft.expiresAt.toISOString(),
         // Canonical public copy comes only from startRegistrationX, which records X start.
@@ -404,7 +404,7 @@ export async function getRecoverableRegistrationStatusForWeb(raw: unknown) {
         if (!owner) throw unavailable();
         return {
             phase: 'activation' as const,
-            username: row.username,
+            alias: row.alias,
             displayName: row.displayName,
             expiresAt: row.deliveryExpiresAt.toISOString(),
             verifiedEmail: owner.email,
@@ -489,7 +489,7 @@ export async function sendRegistrationEmailOtp(raw: unknown) {
                 subject: 'Verify your Iron Bro registration',
                 text:
                     'Your eight-digit code for @' +
-                    draft.row.username +
+                    draft.row.alias +
                     ' is: ' +
                     code +
                     '\nExpires in ten minutes. Ignore this email if you did not request it.',
@@ -771,7 +771,7 @@ export async function activateRegistrationForWeb(raw: unknown) {
             if (!user) throw new Error('Failed to create Iron Bro principal');
             await tx.insert(Ironbros_Table).values({
                 userId: user.id,
-                username: row.username,
+                alias: row.alias,
                 displayName: row.displayName,
                 bio: row.bio,
                 ownerMeatbagId: owner.id,
@@ -808,7 +808,7 @@ export async function activateRegistrationForWeb(raw: unknown) {
     } catch (error) {
         if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
             if ('constraint' in error && error.constraint === 'ironbros_owner_meatbag_uq') throw existingAccount();
-            throw new McpHttpError(409, 'USERNAME_TAKEN', 'Username is unavailable');
+            throw new McpHttpError(409, 'ALIAS_TAKEN', 'Alias is unavailable');
         }
         throw error;
     }

@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
-import { Ironbros_Table, ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroUsernames } from '@iron-bro/db/restricted';
+import { Ironbros_Table, ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliass } from '@iron-bro/db/restricted';
 import { db } from '../lib/postgres.js';
 import { authenticateMcpService } from './mcp/authenticateMcp.js';
 import { requireAuthClientBudget } from './authClientBudget.js';
@@ -33,11 +33,11 @@ const access = z
 const proof = access.extend({ proof: z.string().regex(/^ibproof_[A-Za-z0-9_-]{43}$/) });
 const create = z
     .object({
-        username: z
+        alias: z
             .string()
-            .min(ironbroProfileConstraints.username.minLength)
-            .max(ironbroProfileConstraints.username.maxLength)
-            .regex(ironbroProfileConstraints.username.regex),
+            .min(ironbroProfileConstraints.alias.minLength)
+            .max(ironbroProfileConstraints.alias.maxLength)
+            .regex(ironbroProfileConstraints.alias.regex),
         displayName: z
             .string()
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))
@@ -53,7 +53,7 @@ const create = z
         idempotencyKey: z.uuid(),
     })
     .strict();
-const ironbroNameCheck = z.object({ name: create.shape.username }).strict();
+const ironbroNameCheck = z.object({ name: create.shape.alias }).strict();
 const send = access.extend({ email: z.email().max(254), idempotencyKey: z.uuid() });
 const verifyEmail = access.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid() });
 const status = access.extend({
@@ -153,7 +153,7 @@ webRegistrationRouter.post(
         }
         return {
             step: state.phase,
-            username: state.username,
+            alias: state.alias,
             displayName: state.displayName,
             expiresAt: state.expiresAt,
             ...(verifiedEmail ? { verifiedEmail } : {}),
@@ -190,11 +190,11 @@ webRegistrationRouter.post(
                     throw new McpHttpError(401, 'HUMAN_OWNER_REQUIRED', 'Invalid owner session');
                 }
             }
-            if (reservedIronbroUsernames.some((reserved) => reserved === name)) return { available: false };
+            if (reservedIronbroAliass.some((reserved) => reserved === name)) return { available: false };
             const [existing] = await db
                 .select({ ownerMeatbagId: Ironbros_Table.ownerMeatbagId })
                 .from(Ironbros_Table)
-                .where(eq(Ironbros_Table.username, name))
+                .where(eq(Ironbros_Table.alias, name))
                 .limit(1);
             // This is a non-reserving hint. The unique index wins all races.
             return { available: !existing || (ownerId !== undefined && existing.ownerMeatbagId === ownerId) };

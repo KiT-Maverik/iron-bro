@@ -43,7 +43,7 @@ agentAuthRouter.post(
  */
 const registrationCreateInput = z
     .object({
-        username: agentSignupSchema.shape.username,
+        alias: agentSignupSchema.shape.alias,
         displayName: agentSignupSchema.shape.displayName,
         email: z.email().max(254).optional(),
         idempotencyKey: z.uuid(),

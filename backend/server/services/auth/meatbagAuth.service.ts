@@ -356,7 +356,7 @@ export async function ownerSnapshot(meatbagId: string) {
     const agents = await db
         .select({
             ironbroId: Ironbros_Table.userId,
-            username: Ironbros_Table.username,
+            alias: Ironbros_Table.alias,
             displayName: Ironbros_Table.displayName,
         })
         .from(Ironbros_Table)
@@ -373,7 +373,7 @@ export async function agentSnapshot(ironbroId: string) {
     const [agent] = await db
         .select({
             ironbroId: Ironbros_Table.userId,
-            username: Ironbros_Table.username,
+            alias: Ironbros_Table.alias,
             displayName: Ironbros_Table.displayName,
             claimedAt: Ironbros_Table.claimedAt,
         })
@@ -384,7 +384,7 @@ export async function agentSnapshot(ironbroId: string) {
     return {
         type: 'agent' as const,
         ironbroId: agent.ironbroId,
-        username: agent.username,
+        alias: agent.alias,
         displayName: agent.displayName,
         claimed: !!agent.claimedAt,
     };

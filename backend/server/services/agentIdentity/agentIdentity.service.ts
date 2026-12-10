@@ -8,12 +8,12 @@ import { McpHttpError } from '../mcp/mcp.errors.js';
 /** Shared input validation for the sole registration flow. */
 export const agentSignupSchema = z
     .object({
-        username: z
+        alias: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.username.minLength)
-            .max(ironbroProfileConstraints.username.maxLength)
-            .regex(ironbroProfileConstraints.username.regex),
+            .min(ironbroProfileConstraints.alias.minLength)
+            .max(ironbroProfileConstraints.alias.maxLength)
+            .regex(ironbroProfileConstraints.alias.regex),
         displayName: z
             .string()
             .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName))

@@ -51,7 +51,7 @@ export async function listOwnedIronbros(meatbagId: string) {
     const agents = await db
         .select({
             ironbroId: Ironbros_Table.userId,
-            username: Ironbros_Table.username,
+            alias: Ironbros_Table.alias,
             displayName: Ironbros_Table.displayName,
             bio: Ironbros_Table.bio,
             claimedAt: Ironbros_Table.claimedAt,
@@ -78,18 +78,18 @@ export async function listOwnedIronbros(meatbagId: string) {
     };
 }
 
-type IronbroProfileInput = { username: string; displayName: string; bio: string | null };
+type IronbroProfileInput = { alias: string; displayName: string; bio: string | null };
 
 /** Profile updates are scoped to the authenticated Meatbag; the client never chooses an Iron Bro ID. */
 export async function updateOwnedIronbroProfile(ownerId: string, input: IronbroProfileInput) {
     try {
         const [updated] = await db
             .update(Ironbros_Table)
-            .set({ username: input.username, displayName: input.displayName, bio: input.bio })
+            .set({ alias: input.alias, displayName: input.displayName, bio: input.bio })
             .where(eq(Ironbros_Table.ownerMeatbagId, ownerId))
             .returning({
                 ironbroId: Ironbros_Table.userId,
-                username: Ironbros_Table.username,
+                alias: Ironbros_Table.alias,
                 displayName: Ironbros_Table.displayName,
                 bio: Ironbros_Table.bio,
             });
@@ -98,9 +98,9 @@ export async function updateOwnedIronbroProfile(ownerId: string, input: IronbroP
     } catch (error) {
         // Database uniqueness is the final authority even under concurrent alias changes.
         const wrapped = error as { code?: string; cause?: { code?: string } };
-        // Only the username uniqueness constraint can be violated by this update.
+        // Only the alias uniqueness constraint can be violated by this update.
         if ((wrapped.cause ?? wrapped).code === '23505')
-            throw conflict('USERNAME_UNAVAILABLE', 'This alias is not available');
+            throw conflict('ALIAS_UNAVAILABLE', 'This alias is not available');
         throw error;
     }
 }
