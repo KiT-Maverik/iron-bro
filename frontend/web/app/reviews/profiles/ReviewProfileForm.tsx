@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { signalConstraints, reviewBatchSizes } from '@iron-bro/db/safe';
+import { signalConstraints, reviewBatchSizes, defaultReviewBatchSize } from '@iron-bro/db/safe';
 import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
@@ -111,7 +111,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                 <label className={styles.field}>
                                     Default batch size
                                     <select name="defaultBatchSize" defaultValue={config?.defaultBatchSize ?? ''}>
-                                        <option value="">Use review default (10)</option>
+                                        <option value="">Use review default ({defaultReviewBatchSize})</option>
                                         {reviewBatchSizes.map((size) => (
                                             <option key={size} value={size}>
                                                 {size} signals
