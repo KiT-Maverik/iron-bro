@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
+import { Chip } from '../../_components/Chip';
+import { Button } from '../../_components/Button';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import { useSuperuser, secondsRemaining, countdownLabel, superuserScopeLabels } from './SuperuserProvider';
 import styles from '../account.module.css';
-import { Button } from '../../_components/Button';
 
 export function AccountOverview() {
     const { access, now, elevated, busy, revoke, error, message } = useSuperuser();
@@ -12,52 +14,69 @@ export function AccountOverview() {
     const superuserRemaining = secondsRemaining(access.superuserExpiresAt, now);
 
     return (
-        <>
-            <div className={styles.overviewGrid}>
-                <section className={styles.overviewCard} aria-label="Iron Bro access mode">
+        <div className={styles.overviewGrid}>
+            <section className={styles.overviewCard} aria-label="Iron Bro access mode">
+                <div className={styles.overviewCardHeading}>
                     <h2>Iron Bro Mode</h2>
-                    <p className={styles.overviewMode}>
+                    <Chip
+                        variant={access.tier !== null && !restricted ? 'highlighted' : 'standard'}
+                        tone={access.tier === null ? 'neutral' : restricted ? 'free' : 'premium'}
+                        className={styles.overviewTierChip}
+                    >
                         {access.tier === null ? 'No Iron Bro yet' : restricted ? 'Ainakin Slopwalker' : 'The High Ground'}
+                    </Chip>
+                </div>
+                <p className={styles.muted}>
+                    See <Link className={styles.link} href="/use-cases">use cases</Link> to understand which operations
+                    are available in each mode.
+                </p>
+                {restricted && access.restrictionExpiresAt && (
+                    <p className={styles.overviewTimer} role="status">
+                        {restrictionRemaining === null ? 'Restriction active' : countdownLabel(restrictionRemaining) + ' remaining'}
                     </p>
-                    {restricted && access.restrictionExpiresAt && (
-                        <p className={styles.overviewTimer} role="status">
-                            {restrictionRemaining === null ? 'Restriction active' : countdownLabel(restrictionRemaining) + ' remaining'}
-                        </p>
-                    )}
-                    {access.tier === null && <p className={styles.muted}>Register an Iron Bro to see its access mode.</p>}
-                </section>
-                <section className={styles.overviewCard} aria-label="Superuser mode">
+                )}
+                {access.tier === null && <p className={styles.muted}>Register an Iron Bro to see its access mode.</p>}
+            </section>
+            <section className={styles.overviewCard} aria-label="Superuser mode">
+                <div className={styles.overviewCardHeading}>
                     <h2>Superuser Mode</h2>
-                    <p className={styles.muted}>
-                        Allows sensitive account operations, including password and API key changes, after email verification.
-                    </p>
-                    {elevated ? (
-                        <>
-                            <p className={styles.overviewTimer} role="status">
-                                Active · {countdownLabel(superuserRemaining ?? 0)} remaining
-                            </p>
-                            <p className={styles.muted}>
-                                Allowed: {access.superuserScopes.map((scope) => superuserScopeLabels[scope]).join(', ')}
-                            </p>
+                    <Chip variant={elevated ? 'highlighted' : 'standard'} tone={elevated ? 'positive' : 'neutral'}>
+                        {elevated ? 'Enabled' : 'Disabled'}
+                    </Chip>
+                    <div className={styles.overviewHeaderAction}>
+                        {elevated ? (
                             <Button
                                 type="button"
+                                size="sm"
                                 variant="danger"
                                 disabled={busy}
-                                onClick={() => void revoke()}
+                                onClick={() => revoke()}
                             >
                                 Revoke
                             </Button>
-                        </>
-                    ) : (
-                        <>
-                            <p className={styles.muted}>Inactive · requires an email code</p>
-                            <SuperuserTrigger variant="primary">Enable</SuperuserTrigger>
-                        </>
-                    )}
-                    {error && <p role="alert" className={styles.error}>{error}</p>}
-                    {message && <p role="status" className={styles.success}>{message}</p>}
-                </section>
-            </div>
-        </>
+                        ) : (
+                            <SuperuserTrigger variant="primary" className={styles.overviewHeaderButton}>
+                                Enable
+                            </SuperuserTrigger>
+                        )}
+                    </div>
+                </div>
+                <p className={styles.muted}>
+                    Allows sensitive account operations, including password and API key changes, after email verification.
+                </p>
+                {elevated && (
+                    <>
+                        <p className={styles.overviewTimer} role="status">
+                            {countdownLabel(superuserRemaining ?? 0)} remaining
+                        </p>
+                        <p className={styles.muted}>
+                            Allowed: {access.superuserScopes.map((scope) => superuserScopeLabels[scope]).join(', ')}
+                        </p>
+                    </>
+                )}
+                {error && <p role="alert" className={styles.error}>{error}</p>}
+                {message && <p role="status" className={styles.success}>{message}</p>}
+            </section>
+        </div>
     );
 }
