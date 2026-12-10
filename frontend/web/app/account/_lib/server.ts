@@ -49,20 +49,20 @@ export const keysSchema = z.object({ keys: z.array(keySchema) });
 
 export async function ownerToken() {
     const token = (await cookies()).get(OWNER_COOKIE)?.value;
-    if (!token) redirect('/login');
+    if (!token) redirect('/?login=1');
     return token;
 }
 export async function getOwner() {
     const token = await ownerToken();
     const response = await authBackend('/api/web/owner/me', undefined, token);
-    if (response.status === 401) redirect('/login');
+    if (response.status === 401) redirect('/?login=1');
     if (!response.ok) throw new Error('Owner session unavailable');
     return ownerSchema.parse(await response.json());
 }
 export async function ownerData<T extends z.ZodType>(path: string, schema: T): Promise<z.output<T>> {
     const token = await ownerToken();
     const response = await authBackend('/api/web/owner/' + path, undefined, token);
-    if (response.status === 401) redirect('/login');
+    if (response.status === 401) redirect('/?login=1');
     if (!response.ok) throw new Error('Account data unavailable');
     return schema.parse(await response.json());
 }
