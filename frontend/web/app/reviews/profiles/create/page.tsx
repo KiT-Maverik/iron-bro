@@ -7,6 +7,7 @@ import { WebAccess_Output_Schema } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../../_components/ReviewShell';
 import { reviewWebFetch, parseReviewWebResponse } from '../../_lib/api';
 import { ReviewProfileForm } from '../ReviewProfileForm';
+import { ReviewProfilesHowTo } from '../ReviewProfilesHowTo';
 import styles from '../../reviews.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -29,8 +30,9 @@ export default async function CreateReviewProfilePage({
                 right={
                     <>
                         <ButtonLink href="/reviews/profiles" size="sm" variant="secondary">
-                            Back to Review Profiles
+                            Back
                         </ButtonLink>
+                        <ReviewProfilesHowTo />
                         {canEdit && (
                             <Button type="submit" form="create-review-profile-form" size="sm">
                                 Create profile
