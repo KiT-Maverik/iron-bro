@@ -379,6 +379,41 @@ test('All operations authorizes both review settings without either Unlock contr
     await expect(retention.getByText('Anonymization settings updated')).toBeVisible();
 });
 
+test('Superuser grants survive navigation between Review Security and Account Overview', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/reviews/security');
+    const retention = page.locator('section').filter({
+        has: page.getByRole('heading', { name: 'Automatic review anonymization' }),
+    });
+    const delay = retention.getByRole('combobox', { name: 'Anonymize closed reviews after' });
+    await expect(delay).toBeDisabled();
+
+    await retention.getByRole('button', { name: 'Unlock' }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    await expect(modal.getByRole('switch', { name: 'Change review anonymization settings' })).toBeChecked();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes' }).click();
+    await expect(modal).not.toBeVisible();
+    await expect(delay).toBeEnabled();
+    await delay.selectOption('12');
+    await expect(retention.getByText('Anonymization settings updated')).toBeVisible();
+
+    await page.goto('/account');
+    const status = page.getByRole('region', { name: 'Superuser mode' });
+    await expect(status.getByRole('switch', { name: 'Change review anonymization settings' })).toBeChecked();
+    await expect(status.getByRole('button', { name: 'Revoke' })).toBeEnabled();
+
+    await page.goto('/reviews/security');
+    await expect(delay).toBeEnabled();
+    await expect(delay).toHaveValue('12');
+    await page.goto('/account');
+    await status.getByRole('button', { name: 'Revoke' }).click();
+    await expect(status.getByText('Disabled', { exact: true })).toBeVisible();
+    await page.goto('/reviews/security');
+    await expect(delay).toBeDisabled();
+});
+
 test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/my-iron-bro');
