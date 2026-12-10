@@ -55,7 +55,6 @@ export function ReviewProfileTextField({
         <label className={styles.field}>
             <FieldLabelHeader
                 label={isName ? 'Profile name' : 'Description'}
-                required={isName}
                 error={error}
                 errorId={errorId}
                 invalid={invalid}
