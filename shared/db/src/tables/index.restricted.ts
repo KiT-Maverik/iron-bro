@@ -2,7 +2,6 @@ export { Signals_Table, SignalCategory_Enum, SignalArea_Enum } from './signal.ta
 export { SignalRevisions_Table } from './signalRevision.table.js';
 export { SignalSets_Table } from './signalSet.table';
 export { SignalSetMembers_Table } from './signalSetMember.table';
-export { SignalSetStatistics_Table } from './signalSetStatistics.table';
 export { SignalProposals_Table } from './signalProposal.table';
 export { ReviewSessions_Table } from './reviewSession.table';
 export { ReviewSessionSignals_Table } from './reviewSessionSignal.table';
