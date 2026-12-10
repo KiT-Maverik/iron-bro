@@ -146,7 +146,9 @@ To inspect the Discussion UI against hardcoded example comments, open any
 `development` mode. The Discussion tab opens automatically with 83 illustrative entries across three 40-comment cursor pages, including
 multi-level replies to replies, votes, private notes, both revisions and
 deleted comments. Sort, Publication and Load more operate entirely on this
-in-memory fixture; posting, voting and moderation are disabled. A small
+in-memory fixture. Votes and Delete confirmations work locally, including
+retaining deleted comments as tombstones across page/filter changes; they
+never write to the backend. Posting and reporting remain disabled. A small
 preview label distinguishes the fixtures from real data.
 
 This mode is **opt-in and disabled in production**. Remove the query parameter

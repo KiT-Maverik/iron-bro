@@ -13,10 +13,11 @@ import type {
 } from './discussionTypes';
 import { DISCUSSION_PAGE_SIZE } from './discussionTypes';
 import { flattenDiscussionThreads } from './discussionThreads';
-import { createDiscussionDemo } from './discussionDemo';
+import { createDiscussionDemo, withDemoInteractions } from './discussionDemo';
 import { DiscussionSidebar } from './DiscussionSidebar';
 import { DiscussionCommentList } from './DiscussionCommentList';
 import { DiscussionComposer } from './DiscussionComposer';
+import { DiscussionDeleteDialog } from './DiscussionDeleteDialog';
 import catalogStyles from '../signals.module.css';
 import styles from './SignalDiscussions.module.css';
 
@@ -85,6 +86,12 @@ export function SignalDiscussions({
     const [otp, setOtp] = useState('');
     const [approval, setApproval] = useState<{ token: string; payload: CreateSignalComment_Input } | null>(null);
     const [intentKey, setIntentKey] = useState('');
+    const [pendingDelete, setPendingDelete] = useState<Comment | null>(null);
+    const [deleteError, setDeleteError] = useState('');
+    const [demoDeletedIds, setDemoDeletedIds] = useState<ReadonlySet<string>>(() => new Set());
+    const [demoVotes, setDemoVotes] = useState<ReadonlyMap<string, { score: number; myVote: -1 | 0 | 1 }>>(
+        () => new Map(),
+    );
 
     useEffect(() => {
         if (discussionDemo || !fetchInBrowser.current) return;
@@ -116,7 +123,7 @@ export function SignalDiscussions({
     function reload() {
         if (discussionDemo) {
             const firstPage = createDiscussionDemo(signalId, sort, revisionId);
-            setComments(firstPage.comments);
+            setComments(withDemoInteractions(firstPage.comments, demoDeletedIds, demoVotes));
             setCursor(firstPage.nextCursor);
             setError('');
             setLoading(false);
@@ -145,7 +152,11 @@ export function SignalDiscussions({
                   );
             setComments((prev) => {
                 const seen = new Set(prev.map((comment) => comment.id));
-                return [...prev, ...next.comments.filter((comment) => !seen.has(comment.id))];
+                const additions = next.comments.filter((comment) => !seen.has(comment.id));
+                return [
+                    ...prev,
+                    ...(discussionDemo ? withDemoInteractions(additions, demoDeletedIds, demoVotes) : additions),
+                ];
             });
             setCursor(next.nextCursor);
         } catch {
@@ -153,7 +164,7 @@ export function SignalDiscussions({
         } finally {
             setLoadingMore(false);
         }
-    }, [cursor, loadingMore, signalId, sort, revisionId, discussionDemo]);
+    }, [cursor, loadingMore, signalId, sort, revisionId, discussionDemo, demoDeletedIds, demoVotes]);
 
     const thread = useMemo(() => flattenDiscussionThreads(comments), [comments]);
     const revisionNumber = useMemo(
@@ -269,10 +280,58 @@ export function SignalDiscussions({
         }
     }
 
+    function requestDelete(comment: Comment) {
+        if (busy || !authenticated || !comment.mine || comment.deleted) return;
+        setDeleteError('');
+        setPendingDelete(comment);
+    }
+
+    function cancelDelete() {
+        if (busy) return;
+        setPendingDelete(null);
+        setDeleteError('');
+    }
+
+    async function confirmDelete() {
+        const selected = pendingDelete;
+        if (!selected || busy || !authenticated || !selected.mine || selected.deleted) return;
+        setBusy(true);
+        setDeleteError('');
+        try {
+            if (!discussionDemo) await post('delete', { commentId: selected.id });
+            else setDemoDeletedIds((previous) => new Set([...previous, selected.id]));
+            // Keep the tombstone in place so threaded replies do not disappear.
+            setComments((previous) =>
+                previous.map((comment) =>
+                    comment.id === selected.id ? { ...comment, deleted: true, content: null } : comment,
+                ),
+            );
+            setPendingDelete(null);
+        } catch (cause) {
+            setDeleteError(cause instanceof Error ? cause.message : 'Could not delete comment. Please try again.');
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    function voteComment(comment: Comment, action: 'up' | 'down' | 'clear') {
+        if (!discussionDemo) {
+            void mutate('vote', { commentId: comment.id, action });
+            return;
+        }
+        if (busy || !authenticated || comment.deleted || comment.mine || comment.visibility !== 'public') return;
+        const nextVote = action === 'up' ? 1 : action === 'down' ? -1 : 0;
+        const score = comment.score + nextVote - comment.myVote;
+        setDemoVotes((previous) => new Map(previous).set(comment.id, { score, myVote: nextVote }));
+        setComments((previous) =>
+            previous.map((entry) => (entry.id === comment.id ? { ...entry, score, myVote: nextVote } : entry)),
+        );
+    }
+
     const commentHandlers: DiscussionCommentHandlers = {
         reply: startReply,
-        vote: (comment, action) => void mutate('vote', { commentId: comment.id, action }),
-        remove: (comment) => void mutate('delete', { commentId: comment.id }),
+        vote: voteComment,
+        remove: requestDelete,
         report: (comment) => void mutate('report', { commentId: comment.id, reason: 'unsafe' }),
     };
 
@@ -281,7 +340,7 @@ export function SignalDiscussions({
         setError('');
         if (discussionDemo) {
             const page = createDiscussionDemo(signalId, value, revisionId);
-            setComments(page.comments);
+            setComments(withDemoInteractions(page.comments, demoDeletedIds, demoVotes));
             setCursor(page.nextCursor);
         } else {
             setLoading(true);
@@ -297,7 +356,7 @@ export function SignalDiscussions({
         setError('');
         if (discussionDemo) {
             const page = createDiscussionDemo(signalId, sort, value);
-            setComments(page.comments);
+            setComments(withDemoInteractions(page.comments, demoDeletedIds, demoVotes));
             setCursor(page.nextCursor);
         } else {
             setLoading(true);
@@ -323,7 +382,7 @@ export function SignalDiscussions({
             <div className={styles.discussionContent}>
                 {discussionDemo && (
                     <p className={styles.demoNote} role="status">
-                        Preview comments — development-only sample data. Posting and moderation are disabled.
+                        Preview comments — development-only sample data. Votes and deletions are simulated locally; nothing is sent to the backend.
                     </p>
                 )}
                 {error && (
@@ -391,6 +450,15 @@ export function SignalDiscussions({
                     />
                 )}
             </div>
+            {pendingDelete && (
+                <DiscussionDeleteDialog
+                    comment={pendingDelete}
+                    busy={busy}
+                    error={deleteError}
+                    onConfirm={() => void confirmDelete()}
+                    onCancel={cancelDelete}
+                />
+            )}
         </section>
     );
 }

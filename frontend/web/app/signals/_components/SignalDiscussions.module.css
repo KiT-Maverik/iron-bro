@@ -126,28 +126,153 @@
     border-color: #c2fa89;
     background: #345e2d;
 }
-/* Icon-only owner action: no fill or outline, anchored at the card's bottom-right. */
-.actions button.deleteAction {
+/* Voting is inline, link-like; reply and delete are paired at the right. */
+.commentActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    min-height: 34px;
+}
+.voteActions,
+.commentRightActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+.commentRightActions {
+    margin-inline-start: auto;
+}
+.commentScore {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-inline-end: 6px;
+    color: #d5f4c5;
+    font-size: 13px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+.commentScore svg {
+    width: 17px;
+    height: 17px;
+    color: #9cb18e;
+}
+.commentActions button {
+    border: 1px solid #3e573c;
+    border-radius: 6px;
+    padding: 7px 11px;
+    background: #203225;
+    color: #d5f4c5;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.commentActions button:hover:not(:disabled) {
+    background: #284e2a;
+}
+.commentActions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.commentActions button.voteLink {
+    padding: 5px 3px;
+    border: 0;
+    background: transparent;
+    color: #aeca9e;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+}
+.commentActions button.voteLink:hover:not(:disabled),
+.commentActions button.voteLink[aria-pressed='true'] {
+    border: 0;
+    background: transparent;
+    color: #c2fa89;
+    text-decoration-color: currentColor;
+}
+.commentActions button.deleteAction {
     display: inline-grid;
     place-items: center;
     width: 34px;
     height: 34px;
     min-width: 34px;
-    margin-inline-start: auto;
     padding: 6px;
-    border: 0;
+    border: 1px solid #3e573c;
     border-radius: 6px;
-    background: transparent;
-    color: #83958a;
+    background: #203225;
+    color: #d5f4c5;
 }
-.actions button.deleteAction svg {
-    width: 18px;
-    height: 18px;
+.commentActions button.deleteAction svg {
+    width: 17px;
+    height: 17px;
 }
-.actions button.deleteAction:hover:not(:disabled) {
-    border: 0;
-    background: transparent;
-    color: #ffc4bb;
+.commentActions button.deleteAction:hover:not(:disabled) {
+    border-color: #a26b65;
+    background: #422b2b;
+    color: #ffccc4;
+}
+/* Native dialog provides focus trapping, Escape behavior and an inert backdrop. */
+.deleteDialog {
+    box-sizing: border-box;
+    width: min(420px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: 24px;
+    border: 1px solid #536c50;
+    border-radius: 10px;
+    background: #111a1d;
+    color: #e8f5e4;
+    box-shadow: 0 22px 76px rgba(0, 0, 0, 0.6);
+}
+.deleteDialog::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+}
+.deleteDialog h2 {
+    margin: 0 0 12px;
+    font-size: 19px;
+    font-weight: 650;
+}
+.deleteDialog p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #bdcdb9;
+}
+.deleteError {
+    margin-top: 12px !important;
+    color: #ffb5a8 !important;
+}
+.deleteDialogActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+.deleteDialogActions button {
+    padding: 9px 14px;
+    border: 1px solid #465746;
+    border-radius: 7px;
+    background: #203225;
+    color: #e8f5e4;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.deleteDialogActions button.deleteConfirm {
+    border-color: #a26b65;
+    background: #422b2b;
+    color: #ffccc4;
+}
+.deleteDialogActions button:hover:not(:disabled) {
+    filter: brightness(1.2);
+}
+.deleteDialogActions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 .composer {
     display: grid;

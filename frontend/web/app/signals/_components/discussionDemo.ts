@@ -3,6 +3,24 @@ import { DISCUSSION_PAGE_SIZE } from './discussionTypes';
 
 type Comment = DiscussionComment;
 
+type PreviewVote = { score: number; myVote: -1 | 0 | 1 };
+
+/** Overlay local demo interactions onto any cursor page without mutating fixtures. */
+export function withDemoInteractions(
+    items: readonly Comment[],
+    deletedIds: ReadonlySet<string>,
+    votes: ReadonlyMap<string, PreviewVote>,
+): Comment[] {
+    return items.map((comment) => {
+        const vote = votes.get(comment.id);
+        return {
+            ...comment,
+            ...(vote ? { score: vote.score, myVote: vote.myVote } : {}),
+            ...(deletedIds.has(comment.id) ? { deleted: true, content: null } : {}),
+        };
+    });
+}
+
 /**
  * Visual-only fixtures for the signal Discussion tab. The server enables them
  * only for ?discussionDemo=1 in development; interactions never hit the backend.

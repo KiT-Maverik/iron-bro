@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createDiscussionDemo } from '../_components/discussionDemo';
+import { createDiscussionDemo, withDemoInteractions } from '../_components/discussionDemo';
 import { flattenDiscussionThreads } from '../_components/discussionThreads';
 import { DISCUSSION_PAGE_SIZE } from '../_components/discussionTypes';
 
@@ -90,4 +90,29 @@ test('standalone orphan replies are still rendered when parents are on another p
     const flat = flattenDiscussionThreads(page.comments);
     assert.equal(flat.length, page.comments.length);
     assert.equal(new Set(flat.map((entry) => entry.comment.id)).size, flat.length);
+});
+
+test('preview deletion and voting overlay apply across pages without mutating fixtures', () => {
+    const initial = readAll().flatMap((page) => page.comments);
+    const own = initial.find((comment) => comment.mine && !comment.deleted);
+    const votable = initial.find((comment) => !comment.mine && !comment.deleted && comment.visibility === 'public');
+    assert.ok(own);
+    assert.ok(votable);
+
+    const deletedIds = new Set([own.id]);
+    const updatedVote = { score: votable.score + 1 - votable.myVote, myVote: 1 as const };
+    const votes = new Map([[votable.id, updatedVote]]);
+    const updated = withDemoInteractions(initial, deletedIds, votes);
+
+    assert.equal(updated.find((comment) => comment.id === own.id)?.deleted, true);
+    assert.equal(updated.find((comment) => comment.id === own.id)?.content, null);
+    assert.equal(updated.find((comment) => comment.id === votable.id)?.score, updatedVote.score);
+    assert.equal(updated.find((comment) => comment.id === votable.id)?.myVote, 1);
+    assert.equal(own.deleted, false, 'fixture is never modified');
+    assert.equal(votable.score, initial.find((comment) => comment.id === votable.id)?.score);
+
+    const anotherOrder = readAll('oldest').flatMap((page) => page.comments);
+    const afterSort = withDemoInteractions(anotherOrder, deletedIds, votes);
+    assert.equal(afterSort.find((comment) => comment.id === own.id)?.deleted, true);
+    assert.equal(afterSort.find((comment) => comment.id === votable.id)?.myVote, 1);
 });
