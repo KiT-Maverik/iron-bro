@@ -16,14 +16,6 @@ const startUrl = '/api/auth/modal-otp/start';
 const completeUrl = '/api/auth/modal-otp/complete';
 const RESEND_COOLDOWN_MS = 60_000;
 
-// Explicit local UI preview; never creates a session or calls OTP endpoints.
-function isOtpPreview(): boolean {
-    return (
-        (process.env.NODE_ENV === 'development' || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) &&
-        new URLSearchParams(window.location.search).get('otpPreview') === '1'
-    );
-}
-
 function failureMessage(code: string | undefined, operation: 'start' | 'complete'): string {
     if (code === 'RATE_LIMITED') return 'Too many requests. Please try again later.';
     if (code === 'INVALID_OR_EXPIRED_CODE') return 'The code is incorrect or expired. Try again or request a new one.';
@@ -239,17 +231,6 @@ export function HeaderAuthControls({
 
     const sendCode = async () => {
         if (inFlight.current || Date.now() < cooldownUntil) return;
-        if (isOtpPreview()) {
-            const now = Date.now();
-            setClock(now);
-            setChallengeId('');
-            setExpiresAt(now + 5 * 60_000);
-            setCode('');
-            setPhase('code');
-            setCooldownUntil(now + RESEND_COOLDOWN_MS);
-            setError('');
-            return;
-        }
         inFlight.current = true; // synchronous guard against double-clicks
         setBusy(true);
         setError('');
@@ -287,10 +268,6 @@ export function HeaderAuthControls({
 
     const verifyCode = async () => {
         if (inFlight.current) return;
-        if (isOtpPreview()) {
-            setError('Local preview only. No authentication request was sent.');
-            return;
-        }
         if (Date.now() >= expiresAt) {
             setError('This code has expired. Request a new one.');
             return;
