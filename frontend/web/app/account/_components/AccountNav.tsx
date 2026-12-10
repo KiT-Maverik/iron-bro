@@ -8,6 +8,7 @@ const groups = [
         heading: 'My Account',
         links: [
             ['/account/ironbros', 'My Iron Bro'],
+            ['/reviews/sets', 'Signal Sets'],
             ['/account/api-keys', 'API Keys'],
             ['/account/security', 'Security'],
         ],
@@ -18,7 +19,6 @@ const groups = [
             ['/account/reviews', 'My Reviews'],
             ['/reviews', 'Review workspace'],
             ['/reviews/profiles', 'Review Profiles'],
-            ['/reviews/sets', 'Private Sets'],
             ['/reviews/compare', 'Compare reviews'],
             ['/reviews/viewer', 'Offline viewer'],
             ['/reviews/privacy', 'Privacy'],
