@@ -238,7 +238,14 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
     await modal.getByRole('switch', { name: 'Change password' }).check();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
-    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    const sendCodeButton = modal.getByRole('button', { name: 'Send Confirmation Code' });
+    await expect(sendCodeButton).toHaveAttribute('type', 'button');
+    await sendCodeButton.click();
+    const confirmButton = modal.getByRole('button', { name: 'Enable for five minutes', exact: true });
+    await expect(confirmButton).toHaveAttribute('type', 'button');
+    await expect(modal.getByLabel('Confirmation code')).toBeVisible();
+    await expect(modal).toBeVisible();
+    expect((await stats(request)).stepup).toBe(0);
     const cancelRect = await modal.getByRole('button', { name: 'Cancel' }).boundingBox();
     const confirmRect = await modal.getByRole('button', { name: 'Enable for five minutes', exact: true }).boundingBox();
     expect(cancelRect && confirmRect).toBeTruthy();
