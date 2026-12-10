@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
-import { Ironbros_Table, ironbroProfileConstraints, reservedIronbroUsernames } from '@iron-bro/db/restricted';
+import { Ironbros_Table, ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroUsernames } from '@iron-bro/db/restricted';
 import { db } from '../lib/postgres.js';
 import { authenticateMcpService } from './mcp/authenticateMcp.js';
 import { requireAuthClientBudget } from './authClientBudget.js';
@@ -41,13 +41,11 @@ const create = z
         displayName: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.displayName.minLength)
-            .max(ironbroProfileConstraints.displayName.maxLength),
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
         bio: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.bio.minLength)
-            .max(ironbroProfileConstraints.bio.maxLength)
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
             .optional(),
         email: z.email().max(254),
         idempotencyKey: z.uuid(),
