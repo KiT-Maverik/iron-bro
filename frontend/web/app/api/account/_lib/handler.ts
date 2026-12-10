@@ -149,43 +149,6 @@ const profileUpdateSchema = z
     })
     .strict();
 
-const aliasAvailabilityQuery = z
-    .object({
-        username: z
-            .string()
-            .min(ironbroProfileConstraints.username.minLength)
-            .max(ironbroProfileConstraints.username.maxLength)
-            .regex(ironbroProfileConstraints.username.regex),
-    })
-    .strict();
-
-/** Read-only, owner-authenticated availability hint; uniqueness is rechecked by the database on save. */
-export async function handleIronbroAliasAvailability(
-    request: NextRequest,
-    deps: AccountDependencies,
-): Promise<NextResponse> {
-    const token = request.cookies.get(deps.ownerCookie)?.value;
-    if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
-
-    const parsed = aliasAvailabilityQuery.safeParse(Object.fromEntries(request.nextUrl.searchParams));
-    if (!parsed.success) return json({ code: 'INVALID_ARGUMENTS' }, 400);
-    const username = parsed.data.username;
-    if (reservedIronbroUsernames.some((reserved) => reserved === username)) return json({ available: false });
-
-    try {
-        const response = await deps.backend(
-            '/api/web/owner/ironbros/alias-availability?username=' + encodeURIComponent(username),
-            undefined,
-            token,
-        );
-        if (!response.ok) return json({ code: 'ACCOUNT_UNAVAILABLE' }, response.status);
-        const result = z.object({ available: z.boolean() }).strict().parse(await response.json());
-        return json(result);
-    } catch {
-        return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
-    }
-}
-
 /** Only a verified Meatbag owner can change the public Iron Bro profile. */
 export async function handleIronbroProfileUpdate(
     request: NextRequest,
