@@ -1,5 +1,5 @@
 import { and, eq, gt, sql } from 'drizzle-orm';
-import { ReviewProfiles_Table, ReviewProfileSets_Table, Subscriptions_Table, technologyFacetKeys } from '@iron-bro/db/restricted';
+import { ReviewProfiles_Table, ReviewProfileSets_Table, SignalSets_Table, PrivateSignalSets_Table, Subscriptions_Table, technologyFacetKeys } from '@iron-bro/db/restricted';
 import type { ReviewProfile_Select, ReviewProfileConfig } from '@iron-bro/db/safe';
 import type {
     GetReviewProfiles_Input,
@@ -161,4 +161,19 @@ export async function saveReviewProfile(
         const config = reviewProfileConfigFromRow(saved, [...setIds].sort());
         return { profile: toProfile(saved, config) } satisfies SaveReviewProfile_Output;
     });
+}
+
+/** Name lookup for the owner-only profile picker. IDs are stored, not display labels. */
+export async function listReviewProfileSetOptions(userId: string) {
+    const [curated, owned] = await Promise.all([
+        db.select({ id: SignalSets_Table.id, name: SignalSets_Table.name }).from(SignalSets_Table),
+        db.select({ id: PrivateSignalSets_Table.id, name: PrivateSignalSets_Table.name })
+            .from(PrivateSignalSets_Table).where(eq(PrivateSignalSets_Table.userId, userId)),
+    ]);
+    return {
+        sets: [
+            ...curated.map((set) => ({ ...set, source: 'public' as const })),
+            ...owned.map((set) => ({ ...set, source: 'private' as const })),
+        ].sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source)),
+    };
 }
