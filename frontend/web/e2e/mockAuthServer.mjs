@@ -66,6 +66,8 @@ let steppedUp = false;
 let stepupExpiresAt = null;
 let stepupScopes = [];
 let pendingScopes = [];
+let ownerTier = 'the-high-ground';
+let ownerRestrictionExpiresAt = null;
 const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke'];
 let passwordEnabled = false;
 let loggedOut = false;
@@ -110,12 +112,20 @@ const server = createServer(async (req, res) => {
         stepupExpiresAt = null;
         stepupScopes = [];
         pendingScopes = [];
+        ownerTier = 'the-high-ground';
+        ownerRestrictionExpiresAt = null;
         passwordEnabled = false;
         loggedOut = false;
         counts = { start: 0, complete: 0, rejected: 0, keyRequests: [], keyCreates: 0, stepup: 0, revoked: 0 };
         return respond(res, 200, { reset: true });
     }
     if (req.url === '/_stats') return respond(res, 200, counts);
+    // Browser-test-only fixture: exercise the restricted Iron Bro Mode card.
+    if (req.url === '/_set_restricted_mode') {
+        ownerTier = 'ainakin-slopwalker';
+        ownerRestrictionExpiresAt = new Date(Date.now() + 120_000).toISOString();
+        return respond(res, 200, { tier: ownerTier, restrictionExpiresAt: ownerRestrictionExpiresAt });
+    }
     if (req.url?.startsWith('/_reset_registration')) {
         const url = new URL(req.url, 'http://127.0.0.1:' + port);
         registration = newRegistration(url.searchParams.get('phase') ?? 'email');
@@ -137,8 +147,8 @@ const server = createServer(async (req, res) => {
     if (req.url === '/api/web/owner/access') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
         return respond(res, 200, {
-            tier: 'the-high-ground',
-            restrictionExpiresAt: null,
+            tier: ownerTier,
+            restrictionExpiresAt: ownerRestrictionExpiresAt,
             superuserExpiresAt: stepupExpiresAt && Date.parse(stepupExpiresAt) > Date.now() ? stepupExpiresAt : null,
             superuserScopes: stepupExpiresAt && Date.parse(stepupExpiresAt) > Date.now() ? stepupScopes : [],
         });
