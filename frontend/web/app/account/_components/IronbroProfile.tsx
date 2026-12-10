@@ -175,7 +175,11 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                             <span className={styles.profileFieldHeading}>
                                 <span>Alias</span>
                                 {aliasValidation.error && (
-                                    <span id="ironbro-alias-error" role="status">: {aliasValidation.error}</span>
+                                    <span id="ironbro-alias-error" role="status">
+                                        {aliasValidation.error === 'Alias is taken'
+                                            ? ' is taken'
+                                            : ': ' + aliasValidation.error}
+                                    </span>
                                 )}
                             </span>
                             <CharacterCounter
