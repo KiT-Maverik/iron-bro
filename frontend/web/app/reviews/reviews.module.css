@@ -445,6 +445,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
 }
 .safeguardHeading h2 {
@@ -456,6 +457,7 @@
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 10px;
+    margin-left: auto;
 }
 .safeguardHeading button {
     flex-shrink: 0;
