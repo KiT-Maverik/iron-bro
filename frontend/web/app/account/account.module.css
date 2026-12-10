@@ -246,23 +246,6 @@
 .profileDialog .field textarea {
     max-width: none;
 }
-.profileFieldHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    font-weight: 600;
-}
-.profileFieldHeading {
-    display: inline-flex;
-    flex-wrap: wrap;
-    min-width: 0;
-    align-items: baseline;
-}
-
-.profileFieldInvalid .profileFieldHeader {
-    color: #ff9b94;
-}
 .profileDialog .profileFieldInvalid input,
 .profileDialog .profileFieldInvalid textarea {
     border-color: #dc776c;
