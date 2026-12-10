@@ -78,7 +78,6 @@ export async function listOwnedIronbros(meatbagId: string) {
     };
 }
 
-async function assertOwnership(ownerId: string, ironbroId: string) {
 type IronbroProfileInput = { username: string; displayName: string; bio: string | null };
 
 /** Profile updates are scoped to the authenticated Meatbag; the client never chooses an Iron Bro ID. */
@@ -106,7 +105,7 @@ export async function updateOwnedIronbroProfile(ownerId: string, input: IronbroP
     }
 }
 
-
+async function assertOwnership(ownerId: string, ironbroId: string) {
     const [owned] = await db
         .select({ userId: Ironbros_Table.userId })
         .from(Ironbros_Table)
