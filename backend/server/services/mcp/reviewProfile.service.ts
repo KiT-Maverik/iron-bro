@@ -116,7 +116,7 @@ export async function getReviewProfiles(
                     ? await loadReviewProfileConfig(tx as unknown as typeof db, row)
                     : undefined))),
         } satisfies GetReviewProfiles_Output;
-    }, { isolationLevel: 'repeatable read', readOnly: true });
+    }, { isolationLevel: 'repeatable read' });
 }
 
 export async function saveReviewProfile(
