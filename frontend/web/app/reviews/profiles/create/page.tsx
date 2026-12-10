@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Button } from '../../../_components/Button';
 import { ButtonLink } from '../../../_components/ButtonLink';
 import { PageControls } from '../../../_components/PageControls';
 import { redirect } from 'next/navigation';
@@ -26,9 +27,16 @@ export default async function CreateReviewProfilePage({
         <ReviewShell>
             <PageControls
                 right={
-                    <ButtonLink href="/reviews/profiles" size="sm" variant="secondary">
-                        Back to Review Profiles
-                    </ButtonLink>
+                    <>
+                        {canEdit && (
+                            <Button type="submit" form="create-review-profile-form" size="sm">
+                                Create profile
+                            </Button>
+                        )}
+                        <ButtonLink href="/reviews/profiles" size="sm" variant="secondary">
+                            Back to Review Profiles
+                        </ButtonLink>
+                    </>
                 }
             />
             {error && (
