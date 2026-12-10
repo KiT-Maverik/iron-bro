@@ -116,7 +116,7 @@ async function assertOwnership(ownerId: string, ironbroId: string) {
 
 /** UUID cursor is resolved only inside the same owner scope: no cross-owner metadata oracle. */
 export type OwnedReviewHistoryOptions = {
-    onlyOpen?: boolean;
+    status?: 'open' | 'completed' | 'cancelled';
     sortBy?: 'created' | 'name';
     order?: 'asc' | 'desc';
 };
@@ -185,7 +185,7 @@ export async function listOwnedReviews(
             and(
                 eq(Ironbros_Table.ownerMeatbagId, meatbagId),
                 ...(ironbroId ? [eq(ReviewSessions_Table.userId, ironbroId)] : []),
-                ...(options.onlyOpen ? [eq(ReviewSessions_Table.status, 'open')] : []),
+                ...(options.status ? [eq(ReviewSessions_Table.status, options.status)] : []),
                 ...(boundary && sortCompare && sortEqual && idCompare
                     ? [or(sortCompare, and(sortEqual, idCompare))]
                     : []),

@@ -14,7 +14,7 @@ import historyStyles from './ReviewHistory.module.css';
 type HistorySearchParams = Promise<{
     cursor?: string;
     trail?: string;
-    onlyOpen?: string;
+    status?: string;
     sortBy?: string;
     order?: string;
 }>;
@@ -23,7 +23,7 @@ export default async function AccountReviewsPage({ searchParams }: { searchParam
     const state = parseReviewHistoryQuery(await searchParams);
     const request = new URLSearchParams();
     if (state.cursor) request.set('cursor', state.cursor);
-    if (state.onlyOpen) request.set('onlyOpen', 'true');
+    if (state.status !== 'all') request.set('status', state.status);
     request.set('sortBy', state.sortBy);
     request.set('order', state.order);
 
@@ -40,7 +40,7 @@ export default async function AccountReviewsPage({ searchParams }: { searchParam
         <section className={styles.panel}>
             <div className={historyStyles.header}>
                 <h2>Review history</h2>
-                <ReviewHistoryControls onlyOpen={state.onlyOpen} sortBy={state.sortBy} order={state.order} />
+                <ReviewHistoryControls status={state.status} sortBy={state.sortBy} order={state.order} />
             </div>
             <p className={historyStyles.workspaceLink}>
                 <Link className={styles.link} href="/reviews">
@@ -67,7 +67,10 @@ export default async function AccountReviewsPage({ searchParams }: { searchParam
                 </ul>
             ) : (
                 <EmptyState
-                    message={state.onlyOpen ? 'No open reviews' : hasPrevious ? 'No reviews on this page' : 'No reviews yet'}
+                    message={hasPrevious ? 'No reviews on this page'
+                        : state.status === 'completed' ? 'No completed reviews'
+                        : state.status === 'cancelled' ? 'No cancelled reviews'
+                        : state.status === 'open' ? 'No open reviews' : 'No reviews yet'}
                 />
             )}
             {(hasPrevious || hasNext) && (

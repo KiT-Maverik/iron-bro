@@ -22,7 +22,7 @@ const uuid = z.uuid();
 const query = z.object({ ironbroId: uuid.optional() }).strict();
 const historyQuery = query.extend({
     cursor: uuid.optional(),
-    onlyOpen: z.enum(['true']).optional(),
+    status: z.enum(['open', 'completed', 'cancelled']).optional(),
     sortBy: z.enum(['created', 'name']).optional(),
     order: z.enum(['asc', 'desc']).optional(),
 }).strict();
@@ -92,7 +92,7 @@ ownerAccountRouter.get(
     endpoint(async (req) => {
         const input = historyQuery.parse(req.query);
         return listOwnedReviews(owner(req), input.ironbroId, input.cursor, {
-            onlyOpen: input.onlyOpen === 'true',
+            status: input.status,
             sortBy: input.sortBy,
             order: input.order,
         });

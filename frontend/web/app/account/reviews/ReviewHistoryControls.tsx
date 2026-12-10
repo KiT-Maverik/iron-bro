@@ -18,16 +18,20 @@ export function ReviewHistoryControls(filters: ReviewHistoryFilters) {
 
     return (
         <div className={styles.controls} aria-label="Review history controls">
-            <label className={styles.onlyOpen}>
-                <input
-                    className={styles.switch}
-                    type="checkbox"
-                    role="switch"
-                    checked={filters.onlyOpen}
+            <label className={styles.statusControls} htmlFor="review-history-status">
+                <span>Show</span>
+                <select
+                    id="review-history-status"
+                    className={styles.select}
+                    value={filters.status}
                     disabled={pending}
-                    onChange={(event) => change({ onlyOpen: event.currentTarget.checked })}
-                />
-                <span>Only open</span>
+                    onChange={(event) => change({ status: event.currentTarget.value as ReviewHistoryFilters['status'] })}
+                >
+                    <option value="all">All</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                    <option value="open">Open</option>
+                </select>
             </label>
             <div className={styles.sortControls}>
                 <label htmlFor="review-history-sort">Sort by</label>

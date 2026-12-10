@@ -75,8 +75,19 @@ test('review history filters before pagination, supports name/date ASC/DESC and 
     assert.equal(second.nextCursor, null);
     assert.equal(new Set([...first.reviews, ...second.reviews].map((row) => row.reviewSessionId)).size, 54);
 
-    const onlyOpen = await listOwnedReviews(a.owner, undefined, undefined, { onlyOpen: true });
+    const onlyOpen = await listOwnedReviews(a.owner, undefined, undefined, { status: 'open' });
     assert.deepEqual(onlyOpen.reviews.map((r) => r.reviewSessionId), [open.id]);
+
+    const completedFirst = await listOwnedReviews(a.owner, undefined, undefined, { status: 'completed' });
+    assert.equal(completedFirst.reviews.length, 50);
+    assert.ok(completedFirst.reviews.every((r) => r.status === 'completed'));
+    const completedNext = await listOwnedReviews(a.owner, undefined, completedFirst.nextCursor!, { status: 'completed' });
+    assert.equal(completedNext.reviews.length, 3);
+    assert.equal(completedNext.nextCursor, null);
+
+    const cancelledEmpty = await listOwnedReviews(a.owner, undefined, undefined, { status: 'cancelled' });
+    assert.deepEqual(cancelledEmpty.reviews, []);
+    assert.equal(cancelledEmpty.nextCursor, null);
 
     const nameAsc = await listOwnedReviews(a.owner, undefined, undefined, { sortBy: 'name', order: 'asc' });
     assert.equal(nameAsc.reviews[0]?.name, 'Item 000');
