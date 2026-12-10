@@ -33,7 +33,7 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
         setBusy(true);
         setError(null);
         try {
-            const response = await fetch('/api/auth/owner/ironbro-profile', {
+            const response = await fetch('/api/account/ironbros/profile', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: new URLSearchParams({ displayName, username, bio }),
