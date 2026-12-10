@@ -248,6 +248,8 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                             <input
                                 name="code"
                                 value={code}
+                                aria-invalid={Boolean(modalError)}
+                                aria-describedby={modalError ? 'superuser-dialog-error' : undefined}
                                 onChange={(event) => setCode(event.target.value)}
                                 inputMode="numeric"
                                 autoComplete="one-time-code"
@@ -257,27 +259,32 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                                 required
                             />
                         </label>
-                        {error && <p role="alert" className={styles.error}>{error}</p>}
-                        <div className={styles.actions}>
-                            <Button type="submit"  disabled={busy || !/^[0-9]{8}$/.test(code)}>
-                                {busy ? 'Verifying…' : 'Enable'}
-                            </Button>
+                        <ModalError id="superuser-dialog-error" message={modalError} closing={errorClosing} />
+                        <ModalActions>
                             <Button type="button" variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
                                 Cancel
                             </Button>
-                        </div>
+                            <Button type="submit" loading={busy} disabled={busy || modalErrorLocked || !/^[0-9]{8}$/.test(code)}>
+                                Enable
+                            </Button>
+                        </ModalActions>
                     </form>
                 ) : (
-                    <div>
-                        {error && <p role="alert" className={styles.error}>{error}</p>}
-                        <div className={styles.actions}>
-                            <Button type="button"  disabled={busy || selectedScopes.length === 0} onClick={() => void sendCode()}>
-                                {busy ? 'Sending…' : 'Send confirmation code'}
-                            </Button>
+                    <div className={styles.superuserRequest}>
+                        <ModalError id="superuser-dialog-error" message={modalError} closing={errorClosing} />
+                        <ModalActions>
                             <Button type="button" variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
                                 Cancel
                             </Button>
-                        </div>
+                            <Button
+                                type="button"
+                                loading={busy}
+                                disabled={busy || modalErrorLocked || selectedScopes.length === 0}
+                                onClick={() => sendCode()}
+                            >
+                                Send confirmation code
+                            </Button>
+                        </ModalActions>
                     </div>
                 )}
             </ModalDialog>
