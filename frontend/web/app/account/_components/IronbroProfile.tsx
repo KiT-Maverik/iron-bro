@@ -2,23 +2,20 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-    ironbroProfileConstraints,
-    ironbroProfileTextLength,
-} from '@iron-bro/db/safe';
+import { ironbroProfileConstraints, ironbroProfileTextLength } from '@iron-bro/db/safe';
 import type { z } from 'zod';
 import type { agentSchema } from '../_lib/server';
 import { ModalDialog } from '../../_components/ModalDialog';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import { aliasFeedback, bioFeedback, displayNameFeedback } from '../_lib/profileValidation';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 type Agent = z.infer<typeof agentSchema>;
 
 export function IronbroProfile({ agent }: { agent: Agent }) {
     const router = useRouter();
     const dialog = useRef<HTMLDialogElement>(null);
-    const nameInput = useRef<HTMLInputElement>(null);
     const [displayName, setDisplayName] = useState(agent.displayName);
     const [alias, setAlias] = useState(agent.alias);
     const [bio, setBio] = useState(agent.bio ?? '');
@@ -61,8 +58,10 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                     const result: unknown = await response.json();
                     if (
                         !controller.signal.aborted &&
-                        typeof result === 'object' && result !== null &&
-                        'available' in result && typeof result.available === 'boolean'
+                        typeof result === 'object' &&
+                        result !== null &&
+                        'available' in result &&
+                        typeof result.available === 'boolean'
                     ) {
                         setAliasAvailability({ alias, available: result.available });
                     }
@@ -85,7 +84,6 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
         setAliasAvailability(null);
         setEditing(true);
         dialog.current?.showModal();
-        nameInput.current?.focus();
     }
 
     async function save(event: FormEvent<HTMLFormElement>) {
@@ -134,9 +132,9 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                             @{agent.alias} · {agent.claimed ? 'Verified' : 'Unclaimed'}
                         </p>
                     </div>
-                    <button className={styles.button + ' ' + styles.buttonSecondary} type="button" onClick={openEdit}>
+                    <Button variant="secondary" type="button" onClick={openEdit}>
                         Edit
-                    </button>
+                    </Button>
                 </div>
                 {agent.bio && <p className={styles.profileBio}>{agent.bio}</p>}
             </section>
@@ -161,7 +159,6 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                             maximum={limits.displayName.maxLength}
                         />
                         <input
-                            ref={nameInput}
                             name="displayName"
                             value={displayName}
                             onChange={(event) => setDisplayName(event.target.value)}
@@ -181,7 +178,9 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                             maximum={limits.alias.maxLength}
                         />
                         <span className={styles.profileAliasField}>
-                            <span className={styles.profileAliasPrefix} aria-hidden="true">@</span>
+                            <span className={styles.profileAliasPrefix} aria-hidden="true">
+                                @
+                            </span>
                             <input
                                 name="alias"
                                 value={alias}
@@ -219,17 +218,17 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                         </p>
                     )}
                     <div className={styles.profileDialogActions}>
-                        <button
+                        <Button
                             type="button"
-                            className={styles.button + ' ' + styles.buttonSecondary}
+                            variant="secondary"
                             disabled={busy}
                             onClick={() => dialog.current?.close()}
                         >
                             Cancel
-                        </button>
-                        <button className={styles.button} type="submit" disabled={busy || formInvalid}>
-                            {busy ? 'Saving…' : 'Save changes'}
-                        </button>
+                        </Button>
+                        <Button type="submit" loading={busy} disabled={busy || formInvalid}>
+                            Save changes
+                        </Button>
                     </div>
                 </form>
             </ModalDialog>

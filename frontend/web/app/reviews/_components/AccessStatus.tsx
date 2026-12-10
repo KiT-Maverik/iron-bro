@@ -5,6 +5,7 @@ import { remainingTime } from '../_lib/accessTime';
 import { useRouter } from 'next/navigation';
 import { CONTRIBUTION_ACCESS_LABELS, type ContributionEntitlement_Output } from '@iron-bro/contracts/mcp';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 /** Informational countdown only. The server re-evaluates every capability and mutation. */
 export function AccessStatus({ access }: { access: ContributionEntitlement_Output }) {
@@ -66,13 +67,9 @@ export function AccessStatus({ access }: { access: ContributionEntitlement_Outpu
                         <p>All available capabilities are unlocked. New accounts start on The High Ground.</p>
                     )}
                 </div>
-                <button
-                    type="button"
-                    className={`${styles.button} ${styles.secondary}`}
-                    onClick={() => router.refresh()}
-                >
+                <Button type="button" variant="secondary" onClick={() => router.refresh()}>
                     Refresh access
-                </button>
+                </Button>
             </div>
             {restricted && (
                 <p className={styles.warning}>

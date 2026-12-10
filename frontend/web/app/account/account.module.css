@@ -79,43 +79,12 @@
     text-underline-offset: 3px;
 }
 .link:focus-visible,
-.button:focus-visible,
 .field input:focus-visible,
 .field select:focus-visible,
 .field textarea:focus-visible,
 .signout:focus-visible {
     outline: 2px solid #c2fa89;
     outline-offset: 3px;
-}
-.button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 42px;
-    padding: 10px 14px;
-    border: 1px solid #c2fa89;
-    border-radius: 6px;
-    background: #c2fa89;
-    color: #10210e;
-    text-decoration: none;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-}
-.buttonSecondary {
-    background: transparent;
-    color: #e1ebdf;
-    border-color: #58745b;
-}
-.buttonDanger {
-    background: transparent;
-    border-color: #d68d7e;
-    color: #ffd3ca;
-}
-.button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
 }
 .actions {
     display: flex;
@@ -285,7 +254,6 @@
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .button,
     .signout {
         transition: none;
     }
@@ -319,9 +287,7 @@
     font-variant-numeric: tabular-nums;
     margin: 8px 0;
 }
-.overviewCard .button {
-    margin-top: 12px;
-}
+
 .superuserDialog {
     box-sizing: border-box;
     width: min(460px, calc(100% - 32px));

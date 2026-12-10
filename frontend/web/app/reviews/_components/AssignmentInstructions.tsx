@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 export function AssignmentInstructions({
     reviewSessionId,
@@ -30,9 +31,9 @@ export function AssignmentInstructions({
                 rows={4}
                 onFocus={(event) => event.currentTarget.select()}
             />
-            <button type="button" className={styles.button} onClick={() => void copy()}>
+            <Button type="button" onClick={() => void copy()}>
                 {state === 'copied' ? 'Copied instructions' : 'Copy assignment instructions'}
-            </button>
+            </Button>
             {state === 'failed' && (
                 <span role="alert">Clipboard unavailable. Select and copy the instructions above.</span>
             )}

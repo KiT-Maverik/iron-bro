@@ -160,7 +160,8 @@ test('busy submit prevents duplicate sends and Escape dismissal', async ({ page,
         button.click();
         button.click();
     });
-    await expect(page.getByRole('button', { name: 'Please wait…' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Send one-time code' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Send one-time code' })).toHaveAttribute('aria-busy', 'true');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Verification code', exact: true })).toBeVisible();
