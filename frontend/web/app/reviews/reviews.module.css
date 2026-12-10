@@ -62,6 +62,35 @@
     gap: 16px;
     max-width: 740px;
 }
+.reviewProfileEditTitle {
+    margin: 0 0 14px;
+    color: #edf3ec;
+    font-size: 22px;
+}
+.reviewProfileIntro {
+    max-width: 740px;
+    margin: 0 0 20px;
+    color: #acbfb1;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.reviewProfileSection {
+    display: grid;
+    gap: 16px;
+    padding-top: 8px;
+}
+.reviewProfileSection h2 {
+    margin: 0;
+    color: #edf3ec;
+    font-size: 20px;
+}
+.reviewProfileSection > p {
+    margin: 0;
+}
+.reviewProfileFields {
+    display: grid;
+    gap: 16px;
+}
 .field {
     display: grid;
     gap: 6px;
