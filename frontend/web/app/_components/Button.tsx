@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, type ComponentPropsWithoutRef, type MouseEvent } from 'react';
+import { useState, type ComponentPropsWithRef, type MouseEvent } from 'react';
 import { Loader } from './Loader';
 import styles from './Button.module.css';
 
 type ButtonAction = (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
 
-export type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'onClick'> & {
+export type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'onClick'> & {
     variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
     size?: 'sm' | 'md' | 'lg';
     /** Controlled loading state, also suitable for form submissions. */
