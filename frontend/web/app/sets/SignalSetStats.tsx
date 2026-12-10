@@ -7,6 +7,14 @@ import styles from './setDetails.module.css';
 
 type Signal = GetSignalSet_Output['signals'][number];
 
+/** Temporary presentation-only values. Never read or write them as real analytics. */
+const previewPerformanceMetrics = [
+    { label: 'Average Weight', value: '+24.5', questionId: 'metric-weight' },
+    { label: 'Average Rating', value: '0.782', questionId: 'metric-rating' },
+    { label: 'Average Consensus', value: '76.4%', questionId: 'metric-consensus' },
+    { label: 'Average Performance Score', value: '1.245', questionId: 'metric-performance-score' },
+] as const;
+
 function labelValue(value: string): string {
     if (value === 'Not specified') return value;
     const names: Record<string, string> = {
@@ -69,6 +77,16 @@ export function SignalSetStats({ set }: { set: GetSignalSet_Output }) {
                     { label: 'Review areas', value: set.areas.length.toLocaleString('en-US') },
                 ]}
             />
+            <section className={styles.statsPreview} aria-label="Average performance preview">
+                <div className={styles.statsPreviewHeading}>
+                    <h2 className={styles.performanceHeading}>Average performance</h2>
+                    <span className={styles.statsPreviewLabel}>Sample data</span>
+                </div>
+                <PerformanceMetricGrid entries={previewPerformanceMetrics} />
+                <p className={styles.hint}>
+                    Preview values only. These are not the set's real review statistics.
+                </p>
+            </section>
             <div className={styles.statsGrid}>
                 <Distribution
                     title="Categories"
