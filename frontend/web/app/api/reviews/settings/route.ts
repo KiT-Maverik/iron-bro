@@ -7,6 +7,8 @@ import {
     WebSafeguardPolicies_Response_Schema,
 } from '@iron-bro/contracts/api';
 import { reviewWebFetch } from '../../../reviews/_lib/api';
+import { OWNER_COOKIE } from '../../../api/auth/_lib/session';
+import { qaReviewCookieName, qaReviewUpdate, qaOwnerToken, useQaBackend } from '../../../_lib/qaBackend';
 
 export const runtime = 'nodejs';
 
@@ -32,6 +34,18 @@ export async function POST(request: NextRequest) {
         action = settingsRequest.parse(await request.json());
     } catch {
         return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
+    }
+    if (useQaBackend()) {
+        const token = request.cookies.get(OWNER_COOKIE)?.value ?? qaOwnerToken() ?? undefined;
+        const result = qaReviewUpdate(action.action, action.payload, request.cookies.get(qaReviewCookieName)?.value, token);
+        const response = NextResponse.json(result.body, { status: result.status, headers: { 'cache-control': 'private, no-store' } });
+        if (result.cookie) response.cookies.set(qaReviewCookieName, result.cookie, {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production',
+            path: '/',
+        });
+        return response;
     }
     try {
         const anonymization = action.action === 'anonymization-update';
