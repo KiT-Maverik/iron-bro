@@ -157,7 +157,9 @@ export async function savePrivateSet(form: FormData): Promise<void> {
 export async function deletePrivateSet(form: FormData): Promise<void> {
     const setId = requireOrigin(getId(form, 'setId'), '/reviews/sets');
     const response = await callMutation(`/api/web/private-sets/${setId}`, 'DELETE');
-    if (!response.ok) redirect('/reviews/sets?error=delete');
+    if (!response.ok) redirect(response.status === 409
+        ? '/reviews/sets?error=in-use'
+        : '/reviews/sets?error=delete');
     revalidatePath('/reviews/sets');
     redirect('/reviews/sets');
 }
