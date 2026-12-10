@@ -106,7 +106,7 @@ export const StartReview_Input_Schema = McpSignalQuery_Schema.omit({ cursor: tru
             'Exact ordered list of 1–100 published catalog signal UUIDs; duplicates are removed by first occurrence. All IDs must satisfy supplied filters, profile and threshold policies or the whole start fails. Incompatible with sampling.',
         ),
         batchSize: ReviewBatchSize_Schema.optional().describe(
-            'One of 10, 20, 30, 40, 50; default 10. Number of checks in one issued batch.',
+            'One of 10, 20, 30, 40, 50. When omitted, use the saved Review Profile defaultBatchSize if available, otherwise 10 checks per batch.',
         ),
         selectionLimit: z
             .number()
