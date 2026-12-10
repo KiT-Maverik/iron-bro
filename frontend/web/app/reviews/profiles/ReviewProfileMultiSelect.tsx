@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import styles from '../reviews.module.css';
 
 export type MultiSelectOption = { value: string; label: string; description?: string };
 
 /**
- * Searchable, accessible checkbox multiselect. Repeated hidden inputs preserve
- * selected UUIDs/enums in the same native form submission as the other fields.
+ * Searchable checkbox multiselect. Hidden values are always submitted, including
+ * while the auxiliary Signal Set directory is unavailable.
  */
 export function ReviewProfileMultiSelect({
     name,
@@ -16,12 +16,16 @@ export function ReviewProfileMultiSelect({
     options,
     initialValues = [],
     placeholder = 'Any',
+    disabled = false,
+    maxSelected,
 }: {
     name: string;
     label: string;
     options: readonly MultiSelectOption[];
     initialValues?: readonly string[];
     placeholder?: string;
+    disabled?: boolean;
+    maxSelected?: number;
 }) {
     const [selected, setSelected] = useState<string[]>(() => [...new Set(initialValues)]);
     const [open, setOpen] = useState(false);
@@ -29,14 +33,18 @@ export function ReviewProfileMultiSelect({
     const root = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const menuId = useId();
+    const labelId = useId();
+    const hintId = useId();
+    const atLimit = maxSelected !== undefined && selected.length >= maxSelected;
 
     useEffect(() => {
-        if (!open) return;
+        if (!open || disabled) return;
         const closeOutside = (event: PointerEvent) => {
             if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
         };
-        const closeEscape = (event: KeyboardEvent) => {
+        const closeEscape = (event: globalThis.KeyboardEvent) => {
             if (event.key === 'Escape') {
+                event.preventDefault();
                 setOpen(false);
                 root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
             }
@@ -48,47 +56,65 @@ export function ReviewProfileMultiSelect({
             document.removeEventListener('pointerdown', closeOutside);
             document.removeEventListener('keydown', closeEscape);
         };
-    }, [open]);
+    }, [open, disabled]);
 
-    const toggle = (value: string) =>
-        setSelected((prev) => prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]);
+    const toggle = (value: string) => setSelected((prev) => {
+        if (prev.includes(value)) return prev.filter((item) => item !== value);
+        if (maxSelected !== undefined && prev.length >= maxSelected) return prev;
+        return [...prev, value];
+    });
     const labels = new Map(options.map((option) => [option.value, option.label]));
     const visible = options.filter((option) =>
         (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(search.trim().toLowerCase()),
     );
+    const selectFromSearch = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key !== 'Enter') return;
+        // An unhandled Enter inside an input implicitly submits the parent form.
+        event.preventDefault();
+        const first = visible.find((option) => selected.includes(option.value) || !atLimit);
+        if (first) toggle(first.value);
+    };
+    const closeOnBlur = (event: FocusEvent<HTMLDivElement>) => {
+        if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
+    };
 
     return (
-        <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root}>
-            <FieldLabelHeader label={label} />
+        <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root} onBlur={closeOnBlur}>
+            <span id={labelId}><FieldLabelHeader label={label} /></span>
             <div className={styles.reviewProfileMultiControl}>
                 <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
                     {selected.map((value) => (
                         <span className={styles.reviewProfileChip} key={value}>
                             <span>{labels.get(value) ?? value}</span>
                             <span className={styles.reviewProfileChipDivider} aria-hidden="true" />
-                            <button type="button" onClick={() => toggle(value)}
-                                aria-label={`Remove ${labels.get(value) ?? value}`} title="Remove">
+                            <button type="button" onClick={() => toggle(value)} disabled={disabled}
+                                aria-label={`Remove ${labels.get(value) ?? value} from ${label}`} title="Remove">
                                 ×
                             </button>
                         </span>
                     ))}
                 </div>
                 <button className={styles.reviewProfileMultiToggle} type="button"
-                    aria-expanded={open} aria-controls={menuId}
+                    aria-labelledby={labelId}
+                    aria-label={`${label}: ${selected.length} selected. ${open ? 'Close options' : 'Choose options'}`}
+                    aria-expanded={open} aria-controls={open ? menuId : undefined}
+                    disabled={disabled}
                     onClick={() => { setOpen((previous) => !previous); setSearch(''); }}>
                     {selected.length ? 'Add more' : placeholder}
                     <span aria-hidden="true">⌄</span>
                 </button>
             </div>
-            {open && (
+            {open && !disabled && (
                 <div id={menuId} className={styles.reviewProfileMultiMenu}>
                     <input ref={searchRef} aria-label={`Search ${label.toLowerCase()}`}
-                        type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+                        type="search" value={search} onKeyDown={selectFromSearch}
+                        onChange={(event) => setSearch(event.target.value)}
                         placeholder="Search options..." />
                     <div className={styles.reviewProfileMultiOptions} role="group" aria-label={label}>
                         {visible.map((option) => (
                             <label className={styles.reviewProfileMultiOption} key={option.value}>
                                 <input type="checkbox" checked={selected.includes(option.value)}
+                                    disabled={atLimit && !selected.includes(option.value)}
                                     onChange={() => toggle(option.value)} />
                                 <span>{option.label}{option.description &&
                                     <small>{option.description}</small>}</span>
@@ -97,6 +123,11 @@ export function ReviewProfileMultiSelect({
                         {!visible.length && <p className={styles.hint}>No matching options</p>}
                     </div>
                 </div>
+            )}
+            {maxSelected !== undefined && (
+                <small id={hintId} className={styles.hint} role="status">
+                    {selected.length} of {maxSelected} maximum {label.toLowerCase()} selected
+                </small>
             )}
             {selected.map((value) => <input type="hidden" name={name} value={value} key={value} />)}
         </div>
