@@ -14,7 +14,7 @@ const position = (index: number) => ({
 const filters = McpSignalQuery_Schema.parse({
     category: 'ARC',
     area: 'backend',
-    size: 2,
+    size: 10,
     architectureStyles: ['microservices', 'serverless'],
     projectContext: { languages: ['typescript', 'javascript'], frameworks: ['react'] },
 });
@@ -33,7 +33,7 @@ test('cursor round-trips, preserves stable ID ordering, and allows a different p
     const cursor = makeSignalCursor(filters, position(2));
     assert.ok(cursor.length < 512);
     assert.deepEqual(readSignalCursor({ ...filters, cursor }), position(2));
-    assert.deepEqual(readSignalCursor({ ...filters, size: 10, cursor }), position(2));
+    assert.deepEqual(readSignalCursor({ ...filters, size: 50, cursor }), position(2));
     assert.deepEqual(readSignalCursor(filters), null);
 });
 
@@ -79,27 +79,17 @@ test('cursor rejects changed category, setId, tech filter, malformed token and u
 });
 
 test('paginates with size+1, returns exact matching count, and ends on final page', () => {
-    const first = createSignalPage(filters, [position(1), position(2), position(3)], 7);
-    assert.deepEqual(
-        first.signals.map((s) => s.id),
-        [position(1).id, position(2).id],
-    );
+    const first = createSignalPage(filters, Array.from({ length: 11 }, (_, index) => position(index + 1)), 12);
+    assert.deepEqual(first.signals.map((s) => s.id), Array.from({ length: 10 }, (_, index) => position(index + 1).id));
     assert.deepEqual(
         { ...first.pagination, nextCursor: Boolean(first.pagination.nextCursor) },
-        {
-            totalMatches: 7,
-            hasMore: true,
-            nextCursor: true,
-        },
+        { totalMatches: 12, hasMore: true, nextCursor: true },
     );
-    assert.deepEqual(readSignalCursor({ ...filters, cursor: first.pagination.nextCursor! }), position(2));
+    assert.deepEqual(readSignalCursor({ ...filters, cursor: first.pagination.nextCursor! }), position(10));
 
-    const final = createSignalPage({ ...filters, cursor: first.pagination.nextCursor! }, [position(3)], 7);
-    assert.deepEqual(
-        final.signals.map((s) => s.id),
-        [position(3).id],
-    );
-    assert.deepEqual(final.pagination, { totalMatches: 7, hasMore: false, nextCursor: null });
+    const final = createSignalPage({ ...filters, cursor: first.pagination.nextCursor! }, [position(11), position(12)], 12);
+    assert.deepEqual(final.signals.map((s) => s.id), [position(11).id, position(12).id]);
+    assert.deepEqual(final.pagination, { totalMatches: 12, hasMore: false, nextCursor: null });
 
     const empty = createSignalPage(filters, [], 0);
     assert.deepEqual(empty.pagination, { totalMatches: 0, hasMore: false, nextCursor: null });
@@ -136,7 +126,7 @@ test('set-only cursors can be paginated and cannot switch sets', () => {
 test('Owner policy cursor binds policy identity and monotonic revision, not page size', () => {
     const oldPolicy = { ...filters, thresholdPolicyFingerprint: 'owner-a:1' };
     const cursor = makeSignalCursor(oldPolicy, position(2));
-    assert.deepEqual(readSignalCursor({ ...oldPolicy, size: 10, cursor }), position(2));
+    assert.deepEqual(readSignalCursor({ ...oldPolicy, size: 50, cursor }), position(2));
     for (const thresholdPolicyFingerprint of ['owner-a:0', 'owner-a:2', 'owner-b:1']) {
         assert.throws(
             () => readSignalCursor({ ...filters, thresholdPolicyFingerprint, cursor }),
