@@ -143,9 +143,9 @@ safely recreated by restarting the service.
 To inspect the Discussion UI against hardcoded example comments, open any
 **existing** signal route with `?discussionDemo=1`, for example
 `/signals/my-signal-slug?discussionDemo=1`, while running Next.js in
-`development` mode. The Discussion tab opens automatically with six
-illustrative entries (threads, votes, private notes, both revisions and a
-deleted comment). Sort and Publication controls operate entirely on this
+`development` mode. The Discussion tab opens automatically with 83 illustrative entries across three 40-comment cursor pages, including
+multi-level replies to replies, votes, private notes, both revisions and
+deleted comments. Sort, Publication and Load more operate entirely on this
 in-memory fixture; posting, voting and moderation are disabled. A small
 preview label distinguishes the fixtures from real data.
 

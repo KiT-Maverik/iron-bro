@@ -2,9 +2,8 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 import { AGENT_COOKIE, OWNER_COOKIE } from '../../api/auth/_lib/session';
-import type { DiscussionResponse } from './SignalDiscussions';
-
-const LIMIT = 40;
+import type { DiscussionResponse } from './discussionTypes';
+import { DISCUSSION_PAGE_SIZE as LIMIT } from './discussionTypes';
 
 /**
  * Prefetch the first discussion page while rendering the signal detail page,

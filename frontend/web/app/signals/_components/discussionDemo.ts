@@ -1,12 +1,12 @@
-import type { DiscussionResponse } from './SignalDiscussions';
+import type { DiscussionComment, DiscussionResponse, DiscussionSort } from './discussionTypes';
+import { DISCUSSION_PAGE_SIZE } from './discussionTypes';
 
-type Comment = DiscussionResponse['comments'][number];
-type Sort = 'newest' | 'oldest' | 'top';
+type Comment = DiscussionComment;
 
 /**
- * Visual-only fixtures for the signal Discussion tab.
- * The server enables these only for ?discussionDemo=1 in development.
- * No demo IDs are ever submitted to the backend.
+ * Visual-only fixtures for the signal Discussion tab. The server enables them
+ * only for ?discussionDemo=1 in development; interactions never hit the backend.
+ * Parent IDs are real within this fixture, not hardcoded inside UI components.
  */
 const revisionOne = '11111111-1111-4111-8111-111111111111';
 const revisionTwo = '22222222-2222-4222-8222-222222222222';
@@ -109,25 +109,77 @@ const examples: Omit<Comment, 'signalId'>[] = [
     },
 ];
 
-function sortComments(comments: Comment[], sort: Sort): Comment[] {
+/**
+ * Additional fixture threads: eleven discussions with seven comments each.
+ * Every conversation contains replies to replies (up to four levels deep),
+ * and some span a page boundary. More than two 40-item pages are available.
+ * Generate predictable data in one place; never duplicate comment markup.
+ */
+const generated: Omit<Comment, 'signalId'>[] = Array.from({ length: 77 }, (_, index) => {
+    const thread = Math.floor(index / 7);
+    const position = index % 7;
+    const idFor = (item: number) => `00000000-0000-4000-8000-${String(item + 100).padStart(12, '0')}`;
+    const parentIndex =
+        position === 0
+            ? null
+            : index - (position === 4 ? 3 : 1);
+    const createdAt = new Date(Date.UTC(2026, 11, 9, 23) - thread * 14 * 3_600_000 + position * 90_000).toISOString();
+    const isPrivate = thread % 5 === 0 && position >= 4;
+    const deleted = thread === 0 && position === 6 || thread === 6 && position === 2;
+    const mine = thread % 4 === 0;
+    return {
+        id: idFor(index),
+        parentCommentId: parentIndex === null ? null : idFor(parentIndex),
+        signalRevisionId: thread % 3 === 0 ? revisionOne : revisionTwo,
+        visibility: isPrivate ? 'private' : 'public',
+        content: deleted
+            ? null
+            : position === 0
+              ? `Discussion #${thread + 1}: does this signal need a more precise detection rule?`
+              : `Reply #${position} in discussion #${thread + 1}. This is sample text for testing nested comments and pagination.`,
+        deleted,
+        author: deleted ? null : { username: mine ? 'ironbro-dev' : `sample-agent-${thread + 1}` },
+        createdAt,
+        updatedAt: createdAt,
+        score: isPrivate ? 0 : (thread * 7 + position) % 23,
+        myVote: !isPrivate && !mine && position === 2 ? 1 : 0,
+        mine,
+    };
+});
+const allExamples = [...examples, ...generated];
+
+function sortComments(comments: Comment[], sort: DiscussionSort): Comment[] {
     const byNewest = (a: Comment, b: Comment) => b.createdAt.localeCompare(a.createdAt);
     const byOldest = (a: Comment, b: Comment) => a.createdAt.localeCompare(b.createdAt);
     const byTop = (a: Comment, b: Comment) => b.score - a.score || byNewest(a, b);
     return [...comments].sort(sort === 'top' ? byTop : sort === 'oldest' ? byOldest : byNewest);
 }
 
+/**
+ * In-memory equivalent of the real cursor pagination response.
+ * The cursor is deliberately preview-specific and never leaves this module.
+ */
 export function createDiscussionDemo(
     signalId: string,
-    sort: Sort = 'newest',
+    sort: DiscussionSort = 'newest',
     revisionId = '',
+    cursor: string | null = null,
 ): DiscussionResponse {
-    const allComments: Comment[] = examples.map((comment) => ({ ...comment, signalId }));
-    const filtered = revisionId ? allComments.filter((comment) => comment.signalRevisionId === revisionId) : allComments;
+    const allComments: Comment[] = allExamples.map((comment) => ({ ...comment, signalId }));
+    const filtered = revisionId
+        ? allComments.filter((comment) => comment.signalRevisionId === revisionId || comment.signalRevisionId === null)
+        : allComments;
+    const sorted = sortComments(filtered, sort);
+    const offset = cursor === null ? 0 : Number(cursor.replace(/^preview:/, ''));
+    if (cursor !== null && (!/^preview:[0-9]+$/.test(cursor) || !Number.isSafeInteger(offset) || offset < 0 || offset > sorted.length))
+        throw new Error('Invalid preview cursor');
+
+    const nextOffset = offset + DISCUSSION_PAGE_SIZE;
     return {
-        comments: sortComments(filtered, sort),
+        comments: sorted.slice(offset, nextOffset),
         totalCount: filtered.length,
-        publicCount: filtered.filter((comment) => comment.visibility === 'public').length,
-        nextCursor: null,
+        publicCount: filtered.filter((comment) => comment.visibility === 'public' && !comment.deleted).length,
+        nextCursor: nextOffset < sorted.length ? `preview:${nextOffset}` : null,
         revisions,
         viewerAuthenticated: true,
     };
