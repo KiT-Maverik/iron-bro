@@ -21,6 +21,7 @@ export const superuserScopeLabels: Record<OwnerSuperuserScope, string> = {
     'api-key:rotate': 'Rotate API keys',
     'api-key:revoke': 'Revoke API keys',
     'reviews:anonymization': 'Change review anonymization settings',
+    'reviews:delete': 'Delete reviews',
     'reviews:safeguards': 'Change submission safeguards',
 };
 

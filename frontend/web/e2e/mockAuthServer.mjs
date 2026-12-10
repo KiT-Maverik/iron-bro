@@ -68,7 +68,7 @@ let stepupScopes = [];
 let pendingScopes = [];
 let ownerTier = 'the-high-ground';
 let ownerRestrictionExpiresAt = null;
-const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:safeguards'];
+const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards'];
 let passwordEnabled = false;
 let loggedOut = false;
 const ownerAuth = (req) => req.headers.authorization === `Bearer ${token}` && !loggedOut;
