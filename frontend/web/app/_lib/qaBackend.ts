@@ -165,7 +165,8 @@ export function qaReviewGet(path: string, encoded?: string): Response {
     return qaResponse({ code: 'NOT_AVAILABLE_IN_QA' }, 404);
 }
 
-export function qaReviewUpdate(action: 'anonymization-update' | 'safeguards-update', payload: unknown, encoded?: string, token?: string) {
+export type QaReviewUpdateResult = { status: number; body: unknown; cookie?: string };
+export function qaReviewUpdate(action: 'anonymization-update' | 'safeguards-update', payload: unknown, encoded?: string, token?: string): QaReviewUpdateResult {
     const state = readState(encoded);
     const allowedScope = action === 'anonymization-update' ? 'reviews:anonymization' : 'reviews:safeguards';
     if (!qaHasScope(token, allowedScope))
