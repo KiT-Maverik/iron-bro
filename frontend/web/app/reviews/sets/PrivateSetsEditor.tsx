@@ -2,27 +2,28 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { privateSignalSetConstraints, ironbroProfileTextLength, safeDisplayNamePattern } from '@iron-bro/db/safe';
+import type { OwnedSignalSet, PaginationPageSize } from '@iron-bro/contracts/api';
 import { Button } from '../../_components/Button';
 import { EmptyState } from '../../_components/EmptyState';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import { ModalActions, ModalDialog } from '../../_components/ModalDialog';
 import { PageControls } from '../../_components/PageControls';
-import { savePrivateSet, deletePrivateSet } from '../actions';
+import { SignalPagination } from '../../signals/_components/SignalPagination';
+import { saveOwnedSignalSet, deleteOwnedSignalSet } from '../actions';
 import styles from '../reviews.module.css';
+import cardStyles from '../../signals/signals.module.css';
+import setStyles from '../../sets/sets.module.css';
 import dialogStyles from './PrivateSetsEditor.module.css';
 
-type PrivateSet = {
-    id: string;
-    name: string;
-    description: string | null;
-    revision: number;
-    signalIds?: string[];
-};
 type Props = {
-    sets: PrivateSet[];
-    selected?: PrivateSet;
-    canEdit: boolean;
+    sets: OwnedSignalSet[];
+    selected?: OwnedSignalSet;
+    totalCount: number;
+    currentPage: number;
+    pageSize: PaginationPageSize;
+    canEditPrivate: boolean;
     error?: string;
 };
 
@@ -38,38 +39,49 @@ function fieldError(value: string, field: 'name' | 'description'): string | null
     return null;
 }
 
-export function PrivateSetsEditor({ sets, selected, canEdit, error }: Props) {
+/** One owner dashboard; visibility and type remain independent in the API and DB. */
+export function PrivateSetsEditor({
+    sets, selected, totalCount, currentPage, pageSize, canEditPrivate, error,
+}: Props) {
+    const router = useRouter();
     const dialogRef = useRef<HTMLDialogElement>(null);
-    const [editing, setEditing] = useState<PrivateSet | undefined>(selected);
+    const [editing, setEditing] = useState<OwnedSignalSet | undefined>(selected);
     const [name, setName] = useState(selected?.name ?? '');
     const [description, setDescription] = useState(selected?.description ?? '');
     const [signalIds, setSignalIds] = useState(selected?.signalIds?.join('\n') ?? '');
+    const [visibility, setVisibility] = useState<'public' | 'private'>(selected?.visibility ?? 'private');
     const [touched, setTouched] = useState(false);
 
     const nameError = fieldError(name, 'name');
     const descriptionError = fieldError(description, 'description');
-    const canSubmit = canEdit && !nameError && !descriptionError;
+    const canSubmit = !nameError && !descriptionError &&
+        (visibility === 'public' || canEditPrivate) &&
+        (!editing || editing.visibility === 'public' || canEditPrivate);
 
-    function openEditor(set?: PrivateSet) {
+    const totalPages = Math.ceil(totalCount / pageSize);
+    const pageUrl = (page: number, size: number = pageSize) =>
+        `/reviews/sets?page=${page}&pageSize=${size}`;
+    function openEditor(set?: OwnedSignalSet) {
         setEditing(set);
         setName(set?.name ?? '');
         setDescription(set?.description ?? '');
         setSignalIds(set?.signalIds?.join('\n') ?? '');
+        setVisibility(set?.visibility ?? (canEditPrivate ? 'private' : 'public'));
         setTouched(false);
         dialogRef.current?.showModal();
     }
 
     return (
         <>
-            <PageControls right={<Button size="sm" onClick={() => openEditor()} disabled={!canEdit}>Create</Button>} />
+            <PageControls right={<Button size="sm" onClick={() => openEditor()}>Create</Button>} />
             {error && (
                 <p className={styles.error} role="alert">
                     Operation failed. Check signal IDs, duplicates, revision and your current access.
                 </p>
             )}
-            {sets.length === 0 ? (
+            {totalCount === 0 ? (
                 <EmptyState
-                    message="No private signal sets yet."
+                    message="No signal sets yet."
                     description={
                         <>
                             Signal sets group published engineering signals into reusable collections.
@@ -79,30 +91,53 @@ export function PrivateSetsEditor({ sets, selected, canEdit, error }: Props) {
                     }
                 />
             ) : (
-                <div className={styles.grid}>
-                    {sets.map((set) => (
-                        <Link className={styles.item} key={set.id} href={`/reviews/sets?setId=${encodeURIComponent(set.id)}`}>
-                            <strong>{set.name}</strong>
-                            <span>{set.description ?? 'No description'}</span>
-                            <small>Private · Revision {set.revision}</small>
-                        </Link>
-                    ))}
-                </div>
+                <section aria-label="Your signal sets">
+                    <div className={cardStyles.signalList}>
+                        {sets.map((set) => (
+                            <Link
+                                className={[cardStyles.signalCard, setStyles.card].join(' ')}
+                                key={set.id}
+                                href={`/reviews/sets?setId=${encodeURIComponent(set.id)}&page=${currentPage}&pageSize=${pageSize}`}
+                            >
+                                <div className={setStyles.cardHeader}><h3>{set.name}</h3></div>
+                                <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
+                                <small className={dialogStyles.cardMeta}>
+                                    {set.visibility === 'public' ? 'Public · Community' : 'Private'} · Revision {set.revision}
+                                </small>
+                            </Link>
+                        ))}
+                    </div>
+                    {totalPages > 0 && (
+                        <SignalPagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            pageSize={pageSize}
+                            hasNextPage={currentPage < totalPages}
+                            isFetching={false}
+                            ariaLabel="Your Signal Set pages"
+                            pageSizeLabel="Signal Sets per page"
+                            onPageChange={(page) => router.push(pageUrl(page))}
+                            onPageSizeChange={(size) => router.push(pageUrl(1, size))}
+                        />
+                    )}
+                </section>
             )}
             {selected && (
                 <div className={dialogStyles.selectionActions}>
                     <Link href="/reviews/sets">All signal sets</Link>
-                    {canEdit && <Button variant="secondary" size="sm" onClick={() => openEditor(selected)}>Edit selected set</Button>}
+                    {(selected.visibility === 'public' || canEditPrivate) &&
+                        <Button variant="secondary" size="sm" onClick={() => openEditor(selected)}>
+                            Edit selected set
+                        </Button>}
                 </div>
             )}
-            {!canEdit && (
-                <p className={styles.hint}>
-                    The High Ground is required to create or modify private sets. Your existing sets remain readable.
-                </p>
-            )}
-            <ModalDialog dialogRef={dialogRef} title={editing ? 'Edit signal set' : 'Create signal set'}
-                labelledBy="private-set-editor-title" className={dialogStyles.dialog}>
-                <form action={savePrivateSet} className={styles.form}>
+            <ModalDialog
+                dialogRef={dialogRef}
+                title={editing ? 'Edit signal set' : 'Create signal set'}
+                labelledBy="owned-set-editor-title"
+                className={dialogStyles.dialog}
+            >
+                <form action={saveOwnedSignalSet} className={styles.form}>
                     {editing && (
                         <>
                             <input type="hidden" name="setId" value={editing.id} />
@@ -110,42 +145,67 @@ export function PrivateSetsEditor({ sets, selected, canEdit, error }: Props) {
                         </>
                     )}
                     <label className={styles.field}>
-                        <FieldLabelHeader label="Name" showCounter current={ironbroProfileTextLength(name)}
+                        <FieldLabelHeader
+                            label="Name" showCounter current={ironbroProfileTextLength(name)}
                             maximum={privateSignalSetConstraints.name.maxLength}
                             invalid={touched && Boolean(nameError)}
-                            error={touched ? nameError : null} errorId="private-set-name-error" />
-                        <input name="name" value={name} onChange={(e) => { setName(e.target.value); setTouched(true); }}
+                            error={touched ? nameError : null} errorId="owned-set-name-error"
+                        />
+                        <input
+                            name="name" value={name}
+                            onChange={(e) => { setName(e.target.value); setTouched(true); }}
                             required minLength={privateSignalSetConstraints.name.minLength}
                             aria-invalid={touched && Boolean(nameError)}
-                            aria-describedby={touched && nameError ? 'private-set-name-error' : undefined} />
+                            aria-describedby={touched && nameError ? 'owned-set-name-error' : undefined}
+                        />
                     </label>
                     <label className={styles.field}>
-                        <FieldLabelHeader label="Description" showCounter current={ironbroProfileTextLength(description)}
+                        <FieldLabelHeader
+                            label="Description" showCounter current={ironbroProfileTextLength(description)}
                             maximum={privateSignalSetConstraints.description.maxLength}
                             invalid={touched && Boolean(descriptionError)}
-                            error={touched ? descriptionError : null} errorId="private-set-description-error" />
-                        <textarea name="description" value={description}
+                            error={touched ? descriptionError : null} errorId="owned-set-description-error"
+                        />
+                        <textarea
+                            name="description" value={description}
                             onChange={(e) => { setDescription(e.target.value); setTouched(true); }}
                             aria-invalid={touched && Boolean(descriptionError)}
-                            aria-describedby={touched && descriptionError ? 'private-set-description-error' : undefined} />
+                            aria-describedby={touched && descriptionError ? 'owned-set-description-error' : undefined}
+                        />
                     </label>
                     <label className={styles.field}>
                         Published signal IDs (one per line)
-                        <textarea name="signalIds" rows={8} value={signalIds}
-                            onChange={(e) => setSignalIds(e.target.value)} />
+                        <textarea
+                            name="signalIds" rows={8} value={signalIds}
+                            onChange={(e) => setSignalIds(e.target.value)}
+                        />
                     </label>
                     <fieldset className={dialogStyles.visibility}>
                         <legend>Visibility</legend>
-                        <label><input type="radio" name="visibility" value="private" defaultChecked /> Private</label>
-                        <label><input type="radio" name="visibility" value="community" disabled /> Community (not available yet)</label>
+                        <label>
+                            <input
+                                type="radio" name="visibility" value="private"
+                                checked={visibility === 'private'} disabled={!canEditPrivate}
+                                onChange={() => setVisibility('private')}
+                            /> Private
+                        </label>
+                        <label>
+                            <input
+                                type="radio" name="visibility" value="public"
+                                checked={visibility === 'public'}
+                                onChange={() => setVisibility('public')}
+                            /> Public (Community)
+                        </label>
                     </fieldset>
                     <ModalActions>
                         <Button variant="secondary" onClick={() => dialogRef.current?.close()}>Cancel</Button>
-                        <Button type="submit" disabled={!canSubmit}>{editing ? 'Save revision' : 'Create set'}</Button>
+                        <Button type="submit" disabled={!canSubmit}>
+                            {editing ? 'Save revision' : 'Create set'}
+                        </Button>
                     </ModalActions>
                 </form>
-                {editing && canEdit && (
-                    <form action={deletePrivateSet} className={dialogStyles.deleteForm}>
+                {editing && (editing.visibility === 'public' || canEditPrivate) && (
+                    <form action={deleteOwnedSignalSet} className={dialogStyles.deleteForm}>
                         <input type="hidden" name="setId" value={editing.id} />
                         <Button variant="danger" type="submit">Delete this signal set</Button>
                     </form>
