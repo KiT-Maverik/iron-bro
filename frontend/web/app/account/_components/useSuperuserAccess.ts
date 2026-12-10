@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { OwnerSuperuserScope } from '@iron-bro/db/safe';
+import { accessQueryKey } from '../_lib/accessQueryKey';
 
 export type AccountAccess = {
     tier: 'the-high-ground' | 'ainakin-slopwalker' | null;
@@ -10,8 +11,6 @@ export type AccountAccess = {
     superuserExpiresAt: string | null;
     superuserScopes: OwnerSuperuserScope[];
 };
-
-export const accessQueryKey = ['account', 'access'] as const;
 
 export async function fetchSuperuserAccess(): Promise<AccountAccess> {
     const response = await fetch('/api/account/access', { credentials: 'same-origin', cache: 'no-store' });
