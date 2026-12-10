@@ -16,7 +16,8 @@ async function stats(request) {
 }
 async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate', 'api-key:revoke']) {
     const returnPath = new URL(page.url()).pathname;
-    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
+    const greeting = page.getByRole('button', { name: 'Dismiss greeting' });
+    if (await greeting.isVisible()) await greeting.click();
     await page.goto('/account');
     await page.getByRole('button', { name: 'Enable', exact: true }).click();
     const modal = page.getByRole('dialog', { name: 'Enable superuser' });
