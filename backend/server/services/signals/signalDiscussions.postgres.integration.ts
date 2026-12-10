@@ -202,6 +202,25 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
     assert.equal((await createSignalComment(pub, one.id)).deduplicated, true);
     assert.equal((await getSignalComments({ signalId: signal.id })).comments.length, 1);
     assert.equal((await getSignalComments({ signalId: signal.id }, stranger.id)).comments.length, 1);
+
+    // Human web publication uses the authenticated, verified owner session.
+    // Agent/MCP publication still requires a one-use public consent token.
+    const humanWebDraft = {
+        type: 'comment' as const,
+        signalId: other.id,
+        visibility: 'public' as const,
+        content: 'I would clarify this signal before applying it broadly.',
+        idempotencyKey: id(),
+    };
+    await assert.rejects(createSignalComment(humanWebDraft, one.id), failure('PUBLIC_CONSENT_REQUIRED'));
+    await assert.rejects(
+        createSignalComment(humanWebDraft, one.id, true, otherOwner.id),
+        failure('HUMAN_OWNER_CHANGED'),
+    );
+    const humanWebPost = await createSignalComment(humanWebDraft, one.id, true, owner.id);
+    assert.equal(humanWebPost.comment.visibility, 'public');
+    assert.equal(humanWebPost.comment.author?.username, 'comm-a-' + nonce);
+    assert.equal((await getSignalComments({ signalId: other.id })).comments.length, 1);
     await assert.rejects(
         createSignalComment({ ...pub, content: 'Changed intent' }, one.id),
         failure('COMMENT_IDEMPOTENCY_CONFLICT'),
@@ -224,6 +243,43 @@ test('comments enforce owner privacy, same-signal revisions, consent, votes and 
         one.id,
     );
     assert.equal(reply.comment.parentCommentId, publicCreated.comment.id);
+
+    // Web numbered pages must map to the same ordering as the existing MCP
+    // cursor API, without requiring the browser to interpret opaque cursors.
+    const firstPage = await getSignalComments(
+        { signalId: signal.id, visibility: 'public', limit: 1, sort: 'oldest' },
+        null,
+        1,
+    );
+    const secondPage = await getSignalComments(
+        { signalId: signal.id, visibility: 'public', limit: 1, sort: 'oldest' },
+        null,
+        2,
+    );
+    const cursorSecondPage = await getSignalComments({
+        signalId: signal.id,
+        visibility: 'public',
+        limit: 1,
+        sort: 'oldest',
+        cursor: firstPage.nextCursor!,
+    });
+    assert.equal(firstPage.totalCount, 2);
+    assert.equal(firstPage.comments.length, 1);
+    assert.equal(secondPage.comments.length, 1);
+    assert.notEqual(firstPage.comments[0]?.id, secondPage.comments[0]?.id);
+    assert.equal(secondPage.comments[0]?.id, cursorSecondPage.comments[0]?.id);
+    await assert.rejects(
+        getSignalComments({ signalId: signal.id, visibility: 'public', limit: 1 }, null, 10002),
+        failure('COMMENT_PAGE_INVALID'),
+    );
+    await assert.rejects(
+        getSignalComments(
+            { signalId: signal.id, visibility: 'public', limit: 1, cursor: firstPage.nextCursor! },
+            null,
+            2,
+        ),
+        failure('COMMENT_PAGE_INVALID'),
+    );
 
     const voted = await Promise.all([
         voteSignalComment(

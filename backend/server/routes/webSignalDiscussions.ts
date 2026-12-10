@@ -31,6 +31,7 @@ import { McpHttpError } from '../services/mcp/mcp.errors.js';
 const getQuery = GetSignalComments_Input_Schema.omit({ visibility: true, limit: true })
     .extend({
         limit: z.coerce.number().int().min(1).max(50).default(20),
+        page: z.coerce.number().int().min(1).max(10001).optional(),
     })
     .strict();
 const humanRequest = z
@@ -61,7 +62,14 @@ function respond(operation: (req: WebAuthenticatedRequest) => Promise<unknown>) 
             else if (error instanceof McpHttpError)
                 res.status(error.status).json({ code: error.code, message: error.message });
             else {
-                console.error('Signal discussion API unavailable');
+                // Log only an error class and a diagnostic PostgreSQL SQLSTATE, never
+                // query parameters, comment bodies, credentials or SQL text.
+                const typed = error as { name?: unknown; code?: unknown; cause?: { code?: unknown } };
+                const sqlState = typed?.cause?.code ?? typed?.code;
+                console.error('Signal discussion API unavailable', {
+                    errorType: typeof typed?.name === 'string' ? typed.name : typeof error,
+                    sqlState: typeof sqlState === 'string' && /^[A-Z0-9]{5}$/.test(sqlState) ? sqlState : undefined,
+                });
                 res.status(503).json({
                     code: 'DISCUSSIONS_UNAVAILABLE',
                     message: 'Discussion API is temporarily unavailable. Retry later.',
@@ -93,12 +101,12 @@ export const publicSignalDiscussionsRouter = Router();
 publicSignalDiscussionsRouter.get(
     '/api/public/discussions',
     respond(async (req) => {
-        const input = getQuery.parse(req.query);
+        const { page, ...input } = getQuery.parse(req.query);
         const [discussion, revisions] = await Promise.all([
-            getSignalComments({ ...input, visibility: 'public' }),
+            getSignalComments({ ...input, visibility: 'public' }, null, page),
             listRevisions(input.signalId),
         ]);
-        return { ...discussion, revisions };
+        return { ...discussion, revisions, viewerCanComment: false };
     }),
 );
 
@@ -107,12 +115,12 @@ webSignalDiscussionsRouter.use('/api/web/discussions', requireWebSession);
 webSignalDiscussionsRouter.get(
     '/api/web/discussions',
     respond(async (req) => {
-        const input = getQuery.parse(req.query);
+        const { page, ...input } = getQuery.parse(req.query);
         const [discussion, revisions] = await Promise.all([
-            getSignalComments({ ...input, visibility: 'all' }, req.webUserId!),
+            getSignalComments({ ...input, visibility: 'all' }, req.webUserId!, page),
             listRevisions(input.signalId),
         ]);
-        return { ...discussion, revisions };
+        return { ...discussion, revisions, viewerCanComment: Boolean(req.human) };
     }),
 );
 
@@ -159,17 +167,15 @@ webSignalDiscussionsRouter.post(
 );
 webSignalDiscussionsRouter.post(
     '/api/web/discussions/create',
-    (req, res, next) => {
-        // No agent-scoped session may initiate a public disclosure, even with an OTP.
-        if (req.body && typeof req.body === 'object' && req.body.visibility === 'public')
-            return requireHumanReviewOwner(req, res, next);
-        next();
-    },
+    // Both public and private comments/replies require an actual human owner.
+    // Agent browser sessions cannot publish through this endpoint.
+    requireHumanReviewOwner,
     respond(async (req) => {
         const payload = CreateSignalComment_Input_Schema.parse(req.body);
-        const context = payload.visibility === 'public' ? await humanContext(req, payload) : null;
-        if (context) await requireHumanStepUp(req.get('x-ironbro-human-stepup') || undefined, context);
-        return createSignalComment(payload, req.webUserId!, payload.visibility === 'public', context?.humanOwnerId);
+        const ownerId = await currentVerifiedHumanOwnerId(req.webUserId!);
+        if (!req.human || req.human.meatbagId !== ownerId)
+            throw new McpHttpError(403, 'HUMAN_OWNER_REQUIRED', 'Sign in as the verified human owner to comment.');
+        return createSignalComment(payload, req.webUserId!, payload.visibility === 'public', ownerId);
     }),
 );
 webSignalDiscussionsRouter.post(

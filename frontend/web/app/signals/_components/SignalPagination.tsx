@@ -1,33 +1,34 @@
 import { useEffect, useRef } from 'react';
 import type { MouseEvent } from 'react';
 import { CATALOG_PAGE_SIZES } from '../_utils/catalog';
-import type { CatalogPageSize } from '../_utils/catalog';
 import styles from '../signals.module.css';
 
-type SignalPaginationProps = {
+type SignalPaginationProps<PageSize extends number> = {
     currentPage: number;
     totalPages: number | null;
-    pageSize: CatalogPageSize;
+    pageSize: PageSize;
+    pageSizeOptions?: readonly number[];
     hasNextPage: boolean;
     isFetching: boolean;
     onPageChange: (page: number) => void;
-    onPageSizeChange: (pageSize: CatalogPageSize) => void;
+    onPageSizeChange: (pageSize: PageSize) => void;
     ariaLabel?: string;
     pageSizeLabel?: string;
 };
 
 /** Presentation-only navigation with five numbered neighbors on each side. */
-export function SignalPagination({
+export function SignalPagination<PageSize extends number>({
     currentPage,
     totalPages,
     pageSize,
+    pageSizeOptions = CATALOG_PAGE_SIZES,
     hasNextPage,
     isFetching,
     onPageChange,
     onPageSizeChange,
     ariaLabel = 'Signal pages',
     pageSizeLabel = 'Signals per page',
-}: SignalPaginationProps) {
+}: SignalPaginationProps<PageSize>) {
     const firstVisible = Math.max(1, currentPage - 5);
     const lastVisible = totalPages === null ? currentPage : Math.min(totalPages, currentPage + 5);
     const pages = Array.from(
@@ -110,9 +111,9 @@ export function SignalPagination({
                     <select
                         aria-label={pageSizeLabel}
                         value={pageSize}
-                        onChange={(event) => onPageSizeChange(Number(event.target.value) as CatalogPageSize)}
+                        onChange={(event) => onPageSizeChange(Number(event.target.value) as PageSize)}
                     >
-                        {CATALOG_PAGE_SIZES.map((value) => (
+                        {pageSizeOptions.map((value) => (
                             <option value={value} key={value}>
                                 {value}
                             </option>

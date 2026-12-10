@@ -1,10 +1,22 @@
 import styles from './EmptyState.module.css';
 
-/** Shared centered empty result card for directory and catalog views. */
-export function EmptyState({ message }: { message: string }) {
+type EmptyStateProps = {
+    message: string;
+    description?: string;
+};
+
+/** Shared centered empty result card for directory, catalog and discussion views. */
+export function EmptyState({ message, description }: EmptyStateProps) {
     return (
         <div className={styles.root} role="status">
-            {message}
+            {description ? (
+                <div className={styles.copy}>
+                    <strong className={styles.title}>{message}</strong>
+                    <p className={styles.description}>{description}</p>
+                </div>
+            ) : (
+                message
+            )}
         </div>
     );
 }

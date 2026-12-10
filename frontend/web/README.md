@@ -115,6 +115,45 @@ reads target `GET /api/visitor/signals?category=...` and
 Those reads send no user cookies or MCP credentials. If the origin is not
 configured or the backend is down, the pages display a retryable error.
 
+### Signal discussions: backend configuration and 503 checks
+
+The Discussion tab uses the **same Express backend**, but through a server-side
+Next.js proxy at `/api/discussions`. Set `IRON_BRO_BACKEND_URL` to the
+Express origin (for local development, typically `http://localhost:4000`).
+When the private setting is absent, the proxy falls back to
+`NEXT_PUBLIC_API_BASE_URL`. The backend origin must be reachable **from the
+Next.js server process**.
+
+A `503` from `/api/discussions` does not necessarily mean Express rejected a
+request: Next.js also returns `503` when the URL is missing or the upstream
+connection fails. Check **Next.js server logs** for proxy configuration or
+transport errors and test the Express `/health` endpoint separately.
+
+If Express receives the discussion request but returns `503`, inspect its
+privacy-safe error class and PostgreSQL SQLSTATE. Discussion reads require the
+`signal_revisions`, `signal_comments`, `signal_comment_votes`, and related
+tables. A successful backend build does **not** apply database migrations.
+Check whether the applicable migrations in `shared/db/scripts/` were applied
+to the same database the running backend uses. Review prerequisites and back up
+an existing database before any migration; do not assume missing tables can be
+safely recreated by restarting the service.
+
+Only a signed-in, verified human owner can create comments or replies through
+the website, whether Private or Public. No per-comment OTP is required.
+Express independently validates the human session and current ownership;
+agent-scoped browser sessions can read permitted discussions but cannot post
+either visibility. A guest is offered the shared login modal; an agent-only
+browser session opens the same human login modal without navigation. Existing MCP
+authorization is separate from this browser-specific restriction.
+Server-side plain-text privacy screening and rate limits still apply.
+
+The discussion list reuses the catalog's `SignalPagination` with numbered pages,
+first/previous/next/last controls and 10, 20, 40 or 50 comments per page
+(default 40). Changing sort, publication or page size resets to page 1.
+The browser passes `page` to the web-only discussion read API; the server
+computes the offset, so it does not need to decode MCP cursors or load every
+previous page. Existing MCP cursor pagination is unchanged.
+
 **Database boundary:** This UI lists only signals actually returned from the
 PostgreSQL-backed public API. Markdown drafts in the `signals/` directory are
 **not automatically imported into the database**; an empty category is an

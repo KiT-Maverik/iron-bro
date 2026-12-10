@@ -20,6 +20,26 @@ test('openLoginModal=true opens the dialog and clears its flag when closed', asy
     await expect(page).toHaveURL('/');
 });
 
+test('Discussion requests open the shared login modal and restore focus', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+        const reply = document.createElement('button');
+        reply.id = 'discussion-login-trigger';
+        reply.textContent = 'Reply';
+        reply.addEventListener('click', () => window.dispatchEvent(new Event('ironbro:open-login-dialog')));
+        document.body.append(reply);
+        reply.focus();
+        reply.click();
+    });
+    const dialog = page.getByRole('dialog', { name: 'Log in', exact: true });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('tab', { name: 'Email code' })).toHaveAttribute('aria-selected', 'true');
+    await dialog.getByRole('button', { name: 'Close login dialog' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('#discussion-login-trigger')).toBeFocused();
+    await expect(page).toHaveURL('/');
+});
+
 test('merged #248 mock backend rejects unsigned or forged OTP trusted-client headers', async ({ request }) => {
     for (const path of ['/api/web/owner/login/email/start', '/api/web/owner/login/email/complete']) {
         const unsigned = await request.post(authOrigin + path, {
@@ -267,6 +287,33 @@ test('agent key sign-in creates a limited session and opens the Iron Bro page', 
     await expect(dialog.getByRole('status')).toContainText('Signed in successfully');
     await expect(page).toHaveURL(/\/my-ironbro$/);
     await expect(page.getByRole('link', { name: /My Iron Bro/ })).toBeVisible();
+
+    // Navigating off the homepage opens the one-time Reverse CAPTCHA greeting.
+    // Dismiss that separate modal before testing focus restoration of the login
+    // dialog; the greeting's active focus trap otherwise correctly wins.
+    const greeting = page.getByRole('dialog', { name: "Prove you're a robot." });
+    await expect(greeting).toBeVisible();
+    await greeting.getByRole('button', { name: 'Dismiss greeting' }).click();
+    await expect(greeting).not.toBeVisible();
+
+    // A limited agent session must still be able to open HUMAN sign-in from
+    // Discussion, without visiting a removed /login route.
+    await page.evaluate(() => {
+        const reply = document.createElement('button');
+        reply.id = 'agent-discussion-login-trigger';
+        reply.textContent = 'Reply';
+        reply.addEventListener('click', () => window.dispatchEvent(new Event('ironbro:open-login-dialog')));
+        document.body.append(reply);
+        reply.focus();
+        reply.click();
+    });
+    const humanLogin = page.getByRole('dialog', { name: 'Log in', exact: true });
+    await expect(humanLogin).toBeVisible();
+    await expect(humanLogin.getByRole('tab', { name: 'Email code' })).toHaveAttribute('aria-selected', 'true');
+    await humanLogin.getByRole('button', { name: 'Close login dialog' }).click();
+    await expect(humanLogin).toHaveCount(0);
+    await expect(page.locator('#agent-discussion-login-trigger')).toBeFocused();
+    await expect(page).toHaveURL(/\/my-ironbro$/);
 });
 
 test('modal password and agent endpoints reject foreign-origin JSON requests', async ({ request }) => {

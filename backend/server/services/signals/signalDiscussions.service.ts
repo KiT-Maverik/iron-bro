@@ -224,7 +224,7 @@ export async function createSignalComment(
             throw new McpHttpError(
                 403,
                 'HUMAN_OWNER_CHANGED',
-                'Owner changed after OTP verification. Request fresh human confirmation.',
+                'Owner changed during public publication. Sign in again.',
             );
         // Serialize per-author retries before looking for a persisted key. This
         // prevents a concurrent retry from consuming the same one-use approval.
@@ -426,6 +426,7 @@ function toComment(row: Projected, userId: string | null) {
 export async function getSignalComments(
     raw: GetSignalComments_Input,
     userId: string | null = null,
+    page?: number,
 ): Promise<GetSignalComments_Output> {
     const input = GetSignalComments_Input_Schema.parse(raw);
     const [signal] = await db
@@ -483,7 +484,13 @@ export async function getSignalComments(
             )!,
         );
     let offset = 0;
-    if (input.cursor) {
+    if (page !== undefined) {
+        // Numbered web pagination is translated server-side. MCP cursors are
+        // still opaque to clients and remain supported unchanged.
+        offset = (page - 1) * input.limit;
+        if (input.cursor || !Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(offset) || offset > 10000)
+            throw new McpHttpError(400, 'COMMENT_PAGE_INVALID', 'Choose a valid discussion page.');
+    } else if (input.cursor) {
         try {
             const decoded = JSON.parse(Buffer.from(input.cursor, 'base64url').toString('utf8')) as {
                 offset: number;

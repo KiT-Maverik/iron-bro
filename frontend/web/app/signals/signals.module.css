@@ -1023,6 +1023,8 @@
 }
 .signalTabContent {
     margin-top: 32px;
+    /* The empty Discussion tab should not collapse the scrollable page. */
+    min-height: clamp(360px, 60vh, 600px);
 }
 .signalTabContent .statistics {
     margin-top: 0;

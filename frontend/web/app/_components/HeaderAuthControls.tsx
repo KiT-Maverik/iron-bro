@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
 import { type LoginMode } from './navigationLoginContract';
+import { OPEN_LOGIN_DIALOG } from './loginDialogRequest';
 import { Tab, TabPanel } from './TabPanel';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
@@ -128,6 +129,8 @@ export function HeaderAuthControls({
     const presentation = navigationActions(identity);
     const trigger = useRef<HTMLButtonElement>(null);
     const accountLink = useRef<HTMLAnchorElement>(null);
+    const returnFocusTo = useRef<HTMLElement | null>(null);
+    const pendingFocusRestore = useRef<HTMLElement | null>(null);
     const dialog = useRef<HTMLDialogElement>(null);
     const dialogBody = useRef<HTMLDivElement>(null);
     const closeButton = useRef<HTMLButtonElement>(null);
@@ -166,6 +169,32 @@ export function HeaderAuthControls({
         const timer = window.setTimeout(() => setOpen(true), 0);
         return () => window.clearTimeout(timer);
     }, [loginRequested]);
+
+    // Discussion actions must open the shared login modal for guests AND
+    // agent-only sessions. Do not navigate to the retired /login page.
+    useEffect(() => {
+        const openFromDiscussion = () => {
+            const active = document.activeElement;
+            returnFocusTo.current = active instanceof HTMLElement ? active : null;
+            setMode('otp');
+            setOpen(true);
+        };
+        window.addEventListener(OPEN_LOGIN_DIALOG, openFromDiscussion);
+        return () => window.removeEventListener(OPEN_LOGIN_DIALOG, openFromDiscussion);
+    }, []);
+
+    useEffect(() => {
+        if (open || !pendingFocusRestore.current) return;
+        // Restore after React unmounts the native dialog; doing this inside
+        // onClose can be undone by the subsequent dialog/route render.
+        const animation = window.requestAnimationFrame(() => {
+            const previous = pendingFocusRestore.current;
+            pendingFocusRestore.current = null;
+            if (previous?.isConnected) previous.focus({ preventScroll: true });
+            else (trigger.current ?? accountLink.current)?.focus({ preventScroll: true });
+        });
+        return () => window.cancelAnimationFrame(animation);
+    }, [open]);
 
     const resetOtp = () => {
         setErrorClosing(false);
@@ -461,7 +490,8 @@ export function HeaderAuthControls({
                             url.searchParams.delete('openLoginModal');
                             window.history.replaceState(null, '', url.pathname + url.search + url.hash);
                         }
-                        (trigger.current ?? accountLink.current)?.focus();
+                        pendingFocusRestore.current = returnFocusTo.current ?? trigger.current ?? accountLink.current;
+                        returnFocusTo.current = null;
                     }}
                 >
                     <div ref={dialogBody} className={styles.dialogBody}>
