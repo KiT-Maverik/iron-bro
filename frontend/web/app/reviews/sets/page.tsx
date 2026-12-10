@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import {
+    ListOwnedSignalSets_Output_Schema,
+    PaginationPageSize_Schema,
+    PaginationPage_Schema,
+    WebAccess_Output_Schema,
+} from '@iron-bro/contracts/api';
+import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
-import { WebAccess_Output_Schema } from '@iron-bro/contracts/api';
-import { GetPrivateSets_Output_Schema } from '@iron-bro/contracts/mcp';
 import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import { PrivateSetsEditor } from './PrivateSetsEditor';
 import styles from '../reviews.module.css';
@@ -13,40 +18,43 @@ export const metadata: Metadata = { title: 'Signal Sets — Iron Bro', robots: {
 export default async function PrivateSetsPage({
     searchParams,
 }: {
-    searchParams: Promise<{ setId?: string; error?: string }>;
+    searchParams: Promise<{ setId?: string; error?: string; page?: string; pageSize?: string }>;
 }) {
-    const { setId, error } = await searchParams;
-    const [response, me] = await Promise.all([
-        reviewWebFetch('/api/web/private-sets'),
+    const { setId, error, page: rawPage, pageSize: rawPageSize } = await searchParams;
+    const pageSize = PaginationPageSize_Schema.parse(rawPageSize) as PaginationPageSize;
+    const parsedPage = PaginationPage_Schema.safeParse(rawPage);
+    const page = parsedPage.success ? parsedPage.data : 1;
+    const [response, me, detailResponse] = await Promise.all([
+        reviewWebFetch(`/api/web/owned-sets?limit=${pageSize}&page=${page}`),
         reviewWebFetch('/api/web/access'),
+        setId ? reviewWebFetch(`/api/web/owned-sets?setId=${encodeURIComponent(setId)}`) : Promise.resolve(null),
     ]);
     if (response.status === 401) redirect('/?openLoginModal=true');
     if (!response.ok)
         return (
             <ReviewShell>
-                <p role="alert" className={styles.error}>
-                    Could not load private signal sets.
-                </p>
+                <p role="alert" className={styles.error}>Could not load your signal sets.</p>
             </ReviewShell>
         );
-    const { sets } = await parseReviewWebResponse(response, GetPrivateSets_Output_Schema);
+    const { sets, totalCount } = await parseReviewWebResponse(response, ListOwnedSignalSets_Output_Schema);
+    const totalPages = Math.ceil(totalCount / pageSize);
+    if (totalCount && page > totalPages)
+        redirect(`/reviews/sets?page=${totalPages}&pageSize=${pageSize}`);
     const access = me.ok ? await parseReviewWebResponse(me, WebAccess_Output_Schema) : null;
-    const canEdit = access?.capabilities['private-set:write'] === true;
-    const selected = setId ? sets.find((set) => set.id === setId) : undefined;
-    const detailResponse = selected
-        ? await reviewWebFetch(`/api/web/private-sets?setId=${encodeURIComponent(selected.id)}`)
-        : null;
     const details = detailResponse?.ok
-        ? await parseReviewWebResponse(detailResponse, GetPrivateSets_Output_Schema)
+        ? await parseReviewWebResponse(detailResponse, ListOwnedSignalSets_Output_Schema)
         : null;
 
     return (
         <ReviewShell>
             <PrivateSetsEditor
                 sets={sets}
-                selected={details?.sets[0] ?? selected}
-                canEdit={canEdit}
-                error={error || (setId && !selected ? 'not-found' : undefined)}
+                selected={details?.sets[0]}
+                totalCount={totalCount}
+                currentPage={page}
+                pageSize={pageSize}
+                canEditPrivate={access?.capabilities['private-set:write'] === true}
+                error={error || (setId && !details ? 'not-found' : undefined)}
             />
         </ReviewShell>
     );
