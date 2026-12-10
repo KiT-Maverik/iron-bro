@@ -66,6 +66,7 @@ export function ReviewProfileForm({
                             onValidityChange={onTextValidityChange}
                         />
                         <ReviewProfileMultiSelect
+                            key={`categories-${selected?.id ?? 'new'}`}
                             name="categories"
                             label="Problem categories"
                             placeholder="Any category"
@@ -73,6 +74,7 @@ export function ReviewProfileForm({
                             options={signalConstraints.category.enum.map((cat) => ({ value: cat, label: categoryLabel(cat) }))}
                         />
                         <ReviewProfileMultiSelect
+                            key={`areas-${selected?.id ?? 'new'}`}
                             name="areas"
                             label="Review areas"
                             placeholder="Any area"
@@ -80,6 +82,7 @@ export function ReviewProfileForm({
                             options={signalConstraints.areas.items.enum.map((area) => ({ value: area, label: areaLabel(area) }))}
                         />
                         <ReviewProfileMultiSelect
+                            key={`setIds-${selected?.id ?? 'new'}`}
                             name="setIds"
                             label="Signal Sets"
                             placeholder="Any Signal Set"
