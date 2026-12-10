@@ -8,7 +8,7 @@ import {
 } from '@iron-bro/contracts/api';
 import { reviewWebFetch } from '../../../reviews/_lib/api';
 import { OWNER_COOKIE } from '../../../api/auth/_lib/session';
-import { qaReviewCookieName, qaReviewUpdate, qaOwnerToken, useQaBackend } from '../../../_lib/qaBackend';
+import { qaReviewCookieName, qaReviewUpdate, qaOwnerToken, isQaBackendEnabled } from '../../../_lib/qaBackend';
 
 export const runtime = 'nodejs';
 
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     } catch {
         return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
     }
-    if (useQaBackend()) {
+    if (isQaBackendEnabled()) {
         const token = request.cookies.get(OWNER_COOKIE)?.value ?? qaOwnerToken() ?? undefined;
         const result = qaReviewUpdate(action.action, action.payload, request.cookies.get(qaReviewCookieName)?.value, token);
         const response = NextResponse.json(result.body, { status: result.status, headers: { 'cache-control': 'private, no-store' } });
