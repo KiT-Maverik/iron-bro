@@ -253,6 +253,13 @@
     gap: 12px;
     font-weight: 600;
 }
+.profileFieldHeading {
+    display: inline-flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    align-items: baseline;
+}
+
 .profileFieldInvalid .profileFieldHeader {
     color: #ff9b94;
 }
