@@ -6,6 +6,7 @@ import type { agentSchema, keySchema } from '../_lib/server';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import { useSuperuser } from './SuperuserProvider';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 type Agent = z.infer<typeof agentSchema>;
 type Key = z.infer<typeof keySchema>;
@@ -146,14 +147,14 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                         instances.
                     </p>
                     <div className={styles.actions}>
-                        <button
+                        <Button
                             type="button"
-                            className={styles.button}
+                            
                             disabled={busy || Boolean(secret) || !isAllowed('api-key:generate')}
                             onClick={() => perform('generate')}
                         >
                             Generate new API key
-                        </button>
+                        </Button>
                         <SuperuserTrigger
                             scopes={['api-key:generate']}
                             ariaLabel="Unlock generate API keys"
@@ -180,22 +181,22 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                     <p className={styles.itemMeta}>Scopes: {key.scopes.join(', ')}</p>
                                     {!key.revokedAt && (
                                         <div className={styles.actions}>
-                                            <button
-                                                className={styles.button + ' ' + styles.buttonSecondary}
+                                            <Button
+                                                variant="secondary"
                                                 type="button"
                                                 disabled={busy || Boolean(secret) || !isAllowed('api-key:rotate')}
                                                 onClick={() => perform('rotate', key.id)}
                                             >
                                                 Rotate
-                                            </button>
-                                            <button
-                                                className={styles.button + ' ' + styles.buttonDanger}
+                                            </Button>
+                                            <Button
+                                                variant="danger"
                                                 type="button"
                                                 disabled={busy || Boolean(secret) || !isAllowed('api-key:revoke')}
                                                 onClick={() => perform('revoke', key.id)}
                                             >
                                                 Revoke
-                                            </button>
+                                            </Button>
                                             <SuperuserTrigger
                                                 scopes={['api-key:rotate']}
                                                 ariaLabel="Unlock rotate API keys"
@@ -224,8 +225,8 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                             </p>
                             <code className={styles.secret}>{secret.apiKey}</code>
                             <div className={styles.actions}>
-                                <button
-                                    className={styles.button}
+                                <Button
+                                    
                                     type="button"
                                     disabled={busy}
                                     onClick={async () => {
@@ -238,15 +239,15 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                     }}
                                 >
                                     Copy key
-                                </button>
-                                <button
-                                    className={styles.button + ' ' + styles.buttonSecondary}
+                                </Button>
+                                <Button
+                                    variant="secondary"
                                     type="button"
                                     disabled={busy || !isAllowed(secret.action === 'generate' ? 'api-key:generate' : 'api-key:rotate')}
                                     onClick={acknowledge}
                                 >
                                     I saved the key
-                                </button>
+                                </Button>
                                 <SuperuserTrigger
                                     scopes={[secret.action === 'generate' ? 'api-key:generate' : 'api-key:rotate']}
                                     ariaLabel="Unlock API key acknowledgement"
