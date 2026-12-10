@@ -286,6 +286,9 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
     await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
+    const activated = page.getByRole('status').filter({ hasText: 'Super user mode activated' });
+    await expect(activated).toBeVisible();
+    await expect(activated).toHaveAttribute('data-variant', 'warning');
     const activeTimer = superuserCard.locator('[data-variant="highlighted"][data-tone="positive"]');
     await expect(activeTimer).toHaveText(/^[0-5]:[0-5]\d$/);
     await expect(superuserCard.getByText('Enabled', { exact: true })).toHaveCount(0);
@@ -621,8 +624,9 @@ test('review Privacy and Security shares one page and preserves old privacy link
     await expect(security).toBeChecked();
     await expect(securityRow).not.toHaveClass(/scopeDanger/);
     await expect(quality).not.toBeChecked();
-
-    await quality.check();
+    // Without the reviews:safeguards scope, every switch is read-only.
+    const allSwitches = securityGroup.getByRole('switch');
+    for (const candidate of await allSwitches.all()) await expect(candidate).toBeDisabled();
     await expect(apply).toBeDisabled();
     await unlock.click();
     const superuser = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
@@ -632,6 +636,9 @@ test('review Privacy and Security shares one page and preserves old privacy link
     await superuser.getByRole('button', { name: 'Enable for 5 minutes' }).click();
     await expect(superuser).not.toBeVisible();
     await expect(unlock).toHaveCount(0);
+    for (const candidate of await allSwitches.all()) await expect(candidate).toBeEnabled();
+    await expect(apply).toBeDisabled();
+    await quality.check();
     await expect(apply).toBeEnabled();
     await quality.uncheck();
     await expect(apply).toBeDisabled();
