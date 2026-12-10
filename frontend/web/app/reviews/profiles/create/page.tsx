@@ -28,14 +28,14 @@ export default async function CreateReviewProfilePage({
             <PageControls
                 right={
                     <>
+                        <ButtonLink href="/reviews/profiles" size="sm" variant="secondary">
+                            Back to Review Profiles
+                        </ButtonLink>
                         {canEdit && (
                             <Button type="submit" form="create-review-profile-form" size="sm">
                                 Create profile
                             </Button>
                         )}
-                        <ButtonLink href="/reviews/profiles" size="sm" variant="secondary">
-                            Back to Review Profiles
-                        </ButtonLink>
                     </>
                 }
             />
