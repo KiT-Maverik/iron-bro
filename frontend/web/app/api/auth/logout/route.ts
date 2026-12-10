@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
             { code: 'SIGN_OUT_RETRY', message: 'Could not revoke session; please retry' },
             { status: 503, headers: { 'Cache-Control': 'no-store' } },
         );
-    const response = privateRedirect(request, '/login');
+    const response = privateRedirect(request, '/?login=1');
     response.cookies.delete(OWNER_COOKIE);
     response.cookies.delete(AGENT_COOKIE);
     return response;
