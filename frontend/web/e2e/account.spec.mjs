@@ -203,7 +203,8 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
     await expect(page.getByRole('combobox')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'API Keys', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'My Iron Bro', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Manage API keys' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2)).toBe(true);
     await page.keyboard.press('Tab');
     const keyboard = await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body);
