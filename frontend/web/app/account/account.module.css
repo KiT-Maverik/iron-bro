@@ -311,6 +311,41 @@
     margin-top: 16px;
 }
 
+/* Reveal the second-step field without replacing the form or action row. */
+.superuserCodeReveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-bottom: -16px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        visibility 0s 280ms;
+}
+.superuserCodeRevealOpen {
+    grid-template-rows: 1fr;
+    margin-bottom: 0;
+    opacity: 1;
+    visibility: visible;
+    transition:
+        grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        visibility 0s;
+}
+.superuserCodeRevealInner {
+    min-height: 0;
+    overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+    .superuserCodeReveal,
+    .superuserCodeRevealOpen {
+        transition: none;
+    }
+}
+
 .scopeSelection { display: grid; gap: 8px; margin-top: 16px; }
 .scopeDanger, .scopeOption { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid #37463e; border-radius: 8px; padding: 12px; cursor: pointer; }
 .scopeDanger { border-color: #cc796a; background: #2b1a1a; }
