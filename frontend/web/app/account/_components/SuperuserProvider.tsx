@@ -166,7 +166,7 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                 setPreviewExpiresAt(new Date(Date.now() + 5 * 60 * 1000).toISOString());
                 setPreviewScopes([...selectedScopes]);
                 dialogRef.current?.close();
-                setMessage('Preview enabled for five minutes. No permissions were granted.');
+                setMessage('superuser mode enabled for up to five minutes.');
                 return;
             }
             const result = await ownerAction('stepup-complete', { challengeId: challenge, code });
@@ -193,7 +193,7 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
         if (previewActive && !elevated) {
             setPreviewExpiresAt(null);
             setPreviewScopes([]);
-            setMessage('Preview disabled.');
+            setMessage('superuser mode revoked.');
             return;
         }
         submitting.current = true;
@@ -275,11 +275,7 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                 >
                     {challenge && (
                         <>
-                            <p className={styles.muted}>
-                                {uiPreview
-                                    ? 'Local UI preview — no email sent or permissions granted. Code is optional.'
-                                    : 'A confirmation code was sent to your verified email.'}
-                            </p>
+                            <p className={styles.muted}>A confirmation code was sent to your verified email.</p>
                             <label className={styles.field}>
                                 Confirmation code
                                 <input
