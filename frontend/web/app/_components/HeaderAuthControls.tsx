@@ -15,7 +15,7 @@ type ModalOtpError = 'RATE_LIMITED' | 'INVALID_OR_EXPIRED_CODE' | 'INVALID_REQUE
 const startUrl = '/api/auth/modal-otp/start';
 const completeUrl = '/api/auth/modal-otp/complete';
 const RESEND_COOLDOWN_MS = 60_000;
-const SERVICE_ERROR_MS = 3_000;
+const ERROR_DISPLAY_MS = 3_000;
 const ERROR_TRANSITION_MS = 280;
 const SERVICE_ERROR = 'The authentication service is unavailable. Please try again later.';
 
@@ -99,6 +99,21 @@ function SecretField({
     );
 }
 
+/** Shared animated error slot for every login method. */
+function LoginError({ message, closing }: { message: string; closing: boolean }) {
+    return (
+        <div className={`${styles.codeReveal} ${message && !closing ? styles.codeRevealOpen : ''}`}>
+            <div className={styles.codeRevealInner}>
+                {message && (
+                    <p id="ironbro-login-error" className={styles.error} role="alert">
+                        {message}
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}
+
 /** Passwordless sign-in stays inside the native modal; no OTP/challenge in a URL. */
 export function HeaderAuthControls({
     identity,
@@ -127,24 +142,24 @@ export function HeaderAuthControls({
     const [clock, setClock] = useState(() => Date.now());
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-    const [serviceErrorClosing, setServiceErrorClosing] = useState(false);
-    const serviceErrorLocked = error === SERVICE_ERROR;
+    const [errorClosing, setErrorClosing] = useState(false);
+    const errorLocked = Boolean(error);
 
     useEffect(() => {
-        if (!serviceErrorLocked) return;
-        const hide = window.setTimeout(() => setServiceErrorClosing(true), SERVICE_ERROR_MS);
+        if (!errorLocked) return;
+        const hide = window.setTimeout(() => setErrorClosing(true), ERROR_DISPLAY_MS);
         const clear = window.setTimeout(() => {
             setError('');
-            setServiceErrorClosing(false);
-        }, SERVICE_ERROR_MS + ERROR_TRANSITION_MS);
+            setErrorClosing(false);
+        }, ERROR_DISPLAY_MS + ERROR_TRANSITION_MS);
         return () => {
             window.clearTimeout(hide);
             window.clearTimeout(clear);
         };
-    }, [serviceErrorLocked]);
+    }, [errorLocked]);
 
     const resetOtp = () => {
-        setServiceErrorClosing(false);
+        setErrorClosing(false);
         setPhase('email');
         setCredentialsValid(false);
         setEmail('');
@@ -249,7 +264,7 @@ export function HeaderAuthControls({
     };
 
     const sendCode = async () => {
-        if (inFlight.current || serviceErrorLocked || Date.now() < cooldownUntil) return;
+        if (inFlight.current || errorLocked || Date.now() < cooldownUntil) return;
         inFlight.current = true; // synchronous guard against double-clicks
         setBusy(true);
         setError('');
@@ -286,7 +301,7 @@ export function HeaderAuthControls({
     };
 
     const verifyCode = async () => {
-        if (inFlight.current || serviceErrorLocked) return;
+        if (inFlight.current || errorLocked) return;
         if (Date.now() >= expiresAt) {
             setError('This code has expired. Request a new one.');
             return;
@@ -314,14 +329,14 @@ export function HeaderAuthControls({
 
     const submitOtp = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (inFlight.current || serviceErrorLocked || !event.currentTarget.checkValidity() || !otpReady) return;
+        if (inFlight.current || errorLocked || !event.currentTarget.checkValidity() || !otpReady) return;
         if (phase === 'email') void sendCode();
         else if (phase === 'code') void verifyCode();
     };
 
     const submitCredential = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (inFlight.current || serviceErrorLocked || !credentialsValid || !event.currentTarget.checkValidity()) return;
+        if (inFlight.current || errorLocked || !credentialsValid || !event.currentTarget.checkValidity()) return;
         const form = new FormData(event.currentTarget);
         const payload: Record<string, string> =
             mode === 'agent'
@@ -541,22 +556,12 @@ export function HeaderAuthControls({
                                             </label>
                                         </div>
                                     </div>
-                                    <div
-                                        className={`${styles.codeReveal} ${error && !serviceErrorClosing ? styles.codeRevealOpen : ''}`}
-                                    >
-                                        <div className={styles.codeRevealInner}>
-                                            {error && (
-                                                <p id="ironbro-login-error" className={styles.error} role="alert">
-                                                    {error}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
+                                    <LoginError message={error} closing={errorClosing} />
                                     <button
                                         className={styles.submit}
                                         type="submit"
                                         disabled={
-                                            busy || serviceErrorLocked || !otpReady
+                                            busy || errorLocked || !otpReady
                                         }
                                     >
                                         {busy
@@ -615,18 +620,8 @@ export function HeaderAuthControls({
                                             It cannot access account security settings or manage API keys.
                                         </p>
                                     )}
-                                    <div
-                                        className={`${styles.codeReveal} ${error && !serviceErrorClosing ? styles.codeRevealOpen : ''}`}
-                                    >
-                                        <div className={styles.codeRevealInner}>
-                                            {error && (
-                                                <p id="ironbro-login-error" className={styles.error} role="alert">
-                                                    {error}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <button className={styles.submit} type="submit" disabled={busy || serviceErrorLocked || !credentialsValid}>
+                                    <LoginError message={error} closing={errorClosing} />
+                                    <button className={styles.submit} type="submit" disabled={busy || errorLocked || !credentialsValid}>
                                         {busy ? 'Please wait…' : 'Log in'}
                                     </button>
                                 </form>
@@ -648,7 +643,7 @@ export function HeaderAuthControls({
                                 <button
                                     className={styles.secondary}
                                     type="button"
-                                    disabled={busy || serviceErrorLocked || cooldown > 0}
+                                    disabled={busy || errorLocked || cooldown > 0}
                                     onClick={() => void sendCode()}
                                 >
                                     {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
@@ -658,7 +653,7 @@ export function HeaderAuthControls({
                                     type="button"
                                     disabled={busy}
                                     onClick={() => {
-                                        setServiceErrorClosing(false);
+                                        setErrorClosing(false);
                                         setPhase('email');
                                         setCode('');
                                         setChallengeId('');
