@@ -58,7 +58,7 @@ export function ReviewProfileMultiSelect({
     );
 
     return (
-        <div className={styles.field} ref={root}>
+        <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root}>
             <FieldLabelHeader label={label} />
             <div className={styles.reviewProfileMultiControl}>
                 <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
