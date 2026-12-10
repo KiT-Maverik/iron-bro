@@ -121,7 +121,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
     }
 
     async function sendCode() {
-        if (submitting.current || selectedScopes.length === 0) return;
+        if (submitting.current || modalErrorLocked || selectedScopes.length === 0) return;
         submitting.current = true;
         setBusy(true);
         setModalError('');
@@ -141,7 +141,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
 
     async function confirm(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!challenge || submitting.current) return;
+        if (!challenge || submitting.current || modalErrorLocked) return;
         submitting.current = true;
         setBusy(true);
         setModalError('');
@@ -240,53 +240,50 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                         </label>
                     ))}
                 </div>
-                {challenge ? (
-                    <form className={styles.form} onSubmit={(event) => void confirm(event)}>
-                        <p className={styles.muted}>A confirmation code was sent to your verified email.</p>
-                        <label className={styles.field}>
-                            Confirmation code
-                            <input
-                                name="code"
-                                value={code}
-                                aria-invalid={Boolean(modalError)}
-                                aria-describedby={modalError ? 'superuser-dialog-error' : undefined}
-                                onChange={(event) => setCode(event.target.value)}
-                                inputMode="numeric"
-                                autoComplete="one-time-code"
-                                pattern="[0-9]{8}"
-                                minLength={8}
-                                maxLength={8}
-                                required
-                            />
-                        </label>
-                        <ModalError id="superuser-dialog-error" message={modalError} closing={errorClosing} />
-                        <ModalActions>
-                            <Button type="button" variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
-                                Cancel
-                            </Button>
-                            <Button type="submit" loading={busy} disabled={busy || modalErrorLocked || !/^[0-9]{8}$/.test(code)}>
-                                Enable
-                            </Button>
-                        </ModalActions>
-                    </form>
-                ) : (
-                    <div className={styles.superuserRequest}>
-                        <ModalError id="superuser-dialog-error" message={modalError} closing={errorClosing} />
-                        <ModalActions>
-                            <Button type="button" variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
-                                Cancel
-                            </Button>
-                            <Button
-                                type="button"
-                                loading={busy}
-                                disabled={busy || modalErrorLocked || selectedScopes.length === 0}
-                                onClick={() => sendCode()}
-                            >
-                                Send confirmation code
-                            </Button>
-                        </ModalActions>
-                    </div>
-                )}
+                <form
+                    className={styles.form}
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        if (challenge) void confirm(event);
+                        else void sendCode();
+                    }}
+                >
+                    {challenge && (
+                        <>
+                            <p className={styles.muted}>A confirmation code was sent to your verified email.</p>
+                            <label className={styles.field}>
+                                Confirmation code
+                                <input
+                                    name="code"
+                                    value={code}
+                                    aria-invalid={Boolean(modalError)}
+                                    aria-describedby={modalError ? 'superuser-dialog-error' : undefined}
+                                    onChange={(event) => setCode(event.target.value)}
+                                    inputMode="numeric"
+                                    autoComplete="one-time-code"
+                                    pattern="[0-9]{8}"
+                                    minLength={8}
+                                    maxLength={8}
+                                    required
+                                />
+                            </label>
+                        </>
+                    )}
+                    <ModalError id="superuser-dialog-error" message={modalError} closing={errorClosing} />
+                    <ModalActions>
+                        <Button type="button" variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
+                            Cancel
+                        </Button>
+                        <Button
+                            type={challenge ? 'submit' : 'button'}
+                            loading={busy}
+                            disabled={busy || modalErrorLocked || (challenge ? !/^[0-9]{8}$/.test(code) : selectedScopes.length === 0)}
+                            onClick={challenge ? undefined : () => sendCode()}
+                        >
+                            {challenge ? 'Enable' : 'Send Confirmation Code'}
+                        </Button>
+                    </ModalActions>
+                </form>
             </ModalDialog>
         </Context.Provider>
     );
