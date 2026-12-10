@@ -11,10 +11,11 @@ import { ReviewProfilesHowTo } from '../ReviewProfilesHowTo';
 import styles from '../../reviews.module.css';
 
 /** Share the exact text-field validation state with the external form submit button. */
-export function CreateReviewProfileEditor({ canEdit, saveError, setOptions }: {
+export function CreateReviewProfileEditor({ canEdit, saveError, setOptions, setOptionsAvailable }: {
     canEdit: boolean;
     saveError: boolean;
     setOptions: readonly ReviewProfileSetOption[];
+    setOptionsAvailable: boolean;
 }) {
     const [textValidity, setTextValidity] = useState({ name: false, description: true });
     const onTextValidityChange = useCallback((field: ProfileTextFieldName, valid: boolean) => {
@@ -44,7 +45,8 @@ export function CreateReviewProfileEditor({ canEdit, saveError, setOptions }: {
                     Could not save profile. Check field values and your current contribution access.
                 </p>
             )}
-            <ReviewProfileForm canEdit={canEdit} onTextValidityChange={onTextValidityChange} setOptions={setOptions} />
+            <ReviewProfileForm canEdit={canEdit} onTextValidityChange={onTextValidityChange}
+                setOptions={setOptions} setOptionsAvailable={setOptionsAvailable} />
         </>
     );
 }
