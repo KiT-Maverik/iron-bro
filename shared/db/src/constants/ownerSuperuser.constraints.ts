@@ -1,0 +1,9 @@
+/** Allowed per-session operations after a fresh human email OTP. Never grant these to an agent session. */
+export const ownerSuperuserScopes = [
+    'password:change',
+    'api-key:generate',
+    'api-key:rotate',
+    'api-key:revoke',
+] as const;
+
+export type OwnerSuperuserScope = (typeof ownerSuperuserScopes)[number];
