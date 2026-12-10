@@ -25,7 +25,7 @@ export const ReviewProfileConfig_Schema = z
             'Default strategy for sampled deliveries, not ordinary sequential retrieval.',
         ),
         defaultBatchSize: ReviewBatchSize_Schema.optional().describe(
-            'Default checks per start_review batch (10, 20, 30, 40 or 50); explicit batchSize overrides it.',
+            'Default size for start_review batches and authenticated signal pages; explicit batchSize or size overrides it.',
         ),
     })
     .strict()
