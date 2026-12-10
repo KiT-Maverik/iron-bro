@@ -47,6 +47,7 @@ function setFilterPredicates(input: SetFilters): SQL[] {
               AND ${and(...signalPredicates)}
         )`);
     }
+    predicates.push(eq(SignalSets_Table.visibility, 'public'));
     return predicates;
 }
 
