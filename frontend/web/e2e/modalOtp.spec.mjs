@@ -11,6 +11,15 @@ async function openLogin(page) {
     await expect(page.getByRole('dialog', { name: 'Log in' })).toBeVisible();
 }
 
+test('openLoginModal=true opens the dialog and clears its flag when closed', async ({ page }) => {
+    await page.goto('/?openLoginModal=true');
+    const dialog = page.getByRole('dialog', { name: 'Log in', exact: true });
+    await expect(dialog).toBeVisible();
+    await page.getByRole('button', { name: 'Close login dialog' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL('/');
+});
+
 test('merged #248 mock backend rejects unsigned or forged OTP trusted-client headers', async ({ request }) => {
     for (const path of ['/api/web/owner/login/email/start', '/api/web/owner/login/email/complete']) {
         const unsigned = await request.post(authOrigin + path, {
