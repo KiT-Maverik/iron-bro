@@ -50,7 +50,7 @@ export function SuperuserPermissions({
                     <span>
                         <strong>All operations</strong>
                         {!readOnly && (
-                            <span className={styles.scopeWarning}>Dangerous · grants every available sensitive operation</span>
+                            <span className={styles.scopeWarning}>Dangerous · do your business</span>
                         )}
                     </span>
                     <input
