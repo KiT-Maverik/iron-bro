@@ -34,7 +34,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                         24-hour Ainakin Slopwalker restriction.
                     </p>
                 ) : (
-                    <form action={saveReviewProfile} className={`${styles.form} ${styles.reviewProfileForm}`}>
+                    <form id={selected ? undefined : "create-review-profile-form"} action={saveReviewProfile} className={`${styles.form} ${styles.reviewProfileForm}`}>
                         {selected && (
                             <>
                                 <input type="hidden" name="profileId" value={selected.id} />
@@ -42,7 +42,9 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                             </>
                         )}
                         <label className={styles.field}>
-                            Profile name
+                            <span>
+                                Profile name <span className={styles.reviewProfileRequired} aria-hidden="true">*</span>
+                            </span>
                             <input name="name" required maxLength={120} defaultValue={selected?.name ?? ''} />
                         </label>
                         <label className={styles.field}>
@@ -121,9 +123,11 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                 </label>
                             </div>
                         </section>
-                        <Button type="submit" size="sm" className={styles.reviewProfileSubmit}>
-                            {selected ? 'Save revision' : 'Create profile'}
-                        </Button>
+                        {selected && (
+                            <Button type="submit" size="sm" className={styles.reviewProfileSubmit}>
+                                Save revision
+                            </Button>
+                        )}
                     </form>
                 )}
         </>
