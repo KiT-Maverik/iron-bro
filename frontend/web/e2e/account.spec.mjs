@@ -502,6 +502,14 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(reviewsNav.getByRole('link', { name: 'Signal Sets' })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'My Reviews' })).toHaveAttribute('aria-current', 'page');
     await expect(sidebar.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Review history' })).toHaveCount(0);
+    const historyControls = page.locator('[aria-label="Review history controls"]');
+    await expect(historyControls).toBeVisible();
+    await expect(historyControls.locator('select')).toHaveCount(2);
+    // The shared PageControls row sits directly in the account content, not inside a panel card.
+    const pageControls = historyControls.locator('xpath=../..');
+    await expect(pageControls).toHaveCSS('display', 'flex');
+    await expect(pageControls.locator('xpath=..')).not.toHaveClass(/panel/);
 
     await page.goto('/reviews/compare');
     const comparisonHeading = page.getByRole('heading', { name: 'Choose two owned reviews' });
@@ -520,7 +528,8 @@ test('Review workspace URL redirects to My Reviews', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/reviews');
     await expect(page).toHaveURL(/\/account\/reviews$/);
-    await expect(page.getByRole('heading', { name: 'Review history' })).toBeVisible();
+    await expect(page.locator('[aria-label="Review history controls"]')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Review history' })).toHaveCount(0);
 });
 
 test('Review Profiles empty state links to a dedicated creation page', async ({ page }) => {
