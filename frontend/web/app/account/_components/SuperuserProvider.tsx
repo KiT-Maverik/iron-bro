@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { ownerSuperuserScopes, type OwnerSuperuserScope } from '@iron-bro/db/safe';
-import { ModalDialog } from '../../_components/ModalDialog';
+import { ModalActions, ModalDialog, ModalError, useModalError } from '../../_components/ModalDialog';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 
@@ -79,6 +79,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
     const [selectedScopes, setSelectedScopes] = useState<OwnerSuperuserScope[]>([]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const { error: modalError, setError: setModalError, errorClosing, setErrorClosing: setModalErrorClosing, errorLocked: modalErrorLocked } = useModalError();
     const [message, setMessage] = useState<string | null>(null);
 
     useEffect(() => {
@@ -108,7 +109,8 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
 
     function openSuperuser(initialScopes: readonly OwnerSuperuserScope[] = []) {
         if (busy || dialogRef.current?.open) return;
-        setError(null);
+        setModalError('');
+        setModalErrorClosing(false);
         setMessage(null);
         // Only select known operations, once each, in canonical order. Callers never get to
         // authorize themselves: the submitted list is separately checked by the backend.
@@ -122,14 +124,15 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
         if (submitting.current || selectedScopes.length === 0) return;
         submitting.current = true;
         setBusy(true);
-        setError(null);
+        setModalError('');
+        setModalErrorClosing(false);
         try {
             const result = await ownerAction('stepup-start', { scopes: JSON.stringify(selectedScopes) });
             if (!result.ok || typeof result.body.challengeId !== 'string') throw new Error('start failed');
             setChallenge(result.body.challengeId);
             setCode('');
         } catch {
-            setError('could not send a confirmation code. Try again.');
+            setModalError('could not send a confirmation code. Try again.');
         } finally {
             submitting.current = false;
             setBusy(false);
@@ -141,11 +144,12 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
         if (!challenge || submitting.current) return;
         submitting.current = true;
         setBusy(true);
-        setError(null);
+        setModalError('');
+        setModalErrorClosing(false);
         try {
             const result = await ownerAction('stepup-complete', { challengeId: challenge, code });
             if (!result.ok) {
-                setError('invalid or expired code. Please try again.');
+                setModalError('invalid or expired code. Please try again.');
                 return;
             }
             await refreshAccess();
@@ -155,7 +159,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
             setMessage('superuser mode enabled for up to five minutes.');
             router.refresh();
         } catch {
-            setError('could not verify the code. Try again.');
+            setModalError('could not verify the code. Try again.');
         } finally {
             submitting.current = false;
             setBusy(false);
@@ -197,7 +201,8 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                     setChallenge(null);
                     setCode('');
                     setSelectedScopes([]);
-                    setError(null);
+                    setModalError('');
+                    setModalErrorClosing(false);
                 }}
             >
                 <p className={styles.muted}>
