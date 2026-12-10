@@ -23,7 +23,7 @@ export default async function CreateReviewProfilePage({
     const access = response.ok ? await parseReviewWebResponse(response, WebAccess_Output_Schema) : null;
     const canEdit = access?.capabilities['review-profile:write'] === true;
     return (
-        <ReviewShell wide>
+        <ReviewShell>
             <PageControls
                 right={
                     <ButtonLink href="/reviews/profiles" size="sm" variant="secondary">
