@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { ownerSuperuserScopes } from '@iron-bro/db/safe';
 import { OWNER_COOKIE, authBackend } from '../../api/auth/_lib/session';
+import { qaOwnerToken } from '../../_lib/qaBackend';
 
 export const ownerSchema = z.object({
     type: z.literal('human'),
@@ -57,7 +58,7 @@ export const keySchema = z.object({
 export const keysSchema = z.object({ keys: z.array(keySchema) });
 
 export async function ownerToken() {
-    const token = (await cookies()).get(OWNER_COOKIE)?.value;
+    const token = (await cookies()).get(OWNER_COOKIE)?.value ?? qaOwnerToken();
     if (!token) redirect('/?openLoginModal=true');
     return token;
 }
