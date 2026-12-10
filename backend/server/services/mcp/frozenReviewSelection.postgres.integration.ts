@@ -187,6 +187,40 @@ after(async () => {
     }
 });
 
+test('mixed public/private set IDs form a deduplicated union under plural category and area filters', async () => {
+    const [privateSet] = await db.insert(PrivateSignalSets_Table).values({
+        userId: owner, name: 'Union private ' + fixtureSlug,
+    }).returning({ id: PrivateSignalSets_Table.id });
+    assert.ok(privateSet);
+    await db.insert(PrivateSignalSetMembers_Table)
+        .values({ setId: privateSet.id, signalId: ids.signals[0]! });
+
+    const fromPrivate = await newSelection(owner, {
+        setId: undefined,
+        setIds: [emptySet, privateSet.id],
+        categories: ['EFC', 'SEC'],
+        areas: ['backend', 'api'],
+    });
+    assert.equal(fromPrivate.selectionCount, 1);
+    assert.deepEqual((await listFrozenReviewSelection(fromPrivate.reviewSessionId, owner))
+        .map((row) => row.signalId), [ids.signals[0]]);
+
+    const union = await newSelection(owner, {
+        setId: undefined,
+        setIds: [publicSet, privateSet.id],
+        categories: ['SEC', 'EFC'],
+        areas: ['api', 'backend'],
+    });
+    assert.equal(union.selectionCount, 32);
+    const idsFromUnion = (await listFrozenReviewSelection(union.reviewSessionId, owner))
+        .map((row) => row.signalId);
+    assert.equal(new Set(idsFromUnion).size, idsFromUnion.length);
+
+    await assert.rejects(newSelection(another, {
+        setId: undefined, setIds: [privateSet.id],
+    }), isCode('SIGNAL_SET_NOT_FOUND'));
+});
+
 test('explicit signalIds freeze caller order, deduplicate, and permit a singleton without a set', async () => {
     const [a, b, c] = ids.signals;
     const result = await newSelection(owner, {
