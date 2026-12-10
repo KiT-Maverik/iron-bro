@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { ButtonLink } from '../../_components/ButtonLink';
 import { WebAnonymizationPreference_Response_Schema } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
 import { reviewWebSettingsFetch } from '../_lib/api';
@@ -54,16 +53,6 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
                         No timer or automatic deletion is being promised by this page.
                     </p>
                 )}
-            </section>
-            <section className={styles.panel}>
-                <h2>Review data and irreversible actions</h2>
-                <p className={styles.hint}>
-                    Open a review to inspect its results, export JSON or open an offline viewer when those features are
-                    available. Manual anonymization of an eligible closed review requires its own explicit
-                    irreversible-action confirmation. This settings page does not run deletion or silently change an
-                    existing review.
-                </p>
-                <ButtonLink href="/reviews">Open My Reviews</ButtonLink>
             </section>
         </ReviewShell>
     );
