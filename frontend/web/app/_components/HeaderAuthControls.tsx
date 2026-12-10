@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { navigationActions, type NavigationIdentity } from './navigationState';
 import { type LoginMode } from './navigationLoginContract';
@@ -123,8 +123,11 @@ export function HeaderAuthControls({
     donate: { href: string; label: string };
 }) {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const loginRequested = searchParams.get('login') === '1';
     const presentation = navigationActions(identity);
     const trigger = useRef<HTMLButtonElement>(null);
+    const accountLink = useRef<HTMLAnchorElement>(null);
     const dialog = useRef<HTMLDialogElement>(null);
     const dialogBody = useRef<HTMLDivElement>(null);
     const closeButton = useRef<HTMLButtonElement>(null);
@@ -157,6 +160,10 @@ export function HeaderAuthControls({
             window.clearTimeout(clear);
         };
     }, [errorLocked]);
+
+    useEffect(() => {
+        if (loginRequested) setOpen(true);
+    }, [loginRequested]);
 
     const resetOtp = () => {
         setErrorClosing(false);
@@ -400,35 +407,36 @@ export function HeaderAuthControls({
     const otpReady =
         phase === 'email' ? emailValid && cooldown === 0 : /^[0-9]{8}$/.test(code) && remaining > 0;
 
-    if (presentation.showDonate) {
-        return (
-            <div className={styles.actions}>
-                <a className={`${siteStyles.donateNav} ${styles.authDonate}`} href={donate.href}>
-                    {donate.label}
-                </a>
-                <a
-                    className={styles.avatar}
-                    href={presentation.accountHref}
-                    aria-label={identity === 'agent' ? 'My Iron Bro (limited account)' : 'My Account'}
-                    title={identity === 'agent' ? 'Limited Iron Bro account' : 'My Account'}
-                >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                        <circle cx="12" cy="8" r="4" />
-                        <path d="M4.5 21c0-4.2 3.4-7 7.5-7s7.5 2.8 7.5 7" />
-                    </svg>
-                </a>
-            </div>
-        );
-    }
-
     return (
         <div className={styles.actions}>
-            <button ref={trigger} className={styles.loginButton} type="button" onClick={() => setOpen(true)}>
-                Log in
-            </button>
-            <Link className={siteStyles.donateNav} href="/register">
-                Sign up
-            </Link>
+            {presentation.showDonate ? (
+                <>
+                    <a className={`${siteStyles.donateNav} ${styles.authDonate}`} href={donate.href}>
+                        {donate.label}
+                    </a>
+                    <a
+                        ref={accountLink}
+                        className={styles.avatar}
+                        href={presentation.accountHref}
+                        aria-label={identity === 'agent' ? 'My Iron Bro (limited account)' : 'My Account'}
+                        title={identity === 'agent' ? 'Limited Iron Bro account' : 'My Account'}
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M4.5 21c0-4.2 3.4-6.5 7.5-6.5S19.5 16.8 19.5 21" />
+                        </svg>
+                    </a>
+                </>
+            ) : (
+                <>
+                    <button ref={trigger} className={styles.loginButton} type="button" onClick={() => setOpen(true)}>
+                        Log in
+                    </button>
+                    <Link className={siteStyles.donateNav} href="/register">
+                        Sign up
+                    </Link>
+                </>
+            )}
             {open && (
                 <dialog
                     ref={dialog}
@@ -446,7 +454,12 @@ export function HeaderAuthControls({
                         setOpen(false);
                         setMode('otp');
                         resetOtp();
-                        trigger.current?.focus();
+                        const url = new URL(window.location.href);
+                        if (url.searchParams.has('login')) {
+                            url.searchParams.delete('login');
+                            window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+                        }
+                        (trigger.current ?? accountLink.current)?.focus();
                     }}
                 >
                     <div ref={dialogBody} className={styles.dialogBody}>
