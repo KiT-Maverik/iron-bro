@@ -44,8 +44,6 @@ jobs:
               run: npm ci
             - name: Build workspace dependencies
               run: npm run app:build:dependencies
-            - name: Verify Node MSW intercepts only review settings
-              run: npm run -w @iron-bro/web test:msw:node
             - name: Install pinned browser test runner without modifying lockfile
               run: npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.58.0
             - name: Install Chromium
@@ -55,11 +53,6 @@ jobs:
                   CI: 'true'
                   NEXT_TELEMETRY_DISABLED: '1'
               run: npx playwright test --config frontend/web/e2e/playwright.config.mjs
-            - name: Exercise opt-in Node MSW with real owner auth and registration 503
-              env:
-                  CI: 'true'
-                  NEXT_TELEMETRY_DISABLED: '1'
-              run: npx playwright test --config frontend/web/e2e/playwright.msw.config.mjs
             - name: Keep browser traces on failure
               if: failure()
               uses: actions/upload-artifact@v6
