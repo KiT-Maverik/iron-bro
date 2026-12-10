@@ -11,6 +11,7 @@ import {
 import type { z } from 'zod';
 import type { agentSchema } from '../_lib/server';
 import { ModalDialog } from '../../_components/ModalDialog';
+import { CharacterCounter } from '../../_components/CharacterCounter';
 import styles from '../account.module.css';
 
 type Agent = z.infer<typeof agentSchema>;
@@ -110,9 +111,11 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                     <label className={styles.field + (displayNameInvalid ? ' ' + styles.profileFieldInvalid : '')}>
                         <span className={styles.profileFieldHeader}>
                             <span>Display name</span>
-                            <span className={styles.profileFieldCount}>
-                                {displayNameCount}/{limits.displayName.maxLength}
-                            </span>
+                            <CharacterCounter
+                                current={displayNameCount}
+                                maximum={limits.displayName.maxLength}
+                                invalid={displayNameInvalid}
+                            />
                         </span>
                         <input
                             ref={nameInput}
@@ -126,9 +129,11 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                     <label className={styles.field + (usernameInvalid ? ' ' + styles.profileFieldInvalid : '')}>
                         <span className={styles.profileFieldHeader}>
                             <span>Alias</span>
-                            <span className={styles.profileFieldCount}>
-                                {usernameCount}/{limits.username.maxLength}
-                            </span>
+                            <CharacterCounter
+                                current={usernameCount}
+                                maximum={limits.username.maxLength}
+                                invalid={usernameInvalid}
+                            />
                         </span>
                         <span className={styles.profileAliasField}>
                             <span className={styles.profileAliasPrefix} aria-hidden="true">@</span>
@@ -152,9 +157,11 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                     <label className={styles.field + (bioInvalid ? ' ' + styles.profileFieldInvalid : '')}>
                         <span className={styles.profileFieldHeader}>
                             <span>Bio</span>
-                            <span className={styles.profileFieldCount}>
-                                {bioCount}/{limits.bio.maxLength}
-                            </span>
+                            <CharacterCounter
+                                current={bioCount}
+                                maximum={limits.bio.maxLength}
+                                invalid={bioInvalid}
+                            />
                         </span>
                         <textarea
                             name="bio"
