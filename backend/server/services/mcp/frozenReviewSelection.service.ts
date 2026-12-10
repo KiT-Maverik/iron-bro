@@ -10,7 +10,6 @@ import {
     ReviewSessions_Table,
     SignalDeliveries_Table,
     SignalDeliveryOwnerKeys_Table,
-    SignalSetStatistics_Table,
     SignalSets_Table,
     SignalStatistics_Table,
     Signals_Table,
@@ -628,14 +627,6 @@ export async function issueFrozenReviewBatch(
                     throw new McpHttpError(500, 'SNAPSHOT_CORRUPTED', 'Frozen selection is missing a position');
                 const signalIds = rows.map((row) => row.signalId);
                 const snapshot = session.selectionSnapshot;
-                const filterSnapshot = snapshot.filters as { setId?: string; setIds?: string[] } | undefined;
-                const snapshotSetIds = filterSnapshot?.setIds ?? (filterSnapshot?.setId ? [filterSnapshot.setId] : []);
-                const privateIds = (snapshot.privateSetIds as string[] | undefined) ??
-                    (snapshot.privateSet && filterSnapshot?.setId ? [filterSnapshot.setId] : []);
-                // Legacy scalar delivery statistic FK can only represent one curated set.
-                // Multi-set provenance is retained in the immutable selection snapshot.
-                const curatedSetId = snapshotSetIds.length === 1 && !privateIds.includes(snapshotSetIds[0]!)
-                    ? snapshotSetIds[0]! : null;
                 // Score rebuild takes a SHARE table lock on review_checks
                 // before updating signal rows. Reserve the compatible write
                 // intent BEFORE acquiring signal FOR SHARE locks; otherwise a
@@ -644,19 +635,6 @@ export async function issueFrozenReviewBatch(
                 // ROW EXCLUSIVE is compatible with other ordinary issues and
                 // reports, so unrelated owners remain parallel.
                 await tx.execute(sql`LOCK TABLE ${ReviewChecks_Table} IN ROW EXCLUSIVE MODE`);
-                // Delivery and set-statistics foreign keys acquire KEY SHARE on
-                // the curated Set. Reserve it BEFORE Signal FOR SHARE locks.
-                // Otherwise another owner's report could hold the Set FOR UPDATE,
-                // wait for our Signal, and block our later FK lock (40P01).
-                if (curatedSetId) {
-                    const [set] = await tx
-                        .select({ id: SignalSets_Table.id })
-                        .from(SignalSets_Table)
-                        .where(eq(SignalSets_Table.id, curatedSetId))
-                        .for('key share');
-                    if (!set)
-                        throw new McpHttpError(409, 'SIGNAL_SET_MISSING', 'Selected public Signal Set is unavailable');
-                }
                 // Linearize publication against issuance. FOR SHARE waits for
                 // concurrent editors holding an UPDATE lock and blocks them
                 // until the check-to-revision mapping has committed.
@@ -679,7 +657,6 @@ export async function issueFrozenReviewBatch(
                         reviewSessionId: session.id,
                         agentAssignmentId: assignment?.id ?? null,
                         reviewProfileId: session.reviewProfileId,
-                        signalSetId: curatedSetId,
                         selectionSnapshot: snapshot,
                         isPremium: session.createdTier === 'premium',
                         idempotencyKey: normalizedKey,
@@ -714,17 +691,6 @@ export async function issueFrozenReviewBatch(
                         ],
                         set: { count: sql`${SignalStatistics_Table.count} + excluded.count` },
                     });
-                if (curatedSetId)
-                    await tx
-                        .insert(SignalSetStatistics_Table)
-                        .values({
-                            setId: curatedSetId,
-                            deliveryCount: 1,
-                        })
-                        .onConflictDoUpdate({
-                            target: SignalSetStatistics_Table.setId,
-                            set: { deliveryCount: sql`${SignalSetStatistics_Table.deliveryCount} + 1` },
-                        });
                 if (assignment)
                     await tx
                         .update(ReviewAgentAssignments_Table)
