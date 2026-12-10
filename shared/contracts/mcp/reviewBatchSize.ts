@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { reviewBatchSizes, type ReviewBatchSize } from '@iron-bro/db/safe';
 
-/** Strict numeric enum, not an arbitrary positive integer or a string coercion. */
+/** Single DB-owned numeric domain; no string coercion or arbitrary integers. */
 export const ReviewBatchSize_Schema = z.union([
-    z.literal(10),
-    z.literal(20),
-    z.literal(30),
-    z.literal(40),
-    z.literal(50),
+    z.literal(reviewBatchSizes[0]),
+    z.literal(reviewBatchSizes[1]),
+    z.literal(reviewBatchSizes[2]),
+    z.literal(reviewBatchSizes[3]),
+    z.literal(reviewBatchSizes[4]),
 ]);
-export type ReviewBatchSize = z.infer<typeof ReviewBatchSize_Schema>;
+export type { ReviewBatchSize };
