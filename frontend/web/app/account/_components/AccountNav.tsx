@@ -13,7 +13,6 @@ const groups = [
             ['/account', 'Overview'],
             ['/account/my-iron-bro', 'My Iron Bro'],
             ['/reviews/sets', 'Signal Sets'],
-            ['/account/api-keys', 'API Keys'],
             ['/account/security', 'Security'],
         ],
     },
