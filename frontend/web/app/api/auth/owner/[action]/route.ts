@@ -15,6 +15,14 @@ export const runtime = 'nodejs';
 const challenge = z.object({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
 const passwordChange = z.object({ password: z.string().min(12).max(256).nullable() }).strict();
 
+const ironbroProfile = z
+    .object({
+        username: z.string().trim().regex(/^[a-z][a-z0-9-]{2,63}$/),
+        displayName: z.string().trim().min(2).max(64),
+        bio: z.string().trim().max(500).transform((value) => value || null),
+    })
+    .strict();
+
 /** Server-side only: this cookie is never readable by browser JavaScript. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
     if (!sameOriginForm(request)) return NextResponse.json({ code: 'FORBIDDEN' }, { status: 403 });
@@ -73,6 +81,32 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             return response;
         }
         return NextResponse.json({ code: 'NOT_FOUND' }, { status: 404 });
+        if (action === 'ironbro-profile') {
+            const input = ironbroProfile.parse({
+                username: form.get('username'),
+                displayName: form.get('displayName'),
+                bio: form.get('bio'),
+            });
+            const result = await authBackend('/api/web/owner/ironbros/profile', input, token);
+            if (!result.ok) {
+                return NextResponse.json(
+                    {
+                        code:
+                            result.status === 409
+                                ? 'USERNAME_UNAVAILABLE'
+                                : result.status === 400
+                                  ? 'INVALID_ARGUMENTS'
+                                  : 'PROFILE_UNAVAILABLE',
+                    },
+                    { status: result.status, headers: { 'Cache-Control': 'private, no-store' } },
+                );
+            }
+            return NextResponse.json(
+                { updated: true },
+                { headers: { 'Cache-Control': 'private, no-store' } },
+            );
+        }
+
     } catch (error) {
         return NextResponse.json(
             { code: error instanceof z.ZodError ? 'INVALID_ARGUMENTS' : 'AUTH_UNAVAILABLE' },
