@@ -301,7 +301,8 @@ test('All-operation Superuser access shows only one locked All operations switch
     await page.getByRole('button', { name: 'Enable', exact: true }).click();
     const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
     const all = modal.getByRole('switch', { name: /All operations/ });
-    await expect(modal.getByText('Dangerous · do your business')).toBeVisible();
+    await expect(modal.getByText('Dangerous · grants every available sensitive operation')).toBeVisible();
+    await expect(modal.getByText('Dangerous · act fast and hit "Revoke"')).toHaveCount(0);
     await all.check();
     await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
     await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
@@ -315,7 +316,8 @@ test('All-operation Superuser access shows only one locked All operations switch
     await expect(permissions.getByRole('switch', { name: 'All operations' })).toBeChecked();
     await expect(permissions.getByRole('switch', { name: 'All operations' })).toBeDisabled();
     await expect(permissions.getByRole('switch', { name: 'Change password' })).toHaveCount(0);
-    await expect(permissions.getByText('Dangerous · do your business')).toHaveCount(0);
+    await expect(permissions.getByText('Dangerous · act fast and hit "Revoke"')).toBeVisible();
+    await expect(permissions.getByText('Dangerous · grants every available sensitive operation')).toHaveCount(0);
     await expect(card.getByRole('heading', { name: 'Permissions' })).toHaveCount(0);
     await card.getByRole('button', { name: 'Revoke' }).click();
     await expect(card.getByText('Disabled', { exact: true })).toBeVisible();
