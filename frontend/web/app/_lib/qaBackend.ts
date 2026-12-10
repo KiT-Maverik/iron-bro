@@ -8,13 +8,19 @@ import {
 } from '@iron-bro/contracts/api';
 
 /**
- * TEMPORARY PR #270 QA backend fixture. This is never selected with a configured backend
- * or in a production deployment. Remove this entire module and its call sites before merge.
- * No credentials or authorization grants from this mock are accepted by a real backend.
+ * TEMPORARY PR #270 QA backend fixture. In local app:start:dev:msw mode the
+ * Next.js server must mock its own BFF/upstream calls too: browser MSW cannot
+ * intercept Server Component fetches or server-side auth/setting routes.
+ *
+ * The explicit dev MSW opt-in wins over a configured IRON_BRO_BACKEND_URL
+ * (including the placeholder in .env.local). Never enable via this flag in
+ * production. Remove this adapter and its call sites before merging.
  */
 export function isQaBackendEnabled() {
-    return !process.env.IRON_BRO_BACKEND_URL &&
-        (process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development');
+    return (process.env.NODE_ENV === 'development' &&
+            process.env.NEXT_PUBLIC_ENABLE_MSW === 'true') ||
+        (!process.env.IRON_BRO_BACKEND_URL &&
+            (process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development'));
 }
 
 const baseToken = 'ibh_' + 'a'.repeat(43);
