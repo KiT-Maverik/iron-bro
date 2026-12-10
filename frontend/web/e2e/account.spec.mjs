@@ -193,26 +193,13 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await expect(page.getByText('Private foreign review')).toHaveCount(0);
 });
 
-test('legacy cabinet route redirects and shared button loading keeps its width', async ({ page }) => {
+test('legacy cabinet route redirects to My Iron Bro', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/ironbros');
     await expect(page).toHaveURL(/\/account\/my-iron-bro$/);
     await page.getByRole('button', { name: 'Dismiss greeting' }).click();
-
-    const preview = page.getByRole('button', { name: 'Preview action', exact: true });
-    const toggle = page.getByRole('button', { name: 'Toggle loading' });
-    await expect(preview).toBeEnabled();
-    const width = await preview.evaluate((button) => button.getBoundingClientRect().width);
-    await toggle.click();
-    await expect(preview).toHaveAttribute('aria-busy', 'true');
-    await expect(preview).toBeDisabled();
-    await expect(preview.locator('svg')).toBeVisible();
-    await expect(preview.locator('span').first()).toHaveCSS('opacity', '0');
-    expect(await preview.evaluate((button) => button.getBoundingClientRect().width)).toBe(width);
-    await toggle.click();
-    await expect(preview).toBeEnabled();
-    await expect(preview.locator('svg')).toBeHidden();
-    await expect(preview.locator('span').first()).toHaveCSS('opacity', '1');
+    await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Button loading preview' })).toHaveCount(0);
 });
 
 test('edit profile dialog focuses Close instead of triggering input autocomplete', async ({ page }) => {

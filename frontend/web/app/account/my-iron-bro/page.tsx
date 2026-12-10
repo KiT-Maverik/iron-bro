@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { IronbroProfile } from '../_components/IronbroProfile';
-import { ButtonLoadingDemo } from '../_components/ButtonLoadingDemo';
 import { ownerData, ownedAgentsSchema } from '../_lib/server';
 import styles from '../account.module.css';
 
@@ -20,7 +19,6 @@ export default async function MyIronBroPage() {
                     <p role="status">No Iron Bro account yet. Register your account to use the service.</p>
                 </section>
             )}
-            <ButtonLoadingDemo />
         </>
     );
 }
