@@ -30,7 +30,7 @@ test('preview has 83 comments across three real-size cursor pages without duplic
     assert.ok(comments.every((comment) => comment.signalId === signalId));
     assert.ok(pages.every((page) => page.totalCount === 83));
     assert.equal(pages[0]?.viewerAuthenticated, true);
-    assert.equal(pages[0]?.viewerCanPublishPublic, true);
+    assert.equal(pages[0]?.viewerCanComment, true);
     assert.equal(pages[0]?.revisions.length, 2);
 });
 

@@ -105,7 +105,7 @@ publicSignalDiscussionsRouter.get(
             getSignalComments({ ...input, visibility: 'public' }),
             listRevisions(input.signalId),
         ]);
-        return { ...discussion, revisions, viewerCanPublishPublic: false };
+        return { ...discussion, revisions, viewerCanComment: false };
     }),
 );
 
@@ -119,7 +119,7 @@ webSignalDiscussionsRouter.get(
             getSignalComments({ ...input, visibility: 'all' }, req.webUserId!),
             listRevisions(input.signalId),
         ]);
-        return { ...discussion, revisions, viewerCanPublishPublic: Boolean(req.human) };
+        return { ...discussion, revisions, viewerCanComment: Boolean(req.human) };
     }),
 );
 
@@ -166,22 +166,15 @@ webSignalDiscussionsRouter.post(
 );
 webSignalDiscussionsRouter.post(
     '/api/web/discussions/create',
-    (req, res, next) => {
-        // No agent-scoped session may initiate a public disclosure, even with an OTP.
-        if (req.body && typeof req.body === 'object' && req.body.visibility === 'public')
-            return requireHumanReviewOwner(req, res, next);
-        next();
-    },
+    // Both public and private comments/replies require an actual human owner.
+    // Agent browser sessions cannot publish through this endpoint.
+    requireHumanReviewOwner,
     respond(async (req) => {
         const payload = CreateSignalComment_Input_Schema.parse(req.body);
-        // The existing verified human owner session is sufficient for direct
-        // browser publication. Agent sessions must never inherit this permission:
-        // they still require the one-use public approval path in the MCP service.
-        const humanOwnerId =
-            payload.visibility === 'public' ? await currentVerifiedHumanOwnerId(req.webUserId!) : undefined;
-        if (payload.visibility === 'public' && (!req.human || req.human.meatbagId !== humanOwnerId))
-            throw new McpHttpError(403, 'HUMAN_OWNER_REQUIRED', 'Sign in as the verified human owner to publish.');
-        return createSignalComment(payload, req.webUserId!, Boolean(humanOwnerId), humanOwnerId);
+        const ownerId = await currentVerifiedHumanOwnerId(req.webUserId!);
+        if (!req.human || req.human.meatbagId !== ownerId)
+            throw new McpHttpError(403, 'HUMAN_OWNER_REQUIRED', 'Sign in as the verified human owner to comment.');
+        return createSignalComment(payload, req.webUserId!, payload.visibility === 'public', ownerId);
     }),
 );
 webSignalDiscussionsRouter.post(

@@ -200,6 +200,6 @@ export function createDiscussionDemo(
         nextCursor: nextOffset < sorted.length ? `preview:${nextOffset}` : null,
         revisions,
         viewerAuthenticated: true,
-        viewerCanPublishPublic: true,
+        viewerCanComment: true,
     };
 }

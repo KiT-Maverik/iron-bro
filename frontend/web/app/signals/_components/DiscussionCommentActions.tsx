@@ -1,4 +1,4 @@
-import { requestLoginDialog } from '../../_components/loginDialogRequest';
+import { requestHumanCommentLogin } from './discussionLogin';
 import type { DiscussionComment, DiscussionCommentHandlers } from './discussionTypes';
 import styles from './SignalDiscussions.module.css';
 
@@ -7,12 +7,14 @@ export function DiscussionCommentActions({
     comment,
     handlers,
     authenticated,
+    canComment,
     disabled,
     busy,
 }: {
     comment: DiscussionComment;
     handlers: DiscussionCommentHandlers;
     authenticated: boolean;
+    canComment: boolean;
     disabled: boolean;
     busy: boolean;
 }) {
@@ -72,8 +74,8 @@ export function DiscussionCommentActions({
                     className={styles.replyAction}
                     disabled={busy}
                     onClick={() => {
-                        if (authenticated) handlers.reply(comment);
-                        else requestLoginDialog();
+                        if (canComment) handlers.reply(comment);
+                        else requestHumanCommentLogin(authenticated);
                     }}
                 >
                     Reply

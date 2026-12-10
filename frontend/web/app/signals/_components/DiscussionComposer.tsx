@@ -1,12 +1,12 @@
 import type { FormEvent } from 'react';
-import { requestLoginDialog } from '../../_components/loginDialogRequest';
+import { requestHumanCommentLogin } from './discussionLogin';
 import type { DiscussionComment, DiscussionVisibility } from './discussionTypes';
 import styles from './SignalDiscussions.module.css';
 
 /** Reusable comment/reply editor. Human posting requires no additional OTP. */
 export function DiscussionComposer({
     authenticated,
-    canPublishPublic,
+    canComment,
     replyTo,
     content,
     visibility,
@@ -18,7 +18,7 @@ export function DiscussionComposer({
     onCancel,
 }: {
     authenticated: boolean;
-    canPublishPublic: boolean;
+    canComment: boolean;
     replyTo: DiscussionComment | null;
     content: string;
     visibility: DiscussionVisibility;
@@ -32,10 +32,10 @@ export function DiscussionComposer({
     return (
         <section className={styles.composer} aria-label="Write a discussion comment">
             <h3>{replyTo ? 'Reply to @' + (replyTo.author?.username ?? 'Iron Bro') : 'Start a discussion'}</h3>
-            {!authenticated ? (
+            {!canComment ? (
                 <p>
                     To contribute,{' '}
-                    <button type="button" className={styles.inlineLink} onClick={requestLoginDialog}>
+                    <button type="button" className={styles.inlineLink} onClick={() => requestHumanCommentLogin(authenticated)}>
                         sign in through your Iron Bro
                     </button>
                     .
@@ -62,7 +62,7 @@ export function DiscussionComposer({
                         onChange={(event) => onVisibilityChange(event.target.value as DiscussionVisibility)}
                     >
                         <option value="private">Private</option>
-                        {canPublishPublic && (!replyTo || replyTo.visibility === 'public') && (
+                        {(!replyTo || replyTo.visibility === 'public') && (
                             <option value="public">Public</option>
                         )}
                     </select>

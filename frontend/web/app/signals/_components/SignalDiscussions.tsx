@@ -18,6 +18,7 @@ import { DiscussionCommentList } from './DiscussionCommentList';
 import { DiscussionComposer } from './DiscussionComposer';
 import { DiscussionComposerDialog } from './DiscussionComposerDialog';
 import { DiscussionDeleteDialog } from './DiscussionDeleteDialog';
+import { requestHumanCommentLogin } from './discussionLogin';
 import catalogStyles from '../signals.module.css';
 import styles from './SignalDiscussions.module.css';
 
@@ -65,7 +66,7 @@ export function SignalDiscussions({
     const [revisions, setRevisions] = useState<Revision[]>(initialDiscussion?.revisions ?? []);
     const [cursor, setCursor] = useState<string | null>(initialDiscussion?.nextCursor ?? null);
     const [authenticated, setAuthenticated] = useState(initialDiscussion?.viewerAuthenticated ?? false);
-    const [canPublishPublic, setCanPublishPublic] = useState(initialDiscussion?.viewerCanPublishPublic ?? false);
+    const [canComment, setCanPublishPublic] = useState(initialDiscussion?.viewerCanPublishPublic ?? false);
     // First-page comments arrive with SSR. Revalidate only when the user changes
     // a filter or requests a refresh; avoid a redundant Strict Mode effect fetch.
     const fetchInBrowser = useRef(initialDiscussion === null);
@@ -177,14 +178,22 @@ export function SignalDiscussions({
         setIntentKey(crypto.randomUUID());
     }
     function startReply(comment: Comment) {
+        if (!canComment) {
+            requestHumanCommentLogin(authenticated);
+            return;
+        }
         setComposerOpen(true);
         setReplyTo(comment);
         setContent('');
-        setVisibility(canPublishPublic ? comment.visibility : 'private');
+        setVisibility(canComment ? comment.visibility : 'private');
         setActionError('');
         setIntentKey(crypto.randomUUID());
     }
     function startNewThread() {
+        if (!canComment) {
+            requestHumanCommentLogin(authenticated);
+            return;
+        }
         setComposerOpen(true);
         setReplyTo(null);
         setContent('');
@@ -201,7 +210,7 @@ export function SignalDiscussions({
     }
     async function submitDraft(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (discussionDemo || !content.trim() || busy) return;
+        if (discussionDemo || !canComment || !content.trim() || busy) return;
         setActionError('');
         setBusy(true);
         try {
@@ -326,6 +335,7 @@ export function SignalDiscussions({
                 revisions={revisions}
                 onRevisionChange={changeRevision}
                 authenticated={authenticated}
+                canComment={canComment}
                 composerOpen={composerOpen}
                 onStartThread={startNewThread}
             />
@@ -356,6 +366,7 @@ export function SignalDiscussions({
                         revisionNumbers={revisionNumber}
                         handlers={commentHandlers}
                         authenticated={authenticated}
+                        canComment={canComment}
                         disabled={discussionDemo}
                         busy={busy}
                         hasError={Boolean(error)}
@@ -373,7 +384,7 @@ export function SignalDiscussions({
                 >
                     <DiscussionComposer
                         authenticated={authenticated}
-                        canPublishPublic={canPublishPublic}
+                        canComment={canComment}
                         replyTo={replyTo}
                         content={content}
                         visibility={visibility}

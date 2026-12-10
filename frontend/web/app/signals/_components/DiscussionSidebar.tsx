@@ -1,5 +1,5 @@
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
-import { requestLoginDialog } from '../../_components/loginDialogRequest';
+import { requestHumanCommentLogin } from './discussionLogin';
 import { FilterSelect } from './FilterSelect';
 import type { DiscussionRevision, DiscussionSort } from './discussionTypes';
 import catalogStyles from '../signals.module.css';
@@ -12,6 +12,7 @@ export function DiscussionSidebar({
     revisions,
     onRevisionChange,
     authenticated,
+    canComment,
     composerOpen,
     onStartThread,
 }: {
@@ -21,6 +22,7 @@ export function DiscussionSidebar({
     revisions: readonly DiscussionRevision[];
     onRevisionChange: (next: string) => void;
     authenticated: boolean;
+    canComment: boolean;
     composerOpen: boolean;
     onStartThread: () => void;
 }) {
@@ -58,7 +60,7 @@ export function DiscussionSidebar({
                 />
             </SidebarCard>
             <SidebarCard>
-                {authenticated ? (
+                {canComment ? (
                     <button
                         type="button"
                         className={catalogStyles.applyFilters}
@@ -68,7 +70,7 @@ export function DiscussionSidebar({
                         Write a comment
                     </button>
                 ) : (
-                    <button type="button" className={catalogStyles.applyFilters} onClick={requestLoginDialog}>
+                    <button type="button" className={catalogStyles.applyFilters} onClick={() => requestHumanCommentLogin(authenticated)}>
                         Sign in to comment
                     </button>
                 )}

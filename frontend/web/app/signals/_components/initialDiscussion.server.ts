@@ -60,8 +60,8 @@ async function parseDiscussion(response: Response, authenticated: boolean): Prom
     )
         return null;
     return {
-        ...(data as Omit<DiscussionResponse, 'viewerAuthenticated' | 'viewerCanPublishPublic'>),
+        ...(data as Omit<DiscussionResponse, 'viewerAuthenticated' | 'viewerCanComment'>),
         viewerAuthenticated: authenticated,
-        viewerCanPublishPublic: authenticated && parsed.viewerCanPublishPublic === true,
+        viewerCanComment: authenticated && parsed.viewerCanComment === true,
     };
 }

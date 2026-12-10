@@ -138,11 +138,13 @@ to the same database the running backend uses. Review prerequisites and back up
 an existing database before any migration; do not assume missing tables can be
 safely recreated by restarting the service.
 
-A verified human owner signed into the website can publish public comments
-and replies directly from the Discussion modal, without a second OTP.
-The owner session and current ownership are independently verified by Express;
-agent-scoped browser sessions cannot publish public comments. Agent/MCP
-publication still uses the separately authorized one-use public consent flow.
+Only a signed-in, verified human owner can create comments or replies through
+the website, whether Private or Public. No per-comment OTP is required.
+Express independently validates the human session and current ownership;
+agent-scoped browser sessions can read permitted discussions but cannot post
+either visibility. A guest is offered the shared login modal; an agent-only
+browser session is directed to /login for human sign-in. Existing MCP
+authorization is separate from this browser-specific restriction.
 Server-side plain-text privacy screening and rate limits still apply.
 
 #### Development-only discussion component preview

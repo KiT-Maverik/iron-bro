@@ -30,7 +30,7 @@ const agentSchema = z.object({
 export default async function LoginPage({
     searchParams,
 }: {
-    searchParams: Promise<{ challenge?: string; error?: string }>;
+    searchParams: Promise<{ challenge?: string; error?: string; mode?: string }>;
 }) {
     const params = await searchParams;
     const challengeId = z.uuid().safeParse(params.challenge).data;
@@ -92,7 +92,7 @@ export default async function LoginPage({
                                 </button>
                             </form>
                         </section>
-                    ) : agent ? (
+                    ) : agent && params.mode !== 'human' ? (
                         <section className={styles.panel}>
                             <h2>Limited agent access</h2>
                             <p>

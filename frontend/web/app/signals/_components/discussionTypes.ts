@@ -23,7 +23,7 @@ export type DiscussionResponse = {
     nextCursor: string | null;
     revisions: DiscussionRevision[];
     viewerAuthenticated: boolean;
-    viewerCanPublishPublic: boolean;
+    viewerCanComment: boolean;
 };
 export type DiscussionThreadEntry = { comment: DiscussionComment; depth: number };
 export type DiscussionCommentHandlers = {

@@ -8,6 +8,7 @@ export function DiscussionCommentList({
     revisionNumbers,
     handlers,
     authenticated,
+    canComment,
     disabled,
     busy,
     hasError,
@@ -19,6 +20,7 @@ export function DiscussionCommentList({
     revisionNumbers: ReadonlyMap<string, number>;
     handlers: DiscussionCommentHandlers;
     authenticated: boolean;
+    canComment: boolean;
     disabled: boolean;
     busy: boolean;
     hasError: boolean;
@@ -39,6 +41,7 @@ export function DiscussionCommentList({
                         revisionNumbers={revisionNumbers}
                         handlers={handlers}
                         authenticated={authenticated}
+                        canComment={canComment}
                         disabled={disabled}
                         busy={busy}
                     />
