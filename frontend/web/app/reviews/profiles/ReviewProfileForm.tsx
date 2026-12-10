@@ -35,7 +35,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                         24-hour Ainakin Slopwalker restriction.
                     </p>
                 ) : (
-                    <form action={saveReviewProfile} className={styles.form}>
+                    <form action={saveReviewProfile} className={`${styles.form} ${styles.reviewProfileForm}`}>
                         {selected && (
                             <>
                                 <input type="hidden" name="profileId" value={selected.id} />
