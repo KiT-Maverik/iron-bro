@@ -625,8 +625,8 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     const nameLabel = profileForm.locator('label').filter({ has: nameField });
     const descriptionLabel = profileForm.locator('label').filter({ has: descriptionField });
     await expect(nameField).toHaveAttribute('required', '');
-    await expect(nameField).toHaveAttribute('maxlength', '120');
-    await expect(descriptionField).toHaveAttribute('maxlength', '500');
+    await expect(nameField).toHaveAttribute('minlength', '1');
+    await expect(descriptionField).toHaveAttribute('minlength', '1');
     await expect(nameLabel.locator('[aria-hidden="true"]')).toHaveText('*');
     await expect(nameLabel.getByText('0 / 120')).toBeVisible();
     await expect(descriptionLabel.getByText('0 / 500')).toBeVisible();
@@ -634,6 +634,14 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(nameLabel.getByText('17 / 120')).toBeVisible();
     await descriptionField.fill('Review frontend signals');
     await expect(descriptionLabel.getByText('23 / 500')).toBeVisible();
+    await nameField.fill('N'.repeat(121));
+    await expect(nameLabel.getByText('121 / 120')).toBeVisible();
+    await expect(nameLabel.getByText('maximum 120 characters')).toBeVisible();
+    await expect(nameField).toHaveAttribute('aria-invalid', 'true');
+    await descriptionField.fill('D'.repeat(501));
+    await expect(descriptionLabel.getByText('501 / 500')).toBeVisible();
+    await expect(descriptionLabel.getByText('maximum 500 characters')).toBeVisible();
+    await descriptionField.fill('Review frontend signals');
     await nameField.fill('   ');
     await nameField.blur();
     await expect(nameLabel.getByText('is required')).toBeVisible();
