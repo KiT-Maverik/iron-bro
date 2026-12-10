@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { ButtonLink } from '../../../_components/ButtonLink';
+import { PageControls } from '../../../_components/PageControls';
 import { redirect } from 'next/navigation';
 import { WebAccess_Output_Schema } from '@iron-bro/contracts/api';
 import { ReviewShell } from '../../_components/ReviewShell';
@@ -22,6 +24,13 @@ export default async function CreateReviewProfilePage({
     const canEdit = access?.capabilities['review-profile:write'] === true;
     return (
         <ReviewShell>
+            <PageControls
+                right={
+                    <ButtonLink href="/reviews/profiles" size="sm" variant="secondary">
+                        Back to Review Profiles
+                    </ButtonLink>
+                }
+            />
             {error && (
                 <p role="alert" className={styles.error}>
                     Could not save profile. Check field values and your current contribution access.
