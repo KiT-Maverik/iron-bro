@@ -9,12 +9,12 @@ const aliasPattern = new RegExp(
 );
 
 export const ironbroProfileConstraints = {
-    username: { type: 'string', ...aliasLength, regex: aliasPattern },
+    alias: { type: 'string', ...aliasLength, regex: aliasPattern },
     displayName: { type: 'string', minLength: 2, maxLength: 64, normalize: { trim: true } },
     bio: { type: 'string', minLength: 0, maxLength: 500, normalize: { trim: true } },
 } as const satisfies RefinementConfig;
 
-export const reservedIronbroUsernames = ['admin', 'api', 'system', 'support', 'ironbro'] as const;
+export const reservedIronbroAliases = ['admin', 'api', 'system', 'support', 'ironbro'] as const;
 
 /** PostgreSQL length counts Unicode code points, unlike JS .length (UTF-16 units). */
 export function ironbroProfileTextLength(value: string): number {

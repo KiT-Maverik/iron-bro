@@ -24,7 +24,7 @@ export const RegistrationDrafts_Table = pgTable(
         id: uuid('id').primaryKey().defaultRandom(),
         accessHash: text('access_hash').notNull(),
         source: text('source').$type<'web' | 'mcp'>().notNull(),
-        username: text('username').notNull(),
+        alias: text('alias').notNull(),
         displayName: text('display_name').notNull(),
         bio: text('bio'),
         emailCiphertext: text('email_ciphertext'),
@@ -57,8 +57,8 @@ export const RegistrationDrafts_Table = pgTable(
         index('registration_drafts_delivery_expiry_idx').on(t.deliveryExpiresAt),
         check('registration_drafts_source_valid', sql`${t.source} IN ('web', 'mcp')`),
         check(
-            'registration_drafts_username_valid',
-            sql`${t.username} ~ ${sql.raw("'" + ironbroProfileConstraints.username.regex.source + "'")}`,
+            'registration_drafts_alias_valid',
+            sql`${t.alias} ~ ${sql.raw("'" + ironbroProfileConstraints.alias.regex.source + "'")}`,
         ),
         check(
             'registration_drafts_display_valid',

@@ -25,7 +25,7 @@ export const Ironbros_Table = pgTable(
         userId: uuid('user_id')
             .primaryKey()
             .references(() => Users_Table.id, { onDelete: 'restrict' }),
-        username: text('username').notNull(),
+        alias: text('alias').notNull(),
         displayName: text('display_name').notNull(),
         bio: text('bio'),
         ownerMeatbagId: uuid('owner_meatbag_id').references(() => Meatbags_Table.id, { onDelete: 'set null' }),
@@ -42,11 +42,11 @@ export const Ironbros_Table = pgTable(
             'ironbros_anonymization_delay_valid',
             sql`${t.anonymizationDelay} IN ('off','1h','4h','6h','8h','12h','24h')`,
         ),
-        uniqueIndex('ironbros_username_uq').on(t.username),
+        uniqueIndex('ironbros_alias_uq').on(t.alias),
         uniqueIndex('ironbros_owner_meatbag_uq').on(t.ownerMeatbagId),
         check(
-            'ironbros_username_valid',
-            sql`${t.username} ~ ${sql.raw("'" + ironbroProfileConstraints.username.regex.source + "'")}`,
+            'ironbros_alias_valid',
+            sql`${t.alias} ~ ${sql.raw("'" + ironbroProfileConstraints.alias.regex.source + "'")}`,
         ),
         check(
             'ironbros_display_name_valid',
