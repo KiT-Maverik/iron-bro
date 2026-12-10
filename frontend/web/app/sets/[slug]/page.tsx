@@ -6,7 +6,7 @@ import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../../_components/SiteChrome';
 import { resolveCatalogFilters, resolveCatalogPagination } from '../../signals/_utils/catalog';
 import { SignalSetDetail } from '../SignalSetDetail';
-import { browserMocksEnabled, loadSet, serverCatalogListOptions } from '../../../seo/serverCatalog';
+import { loadSet, serverCatalogListOptions } from '../../../seo/serverCatalog';
 import { getSiteOrigin } from '../../../seo/siteOrigin';
 import siteStyles from '../../page.module.css';
 import styles from '../../signals/signals.module.css';
@@ -18,7 +18,6 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
-    if (browserMocksEnabled) return { title: `Signal set ${slug} — Iron Bro` };
     const set = await loadSet(slug);
     const path = `/sets/${encodeURIComponent(set.slug)}`;
     const description = (set.description ?? 'Explore a curated collection of engineering review signals.').slice(
@@ -37,42 +36,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SetDetailsPage({ params, searchParams }: Props) {
     const [{ slug }, query] = await Promise.all([params, searchParams]);
 
-    // The public route uses the editorial slug; all membership and analytics queries use the UUID.
-    // In browser mock mode, the client resolves it after MSW is ready.
-    let setId = slug;
-    if (!browserMocksEnabled) {
-        const set = await loadSet(slug);
-        if (slug !== set.slug) {
-            // Legacy UUID deep links remain usable, but always resolve to the canonical public URL.
-            const preserved = new URLSearchParams();
-            for (const [key, value] of Object.entries(query)) {
-                if (key !== 'setId' && typeof value === 'string') preserved.set(key, value);
-            }
-            const suffix = preserved.toString();
-            permanentRedirect(`/sets/${encodeURIComponent(set.slug)}${suffix ? `?${suffix}` : ''}`);
+    // The public route uses the editorial slug; membership and analytics use the UUID.
+    const set = await loadSet(slug);
+    if (slug !== set.slug) {
+        const preserved = new URLSearchParams();
+        for (const [key, value] of Object.entries(query)) {
+            if (key !== 'setId' && typeof value === 'string') preserved.set(key, value);
         }
-        setId = set.id;
+        const suffix = preserved.toString();
+        permanentRedirect(`/sets/${encodeURIComponent(set.slug)}${suffix ? `?${suffix}` : ''}`);
     }
 
+    const setId = set.id;
     // Never inherit the general catalog's implicit AIE category or a user-supplied setId.
     const filters = {
         ...resolveCatalogFilters({ ...query, category: query.category ?? 'all', setId }),
         setId,
     };
     const pagination = resolveCatalogPagination(query);
-    let detail = <SignalSetDetail setId={setId} filters={filters} pagination={pagination} />;
-
-    if (!browserMocksEnabled) {
-        const queryClient = createApiQueryClient();
-        await queryClient.fetchQuery({
-            ...publicQueryOptions.set(setId),
-            queryFn: () => loadSet(slug),
-            retry: false,
-        });
-        const listInput = { ...filters, limit: pagination.pageSize, page: pagination.page };
-        await Promise.all([queryClient.prefetchQuery(publicQueryOptions.signals(listInput, serverCatalogListOptions))]);
-        detail = <HydrationBoundary state={dehydrate(queryClient)}>{detail}</HydrationBoundary>;
-    }
+    const queryClient = createApiQueryClient();
+    await queryClient.fetchQuery({
+        ...publicQueryOptions.set(setId),
+        queryFn: () => loadSet(slug),
+        retry: false,
+    });
+    const listInput = { ...filters, limit: pagination.pageSize, page: pagination.page };
+    await queryClient.prefetchQuery(publicQueryOptions.signals(listInput, serverCatalogListOptions));
+    const detail = (
+        <HydrationBoundary state={dehydrate(queryClient)}>
+            <SignalSetDetail setId={setId} filters={filters} pagination={pagination} />
+        </HydrationBoundary>
+    );
     return (
         <div className={siteStyles.site}>
             <SiteHeader />

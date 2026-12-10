@@ -76,3 +76,26 @@ test('malformed success response cannot become a success redirect', async () => 
         ),
     );
 });
+
+test('a multi-category Apply is confirmed with one OTP and committed with one atomic PUT', async () => {
+    const payload = {
+        updates: [
+            { category: 'SEC', requireHumanApproval: false, expectedRequireHumanApproval: true },
+            { category: 'CDQ', requireHumanApproval: true, expectedRequireHumanApproval: false },
+        ],
+    };
+    const calls: Array<{ path: string; init: RequestInit }> = [];
+    const result = await completeSettingsAction('safeguards-update', payload, uuid, '12345678', async (path, init) => {
+        calls.push({ path, init });
+        return calls.length === 1 ? Response.json({ stepUpToken: proof })
+            : Response.json({ ironbroId: uuid, policies: [] });
+    });
+    assert.equal(result, 'safeguard-updated');
+    assert.equal(calls.length, 2);
+    assert.deepEqual(JSON.parse(String(calls[0].init.body)), {
+        challengeId: uuid, code: '12345678', action: 'safeguards-update', payload,
+    });
+    assert.equal(calls[1].path, '/api/web/security/safeguards');
+    assert.deepEqual(JSON.parse(String(calls[1].init.body)), payload);
+    assert.equal((calls[1].init.headers as Record<string, string>)['x-ironbro-human-stepup'], proof);
+});

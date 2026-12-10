@@ -2,7 +2,9 @@
 
 import type { ReactNode } from 'react';
 import type { OwnerSuperuserScope } from '@iron-bro/db/safe';
-import { useSuperuser } from './SuperuserProvider';
+import { useSuperuserAccess } from './useSuperuserAccess';
+import { useIsMutating } from '@tanstack/react-query';
+import { openSuperuserModal } from './SuperuserModal';
 import { Button, type ButtonProps } from '../../_components/Button';
 
 type SuperuserTriggerProps = {
@@ -17,7 +19,7 @@ type SuperuserTriggerProps = {
     hideWhenAuthorized?: boolean;
 };
 
-/** A reusable trigger that opens the single account-level OTP modal with scoped preselection. */
+/** A reusable UI trigger. Server-side access remains authoritative through TanStack Query. */
 export function SuperuserTrigger({
     scopes = [],
     children = 'Unlock',
@@ -28,7 +30,8 @@ export function SuperuserTrigger({
     disabled = false,
     hideWhenAuthorized = false,
 }: SuperuserTriggerProps) {
-    const { openSuperuser, isAllowed, busy } = useSuperuser();
+    const { isAllowed } = useSuperuserAccess();
+    const busy = useIsMutating({ mutationKey: ['account', 'superuser-stepup'] }) > 0;
     if (hideWhenAuthorized && scopes.length > 0 && scopes.every((scope) => isAllowed(scope))) return null;
     return (
         <Button
@@ -39,7 +42,7 @@ export function SuperuserTrigger({
             aria-label={ariaLabel}
             disabled={disabled}
             aria-disabled={disabled || busy || undefined}
-            onClick={() => openSuperuser(scopes)}
+            onClick={() => { if (!busy) openSuperuserModal(scopes); }}
         >
             {children}
         </Button>

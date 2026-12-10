@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { agentSchema, keySchema } from '../_lib/server';
 import { SuperuserTrigger } from './SuperuserTrigger';
-import { useSuperuser } from './SuperuserProvider';
+import { useSuperuserAccess } from './useSuperuserAccess';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 
@@ -28,7 +28,7 @@ async function callAccount(action: string, params: Record<string, string>) {
 
 export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const router = useRouter();
-    const { isAllowed } = useSuperuser();
+    const { isAllowed } = useSuperuserAccess();
     const selected = agent?.ironbroId ?? '';
     const [pending, setPending] = useState<Pending | null>(null);
     // State updates are asynchronous; this ref serializes same-tick DOM activations.

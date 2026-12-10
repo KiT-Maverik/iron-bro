@@ -74,6 +74,21 @@ function secureJson(body: Record<string, unknown>, status = 200) {
     response.headers.set('Vary', 'Cookie');
     return response;
 }
+function unavailableResponse() {
+    const response = secureJson({ code: 'REGISTRATION_UNAVAILABLE' }, 503);
+    response.headers.set('Retry-After', '5');
+    return response;
+}
+
+/** Never log submitted email, proof, password, capability or upstream body. */
+function unavailableReason(error: unknown) {
+    if (error instanceof z.ZodError) return 'invalid-upstream-response';
+    if (error instanceof Error && error.message === 'Private backend unavailable') return 'backend-configuration';
+    if (error instanceof Error && error.name === 'TimeoutError') return 'upstream-timeout';
+    if (error instanceof TypeError) return 'upstream-transport';
+    return 'upstream-error';
+}
+
 function errorCode(raw: unknown): string {
     const parsed = z
         .object({ code: z.string().regex(/^[A-Z_]{3,48}$/) })
@@ -122,6 +137,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
             action === 'status' ? undefined : authClientHeaders(request),
         );
         if (!upstream.ok) {
+            // Recoverable outages preserve the operation's idempotency key and
+            // never expose internal backend errors to the registration UI.
+            if (upstream.status >= 500) {
+                console.warn('[registration] upstream unavailable', { action, status: upstream.status });
+                return unavailableResponse();
+            }
             const code = errorCode(await upstream.json().catch(() => null));
             return secureJson({ code }, upstream.status);
         }
@@ -235,8 +256,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
                     .parse(data),
             );
         return secureJson({ code: 'NOT_FOUND' }, 404);
-    } catch {
+    } catch (error) {
         // API keys, proof and session tokens are NEVER logged or sent to error telemetry.
-        return secureJson({ code: 'REGISTRATION_UNAVAILABLE' }, 503);
+        console.warn('[registration] request unavailable', { action, reason: unavailableReason(error) });
+        return unavailableResponse();
     }
 }

@@ -1,60 +1,100 @@
 import type { Metadata } from 'next';
-import { WebSafeguardPolicies_Response_Schema } from '@iron-bro/contracts/api';
+import {
+    WebAnonymizationPreference_Response_Schema,
+    WebSafeguardPolicies_Response_Schema,
+} from '@iron-bro/contracts/api';
 import { ReviewShell } from '../_components/ReviewShell';
+import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
+import { accessQueryKey } from '../../account/_lib/accessQueryKey';
+import { accountAccessSchema, getOwner, ownerData } from '../../account/_lib/server';
+import { Toast } from '../../_components/Toast';
+import { Note } from '../../_components/Note';
 import { reviewWebSettingsFetch } from '../_lib/api';
+import { AnonymizationPreference } from '../privacy/AnonymizationPreference';
 import { SafeguardSettings } from './SafeguardSettings';
 import styles from '../reviews.module.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-    title: 'Security settings — Iron Bro',
+    title: 'Privacy and Security — Iron Bro',
     robots: { index: false, follow: false },
     referrer: 'no-referrer',
 };
 
-export default async function SecurityPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+export default async function PrivacyAndSecurityPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ notice?: string }>;
+}) {
     const { notice } = await searchParams;
-    const response = await reviewWebSettingsFetch('/api/web/security/safeguards');
+    await getOwner();
+    const [ownerAccess, anonymizationResponse, safeguardsResponse] = await Promise.all([
+        ownerData('access', accountAccessSchema),
+        reviewWebSettingsFetch('/api/web/privacy/anonymization'),
+        reviewWebSettingsFetch('/api/web/security/safeguards'),
+    ]);
+    let setting = null;
     let policies = null;
-    if (response?.ok) {
+    if (anonymizationResponse?.ok) {
         try {
-            policies = WebSafeguardPolicies_Response_Schema.parse(await response.json());
+            setting = WebAnonymizationPreference_Response_Schema.parse(await anonymizationResponse.json());
+        } catch {
+            setting = null;
+        }
+    }
+    if (safeguardsResponse?.ok) {
+        try {
+            policies = WebSafeguardPolicies_Response_Schema.parse(await safeguardsResponse.json());
         } catch {
             policies = null;
         }
     }
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(accessQueryKey, ownerAccess);
+
     return (
-        <ReviewShell>
-            {notice === 'safeguard-updated' && (
+        <HydrationBoundary state={dehydrate(queryClient)}>
+            <ReviewShell>
+            {notice === 'anonymization-updated' && (
                 <p role="status" className={styles.success}>
-                    Safeguard changed. Refresh this page if other sessions have updated the policy.
+                    Preference saved for future review closings.
                 </p>
             )}
+            {notice === 'safeguard-updated' && <Toast message="Safeguards updated" />}
             {notice === 'security-unavailable' && (
                 <p role="alert" className={styles.error}>
-                    The action could not be completed. Nothing was confirmed. Sign in as the owner, refresh the
-                    settings, and request a new email code.
+                    The change could not be confirmed. Refresh the settings and request a new owner verification code.
                 </p>
             )}
             <section className={styles.panel}>
-                <h2>Finding submission safeguards</h2>
-                <p className={styles.hint}>
-                    These controls apply to the single Iron Bro owned by your verified Meatbag account. A safeguard
-                    requires independent human confirmation before the agent can{' '}
-                    <strong>submit findings to Iron Bro</strong>. It cannot restrict the agent&apos;s local access to
-                    code. A separately enforced withholding/report-consent policy still applies. Changes take effect at
-                    report enforcement time, including previously issued checks. Every change requires a fresh,
-                    action-bound email verification code.
-                </p>
+                {setting ? (
+                    <AnonymizationPreference setting={setting} />
+                ) : (
+                    <>
+                        <h2>Automatic review anonymization</h2>
+                        <Note
+                            variant="error"
+                            title="Error"
+                            text="Could not load anonymization settings. Try again later."
+                        />
+                    </>
+                )}
+            </section>
+            <section className={styles.panel}>
                 {policies ? (
                     <SafeguardSettings policies={policies.policies} />
                 ) : (
-                    <p role="alert" className={styles.error}>
-                        Safeguard settings could not be verified. No changes can be made. Check your sign-in or try
-                        again.
-                    </p>
+                    <>
+                        <h2>Finding submission safeguards</h2>
+                        <Note
+                            variant="error"
+                            title="Error"
+                            text="Safeguard settings could not be verified. No changes can be made. Check your sign-in or try again."
+                        />
+                    </>
                 )}
             </section>
-        </ReviewShell>
+            </ReviewShell>
+        </HydrationBoundary>
     );
 }
