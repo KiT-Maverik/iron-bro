@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { WebAnonymizationPreference_Response } from '@iron-bro/contracts/api';
 import { useSuperuser } from '../../account/_components/SuperuserProvider';
+import { SuperuserTrigger } from '../../account/_components/SuperuserTrigger';
 import { Note } from '../../_components/Note';
 import { Toast } from '../../_components/Toast';
 import styles from '../reviews.module.css';
@@ -37,7 +38,8 @@ export function AnonymizationPreference({
     const [toastKey, setToastKey] = useState(0);
     const select = useRef<HTMLSelectElement>(null);
     const saving = useRef(false);
-    const { isAllowed, openSuperuser } = useSuperuser();
+    const { isAllowed } = useSuperuser();
+    const canEdit = isAllowed('reviews:anonymization');
 
     useEffect(() => {
         if (!demo) return;
@@ -57,7 +59,7 @@ export function AnonymizationPreference({
     }, [demo]);
 
     async function persist(next: string) {
-        if (saving.current || next === saved) return;
+        if (saving.current || !canEdit || next === saved) return;
         saving.current = true;
         setPending(true);
         setError(null);
@@ -101,17 +103,10 @@ export function AnonymizationPreference({
     }
 
     function chooseDelay(next: string) {
-        if (pending || next === saved) return;
+        if (pending || !canEdit || next === saved) return;
         setSelected(next);
         setError(null);
-        if (demo || isAllowed('reviews:anonymization')) {
-            void persist(next);
-            return;
-        }
-        openSuperuser(['reviews:anonymization'], {
-            onSuccess: () => { void persist(next); },
-            onCancel: () => setSelected(saved),
-        });
+        void persist(next);
     }
 
     return (
@@ -120,13 +115,16 @@ export function AnonymizationPreference({
             <div className={styles.retentionHeading}>
                 <h2>Automatic review anonymization</h2>
                 <div className={styles.retentionControls}>
+                    <SuperuserTrigger scopes={['reviews:anonymization']} hideWhenAuthorized>
+                        Unlock
+                    </SuperuserTrigger>
                     <select
                         ref={select}
                         name="autoAnonymizeAfterHours"
                         aria-label="Anonymize closed reviews after"
                         className={styles.retentionSelect}
                         aria-busy={pending || undefined}
-                        disabled={pending}
+                        disabled={pending || !canEdit}
                         value={selected}
                         onChange={(event) => chooseDelay(event.target.value)}
                     >

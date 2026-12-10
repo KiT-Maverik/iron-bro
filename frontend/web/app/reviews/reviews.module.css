@@ -450,6 +450,13 @@
 .safeguardHeading h2 {
     margin: 0;
 }
+.safeguardActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
 .safeguardHeading button {
     flex-shrink: 0;
 }

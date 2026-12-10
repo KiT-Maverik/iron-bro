@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import type { WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
 import { useSuperuser } from '../../account/_components/SuperuserProvider';
+import { SuperuserTrigger } from '../../account/_components/SuperuserTrigger';
 import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPermissionSwitch';
 import { Button } from '../../_components/Button';
 import { Chip } from '../../_components/Chip';
@@ -25,11 +26,12 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
     const warning = useRef<HTMLDialogElement>(null);
     const apply = useRef<HTMLButtonElement>(null);
     const saving = useRef(false);
-    const { isAllowed, openSuperuser } = useSuperuser();
+    const { isAllowed } = useSuperuser();
+    const canEdit = isAllowed('reviews:safeguards');
 
     async function persist() {
         const changed = safeguardChanges(baseline, draft);
-        if (saving.current || !changed.length) return;
+        if (saving.current || !canEdit || !changed.length) return;
         saving.current = true;
         setPending(true);
         setError(null);
@@ -61,17 +63,12 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
     }
 
     function requestSave() {
-        if (isAllowed('reviews:safeguards')) {
-            void persist();
-            return;
-        }
-        openSuperuser(['reviews:safeguards'], {
-            onSuccess: () => { void persist(); },
-        });
+        if (!canEdit) return;
+        void persist();
     }
 
     function applyChanges() {
-        if (!updates.length || pending) return;
+        if (!canEdit || !updates.length || pending) return;
         setError(null);
         if (batchDisablesSec(updates)) {
             warning.current?.showModal();
@@ -90,9 +87,19 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
             {toastKey > 0 && <Toast key={toastKey} message="Safeguards updated" />}
             <div className={styles.safeguardHeading}>
                 <h2>Finding submission safeguards</h2>
-                <Button ref={apply} disabled={!updates.length || pending} loading={pending} onClick={applyChanges}>
-                    Apply
-                </Button>
+                <div className={styles.safeguardActions}>
+                    <SuperuserTrigger scopes={['reviews:safeguards']} hideWhenAuthorized>
+                        Unlock
+                    </SuperuserTrigger>
+                    <Button
+                        ref={apply}
+                        disabled={!canEdit || !updates.length || pending}
+                        loading={pending}
+                        onClick={applyChanges}
+                    >
+                        Apply
+                    </Button>
+                </div>
             </div>
             <p className={styles.hint}>
                 Require human approval before submitting findings in selected categories.
