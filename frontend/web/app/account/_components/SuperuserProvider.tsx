@@ -310,7 +310,7 @@ export function SuperuserProvider({ initial, children, uiPreview = false }: { in
                             // interpret the send-code click as a submit after React rerenders.
                             onClick={() => (challenge ? confirm() : sendCode())}
                         >
-                            {challenge ? 'Enable SU for five minutes' : 'Send Confirmation Code'}
+                            {challenge ? 'Enable for 5 minutes' : 'Send Confirmation Code'}
                         </Button>
                     </ModalActions>
                 </form>
