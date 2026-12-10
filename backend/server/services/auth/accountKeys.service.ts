@@ -78,24 +78,6 @@ export async function listOwnedIronbros(meatbagId: string) {
     };
 }
 
-/** Non-reserving hint for the signed-in owner's alias editor. The unique index
- * remains authoritative when two accounts attempt the same name concurrently.
- */
-export async function checkOwnedIronbroAliasAvailability(ownerId: string, username: string) {
-    const [owned] = await db
-        .select({ userId: Ironbros_Table.userId })
-        .from(Ironbros_Table)
-        .where(eq(Ironbros_Table.ownerMeatbagId, ownerId))
-        .limit(1);
-    if (!owned) throw missing();
-    const [existing] = await db
-        .select({ userId: Ironbros_Table.userId })
-        .from(Ironbros_Table)
-        .where(eq(Ironbros_Table.username, username))
-        .limit(1);
-    return { available: !existing || existing.userId === owned.userId };
-}
-
 type IronbroProfileInput = { username: string; displayName: string; bio: string | null };
 
 /** Profile updates are scoped to the authenticated Meatbag; the client never chooses an Iron Bro ID. */
