@@ -22,6 +22,7 @@ export const PrivateSignalSets_Table = pgTable(
     },
     (table) => [
         uniqueIndex('private_sets_owner_name_uq').on(table.userId, table.name),
+        uniqueIndex('private_sets_id_owner_uq').on(table.id, table.userId),
         index('private_sets_owner_updated_idx').on(table.userId, table.updatedAt),
         check('private_sets_name_valid', sql`length(btrim(${table.name})) BETWEEN 1 AND 120`),
         check(
