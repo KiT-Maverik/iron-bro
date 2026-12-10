@@ -60,7 +60,7 @@ test('overlapping values toggle off, absent facets inherit, [] is no-op', () => 
         category: 'CRS',
         architectureStyles: ['microservices', 'monolith'],
         projectContext: { languages: ['javascript', 'typescript'] },
-        size: 4,
+        size: 20,
     });
 });
 
