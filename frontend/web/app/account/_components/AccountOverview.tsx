@@ -158,7 +158,7 @@ export function AccountOverview({ initial }: { initial: AccountAccess }) {
                     {elevated ? (
                         <>
                             <p className={styles.overviewTimer} role="status">
-                                Active · {timeLabel(superuserRemaining)} remaining
+                                Active · {timeLabel(superuserRemaining ?? 0)} remaining
                             </p>
                             <button type="button" className={styles.button + ' ' + styles.buttonDanger} disabled={busy} onClick={() => void revoke()}>
                                 Revoke
@@ -172,7 +172,7 @@ export function AccountOverview({ initial }: { initial: AccountAccess }) {
                             </button>
                         </>
                     )}
-                    {error && !dialogRef.current?.open && <p role="alert" className={styles.error}>{error}</p>}
+                    {error && !challenge && <p role="alert" className={styles.error}>{error}</p>}
                     {message && <p role="status" className={styles.success}>{message}</p>}
                 </section>
             </div>

@@ -63,6 +63,7 @@ const initial = () => [
 let keys = initial();
 let receipts = new Map();
 let steppedUp = false;
+let stepupExpiresAt = null;
 let passwordEnabled = false;
 let loggedOut = false;
 const ownerAuth = (req) => req.headers.authorization === `Bearer ${token}` && !loggedOut;
@@ -103,6 +104,7 @@ const server = createServer(async (req, res) => {
         keys = initial();
         receipts = new Map();
         steppedUp = false;
+        stepupExpiresAt = null;
         passwordEnabled = false;
         loggedOut = false;
         counts = { start: 0, complete: 0, rejected: 0, keyRequests: [], keyCreates: 0, stepup: 0, revoked: 0 };
@@ -125,6 +127,14 @@ const server = createServer(async (req, res) => {
             phase: registration.phase,
             xVerifyRequests: registration.xVerifyRequests,
             activationRequests: registration.activationRequests,
+        });
+    }
+    if (req.url === '/api/web/owner/access') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return respond(res, 200, {
+            tier: 'the-high-ground',
+            restrictionExpiresAt: null,
+            superuserExpiresAt: stepupExpiresAt && Date.parse(stepupExpiresAt) > Date.now() ? stepupExpiresAt : null,
         });
     }
     if (req.url === '/api/web/owner/me') {
@@ -216,11 +226,20 @@ const server = createServer(async (req, res) => {
         if (input.challengeId !== challengeId || input.code !== '12345678')
             return respond(res, 401, { code: 'INVALID_CODE' });
         steppedUp = true;
+        stepupExpiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
         counts.stepup++;
         return respond(res, 200, {
             scope: 'human',
             token,
             expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+        });
+    }
+    if (req.url === '/api/web/owner/stepup/revoke') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        steppedUp = false;
+        stepupExpiresAt = null;
+        return respond(res, 200, {
+            scope: 'human', token, expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
         });
     }
     if (req.url === '/api/web/owner/password') {

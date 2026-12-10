@@ -192,3 +192,24 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     );
     await expect(page.getByText('Private foreign review')).toHaveCount(0);
 });
+
+test('Overview shows real account mode and server-backed five-minute Superuser Mode with revocation', async ({ page, request }) => {
+    await ownerSession(page);
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
+    await expect(page.getByText('The High Ground')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
+    await page.getByRole('button', { name: 'Enable', exact: true }).click();
+    const modal = page.getByRole('dialog', { name: 'Enable superuser' });
+    await expect(modal).toBeVisible();
+    await modal.getByLabel('Confirmation code').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable', exact: true }).click();
+    await expect(modal).not.toBeVisible();
+    await expect(page.getByText(/Active · .* remaining/)).toBeVisible();
+    expect((await stats(request)).stepup).toBe(1);
+    await page.getByRole('button', { name: 'Revoke', exact: true }).click();
+    await expect(page.getByText('Inactive · requires an email code')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeVisible();
+});
