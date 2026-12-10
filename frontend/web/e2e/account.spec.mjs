@@ -219,8 +219,14 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     const superuserIndicator = page.getByRole('heading', { name: 'My Account' }).locator('span').last();
     await expect(superuserIndicator).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
-    await expect(page.getByText('The High Ground')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
+    const accessCard = page.getByRole('region', { name: 'Iron Bro access mode' });
+    await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-tone', 'premium');
+    await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-variant', 'highlighted');
+    await expect(accessCard.getByRole('link', { name: 'use cases' })).toHaveAttribute('href', '/use-cases');
+    const superuserCard = page.getByRole('region', { name: 'Superuser mode' });
+    await expect(superuserCard.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
+    await expect(superuserCard.getByText('Disabled', { exact: true })).toHaveAttribute('data-variant', 'standard');
+    await expect(superuserCard.getByText('Inactive · requires an email code')).toHaveCount(0);
     await page.getByRole('button', { name: 'Enable', exact: true }).click();
     const modal = page.getByRole('dialog', { name: 'Enable superuser' });
     await expect(modal).toBeVisible();
@@ -231,7 +237,8 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await modal.getByLabel('Confirmation code').fill('12345678');
     await modal.getByRole('button', { name: 'Enable', exact: true }).click();
     await expect(modal).not.toBeVisible();
-    await expect(page.getByText(/Active · .* remaining/)).toBeVisible();
+    await expect(superuserCard.getByText('Enabled', { exact: true })).toHaveAttribute('data-variant', 'highlighted');
+    await expect(superuserCard.getByText(/\d{2}:\d{2} remaining/)).toBeVisible();
     await expect(superuserIndicator).toBeVisible();
     await expect(page.getByText('Allowed: Change password')).toBeVisible();
     // A valid OTP only authorizes the explicitly selected password operation.
@@ -246,7 +253,8 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
 
     expect((await stats(request)).stepup).toBe(1);
     await page.getByRole('button', { name: 'Revoke', exact: true }).click();
-    await expect(page.getByText('Inactive · requires an email code')).toBeVisible();
+    await expect(superuserCard.getByText('Disabled', { exact: true })).toBeVisible();
+    await expect(superuserCard.getByText('Enabled', { exact: true })).toHaveCount(0);
     await expect(superuserIndicator).toBeHidden();
     await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeVisible();
 });
