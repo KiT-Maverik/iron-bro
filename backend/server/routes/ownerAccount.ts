@@ -15,7 +15,7 @@ import {
 } from '../services/auth/accountKeys.service.js';
 import {
     requireHumanOwner,
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware,
     type HumanAuthenticatedRequest,
 } from './requireOwnerAuth.js';
 
@@ -94,6 +94,7 @@ ownerAccountRouter.get(
             tier: entitlement?.tier ?? null,
             restrictionExpiresAt: entitlement?.restrictionExpiresAt ?? null,
             superuserExpiresAt: activeSuperuserExpiry(req.human!),
+            superuserScopes: activeSuperuserExpiry(req.human!) ? req.human!.stepupScopes : [],
         };
     }),
 );
@@ -128,22 +129,22 @@ ownerAccountRouter.get(
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/generate',
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware('api-key:generate'),
     endpoint(async (req) => mutateOwnedKey(owner(req), 'generate', creation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/rotate',
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware('api-key:rotate'),
     endpoint(async (req) => mutateOwnedKey(owner(req), 'rotate', mutation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/revoke',
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware('api-key:revoke'),
     endpoint(async (req) => mutateOwnedKey(owner(req), 'revoke', mutation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/ack',
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware('api-key:ack'),
     endpoint(async (req) => {
         const input = acknowledge.parse(req.body);
         return acknowledgeOwnedKey(owner(req), input.credentialId, input.idempotencyKey);

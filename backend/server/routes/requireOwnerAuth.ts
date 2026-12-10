@@ -1,4 +1,5 @@
 import { type Request, type RequestHandler } from 'express';
+import type { OwnerSuperuserScope } from '@iron-bro/db/safe';
 import {
     authenticateAgentWeb,
     authenticateHuman,
@@ -38,11 +39,11 @@ export const requireAgentScope: RequestHandler = async (req, res, next) => {
     }
 };
 
-export const requireRecentOwnerStepupMiddleware: RequestHandler = (req, res, next) => {
+export const requireOwnerSuperuserScopeMiddleware = (scope: OwnerSuperuserScope | 'api-key:ack'): RequestHandler => (req, res, next) => {
     try {
         const owner = (req as HumanAuthenticatedRequest).human;
         if (!owner) throw new Error('Human authentication was not checked');
-        requireRecentOwnerStepup(owner);
+        requireRecentOwnerStepup(owner, scope);
         next();
     } catch {
         res.status(403).json({ code: 'OWNER_STEPUP_REQUIRED', message: 'Fresh email confirmation required' });
