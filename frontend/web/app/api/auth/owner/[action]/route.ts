@@ -3,14 +3,6 @@ import { z } from 'zod';
 import { ownerSuperuserScopes } from '@iron-bro/db/safe';
 import { qaOwnerToken } from '../../../../_lib/qaBackend';
 import {
-    createQaPreviewChallenge,
-    createQaPreviewGrant,
-    isQaReviewPreviewEnabled,
-    qaPreviewChallengeCookie,
-    qaPreviewChallengeScopes,
-    qaPreviewGrantCookie,
-} from '../../../../_lib/qaReviewPreview';
-import {
     OWNER_COOKIE,
     AuthBodyError,
     authBackend,
@@ -42,52 +34,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         );
     }
     try {
-        // TEMPORARY PR #270: mock only the review UI's OTP step-up in Vercel Preview.
-        // Validate the real human owner session; never issue or rotate a real capability.
-        if (isQaReviewPreviewEnabled() && action.startsWith('stepup-')) {
-            const owner = await authBackend('/api/web/owner/me', undefined, token);
-            if (!owner.ok) return NextResponse.json(
-                { code: owner.status === 401 ? 'HUMAN_OWNER_REQUIRED' : 'AUTH_UNAVAILABLE' },
-                { status: owner.status === 401 ? 401 : 503 },
-            );
-            const cookieOptions = {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'lax' as const,
-                path: '/',
-                maxAge: 300,
-            };
-            if (action === 'stepup-start') {
-                const scopes = scopeSelection.parse(JSON.parse(form.get('scopes') ?? 'null') as unknown);
-                const result = createQaPreviewChallenge(token, scopes);
-                const response = NextResponse.json({
-                    accepted: true,
-                    challengeId: result.challengeId,
-                    expiresAt: result.expiresAt,
-                }, { headers: { 'Cache-Control': 'private, no-store' } });
-                response.cookies.set(qaPreviewChallengeCookie, result.cookie, cookieOptions);
-                return response;
-            }
-            if (action === 'stepup-complete') {
-                const input = challenge.parse({ challengeId: form.get('challengeId'), code: form.get('code') });
-                const scopes = qaPreviewChallengeScopes(
-                    token, request.cookies.get(qaPreviewChallengeCookie)?.value, input.challengeId,
-                );
-                if (!scopes || input.code !== '12345678')
-                    return NextResponse.json({ code: 'STEPUP_FAILED' }, { status: 401 });
-                const response = NextResponse.json({ verified: true }, { headers: { 'Cache-Control': 'private, no-store' } });
-                response.cookies.set(qaPreviewGrantCookie, createQaPreviewGrant(token, scopes), cookieOptions);
-                response.cookies.delete(qaPreviewChallengeCookie);
-                return response;
-            }
-            if (action === 'stepup-revoke') {
-                if (form.size) return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
-                const response = NextResponse.json({ revoked: true }, { headers: { 'Cache-Control': 'private, no-store' } });
-                response.cookies.delete(qaPreviewChallengeCookie);
-                response.cookies.delete(qaPreviewGrantCookie);
-                return response;
-            }
-        }
         if (action === 'stepup-start') {
             let untrusted: unknown;
             try {
