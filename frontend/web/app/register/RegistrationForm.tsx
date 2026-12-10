@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ironbroProfileConstraints } from '@iron-bro/db/safe';
 import styles from './registration.module.css';
+import { Button } from '../_components/Button';
 
 function message(code: string) {
     if (code === 'REGISTRATION_LIMIT' || code === 'AUTH_RATE_LIMITED')
@@ -146,9 +147,9 @@ export function RegistrationForm() {
                     {error}
                 </p>
             )}
-            <button type="submit" disabled={busy || available === false} aria-busy={busy} className={styles.primary}>
-                {busy ? 'Starting registration…' : 'Continue'}
-            </button>
+            <Button type="submit" loading={busy} disabled={busy || available === false} aria-busy={busy} variant="primary" size="lg">
+                Continue
+            </Button>
             <p className={styles.hint}>
                 Your registration link expires exactly one hour after creation. Keep it private.
             </p>

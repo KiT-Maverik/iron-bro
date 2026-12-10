@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from '../../registration.module.css';
+import { Button } from '../../../_components/Button';
 import { parseXPostId } from '../../_utils/xPostUrl';
 
 type Access = { registrationId: string; accessToken: string };
@@ -224,9 +225,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                         browser storage, URL, cookies or an MCP transcript.
                     </p>
                     <code className={styles.secret}>{apiKey}</code>
-                    <button
+                    <Button
                         type="button"
-                        className={styles.primary}
+                        variant="primary" size="lg"
                         onClick={() =>
                             act(async () => {
                                 await navigator.clipboard.writeText(apiKey);
@@ -236,7 +237,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                         disabled={busy}
                     >
                         {copied ? 'Copied' : 'Copy API key'}
-                    </button>
+                    </Button>
                     <p className={styles.hint}>
                         Configure your MCP client to send this key as its Bearer credential for /api/mcp. Save it
                         securely. Reloading before acknowledgement can recover delivery briefly, but after
@@ -255,14 +256,14 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                         />{' '}
                         I have safely saved my API key.
                     </label>
-                    <button
+                    <Button
                         type="button"
-                        className={styles.secondary}
+                        variant="secondary" size="lg"
                         onClick={acknowledge}
                         disabled={busy || !confirmedSaved}
                     >
                         Go to My Account
-                    </button>
+                    </Button>
                     <p className={styles.hint}>
                         You can also select and manually copy the key if clipboard permission is unavailable.
                     </p>
@@ -295,9 +296,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             maxLength={254}
                             required
                         />
-                        <button type="submit" className={styles.secondary} disabled={busy}>
+                        <Button type="submit" loading={busy} variant="secondary" size="lg" disabled={busy}>
                             Send recovery code
-                        </button>
+                        </Button>
                     </form>
                     {requestedCode && (
                         <form className={styles.form} onSubmit={verifyCode}>
@@ -318,9 +319,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                                     mutationId.current = crypto.randomUUID();
                                 }}
                             />
-                            <button type="submit" className={styles.primary} disabled={busy}>
+                            <Button type="submit" loading={busy} variant="primary" size="lg" disabled={busy}>
                                 Verify email
-                            </button>
+                            </Button>
                         </form>
                     )}
                     <Link href="/?openLoginModal=true">Already activated? Sign in</Link>
@@ -343,9 +344,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             }}
                             required
                         />
-                        <button className={styles.secondary} type="submit" disabled={busy}>
+                        <Button variant="secondary" size="lg" type="submit" loading={busy} disabled={busy}>
                             {status.step === 'email' ? 'Send code' : 'Resend code'}
-                        </button>
+                        </Button>
                     </form>
                     {(status.step === 'email_code' || requestedCode) && (
                         <form className={styles.form} onSubmit={verifyCode}>
@@ -366,9 +367,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                                     mutationId.current = crypto.randomUUID();
                                 }}
                             />
-                            <button type="submit" className={styles.primary} disabled={busy}>
+                            <Button type="submit" loading={busy} variant="primary" size="lg" disabled={busy}>
                                 Verify email
-                            </button>
+                            </Button>
                         </form>
                     )}
                 </section>
@@ -390,9 +391,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             Post on X
                         </a>
                     ) : (
-                        <button
+                        <Button
                             type="button"
-                            className={styles.secondary}
+                            variant="secondary" size="lg"
                             disabled={busy}
                             onClick={() =>
                                 act(async () => {
@@ -402,7 +403,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             }
                         >
                             Prepare post text
-                        </button>
+                        </Button>
                     )}
                     <p>
                         <strong>Open your published post → Share → Copy link → Paste here.</strong>
@@ -423,13 +424,13 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                                 setHasXAttempt(false);
                             }}
                         />
-                        <button className={styles.primary} disabled={busy || !postText}>
+                        <Button type="submit" loading={busy} variant="primary" size="lg" disabled={busy || !postText}>
                             Verify public post
-                        </button>
+                        </Button>
                     </form>
                     {hasXAttempt && (
-                        <button
-                            className={styles.secondary}
+                        <Button
+                            variant="secondary" size="lg"
                             type="button"
                             onClick={() => {
                                 lastXAttempt.current = null;
@@ -439,7 +440,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             disabled={busy}
                         >
                             Start a fresh verification attempt
-                        </button>
+                        </Button>
                     )}
                 </section>
             ) : (
@@ -492,9 +493,9 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             Leave both password fields blank to use email OTP login. Your account password is never
                             overwritten by registration.
                         </p>
-                        <button className={styles.primary} type="submit" disabled={busy}>
+                        <Button variant="primary" size="lg" type="submit" loading={busy} disabled={busy}>
                             {status.recovery ? 'Recover and reveal API key' : 'Activate and reveal API key'}
-                        </button>
+                        </Button>
                     </form>
                 </section>
             )}

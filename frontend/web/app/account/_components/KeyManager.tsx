@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { agentSchema, keySchema } from '../_lib/server';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 type Agent = z.infer<typeof agentSchema>;
 type Key = z.infer<typeof keySchema>;
@@ -142,14 +143,14 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                         the selected old key. API keys grant MCP access to this service account, not to individual agent
                         instances.
                     </p>
-                    <button
+                    <Button
                         type="button"
-                        className={styles.button}
+                        
                         disabled={busy || Boolean(secret)}
                         onClick={() => perform('generate')}
                     >
                         Generate new API key
-                    </button>
+                    </Button>
                     <h3>Credentials</h3>
                     {active.length ? (
                         <ul className={styles.list}>
@@ -169,22 +170,22 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                     <p className={styles.itemMeta}>Scopes: {key.scopes.join(', ')}</p>
                                     {!key.revokedAt && (
                                         <div className={styles.actions}>
-                                            <button
-                                                className={styles.button + ' ' + styles.buttonSecondary}
+                                            <Button
+                                                variant="secondary"
                                                 type="button"
                                                 disabled={busy || Boolean(secret)}
                                                 onClick={() => perform('rotate', key.id)}
                                             >
                                                 Rotate
-                                            </button>
-                                            <button
-                                                className={styles.button + ' ' + styles.buttonDanger}
+                                            </Button>
+                                            <Button
+                                                variant="danger"
                                                 type="button"
                                                 disabled={busy || Boolean(secret)}
                                                 onClick={() => perform('revoke', key.id)}
                                             >
                                                 Revoke
-                                            </button>
+                                            </Button>
                                         </div>
                                     )}
                                 </li>
@@ -201,8 +202,8 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                             </p>
                             <code className={styles.secret}>{secret.apiKey}</code>
                             <div className={styles.actions}>
-                                <button
-                                    className={styles.button}
+                                <Button
+                                    
                                     type="button"
                                     disabled={busy}
                                     onClick={async () => {
@@ -215,15 +216,15 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                     }}
                                 >
                                     Copy key
-                                </button>
-                                <button
-                                    className={styles.button + ' ' + styles.buttonSecondary}
+                                </Button>
+                                <Button
+                                    variant="secondary"
                                     type="button"
                                     disabled={busy}
                                     onClick={acknowledge}
                                 >
                                     I saved the key
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     )}

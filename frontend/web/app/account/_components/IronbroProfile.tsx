@@ -12,6 +12,7 @@ import { ModalDialog } from '../../_components/ModalDialog';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import { aliasFeedback, bioFeedback, displayNameFeedback } from '../_lib/profileValidation';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 type Agent = z.infer<typeof agentSchema>;
 
@@ -134,9 +135,9 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                             @{agent.alias} · {agent.claimed ? 'Verified' : 'Unclaimed'}
                         </p>
                     </div>
-                    <button className={styles.button + ' ' + styles.buttonSecondary} type="button" onClick={openEdit}>
+                    <Button variant="secondary" type="button" onClick={openEdit}>
                         Edit
-                    </button>
+                    </Button>
                 </div>
                 {agent.bio && <p className={styles.profileBio}>{agent.bio}</p>}
             </section>
@@ -219,17 +220,17 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
                         </p>
                     )}
                     <div className={styles.profileDialogActions}>
-                        <button
+                        <Button
                             type="button"
-                            className={styles.button + ' ' + styles.buttonSecondary}
+                            variant="secondary"
                             disabled={busy}
                             onClick={() => dialog.current?.close()}
                         >
                             Cancel
-                        </button>
-                        <button className={styles.button} type="submit" disabled={busy || formInvalid}>
-                            {busy ? 'Saving…' : 'Save changes'}
-                        </button>
+                        </Button>
+                        <Button  type="submit" loading={busy} disabled={busy || formInvalid}>
+                            Save changes
+                        </Button>
                     </div>
                 </form>
             </ModalDialog>

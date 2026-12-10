@@ -10,6 +10,7 @@ import { ModalDialog, ModalCloseButton } from './ModalDialog';
 import { Tab, TabPanel } from './TabPanel';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
+import { Button } from './Button';
 
 type OtpPhase = 'email' | 'code' | 'success';
 type ModalOtpError = 'RATE_LIMITED' | 'INVALID_OR_EXPIRED_CODE' | 'INVALID_REQUEST' | 'AUTH_UNAVAILABLE';
@@ -602,21 +603,19 @@ export function HeaderAuthControls({
                                         </div>
                                     </div>
                                     <LoginError message={error} closing={errorClosing} />
-                                    <button
-                                        className={styles.submit}
-                                        type="submit"
+                                    <Button
+                                        
+                                        type="submit" loading={busy}
                                         disabled={
                                             busy || errorLocked || !otpReady
                                         }
                                     >
-                                        {busy
-                                            ? 'Please wait…'
-                                            : phase === 'email'
+                                        {phase === 'email'
                                               ? cooldown > 0
                                                   ? `Request code in ${cooldown}s`
                                                   : 'Send one-time code'
                                               : 'Verify and sign in'}
-                                    </button>
+                                    </Button>
                                 </form>
                             ) : (
                                 <form
@@ -666,9 +665,9 @@ export function HeaderAuthControls({
                                         </p>
                                     )}
                                     <LoginError message={error} closing={errorClosing} />
-                                    <button className={styles.submit} type="submit" disabled={busy || errorLocked || !credentialsValid}>
-                                        {busy ? 'Please wait…' : 'Log in'}
-                                    </button>
+                                    <Button  type="submit" loading={busy} disabled={busy || errorLocked || !credentialsValid}>
+                                        Log in
+                                    </Button>
                                 </form>
                             )}
                         </div>
@@ -685,16 +684,16 @@ export function HeaderAuthControls({
                                 inert={mode !== 'otp' || phase !== 'code'}
                                 aria-hidden={mode !== 'otp' || phase !== 'code'}
                             >
-                                <button
-                                    className={styles.secondary}
+                                <Button
+                                    variant="secondary" size="lg"
                                     type="button"
                                     disabled={busy || errorLocked || cooldown > 0}
                                     onClick={() => void sendCode()}
                                 >
                                     {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
-                                </button>
-                                <button
-                                    className={styles.secondary}
+                                </Button>
+                                <Button
+                                    variant="secondary" size="lg"
                                     type="button"
                                     disabled={busy}
                                     onClick={() => {
@@ -707,7 +706,7 @@ export function HeaderAuthControls({
                                     }}
                                 >
                                     Change email
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     </div>

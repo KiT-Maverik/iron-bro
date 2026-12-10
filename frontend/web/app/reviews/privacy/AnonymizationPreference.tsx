@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import type { WebAnonymizationPreference_Response } from '@iron-bro/contracts/api';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 export const DELAYS = [
     { value: 'off', label: 'Never / off' },
@@ -59,9 +60,9 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
                         ))}
                     </select>
                 </label>
-                <button ref={submitButton} type="submit" className={styles.button} disabled={selected === current}>
+                <Button ref={submitButton} type="submit"  disabled={selected === current}>
                     Confirm preference change by email
-                </button>
+                </Button>
             </form>
             {setting.upcomingClosedReviews.length > 0 && (
                 <>
@@ -95,16 +96,16 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
                 </p>
                 <p>Your email verification code is required to save this setting.</p>
                 <div className={styles.actions}>
-                    <button
+                    <Button
                         type="button"
-                        className={styles.button + ' ' + styles.secondary}
+                        variant="secondary"
                         onClick={() => warning.current?.close()}
                     >
                         Cancel
-                    </button>
-                    <button type="button" className={styles.button} onClick={proceed}>
+                    </Button>
+                    <Button type="button"  onClick={proceed}>
                         Continue
-                    </button>
+                    </Button>
                 </div>
             </dialog>
         </>

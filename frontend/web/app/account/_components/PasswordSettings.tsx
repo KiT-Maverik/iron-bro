@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 export function PasswordSettings({ email, hasPassword }: { email: string; hasPassword: boolean }) {
     const router = useRouter();
@@ -91,15 +92,15 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
                         onChange={(event) => setConfirmation(event.target.value)}
                     />
                 </label>
-                <button className={styles.button} disabled={busy}>
+                <Button type="submit" loading={busy}  disabled={busy}>
                     Save password
-                </button>
+                </Button>
             </form>
             {passwordEnabled && (
                 <div className={styles.actions}>
-                    <button
+                    <Button
                         type="button"
-                        className={styles.button + ' ' + styles.buttonDanger}
+                        variant="danger"
                         disabled={busy}
                         onClick={() => {
                             if (window.confirm('Remove your password? Email OTP sign-in will remain available.')) {
@@ -108,7 +109,7 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
                         }}
                     >
                         Remove password
-                    </button>
+                    </Button>
                 </div>
             )}
             {message && (

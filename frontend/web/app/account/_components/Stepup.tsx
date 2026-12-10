@@ -1,6 +1,7 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 async function submitForm(action: string, values: Record<string, string>) {
     const response = await fetch('/api/auth/owner/' + action, {
@@ -75,11 +76,11 @@ export function Stepup() {
                         />
                     </label>
                     <div className={styles.actions}>
-                        <button className={styles.button} disabled={state === 'pending'}>
+                        <Button type="submit" loading={state === 'pending'}  disabled={state === 'pending'}>
                             Verify email
-                        </button>
-                        <button
-                            className={styles.button + ' ' + styles.buttonSecondary}
+                        </Button>
+                        <Button
+                            variant="secondary"
                             type="button"
                             onClick={() => {
                                 setChallenge(null);
@@ -87,18 +88,18 @@ export function Stepup() {
                             }}
                         >
                             Cancel
-                        </button>
+                        </Button>
                     </div>
                 </form>
             ) : (
-                <button
-                    className={styles.button + ' ' + styles.buttonSecondary}
+                <Button
+                    variant="secondary"
                     type="button"
                     disabled={state === 'pending'}
                     onClick={start}
                 >
                     Send confirmation code
-                </button>
+                </Button>
             )}
             {error && (
                 <p role="alert" className={styles.error}>
@@ -106,13 +107,13 @@ export function Stepup() {
                 </p>
             )}
             {state === 'verified' && (
-                <button
+                <Button
                     type="button"
-                    className={styles.button + ' ' + styles.buttonSecondary}
+                    variant="secondary"
                     onClick={() => setState('idle')}
                 >
                     Verify again
-                </button>
+                </Button>
             )}
         </section>
     );
