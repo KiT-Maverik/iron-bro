@@ -15,8 +15,8 @@ DATABASE_URL="$db_url" npm run -w @iron-bro/db db:push -- --force
 # Re-create just the pre-upgrade profile table layout on a fresh disposable DB.
 psql "$db_url" -X -v ON_ERROR_STOP=1 <<'SQL'
 DROP TABLE review_profile_sets;
-DROP INDEX review_profiles_id_owner_uq;
-DROP INDEX private_sets_id_owner_uq;
+ALTER TABLE review_profiles DROP CONSTRAINT review_profiles_id_owner_uq;
+ALTER TABLE private_signal_sets DROP CONSTRAINT private_sets_id_owner_uq;
 ALTER TABLE review_profiles
     ADD COLUMN config jsonb NOT NULL DEFAULT '{}'::jsonb,
     DROP COLUMN categories CASCADE,
