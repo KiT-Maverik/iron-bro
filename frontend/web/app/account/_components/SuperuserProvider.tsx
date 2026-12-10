@@ -35,28 +35,36 @@ export function SuperuserPermissions({
 }) {
     const locked = disabled || readOnly;
     const allSelected = scopes.length === ownerSuperuserScopes.length;
+    // The modal offers every choice; the active status shows only granted choices.
+    const visibleScopes = readOnly
+        ? ownerSuperuserScopes.filter((scope) => scopes.includes(scope) && !allSelected)
+        : ownerSuperuserScopes;
     return (
         <div
             className={`${styles.scopeSelection} ${readOnly ? styles.scopeSelectionReadOnly : ''}`}
             role="group"
             aria-label={readOnly ? 'Permissions' : 'Allowed operations'}
         >
-            <label className={styles.scopeDanger}>
-                <span>
-                    <strong>All operations</strong>
-                    <span className={styles.scopeWarning}>Dangerous · grants every available sensitive operation</span>
-                </span>
-                <input
-                    type="checkbox"
-                    role="switch"
-                    checked={allSelected}
-                    disabled={locked}
-                    onChange={(event) => {
-                        if (!locked) onChange?.(event.target.checked ? [...ownerSuperuserScopes] : []);
-                    }}
-                />
-            </label>
-            {ownerSuperuserScopes.map((scope) => (
+            {(!readOnly || allSelected) && (
+                <label className={styles.scopeDanger}>
+                    <span>
+                        <strong>All operations</strong>
+                        {!readOnly && (
+                            <span className={styles.scopeWarning}>Dangerous · grants every available sensitive operation</span>
+                        )}
+                    </span>
+                    <input
+                        type="checkbox"
+                        role="switch"
+                        checked={allSelected}
+                        disabled={locked}
+                        onChange={(event) => {
+                            if (!locked) onChange?.(event.target.checked ? [...ownerSuperuserScopes] : []);
+                        }}
+                    />
+                </label>
+            )}
+            {visibleScopes.map((scope) => (
                 <label className={styles.scopeOption} key={scope}>
                     <span>{superuserScopeLabels[scope]}</span>
                     <input
