@@ -147,7 +147,8 @@ export function AnonymizationPreference({
                 your Iron Bro account.
             </p>
             <p className={styles.hint}>
-                Signal results remain as anonymous facts for catalog statistics.
+                Signal results remain as anonymous facts for catalog statistics. Learn more in our{' '}
+                <a href="/qa?category=privacy">Privacy Q&A</a>.
             </p>
             <Note
                 title="WARNING:"

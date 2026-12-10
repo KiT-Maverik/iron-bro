@@ -65,7 +65,7 @@ export function AccountOverview() {
                 <div className={`${styles.superuserBody} ${elevated ? styles.superuserBodyActive : ''}`}>
                     <div className={styles.superuserBodyPane} inert={elevated} aria-hidden={elevated}>
                         <p className={styles.muted}>
-                            Allows sensitive account operations, including password and API key changes, after email verification.
+                            Enables sensitive account operations.
                         </p>
                     </div>
                     <div className={styles.superuserBodyPane} inert={!elevated} aria-hidden={!elevated}>

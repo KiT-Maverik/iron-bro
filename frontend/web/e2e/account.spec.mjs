@@ -298,7 +298,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(permissions.getByRole('switch', { name: 'Change password' })).toBeDisabled();
     await expect(permissions.getByRole('switch', { name: 'Generate API keys' })).toHaveCount(0);
     await expect(permissions.getByRole('switch', { name: /All operations/ })).toHaveCount(0);
-    await expect(superuserCard.getByText('Allows sensitive account operations', { exact: false })).not.toBeVisible();
+    await expect(superuserCard.getByText('Enables sensitive account operations.', { exact: true })).not.toBeVisible();
     await expect(superuserCard.locator('[class*="superuserBodyActive"]')).toHaveCount(1);
     await expect(superuserCard.getByRole('button', { name: 'Revoke' })).toHaveCSS('opacity', '1');
     await expect(superuserCard.getByText(/superuser mode enabled/i)).toHaveCount(0);
@@ -591,6 +591,7 @@ test('anonymization preview uses production copy and auto-saves without extra di
     await expect(destructiveNote.locator('strong')).toHaveText('WARNING:');
     await expect(destructiveNote.getByRole('listitem')).toHaveCount(2);
     const retention = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
+    await expect(retention.getByRole('link', { name: 'Privacy Q&A' })).toHaveAttribute('href', '/qa?category=privacy');
     await expect(retention.getByRole('button', { name: 'Apply' })).toHaveCount(0);
     const delay = retention.getByRole('combobox', { name: 'Anonymize closed reviews after' });
     await expect(delay).toHaveValue('off');
