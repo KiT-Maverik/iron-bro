@@ -567,8 +567,9 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     const batchSize = sampling.getByRole('combobox', { name: 'Default batch size' });
     await expect(batchSize).toBeVisible();
     await expect(batchSize.locator('option')).toHaveText([
-        'Use review default (10)', '10 signals', '20 signals', '30 signals', '40 signals', '50 signals',
+        '10 signals', '20 signals', '30 signals', '40 signals', '50 signals',
     ]);
+    await expect(batchSize).toHaveValue('10');
     await expect(profileForm).toHaveCSS('max-width', 'none');
     await expect(profileForm).toHaveAttribute('id', 'create-review-profile-form');
     const createButton = page.getByRole('button', { name: 'Create profile' });
