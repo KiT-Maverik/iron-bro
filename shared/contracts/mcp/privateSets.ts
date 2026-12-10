@@ -40,7 +40,7 @@ export const SavePrivateSet_Input_Schema = z
             .optional()
             .describe('Private optional description; null clears.'),
         signalIds: z
-            .array(z.string().trim().min(1).max(128))
+            .array(z.uuid())
             .max(2000)
             .describe('Complete membership of existing published signal IDs. Duplicate or unknown IDs are rejected.'),
     })
