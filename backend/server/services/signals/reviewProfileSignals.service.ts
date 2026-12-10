@@ -7,7 +7,7 @@ import {
     Signals_Table,
     defaultReviewBatchSize,
 } from '@iron-bro/db/restricted';
-import { McpSignalQuery_Schema, parseStoredReviewProfileConfig, type McpSignalQuery } from '@iron-bro/contracts/mcp';
+import { McpSignalQuery_Schema, ReviewProfileConfig_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import type { SearchReviewProfileSignals_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
