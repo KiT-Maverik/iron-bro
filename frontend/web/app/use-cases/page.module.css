@@ -69,6 +69,8 @@
 }
 .cardHeader > .tierBadge {
     margin-left: auto;
+    max-width: 165px;
+    white-space: normal;
 }
 .index {
     color: #c2fa89;
@@ -191,11 +193,6 @@
     }
 }
 
-/* Access categories can wrap inside catalog cards. */
-.tierBadge {
-    white-space: normal;
-    max-width: 165px;
-}
 @media (max-width: 600px) {
     .cardHeader {
         flex-direction: column;
