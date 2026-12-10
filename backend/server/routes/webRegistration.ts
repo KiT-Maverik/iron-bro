@@ -18,7 +18,7 @@ import {
     activateRegistrationForWeb,
     acknowledgeRegistrationActivation,
 } from '../services/agentIdentity/registrationCore.service.js';
-import { issueVerifiedMeatbagSessionAfterActivation } from '../services/auth/meatbagAuth.service.js';
+import { authenticateHuman, issueVerifiedMeatbagSessionAfterActivation } from '../services/auth/meatbagAuth.service.js';
 import { setInitialRegistrationPassword } from '../services/auth/registrationPassword.service.js';
 
 /** Private, internal-key-authenticated Web adapter. Never mount under MCP. */
@@ -77,8 +77,13 @@ function registrationUrl(id: string, capability: string) {
         throw new McpHttpError(503, 'SERVICE_NOT_CONFIGURED', 'Registration origin invalid');
     return url.origin + '/register/' + id + '/' + capability;
 }
-type Action = (raw: unknown) => Promise<unknown>;
-function endpoint(schema: z.ZodType, action: Action, budget?: 'otp' | 'verify' | 'password') {
+type Action = (raw: unknown, request: Request) => Promise<unknown>;
+function endpoint(
+    schema: z.ZodType,
+    action: Action,
+    budget?: 'otp' | 'verify' | 'password',
+    ownerAvailabilityCheck = false,
+) {
     return async (req: Request, res: Response) => {
         res.set({
             'Cache-Control': 'private, no-store',
@@ -89,12 +94,13 @@ function endpoint(schema: z.ZodType, action: Action, budget?: 'otp' | 'verify' |
         });
         try {
             if (
-                process.env.IRON_BRO_REGISTRATION_ENABLED !== 'true' ||
-                process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED !== 'true'
+                (process.env.IRON_BRO_REGISTRATION_ENABLED !== 'true' ||
+                    process.env.IRON_BRO_REGISTRATION_EDGE_PROTECTED !== 'true') &&
+                !(ownerAvailabilityCheck && req.get('authorization')?.startsWith('Bearer '))
             )
                 throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Registration is not enabled');
             if (budget) await requireAuthClientBudget(req, budget);
-            res.json(await action(schema.parse(req.body)));
+            res.json(await action(schema.parse(req.body), req));
         } catch (error) {
             if (error instanceof z.ZodError)
                 res.status(400).json({ code: 'INVALID_ARGUMENTS', message: 'Invalid registration request' });
@@ -168,18 +174,32 @@ webRegistrationRouter.post(
     '/api/web/registration/username/check',
     endpoint(
         usernameCheck,
-        async (raw) => {
+        async (raw, req) => {
             const { username } = usernameCheck.parse(raw);
+            // A verified owner's current alias is available to that owner.
+            // Registration remains anonymous; the optional owner credential can
+            // only come from the Next.js BFF's HttpOnly session cookie.
+            let ownerId: string | undefined;
+            const auth = req.get('authorization');
+            if (auth) {
+                try {
+                    if (!auth.startsWith('Bearer ')) throw new Error('Invalid owner authorization');
+                    ownerId = (await authenticateHuman(auth.slice('Bearer '.length))).meatbagId;
+                } catch {
+                    throw new McpHttpError(401, 'HUMAN_OWNER_REQUIRED', 'Invalid owner session');
+                }
+            }
             if (reservedIronbroUsernames.some((reserved) => reserved === username)) return { available: false };
-            const existing = await db
-                .select({ username: Ironbros_Table.username })
+            const [existing] = await db
+                .select({ ownerMeatbagId: Ironbros_Table.ownerMeatbagId })
                 .from(Ironbros_Table)
                 .where(eq(Ironbros_Table.username, username))
                 .limit(1);
-            // This is a hint, not a reservation; atomic conflict check remains at activation.
-            return { available: existing.length === 0 };
+            // This is a non-reserving hint. The unique index wins all races.
+            return { available: !existing || (ownerId !== undefined && existing.ownerMeatbagId === ownerId) };
         },
         'verify',
+        true,
     ),
 );
 webRegistrationRouter.post(
