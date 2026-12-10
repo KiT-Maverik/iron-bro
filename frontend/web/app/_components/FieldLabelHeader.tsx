@@ -3,6 +3,7 @@ import styles from './FieldLabelHeader.module.css';
 
 type FieldLabelHeaderProps = {
     label: string;
+    required?: boolean;
     error?: string | null;
     errorId?: string;
     invalid?: boolean;
@@ -14,6 +15,7 @@ type FieldLabelHeaderProps = {
 /** Shared input heading: name, inline validation feedback, and optional counter. */
 export function FieldLabelHeader({
     label,
+    required = false,
     error,
     errorId,
     invalid = false,
@@ -26,7 +28,9 @@ export function FieldLabelHeader({
     return (
         <span className={[styles.header, hasError ? styles.invalid : ''].filter(Boolean).join(' ')}>
             <span className={styles.heading}>
-                <span>{label}</span>
+                <span>
+                    {label}{required && <span className={styles.required} aria-hidden="true"> *</span>}
+                </span>
                 {error && (
                     <span id={errorId} className={styles.error} role="status">
                         {error}

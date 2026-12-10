@@ -73,7 +73,7 @@ test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner cre
     await page.goto('/my-ironbro');
     await expect(page.getByRole('heading', { name: 'Test Iron Bro' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Manage API keys' })).toHaveCount(0);
-    await page.goto('/account/api-keys');
+    await page.goto('/account/my-iron-bro');
     await expect(page).toHaveURL(/\?openLoginModal=true$/);
     await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
     expect((await stats(request)).keyCreates).toBe(0);
@@ -85,11 +85,14 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
     context,
 }) => {
     await ownerSession(page);
-    await page.goto('/account/api-keys');
-    await expect(page.getByRole('heading', { name: 'API Keys', exact: true })).toBeVisible();
+    await page.goto('/account/my-iron-bro');
+    await expect(page.getByRole('heading', { name: 'Manage API keys', exact: true })).toBeVisible();
+    const card = page.getByRole('heading', { name: 'Manage API keys', exact: true }).locator('xpath=../..');
+    await expect(card.getByRole('button', { name: 'Unlock generate API keys' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
     await confirmEmail(page);
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: siteOrigin });
-    await duplicateClick(page, 'Generate new API key');
+    await duplicateClick(page, 'Create');
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
     const secret = await page
         .locator('code')
@@ -97,7 +100,7 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
         .last()
         .innerText();
     expect(secret).toMatch(/^ibak_[A-Za-z0-9_-]{43}$/);
-    await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
     const values = await stats(request);
     expect(values.keyCreates).toBe(1);
     expect(values.keyRequests).toHaveLength(1);
@@ -108,13 +111,13 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
     expect(clipboard).toBe(secret);
     await ack(page);
     await expect(page.locator('code').filter({ hasText: secret })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Create' })).toBeEnabled();
     expect((await stats(request)).keyCreates).toBe(1);
 });
 
 test('double Rotate and Revoke are serialized, old credential is deactivated once', async ({ page, request }) => {
     await ownerSession(page);
-    await page.goto('/account/api-keys');
+    await page.goto('/account/my-iron-bro');
     await confirmEmail(page);
     await duplicateClick(page, 'Rotate');
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
@@ -137,7 +140,7 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
 
 test('lost HTTP response retries with same idempotency UUID, never creates a second key', async ({ page, request }) => {
     await ownerSession(page);
-    await page.goto('/account/api-keys');
+    await page.goto('/account/my-iron-bro');
     await confirmEmail(page);
     let drop = true;
     await page.route('**/api/account/keys/generate', async (route) => {
@@ -148,12 +151,12 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
             await route.abort('failed');
         } else await route.continue();
     });
-    await page.getByRole('button', { name: 'Generate new API key' }).click();
+    await page.getByRole('button', { name: 'Create' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Network response lost' })).toContainText(
         'Network response lost',
     );
     expect((await stats(request)).keyCreates).toBe(1);
-    await page.getByRole('button', { name: 'Generate new API key' }).click();
+    await page.getByRole('button', { name: 'Create' }).click();
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
     const snapshot = await stats(request);
     expect(snapshot.keyCreates).toBe(1);
@@ -200,7 +203,8 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
     await expect(page.getByRole('combobox')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'API Keys', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'My Iron Bro', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Manage API keys' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2)).toBe(true);
     await page.keyboard.press('Tab');
     const keyboard = await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body);
@@ -351,9 +355,9 @@ test('All-operation Superuser access shows only one locked All operations switch
 
 test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({ page }) => {
     await ownerSession(page);
-    await page.goto('/account/api-keys');
+    await page.goto('/account/my-iron-bro');
 
-    await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
     await page.getByRole('button', { name: 'Unlock generate API keys' }).click();
     const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
     await expect(modal).toBeVisible();
@@ -470,4 +474,195 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
     await expect(send).toBeEnabled();
     await cancel.click();
     await expect(dialog).not.toBeVisible();
+});
+
+test('account and review pages share grouped cabinet navigation without redundant workspace', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/reviews');
+
+    const sidebar = page.locator('aside');
+    await expect(sidebar.locator(':scope > div')).toHaveCount(3);
+    const accountNav = sidebar.getByRole('navigation', { name: 'My Account' });
+    const reviewsNav = sidebar.getByRole('navigation', { name: 'Reviews' });
+    await expect(accountNav.getByRole('link', { name: 'My Iron Bro' })).toHaveAttribute(
+        'href',
+        '/account/my-iron-bro',
+    );
+    await expect(accountNav.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/account');
+    await expect(accountNav.getByRole('link', { name: 'Signal Sets' })).toHaveAttribute('href', '/reviews/sets');
+    await expect(accountNav.getByRole('link', { name: 'API Keys' })).toHaveCount(0);
+    const reviewLinks = [
+        ['My Reviews', '/account/reviews'],
+        ['Review Profiles', '/reviews/profiles'],
+        ['Compare reviews', '/reviews/compare'],
+        ['Offline viewer', '/reviews/viewer'],
+        ['Privacy', '/reviews/privacy'],
+        ['Security', '/reviews/security'],
+    ];
+    for (const [name, href] of reviewLinks) {
+        await expect(reviewsNav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+    }
+    await expect(reviewsNav.getByRole('link', { name: 'Review workspace' })).toHaveCount(0);
+    await expect(reviewsNav.getByRole('link', { name: 'Signal Sets' })).toHaveCount(0);
+    await expect(reviewsNav.getByRole('link', { name: 'My Reviews' })).toHaveAttribute('aria-current', 'page');
+    await expect(sidebar.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Review history' })).toHaveCount(0);
+    const historyControls = page.locator('[aria-label="Review history controls"]');
+    await expect(historyControls).toBeVisible();
+    await expect(historyControls.locator('select')).toHaveCount(2);
+    // The shared PageControls row sits directly in the account content, not inside a panel card.
+    const pageControls = historyControls.locator('xpath=../..');
+    await expect(pageControls).toHaveCSS('display', 'flex');
+    await expect(pageControls.locator('xpath=..')).not.toHaveClass(/panel/);
+
+    await page.goto('/reviews/compare');
+    const comparisonHeading = page.getByRole('heading', { name: 'Choose two owned reviews' });
+    await expect(comparisonHeading).toBeVisible();
+    // First review card starts flush with the sidebar after removing the page header.
+    await expect(comparisonHeading.locator('..')).toHaveCSS('margin-top', '0px');
+    await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toHaveCount(0);
+    await expect(page.getByText('IRON BRO / CODE REVIEW')).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Reviews' })
+        .getByRole('link', { name: 'Compare reviews' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
+});
+
+test('Review workspace URL redirects to My Reviews', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/reviews');
+    await expect(page).toHaveURL(/\/account\/reviews$/);
+    await expect(page.locator('[aria-label="Review history controls"]')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Review history' })).toHaveCount(0);
+});
+
+test('Review Profiles empty state links to a dedicated creation page', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await ownerSession(page);
+    await page.goto('/reviews/profiles');
+    const createLink = page.getByRole('link', { name: 'Create', exact: true });
+    await expect(createLink).toHaveAttribute('href', '/reviews/profiles/create');
+    const empty = page.getByRole('status');
+    await expect(empty.getByText('No review profiles saved yet.')).toBeVisible();
+    await expect(empty.getByText(/save your usual filters, technology context and sampling defaults/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Create Review Profile' })).toHaveCount(0);
+
+    await createLink.click();
+    await expect(page).toHaveURL(/\/reviews\/profiles\/create$/);
+    await expect(page.getByRole('heading', { name: 'Create Review Profile' })).toHaveCount(0);
+    const backLink = page.getByRole('link', { name: 'Back', exact: true });
+    await expect(backLink).toHaveAttribute('href', '/reviews/profiles');
+    await expect(page.getByText('Each field is optional except the profile name.')).toHaveCount(0);
+    const howToButton = page.getByRole('button', { name: 'How to', exact: true });
+    await howToButton.click();
+    const howToDialog = page.getByRole('dialog', { name: 'How Review Profiles work' });
+    await expect(howToDialog).toBeVisible();
+    await expect(howToDialog.getByText(/Save your preferred signal filters/)).toBeVisible();
+    await expect(howToDialog.getByRole('listitem')).toHaveCount(4);
+    await expect(howToDialog.getByText(/Only Profile name is required/)).toBeVisible();
+    await expect(howToDialog.getByText(/Scalar values/)).toBeVisible();
+    await expect(howToDialog.getByText(/Lists/)).toBeVisible();
+    await expect(howToDialog.getByText(/Technology context/)).toBeVisible();
+    await expect(howToDialog.getByText(/ask it in chat to create or update a Review Profile/)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(howToDialog).not.toBeVisible();
+    const profileForm = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
+    await expect(profileForm).toBeVisible();
+    await expect(profileForm.locator('xpath=ancestor::section')).toHaveCount(0);
+    const category = profileForm.getByRole('combobox', { name: 'Problem category' });
+    await expect(category.locator('option[value="AIE"]')).toHaveText('AI engineering');
+    await expect(category.locator('option[value="SEC"]')).toHaveText('Security');
+    await category.selectOption('SEC');
+    await expect(category).toHaveValue('SEC');
+    const area = profileForm.getByRole('combobox', { name: 'Review area' });
+    await expect(area.locator('option[value="frontend"]')).toHaveText('Frontend');
+    await expect(area.locator('option[value="ci-cd"]')).toHaveText('CI/CD');
+    await expect(area.locator('option[value="agent-workflows"]')).toHaveText('Agent Workflows');
+    await area.selectOption('ci-cd');
+    await expect(area).toHaveValue('ci-cd');
+    const technology = page.getByRole('region', { name: 'Technology context' });
+    await expect(technology.getByText('Comma-separated values or exactly')).toBeVisible();
+    for (const label of [
+        'Programming languages',
+        'Frameworks',
+        'Runtime environments',
+        'Technology ecosystems',
+        'Development tools',
+        'AI agent environments',
+    ]) {
+        await expect(technology.getByRole('textbox', { name: label, exact: true })).toBeVisible();
+    }
+    const sampling = page.getByRole('region', { name: 'Signal sampling' });
+    await expect(sampling.getByRole('combobox', { name: 'Default sampling strategy' })).toBeVisible();
+    const batchSize = sampling.getByRole('combobox', { name: 'Default batch size' });
+    await expect(batchSize).toBeVisible();
+    await expect(batchSize.locator('option')).toHaveText([
+        '10 signals', '20 signals', '30 signals', '40 signals', '50 signals',
+    ]);
+    await expect(batchSize).toHaveValue('10');
+    await expect(profileForm).toHaveCSS('max-width', 'none');
+    await expect(profileForm).toHaveAttribute('id', 'create-review-profile-form');
+    const createButton = page.getByRole('button', { name: 'Create profile' });
+    await expect(createButton).toBeVisible();
+    await expect(createButton).toBeDisabled();
+    await expect(createButton).toHaveAttribute('form', 'create-review-profile-form');
+    await expect(createButton).toHaveAttribute('type', 'submit');
+    await expect(createButton).toHaveCSS('min-height', '34px');
+    const controls = createButton.locator('xpath=../..');
+    const formBounds = await profileForm.boundingBox();
+    const controlsBounds = await controls.boundingBox();
+    expect(formBounds).not.toBeNull();
+    expect(controlsBounds).not.toBeNull();
+    expect(Math.abs(formBounds.width - controlsBounds.width)).toBeLessThan(2);
+    const createBounds = await createButton.boundingBox();
+    const howToBounds = await howToButton.boundingBox();
+    const backBounds = await backLink.boundingBox();
+    expect(createBounds).not.toBeNull();
+    expect(howToBounds).not.toBeNull();
+    expect(backBounds).not.toBeNull();
+    expect(backBounds.x + backBounds.width).toBeLessThan(howToBounds.x);
+    expect(howToBounds.x + howToBounds.width).toBeLessThan(createBounds.x);
+    const nameField = profileForm.getByRole('textbox', { name: 'Profile name' });
+    const descriptionField = profileForm.getByRole('textbox', { name: 'Description' });
+    const nameLabel = nameField.locator('xpath=..');
+    const descriptionLabel = descriptionField.locator('xpath=..');
+    await expect(nameField).toHaveAttribute('required', '');
+    await expect(nameField).toHaveAttribute('minlength', '1');
+    await expect(descriptionField).toHaveAttribute('minlength', '1');
+    await expect(nameLabel.locator('[aria-hidden="true"]')).toHaveCount(0);
+    await expect(nameLabel.getByText('0 / 120')).toBeVisible();
+    await expect(descriptionLabel.getByText('0 / 500')).toBeVisible();
+    await nameField.fill('My Review Profile');
+    await expect(nameLabel.getByText('17 / 120')).toBeVisible();
+    await expect(createButton).toBeEnabled();
+    await descriptionField.fill('Review frontend signals');
+    await expect(descriptionLabel.getByText('23 / 500')).toBeVisible();
+    await expect(createButton).toBeEnabled();
+    await nameField.fill('N'.repeat(121));
+    await expect(nameLabel.getByText('121 / 120')).toBeVisible();
+    await expect(createButton).toBeDisabled();
+    await expect(nameLabel.getByText('maximum 120 characters')).toBeVisible();
+    await expect(nameField).toHaveAttribute('aria-invalid', 'true');
+    await descriptionField.fill('D'.repeat(501));
+    await expect(descriptionLabel.getByText('501 / 500')).toBeVisible();
+    await nameField.fill('My Review Profile');
+    await expect(createButton).toBeDisabled();
+    await expect(descriptionLabel.getByText('maximum 500 characters')).toBeVisible();
+    await descriptionField.fill('Review frontend signals');
+    await expect(createButton).toBeEnabled();
+    await nameField.fill('   ');
+    await expect(createButton).toBeDisabled();
+    await nameField.blur();
+    await expect(nameLabel.getByText('is required')).toBeVisible();
+    await nameField.fill('My Review Profile');
+    await expect(nameLabel.getByText('is required')).toHaveCount(0);
+    await expect(createButton).toBeEnabled();
+    const strategyBounds = await sampling.getByRole('combobox', { name: 'Default sampling strategy' }).boundingBox();
+    const sizeBounds = await batchSize.boundingBox();
+    expect(strategyBounds).not.toBeNull();
+    expect(sizeBounds).not.toBeNull();
+    expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
+    await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
+    await expect(page.getByRole('navigation', { name: 'Reviews' })
+        .getByRole('link', { name: 'Review Profiles' })).toHaveAttribute('aria-current', 'page');
 });

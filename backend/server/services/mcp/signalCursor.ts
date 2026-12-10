@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { technologyFacetKeys, signalCategoryCodeValues } from '@iron-bro/db/safe';
+import { technologyFacetKeys, signalCategoryCodeValues, defaultReviewBatchSize } from '@iron-bro/db/safe';
 import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 import { McpHttpError } from './mcp.errors.js';
 
@@ -96,7 +96,7 @@ export function createSignalPage<T extends SignalCursorPosition>(
     rows: T[],
     totalMatches: number,
 ) {
-    const size = input.size ?? 10;
+    const size = input.size ?? defaultReviewBatchSize;
     const hasMore = rows.length > size;
     const signals = rows.slice(0, size);
     const lastSignal = signals[signals.length - 1];

@@ -34,7 +34,7 @@ export default async function SecurityAuthorizationPage({
     const requestId = uuid.safeParse(raw).data;
     if (!requestId) {
         return (
-            <ReviewShell title="Ah, little one. We meet again">
+            <ReviewShell>
                 <p role="alert" className={styles.error}>
                     This authorization link is invalid.
                 </p>
@@ -57,10 +57,7 @@ export default async function SecurityAuthorizationPage({
         state = 'unavailable';
     }
     return (
-        <ReviewShell
-            title="Ah, little one. We meet again"
-            subtitle="Your Iron Bro is asking permission to submit findings in categories protected by your safeguard settings."
-        >
+        <ReviewShell>
             <section className={styles.panel}>
                 <h2>What you are authorizing</h2>
                 <p className={styles.hint}>

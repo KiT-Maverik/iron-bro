@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { signalConstraints, signalCategoryCodeValues } from '@iron-bro/db/safe';
+import { signalConstraints, signalCategoryCodeValues, reviewBatchSizes } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 import { AppliedThresholds_Schema, McpSignalQuery_Schema } from '../../mcp';
 import { PagePaginationQuery_Schema, PAGINATION_PAGE_SIZES } from '../pagination';
@@ -233,6 +233,8 @@ export const SearchReviewProfileSignals_Input_Schema = McpSignalQuery_Schema.des
     'Authenticated owner-only profile-aware signal catalog query. The backend verifies Premium entitlement before using saved profiles or private sets.',
 );
 export const SearchReviewProfileSignals_Output_Schema = ListSignals_Output_Schema.safeExtend({
+    // Owner-only search can return a full canonical 50-signal page; public catalog remains capped at 24.
+    signals: z.array(PublicSignalSummary_Schema).max(Math.max(...reviewBatchSizes)),
     thresholds: AppliedThresholds_Schema.optional().describe(
         'Effective policy for an authenticated Premium search only.',
     ),

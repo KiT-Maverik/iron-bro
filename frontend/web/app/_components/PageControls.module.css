@@ -1,0 +1,23 @@
+.root {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    min-width: 0;
+    margin-bottom: 20px;
+}
+
+.left,
+.right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-width: 0;
+}
+
+.right {
+    margin-left: auto;
+    justify-content: flex-end;
+}

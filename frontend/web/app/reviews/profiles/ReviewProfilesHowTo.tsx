@@ -1,0 +1,54 @@
+'use client';
+
+import { useId, useRef } from 'react';
+import { Button } from '../../_components/Button';
+import { ModalDialog } from '../../_components/ModalDialog';
+import styles from '../reviews.module.css';
+
+/** Explains saved review defaults without cluttering the profile editor. */
+export function ReviewProfilesHowTo() {
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    const titleId = useId();
+    const introId = useId();
+
+    return (
+        <>
+            <Button size="sm" variant="secondary" onClick={() => dialogRef.current?.showModal()}>
+                How to
+            </Button>
+            <ModalDialog
+                dialogRef={dialogRef}
+                labelledBy={titleId}
+                describedBy={introId}
+                title="How Review Profiles work"
+                className={styles.reviewProfileHelpDialog}
+            >
+                <p id={introId} className={styles.reviewProfileHelpIntro}>
+                    Save your preferred signal filters, technology context and sampling settings once, then reuse
+                    them across reviews instead of configuring every request from scratch.
+                </p>
+                <ul className={styles.reviewProfileHelpList}>
+                    <li>
+                        <strong>Only Profile name is required.</strong> All other fields are optional defaults.
+                    </li>
+                    <li>
+                        <strong>Scalar values:</strong> a value supplied in a review request overrides the saved
+                        category, area, set or batch size.
+                    </li>
+                    <li>
+                        <strong>Lists:</strong> request values toggle the stored entries (XOR). A matching entry
+                        is removed; a new entry is added. Omit a list to keep its saved values unchanged.
+                    </li>
+                    <li>
+                        <strong>Technology context:</strong> enter comma-separated values, use{' '}
+                        <code>withheld</code> when you cannot disclose a facet, or leave it empty for no default.
+                    </li>
+                </ul>
+                <p className={styles.reviewProfileHelpOutro}>
+                    Don&apos;t feel like filling out the form? If your coding agent is connected to Iron Bro,
+                    simply ask it in chat to create or update a Review Profile for you.
+                </p>
+            </ModalDialog>
+        </>
+    );
+}

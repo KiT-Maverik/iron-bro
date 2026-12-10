@@ -5,20 +5,6 @@
     background: #090e12;
     color: #edf3ec;
 }
-.head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 34px;
-}
-.head h1 {
-    font-size: clamp(34px, 5vw, 58px);
-    letter-spacing: -0.06em;
-    margin: 12px 0;
-}
-.head p,
 .hint {
     color: #acbfb1;
     font-size: 14px;
@@ -39,7 +25,7 @@
     background: #11191e;
     border: 1px solid #37463e;
     border-radius: 10px;
-    margin: 16px 0;
+    margin: 0 0 16px;
 }
 .panel h2 {
     margin-top: 0;
@@ -75,6 +61,102 @@
     display: grid;
     gap: 16px;
     max-width: 740px;
+}
+.reviewProfileForm {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+.reviewProfileForm .field {
+    min-width: 0;
+}
+.reviewProfileForm .field [aria-invalid='true'] {
+    border-color: #dc776c;
+}
+.reviewProfileForm .field input,
+.reviewProfileForm .field textarea,
+.reviewProfileForm .field select {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+}
+.reviewProfileSubmit {
+    justify-self: center;
+    width: fit-content;
+    max-width: 100%;
+}
+.reviewProfileEditTitle {
+    margin: 0 0 14px;
+    color: #edf3ec;
+    font-size: 22px;
+}
+.reviewProfileHelpDialog {
+    box-sizing: border-box;
+    width: min(560px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    padding: clamp(20px, 3vw, 28px);
+    border: 1px solid #58745b;
+    border-radius: 12px;
+    background: #11191e;
+    color: #edf3ec;
+    box-shadow: 0 24px 80px #000c;
+}
+.reviewProfileHelpDialog h2 {
+    color: #c2fa89;
+}
+.reviewProfileHelpIntro,
+.reviewProfileHelpOutro,
+.reviewProfileHelpList {
+    font-size: 14px;
+    line-height: 1.65;
+}
+.reviewProfileHelpIntro {
+    margin: 16px 0 12px;
+    color: #c0d0c3;
+}
+.reviewProfileHelpList {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-left: 20px;
+    color: #c0d0c3;
+}
+.reviewProfileHelpList strong {
+    color: #edf3ec;
+}
+.reviewProfileHelpList code {
+    color: #c2fa89;
+}
+.reviewProfileHelpOutro {
+    margin: 16px 0 0;
+    color: #c2fa89;
+}
+.reviewProfileSection {
+    display: grid;
+    gap: 16px;
+    padding-top: 8px;
+}
+.reviewProfileSection h2 {
+    margin: 0;
+    color: #edf3ec;
+    font-size: 20px;
+}
+.reviewProfileSection > p {
+    margin: 0;
+}
+.reviewProfileSamplingFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+}
+@media (max-width: 600px) {
+    .reviewProfileSamplingFields { grid-template-columns: minmax(0, 1fr); }
+}
+.reviewProfileFields {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    gap: 16px;
 }
 .field {
     display: grid;

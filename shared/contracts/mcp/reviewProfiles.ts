@@ -1,6 +1,16 @@
 import { z } from 'zod';
-import { signalConstraints, safeDisplayNamePattern } from '@iron-bro/db/safe';
+import { signalConstraints, safeDisplayNamePattern, reviewProfileConstraints } from '@iron-bro/db/safe';
 import { McpProjectContext_Schema } from './common';
+import { ReviewBatchSize_Schema } from './reviewBatchSize';
+
+const ReviewProfileName_Schema = z.string().trim()
+    .min(reviewProfileConstraints.name.minLength)
+    .max(reviewProfileConstraints.name.maxLength)
+    .regex(safeDisplayNamePattern);
+const ReviewProfileDescription_Schema = z.string().trim()
+    .min(reviewProfileConstraints.description.minLength)
+    .max(reviewProfileConstraints.description.maxLength)
+    .regex(safeDisplayNamePattern);
 
 export const SamplingMode_Schema = z.enum(['random', 'balanced', 'unexplored', 'regression']);
 
@@ -23,13 +33,9 @@ export const ReviewProfileConfig_Schema = z
         defaultMode: SamplingMode_Schema.optional().describe(
             'Default strategy for sampled deliveries, not ordinary sequential retrieval.',
         ),
-        defaultSize: z
-            .number()
-            .int()
-            .min(1)
-            .max(10)
-            .optional()
-            .describe('Default requested batch size; an explicit request size replaces it.'),
+        defaultBatchSize: ReviewBatchSize_Schema.optional().describe(
+            'Default size for start_review batches and authenticated signal pages; explicit batchSize or size overrides it.',
+        ),
     })
     .strict()
     .describe('Private, partial reusable Review Profile filter defaults. No repository or source content.');
@@ -37,8 +43,8 @@ export const ReviewProfileConfig_Schema = z
 export const ReviewProfile_Schema = z
     .object({
         id: z.uuid().describe('Owner-scoped UUID of this saved Review Profile.'),
-        name: z.string().describe('Private display name.'),
-        description: z.string().nullable().describe('Private optional description.'),
+        name: ReviewProfileName_Schema.describe('Private display name.'),
+        description: ReviewProfileDescription_Schema.nullable().describe('Private optional description.'),
         revision: z.number().int().positive().describe('Revision for optimistic concurrency control.'),
         config: ReviewProfileConfig_Schema.optional().describe(
             'Full defaults only when a specific profile is requested or saved.',
@@ -77,16 +83,10 @@ export const SaveReviewProfile_Input_Schema = z
             .positive()
             .optional()
             .describe('Required when updating: reject concurrent edits if revision differs.'),
-        name: z.string().trim().min(1).max(120).regex(safeDisplayNamePattern).describe('Private profile display name.'),
-        description: z
-            .string()
-            .trim()
-            .min(1)
-            .max(500)
-            .regex(safeDisplayNamePattern)
-            .nullable()
-            .optional()
-            .describe('Optional private description; null clears it.'),
+        name: ReviewProfileName_Schema.describe('Private profile display name.'),
+        description: ReviewProfileDescription_Schema.nullable().optional().describe(
+            'Optional private description; null clears it.',
+        ),
         config: ReviewProfileConfig_Schema.describe(
             'Whole replacement defaults. Arrays are saved literally; XOR applies later only when a signal request is made.',
         ),

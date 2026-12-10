@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState } from 'react';
 import { readPortableReview, REVIEW_EXPORT_MAX_BYTES, type PortableReviewExport } from '@iron-bro/contracts/api';
 import { ReviewStats } from '../_components/ReviewStats';
 import styles from '../reviews.module.css';
@@ -22,7 +22,7 @@ export function OfflineReviewViewer() {
         setReviewFile(null);
         setPage(1);
         if (new Blob([text]).size > REVIEW_EXPORT_MAX_BYTES) {
-            setMessage('File is too large. Maximum supported size is 8 MiB.');
+            setMessage('JSON is too large. Maximum supported size is 8 MiB.');
             return;
         }
         try {
@@ -42,24 +42,8 @@ export function OfflineReviewViewer() {
                     'Delivery sequence is incomplete',
                 ].includes(error.message)
                     ? error.message
-                    : 'Invalid or incompatible review JSON. Check the file and schema.';
+                    : 'Invalid or incompatible review JSON. Check the content and schema.';
             setMessage(safe);
-        }
-    }
-
-    async function selectFile(event: ChangeEvent<HTMLInputElement>) {
-        const file = event.currentTarget.files?.[0];
-        if (!file) return;
-        if (file.size > REVIEW_EXPORT_MAX_BYTES) {
-            setReviewFile(null);
-            setMessage('File is too large. Maximum supported size is 8 MiB.');
-            return;
-        }
-        try {
-            load(await file.text());
-        } catch {
-            setReviewFile(null);
-            setMessage('The selected file could not be read.');
         }
     }
 
@@ -82,19 +66,15 @@ export function OfflineReviewViewer() {
                     if (node) node.dataset.offlineViewerReady = 'true';
                 }}
             >
-                <h2>Open a local review export</h2>
+                <h2>Paste review JSON</h2>
                 <p className={styles.hint}>
-                    JSON stays in your browser. Nothing is uploaded, logged or saved to browser storage by this viewer.
-                    You can continue inspecting an already loaded file with the backend disconnected. Treat exports as
-                    sensitive: you are responsible for keeping and deleting your offline copies.
+                    Pasted JSON stays in your browser. Nothing is uploaded, logged or saved to browser storage by this
+                    viewer. You can continue inspecting an already loaded review with the backend disconnected. Treat
+                    exports as sensitive: you are responsible for keeping and deleting your offline copies.
                 </p>
                 <div className={styles.form}>
                     <label className={styles.field}>
-                        Select Iron Bro review JSON (up to 8 MiB)
-                        <input type="file" accept=".json,application/json" onChange={selectFile} />
-                    </label>
-                    <label className={styles.field}>
-                        Or paste review JSON
+                        Review JSON (up to 8 MiB)
                         <textarea ref={pasteRef} rows={5} placeholder="Paste an ironbro.review JSON document" />
                     </label>
                     <Button
@@ -103,7 +83,7 @@ export function OfflineReviewViewer() {
                         onClick={() => {
                             const value = pasteRef.current?.value ?? '';
                             if (value.trim()) load(value);
-                            else setMessage('Paste review JSON before opening the file.');
+                            else setMessage('Paste review JSON before viewing it.');
                         }}
                     >
                         View pasted JSON

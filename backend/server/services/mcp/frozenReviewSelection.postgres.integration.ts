@@ -650,6 +650,49 @@ test('owner isolation and closed review state fail without mutating the cursor',
     assert.equal(row?.nextPosition, 0);
 });
 
+test('Review Profile batch defaults apply to start_review unless an explicit batchSize overrides them', async () => {
+    const [profile] = await db
+        .insert(ReviewProfiles_Table)
+        .values({
+            userId: another,
+            name: 'Batch default profile ' + fixtureSlug,
+            config: { setId: publicSet, defaultBatchSize: 30 },
+        })
+        .returning({ id: ReviewProfiles_Table.id });
+    assert.ok(profile);
+
+    const key = randomUUID();
+    const withDefault = await newSelection(another, {
+        idempotencyKey: key,
+        setId: undefined,
+        reviewProfileId: profile.id,
+    });
+    assert.equal(withDefault.batchSize, 30);
+    const [persisted] = await db
+        .select({ batchSize: ReviewSessions_Table.batchSize })
+        .from(ReviewSessions_Table)
+        .where(eq(ReviewSessions_Table.id, withDefault.reviewSessionId));
+    assert.equal(persisted?.batchSize, 30);
+    const replay = await createFrozenReviewSelection(
+        { idempotencyKey: key, reviewProfileId: profile.id },
+        another,
+        true,
+    );
+    assert.equal(replay.reviewSessionId, withDefault.reviewSessionId);
+    assert.equal(replay.batchSize, 30);
+    await assert.rejects(
+        createFrozenReviewSelection({ idempotencyKey: key, reviewProfileId: profile.id, batchSize: 10 }, another, true),
+        isCode('IDEMPOTENCY_KEY_REUSED'),
+    );
+
+    const overridden = await newSelection(another, {
+        setId: undefined,
+        reviewProfileId: profile.id,
+        batchSize: 20,
+    });
+    assert.equal(overridden.batchSize, 20);
+});
+
 test('profile, thresholds, statistics, text and membership changes cannot recalculate a frozen review', async () => {
     const [profile] = await db
         .insert(ReviewProfiles_Table)

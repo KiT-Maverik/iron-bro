@@ -133,35 +133,30 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     }
     return (
         <section className={styles.panel}>
-            <h2>Manage API keys</h2>
-            {!agent ? (
-                <p role="status">No Iron Bro account yet. Register an account before creating keys.</p>
-            ) : (
-                <>
-                    <p>
-                        <strong>{agent.displayName}</strong> (@{agent.alias})
-                    </p>
-                    <p className={styles.muted}>
-                        Generate creates an additional valid key. Rotate creates a replacement and atomically revokes
-                        the selected old key. API keys grant MCP access to this service account, not to individual agent
-                        instances.
-                    </p>
-                    <div className={styles.actions}>
-                        <Button
-                            type="button"
-
-                            disabled={busy || Boolean(secret) || !isAllowed('api-key:generate')}
-                            onClick={() => perform('generate')}
-                        >
-                            Generate new API key
-                        </Button>
+            <div className={styles.keyManagerHeader}>
+                <h2>Manage API keys</h2>
+                {agent && (
+                    <div className={styles.keyManagerHeaderActions}>
                         <SuperuserTrigger
                             scopes={['api-key:generate']}
                             ariaLabel="Unlock generate API keys"
                             disabled={busy || Boolean(secret)}
                             hideWhenAuthorized
                         />
+                        <Button
+                            type="button"
+                            disabled={busy || Boolean(secret) || !isAllowed('api-key:generate')}
+                            onClick={() => perform('generate')}
+                        >
+                            Create
+                        </Button>
                     </div>
+                )}
+            </div>
+            {!agent ? (
+                <p role="status">No Iron Bro account yet. Register an account before creating keys.</p>
+            ) : (
+                <>
                     <h3>Credentials</h3>
                     {active.length ? (
                         <ul className={styles.list}>

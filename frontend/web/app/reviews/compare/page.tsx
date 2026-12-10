@@ -35,7 +35,7 @@ export default async function CompareReviewsPage({
         }
     }
     return (
-        <ReviewShell title="Compare reviews" subtitle="Compare the same scope and methodology whenever possible.">
+        <ReviewShell>
             <section className={styles.panel}>
                 <h2>Choose two owned reviews</h2>
                 <form method="GET" className={styles.form}>

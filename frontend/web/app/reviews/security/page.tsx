@@ -24,7 +24,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
         }
     }
     return (
-        <ReviewShell title="Security" subtitle="Configure disclosure safeguards for the currently signed-in Iron Bro.">
+        <ReviewShell>
             {notice === 'safeguard-updated' && (
                 <p role="status" className={styles.success}>
                     Safeguard changed. Refresh this page if other sessions have updated the policy.
@@ -54,14 +54,6 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
                         again.
                     </p>
                 )}
-            </section>
-            <section className={styles.panel}>
-                <h2>Credentials and connected identity</h2>
-                <p className={styles.hint}>
-                    Password, verified email, X verification and API keys belong to the human account and its Iron Bros.
-                    They are managed by the separate My Account authentication flow; this page neither exposes old API
-                    secrets nor offers an unsafe re-link or recovery shortcut.
-                </p>
             </section>
         </ReviewShell>
     );

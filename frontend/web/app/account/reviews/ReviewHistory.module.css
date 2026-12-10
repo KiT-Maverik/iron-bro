@@ -1,18 +1,8 @@
-.header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px 20px;
-}
-.header h2 {
-    margin: 0;
-}
 .controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 14px;
     color: #d5e3d7;
     font-size: 13px;
@@ -55,15 +45,21 @@
     cursor: pointer;
     font-weight: 700;
 }
-.direction span {
-    font-size: 17px;
+.directionLabel {
+    display: inline-grid;
+    grid-template-areas: "label";
+    place-items: center;
+}
+.directionActive,
+.directionHidden {
+    grid-area: label;
+}
+.directionHidden {
+    visibility: hidden;
 }
 .select:focus-visible, .direction:focus-visible, .pagination a:focus-visible {
     outline: 2px solid #c2fa89;
     outline-offset: 3px;
-}
-.workspaceLink {
-    margin: 14px 0 0;
 }
 .pagination {
     display: flex;
@@ -84,7 +80,6 @@
     width: 64px;
 }
 @media (max-width: 560px) {
-    .header { align-items: flex-start; }
     .controls { justify-content: flex-start; width: 100%; }
     .sortControls { gap: 6px; padding-left: 10px; }
 }

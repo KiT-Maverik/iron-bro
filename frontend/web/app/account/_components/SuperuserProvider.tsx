@@ -92,6 +92,11 @@ type SuperuserContext = {
 
 const Context = createContext<SuperuserContext | null>(null);
 
+/** Optional for shared navigation on review routes, without weakening account authorization. */
+export function useOptionalSuperuser() {
+    return useContext(Context);
+}
+
 export function useSuperuser() {
     const context = useContext(Context);
     if (!context) throw new Error('Superuser actions must be rendered inside My Account');

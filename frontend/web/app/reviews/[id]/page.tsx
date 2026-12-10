@@ -41,7 +41,7 @@ export default async function ReviewPage({
     if (response.status === 404 || progressResponse.status === 404) notFound();
     if (!response.ok)
         return (
-            <ReviewShell title="Review details">
+            <ReviewShell>
                 <p role="alert" className={styles.error}>
                     Review unavailable.
                 </p>
@@ -62,10 +62,7 @@ export default async function ReviewPage({
     const confirmClose = notice === 'close-warning';
 
     return (
-        <ReviewShell
-            title={review.name ?? 'Review details'}
-            subtitle={`Created ${new Date(review.createdAt).toLocaleDateString('en-GB')} · ${review.status === 'cancelled' ? 'closed early' : review.status} · ${review.visibility}`}
-        >
+        <ReviewShell>
             {error && (
                 <p role="alert" className={styles.error}>
                     Could not apply this change; reload and check your permissions.

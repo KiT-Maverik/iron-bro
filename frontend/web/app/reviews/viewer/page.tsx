@@ -15,7 +15,7 @@ export default async function OfflineReviewViewerPage() {
     const response = await reviewWebFetch('/api/web/me');
     if (!response.ok) redirect('/?openLoginModal=true');
     return (
-        <ReviewShell title="Offline review viewer" subtitle="Private, client-only JSON inspection">
+        <ReviewShell>
             <OfflineReviewViewer />
         </ReviewShell>
     );

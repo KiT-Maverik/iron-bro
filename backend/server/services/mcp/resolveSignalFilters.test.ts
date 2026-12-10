@@ -10,7 +10,7 @@ const profile = {
     category: 'SEC' as const,
     architectureStyles: ['monolith', 'microservices'],
     projectContext: { languages: ['typescript', 'javascript'], frameworks: ['react'] },
-    size: 4,
+    size: 20,
 };
 
 test('exact signalId is retained through filter resolution and does not require profile defaults', () => {
@@ -41,7 +41,7 @@ test('sparse profile resolves per-facet and scalar overrides without mutating de
         area: 'frontend',
         architectureStyles: ['monolith', 'serverless'],
         projectContext: { languages: ['python', 'typescript'], frameworks: ['react'], tools: ['eslint'] },
-        size: 4,
+        size: 20,
     });
     assert.equal(includeEffectiveFilters, true);
     assert.equal(JSON.stringify(profile), snapshot);
@@ -60,7 +60,7 @@ test('overlapping values toggle off, absent facets inherit, [] is no-op', () => 
         category: 'CRS',
         architectureStyles: ['microservices', 'monolith'],
         projectContext: { languages: ['javascript', 'typescript'] },
-        size: 4,
+        size: 20,
     });
 });
 
@@ -92,8 +92,8 @@ test('only a profile ID AND explicitly supplied projectContext warrant expanded 
 });
 
 test('request scalar size wins over profile, otherwise fallback applies after merge', () => {
-    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ category: 'ARC' }), profile).effective.size, 4);
-    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ size: 7 }), profile).effective.size, 7);
+    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ category: 'ARC' }), profile).effective.size, 20);
+    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ size: 30 }), profile).effective.size, 30);
     assert.equal(
         resolveSignalFilters(McpSignalQuery_Schema.parse({ setId: '00000000-0000-4000-8000-000000000044' })).effective
             .size,
