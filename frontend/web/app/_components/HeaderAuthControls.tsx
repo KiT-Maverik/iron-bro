@@ -124,7 +124,7 @@ export function HeaderAuthControls({
 }) {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const loginRequested = searchParams.get('login') === '1';
+    const loginRequested = searchParams.get('openLoginModal') === 'true';
     const presentation = navigationActions(identity);
     const trigger = useRef<HTMLButtonElement>(null);
     const accountLink = useRef<HTMLAnchorElement>(null);
@@ -455,8 +455,8 @@ export function HeaderAuthControls({
                         setMode('otp');
                         resetOtp();
                         const url = new URL(window.location.href);
-                        if (url.searchParams.has('login')) {
-                            url.searchParams.delete('login');
+                        if (url.searchParams.has('openLoginModal')) {
+                            url.searchParams.delete('openLoginModal');
                             window.history.replaceState(null, '', url.pathname + url.search + url.hash);
                         }
                         (trigger.current ?? accountLink.current)?.focus();
