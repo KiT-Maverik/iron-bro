@@ -47,8 +47,12 @@ import {
 } from '@iron-bro/contracts/api';
 import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
 import {
-    getPrivateSets, savePrivateSet, deletePrivateSet,
-    listOwnedSignalSets, saveOwnedSignalSet, deleteOwnedSignalSet,
+    getPrivateSets,
+    savePrivateSet,
+    deletePrivateSet,
+    listOwnedSignalSets,
+    saveOwnedSignalSet,
+    deleteOwnedSignalSet,
 } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';

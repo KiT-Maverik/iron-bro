@@ -12,7 +12,11 @@ export async function getSignalSet(identifier: string): Promise<GetSignalSet_Out
     const condition = z.uuid().safeParse(identifier).success
         ? eq(SignalSets_Table.id, identifier)
         : eq(SignalSets_Table.slug, identifier);
-    const [set] = await db.select().from(SignalSets_Table).where(and(condition, eq(SignalSets_Table.visibility, 'public'))).limit(1);
+    const [set] = await db
+        .select()
+        .from(SignalSets_Table)
+        .where(and(condition, eq(SignalSets_Table.visibility, 'public')))
+        .limit(1);
     if (!set) return null;
     const signals = await db
         .select(signalSummaryProjection)

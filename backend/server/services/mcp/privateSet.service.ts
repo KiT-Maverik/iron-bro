@@ -1,17 +1,27 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import {
-    SignalSets_Table, SignalSetMembers_Table, Signals_Table, signalSetScoreAverages,
+    SignalSets_Table,
+    SignalSetMembers_Table,
+    Signals_Table,
+    signalSetScoreAverages,
 } from '@iron-bro/db/restricted';
 import { SavePrivateSet_Input_Schema } from '@iron-bro/contracts/mcp';
 import { ListOwnedSignalSets_Input_Schema, SaveOwnedSignalSet_Input_Schema } from '@iron-bro/contracts/api';
 import type {
-    GetPrivateSets_Input, SavePrivateSet_Input, DeletePrivateSet_Input,
-    GetPrivateSets_Output, SavePrivateSet_Output, DeletePrivateSet_Output,
+    GetPrivateSets_Input,
+    SavePrivateSet_Input,
+    DeletePrivateSet_Input,
+    GetPrivateSets_Output,
+    SavePrivateSet_Output,
+    DeletePrivateSet_Output,
 } from '@iron-bro/contracts/mcp';
 import type {
-    ListOwnedSignalSets_Input, ListOwnedSignalSets_Output,
-    SaveOwnedSignalSet_Input, SaveOwnedSignalSet_Output, OwnedSignalSet,
+    ListOwnedSignalSets_Input,
+    ListOwnedSignalSets_Output,
+    SaveOwnedSignalSet_Input,
+    SaveOwnedSignalSet_Output,
+    OwnedSignalSet,
 } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
@@ -36,7 +46,8 @@ const ownedProjection = (set: SetRow, signalIds?: string[]): OwnedSignalSet => (
     slug: set.visibility === 'public' ? set.slug : null,
 });
 async function memberIds(setId: string): Promise<string[]> {
-    const rows = await db.select({ signalId: SignalSetMembers_Table.signalId })
+    const rows = await db
+        .select({ signalId: SignalSetMembers_Table.signalId })
         .from(SignalSetMembers_Table)
         .where(eq(SignalSetMembers_Table.setId, setId))
         .orderBy(asc(SignalSetMembers_Table.signalId));
@@ -50,18 +61,20 @@ export async function getPrivateSets(input: GetPrivateSets_Input, userId: string
         eq(SignalSets_Table.visibility, 'private'),
         ...(input.setId ? [eq(SignalSets_Table.id, input.setId)] : []),
     );
-    const rows = await db.select().from(SignalSets_Table).where(where)
+    const rows = await db
+        .select()
+        .from(SignalSets_Table)
+        .where(where)
         .orderBy(asc(SignalSets_Table.name), asc(SignalSets_Table.id));
-    if (input.setId && !rows.length)
-        throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private set not found');
-    if (!input.setId)
-        return { sets: rows.map((row) => privateProjection(row)) } satisfies GetPrivateSets_Output;
+    if (input.setId && !rows.length) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private set not found');
+    if (!input.setId) return { sets: rows.map((row) => privateProjection(row)) } satisfies GetPrivateSets_Output;
     return { sets: [privateProjection(rows[0]!, await memberIds(rows[0]!.id))] };
 }
 
 /** Owner-only paginated index of BOTH private and public (Community) contributions. */
 export async function listOwnedSignalSets(
-    raw: ListOwnedSignalSets_Input, userId: string,
+    raw: ListOwnedSignalSets_Input,
+    userId: string,
 ): Promise<ListOwnedSignalSets_Output> {
     const input = ListOwnedSignalSets_Input_Schema.parse(raw);
     const where = and(
@@ -69,24 +82,29 @@ export async function listOwnedSignalSets(
         ...(input.setId ? [eq(SignalSets_Table.id, input.setId)] : []),
     );
     const [rows, totals] = await Promise.all([
-        db.select().from(SignalSets_Table).where(where)
+        db
+            .select()
+            .from(SignalSets_Table)
+            .where(where)
             .orderBy(desc(SignalSets_Table.updatedAt), asc(SignalSets_Table.id))
             .limit(input.setId ? 1 : input.limit)
             .offset(input.setId ? 0 : (input.page ?? 1) * input.limit - input.limit),
         db.select({ value: count() }).from(SignalSets_Table).where(where),
     ]);
-    if (input.setId && !rows.length)
-        throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+    if (input.setId && !rows.length) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
     return {
-        sets: await Promise.all(rows.map(async (row) =>
-            ownedProjection(row, input.setId ? await memberIds(row.id) : undefined))),
+        sets: await Promise.all(
+            rows.map(async (row) => ownedProjection(row, input.setId ? await memberIds(row.id) : undefined)),
+        ),
         totalCount: totals[0]?.value ?? 0,
     };
 }
 
 /** One owner-scoped write path across private/public, with revision CAS and atomic members. */
 export async function saveOwnedSignalSet(
-    raw: SaveOwnedSignalSet_Input, userId: string, privateOnly = false,
+    raw: SaveOwnedSignalSet_Input,
+    userId: string,
+    privateOnly = false,
 ): Promise<SaveOwnedSignalSet_Output> {
     const input = SaveOwnedSignalSet_Input_Schema.parse(raw);
     if (Boolean(input.setId) !== Boolean(input.expectedRevision))
@@ -95,68 +113,97 @@ export async function saveOwnedSignalSet(
     if (unique.length !== input.signalIds.length)
         throw new McpHttpError(400, 'INVALID_ARGUMENTS', 'Duplicate signal IDs');
 
-    return db.transaction(async (tx) => {
-        // Lock the account before set rows, preserving contribution admission lock ordering.
-        const entitlement = await getContributionEntitlementInTransaction(tx, userId);
-        const [existing] = input.setId
-            ? await tx.select().from(SignalSets_Table)
-                .where(and(eq(SignalSets_Table.id, input.setId), eq(SignalSets_Table.ownerUserId, userId)))
-                .for('update').limit(1)
-            : [];
-        if (input.setId && (!existing || (privateOnly && existing.visibility !== 'private')))
-            throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-        if ((input.visibility === 'private' || existing?.visibility === 'private') &&
-            !entitlement.capabilities['private-set:write'])
-            throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Private set write requires The High Ground');
-        if (existing && existing.revision !== input.expectedRevision)
-            throw new McpHttpError(409, 'STALE_SET_REVISION', 'Set changed; reload and retry');
+    return db.transaction(
+        async (tx) => {
+            // Lock the account before set rows, preserving contribution admission lock ordering.
+            const entitlement = await getContributionEntitlementInTransaction(tx, userId);
+            const [existing] = input.setId
+                ? await tx
+                      .select()
+                      .from(SignalSets_Table)
+                      .where(and(eq(SignalSets_Table.id, input.setId), eq(SignalSets_Table.ownerUserId, userId)))
+                      .for('update')
+                      .limit(1)
+                : [];
+            if (input.setId && (!existing || (privateOnly && existing.visibility !== 'private')))
+                throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+            if (
+                (input.visibility === 'private' || existing?.visibility === 'private') &&
+                !entitlement.capabilities['private-set:write']
+            )
+                throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Private set write requires The High Ground');
+            if (existing && existing.revision !== input.expectedRevision)
+                throw new McpHttpError(409, 'STALE_SET_REVISION', 'Set changed; reload and retry');
 
-        const [nameConflict] = await tx.select({ id: SignalSets_Table.id })
-            .from(SignalSets_Table)
-            .where(and(eq(SignalSets_Table.ownerUserId, userId), eq(SignalSets_Table.name, input.name)))
-            .limit(1);
-        if (nameConflict && nameConflict.id !== existing?.id)
-            throw new McpHttpError(409, 'SIGNAL_SET_NAME_CONFLICT', 'You already own a set with this name');
+            const [nameConflict] = await tx
+                .select({ id: SignalSets_Table.id })
+                .from(SignalSets_Table)
+                .where(and(eq(SignalSets_Table.ownerUserId, userId), eq(SignalSets_Table.name, input.name)))
+                .limit(1);
+            if (nameConflict && nameConflict.id !== existing?.id)
+                throw new McpHttpError(409, 'SIGNAL_SET_NAME_CONFLICT', 'You already own a set with this name');
 
-        if (unique.length) {
-            const published = await tx.select({ id: Signals_Table.id }).from(Signals_Table)
-                .where(inArray(Signals_Table.id, unique));
-            if (published.length !== unique.length)
-                throw new McpHttpError(400, 'UNKNOWN_SIGNAL', 'Sets can contain only existing published signal IDs');
-        }
+            if (unique.length) {
+                const published = await tx
+                    .select({ id: Signals_Table.id })
+                    .from(Signals_Table)
+                    .where(inArray(Signals_Table.id, unique));
+                if (published.length !== unique.length)
+                    throw new McpHttpError(
+                        400,
+                        'UNKNOWN_SIGNAL',
+                        'Sets can contain only existing published signal IDs',
+                    );
+            }
 
-        let saved: SetRow | undefined;
-        if (existing) {
-            [saved] = await tx.update(SignalSets_Table).set({
-                name: input.name,
-                description: input.description ?? null,
-                visibility: input.visibility,
-                type: 'community',
-                revision: sql`${SignalSets_Table.revision} + 1`,
-            }).where(and(
-                eq(SignalSets_Table.id, existing.id),
-                eq(SignalSets_Table.ownerUserId, userId),
-                eq(SignalSets_Table.revision, input.expectedRevision!),
-            )).returning();
-            if (!saved) throw new McpHttpError(409, 'STALE_SET_REVISION', 'Set changed; reload and retry');
-            await tx.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, saved.id));
-        } else {
-            const id = randomUUID();
-            [saved] = await tx.insert(SignalSets_Table).values({
-                id, slug: `community-${id}`, ownerUserId: userId,
-                type: 'community', visibility: input.visibility,
-                name: input.name, description: input.description ?? null,
-            }).returning();
-        }
-        if (!saved) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not save signal set');
-        if (unique.length)
-            await tx.insert(SignalSetMembers_Table).values(
-                unique.map((signalId) => ({ setId: saved.id, signalId })),
-            );
-        await tx.update(SignalSets_Table).set(signalSetScoreAverages())
-            .where(eq(SignalSets_Table.id, saved.id));
-        return { set: { ...ownedProjection(saved), signalIds: [...unique].sort() } } satisfies SaveOwnedSignalSet_Output;
-    }, { isolationLevel: 'read committed' });
+            let saved: SetRow | undefined;
+            if (existing) {
+                [saved] = await tx
+                    .update(SignalSets_Table)
+                    .set({
+                        name: input.name,
+                        description: input.description ?? null,
+                        visibility: input.visibility,
+                        type: 'community',
+                        revision: sql`${SignalSets_Table.revision} + 1`,
+                    })
+                    .where(
+                        and(
+                            eq(SignalSets_Table.id, existing.id),
+                            eq(SignalSets_Table.ownerUserId, userId),
+                            eq(SignalSets_Table.revision, input.expectedRevision!),
+                        ),
+                    )
+                    .returning();
+                if (!saved) throw new McpHttpError(409, 'STALE_SET_REVISION', 'Set changed; reload and retry');
+                await tx.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, saved.id));
+            } else {
+                const id = randomUUID();
+                [saved] = await tx
+                    .insert(SignalSets_Table)
+                    .values({
+                        id,
+                        slug: `community-${id}`,
+                        ownerUserId: userId,
+                        type: 'community',
+                        visibility: input.visibility,
+                        name: input.name,
+                        description: input.description ?? null,
+                    })
+                    .returning();
+            }
+            if (!saved) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not save signal set');
+            if (unique.length)
+                await tx
+                    .insert(SignalSetMembers_Table)
+                    .values(unique.map((signalId) => ({ setId: saved.id, signalId })));
+            await tx.update(SignalSets_Table).set(signalSetScoreAverages()).where(eq(SignalSets_Table.id, saved.id));
+            return {
+                set: { ...ownedProjection(saved), signalIds: [...unique].sort() },
+            } satisfies SaveOwnedSignalSet_Output;
+        },
+        { isolationLevel: 'read committed' },
+    );
 }
 
 /** Existing MCP tool always writes a PRIVATE set; it cannot publish public entries. */
@@ -166,29 +213,46 @@ export async function savePrivateSet(raw: SavePrivateSet_Input, userId: string):
     const set = result.set;
     return {
         set: {
-            id: set.id, name: set.name, description: set.description,
-            revision: set.revision, signalIds: set.signalIds,
-            createdAt: set.createdAt, updatedAt: set.updatedAt,
+            id: set.id,
+            name: set.name,
+            description: set.description,
+            revision: set.revision,
+            signalIds: set.signalIds,
+            createdAt: set.createdAt,
+            updatedAt: set.updatedAt,
         },
     } satisfies SavePrivateSet_Output;
 }
 
-export async function deleteOwnedSignalSet(setId: string, userId: string, privateOnly = false): Promise<{ deleted: true }> {
-    return db.transaction(async (tx) => {
-        const entitlement = await getContributionEntitlementInTransaction(tx, userId);
-        const [owned] = await tx.select({ id: SignalSets_Table.id, visibility: SignalSets_Table.visibility })
-            .from(SignalSets_Table)
-            .where(and(eq(SignalSets_Table.id, setId), eq(SignalSets_Table.ownerUserId, userId)))
-            .for('update').limit(1);
-        if (!owned || (privateOnly && owned.visibility !== 'private'))
-            throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-        if (owned.visibility === 'private' && !entitlement.capabilities['private-set:write'])
-            throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Private set write requires The High Ground');
-        await tx.delete(SignalSets_Table)
-            .where(and(eq(SignalSets_Table.id, owned.id), eq(SignalSets_Table.ownerUserId, userId)));
-        return { deleted: true as const };
-    }, { isolationLevel: 'read committed' });
+export async function deleteOwnedSignalSet(
+    setId: string,
+    userId: string,
+    privateOnly = false,
+): Promise<{ deleted: true }> {
+    return db.transaction(
+        async (tx) => {
+            const entitlement = await getContributionEntitlementInTransaction(tx, userId);
+            const [owned] = await tx
+                .select({ id: SignalSets_Table.id, visibility: SignalSets_Table.visibility })
+                .from(SignalSets_Table)
+                .where(and(eq(SignalSets_Table.id, setId), eq(SignalSets_Table.ownerUserId, userId)))
+                .for('update')
+                .limit(1);
+            if (!owned || (privateOnly && owned.visibility !== 'private'))
+                throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+            if (owned.visibility === 'private' && !entitlement.capabilities['private-set:write'])
+                throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Private set write requires The High Ground');
+            await tx
+                .delete(SignalSets_Table)
+                .where(and(eq(SignalSets_Table.id, owned.id), eq(SignalSets_Table.ownerUserId, userId)));
+            return { deleted: true as const };
+        },
+        { isolationLevel: 'read committed' },
+    );
 }
-export async function deletePrivateSet(input: DeletePrivateSet_Input, userId: string): Promise<DeletePrivateSet_Output> {
+export async function deletePrivateSet(
+    input: DeletePrivateSet_Input,
+    userId: string,
+): Promise<DeletePrivateSet_Output> {
     return deleteOwnedSignalSet(input.setId, userId, true);
 }

@@ -599,7 +599,13 @@ test('sampling modes freeze a complete unique order and retain deterministic see
 test('private sets are owner-scoped and Free batches preserve the report gate', async () => {
     const [privateSet] = await db
         .insert(SignalSets_Table)
-        .values({ ownerUserId: owner, name: 'Frozen private set ' + fixtureSlug, slug: 'private-test-' + fixtureSlug, visibility: 'private', type: 'community' })
+        .values({
+            ownerUserId: owner,
+            name: 'Frozen private set ' + fixtureSlug,
+            slug: 'private-test-' + fixtureSlug,
+            visibility: 'private',
+            type: 'community',
+        })
         .returning({ id: SignalSets_Table.id });
     await db.insert(SignalSetMembers_Table).values([
         { setId: privateSet!.id, signalId: ids.signals[0]! },

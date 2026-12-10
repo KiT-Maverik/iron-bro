@@ -10,12 +10,42 @@
     color: #edf3ec;
     box-shadow: 0 24px 80px #000c;
 }
-.dialog form { max-width: none; margin-top: 20px; }
-.visibility { display: flex; flex-wrap: wrap; gap: 16px; border: 1px solid #405145; border-radius: 6px; padding: 12px; }
-.visibility legend { color: #c2fa89; }
-.visibility label { display: flex; align-items: center; gap: 6px; }
-.visibility input { accent-color: #c2fa89; }
-.visibility label:has(input:disabled) { opacity: 0.55; }
-.selectionActions { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
-.selectionActions a { color: #c2fa89; }
-.deleteForm { border-top: 1px solid #37463e; padding-top: 16px; }
+.dialog form {
+    max-width: none;
+    margin-top: 20px;
+}
+.visibility {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    border: 1px solid #405145;
+    border-radius: 6px;
+    padding: 12px;
+}
+.visibility legend {
+    color: #c2fa89;
+}
+.visibility label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.visibility input {
+    accent-color: #c2fa89;
+}
+.visibility label:has(input:disabled) {
+    opacity: 0.55;
+}
+.selectionActions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 20px;
+}
+.selectionActions a {
+    color: #c2fa89;
+}
+.deleteForm {
+    border-top: 1px solid #37463e;
+    padding-top: 16px;
+}

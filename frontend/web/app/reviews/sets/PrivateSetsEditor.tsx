@@ -40,9 +40,7 @@ function fieldError(value: string, field: 'name' | 'description'): string | null
 }
 
 /** One owner dashboard; visibility and type remain independent in the API and DB. */
-export function PrivateSetsEditor({
-    sets, selected, totalCount, currentPage, pageSize, canEditPrivate, error,
-}: Props) {
+export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pageSize, canEditPrivate, error }: Props) {
     const router = useRouter();
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [editing, setEditing] = useState<OwnedSignalSet | undefined>(selected);
@@ -54,13 +52,14 @@ export function PrivateSetsEditor({
 
     const nameError = fieldError(name, 'name');
     const descriptionError = fieldError(description, 'description');
-    const canSubmit = !nameError && !descriptionError &&
+    const canSubmit =
+        !nameError &&
+        !descriptionError &&
         (visibility === 'public' || canEditPrivate) &&
         (!editing || editing.visibility === 'public' || canEditPrivate);
 
     const totalPages = Math.ceil(totalCount / pageSize);
-    const pageUrl = (page: number, size: number = pageSize) =>
-        `/reviews/sets?page=${page}&pageSize=${size}`;
+    const pageUrl = (page: number, size: number = pageSize) => `/reviews/sets?page=${page}&pageSize=${size}`;
     function openEditor(set?: OwnedSignalSet) {
         setEditing(set);
         setName(set?.name ?? '');
@@ -73,7 +72,13 @@ export function PrivateSetsEditor({
 
     return (
         <>
-            <PageControls right={<Button size="sm" onClick={() => openEditor()}>Create</Button>} />
+            <PageControls
+                right={
+                    <Button size="sm" onClick={() => openEditor()}>
+                        Create
+                    </Button>
+                }
+            />
             {error && (
                 <p className={styles.error} role="alert">
                     Operation failed. Check signal IDs, duplicates, revision and your current access.
@@ -99,10 +104,13 @@ export function PrivateSetsEditor({
                                 key={set.id}
                                 href={`/reviews/sets?setId=${encodeURIComponent(set.id)}&page=${currentPage}&pageSize=${pageSize}`}
                             >
-                                <div className={setStyles.cardHeader}><h3>{set.name}</h3></div>
+                                <div className={setStyles.cardHeader}>
+                                    <h3>{set.name}</h3>
+                                </div>
                                 <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
                                 <small className={dialogStyles.cardMeta}>
-                                    {set.visibility === 'public' ? 'Public · Community' : 'Private'} · Revision {set.revision}
+                                    {set.visibility === 'public' ? 'Public · Community' : 'Private'} · Revision{' '}
+                                    {set.revision}
                                 </small>
                             </Link>
                         ))}
@@ -125,10 +133,11 @@ export function PrivateSetsEditor({
             {selected && (
                 <div className={dialogStyles.selectionActions}>
                     <Link href="/reviews/sets">All signal sets</Link>
-                    {(selected.visibility === 'public' || canEditPrivate) &&
+                    {(selected.visibility === 'public' || canEditPrivate) && (
                         <Button variant="secondary" size="sm" onClick={() => openEditor(selected)}>
                             Edit selected set
-                        </Button>}
+                        </Button>
+                    )}
                 </div>
             )}
             <ModalDialog
@@ -146,29 +155,44 @@ export function PrivateSetsEditor({
                     )}
                     <label className={styles.field}>
                         <FieldLabelHeader
-                            label="Name" showCounter current={ironbroProfileTextLength(name)}
+                            label="Name"
+                            showCounter
+                            current={ironbroProfileTextLength(name)}
                             maximum={privateSignalSetConstraints.name.maxLength}
                             invalid={touched && Boolean(nameError)}
-                            error={touched ? nameError : null} errorId="owned-set-name-error"
+                            error={touched ? nameError : null}
+                            errorId="owned-set-name-error"
                         />
                         <input
-                            name="name" value={name}
-                            onChange={(e) => { setName(e.target.value); setTouched(true); }}
-                            required minLength={privateSignalSetConstraints.name.minLength}
+                            name="name"
+                            value={name}
+                            onChange={(e) => {
+                                setName(e.target.value);
+                                setTouched(true);
+                            }}
+                            required
+                            minLength={privateSignalSetConstraints.name.minLength}
                             aria-invalid={touched && Boolean(nameError)}
                             aria-describedby={touched && nameError ? 'owned-set-name-error' : undefined}
                         />
                     </label>
                     <label className={styles.field}>
                         <FieldLabelHeader
-                            label="Description" showCounter current={ironbroProfileTextLength(description)}
+                            label="Description"
+                            showCounter
+                            current={ironbroProfileTextLength(description)}
                             maximum={privateSignalSetConstraints.description.maxLength}
                             invalid={touched && Boolean(descriptionError)}
-                            error={touched ? descriptionError : null} errorId="owned-set-description-error"
+                            error={touched ? descriptionError : null}
+                            errorId="owned-set-description-error"
                         />
                         <textarea
-                            name="description" value={description}
-                            onChange={(e) => { setDescription(e.target.value); setTouched(true); }}
+                            name="description"
+                            value={description}
+                            onChange={(e) => {
+                                setDescription(e.target.value);
+                                setTouched(true);
+                            }}
                             aria-invalid={touched && Boolean(descriptionError)}
                             aria-describedby={touched && descriptionError ? 'owned-set-description-error' : undefined}
                         />
@@ -176,7 +200,9 @@ export function PrivateSetsEditor({
                     <label className={styles.field}>
                         Published signal IDs (one per line)
                         <textarea
-                            name="signalIds" rows={8} value={signalIds}
+                            name="signalIds"
+                            rows={8}
+                            value={signalIds}
                             onChange={(e) => setSignalIds(e.target.value)}
                         />
                     </label>
@@ -184,21 +210,30 @@ export function PrivateSetsEditor({
                         <legend>Visibility</legend>
                         <label>
                             <input
-                                type="radio" name="visibility" value="private"
-                                checked={visibility === 'private'} disabled={!canEditPrivate}
+                                type="radio"
+                                name="visibility"
+                                value="private"
+                                checked={visibility === 'private'}
+                                disabled={!canEditPrivate}
                                 onChange={() => setVisibility('private')}
-                            /> Private
+                            />{' '}
+                            Private
                         </label>
                         <label>
                             <input
-                                type="radio" name="visibility" value="public"
+                                type="radio"
+                                name="visibility"
+                                value="public"
                                 checked={visibility === 'public'}
                                 onChange={() => setVisibility('public')}
-                            /> Public (Community)
+                            />{' '}
+                            Public (Community)
                         </label>
                     </fieldset>
                     <ModalActions>
-                        <Button variant="secondary" onClick={() => dialogRef.current?.close()}>Cancel</Button>
+                        <Button variant="secondary" onClick={() => dialogRef.current?.close()}>
+                            Cancel
+                        </Button>
                         <Button type="submit" disabled={!canSubmit}>
                             {editing ? 'Save revision' : 'Create set'}
                         </Button>
@@ -207,7 +242,9 @@ export function PrivateSetsEditor({
                 {editing && (editing.visibility === 'public' || canEditPrivate) && (
                     <form action={deleteOwnedSignalSet} className={dialogStyles.deleteForm}>
                         <input type="hidden" name="setId" value={editing.id} />
-                        <Button variant="danger" type="submit">Delete this signal set</Button>
+                        <Button variant="danger" type="submit">
+                            Delete this signal set
+                        </Button>
                     </form>
                 )}
             </ModalDialog>

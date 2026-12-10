@@ -31,15 +31,14 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error(`Incomplete Iron Bro database: missing Drizzle tables: ${missing.join(', ')}`);
     }
 
-    const retiredSetTables = [
-        'private_signal_sets',
-        'private_signal_set_members',
-        'signal_set_statistics',
-    ].filter((table) => present.has(table));
+    const retiredSetTables = ['private_signal_sets', 'private_signal_set_members', 'signal_set_statistics'].filter(
+        (table) => present.has(table),
+    );
     if (retiredSetTables.length) {
         throw new Error(
-            'Legacy Signal Set tables remain: ' + retiredSetTables.join(', ') +
-            '. Apply migrateOwnedCommunitySignalSets.sql before deployment',
+            'Legacy Signal Set tables remain: ' +
+                retiredSetTables.join(', ') +
+                '. Apply migrateOwnedCommunitySignalSets.sql before deployment',
         );
     }
 
@@ -75,8 +74,8 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
     if (ownedSetModel.rows.length) {
         throw new Error(
             'Incomplete consolidated Signal Set model: ' +
-            ownedSetModel.rows.map((row) => row.missing).join(', ') +
-            '. Apply migrateOwnedCommunitySignalSets.sql before deployment',
+                ownedSetModel.rows.map((row) => row.missing).join(', ') +
+                '. Apply migrateOwnedCommunitySignalSets.sql before deployment',
         );
     }
 

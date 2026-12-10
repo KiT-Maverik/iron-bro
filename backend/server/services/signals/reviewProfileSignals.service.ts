@@ -1,10 +1,5 @@
 import { and, asc, count, eq, sql } from 'drizzle-orm';
-import {
-    ReviewProfiles_Table,
-    SignalSets_Table,
-    Signals_Table,
-    defaultReviewBatchSize,
-} from '@iron-bro/db/restricted';
+import { ReviewProfiles_Table, SignalSets_Table, Signals_Table, defaultReviewBatchSize } from '@iron-bro/db/restricted';
 import { McpSignalQuery_Schema, ReviewProfileConfig_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import type { SearchReviewProfileSignals_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
@@ -79,11 +74,13 @@ export async function listReviewProfileSignals(
                     );
 
                 if (effective.setId) {
-                    const [set] = await tx.select({
-                        id: SignalSets_Table.id,
-                        visibility: SignalSets_Table.visibility,
-                        ownerUserId: SignalSets_Table.ownerUserId,
-                    }).from(SignalSets_Table)
+                    const [set] = await tx
+                        .select({
+                            id: SignalSets_Table.id,
+                            visibility: SignalSets_Table.visibility,
+                            ownerUserId: SignalSets_Table.ownerUserId,
+                        })
+                        .from(SignalSets_Table)
                         .where(eq(SignalSets_Table.id, effective.setId))
                         .limit(1);
                     if (!set || (set.visibility === 'private' && set.ownerUserId !== userId))

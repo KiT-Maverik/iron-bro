@@ -1,6 +1,16 @@
 import { inArray, sql } from 'drizzle-orm';
 import { privateSignalSetConstraints, signalSetTypeValues } from '../constants/signalSet.constraints.js';
-import { check, doublePrecision, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+    check,
+    doublePrecision,
+    index,
+    integer,
+    pgTable,
+    text,
+    timestamp,
+    uniqueIndex,
+    uuid,
+} from 'drizzle-orm/pg-core';
 import { Sources_Table } from './source.table.js';
 import { Users_Table } from './user.table.js';
 
@@ -15,12 +25,17 @@ export const SignalSets_Table = pgTable(
         sourceId: uuid('source_id').references(() => Sources_Table.id, { onDelete: 'set null' }),
         type: text('type', { enum: signalSetTypeValues }).notNull().default('other'),
         /** Access policy: unrelated to editorial type. */
-        visibility: text('visibility', { enum: ['public', 'private'] }).notNull().default('public'),
+        visibility: text('visibility', { enum: ['public', 'private'] })
+            .notNull()
+            .default('public'),
         /** Null for editorial sets; community contributions always have an owner. */
         ownerUserId: uuid('owner_user_id').references(() => Users_Table.id, { onDelete: 'cascade' }),
         revision: integer('revision').notNull().default(1),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-        updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+        updatedAt: timestamp('updated_at', { withTimezone: true })
+            .notNull()
+            .defaultNow()
+            .$onUpdate(() => new Date()),
         /** Arithmetic means of the member signals, including members with no reviews. */
         weight: doublePrecision('weight').notNull().default(0),
         rating: doublePrecision('rating').notNull().default(0),
@@ -30,11 +45,19 @@ export const SignalSets_Table = pgTable(
     },
     (table) => [
         index('signal_sets_owner_updated_idx').on(table.ownerUserId, table.updatedAt),
-        uniqueIndex('signal_sets_owned_name_uq').on(table.ownerUserId, table.name).where(sql`${table.ownerUserId} IS NOT NULL`),
+        uniqueIndex('signal_sets_owned_name_uq')
+            .on(table.ownerUserId, table.name)
+            .where(sql`${table.ownerUserId} IS NOT NULL`),
         check('signal_sets_visibility_valid', inArray(table.visibility, ['public', 'private']).inlineParams()),
-        check('signal_sets_private_owner_valid', sql`${table.visibility} = 'public' OR ${table.ownerUserId} IS NOT NULL`),
+        check(
+            'signal_sets_private_owner_valid',
+            sql`${table.visibility} = 'public' OR ${table.ownerUserId} IS NOT NULL`,
+        ),
         check('signal_sets_revision_positive', sql`${table.revision} > 0`),
-        check('signal_sets_owned_community_valid', sql`${table.ownerUserId} IS NULL OR (${table.type} = 'community' AND ${table.sourceId} IS NULL AND length(btrim(${table.name})) BETWEEN ${sql.raw(String(privateSignalSetConstraints.name.minLength))} AND ${sql.raw(String(privateSignalSetConstraints.name.maxLength))} AND (${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN ${sql.raw(String(privateSignalSetConstraints.description.minLength))} AND ${sql.raw(String(privateSignalSetConstraints.description.maxLength))}))`),
+        check(
+            'signal_sets_owned_community_valid',
+            sql`${table.ownerUserId} IS NULL OR (${table.type} = 'community' AND ${table.sourceId} IS NULL AND length(btrim(${table.name})) BETWEEN ${sql.raw(String(privateSignalSetConstraints.name.minLength))} AND ${sql.raw(String(privateSignalSetConstraints.name.maxLength))} AND (${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN ${sql.raw(String(privateSignalSetConstraints.description.minLength))} AND ${sql.raw(String(privateSignalSetConstraints.description.maxLength))}))`,
+        ),
         check('signal_sets_type_valid', inArray(table.type, [...signalSetTypeValues]).inlineParams()),
         check(
             'signal_sets_slug_format',

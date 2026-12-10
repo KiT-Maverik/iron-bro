@@ -253,11 +253,13 @@ export async function createFrozenReviewSelection(
 
                 let privateSet = false;
                 if (effective.setId) {
-                    const [set] = await tx.select({
-                        id: SignalSets_Table.id,
-                        visibility: SignalSets_Table.visibility,
-                        ownerUserId: SignalSets_Table.ownerUserId,
-                    }).from(SignalSets_Table)
+                    const [set] = await tx
+                        .select({
+                            id: SignalSets_Table.id,
+                            visibility: SignalSets_Table.visibility,
+                            ownerUserId: SignalSets_Table.ownerUserId,
+                        })
+                        .from(SignalSets_Table)
                         .where(eq(SignalSets_Table.id, effective.setId))
                         .limit(1);
                     // Do not leak existence of private sets to other owners.

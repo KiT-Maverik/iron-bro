@@ -129,9 +129,11 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
     };
     const response = await callMutation('/api/web/profiles', 'POST', body);
     if (!response.ok) {
-        redirect(profileId
-            ? `/reviews/profiles?profileId=${encodeURIComponent(profileId)}&error=save`
-            : '/reviews/profiles/create?error=save');
+        redirect(
+            profileId
+                ? `/reviews/profiles?profileId=${encodeURIComponent(profileId)}&error=save`
+                : '/reviews/profiles/create?error=save',
+        );
     }
     revalidatePath('/reviews/profiles');
     redirect('/reviews/profiles');
@@ -167,7 +169,10 @@ export async function saveOwnedSignalSet(form: FormData): Promise<void> {
     const setId = optional(text(form, 'setId'));
     const visibility = text(form, 'visibility');
     if (visibility !== 'private' && visibility !== 'public') redirect('/reviews/sets?error=visibility');
-    const signalIds = text(form, 'signalIds').split(/\r?\n/).map((id) => id.trim()).filter(Boolean);
+    const signalIds = text(form, 'signalIds')
+        .split(/\r?\n/)
+        .map((id) => id.trim())
+        .filter(Boolean);
     const response = await callMutation('/api/web/owned-sets', 'POST', {
         ...(setId ? { setId, expectedRevision: Number(text(form, 'revision')) } : {}),
         visibility,

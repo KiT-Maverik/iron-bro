@@ -18,7 +18,10 @@ test('one canonical Signal Set table carries visibility and editorial type indep
         'signal_sets_owned_community_valid',
         'signal_sets_revision_positive',
     ]) {
-        assert.ok(sets.checks.some((check) => check.name === constraint), constraint + ' must be enforced');
+        assert.ok(
+            sets.checks.some((check) => check.name === constraint),
+            constraint + ' must be enforced',
+        );
     }
     assert.ok(sets.indexes.some((index) => index.config.name === 'signal_sets_owned_name_uq'));
     assert.equal(SignalSets_Table.visibility.notNull, true);
@@ -28,6 +31,9 @@ test('one canonical Signal Set table carries visibility and editorial type indep
 test('one canonical signal set membership table uses typed foreign keys', () => {
     const members = getTableConfig(SignalSetMembers_Table);
     assert.equal(members.name, 'signal_set_members');
-    assert.deepEqual(members.columns.map((column) => column.name), ['set_id', 'signal_id']);
+    assert.deepEqual(
+        members.columns.map((column) => column.name),
+        ['set_id', 'signal_id'],
+    );
     assert.equal(members.foreignKeys.length, 2);
 });

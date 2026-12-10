@@ -33,13 +33,14 @@ export default async function PrivateSetsPage({
     if (!response.ok)
         return (
             <ReviewShell>
-                <p role="alert" className={styles.error}>Could not load your signal sets.</p>
+                <p role="alert" className={styles.error}>
+                    Could not load your signal sets.
+                </p>
             </ReviewShell>
         );
     const { sets, totalCount } = await parseReviewWebResponse(response, ListOwnedSignalSets_Output_Schema);
     const totalPages = Math.ceil(totalCount / pageSize);
-    if (totalCount && page > totalPages)
-        redirect(`/reviews/sets?page=${totalPages}&pageSize=${pageSize}`);
+    if (totalCount && page > totalPages) redirect(`/reviews/sets?page=${totalPages}&pageSize=${pageSize}`);
     const access = me.ok ? await parseReviewWebResponse(me, WebAccess_Output_Schema) : null;
     const details = detailResponse?.ok
         ? await parseReviewWebResponse(detailResponse, ListOwnedSignalSets_Output_Schema)
