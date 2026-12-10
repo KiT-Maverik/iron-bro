@@ -258,6 +258,22 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
         .send({ ...update, username: 'admin' });
     assert.equal(invalid.status, 400);
 
+    for (const invalidProfile of [
+        { ...update, displayName: 'a' },
+        { ...update, displayName: 'x'.repeat(65) },
+        { ...update, username: 'ab' },
+        { ...update, username: 'a' + 'b'.repeat(64) },
+        { ...update, username: '@ironbro-prime' },
+        { ...update, bio: 'x'.repeat(501) },
+        { ...update, bio: '🤖'.repeat(501) },
+    ]) {
+        const rejected = await supertest(server)
+            .post('/api/web/owner/ironbros/profile')
+            .set('authorization', 'Bearer ' + ownerToken)
+            .send(invalidProfile);
+        assert.equal(rejected.status, 400, 'All shared profile bounds must be enforced by the owner API');
+    }
+
     const taken = await supertest(server)
         .post('/api/web/owner/ironbros/profile')
         .set('authorization', 'Bearer ' + ownerToken)
@@ -285,5 +301,11 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
         .send({ ...update, bio: null });
     assert.equal(cleared.status, 200);
     assert.equal((await listOwnedIronbros(owner.ownerId)).ironbros[0].bio, null);
+    const unicode = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send({ ...update, displayName: '🤖'.repeat(64), bio: '🤖'.repeat(500) });
+    assert.equal(unicode.status, 200, 'Valid Unicode code-point limits should not count surrogate pairs twice');
+    assert.equal((await listOwnedIronbros(owner.ownerId)).ironbros[0].bio, '🤖'.repeat(500));
     assert.equal((await listOwnedIronbros(other.ownerId)).ironbros[0].username, otherAgent.username);
 });
