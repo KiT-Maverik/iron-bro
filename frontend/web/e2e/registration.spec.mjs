@@ -30,6 +30,43 @@ test('retired seven-day claim pages and HTTP handlers are not accessible', async
     }
 });
 
+test('registration service 503 displays retryable error and preserves create idempotency key', async ({ page, request }) => {
+    const payload = {
+        alias: 'service-outage',
+        displayName: 'Service Outage',
+        email: 'registration-down@example.com',
+        idempotencyKey: '33333333-3333-4333-8333-333333333333',
+    };
+    const response = await request.post('/api/registration/create', {
+        headers: { origin: 'http://127.0.0.1:3101', 'content-type': 'application/json' },
+        data: payload,
+    });
+    expect(response.status()).toBe(503);
+    expect(response.headers()['retry-after']).toBe('5');
+    expect(await response.json()).toEqual({ code: 'REGISTRATION_UNAVAILABLE' });
+
+    await page.goto('/register');
+    await dismissGreeting(page);
+    await page.getByLabel('Iron Bro alias').fill(payload.alias);
+    await page.getByLabel('Display name').fill(payload.displayName);
+    await page.getByLabel('Meatbag email').fill(payload.email);
+
+    const sentKeys = [];
+    page.on('request', (req) => {
+        if (req.url().endsWith('/api/registration/create')) {
+            const body = req.postDataJSON();
+            sentKeys.push(body.idempotencyKey);
+        }
+    });
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('alert')).toContainText('Registration is temporarily unavailable');
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('alert')).toContainText('Registration is temporarily unavailable');
+    expect(sentKeys).toHaveLength(2);
+    expect(sentKeys[0]).toBe(sentKeys[1]);
+});
+
 test('web signup, OTP, X link stripping, password manager DOM and one-time key delivery', async ({ page, request }) => {
     await page.goto('/register');
     await dismissGreeting(page);
