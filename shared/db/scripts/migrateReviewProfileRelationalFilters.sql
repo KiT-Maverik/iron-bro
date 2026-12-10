@@ -25,14 +25,14 @@ ALTER TABLE review_profiles
     ADD CONSTRAINT review_profiles_default_mode_valid CHECK (default_mode IS NULL OR default_mode IN ('random','balanced','unexplored','regression')),
     ADD CONSTRAINT review_profiles_default_batch_size_valid CHECK (default_batch_size IS NULL OR default_batch_size IN (10,20,30,40,50)),
     ADD CONSTRAINT review_profiles_architecture_count_valid CHECK (cardinality(architecture_styles) <= 16);
-ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_architecturestyles_sentinel_valid CHECK (NOT ('withheld' = ANY(architecture_styles)) OR architecture_styles = ARRAY['withheld']::text[]);
+ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_architecture_styles_sentinel_valid CHECK (NOT ('withheld' = ANY(architecture_styles)) OR architecture_styles = ARRAY['withheld']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_languages_sentinel_valid CHECK (NOT ('withheld' = ANY(languages)) OR languages = ARRAY['withheld']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_frameworks_sentinel_valid CHECK (NOT ('withheld' = ANY(frameworks)) OR frameworks = ARRAY['withheld']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_runtimes_sentinel_valid CHECK (NOT ('withheld' = ANY(runtimes)) OR runtimes = ARRAY['withheld']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_ecosystems_sentinel_valid CHECK (NOT ('withheld' = ANY(ecosystems)) OR ecosystems = ARRAY['withheld']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_tools_sentinel_valid CHECK (NOT ('withheld' = ANY(tools)) OR tools = ARRAY['withheld']::text[]);
-ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_agentenvironments_sentinel_valid CHECK (NOT ('withheld' = ANY(agent_environments)) OR agent_environments = ARRAY['withheld']::text[]);
-ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_architecturestyles_agnostic_valid CHECK (NOT ('agnostic' = ANY(architecture_styles)) OR architecture_styles = ARRAY['agnostic']::text[]);
+ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_agent_environments_sentinel_valid CHECK (NOT ('withheld' = ANY(agent_environments)) OR agent_environments = ARRAY['withheld']::text[]);
+ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_architecture_styles_agnostic_valid CHECK (NOT ('agnostic' = ANY(architecture_styles)) OR architecture_styles = ARRAY['agnostic']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_languages_agnostic_valid CHECK (NOT ('agnostic' = ANY(languages)) OR languages = ARRAY['agnostic']::text[]);
 ALTER TABLE review_profiles ADD CONSTRAINT review_profiles_frameworks_agnostic_valid CHECK (NOT ('agnostic' = ANY(frameworks)) OR frameworks = ARRAY['agnostic']::text[]);
 CREATE TABLE review_profile_sets (
