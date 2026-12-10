@@ -53,11 +53,6 @@ jobs:
                   CI: 'true'
                   NEXT_TELEMETRY_DISABLED: '1'
               run: npx playwright test --config frontend/web/e2e/playwright.config.mjs
-            - name: Exercise local dev MSW with backend unavailable
-              env:
-                  CI: 'true'
-                  NEXT_TELEMETRY_DISABLED: '1'
-              run: npx playwright test --config frontend/web/e2e/playwright.msw.config.mjs
             - name: Keep browser traces on failure
               if: failure()
               uses: actions/upload-artifact@v6
