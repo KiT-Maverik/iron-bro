@@ -93,13 +93,26 @@ test('rate limit and email provider outage are announced accessibly', async ({ p
     await expect(page.getByRole('button', { name: /Request code in/ })).toBeDisabled();
 });
 
-test('email provider outages appear as an accessible error without navigation', async ({ page }) => {
+test('email provider outage blocks retry until the animated error has disappeared', async ({ page, request }) => {
+    await page.clock.install();
     await openLogin(page);
     await page.getByLabel('Email', { exact: true }).fill('outage@example.com');
-    await page.getByRole('button', { name: 'Send one-time code' }).click();
-    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('authentication service is unavailable');
-    await expect(page.getByRole('dialog')).toBeVisible();
+    const dialog = page.getByRole('dialog');
+    const submit = dialog.getByRole('button', { name: 'Send one-time code' });
+    await submit.click();
+    const error = dialog.getByRole('alert');
+    await expect(error).toContainText('The authentication service is unavailable. Please try again later.');
+    await expect(submit).toBeDisabled();
+    await page.clock.fastForward(2_000);
+    await expect(submit).toBeDisabled();
+    await expect(error).toBeVisible();
+    await page.clock.fastForward(1_400);
+    await expect(error).toHaveCount(0);
+    await expect(submit).toBeEnabled();
+    await expect(dialog).toBeVisible();
     await expect(page).toHaveURL('/');
+    const stats = await (await request.get(authOrigin + '/_stats')).json();
+    expect(stats.start).toBe(1);
 });
 
 test('busy submit prevents duplicate sends and Escape dismissal', async ({ page, request }) => {
