@@ -60,28 +60,6 @@ The default dev command uses the real API from both the browser and the
 Next.js server. When Express or its database is unavailable, the UI shows an
 error instead of returning fabricated data.
 
-For **local review-settings UI testing only**, there is a separate opt-in command:
-
-```bash
-npm run -w @iron-bro/web app:start:dev:msw
-```
-
-This enables MSW **in the Next.js Node runtime**, via `instrumentation.ts`.
-There is no browser Service Worker and no second mock backend process.
-Only the exact upstream `GET` and `PUT` routes
-`/api/web/privacy/anonymization` and `/api/web/security/safeguards`
-are intercepted. Responses keep temporary in-memory settings for each verified
-owner; they are discarded when Next.js restarts. Every other request passes
-through, including password login, owner OTP step-up, registration, and the
-owner session/scope checks. To unlock, you still need a working Express auth
-backend, a real owner session and verification code. Configure
-`IRON_BRO_BACKEND_URL` (and `IRON_BRO_INTERNAL_API_KEY` for registration)
-as usual. This command is not for deployment.
-
-Run `npm run -w @iron-bro/web test:msw:node` to validate HTTP interception
-and passthrough. Playwright also exercises the Node-only configuration with
-the auth test server, including BFF registration 503 handling.
-
 ## Public signal catalog (TanStack Query)
 
 The human-facing catalog has two routes:
