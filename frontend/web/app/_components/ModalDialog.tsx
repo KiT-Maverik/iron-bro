@@ -19,7 +19,6 @@ export function useModalError() {
 
     useEffect(() => {
         if (!error) return;
-        setErrorClosing(false);
         const hide = window.setTimeout(() => setErrorClosing(true), ERROR_DISPLAY_MS);
         const clear = window.setTimeout(() => {
             setError('');
