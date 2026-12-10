@@ -59,13 +59,14 @@ export function AccountOverview({ initial }: { initial: AccountAccess }) {
     const [message, setMessage] = useState<string | null>(null);
 
     useEffect(() => {
-        setNow(Date.now());
+        // Read the clock only after hydration; no synchronous state update in an effect.
+        const initialTick = window.setTimeout(() => setNow(Date.now()), 0);
         const timer = window.setInterval(() => setNow(Date.now()), 1000);
-        return () => window.clearInterval(timer);
+        return () => {
+            window.clearTimeout(initialTick);
+            window.clearInterval(timer);
+        };
     }, []);
-    useEffect(() => {
-        setAccess(initial);
-    }, [initial]);
 
     const restrictionRemaining = remaining(access.restrictionExpiresAt, now);
     const restricted = access.tier === 'ainakin-slopwalker' && restrictionRemaining !== 0;
