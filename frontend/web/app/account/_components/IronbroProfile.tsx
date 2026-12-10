@@ -29,12 +29,14 @@ export function IronbroProfile({ agent }: { agent: Agent }) {
     const displayNameCount = ironbroProfileTextLength(displayName);
     const usernameCount = ironbroProfileTextLength(username); // Never count the decorative @ prefix.
     const bioCount = ironbroProfileTextLength(bio);
-    const displayNameInvalid = !ironbroProfileLengthValid(displayName.trim(), limits.displayName);
+    const displayNameInvalid = !ironbroProfileLengthValid(displayName, limits.displayName) ||
+        !ironbroProfileLengthValid(displayName.trim(), limits.displayName);
     const usernameInvalid =
         !ironbroProfileLengthValid(username, limits.username) ||
         !limits.username.regex.test(username) ||
         reservedIronbroUsernames.some((reserved) => reserved === username);
-    const bioInvalid = !ironbroProfileLengthValid(bio.trim(), limits.bio);
+    const bioInvalid = !ironbroProfileLengthValid(bio, limits.bio) ||
+        !ironbroProfileLengthValid(bio.trim(), limits.bio);
     const formInvalid = displayNameInvalid || usernameInvalid || bioInvalid;
 
     function openEdit() {
