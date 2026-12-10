@@ -39,9 +39,6 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                             <>
                                 <input type="hidden" name="profileId" value={selected.id} />
                                 <input type="hidden" name="revision" value={selected.revision} />
-                                {config?.defaultSize !== undefined && (
-                                    <input type="hidden" name="defaultSize" value={config.defaultSize} />
-                                )}
                             </>
                         )}
                         <label className={styles.field}>
