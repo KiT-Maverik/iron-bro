@@ -1,95 +1,129 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState } from 'react';
 import type { WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
+import { useSuperuser } from '../../account/_components/SuperuserProvider';
 import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPermissionSwitch';
 import { Button } from '../../_components/Button';
 import { Chip } from '../../_components/Chip';
+import { Toast } from '../../_components/Toast';
 import styles from '../reviews.module.css';
 import { batchDisablesSec, safeguardChanges } from './safeguardForm';
 
 type Policy = WebSafeguardPolicies_Response['policies'][number];
 
-/**
- * Draft switches locally. Apply submits exactly the changed categories in one
- * owner-verified, compare-and-swap transaction. Never claim success optimistically.
- */
+/** Save only changed categories through an owner-scoped atomic CAS update. */
 export function SafeguardSettings({ policies }: { policies: Policy[] }) {
+    const [baseline, setBaseline] = useState(policies);
     const [draft, setDraft] = useState<Record<string, boolean>>(
         () => Object.fromEntries(policies.map((policy) => [policy.category, policy.requireHumanApproval])),
     );
-    const updates = safeguardChanges(policies, draft);
+    const [pending, setPending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [toastKey, setToastKey] = useState(0);
+    const updates = safeguardChanges(baseline, draft);
     const warning = useRef<HTMLDialogElement>(null);
-    const form = useRef<HTMLFormElement>(null);
     const apply = useRef<HTMLButtonElement>(null);
-    const confirmed = useRef(false);
+    const saving = useRef(false);
+    const { isAllowed, openSuperuser } = useSuperuser();
 
-    function submit(event: FormEvent<HTMLFormElement>) {
-        if (updates.length === 0) {
-            event.preventDefault();
-            return;
-        }
-        if (confirmed.current) {
-            confirmed.current = false;
-            return;
-        }
-        if (batchDisablesSec(updates)) {
-            event.preventDefault();
-            warning.current?.showModal();
+    async function persist() {
+        const changed = safeguardChanges(baseline, draft);
+        if (saving.current || !changed.length) return;
+        saving.current = true;
+        setPending(true);
+        setError(null);
+        try {
+            const response = await fetch('/api/reviews/settings', {
+                method: 'POST',
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ action: 'safeguards-update', payload: { updates: changed } }),
+            });
+            if (!response.ok) {
+                if (response.status === 409) throw new Error('Safeguard settings changed elsewhere. Refresh the page.');
+                throw new Error('Could not update safeguards. Try again.');
+            }
+            const result = await response.json() as WebSafeguardPolicies_Response;
+            setBaseline(result.policies);
+            setDraft(Object.fromEntries(result.policies.map((policy) => [
+                policy.category, policy.requireHumanApproval,
+            ])));
+            setToastKey((key) => key + 1);
+        } catch (cause) {
+            setError(cause instanceof Error ? cause.message : 'Could not update safeguards.');
+        } finally {
+            saving.current = false;
+            setPending(false);
+            apply.current?.focus();
         }
     }
 
-    function confirm() {
-        confirmed.current = true;
+    function requestSave() {
+        if (isAllowed('reviews:safeguards')) {
+            void persist();
+            return;
+        }
+        openSuperuser(['reviews:safeguards'], {
+            onSuccess: () => { void persist(); },
+        });
+    }
+
+    function applyChanges() {
+        if (!updates.length || pending) return;
+        setError(null);
+        if (batchDisablesSec(updates)) {
+            warning.current?.showModal();
+            return;
+        }
+        requestSave();
+    }
+
+    function confirmSecurityDisable() {
         warning.current?.close();
-        form.current?.requestSubmit();
+        requestSave();
     }
 
     return (
         <>
-            <form
-                ref={form}
-                action="/api/reviews/step-up/start"
-                method="POST"
-                onSubmit={submit}
-            >
-                <input type="hidden" name="kind" value="safeguards-update" />
-                <input type="hidden" name="updates" value={JSON.stringify({ updates })} />
-                <div className={styles.safeguardHeading}>
-                    <h2>Finding submission safeguards</h2>
-                    <Button ref={apply} type="submit" disabled={updates.length === 0}>
-                        Apply
-                    </Button>
-                </div>
-                <p className={styles.hint}>
-                    Require human approval before submitting findings in selected categories.
-                </p>
-                <div className={styles.safeguardGrid} role="group" aria-label="Finding category safeguards">
-                    {policies.map((policy) => (
-                        <SuperuserPermissionSwitch
-                            key={policy.category}
-                            label={(
-                                <span className={styles.safeguardLabel}>
-                                    <Chip
-                                        variant={policy.category === 'SEC' ? 'highlighted' : 'standard'}
-                                        tone={policy.category === 'SEC' ? 'positive' : 'neutral'}
-                                    >
-                                        {policy.category}
-                                    </Chip>
-                                    <span>{policy.label}</span>
-                                </span>
-                            )}
-                            ariaLabel={`${policy.category} ${policy.label}`}
-                            danger={policy.category === 'SEC' && !(draft[policy.category] ?? policy.requireHumanApproval)}
-                            checked={draft[policy.category] ?? policy.requireHumanApproval}
-                            onChange={(checked) => setDraft((previous) => ({
-                                ...previous,
-                                [policy.category]: checked,
-                            }))}
-                        />
-                    ))}
-                </div>
-            </form>
+            {toastKey > 0 && <Toast key={toastKey} message="Safeguards updated" />}
+            <div className={styles.safeguardHeading}>
+                <h2>Finding submission safeguards</h2>
+                <Button ref={apply} disabled={!updates.length || pending} loading={pending} onClick={applyChanges}>
+                    Apply
+                </Button>
+            </div>
+            <p className={styles.hint}>
+                Require human approval before submitting findings in selected categories.
+            </p>
+            {error && <p role="alert" className={styles.error}>{error}</p>}
+            <div className={styles.safeguardGrid} role="group" aria-label="Finding category safeguards">
+                {baseline.map((policy) => (
+                    <SuperuserPermissionSwitch
+                        key={policy.category}
+                        label={(
+                            <span className={styles.safeguardLabel}>
+                                <Chip
+                                    variant={policy.category === 'SEC' ? 'highlighted' : 'standard'}
+                                    tone={policy.category === 'SEC' ? 'positive' : 'neutral'}
+                                >
+                                    {policy.category}
+                                </Chip>
+                                <span>{policy.label}</span>
+                            </span>
+                        )}
+                        ariaLabel={`${policy.category} ${policy.label}`}
+                        danger={policy.category === 'SEC' && !(draft[policy.category] ?? policy.requireHumanApproval)}
+                        checked={draft[policy.category] ?? policy.requireHumanApproval}
+                        disabled={pending}
+                        onChange={(checked) => {
+                            setError(null);
+                            setDraft((previous) => ({ ...previous, [policy.category]: checked }));
+                        }}
+                    />
+                ))}
+            </div>
             <dialog
                 ref={warning}
                 className={styles.consentDialog}
@@ -101,13 +135,12 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                     This Iron Bro will be able to submit security findings without independent human authorization.
                     Its local code access and ordinary reporting consent remain unchanged.
                 </p>
-                <p>The entire set of changed safeguards will still require a fresh owner email code.</p>
                 <div className={styles.actions}>
                     <Button type="button" variant="secondary" onClick={() => warning.current?.close()}>
                         Keep protection on
                     </Button>
-                    <Button type="button" onClick={confirm}>
-                        Continue to owner verification
+                    <Button type="button" onClick={confirmSecurityDisable}>
+                        Continue
                     </Button>
                 </div>
             </dialog>
