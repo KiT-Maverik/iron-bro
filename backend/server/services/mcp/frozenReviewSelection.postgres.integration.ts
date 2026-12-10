@@ -10,6 +10,7 @@ import {
     PrivateSignalSets_Table,
     PrivateSignalSetMembers_Table,
     ReviewProfiles_Table,
+    ReviewProfileSets_Table,
     ReviewSessionSignals_Table,
     ReviewSessions_Table,
     SignalDeliveries_Table,
@@ -656,10 +657,11 @@ test('Review Profile batch defaults apply to start_review unless an explicit bat
         .values({
             userId: another,
             name: 'Batch default profile ' + fixtureSlug,
-            config: { setId: publicSet, defaultBatchSize: 30 },
+            defaultBatchSize: 30,
         })
         .returning({ id: ReviewProfiles_Table.id });
     assert.ok(profile);
+    await db.insert(ReviewProfileSets_Table).values({ reviewProfileId: profile.id, publicSetId: publicSet });
 
     const key = randomUUID();
     const withDefault = await newSelection(another, {
@@ -699,9 +701,10 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
         .values({
             userId: another,
             name: 'Frozen profile ' + fixtureSlug,
-            config: { setId: publicSet, projectContext: { languages: ['typescript'] } },
+            languages: ['typescript'],
         })
         .returning({ id: ReviewProfiles_Table.id });
+    await db.insert(ReviewProfileSets_Table).values({ reviewProfileId: profile!.id, publicSetId: publicSet });
     const created = await newSelection(another, {
         reviewProfileId: profile!.id,
         setId: undefined,
@@ -714,7 +717,8 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
     await db
         .update(ReviewProfiles_Table)
         .set({
-            config: { category: 'CRS', area: 'frontend' },
+            categories: ['CRS'],
+            areas: ['frontend'],
             revision: 2,
         })
         .where(eq(ReviewProfiles_Table.id, profile!.id));
