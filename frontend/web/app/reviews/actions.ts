@@ -128,7 +128,11 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
         },
     };
     const response = await callMutation('/api/web/profiles', 'POST', body);
-    if (!response.ok) redirect('/reviews/profiles?error=save');
+    if (!response.ok) {
+        redirect(profileId
+            ? `/reviews/profiles?profileId=${encodeURIComponent(profileId)}&error=save`
+            : '/reviews/profiles/create?error=save');
+    }
     revalidatePath('/reviews/profiles');
     redirect('/reviews/profiles');
 }

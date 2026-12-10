@@ -472,7 +472,7 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
     await expect(dialog).not.toBeVisible();
 });
 
-test('account and review workspace share grouped cabinet navigation', async ({ page }) => {
+test('account and review pages share grouped cabinet navigation without redundant workspace', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/reviews');
 
@@ -489,7 +489,6 @@ test('account and review workspace share grouped cabinet navigation', async ({ p
     await expect(accountNav.getByRole('link', { name: 'API Keys' })).toBeVisible();
     const reviewLinks = [
         ['My Reviews', '/account/reviews'],
-        ['Review workspace', '/reviews'],
         ['Review Profiles', '/reviews/profiles'],
         ['Compare reviews', '/reviews/compare'],
         ['Offline viewer', '/reviews/viewer'],
@@ -499,6 +498,7 @@ test('account and review workspace share grouped cabinet navigation', async ({ p
     for (const [name, href] of reviewLinks) {
         await expect(reviewsNav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     }
+    await expect(reviewsNav.getByRole('link', { name: 'Review workspace' })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'Signal Sets' })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'My Reviews' })).toHaveAttribute('aria-current', 'page');
     await expect(sidebar.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
@@ -514,4 +514,30 @@ test('account and review workspace share grouped cabinet navigation', async ({ p
         .getByRole('link', { name: 'Compare reviews' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
+});
+
+test('Review workspace URL redirects to My Reviews', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/reviews');
+    await expect(page).toHaveURL(/\/account\/reviews$/);
+    await expect(page.getByRole('heading', { name: 'Review history' })).toBeVisible();
+});
+
+test('Review Profiles empty state links to a dedicated creation page', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/reviews/profiles');
+    const createLink = page.getByRole('link', { name: 'Create', exact: true });
+    await expect(createLink).toHaveAttribute('href', '/reviews/profiles/create');
+    const empty = page.getByRole('status');
+    await expect(empty.getByText('No review profiles saved yet.')).toBeVisible();
+    await expect(empty.getByText(/save your usual filters, technology context and sampling defaults/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Create Review Profile' })).toHaveCount(0);
+
+    await createLink.click();
+    await expect(page).toHaveURL(/\/reviews\/profiles\/create$/);
+    await expect(page.getByRole('heading', { name: 'Create Review Profile' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Profile name' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create profile' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Reviews' })
+        .getByRole('link', { name: 'Review Profiles' })).toHaveAttribute('aria-current', 'page');
 });

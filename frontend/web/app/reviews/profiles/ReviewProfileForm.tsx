@@ -23,7 +23,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                 </p>
                 {!canEdit ? (
                     <p className={styles.warning}>
-                        Editing Review Profiles requires The High Ground. Saved profiles remain readable during the
+                        Creating or editing Review Profiles requires The High Ground. Saved profiles remain readable during the
                         24-hour Ainakin Slopwalker restriction.
                     </p>
                 ) : (

@@ -144,6 +144,24 @@ const server = createServer(async (req, res) => {
             activationRequests: registration.activationRequests,
         });
     }
+    // Browser-only fixtures for the Review Profiles empty state and create form.
+    if (req.url === '/api/web/access') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        const capabilities = Object.fromEntries([
+            'review:start-sequential', 'review:resume-existing', 'review:report-issued',
+            'review:recover-distributed-assignment', 'review:read-history', 'review:finish-existing',
+            'review:create-distributed', 'review:sample-signals', 'signals:premium-delivery',
+            'signals:use-saved-profile', 'signals:use-thresholds', 'review-profile:read',
+            'review-profile:write', 'thresholds:read', 'thresholds:write',
+            'private-set:read', 'private-set:write', 'ci:read-issued-token',
+            'ci:create-token', 'ci:revoke-token',
+        ].map((capability) => [capability, true]));
+        return respond(res, 200, { tier: 'the-high-ground', restrictionExpiresAt: null, capabilities });
+    }
+    if (req.url?.startsWith('/api/web/profiles') && req.method === 'GET') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return respond(res, 200, { profiles: [] });
+    }
     if (req.url === '/api/web/owner/access') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
         return respond(res, 200, {

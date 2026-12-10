@@ -70,13 +70,13 @@ export default async function ProfilesPage({
                 ) : (
                     <div className={styles.grid}>
                         {profiles.map((p) => (
-                        <Link href={`/reviews/profiles?profileId=${p.id}`} className={styles.item} key={p.id}>
-                            <strong>{p.name}</strong>
-                            <span>{p.description ?? 'No description'}</span>
-                            <small>
-                                Revision {p.revision} · {new Date(p.updatedAt).toLocaleDateString('en-GB')}
-                            </small>
-                        </Link>
+                            <Link href={`/reviews/profiles?profileId=${p.id}`} className={styles.item} key={p.id}>
+                                <strong>{p.name}</strong>
+                                <span>{p.description ?? 'No description'}</span>
+                                <small>
+                                    Revision {p.revision} · {new Date(p.updatedAt).toLocaleDateString('en-GB')}
+                                </small>
+                            </Link>
                         ))}
                     </div>
                 )}
