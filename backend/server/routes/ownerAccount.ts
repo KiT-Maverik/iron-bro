@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { ironbroProfileConstraints, reservedIronbroUsernames } from '@iron-bro/db/restricted';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import {
     listOwnedIronbros,
@@ -24,16 +25,26 @@ const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid }).strict();
 const mutation = creation.extend({ credentialId: uuid }).strict();
 const acknowledge = z.object({ credentialId: uuid, idempotencyKey: uuid }).strict();
 
-const reservedAliases = new Set(['admin', 'api', 'system', 'support', 'ironbro']);
 const profileUpdate = z
     .object({
         username: z
             .string()
             .trim()
-            .regex(/^[a-z][a-z0-9-]{2,63}$/)
-            .refine((value) => !reservedAliases.has(value)),
-        displayName: z.string().trim().min(2).max(64),
-        bio: z.string().trim().max(500).nullable(),
+            .min(ironbroProfileConstraints.username.minLength)
+            .max(ironbroProfileConstraints.username.maxLength)
+            .regex(ironbroProfileConstraints.username.regex)
+            .refine((value) => !reservedIronbroUsernames.some((alias) => alias === value)),
+        displayName: z
+            .string()
+            .trim()
+            .min(ironbroProfileConstraints.displayName.minLength)
+            .max(ironbroProfileConstraints.displayName.maxLength),
+        bio: z
+            .string()
+            .trim()
+            .min(ironbroProfileConstraints.bio.minLength)
+            .max(ironbroProfileConstraints.bio.maxLength)
+            .nullable(),
     })
     .strict();
 
