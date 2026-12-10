@@ -1,53 +1,22 @@
 'use client';
 
-import Link from 'next/link';
 import { Chip } from '../../_components/Chip';
 import { Button } from '../../_components/Button';
 import { SuperuserTrigger } from './SuperuserTrigger';
+import { IronBroModeCard } from './IronBroModeCard';
 import { useSuperuser, secondsRemaining, countdownLabel, compactCountdownLabel, SuperuserPermissions } from './SuperuserProvider';
 import styles from '../account.module.css';
 
-export function AccountOverview() {
+export function AccountOverview({ slopwalkerExampleExpiresAt = null }: { slopwalkerExampleExpiresAt?: string | null }) {
     const { access, now, elevated, busy, revoke, error } = useSuperuser();
-    const restrictionRemaining = secondsRemaining(access.restrictionExpiresAt, now);
-    const restricted = access.tier === 'ainakin-slopwalker' && restrictionRemaining !== 0;
-    const highGround = access.tier !== null && !restricted;
     const superuserRemaining = secondsRemaining(access.superuserExpiresAt, now);
 
     return (
         <div className={styles.overviewGrid}>
-            <section className={styles.overviewCard} aria-label="Iron Bro access mode">
-                <div className={styles.overviewCardHeading}>
-                    <h2>Iron Bro Mode</h2>
-                    <Chip
-                        variant={highGround ? 'highlighted' : 'standard'}
-                        tone={access.tier === null ? 'neutral' : restricted ? 'free' : 'premium'}
-                        className={styles.overviewTierChip}
-                    >
-                        {access.tier === null ? 'No Iron Bro yet' : restricted ? 'Ainakin Slopwalker' : 'The High Ground'}
-                    </Chip>
-                </div>
-                {highGround && (
-                    <div className={styles.ironBroModeCopy}>
-                        <p className={styles.ironBroModeQuote}>Good... Good, Ainakin!</p>
-                        <p className={styles.muted}>
-                            You can use the full potential of <Link className={styles.link} href="/use-cases">Iron Bro Force</Link>.
-                        </p>
-                    </div>
-                )}
-                {restricted && (
-                    <div className={styles.ironBroModeCopy}>
-                        <p className={styles.ironBroModeQuote}>Ah, little one, you overestimated your power.</p>
-                        <p className={styles.muted}>Now you can only use a limited set of Iron Bro features.</p>
-                        {access.restrictionExpiresAt && (
-                            <p className={styles.overviewTimer} role="timer" aria-label="Restriction time remaining">
-                                {restrictionRemaining === null ? 'Restriction active' : countdownLabel(restrictionRemaining)}
-                            </p>
-                        )}
-                    </div>
-                )}
-                {access.tier === null && <p className={styles.muted}>Register an Iron Bro to see its access mode.</p>}
-            </section>
+            <IronBroModeCard tier={access.tier} restrictionExpiresAt={access.restrictionExpiresAt} now={now} />
+            {slopwalkerExampleExpiresAt && (
+                <IronBroModeCard tier="ainakin-slopwalker" restrictionExpiresAt={slopwalkerExampleExpiresAt} now={now} example />
+            )}
             <section className={styles.overviewCard} aria-label="Superuser mode">
                 <div className={styles.overviewCardHeading}>
                     <h2>Superuser Mode</h2>
