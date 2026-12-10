@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { ironbroProfileConstraints, reservedIronbroUsernames } from '@iron-bro/db/restricted';
+import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroUsernames } from '@iron-bro/db/restricted';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import {
     listOwnedIronbros,
@@ -37,13 +37,11 @@ const profileUpdate = z
         displayName: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.displayName.minLength)
-            .max(ironbroProfileConstraints.displayName.maxLength),
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.displayName)),
         bio: z
             .string()
             .trim()
-            .min(ironbroProfileConstraints.bio.minLength)
-            .max(ironbroProfileConstraints.bio.maxLength)
+            .refine((value) => ironbroProfileLengthValid(value, ironbroProfileConstraints.bio))
             .nullable(),
     })
     .strict();
