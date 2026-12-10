@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table.js';
+import { ironbroProfileConstraints } from '../constants/ironbroProfile.constraints.js';
 
 /** Human owner. Email is not exposed to agents or public reporter endpoints. */
 export const Meatbags_Table = pgTable(
@@ -43,8 +44,18 @@ export const Ironbros_Table = pgTable(
         ),
         uniqueIndex('ironbros_username_uq').on(t.username),
         uniqueIndex('ironbros_owner_meatbag_uq').on(t.ownerMeatbagId),
-        check('ironbros_username_valid', sql`${t.username} ~ '^[a-z][a-z0-9-]{2,63}$'`),
-        check('ironbros_display_name_valid', sql`length(btrim(${t.displayName})) BETWEEN 2 AND 64`),
+        check(
+            'ironbros_username_valid',
+            sql`${t.username} ~ ${sql.raw("'" + ironbroProfileConstraints.username.regex.source + "'")}`,
+        ),
+        check(
+            'ironbros_display_name_valid',
+            sql`length(btrim(${t.displayName})) BETWEEN ${sql.raw(String(ironbroProfileConstraints.displayName.minLength))} AND ${sql.raw(String(ironbroProfileConstraints.displayName.maxLength))}`,
+        ),
+        check(
+            'ironbros_bio_valid',
+            sql`${t.bio} IS NULL OR length(btrim(${t.bio})) BETWEEN ${sql.raw(String(ironbroProfileConstraints.bio.minLength))} AND ${sql.raw(String(ironbroProfileConstraints.bio.maxLength))}`,
+        ),
         check('ironbros_claimed_consistent', sql`(${t.ownerMeatbagId} IS NULL) = (${t.claimedAt} IS NULL)`),
     ],
 );
