@@ -470,3 +470,23 @@
     justify-content: center;
     gap: 10px;
 }
+
+.keyManagerHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+}
+.keyManagerHeader h2 {
+    margin: 0;
+}
+.keyManagerHeaderActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+    min-width: 0;
+}
