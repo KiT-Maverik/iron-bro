@@ -25,6 +25,7 @@ export function useSuperuserStepUp() {
         return client.fetchQuery({ ...accessQueryOptions(), staleTime: 0 });
     };
     const start = useMutation({
+        mutationKey: ['account', 'superuser-stepup'],
         mutationFn: async (scopes: readonly OwnerSuperuserScope[]) => {
             const result = await ownerAction('stepup-start', { scopes: JSON.stringify(scopes) });
             if (typeof result.challengeId !== 'string') throw new Error('Invalid challenge');
@@ -32,6 +33,7 @@ export function useSuperuserStepUp() {
         },
     });
     const complete = useMutation({
+        mutationKey: ['account', 'superuser-stepup'],
         mutationFn: async ({ challengeId, code }: { challengeId: string; code: string }) => {
             await ownerAction('stepup-complete', { challengeId, code });
             await refreshAccess();
