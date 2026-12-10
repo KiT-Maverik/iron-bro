@@ -14,7 +14,7 @@ export default function RegistrationNotFound() {
                     If activation succeeded but you lost your API key, sign in with verified email and rotate the key
                     under My Account.
                 </p>
-                <Link href="/login" className={styles.secondary}>
+                <Link href="/?login=1" className={styles.secondary}>
                     Sign in
                 </Link>
                 <p>
