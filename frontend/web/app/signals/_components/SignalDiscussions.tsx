@@ -175,6 +175,7 @@ export function SignalDiscussions({
 
     function clearDraft() {
         setComposerOpen(false);
+        setActionError('');
         setContent('');
         setReplyTo(null);
         setPending(null);
