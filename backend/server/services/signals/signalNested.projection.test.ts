@@ -40,6 +40,6 @@ test('unexpected keys in persisted source JSONB are rejected rather than leaked'
 });
 
 test('persisted Review Profile config rejects unknown keys instead of merging them into effective filters', () => {
-    assert.deepEqual(ReviewProfileConfig_Schema.parse({ category: 'SEC' }), { category: 'SEC' });
-    assert.equal(ReviewProfileConfig_Schema.safeParse({ category: 'SEC', userId: 'private-account' }).success, false);
+    assert.deepEqual(ReviewProfileConfig_Schema.parse({ categories: ['SEC'] }), { categories: ['SEC'] });
+    assert.equal(ReviewProfileConfig_Schema.safeParse({ categories: ['SEC'], userId: 'private-account' }).success, false);
 });
