@@ -274,13 +274,28 @@
     color: #edf3ec;
 }
 .overviewCard h2 {
+    flex: 0 1 auto;
+    min-width: 0;
     font-size: 17px;
-    margin: 0 0 15px;
+    margin: 0;
 }
-.overviewMode {
-    font-weight: 700;
-    font-size: 20px;
-    margin: 0 0 10px;
+.overviewCardHeading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-bottom: 16px;
+}
+.overviewTierChip,
+.overviewHeaderAction {
+    margin-left: auto;
+}
+.overviewHeaderAction {
+    flex-shrink: 0;
+}
+.overviewHeaderButton {
+    min-height: 34px;
+    padding: 6px 10px;
 }
 .overviewTimer {
     color: #a9d88b;
