@@ -524,6 +524,7 @@ test('Review workspace URL redirects to My Reviews', async ({ page }) => {
 });
 
 test('Review Profiles empty state links to a dedicated creation page', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await ownerSession(page);
     await page.goto('/reviews/profiles');
     const createLink = page.getByRole('link', { name: 'Create', exact: true });
@@ -560,6 +561,14 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
         'Use review default (10)', '10 signals', '20 signals', '30 signals', '40 signals', '50 signals',
     ]);
     await expect(profileForm).toHaveCSS('max-width', 'none');
+    const formBounds = await profileForm.boundingBox();
+    expect(formBounds).not.toBeNull();
+    expect(formBounds.width).toBeGreaterThan(900);
+    const strategyBounds = await sampling.getByRole('combobox', { name: 'Default sampling strategy' }).boundingBox();
+    const sizeBounds = await batchSize.boundingBox();
+    expect(strategyBounds).not.toBeNull();
+    expect(sizeBounds).not.toBeNull();
+    expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
     await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
     const createButton = page.getByRole('button', { name: 'Create profile' });
     await expect(createButton).toBeVisible();
