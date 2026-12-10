@@ -37,7 +37,8 @@ export function SuperuserTrigger({
             size={size}
             className={className}
             aria-label={ariaLabel}
-            disabled={disabled || busy}
+            disabled={disabled}
+            aria-disabled={disabled || busy || undefined}
             onClick={() => openSuperuser(scopes)}
         >
             {children}
