@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ButtonLink } from '../../../_components/ButtonLink';
 import styles from '../../registration.module.css';
 
@@ -18,7 +19,7 @@ export default function RegistrationNotFound() {
                     Sign in
                 </ButtonLink>
                 <p>
-                    <Link href="/register">Start a new registration</ButtonLink>
+                    <Link href="/register">Start a new registration</Link>
                 </p>
             </div>
         </main>
