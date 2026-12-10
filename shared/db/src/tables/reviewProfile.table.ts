@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import type { ArchitectureStyleArray, SignalArea, SignalCategory } from '../constants/signal.constraints.js';
 import type { ReviewProjectContext } from './signalDelivery.table';
 import { Users_Table } from './user.table';
@@ -46,6 +46,7 @@ export const ReviewProfiles_Table = pgTable(
     },
     (table) => [
         uniqueIndex('review_profiles_owner_name_uq').on(table.userId, table.name),
+        uniqueIndex('review_profiles_id_owner_uq').on(table.id, table.userId),
         index('review_profiles_owner_updated_idx').on(table.userId, table.updatedAt),
         check('review_profiles_name_valid', sql`length(btrim(${table.name})) BETWEEN ${sql.raw(String(reviewProfileConstraints.name.minLength))} AND ${sql.raw(String(reviewProfileConstraints.name.maxLength))}`),
         check('review_profiles_description_valid', sql`${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN ${sql.raw(String(reviewProfileConstraints.description.minLength))} AND ${sql.raw(String(reviewProfileConstraints.description.maxLength))}`),
@@ -66,12 +67,23 @@ export const ReviewProfiles_Table = pgTable(
 export const ReviewProfileSets_Table = pgTable(
     'review_profile_sets',
     {
-        reviewProfileId: uuid('review_profile_id').notNull().references(() => ReviewProfiles_Table.id, { onDelete: 'cascade' }),
+        reviewProfileId: uuid('review_profile_id').notNull(),
+        userId: uuid('user_id').notNull(),
         publicSetId: uuid('public_set_id').references(() => SignalSets_Table.id, { onDelete: 'restrict' }),
-        privateSetId: uuid('private_set_id').references(() => PrivateSignalSets_Table.id, { onDelete: 'restrict' }),
+        privateSetId: uuid('private_set_id'),
     },
     (table) => [
         check('review_profile_sets_one_target', sql`(${table.publicSetId} IS NULL) <> (${table.privateSetId} IS NULL)`),
+        foreignKey({
+            name: 'review_profile_sets_owner_profile_fk',
+            columns: [table.reviewProfileId, table.userId],
+            foreignColumns: [ReviewProfiles_Table.id, ReviewProfiles_Table.userId],
+        }).onDelete('cascade'),
+        foreignKey({
+            name: 'review_profile_sets_owner_private_fk',
+            columns: [table.privateSetId, table.userId],
+            foreignColumns: [PrivateSignalSets_Table.id, PrivateSignalSets_Table.userId],
+        }).onDelete('restrict'),
         uniqueIndex('review_profile_sets_public_uq').on(table.reviewProfileId, table.publicSetId),
         uniqueIndex('review_profile_sets_private_uq').on(table.reviewProfileId, table.privateSetId),
         index('review_profile_sets_public_idx').on(table.publicSetId),
