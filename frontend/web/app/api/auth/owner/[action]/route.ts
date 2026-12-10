@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { ownerSuperuserScopes } from '@iron-bro/db/safe';
-import { qaOwnerToken } from '../../../../_lib/qaBackend';
 import {
     OWNER_COOKIE,
     AuthBodyError,
@@ -21,7 +20,7 @@ const scopeSelection = z.array(z.enum(ownerSuperuserScopes)).min(1).max(ownerSup
 /** Server-side only: this cookie is never readable by browser JavaScript. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
     if (!sameOriginForm(request)) return NextResponse.json({ code: 'FORBIDDEN' }, { status: 403 });
-    const token = request.cookies.get(OWNER_COOKIE)?.value ?? qaOwnerToken();
+    const token = request.cookies.get(OWNER_COOKIE)?.value;
     if (!token) return privateRedirect(request, '/?openLoginModal=true');
     const { action } = await params;
     let form: URLSearchParams;
