@@ -54,4 +54,6 @@ CREATE INDEX review_profile_sets_public_idx ON review_profile_sets(public_set_id
 CREATE INDEX review_profile_sets_private_idx ON review_profile_sets(private_set_id);
 -- Install all field-level guards atomically with the new columns.
 \ir installReviewProfileGuards.sql
+-- Legacy single-set delivery counter has no authoritative data and is retired.
+DROP TABLE IF EXISTS signal_set_statistics;
 COMMIT;
