@@ -691,7 +691,7 @@ test('unclaimed agent cannot access or mutate human-owned safeguards', async () 
     const username = 'unclaimed-' + randomUUID().replaceAll('-', '');
     await db.insert(Ironbros_Table).values({
         userId: principal.id,
-        username,
+        alias: username,
         displayName: 'Unclaimed Iron Bro',
     });
     await assert.rejects(
