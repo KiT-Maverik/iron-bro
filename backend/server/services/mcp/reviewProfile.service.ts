@@ -101,18 +101,22 @@ export async function getReviewProfiles(
     input: GetReviewProfiles_Input,
     userId: string,
 ): Promise<GetReviewProfiles_Output> {
-    const rows = await db
-        .select()
-        .from(ReviewProfiles_Table)
-        .where(and(eq(ReviewProfiles_Table.userId, userId),
-            ...(input.profileId ? [eq(ReviewProfiles_Table.id, input.profileId)] : [])))
-        .orderBy(ReviewProfiles_Table.name);
-    if (input.profileId && !rows.length)
-        throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
-    return {
-        profiles: await Promise.all(rows.map(async (row) =>
-            toProfile(row, input.profileId ? await loadReviewProfileConfig(db, row) : undefined))),
-    } satisfies GetReviewProfiles_Output;
+    return db.transaction(async (tx) => {
+        const rows = await tx
+            .select()
+            .from(ReviewProfiles_Table)
+            .where(and(eq(ReviewProfiles_Table.userId, userId),
+                ...(input.profileId ? [eq(ReviewProfiles_Table.id, input.profileId)] : [])))
+            .orderBy(ReviewProfiles_Table.name);
+        if (input.profileId && !rows.length)
+            throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
+        return {
+            profiles: await Promise.all(rows.map(async (row) =>
+                toProfile(row, input.profileId
+                    ? await loadReviewProfileConfig(tx as unknown as typeof db, row)
+                    : undefined))),
+        } satisfies GetReviewProfiles_Output;
+    }, { isolationLevel: 'repeatable read', readOnly: true });
 }
 
 export async function saveReviewProfile(
