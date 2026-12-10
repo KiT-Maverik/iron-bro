@@ -36,7 +36,7 @@ async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate'
     ]) {
         if (scopes.includes(scope)) await modal.getByRole('switch', { name: label }).check();
     }
-    await modal.getByRole('button', { name: 'Send confirmation code' }).click();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
     await modal.getByLabel('Confirmation code').fill('12345678');
     await modal.getByRole('button', { name: 'Enable', exact: true }).click();
     await expect(modal).not.toBeVisible();
@@ -238,7 +238,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
     await modal.getByRole('switch', { name: 'Change password' }).check();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
-    await modal.getByRole('button', { name: 'Send confirmation code' }).click();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
     const cancelRect = await modal.getByRole('button', { name: 'Cancel' }).boundingBox();
     const confirmRect = await modal.getByRole('button', { name: 'Enable', exact: true }).boundingBox();
     expect(cancelRect && confirmRect).toBeTruthy();
@@ -294,7 +294,7 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await page.getByRole('button', { name: 'Unlock password changes' }).click();
     await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
-    await modal.getByRole('button', { name: 'Send confirmation code' }).click();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
     await modal.getByLabel('Confirmation code').fill('12345678');
     await modal.getByRole('button', { name: 'Enable', exact: true }).click();
     await expect(modal).not.toBeVisible();
@@ -351,16 +351,20 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
     await ownerSession(page);
     await page.goto('/account');
 
-    await page.route('**/api/auth/owner/stepup-start', (route) =>
-        route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }),
-    );
+    let releaseRequest;
+    await page.route('**/api/auth/owner/stepup-start', async (route) => {
+        await new Promise((resolve) => { releaseRequest = resolve; });
+        await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
+    });
 
     await page.getByRole('button', { name: 'Enable', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Enable superuser' });
     await dialog.getByRole('switch', { name: 'Generate API keys' }).check();
 
     const cancel = dialog.getByRole('button', { name: 'Cancel' });
-    const send = dialog.getByRole('button', { name: 'Send confirmation code' });
+    const send = dialog.getByRole('button', { name: 'Send Confirmation Code' });
+    const selectedSwitch = dialog.getByRole('switch', { name: 'Generate API keys' });
+    const backgroundEnable = page.getByRole('region', { name: 'Superuser mode' }).getByRole('button', { name: 'Enable' });
     const cancelRect = await cancel.boundingBox();
     const sendRect = await send.boundingBox();
     const dialogRect = await dialog.boundingBox();
@@ -371,6 +375,13 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
 
     const startingY = sendRect.y;
     await send.click();
+    await expect.poll(() => typeof releaseRequest).toBe('function');
+    await expect(selectedSwitch).toBeDisabled();
+    await expect(selectedSwitch).toHaveCSS('opacity', '1');
+    await expect(backgroundEnable).toHaveCSS('opacity', '1');
+    await expect(backgroundEnable).toHaveAttribute('aria-disabled', 'true');
+    releaseRequest();
+
     await expect(dialog.getByRole('alert')).toHaveText('could not send a confirmation code. Try again.');
     await expect(send).toBeDisabled();
     await expect.poll(async () => (await send.boundingBox())?.y ?? 0).toBeGreaterThan(startingY + 5);
