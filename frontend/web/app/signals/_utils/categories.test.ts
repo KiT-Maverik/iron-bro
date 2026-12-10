@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { signalCategories, signalAreas, validCategory, validArea } from './categories';
-import { categoryLabel, areaLabel } from './categoryLabel';
+import { categoryLabel, areaLabel, reviewAreaLabels } from './categoryLabel';
 
 test('catalog filters follow the canonical DB/API taxonomy', () => {
     assert.equal(signalCategories.length, 13);
@@ -25,6 +25,18 @@ test('invalid, retired and multi-valued filters are rejected', () => {
     }
     assert.equal(validArea('types'), 'types');
     assert.equal(validArea('mcp'), 'mcp');
+});
+
+test('every supported review area has an explicit human-readable label', () => {
+    assert.deepEqual(Object.keys(reviewAreaLabels).sort(), [...signalAreas].sort());
+    for (const area of signalAreas) {
+        assert.equal(areaLabel(area), reviewAreaLabels[area]);
+        assert.notEqual(areaLabel(area), area, area + ' should not expose a raw slug');
+    }
+    assert.equal(areaLabel('data-pipelines'), 'Data Pipelines');
+    assert.equal(areaLabel('agent-workflows'), 'Agent Workflows');
+    assert.equal(areaLabel('model-integration'), 'Model Integration');
+    assert.equal(areaLabel('cross-cutting'), 'Cross-cutting');
 });
 
 test('presentation preserves meaningful acronyms', () => {
