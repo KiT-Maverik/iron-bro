@@ -110,4 +110,7 @@ BEGIN
   END IF;
 END $$;
 
+-- Historical set statistics are not authoritative; public statistics use deliveries.
+DROP TABLE IF EXISTS signal_set_statistics;
+
 COMMIT;
