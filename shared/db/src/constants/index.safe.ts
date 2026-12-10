@@ -25,7 +25,7 @@ export type {
     ArchitectureStyle,
     ArchitectureStyleArray,
 } from './signal.constraints.js';
-export { signalSetTypeValues } from './signalSet.constraints.js';
+export { signalSetTypeValues, privateSignalSetConstraints } from './signalSet.constraints.js';
 export type { SignalSetType } from './signalSet.constraints.js';
 export { signalProposalConstraints } from './signalProposal.constraints.js';
 export { userConstraints } from './user.constraints.js';
