@@ -11,7 +11,7 @@ import { McpHttpError } from '../mcp/mcp.errors.js';
 import { getContributionEntitlement } from '../contribution/contribution.service.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from '../mcp/resolveSignalFilters.js';
 import { resolveSelectedSignalSets } from '../mcp/resolveSignalSets.js';
-import { loadReviewProfileConfig } from '../mcp/reviewProfile.service.js';
+import { loadReviewProfileSelection } from '../mcp/reviewProfile.service.js';
 import { createSignalPage, readSignalCursor } from '../mcp/signalCursor.js';
 import { buildSignalPredicates } from '../mcp/signalPredicates.js';
 import { buildThresholdPredicates, readPremiumThresholds } from '../mcp/thresholdSelection.js';
@@ -57,7 +57,10 @@ export async function listReviewProfileSignals(
                     if (!savedProfile)
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
-                const storedConfig = savedProfile ? await loadReviewProfileConfig(tx as unknown as typeof db, savedProfile) : undefined;
+                const profileSelection = savedProfile
+                    ? await loadReviewProfileSelection(tx as unknown as typeof db, savedProfile)
+                    : undefined;
+                const storedConfig = profileSelection?.config;
                 const defaults = storedConfig
                     ? ({ ...storedConfig, size: storedConfig.defaultBatchSize } satisfies ReviewProfileFilters)
                     : undefined;
@@ -83,9 +86,11 @@ export async function listReviewProfileSignals(
                     );
 
                 const selectedSetIds = effective.setIds ?? (effective.setId ? [effective.setId] : []);
-                const { privateSetIds } = await resolveSelectedSignalSets(
-                    tx as unknown as typeof db, userId, selectedSetIds,
-                );
+                const privateSetIds = savedProfile && input.setIds === undefined && input.setId === undefined
+                    ? profileSelection!.privateSetIds
+                    : (await resolveSelectedSignalSets(
+                        tx as unknown as typeof db, userId, selectedSetIds,
+                    )).privateSetIds;
                 if (privateSetIds.length) verifySavedProfileAccess();
 
                 const thresholds = access.capabilities['signals:use-thresholds']
