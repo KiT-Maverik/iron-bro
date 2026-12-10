@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, foreignKey, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, integer, pgTable, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import type { ArchitectureStyleArray, SignalArea, SignalCategory } from '../constants/signal.constraints.js';
 import type { ReviewProjectContext } from './signalDelivery.table';
 import { Users_Table } from './user.table';
@@ -46,7 +46,7 @@ export const ReviewProfiles_Table = pgTable(
     },
     (table) => [
         uniqueIndex('review_profiles_owner_name_uq').on(table.userId, table.name),
-        uniqueIndex('review_profiles_id_owner_uq').on(table.id, table.userId),
+        unique('review_profiles_id_owner_uq').on(table.id, table.userId),
         index('review_profiles_owner_updated_idx').on(table.userId, table.updatedAt),
         check('review_profiles_name_valid', sql`length(btrim(${table.name})) BETWEEN ${sql.raw(String(reviewProfileConstraints.name.minLength))} AND ${sql.raw(String(reviewProfileConstraints.name.maxLength))}`),
         check('review_profiles_description_valid', sql`${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN ${sql.raw(String(reviewProfileConstraints.description.minLength))} AND ${sql.raw(String(reviewProfileConstraints.description.maxLength))}`),
