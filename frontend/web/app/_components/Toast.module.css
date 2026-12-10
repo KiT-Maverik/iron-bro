@@ -30,3 +30,13 @@
     outline: 2px solid #c2fa89;
     outline-offset: 3px;
 }
+
+/* Elevated privileges need an amber status, distinct from successful settings saves. */
+.warning {
+    border-color: #df9b4e;
+    background: #302014;
+    color: #ffddad;
+}
+.warning button:focus-visible {
+    outline-color: #ffddad;
+}
