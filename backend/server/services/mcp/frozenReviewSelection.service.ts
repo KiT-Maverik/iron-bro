@@ -627,6 +627,14 @@ export async function issueFrozenReviewBatch(
                     throw new McpHttpError(500, 'SNAPSHOT_CORRUPTED', 'Frozen selection is missing a position');
                 const signalIds = rows.map((row) => row.signalId);
                 const snapshot = session.selectionSnapshot;
+                const filters = snapshot.filters as { setId?: string; setIds?: string[] } | undefined;
+                const setIds = filters?.setIds ?? (filters?.setId ? [filters.setId] : []);
+                const privateSetIds = (snapshot.privateSetIds as string[] | undefined) ??
+                    (snapshot.privateSet && filters?.setId ? [filters.setId] : []);
+                // Single public set provenance only. Multi-set selections remain in the immutable snapshot.
+                // This is NOT a separate set delivery counter.
+                const curatedSetId = setIds.length === 1 && !privateSetIds.includes(setIds[0]!)
+                    ? setIds[0]! : null;
                 // Score rebuild takes a SHARE table lock on review_checks
                 // before updating signal rows. Reserve the compatible write
                 // intent BEFORE acquiring signal FOR SHARE locks; otherwise a
@@ -635,6 +643,15 @@ export async function issueFrozenReviewBatch(
                 // ROW EXCLUSIVE is compatible with other ordinary issues and
                 // reports, so unrelated owners remain parallel.
                 await tx.execute(sql`LOCK TABLE ${ReviewChecks_Table} IN ROW EXCLUSIVE MODE`);
+                // FK KEY SHARE must be acquired before Signal SHARE locks to
+                // avoid lock-order inversion with concurrent set updates and reports.
+                if (curatedSetId) {
+                    const [set] = await tx.select({ id: SignalSets_Table.id })
+                        .from(SignalSets_Table)
+                        .where(eq(SignalSets_Table.id, curatedSetId))
+                        .for('key share');
+                    if (!set) throw new McpHttpError(409, 'SIGNAL_SET_MISSING', 'Selected public Signal Set is unavailable');
+                }
                 // Linearize publication against issuance. FOR SHARE waits for
                 // concurrent editors holding an UPDATE lock and blocks them
                 // until the check-to-revision mapping has committed.
@@ -657,6 +674,7 @@ export async function issueFrozenReviewBatch(
                         reviewSessionId: session.id,
                         agentAssignmentId: assignment?.id ?? null,
                         reviewProfileId: session.reviewProfileId,
+                        signalSetId: curatedSetId,
                         selectionSnapshot: snapshot,
                         isPremium: session.createdTier === 'premium',
                         idempotencyKey: normalizedKey,
