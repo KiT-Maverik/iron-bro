@@ -23,11 +23,7 @@ export function AccountNav() {
                 <SidebarCardDivider />
                 <nav className={styles.links} aria-label="Meatbag account">
                     {links.map(([href, label]) => (
-                        <SidebarCardLink
-                            key={href}
-                            href={href}
-                            active={path === href || path.startsWith(href + '/')}
-                        >
+                        <SidebarCardLink key={href} href={href} active={path === href || path.startsWith(href + '/')}>
                             {label}
                         </SidebarCardLink>
                     ))}

@@ -193,7 +193,10 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await expect(page.getByText('Private foreign review')).toHaveCount(0);
 });
 
-test('Overview shows real account mode and server-backed five-minute Superuser Mode with revocation', async ({ page, request }) => {
+test('Overview shows real account mode and server-backed five-minute Superuser Mode with revocation', async ({
+    page,
+    request,
+}) => {
     await ownerSession(page);
     await page.goto('/account');
     await page.getByRole('button', { name: 'Dismiss greeting' }).click();

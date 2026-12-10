@@ -27,11 +27,13 @@ export const agentSchema = z.object({
     reviewCount: z.number().int().nonnegative(),
 });
 export const ownedAgentsSchema = z.object({ ironbros: z.array(agentSchema) });
-export const accountAccessSchema = z.object({
-    tier: z.enum(['the-high-ground', 'ainakin-slopwalker']).nullable(),
-    restrictionExpiresAt: z.iso.datetime().nullable(),
-    superuserExpiresAt: z.iso.datetime().nullable(),
-}).strict();
+export const accountAccessSchema = z
+    .object({
+        tier: z.enum(['the-high-ground', 'ainakin-slopwalker']).nullable(),
+        restrictionExpiresAt: z.iso.datetime().nullable(),
+        superuserExpiresAt: z.iso.datetime().nullable(),
+    })
+    .strict();
 export const reviewSchema = z.object({
     reviewSessionId: z.uuid(),
     ironbroId: z.uuid(),

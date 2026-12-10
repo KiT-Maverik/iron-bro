@@ -239,7 +239,9 @@ const server = createServer(async (req, res) => {
         steppedUp = false;
         stepupExpiresAt = null;
         return respond(res, 200, {
-            scope: 'human', token, expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+            scope: 'human',
+            token,
+            expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
         });
     }
     if (req.url === '/api/web/owner/password') {

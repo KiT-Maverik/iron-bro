@@ -22,12 +22,14 @@ import {
 export const ownerAccountRouter = Router();
 const uuid = z.uuid();
 const query = z.object({ ironbroId: uuid.optional() }).strict();
-const historyQuery = query.extend({
-    cursor: uuid.optional(),
-    status: z.enum(['open', 'completed', 'cancelled']).optional(),
-    sortBy: z.enum(['created', 'name']).optional(),
-    order: z.enum(['asc', 'desc']).optional(),
-}).strict();
+const historyQuery = query
+    .extend({
+        cursor: uuid.optional(),
+        status: z.enum(['open', 'completed', 'cancelled']).optional(),
+        sortBy: z.enum(['created', 'name']).optional(),
+        order: z.enum(['asc', 'desc']).optional(),
+    })
+    .strict();
 const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid }).strict();
 const mutation = creation.extend({ credentialId: uuid }).strict();
 const acknowledge = z.object({ credentialId: uuid, idempotencyKey: uuid }).strict();

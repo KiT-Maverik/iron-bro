@@ -143,37 +143,66 @@ export function AccountOverview({ initial }: { initial: AccountAccess }) {
                 <section className={styles.overviewCard} aria-label="Iron Bro access mode">
                     <h2>Iron Bro Mode</h2>
                     <p className={styles.overviewMode}>
-                        {access.tier === null ? 'No Iron Bro yet' : restricted ? 'Ainakin Slopwalker' : 'The High Ground'}
+                        {access.tier === null
+                            ? 'No Iron Bro yet'
+                            : restricted
+                              ? 'Ainakin Slopwalker'
+                              : 'The High Ground'}
                     </p>
                     {restricted && access.restrictionExpiresAt && (
                         <p className={styles.overviewTimer} role="status">
-                            {restrictionRemaining === null ? 'Restriction active' : timeLabel(restrictionRemaining) + ' remaining'}
+                            {restrictionRemaining === null
+                                ? 'Restriction active'
+                                : timeLabel(restrictionRemaining) + ' remaining'}
                         </p>
                     )}
-                    {access.tier === null && <p className={styles.muted}>Register an Iron Bro to see its access mode.</p>}
+                    {access.tier === null && (
+                        <p className={styles.muted}>Register an Iron Bro to see its access mode.</p>
+                    )}
                 </section>
                 <section className={styles.overviewCard} aria-label="Superuser mode">
                     <h2>Superuser Mode</h2>
-                    <p className={styles.muted}>Allows sensitive account operations, including password and API key changes, after email verification.</p>
+                    <p className={styles.muted}>
+                        Allows sensitive account operations, including password and API key changes, after email
+                        verification.
+                    </p>
                     {elevated ? (
                         <>
                             <p className={styles.overviewTimer} role="status">
                                 Active · {timeLabel(superuserRemaining ?? 0)} remaining
                             </p>
-                            <button type="button" className={styles.button + ' ' + styles.buttonDanger} disabled={busy} onClick={() => void revoke()}>
+                            <button
+                                type="button"
+                                className={styles.button + ' ' + styles.buttonDanger}
+                                disabled={busy}
+                                onClick={() => void revoke()}
+                            >
                                 Revoke
                             </button>
                         </>
                     ) : (
                         <>
                             <p className={styles.muted}>Inactive · requires an email code</p>
-                            <button type="button" className={styles.button} disabled={busy} onClick={() => void enable()}>
+                            <button
+                                type="button"
+                                className={styles.button}
+                                disabled={busy}
+                                onClick={() => void enable()}
+                            >
                                 {busy ? 'Sending…' : 'Enable'}
                             </button>
                         </>
                     )}
-                    {error && !challenge && <p role="alert" className={styles.error}>{error}</p>}
-                    {message && <p role="status" className={styles.success}>{message}</p>}
+                    {error && !challenge && (
+                        <p role="alert" className={styles.error}>
+                            {error}
+                        </p>
+                    )}
+                    {message && (
+                        <p role="status" className={styles.success}>
+                            {message}
+                        </p>
+                    )}
                 </section>
             </div>
             <ModalDialog
@@ -205,12 +234,21 @@ export function AccountOverview({ initial }: { initial: AccountAccess }) {
                             required
                         />
                     </label>
-                    {error && <p role="alert" className={styles.error}>{error}</p>}
+                    {error && (
+                        <p role="alert" className={styles.error}>
+                            {error}
+                        </p>
+                    )}
                     <div className={styles.actions}>
                         <button type="submit" className={styles.button} disabled={busy || !/^[0-9]{8}$/.test(code)}>
                             {busy ? 'Verifying…' : 'Enable'}
                         </button>
-                        <button type="button" className={styles.button + ' ' + styles.buttonSecondary} disabled={busy} onClick={() => dialogRef.current?.close()}>
+                        <button
+                            type="button"
+                            className={styles.button + ' ' + styles.buttonSecondary}
+                            disabled={busy}
+                            onClick={() => dialogRef.current?.close()}
+                        >
                             Cancel
                         </button>
                     </div>

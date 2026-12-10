@@ -295,13 +295,15 @@ export async function revokeOwnerSuperuser(raw: string) {
         const [session] = await tx
             .select({ id: MeatbagSessions_Table.id })
             .from(MeatbagSessions_Table)
-            .where(and(
-                eq(MeatbagSessions_Table.id, principal.sessionId),
-                eq(MeatbagSessions_Table.meatbagId, principal.meatbagId),
-                eq(MeatbagSessions_Table.tokenHash, digest(raw)),
-                isNull(MeatbagSessions_Table.revokedAt),
-                gt(MeatbagSessions_Table.expiresAt, now),
-            ))
+            .where(
+                and(
+                    eq(MeatbagSessions_Table.id, principal.sessionId),
+                    eq(MeatbagSessions_Table.meatbagId, principal.meatbagId),
+                    eq(MeatbagSessions_Table.tokenHash, digest(raw)),
+                    isNull(MeatbagSessions_Table.revokedAt),
+                    gt(MeatbagSessions_Table.expiresAt, now),
+                ),
+            )
             .for('update')
             .limit(1);
         if (!session) throw forbidden();

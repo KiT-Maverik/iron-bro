@@ -32,19 +32,23 @@ const metadata = z.object({
         }),
     ),
 });
-const accessResponseSchema = z.object({
-    tier: z.enum(['the-high-ground', 'ainakin-slopwalker']).nullable(),
-    restrictionExpiresAt: z.iso.datetime().nullable(),
-    superuserExpiresAt: z.iso.datetime().nullable(),
-}).strict();
+const accessResponseSchema = z
+    .object({
+        tier: z.enum(['the-high-ground', 'ainakin-slopwalker']).nullable(),
+        restrictionExpiresAt: z.iso.datetime().nullable(),
+        superuserExpiresAt: z.iso.datetime().nullable(),
+    })
+    .strict();
 
-const querySchema = z.object({
-    ironbroId: uuid.optional(),
-    cursor: uuid.optional(),
-    status: z.enum(['open', 'completed', 'cancelled']).optional(),
-    sortBy: z.enum(['created', 'name']).optional(),
-    order: z.enum(['asc', 'desc']).optional(),
-}).strict();
+const querySchema = z
+    .object({
+        ironbroId: uuid.optional(),
+        cursor: uuid.optional(),
+        status: z.enum(['open', 'completed', 'cancelled']).optional(),
+        sortBy: z.enum(['created', 'name']).optional(),
+        order: z.enum(['asc', 'desc']).optional(),
+    })
+    .strict();
 const resourceNames = new Set(['ironbros', 'reviews', 'keys', 'access']);
 
 /** Exact NextRequest -> NextResponse code path shared by production route and tests. */
@@ -58,8 +62,15 @@ export async function handleAccountRead(
     const token = request.cookies.get(deps.ownerCookie)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
     const input = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
-    if (!input.success || (resource !== 'reviews' &&
-        (input.data.cursor || input.data.status || input.data.sortBy || input.data.order || (resource === 'access' && input.data.ironbroId))))
+    if (
+        !input.success ||
+        (resource !== 'reviews' &&
+            (input.data.cursor ||
+                input.data.status ||
+                input.data.sortBy ||
+                input.data.order ||
+                (resource === 'access' && input.data.ironbroId)))
+    )
         return json({ code: 'INVALID_ARGUMENTS' }, 400);
     const query = new URLSearchParams(input.data as Record<string, string>);
     try {
@@ -82,7 +93,13 @@ export async function handleAccountRead(
         const untrusted: unknown = await response.json();
         // In particular, metadata responses can NEVER pass an upstream raw key
         // or digest to the browser, even if a backend regression adds a field.
-        return json(resource === 'keys' ? metadata.parse(untrusted) : resource === 'access' ? accessResponseSchema.parse(untrusted) : (untrusted as Record<string, unknown>));
+        return json(
+            resource === 'keys'
+                ? metadata.parse(untrusted)
+                : resource === 'access'
+                  ? accessResponseSchema.parse(untrusted)
+                  : (untrusted as Record<string, unknown>),
+        );
     } catch {
         return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
     }
@@ -137,7 +154,6 @@ export async function handleAccountMutation(
         return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
     }
 }
-
 
 const profileUpdateSchema = z
     .object({
