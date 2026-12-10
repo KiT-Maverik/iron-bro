@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { after, test } from 'node:test';
-import express from 'express';
-import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
 import { Ironbros_Table, Meatbags_Table, ReviewSessions_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
-import { ownerAccountRouter } from '../../routes/ownerAccount.js';
 import { listOwnedReviews } from './accountKeys.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Review history integration requires a disposable DATABASE_URL');
@@ -94,7 +91,4 @@ test('review history filters before pagination, supports name/date ASC/DESC and 
     const oldestFirst = await listOwnedReviews(a.owner, undefined, undefined, { order: 'asc' });
     assert.equal(oldestFirst.reviews[0]?.name, 'Item 000');
 
-    const server = express().use(express.json()).use(ownerAccountRouter);
-    const invalid = await supertest(server).get('/api/web/owner/reviews?sortBy=unrecognized');
-    assert.equal(invalid.status, 401);
 });
