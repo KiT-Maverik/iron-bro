@@ -140,7 +140,16 @@ async function ownerAction(action: string, values: Record<string, string> = {}) 
 }
 
 /** One OTP modal per signed-in account layout; all callers pass only typed scope preselection. */
-export function SuperuserProvider({ initial, children }: { initial: AccountAccess; children: ReactNode }) {
+export function SuperuserProvider({
+    initial,
+    children,
+    previewMode = false,
+}: {
+    initial: AccountAccess;
+    children: ReactNode;
+    /** TEMPORARY: non-production review settings UI exercise; never grants backend privileges. */
+    previewMode?: boolean;
+}) {
     const router = useRouter();
     const dialogRef = useRef<HTMLDialogElement>(null);
     const submitting = useRef(false);
@@ -155,6 +164,36 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
     const { error: modalError, setError: setModalError, errorClosing, setErrorClosing: setModalErrorClosing, errorLocked: modalErrorLocked } = useModalError();
 
     useEffect(() => {
+        if (!previewMode) return;
+        // TEMPORARY: restore only the simulated five-minute grant on preview reload.
+        const frame = window.requestAnimationFrame(() => {
+            try {
+                const stored = window.sessionStorage.getItem('ironbro:preview-superuser:v1');
+                if (!stored) return;
+                const record = JSON.parse(stored) as { expiresAt?: string; scopes?: unknown };
+                const expiry = Date.parse(record.expiresAt ?? '');
+                if (expiry <= Date.now() || !Number.isFinite(expiry)) {
+                    window.sessionStorage.removeItem('ironbro:preview-superuser:v1');
+                    return;
+                }
+                const scopes = Array.isArray(record.scopes)
+                    ? ownerSuperuserScopes.filter((scope) => record.scopes?.includes(scope))
+                    : [];
+                if (scopes.length) {
+                    setAccess((previous) => ({
+                        ...previous,
+                        superuserExpiresAt: new Date(expiry).toISOString(),
+                        superuserScopes: scopes,
+                    }));
+                }
+            } catch {
+                // Storage is optional for the visual test.
+            }
+        });
+        return () => window.cancelAnimationFrame(frame);
+    }, [previewMode]);
+
+    useEffect(() => {
         const initialTick = window.setTimeout(() => setNow(Date.now()), 0);
         const timer = window.setInterval(() => setNow(Date.now()), 1000);
         return () => {
@@ -164,6 +203,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
     }, []);
 
     async function refreshAccess() {
+        if (previewMode) return; // TEMPORARY: do not contact the owner API.
         try {
             const response = await fetch('/api/account/access', { credentials: 'same-origin', cache: 'no-store' });
             if (response.ok) {
@@ -202,6 +242,11 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
         setModalError('');
         setModalErrorClosing(false);
         try {
+            if (previewMode) {
+                setChallenge('preview-challenge');
+                setCode('');
+                return;
+            }
             const result = await ownerAction('stepup-start', { scopes: JSON.stringify(selectedScopes) });
             if (!result.ok || typeof result.body.challengeId !== 'string') throw new Error('start failed');
             setChallenge(result.body.challengeId);
@@ -221,6 +266,32 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
         setModalError('');
         setModalErrorClosing(false);
         try {
+            if (previewMode) {
+                // TEMPORARY UI mock only; never call the real OTP endpoints.
+                if (code !== '12345678') {
+                    setModalError('invalid or expired code. Please try again.');
+                    return;
+                }
+                const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
+                const scopes = [...selectedScopes];
+                setAccess((previous) => ({
+                    ...previous,
+                    superuserExpiresAt: expiresAt,
+                    superuserScopes: scopes,
+                }));
+                try {
+                    window.sessionStorage.setItem('ironbro:preview-superuser:v1', JSON.stringify({ expiresAt, scopes }));
+                } catch {
+                    // Storage is optional for the visual test.
+                }
+                const onSuccess = pendingReviewAction.current?.onSuccess;
+                pendingReviewAction.current = null;
+                dialogRef.current?.close();
+                setChallenge(null);
+                setCode('');
+                onSuccess?.();
+                return;
+            }
             const result = await ownerAction('stepup-complete', { challengeId: challenge, code });
             if (!result.ok) {
                 setModalError('invalid or expired code. Please try again.');
@@ -248,6 +319,15 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
         setBusy(true);
         setError(null);
         try {
+            if (previewMode) {
+                try {
+                    window.sessionStorage.removeItem('ironbro:preview-superuser:v1');
+                } catch {
+                    // In-memory revocation still works.
+                }
+                setAccess((previous) => ({ ...previous, superuserExpiresAt: null, superuserScopes: [] }));
+                return;
+            }
             const result = await ownerAction('stepup-revoke');
             if (!result.ok) throw new Error('revoke failed');
             setAccess((previous) => ({ ...previous, superuserExpiresAt: null, superuserScopes: [] }));
