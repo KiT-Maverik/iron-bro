@@ -45,7 +45,7 @@ export function AccountOverview() {
                 <div className={styles.overviewCardHeading}>
                     <h2>Superuser Mode</h2>
                     <Chip variant={displayEnabled ? 'highlighted' : 'standard'} tone={displayEnabled ? 'positive' : 'neutral'}>
-                        {previewOnly ? 'Preview enabled' : elevated ? 'Enabled' : 'Disabled'}
+                        {displayEnabled ? 'Enabled' : 'Disabled'}
                     </Chip>
                     <div className={styles.overviewHeaderAction}>
                         {displayEnabled ? (
@@ -74,12 +74,11 @@ export function AccountOverview() {
                             {countdownLabel(displayRemaining ?? 0)} remaining
                         </p>
                         <p className={styles.muted}>
-                            {previewOnly ? 'Selected for preview: ' : 'Allowed: '}
+                            Allowed: 
                             {displayScopes.map((scope) => superuserScopeLabels[scope]).join(', ')}
                         </p>
                     </>
                 )}
-                {previewOnly && <p role="status" className={styles.muted}>Local UI preview only. Sensitive operations remain locked.</p>}
                 {error && <p role="alert" className={styles.error}>{error}</p>}
                 {message && <p role="status" className={styles.success}>{message}</p>}
             </section>
