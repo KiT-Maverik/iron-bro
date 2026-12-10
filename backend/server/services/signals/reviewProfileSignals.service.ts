@@ -1,7 +1,5 @@
 import { and, asc, count, eq, sql } from 'drizzle-orm';
-import { z } from 'zod';
 import {
-    PrivateSignalSets_Table,
     ReviewProfiles_Table,
     SignalSets_Table,
     Signals_Table,
@@ -80,30 +78,17 @@ export async function listReviewProfileSignals(
                         'Choose signalId, category, area, setId or a profile with stack filters',
                     );
 
-                let privateSetId: string | null = null;
                 if (effective.setId) {
-                    const [publicSet] = await tx
-                        .select({ id: SignalSets_Table.id })
-                        .from(SignalSets_Table)
+                    const [set] = await tx.select({
+                        id: SignalSets_Table.id,
+                        visibility: SignalSets_Table.visibility,
+                        ownerUserId: SignalSets_Table.ownerUserId,
+                    }).from(SignalSets_Table)
                         .where(eq(SignalSets_Table.id, effective.setId))
                         .limit(1);
-                    if (!publicSet) {
-                        if (!z.uuid().safeParse(effective.setId).success)
-                            throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                        const [privateSet] = await tx
-                            .select({ id: PrivateSignalSets_Table.id })
-                            .from(PrivateSignalSets_Table)
-                            .where(
-                                and(
-                                    eq(PrivateSignalSets_Table.id, effective.setId),
-                                    eq(PrivateSignalSets_Table.userId, userId),
-                                ),
-                            )
-                            .limit(1);
-                        if (!privateSet) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                        verifySavedProfileAccess();
-                        privateSetId = privateSet.id;
-                    }
+                    if (!set || (set.visibility === 'private' && set.ownerUserId !== userId))
+                        throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+                    if (set.visibility === 'private') verifySavedProfileAccess();
                 }
 
                 const thresholds = access.capabilities['signals:use-thresholds']
@@ -116,7 +101,7 @@ export async function listReviewProfileSignals(
                 };
                 const after = readSignalCursor(filters);
                 const predicates = [
-                    ...buildSignalPredicates(effective, privateSetId),
+                    ...buildSignalPredicates(effective),
                     ...buildThresholdPredicates(thresholds?.rules ?? []),
                 ];
                 const [totals] = await tx
