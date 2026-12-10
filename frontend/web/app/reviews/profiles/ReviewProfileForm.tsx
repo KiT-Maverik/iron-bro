@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { signalConstraints, reviewBatchSizes, defaultReviewBatchSize } from '@iron-bro/db/safe';
 import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
+import { categoryLabel, areaLabel } from '../../signals/_utils/categoryLabel';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
 import styles from '../reviews.module.css';
@@ -57,7 +58,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                 <option value="">Inherit request choice / any</option>
                                 {signalConstraints.category.enum.map((cat) => (
                                     <option key={cat} value={cat}>
-                                        {cat}
+                                        {categoryLabel(cat)}
                                     </option>
                                 ))}
                             </select>
@@ -68,7 +69,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                 <option value="">Any area</option>
                                 {signalConstraints.areas.items.enum.map((area) => (
                                     <option key={area} value={area}>
-                                        {area}
+                                        {areaLabel(area)}
                                     </option>
                                 ))}
                             </select>
