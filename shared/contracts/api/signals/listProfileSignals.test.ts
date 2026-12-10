@@ -12,6 +12,12 @@ test('authenticated profile index accepts typed profile/XOR filters without deli
         }).success,
         true,
     );
+    for (const size of [10, 20, 30, 40, 50]) {
+        assert.equal(SearchReviewProfileSignals_Input_Schema.safeParse({ reviewProfileId: profile, size }).success, true);
+    }
+    for (const size of [1, 8, 11, 25, 51, '10']) {
+        assert.equal(SearchReviewProfileSignals_Input_Schema.safeParse({ reviewProfileId: profile, size }).success, false);
+    }
     assert.equal(SearchReviewProfileSignals_Input_Schema.safeParse({ reviewProfileId: 'bad' }).success, false);
     assert.equal(
         SearchReviewProfileSignals_Input_Schema.safeParse({ reviewProfileId: profile, userId: profile }).success,
