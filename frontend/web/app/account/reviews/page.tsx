@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { EmptyState } from '../../_components/EmptyState';
+import { PageControls } from '../../_components/PageControls';
 import { ReviewHistoryControls } from './ReviewHistoryControls';
 import {
     nextReviewHistoryPage,
@@ -37,11 +38,10 @@ export default async function AccountReviewsPage({ searchParams }: { searchParam
     const hasNext = Boolean(result.nextCursor);
 
     return (
-        <section className={styles.panel}>
-            <div className={historyStyles.header}>
-                <h2>Review history</h2>
-                <ReviewHistoryControls status={state.status} sortBy={state.sortBy} order={state.order} />
-            </div>
+        <>
+            <PageControls
+                left={<ReviewHistoryControls status={state.status} sortBy={state.sortBy} order={state.order} />}
+            />
             {result.reviews.length ? (
                 <ul className={styles.list}>
                     {result.reviews.map((review) => (
@@ -66,6 +66,11 @@ export default async function AccountReviewsPage({ searchParams }: { searchParam
                         : state.status === 'completed' ? 'No completed reviews'
                         : state.status === 'cancelled' ? 'No cancelled reviews'
                         : state.status === 'open' ? 'No open reviews' : 'No reviews yet'}
+                    description={
+                        !hasPrevious && state.status === 'all'
+                            ? 'Once you and your AI agent complete a code review, it will appear here.'
+                            : undefined
+                    }
                 />
             )}
             {(hasPrevious || hasNext) && (
@@ -83,6 +88,6 @@ export default async function AccountReviewsPage({ searchParams }: { searchParam
                     )}
                 </nav>
             )}
-        </section>
+        </>
     );
 }
