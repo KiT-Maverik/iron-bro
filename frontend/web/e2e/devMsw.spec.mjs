@@ -38,7 +38,8 @@ test('dev MSW permits safeguards Apply after scoped confirmation', async ({ page
     });
     const category = card.getByRole('switch', { name: 'CDQ Code Quality' });
     await expect(category).not.toBeChecked();
-    await category.check();
+    for (const candidate of await card.getByRole('group', { name: 'Finding category safeguards' }).getByRole('switch').all())
+        await expect(candidate).toBeDisabled();
     await expect(card.getByRole('button', { name: 'Apply' })).toBeDisabled();
 
     await card.getByRole('button', { name: 'Unlock' }).click();
@@ -48,6 +49,8 @@ test('dev MSW permits safeguards Apply after scoped confirmation', async ({ page
     await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
     await modal.getByRole('button', { name: 'Enable for 5 minutes' }).click();
     await expect(modal).not.toBeVisible();
+    await expect(category).toBeEnabled();
+    await category.check();
     await card.getByRole('button', { name: 'Apply' }).click();
     await expect(card.getByText('Safeguards updated')).toBeVisible();
 
