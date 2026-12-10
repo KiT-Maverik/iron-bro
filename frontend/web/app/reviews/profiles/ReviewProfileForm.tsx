@@ -4,6 +4,8 @@ import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
 import { categoryLabel, areaLabel } from '../../signals/_utils/categoryLabel';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
+import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
+import { ReviewProfileTextField } from './ReviewProfileTextField';
 import styles from '../reviews.module.css';
 
 type ReviewProfile = z.output<typeof GetReviewProfiles_Output_Schema>['profiles'][number];
@@ -37,18 +39,14 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                 <input type="hidden" name="revision" value={selected.revision} />
                             </>
                         )}
+                        <ReviewProfileTextField key={`name-${selected?.id ?? 'new'}`} field="name" initialValue={selected?.name} />
+                        <ReviewProfileTextField
+                            key={`description-${selected?.id ?? 'new'}`}
+                            field="description"
+                            initialValue={selected?.description}
+                        />
                         <label className={styles.field}>
-                            <span>
-                                Profile name <span className={styles.reviewProfileRequired} aria-hidden="true">*</span>
-                            </span>
-                            <input name="name" required maxLength={120} defaultValue={selected?.name ?? ''} />
-                        </label>
-                        <label className={styles.field}>
-                            Description
-                            <textarea name="description" maxLength={500} defaultValue={selected?.description ?? ''} />
-                        </label>
-                        <label className={styles.field}>
-                            Problem category
+                            <FieldLabelHeader label="Problem category" />
                             <select name="category" defaultValue={config?.category ?? ''}>
                                 <option value="">Inherit request choice / any</option>
                                 {signalConstraints.category.enum.map((cat) => (
@@ -59,7 +57,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                             </select>
                         </label>
                         <label className={styles.field}>
-                            Review area
+                            <FieldLabelHeader label="Review area" />
                             <select name="area" defaultValue={config?.area ?? ''}>
                                 <option value="">Any area</option>
                                 {signalConstraints.areas.items.enum.map((area) => (
@@ -70,11 +68,11 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                             </select>
                         </label>
                         <label className={styles.field}>
-                            Set ID (curated or owned private)
+                            <FieldLabelHeader label="Set ID (curated or owned private)" />
                             <input name="setId" maxLength={128} defaultValue={config?.setId ?? ''} />
                         </label>
                         <label className={styles.field}>
-                            Architecture styles (comma-separated)
+                            <FieldLabelHeader label="Architecture styles (comma-separated)" />
                             <input name="architectureStyles" defaultValue={arrayText(config?.architectureStyles)} />
                         </label>
                         <section className={styles.reviewProfileSection} aria-labelledby="technology-context-heading">
@@ -86,7 +84,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                             <div className={styles.reviewProfileFields}>
                                 {facets.map(({ key, label }) => (
                                     <label className={styles.field} key={key}>
-                                        {label}
+                                        <FieldLabelHeader label={label} />
                                         <input name={key} defaultValue={arrayText(config?.projectContext?.[key])} />
                                     </label>
                                 ))}
@@ -96,7 +94,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                             <h2 id="signal-sampling-heading">Signal sampling</h2>
                             <div className={`${styles.reviewProfileFields} ${styles.reviewProfileSamplingFields}`}>
                                 <label className={styles.field}>
-                                    Default sampling strategy
+                                    <FieldLabelHeader label="Default sampling strategy" />
                                     <select name="defaultMode" defaultValue={config?.defaultMode ?? ''}>
                                         <option value="">Unspecified</option>
                                         {['random', 'balanced', 'unexplored', 'regression'].map((mode) => (
@@ -107,7 +105,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                     </select>
                                 </label>
                                 <label className={styles.field}>
-                                    Default batch size
+                                    <FieldLabelHeader label="Default batch size" />
                                     <select name="defaultBatchSize" defaultValue={config?.defaultBatchSize ?? defaultReviewBatchSize}>
                                         {reviewBatchSizes.map((size) => (
                                             <option key={size} value={size}>
