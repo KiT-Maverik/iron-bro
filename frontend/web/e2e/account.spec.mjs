@@ -207,10 +207,15 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await page.getByRole('button', { name: 'Enable', exact: true }).click();
     const modal = page.getByRole('dialog', { name: 'Enable superuser' });
     await expect(modal).toBeVisible();
+    await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
+    await modal.getByRole('switch', { name: 'Change password' }).check();
+    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
+    await modal.getByRole('button', { name: 'Send confirmation code' }).click();
     await modal.getByLabel('Confirmation code').fill('12345678');
     await modal.getByRole('button', { name: 'Enable', exact: true }).click();
     await expect(modal).not.toBeVisible();
     await expect(page.getByText(/Active · .* remaining/)).toBeVisible();
+    await expect(page.getByText('Allowed: Change password')).toBeVisible();
     expect((await stats(request)).stepup).toBe(1);
     await page.getByRole('button', { name: 'Revoke', exact: true }).click();
     await expect(page.getByText('Inactive · requires an email code')).toBeVisible();
