@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { signalConstraints, safeDisplayNamePattern } from '@iron-bro/db/safe';
 import { McpProjectContext_Schema } from './common';
+import { ReviewBatchSize_Schema } from './reviewBatchSize';
 
 export const SamplingMode_Schema = z.enum(['random', 'balanced', 'unexplored', 'regression']);
 
@@ -29,7 +30,10 @@ export const ReviewProfileConfig_Schema = z
             .min(1)
             .max(10)
             .optional()
-            .describe('Default requested batch size; an explicit request size replaces it.'),
+            .describe('Legacy default page size (1–10) for get_signals; distinct from review batch size.'),
+        defaultBatchSize: ReviewBatchSize_Schema.optional().describe(
+            'Default checks per start_review batch (10, 20, 30, 40 or 50); explicit batchSize overrides it.',
+        ),
     })
     .strict()
     .describe('Private, partial reusable Review Profile filter defaults. No repository or source content.');
