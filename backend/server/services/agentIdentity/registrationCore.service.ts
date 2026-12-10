@@ -18,6 +18,8 @@ import {
     RegistrationFunnelDaily_Table,
     RegistrationUsedXPosts_Table,
     Users_Table,
+    ironbroProfileConstraints,
+    reservedIronbroUsernames,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
@@ -38,9 +40,20 @@ const signupInput = z
         username: z
             .string()
             .trim()
-            .regex(/^[a-z][a-z0-9-]{2,63}$/),
-        displayName: z.string().trim().min(2).max(64),
-        bio: z.string().trim().max(500).optional(),
+            .min(ironbroProfileConstraints.username.minLength)
+            .max(ironbroProfileConstraints.username.maxLength)
+            .regex(ironbroProfileConstraints.username.regex),
+        displayName: z
+            .string()
+            .trim()
+            .min(ironbroProfileConstraints.displayName.minLength)
+            .max(ironbroProfileConstraints.displayName.maxLength),
+        bio: z
+            .string()
+            .trim()
+            .min(ironbroProfileConstraints.bio.minLength)
+            .max(ironbroProfileConstraints.bio.maxLength)
+            .optional(),
         source: z.enum(['web', 'mcp']),
         email: z
             .email()
@@ -264,7 +277,7 @@ export async function createRegistration(raw: unknown) {
         throw new McpHttpError(503, 'REGISTRATION_DISABLED', 'Agent registration is disabled');
     secretKey();
     const input = signupInput.parse(raw);
-    if (['admin', 'api', 'system', 'support', 'ironbro'].includes(input.username))
+    if (reservedIronbroUsernames.some((reserved) => reserved === input.username))
         throw new McpHttpError(400, 'RESERVED_USERNAME', 'Username is reserved');
     return db.transaction(async (tx) => {
         const replay = await claimReplay(tx, 'create', input.idempotencyKey, {
