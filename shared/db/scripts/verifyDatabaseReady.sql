@@ -68,6 +68,30 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'Prelaunch review contract incomplete; apply migrateRemovePrelaunchLegacy.sql';
     END IF;
+    -- Review Profile column and owner-bound membership upgrade must be complete.
+    IF to_regclass('review_profile_sets') IS NULL
+      OR EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('review_profiles')
+           AND attname='config' AND attnum>0 AND NOT attisdropped)
+      OR (SELECT count(*) FROM pg_attribute WHERE attrelid=to_regclass('review_profiles')
+           AND attname IN ('categories','areas','architecture_styles','languages','frameworks',
+                'runtimes','ecosystems','tools','agent_environments')
+           AND attnum>0 AND NOT attisdropped AND attnotnull AND attndims=1) <> 9
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('review_profiles')
+           AND attname='categories' AND atttypid=to_regtype('signal_primary_category[]') AND attnotnull)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('review_profiles')
+           AND attname='areas' AND atttypid=to_regtype('signal_area[]') AND attnotnull)
+      OR (SELECT count(*) FROM pg_attribute WHERE attrelid=to_regclass('review_profiles')
+           AND attname IN ('default_mode','default_batch_size')
+           AND attnum>0 AND NOT attisdropped) <> 2
+      OR (SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('review_profile_sets')
+           AND conname IN ('review_profile_sets_one_target','review_profile_sets_owner_profile_fk',
+                'review_profile_sets_owner_private_fk') AND convalidated) <> 3
+      OR (SELECT count(*) FROM pg_index WHERE indexrelid IN (
+           to_regclass('review_profile_sets_public_uq'),to_regclass('review_profile_sets_private_uq'))
+           AND indisunique AND indisvalid AND indisready) <> 2
+    THEN
+        RAISE EXCEPTION 'Review Profile relational schema incomplete: apply migrateReviewProfileRelationalFilters.sql';
+    END IF;
     -- Every delivery must have exactly one session-owned account identity.
     IF EXISTS (
         SELECT 1 FROM pg_attribute a
