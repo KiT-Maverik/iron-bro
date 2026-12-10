@@ -236,12 +236,6 @@
 .profileDialog .profileAliasField input {
     padding-left: 32px;
 }
-.profileDialogActions {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 10px;
-}
 @media (max-width: 760px) {
     .main {
         padding-top: 28px;
