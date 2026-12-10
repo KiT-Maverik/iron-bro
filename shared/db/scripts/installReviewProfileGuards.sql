@@ -10,7 +10,7 @@ BEGIN
     IF coalesce(array_ndims(NEW.categories), 1) > 1
       OR cardinality(NEW.categories) > cardinality(enum_range(NULL::signal_primary_category))
       OR array_position(NEW.categories, NULL) IS NOT NULL
-      OR (SELECT count(DISTINCT value) FROM unnest(NEW.categories) value) <> cardinality(NEW.categories)
+      OR (SELECT count(DISTINCT value) FROM unnest(NEW.categories) AS category(value)) <> cardinality(NEW.categories)
     THEN
         RAISE EXCEPTION 'Invalid Review Profile categories'
             USING ERRCODE = '23514', CONSTRAINT = 'review_profiles_categories_valid';
@@ -18,7 +18,7 @@ BEGIN
     IF coalesce(array_ndims(NEW.areas), 1) > 1
       OR cardinality(NEW.areas) > cardinality(enum_range(NULL::signal_area))
       OR array_position(NEW.areas, NULL) IS NOT NULL
-      OR (SELECT count(DISTINCT value) FROM unnest(NEW.areas) value) <> cardinality(NEW.areas)
+      OR (SELECT count(DISTINCT value) FROM unnest(NEW.areas) AS area(value)) <> cardinality(NEW.areas)
     THEN
         RAISE EXCEPTION 'Invalid Review Profile areas'
             USING ERRCODE = '23514', CONSTRAINT = 'review_profiles_areas_valid';
@@ -41,9 +41,9 @@ BEGIN
         IF coalesce(array_ndims(vals), 1) > 1
           OR cardinality(vals) > max_items
           OR array_position(vals, NULL) IS NOT NULL
-          OR EXISTS (SELECT 1 FROM unnest(vals) value
+          OR EXISTS (SELECT 1 FROM unnest(vals) AS facet(value)
                       WHERE length(btrim(value)) < 1 OR length(value) > 128)
-          OR (SELECT count(DISTINCT value) FROM unnest(vals) value) <> cardinality(vals)
+          OR (SELECT count(DISTINCT value) FROM unnest(vals) AS facet(value)) <> cardinality(vals)
         THEN
             RAISE EXCEPTION 'Invalid Review Profile facet %', facet_name
                 USING ERRCODE = '23514', CONSTRAINT = 'review_profiles_facets_valid';
