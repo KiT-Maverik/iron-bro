@@ -69,6 +69,7 @@ export function DiscussionCommentActions({
                 )}
                 <button
                     type="button"
+                    className={styles.replyAction}
                     disabled={busy}
                     onClick={() => {
                         if (authenticated) handlers.reply(comment);

@@ -17,6 +17,7 @@ import { createDiscussionDemo, withDemoInteractions } from './discussionDemo';
 import { DiscussionSidebar } from './DiscussionSidebar';
 import { DiscussionCommentList } from './DiscussionCommentList';
 import { DiscussionComposer } from './DiscussionComposer';
+import { DiscussionComposerDialog } from './DiscussionComposerDialog';
 import { DiscussionDeleteDialog } from './DiscussionDeleteDialog';
 import catalogStyles from '../signals.module.css';
 import styles from './SignalDiscussions.module.css';
@@ -393,7 +394,7 @@ export function SignalDiscussions({
                         </button>
                     </div>
                 )}
-                {actionError && (
+                {actionError && !composerOpen && (
                     <p role="alert" className={styles.error}>
                         {actionError}
                     </p>
@@ -414,7 +415,13 @@ export function SignalDiscussions({
                         onLoadMore={() => void loadMore()}
                     />
                 )}
-                {composerOpen && (
+            </div>
+            {composerOpen && (
+                <DiscussionComposerDialog
+                    label={replyTo ? 'Reply to discussion comment' : 'Write a discussion comment'}
+                    busy={busy}
+                    onClose={clearDraft}
+                >
                     <DiscussionComposer
                         authenticated={authenticated}
                         replyTo={replyTo}
@@ -448,8 +455,13 @@ export function SignalDiscussions({
                             setIntentKey(crypto.randomUUID());
                         }}
                     />
-                )}
-            </div>
+                    {actionError && (
+                        <p role="alert" className={styles.error}>
+                            {actionError}
+                        </p>
+                    )}
+                </DiscussionComposerDialog>
+            )}
             {pendingDelete && (
                 <DiscussionDeleteDialog
                     comment={pendingDelete}
