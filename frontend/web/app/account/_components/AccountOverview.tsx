@@ -45,7 +45,11 @@ export function AccountOverview() {
                 <div className={styles.overviewCardHeading}>
                     <h2>Superuser Mode</h2>
                     <Chip variant={displayEnabled ? 'highlighted' : 'standard'} tone={displayEnabled ? 'positive' : 'neutral'}>
-                        {displayEnabled ? compactCountdownLabel(displayRemaining ?? 0) : 'Disabled'}
+                        {displayEnabled ? (
+                            <span className={styles.superuserCountdown} role="timer" aria-label="Superuser time remaining">
+                                {compactCountdownLabel(displayRemaining ?? 0)}
+                            </span>
+                        ) : 'Disabled'}
                     </Chip>
                     <div className={styles.overviewHeaderAction}>
                         {displayEnabled ? (
