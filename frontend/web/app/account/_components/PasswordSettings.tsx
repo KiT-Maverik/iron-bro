@@ -1,10 +1,14 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSuperuser } from './SuperuserProvider';
+import { SuperuserTrigger } from './SuperuserTrigger';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 export function PasswordSettings({ email, hasPassword }: { email: string; hasPassword: boolean }) {
     const router = useRouter();
+    const { isAllowed, refreshAccess } = useSuperuser();
     const [passwordEnabled, setPasswordEnabled] = useState(hasPassword);
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
@@ -28,12 +32,13 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
                 body: new URLSearchParams(remove ? { removePassword: 'true' } : { password }),
             });
             if (!result.ok) {
-                setError(result.status === 403 ? 'Confirm your email above, then retry.' : 'Password update rejected.');
+                setError(result.status === 403 ? 'Unlock password changes and retry.' : 'Password update rejected.');
                 return;
             }
             setPassword('');
             setConfirmation('');
             setPasswordEnabled(!remove);
+            await refreshAccess();
             router.refresh();
             setMessage(
                 remove
@@ -91,16 +96,24 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
                         onChange={(event) => setConfirmation(event.target.value)}
                     />
                 </label>
-                <button className={styles.button} disabled={busy}>
-                    Save password
-                </button>
+                <div className={styles.actions}>
+                    <Button  disabled={busy || !isAllowed('password:change')}>
+                        Save password
+                    </Button>
+                    <SuperuserTrigger
+                        scopes={['password:change']}
+                        ariaLabel="Unlock password changes"
+                        disabled={busy}
+                        hideWhenAuthorized
+                    />
+                </div>
             </form>
             {passwordEnabled && (
                 <div className={styles.actions}>
-                    <button
+                    <Button
                         type="button"
-                        className={styles.button + ' ' + styles.buttonDanger}
-                        disabled={busy}
+                        variant="danger"
+                        disabled={busy || !isAllowed('password:change')}
                         onClick={() => {
                             if (window.confirm('Remove your password? Email OTP sign-in will remain available.')) {
                                 void updatePassword(true);
@@ -108,7 +121,13 @@ export function PasswordSettings({ email, hasPassword }: { email: string; hasPas
                         }}
                     >
                         Remove password
-                    </button>
+                    </Button>
+                    <SuperuserTrigger
+                        scopes={['password:change']}
+                        ariaLabel="Unlock password removal"
+                        disabled={busy}
+                        hideWhenAuthorized
+                    />
                 </div>
             )}
             {message && (

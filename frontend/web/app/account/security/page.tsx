@@ -1,5 +1,4 @@
 import { getOwner } from '../_lib/server';
-import { Stepup } from '../_components/Stepup';
 import { PasswordSettings } from '../_components/PasswordSettings';
 import styles from '../account.module.css';
 
@@ -19,7 +18,6 @@ export default async function AccountSecurityPage() {
                     owner sign-in and fresh email confirmation, never recovered from an old machine token.
                 </p>
             </section>
-            <Stepup />
             <PasswordSettings email={owner.email} hasPassword={owner.hasPassword} />
         </>
     );

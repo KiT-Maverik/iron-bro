@@ -2,6 +2,7 @@ import type { CatalogSortBy, CatalogSortOrder } from '@iron-bro/contracts/api';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
 import { FilterSelect } from './FilterSelect';
 import styles from '../signals.module.css';
+import { Button } from '../../_components/Button';
 
 type Props = {
     sortBy: CatalogSortBy;
@@ -52,9 +53,15 @@ export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange,
                 </button>
             </div>
             <div className={styles.sortActions}>
-                <button type="button" className={styles.applyFilters} disabled={applyDisabled} onClick={onApply}>
+                <Button
+                    variant="primary"
+                    type="button"
+                    className={styles.applyFilters}
+                    disabled={applyDisabled}
+                    onClick={onApply}
+                >
                     Apply
-                </button>
+                </Button>
             </div>
         </SidebarCard>
     );

@@ -1,0 +1,13 @@
+.dot {
+    display: inline-block;
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(194, 250, 137, 0.65);
+}
+
+.placeholder {
+    visibility: hidden;
+}

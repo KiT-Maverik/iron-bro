@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
 import { FilterSelect, type FilterOption } from './FilterSelect';
 import styles from '../signals.module.css';
+import { Button } from '../../_components/Button';
 
 /** Field identity is the URL query key; the card does not interpret its value. */
 export type FilterFieldConfig<Key extends string = string> = {
@@ -82,12 +83,24 @@ export function FiltersCard<Key extends string>({
                 </div>
             )}
             <div className={styles.filterActions}>
-                <button type="button" className={styles.applyFilters} disabled={applyDisabled} onClick={onApply}>
+                <Button
+                    variant="primary"
+                    type="button"
+                    className={styles.applyFilters}
+                    disabled={applyDisabled}
+                    onClick={onApply}
+                >
                     Apply
-                </button>
-                <button type="button" className={styles.clearFilters} disabled={clearDisabled} onClick={onClear}>
+                </Button>
+                <Button
+                    variant="secondary"
+                    type="button"
+                    className={styles.clearFilters}
+                    disabled={clearDisabled}
+                    onClick={onClear}
+                >
                     Clear
-                </button>
+                </Button>
             </div>
         </SidebarCard>
     );

@@ -58,3 +58,6 @@ export {
     SIGNAL_CONSENSUS_PRIOR,
     calculateConsensusScore,
 } from './signalScoring.js';
+
+export { ownerSuperuserScopes } from './ownerSuperuser.constraints.js';
+export type { OwnerSuperuserScope } from './ownerSuperuser.constraints.js';

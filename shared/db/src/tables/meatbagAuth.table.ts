@@ -1,6 +1,11 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Meatbags_Table, Ironbros_Table, AgentCredentials_Table } from './agentIdentity.table';
+import { ownerSuperuserScopes } from '../constants/ownerSuperuser.constraints.js';
+
+const knownSuperuserScopes = sql.raw(
+    'ARRAY[' + ownerSuperuserScopes.map((scope) => "'" + scope + "'").join(',') + ']::text[]',
+);
 
 /** Human ownership is rooted in one verified Meatbag, not an individual Iron Bro. */
 export const MeatbagPasswords_Table = pgTable(
@@ -26,6 +31,7 @@ export const MeatbagSessions_Table = pgTable(
         tokenHash: text('token_hash').notNull(),
         expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
         stepupAt: timestamp('stepup_at', { withTimezone: true }),
+        stepupScopes: text('stepup_scopes').array().notNull().default(sql`ARRAY[]::text[]`),
         revokedAt: timestamp('revoked_at', { withTimezone: true }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
@@ -33,6 +39,7 @@ export const MeatbagSessions_Table = pgTable(
         uniqueIndex('meatbag_sessions_hash_uq').on(t.tokenHash),
         index('meatbag_sessions_owner_idx').on(t.meatbagId),
         check('meatbag_sessions_hash_valid', sql`${t.tokenHash} ~ '^[a-f0-9]{64}$'`),
+        check('meatbag_sessions_stepup_scopes_valid', sql`${t.stepupScopes} <@ ${knownSuperuserScopes} AND (${t.stepupAt} IS NOT NULL OR cardinality(${t.stepupScopes}) = 0)`),
     ],
 );
 
@@ -45,6 +52,7 @@ export const MeatbagLoginOtps_Table = pgTable(
         meatbagId: uuid('meatbag_id').references(() => Meatbags_Table.id, { onDelete: 'cascade' }),
         sessionId: uuid('session_id').references(() => MeatbagSessions_Table.id, { onDelete: 'cascade' }),
         purpose: text('purpose').notNull(),
+        scopes: text('scopes').array().notNull().default(sql`ARRAY[]::text[]`),
         otpHash: text('otp_hash').notNull(),
         expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
         attempts: integer('attempts').notNull().default(0),
@@ -57,6 +65,7 @@ export const MeatbagLoginOtps_Table = pgTable(
         check('meatbag_login_otps_otp_hash_valid', sql`${t.otpHash} ~ '^[a-f0-9]{64}$'`),
         check('meatbag_login_otps_attempts_valid', sql`${t.attempts} BETWEEN 0 AND 5`),
         check('meatbag_login_otps_purpose_valid', sql`${t.purpose} IN ('login', 'stepup')`),
+        check('meatbag_login_otps_scopes_valid', sql`${t.scopes} <@ ${knownSuperuserScopes} AND (${t.purpose} = 'stepup' OR cardinality(${t.scopes}) = 0)`),
     ],
 );
 

@@ -7,6 +7,7 @@ import { GetPrivateSets_Output_Schema } from '@iron-bro/contracts/mcp';
 import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
 import { savePrivateSet, deletePrivateSet } from '../actions';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Signal Sets — Iron Bro', robots: { index: false, follow: false } };
@@ -99,17 +100,15 @@ export default async function PrivateSetsPage({
                             Saving replaces the complete set membership. Only existing published signal IDs are
                             accepted. The set ID can be selected in an authorized High Ground review.
                         </p>
-                        <button type="submit" className={styles.button}>
-                            {selected ? 'Save revision' : 'Create signal set'}
-                        </button>
+                        <Button type="submit">{selected ? 'Save revision' : 'Create signal set'}</Button>
                     </form>
                 )}
                 {selected && canEdit && (
                     <form action={deletePrivateSet}>
                         <input type="hidden" name="setId" value={selected.id} />
-                        <button type="submit" className={`${styles.button} ${styles.secondary}`}>
+                        <Button type="submit" variant="secondary">
                             Delete this signal set
-                        </button>
+                        </Button>
                     </form>
                 )}
             </section>

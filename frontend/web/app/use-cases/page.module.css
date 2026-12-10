@@ -67,32 +67,10 @@
     flex: 1;
     min-width: 0;
 }
-.cardHeader > .tierFree,
-.cardHeader > .tierPremium {
+.cardHeader > .tierBadge {
     margin-left: auto;
-}
-.tierFree,
-.tierPremium {
-    display: inline-block;
-    flex-shrink: 0;
-    padding: 4px 8px;
-    border: 1px solid #527552;
-    border-radius: 4px;
-    font:
-        700 10px/1.3 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-}
-.tierFree {
-    color: #c2fa89;
-    border-color: #527552;
-}
-.tierPremium {
-    color: #f4d39a;
-    border-color: #98734b;
+    max-width: 165px;
+    white-space: normal;
 }
 .index {
     color: #c2fa89;
@@ -215,20 +193,12 @@
     }
 }
 
-/* Access categories are longer than the retired pricing badges. */
-.tierFree,
-.tierPremium {
-    white-space: normal;
-    text-align: center;
-    max-width: 165px;
-}
 @media (max-width: 600px) {
     .cardHeader {
         flex-direction: column;
         gap: 14px;
     }
-    .cardHeader > .tierFree,
-    .cardHeader > .tierPremium {
+    .cardHeader > .tierBadge {
         margin-left: 0;
     }
 }

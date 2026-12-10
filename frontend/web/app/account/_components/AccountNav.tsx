@@ -1,13 +1,17 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
+import { Button } from '../../_components/Button';
+import { GreenDot } from '../../_components/GreenDot';
+import { useOptionalSuperuser } from './SuperuserProvider';
 import styles from '../account.module.css';
 
 const groups = [
     {
         heading: 'My Account',
         links: [
-            ['/account/ironbros', 'My Iron Bro'],
+            ['/account', 'Overview'],
+            ['/account/my-iron-bro', 'My Iron Bro'],
             ['/reviews/sets', 'Signal Sets'],
             ['/account/api-keys', 'API Keys'],
             ['/account/security', 'Security'],
@@ -28,6 +32,7 @@ const groups = [
 ] as const;
 
 function isActive(path: string, href: string) {
+    if (href === '/account') return path === href;
     if (href === '/reviews') {
         return path === href ||
             /^\/reviews\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(path);
@@ -37,11 +42,21 @@ function isActive(path: string, href: string) {
 
 export function AccountNav() {
     const path = usePathname();
+    // Review pages share this sidebar without requiring the account-only Superuser provider.
+    const elevated = useOptionalSuperuser()?.elevated ?? false;
     return (
         <aside className={styles.sidebar}>
             {groups.map((group) => (
                 <SidebarCard key={group.heading}>
-                    <SidebarCardHeading>{group.heading}</SidebarCardHeading>
+                    <SidebarCardHeading>
+                        {group.heading === 'My Account' ? (
+                            <span className={styles.accountHeadingRow}>
+                                <GreenDot visible={false} />
+                                My Account
+                                <GreenDot visible={elevated} />
+                            </span>
+                        ) : group.heading}
+                    </SidebarCardHeading>
                     <SidebarCardDivider />
                     <nav className={styles.links} aria-label={group.heading}>
                         {group.links.map(([href, label]) => (
@@ -54,9 +69,9 @@ export function AccountNav() {
             ))}
             <SidebarCard>
                 <form method="post" action="/api/auth/logout">
-                    <button type="submit" className={styles.signout}>
+                    <Button type="submit" variant="ghost" className={styles.signout}>
                         Sign out
-                    </button>
+                    </Button>
                 </form>
             </SidebarCard>
         </aside>

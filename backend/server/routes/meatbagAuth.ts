@@ -1,10 +1,12 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { ownerSuperuserScopes } from '@iron-bro/db/safe';
 import {
     beginEmailLogin,
     changePassword,
     finishEmailOtp,
     ownerSnapshot,
+    revokeOwnerSuperuser,
     revokeSession,
     signInWithPassword,
     startEmailOtp,
@@ -13,7 +15,7 @@ import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import {
     getSessionBearer,
     requireHumanOwner,
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware,
     type HumanAuthenticatedRequest,
 } from './requireOwnerAuth.js';
 
@@ -28,6 +30,7 @@ const bodyEmail = z.object({ email }).strict();
 const bodyOtp = z.object({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
 const bodyPassword = z.object({ email, password: z.string().min(1).max(256) }).strict();
 const newPassword = z.object({ password: z.string().min(12).max(256).nullable() }).strict();
+const stepupStart = z.object({ scopes: z.array(z.enum(ownerSuperuserScopes)).min(1).max(ownerSuperuserScopes.length).refine((items) => new Set(items).size === items.length) }).strict();
 type Operation = (req: Request) => Promise<unknown>;
 
 function endpoint(operation: Operation) {
@@ -90,7 +93,7 @@ meatbagAuthRouter.post(
     endpoint(async (req) => {
         const human = (req as HumanAuthenticatedRequest).human!;
         const owner = await ownerSnapshot(human.meatbagId);
-        return startEmailOtp(owner.email, 'stepup', human);
+        return startEmailOtp(owner.email, 'stepup', human, stepupStart.parse(req.body).scopes);
     }),
 );
 meatbagAuthRouter.post(
@@ -102,9 +105,14 @@ meatbagAuthRouter.post(
     }),
 );
 meatbagAuthRouter.post(
+    '/api/web/owner/stepup/revoke',
+    requireHumanOwner,
+    endpoint((req) => revokeOwnerSuperuser(getSessionBearer(req))),
+);
+meatbagAuthRouter.post(
     '/api/web/owner/password',
     requireHumanOwner,
-    requireRecentOwnerStepupMiddleware,
+    requireOwnerSuperuserScopeMiddleware('password:change'),
     endpoint((req) => changePassword(getSessionBearer(req), newPassword.parse(req.body).password)),
 );
 meatbagAuthRouter.post(

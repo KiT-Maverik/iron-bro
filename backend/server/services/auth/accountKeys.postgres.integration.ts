@@ -46,13 +46,14 @@ async function makeIdentity() {
     created.push({ ownerId: owner.id, userId: user.id });
     return { ownerId: owner.id, userId: user.id };
 }
-async function makeSession(ownerId: string, recentlyVerified: boolean) {
+async function makeSession(ownerId: string, recentlyVerified: boolean, scopes: string[] = ['api-key:generate']) {
     const token = 'ibh_' + randomBytes(32).toString('base64url');
     await db.insert(MeatbagSessions_Table).values({
         meatbagId: ownerId,
         tokenHash: sha(token),
         expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
         stepupAt: recentlyVerified ? new Date() : null,
+        stepupScopes: recentlyVerified ? scopes : [],
     });
     return token;
 }
@@ -144,6 +145,12 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
         .set('authorization', 'Bearer ' + stale)
         .send(payload);
     assert.equal(forbidden.status, 403);
+    const passwordOnly = await makeSession(a.ownerId, true, ['password:change']);
+    const deniedScope = await supertest(server)
+        .post('/api/web/owner/keys/generate')
+        .set('authorization', 'Bearer ' + passwordOnly)
+        .send({ ironbroId: a.userId, idempotencyKey: randomUUID() });
+    assert.equal(deniedScope.status, 403, 'Email-verified password scope cannot generate API keys');
     const foreign = await makeIdentity();
     const foreignResult = await supertest(server)
         .post('/api/web/owner/keys/generate')

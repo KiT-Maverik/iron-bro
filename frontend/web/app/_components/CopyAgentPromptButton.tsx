@@ -7,6 +7,7 @@ import { usePromptCopyFeedback } from './usePromptCopyFeedback';
 
 import { buildAgentOnboardingPrompt } from '../../content/agentOnboardingPrompt';
 import styles from '../page.module.css';
+import { Button } from './Button';
 
 type CopyAction = {
     label: string;
@@ -52,14 +53,14 @@ export function CopyAgentPromptButton({ action, previewAction }: { action: CopyA
 
     return (
         <div className={styles.copyAction}>
-            <button type="button" className={styles.primary} onClick={() => void copyPrompt()}>
+            <Button variant="primary" type="button" className={styles.primary} onClick={() => copyPrompt()}>
                 <span>
                     {status === 'copied' ? action.copiedLabel : status === 'failed' ? action.failedLabel : action.label}
                 </span>
-            </button>
-            <button type="button" className={styles.secondaryPrompt} onClick={preview} aria-haspopup="dialog">
+            </Button>
+            <Button variant="ghost" type="button" className={styles.secondaryPrompt} onClick={preview} aria-haspopup="dialog">
                 {previewAction.label}
-            </button>
+            </Button>
 
             {manualPrompt && (
                 <div className={styles.copyFallback}>
@@ -86,7 +87,7 @@ export function CopyAgentPromptButton({ action, previewAction }: { action: CopyA
                 failedMessage={action.fallbackMessage}
                 copyButtonClassName={styles.primary}
                 status={status}
-                onCopy={() => void copyPrompt(previewPrompt)}
+                onCopy={() => copyPrompt(previewPrompt)}
             />
         </div>
     );

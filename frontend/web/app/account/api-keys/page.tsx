@@ -1,4 +1,3 @@
-import { Stepup } from '../_components/Stepup';
 import { KeyManager } from '../_components/KeyManager';
 import { keysSchema, ownedAgentsSchema, ownerData } from '../_lib/server';
 import styles from '../account.module.css';
@@ -18,7 +17,6 @@ export default async function ApiKeysPage() {
                     clients can connect; existing raw keys are never displayed.
                 </p>
             </header>
-            <Stepup />
             <KeyManager agent={accounts.ironbros[0]} keys={keys.keys} />
         </>
     );

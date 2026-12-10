@@ -3,13 +3,16 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { agentSchema, keySchema } from '../_lib/server';
+import { SuperuserTrigger } from './SuperuserTrigger';
+import { useSuperuser } from './SuperuserProvider';
 import styles from '../account.module.css';
+import { Button } from '../../_components/Button';
 
 type Agent = z.infer<typeof agentSchema>;
 type Key = z.infer<typeof keySchema>;
 type Mutation = 'generate' | 'rotate' | 'revoke';
 type Pending = { action: Mutation; ironbroId: string; credentialId?: string; idempotencyKey: string };
-type Secret = { apiKey: string; credentialId: string; idempotencyKey: string };
+type Secret = { apiKey: string; credentialId: string; idempotencyKey: string; action: 'generate' | 'rotate' };
 const keyPattern = /^ibak_[A-Za-z0-9_-]{43}$/;
 
 async function callAccount(action: string, params: Record<string, string>) {
@@ -25,6 +28,7 @@ async function callAccount(action: string, params: Record<string, string>) {
 
 export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const router = useRouter();
+    const { isAllowed } = useSuperuser();
     const selected = agent?.ironbroId ?? '';
     const [pending, setPending] = useState<Pending | null>(null);
     // State updates are asynchronous; this ref serializes same-tick DOM activations.
@@ -69,7 +73,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
             if (!data.ok) {
                 setError(
                     data.status === 403
-                        ? 'Confirm your email above, then retry this same operation.'
+                        ? 'Unlock this operation and retry with the same request.'
                         : data.status === 409
                           ? 'This operation conflicts with current state. Refresh and inspect credentials.'
                           : 'Could not complete the operation. Retry to recover the same result.',
@@ -83,7 +87,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                     typeof data.data.credentialId !== 'string'
                 )
                     throw new Error('Invalid key response');
-                const delivered = { apiKey: data.data.apiKey, credentialId: data.data.credentialId, idempotencyKey };
+                const delivered = { apiKey: data.data.apiKey, credentialId: data.data.credentialId, idempotencyKey, action };
                 secretRef.current = delivered;
                 setSecret(delivered);
                 setMessage('Copy and store this key now. It will never appear in your key list.');
@@ -142,14 +146,22 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                         the selected old key. API keys grant MCP access to this service account, not to individual agent
                         instances.
                     </p>
-                    <button
-                        type="button"
-                        className={styles.button}
-                        disabled={busy || Boolean(secret)}
-                        onClick={() => perform('generate')}
-                    >
-                        Generate new API key
-                    </button>
+                    <div className={styles.actions}>
+                        <Button
+                            type="button"
+
+                            disabled={busy || Boolean(secret) || !isAllowed('api-key:generate')}
+                            onClick={() => perform('generate')}
+                        >
+                            Generate new API key
+                        </Button>
+                        <SuperuserTrigger
+                            scopes={['api-key:generate']}
+                            ariaLabel="Unlock generate API keys"
+                            disabled={busy || Boolean(secret)}
+                            hideWhenAuthorized
+                        />
+                    </div>
                     <h3>Credentials</h3>
                     {active.length ? (
                         <ul className={styles.list}>
@@ -169,22 +181,34 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                     <p className={styles.itemMeta}>Scopes: {key.scopes.join(', ')}</p>
                                     {!key.revokedAt && (
                                         <div className={styles.actions}>
-                                            <button
-                                                className={styles.button + ' ' + styles.buttonSecondary}
+                                            <Button
+                                                variant="secondary"
                                                 type="button"
-                                                disabled={busy || Boolean(secret)}
+                                                disabled={busy || Boolean(secret) || !isAllowed('api-key:rotate')}
                                                 onClick={() => perform('rotate', key.id)}
                                             >
                                                 Rotate
-                                            </button>
-                                            <button
-                                                className={styles.button + ' ' + styles.buttonDanger}
+                                            </Button>
+                                            <Button
+                                                variant="danger"
                                                 type="button"
-                                                disabled={busy || Boolean(secret)}
+                                                disabled={busy || Boolean(secret) || !isAllowed('api-key:revoke')}
                                                 onClick={() => perform('revoke', key.id)}
                                             >
                                                 Revoke
-                                            </button>
+                                            </Button>
+                                            <SuperuserTrigger
+                                                scopes={['api-key:rotate']}
+                                                ariaLabel="Unlock rotate API keys"
+                                                disabled={busy || Boolean(secret)}
+                                                hideWhenAuthorized
+                                            />
+                                            <SuperuserTrigger
+                                                scopes={['api-key:revoke']}
+                                                ariaLabel="Unlock revoke API keys"
+                                                disabled={busy || Boolean(secret)}
+                                                hideWhenAuthorized
+                                            />
                                         </div>
                                     )}
                                 </li>
@@ -201,8 +225,8 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                             </p>
                             <code className={styles.secret}>{secret.apiKey}</code>
                             <div className={styles.actions}>
-                                <button
-                                    className={styles.button}
+                                <Button
+
                                     type="button"
                                     disabled={busy}
                                     onClick={async () => {
@@ -215,15 +239,21 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                     }}
                                 >
                                     Copy key
-                                </button>
-                                <button
-                                    className={styles.button + ' ' + styles.buttonSecondary}
+                                </Button>
+                                <Button
+                                    variant="secondary"
                                     type="button"
-                                    disabled={busy}
+                                    disabled={busy || !isAllowed(secret.action === 'generate' ? 'api-key:generate' : 'api-key:rotate')}
                                     onClick={acknowledge}
                                 >
                                     I saved the key
-                                </button>
+                                </Button>
+                                <SuperuserTrigger
+                                    scopes={[secret.action === 'generate' ? 'api-key:generate' : 'api-key:rotate']}
+                                    ariaLabel="Unlock API key acknowledgement"
+                                    disabled={busy}
+                                    hideWhenAuthorized
+                                />
                             </div>
                         </div>
                     )}

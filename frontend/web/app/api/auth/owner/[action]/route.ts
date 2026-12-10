@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { ownerSuperuserScopes } from '@iron-bro/db/safe';
 import {
     OWNER_COOKIE,
     AuthBodyError,
@@ -14,6 +15,7 @@ import {
 export const runtime = 'nodejs';
 const challenge = z.object({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
 const passwordChange = z.object({ password: z.string().min(12).max(256).nullable() }).strict();
+const scopeSelection = z.array(z.enum(ownerSuperuserScopes)).min(1).max(ownerSuperuserScopes.length).refine((value) => new Set(value).size === value.length);
 
 /** Server-side only: this cookie is never readable by browser JavaScript. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
@@ -32,7 +34,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     try {
         if (action === 'stepup-start') {
-            const result = await authBackend('/api/web/owner/stepup/start', {}, token);
+            let untrusted: unknown;
+            try {
+                untrusted = JSON.parse(form.get('scopes') ?? 'null') as unknown;
+            } catch {
+                return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
+            }
+            const scopes = scopeSelection.parse(untrusted);
+            const result = await authBackend('/api/web/owner/stepup/start', { scopes }, token);
             if (!result.ok) return NextResponse.json({ code: 'STEPUP_UNAVAILABLE' }, { status: result.status });
             // The challenge identifier is not a capability or secret; return it for the next form.
             return NextResponse.json(
@@ -52,6 +61,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             if (!result.ok) return NextResponse.json({ code: 'STEPUP_FAILED' }, { status: 401 });
             const output = ownerLoginResponse.parse(await result.json());
             const response = NextResponse.json({ verified: true }, { headers: { 'Cache-Control': 'no-store' } });
+            setSessionCookie(response, OWNER_COOKIE, output.token, 7 * 24 * 60 * 60);
+            return response;
+        }
+        if (action === 'stepup-revoke') {
+            if (form.size) return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
+            const result = await authBackend('/api/web/owner/stepup/revoke', {}, token);
+            if (!result.ok) return NextResponse.json({ code: 'STEPUP_REVOKE_FAILED' }, { status: result.status });
+            const output = ownerLoginResponse.parse(await result.json());
+            const response = NextResponse.json({ revoked: true }, { headers: { 'Cache-Control': 'no-store' } });
             setSessionCookie(response, OWNER_COOKIE, output.token, 7 * 24 * 60 * 60);
             return response;
         }

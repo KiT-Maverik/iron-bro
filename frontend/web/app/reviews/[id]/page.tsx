@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -16,6 +15,8 @@ import { AccessStatus } from '../_components/AccessStatus';
 import { SharingForm } from '../_components/SharingForm';
 import { renameReview, completeReview, requestEarlyClose } from '../actions';
 import styles from '../reviews.module.css';
+import { Button } from '../../_components/Button';
+import { ButtonLink } from '../../_components/ButtonLink';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Review details — Iron Bro', robots: { index: false, follow: false } };
@@ -121,9 +122,7 @@ export default async function ReviewPage({
                         Description
                         <textarea name="description" maxLength={500} defaultValue={review.description ?? ''} />
                     </label>
-                    <button className={styles.button} type="submit">
-                        Save metadata
-                    </button>
+                    <Button type="submit">Save metadata</Button>
                 </form>
             </section>
             <section className={styles.panel}>
@@ -138,17 +137,17 @@ export default async function ReviewPage({
                         {canComplete && (
                             <form action={completeReview}>
                                 <input type="hidden" name="id" value={id} />
-                                <button className={styles.button}>Complete fully reported review</button>
+                                <Button type="submit">Complete fully reported review</Button>
                             </form>
                         )}
                         <form action={requestEarlyClose}>
                             <input type="hidden" name="id" value={id} />
                             <input type="hidden" name="idempotencyKey" value={randomUUID()} />
-                            <button className={`${styles.button} ${styles.secondary}`}>
+                            <Button type="submit" variant="secondary">
                                 {confirmClose
                                     ? 'Close early despite pending reports (24h consequence)'
                                     : 'Request early close'}
-                            </button>
+                            </Button>
                         </form>
                     </div>
                 ) : (
@@ -168,12 +167,12 @@ export default async function ReviewPage({
                         skipped and withheld results remain distinct in this file.
                     </p>
                     <div className={styles.actions}>
-                        <a className={styles.button} href={'/api/reviews/export/' + id}>
+                        <ButtonLink native href={'/api/reviews/export/' + id}>
                             Export JSON
-                        </a>
-                        <Link className={styles.button + ' ' + styles.secondary} href="/reviews/viewer">
+                        </ButtonLink>
+                        <ButtonLink variant="secondary" href="/reviews/viewer">
                             Open offline viewer
-                        </Link>
+                        </ButtonLink>
                     </div>
                 </section>
             )}

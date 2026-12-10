@@ -132,7 +132,7 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     await page.getByLabel('I have safely saved my API key.').check();
     await expect(page.getByRole('button', { name: 'Go to My Account' })).toBeEnabled();
     await page.getByRole('button', { name: 'Go to My Account' }).click();
-    await expect(page).toHaveURL(/\/account\/ironbros$/);
+    await expect(page).toHaveURL(/\/account$/);
     const gone = await page.goto(continuationUrl);
     expect(gone?.status()).toBe(404);
 });
