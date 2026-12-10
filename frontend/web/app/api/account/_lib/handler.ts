@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases, ownerSuperuserScopes } from '@iron-bro/db/safe';
 import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib/formBody';
-import { qaOwnerToken } from '../../../_lib/qaBackend';
 
 export type AccountBackend = (path: string, body?: unknown, token?: string) => Promise<Response>;
 export type AccountDependencies = { ownerCookie: string; backend: AccountBackend };
@@ -61,7 +60,7 @@ export async function handleAccountRead(
 ): Promise<NextResponse> {
     const { resource } = await context.params;
     if (!resourceNames.has(resource)) return json({ code: 'NOT_FOUND' }, 404);
-    const token = request.cookies.get(deps.ownerCookie)?.value ?? qaOwnerToken();
+    const token = request.cookies.get(deps.ownerCookie)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
     const input = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
     if (
