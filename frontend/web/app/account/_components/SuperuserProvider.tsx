@@ -25,6 +25,10 @@ type SuperuserContext = {
     access: AccountAccess;
     now: number | null;
     elevated: boolean;
+    /** UI-only preview; never authorizes sensitive operations. */
+    previewActive: boolean;
+    previewExpiresAt: string | null;
+    previewScopes: readonly OwnerSuperuserScope[];
     busy: boolean;
     error: string | null;
     message: string | null;
@@ -68,7 +72,7 @@ async function ownerAction(action: string, values: Record<string, string> = {}) 
 }
 
 /** One OTP modal per signed-in account layout; all callers pass only typed scope preselection. */
-export function SuperuserProvider({ initial, children }: { initial: AccountAccess; children: ReactNode }) {
+export function SuperuserProvider({ initial, children, uiPreview = false }: { initial: AccountAccess; children: ReactNode; uiPreview?: boolean }) {
     const router = useRouter();
     const dialogRef = useRef<HTMLDialogElement>(null);
     const submitting = useRef(false);
@@ -77,6 +81,9 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
     const [challenge, setChallenge] = useState<string | null>(null);
     const [code, setCode] = useState('');
     const [selectedScopes, setSelectedScopes] = useState<OwnerSuperuserScope[]>([]);
+    // Local visual-only state: never included in access, isAllowed, or backend requests.
+    const [previewExpiresAt, setPreviewExpiresAt] = useState<string | null>(null);
+    const [previewScopes, setPreviewScopes] = useState<OwnerSuperuserScope[]>([]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const { error: modalError, setError: setModalError, errorClosing, setErrorClosing: setModalErrorClosing, errorLocked: modalErrorLocked } = useModalError();
@@ -105,6 +112,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
 
     const remaining = secondsRemaining(access.superuserExpiresAt, now);
     const elevated = remaining !== null && remaining > 0;
+    const previewActive = uiPreview && (secondsRemaining(previewExpiresAt, now) ?? 0) > 0;
     const isAllowed = (scope: OwnerSuperuserScope) => elevated && access.superuserScopes.includes(scope);
 
     function openSuperuser(initialScopes: readonly OwnerSuperuserScope[] = []) {
@@ -127,6 +135,12 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
         setModalError('');
         setModalErrorClosing(false);
         try {
+            if (uiPreview) {
+                // TEMPORARY: only unlock the visual second step in local development.
+                setChallenge('local-ui-preview');
+                setCode('');
+                return;
+            }
             const result = await ownerAction('stepup-start', { scopes: JSON.stringify(selectedScopes) });
             if (!result.ok || typeof result.body.challengeId !== 'string') throw new Error('start failed');
             setChallenge(result.body.challengeId);
@@ -147,6 +161,15 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
         setModalError('');
         setModalErrorClosing(false);
         try {
+            if (uiPreview) {
+                // No email, session rotation, database writes, or authorization granted.
+                await new Promise<void>((resolve) => window.setTimeout(resolve, 1000));
+                setPreviewExpiresAt(new Date(Date.now() + 5 * 60 * 1000).toISOString());
+                setPreviewScopes([...selectedScopes]);
+                dialogRef.current?.close();
+                setMessage('Preview enabled for five minutes. No permissions were granted.');
+                return;
+            }
             const result = await ownerAction('stepup-complete', { challengeId: challenge, code });
             if (!result.ok) {
                 setModalError('invalid or expired code. Please try again.');
@@ -168,6 +191,12 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
 
     async function revoke() {
         if (submitting.current) return;
+        if (previewActive && !elevated) {
+            setPreviewExpiresAt(null);
+            setPreviewScopes([]);
+            setMessage('Preview disabled.');
+            return;
+        }
         submitting.current = true;
         setBusy(true);
         setError(null);
@@ -188,7 +217,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
 
     const allSelected = selectedScopes.length === ownerSuperuserScopes.length;
     return (
-        <Context.Provider value={{ access, now, elevated, busy, error, message, openSuperuser, revoke, refreshAccess, isAllowed }}>
+        <Context.Provider value={{ access, now, elevated, previewActive, previewExpiresAt, previewScopes, busy, error, message, openSuperuser, revoke, refreshAccess, isAllowed }}>
             {children}
             <ModalDialog
                 dialogRef={dialogRef}
@@ -205,9 +234,6 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                     setModalErrorClosing(false);
                 }}
             >
-                <p className={styles.muted}>
-                    Choose which sensitive operations to allow for five minutes, then verify your email.
-                </p>
                 <div className={styles.scopeSelection} role="group" aria-label="Allowed operations">
                     <label className={styles.scopeDanger}>
                         <span>
@@ -250,7 +276,11 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                 >
                     {challenge && (
                         <>
-                            <p className={styles.muted}>A confirmation code was sent to your verified email.</p>
+                            <p className={styles.muted}>
+                                {uiPreview
+                                    ? 'Local UI preview — no email sent or permissions granted. Code is optional.'
+                                    : 'A confirmation code was sent to your verified email.'}
+                            </p>
                             <label className={styles.field}>
                                 Confirmation code
                                 <input
@@ -264,7 +294,7 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                                     pattern="[0-9]{8}"
                                     minLength={8}
                                     maxLength={8}
-                                    required
+                                    required={!uiPreview}
                                 />
                             </label>
                         </>
@@ -277,10 +307,10 @@ export function SuperuserProvider({ initial, children }: { initial: AccountAcces
                         <Button
                             type={challenge ? 'submit' : 'button'}
                             loading={busy}
-                            disabled={busy || modalErrorLocked || (challenge ? !/^[0-9]{8}$/.test(code) : selectedScopes.length === 0)}
+                            disabled={busy || modalErrorLocked || (challenge ? (!uiPreview && !/^[0-9]{8}$/.test(code)) : selectedScopes.length === 0)}
                             onClick={challenge ? undefined : () => sendCode()}
                         >
-                            {challenge ? 'Enable' : 'Send Confirmation Code'}
+                            {challenge ? 'Enable for five minutes' : 'Send Confirmation Code'}
                         </Button>
                     </ModalActions>
                 </form>
