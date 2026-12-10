@@ -5,15 +5,17 @@ import { ironbroProfileTextLength, reviewProfileConstraints, safeDisplayNamePatt
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import styles from '../reviews.module.css';
 
-type ProfileTextFieldName = 'name' | 'description';
+export type ProfileTextFieldName = 'name' | 'description';
 
 /** Reuses the Iron Bro editor's shared field heading and live character counter. */
 export function ReviewProfileTextField({
     field,
     initialValue = '',
+    onValidityChange,
 }: {
     field: ProfileTextFieldName;
     initialValue?: string | null;
+    onValidityChange?: (field: ProfileTextFieldName, valid: boolean) => void;
 }) {
     const [value, setValue] = useState(initialValue ?? '');
     const [touched, setTouched] = useState(false);
@@ -36,13 +38,17 @@ export function ReviewProfileTextField({
     const errorId = `review-profile-${field}-error`;
     const onChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const next = event.currentTarget.value;
-        event.currentTarget.setCustomValidity(validationError(next) ?? '');
+        const error = validationError(next);
+        event.currentTarget.setCustomValidity(error ?? '');
         setValue(next);
         setTouched(true);
+        onValidityChange?.(field, !error);
     };
     const onBlur = (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        event.currentTarget.setCustomValidity(validationError(event.currentTarget.value) ?? '');
+        const error = validationError(event.currentTarget.value);
+        event.currentTarget.setCustomValidity(error ?? '');
         setTouched(true);
+        onValidityChange?.(field, !error);
     };
 
     return (
