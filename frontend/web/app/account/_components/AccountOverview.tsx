@@ -13,9 +13,6 @@ export function AccountOverview() {
 
     return (
         <>
-            <header className={styles.heading}>
-                <h1>Overview</h1>
-            </header>
             <div className={styles.overviewGrid}>
                 <section className={styles.overviewCard} aria-label="Iron Bro access mode">
                     <h2>Iron Bro Mode</h2>
