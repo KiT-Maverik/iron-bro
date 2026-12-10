@@ -6,6 +6,7 @@ import { ownerSuperuserScopes, type OwnerSuperuserScope } from '@iron-bro/db/saf
 import { ModalActions, ModalDialog, ModalError, useModalError } from '../../_components/ModalDialog';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
+import { SuperuserPermissionSwitch } from './SuperuserPermissionSwitch';
 
 export type AccountAccess = {
     tier: 'the-high-ground' | 'ainakin-slopwalker' | null;
@@ -46,40 +47,32 @@ export function SuperuserPermissions({
             aria-label={readOnly ? 'Permissions' : 'Allowed operations'}
         >
             {(!readOnly || allSelected) && (
-                <label className={styles.scopeDanger}>
-                    <span>
-                        <strong>All operations</strong>
-                        {!readOnly && (
-                            <span className={styles.scopeWarning}>Dangerous · do your business</span>
-                        )}
-                    </span>
-                    <input
-                        type="checkbox"
-                        role="switch"
-                        checked={allSelected}
-                        disabled={locked}
-                        onChange={(event) => {
-                            if (!locked) onChange?.(event.target.checked ? [...ownerSuperuserScopes] : []);
-                        }}
-                    />
-                </label>
+                <SuperuserPermissionSwitch
+                    label="All operations"
+                    description={readOnly
+                        ? 'Dangerous · act fast and hit "Revoke"'
+                        : 'Dangerous · grants every available sensitive operation'}
+                    danger
+                    checked={allSelected}
+                    disabled={locked}
+                    onChange={(checked) => {
+                        if (!locked) onChange?.(checked ? [...ownerSuperuserScopes] : []);
+                    }}
+                />
             )}
             {visibleScopes.map((scope) => (
-                <label className={styles.scopeOption} key={scope}>
-                    <span>{superuserScopeLabels[scope]}</span>
-                    <input
-                        type="checkbox"
-                        role="switch"
-                        checked={scopes.includes(scope)}
-                        disabled={locked}
-                        onChange={(event) => {
-                            if (locked) return;
-                            onChange?.(event.target.checked
-                                ? [...scopes.filter((item) => item !== scope), scope]
-                                : scopes.filter((item) => item !== scope));
-                        }}
-                    />
-                </label>
+                <SuperuserPermissionSwitch
+                    key={scope}
+                    label={superuserScopeLabels[scope]}
+                    checked={scopes.includes(scope)}
+                    disabled={locked}
+                    onChange={(checked) => {
+                        if (locked) return;
+                        onChange?.(checked
+                            ? [...scopes.filter((item) => item !== scope), scope]
+                            : scopes.filter((item) => item !== scope));
+                    }}
+                />
             ))}
         </div>
     );
