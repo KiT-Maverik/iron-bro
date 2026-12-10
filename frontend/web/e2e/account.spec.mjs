@@ -250,15 +250,9 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(accessCard.getByText('Good... Good, Ainakin!', { exact: true })).toBeVisible();
     await expect(accessCard.getByText('You can use the full potential of', { exact: false })).toBeVisible();
     await expect(accessCard.getByRole('link', { name: 'Iron Bro Force' })).toHaveAttribute('href', '/use-cases');
-    // The temporary example must not overwrite the server-backed account tier.
-    const example = page.getByRole('region', { name: 'Slopwalker example card' });
-    await expect(example.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
-    await expect(example.getByText('Ainakin Slopwalker', { exact: true })).toBeVisible();
-    await expect(example.getByText('Ah, little one, you overestimated your power.')).toBeVisible();
-    await expect(example.getByRole('link', { name: 'Iron Pro Force' })).toHaveAttribute('href', '/use-cases');
-    const exampleTimer = example.getByRole('timer', { name: 'Restriction time remaining' });
-    await expect(exampleTimer).toHaveText(/^\d{2}:\d{2}$/);
-    await expect(exampleTimer).toHaveCSS('justify-self', 'center');
+    // Only the server-backed Iron Bro mode card is rendered.
+    await expect(page.getByRole('region', { name: 'Slopwalker example card' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Iron Bro access mode' })).toHaveCount(1);
 
     const superuserCard = page.getByRole('region', { name: 'Superuser mode' });
     await expect(superuserCard.getByRole('heading', { name: 'Superuser Mode' })).toBeVisible();
