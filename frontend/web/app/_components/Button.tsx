@@ -66,7 +66,7 @@ export function Button({
             <span className={[styles.content, isLoading && styles.contentHidden].filter(Boolean).join(' ')}>
                 {children}
             </span>
-            {isLoading && <Loader className={styles.spinner} aria-hidden="true" />}
+            {isLoading && <Loader size={20} className={styles.spinner} aria-hidden="true" />}
         </button>
     );
 }

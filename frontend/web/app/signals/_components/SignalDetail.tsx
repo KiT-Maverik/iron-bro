@@ -108,7 +108,7 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }
                 <h1>{notFound ? copy.detail.notFound : copy.detail.error}</h1>
                 {!notFound && <p>{query.error.message}</p>}
                 {!notFound && (
-                    <Button variant="secondary" type="button" onClick={() => void query.refetch()}>
+                    <Button variant="secondary" type="button" onClick={() => query.refetch()}>
                         {copy.detail.retry}
                     </Button>
                 )}

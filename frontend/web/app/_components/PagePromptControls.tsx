@@ -61,7 +61,7 @@ export function PagePromptControls({ promptText, labels: overrides }: PagePrompt
 
     return (
         <div className={styles.controls}>
-            <Button variant="primary" className={styles.copyButton} type="button" onClick={() => void copyPrompt()}>
+            <Button variant="primary" className={styles.copyButton} type="button" onClick={() => copyPrompt()}>
                 {status === 'copied' ? labels.copiedButton : labels.copyButton}
             </Button>
             <div className={styles.note}>
@@ -101,7 +101,7 @@ export function PagePromptControls({ promptText, labels: overrides }: PagePrompt
                 failedMessage={labels.failedMessage}
                 status={status}
                 copyButtonClassName={styles.copyButton}
-                onCopy={() => void copyPrompt()}
+                onCopy={() => copyPrompt()}
             />
         </div>
     );

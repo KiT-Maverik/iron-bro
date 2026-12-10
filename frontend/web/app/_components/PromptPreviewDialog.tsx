@@ -5,6 +5,7 @@ import type { RefObject } from 'react';
 
 import styles from './PromptPreviewDialog.module.css';
 import { ModalDialog } from './ModalDialog';
+import { Button } from './Button';
 
 type PromptPreviewDialogProps = {
     dialogRef: RefObject<HTMLDialogElement | null>;
@@ -19,7 +20,7 @@ type PromptPreviewDialogProps = {
     failedMessage: string;
     status: 'idle' | 'copied' | 'failed';
     copyButtonClassName: string;
-    onCopy: () => void;
+    onCopy: () => void | Promise<void>;
     onClose?: () => void;
 };
 
@@ -78,7 +79,8 @@ export function PromptPreviewDialog({
                 onFocus={(event) => event.currentTarget.select()}
             />
             <div className={styles.actions}>
-                <button
+                <Button
+                    variant="primary"
                     type="button"
                     className={copyButtonClassName}
                     onClick={onCopy}
@@ -92,7 +94,7 @@ export function PromptPreviewDialog({
                             {copiedLabel}
                         </span>
                     </span>
-                </button>
+                </Button>
                 <span className={styles.srOnly} role="status">
                     {status === 'copied' ? copiedLabel : ''}
                 </span>
