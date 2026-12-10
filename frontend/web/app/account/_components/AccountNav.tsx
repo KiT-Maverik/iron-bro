@@ -19,7 +19,7 @@ const links = [
 
 export function AccountNav() {
     const path = usePathname();
-    const { elevated, previewActive } = useSuperuser();
+    const { elevated } = useSuperuser();
     return (
         <aside className={styles.sidebar}>
             <SidebarCard>
@@ -27,7 +27,7 @@ export function AccountNav() {
                     <span className={styles.accountHeadingRow}>
                         <GreenDot visible={false} />
                         My Account
-                        <GreenDot visible={elevated || previewActive} />
+                        <GreenDot visible={elevated} />
                     </span>
                 </SidebarCardHeading>
                 <SidebarCardDivider />
