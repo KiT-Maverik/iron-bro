@@ -113,7 +113,7 @@ test('exact-signal cursors are bound to the selected signal UUID', () => {
 test('set-only cursors can be paginated and cannot switch sets', () => {
     const request = McpSignalQuery_Schema.parse({
         setId: '00000000-0000-4000-8000-000000000044',
-        size: 2,
+        size: 10,
     });
     const cursor = makeSignalCursor(request, position(1));
     assert.deepEqual(readSignalCursor({ ...request, cursor }), position(1));
