@@ -5,6 +5,7 @@ import {
     changePassword,
     finishEmailOtp,
     ownerSnapshot,
+    revokeOwnerSuperuser,
     revokeSession,
     signInWithPassword,
     startEmailOtp,
@@ -100,6 +101,11 @@ meatbagAuthRouter.post(
         const { challengeId, code } = bodyOtp.parse(req.body);
         return finishEmailOtp(challengeId, code, 'stepup', getSessionBearer(req));
     }),
+);
+meatbagAuthRouter.post(
+    '/api/web/owner/stepup/revoke',
+    requireHumanOwner,
+    endpoint((req) => revokeOwnerSuperuser(getSessionBearer(req))),
 );
 meatbagAuthRouter.post(
     '/api/web/owner/password',

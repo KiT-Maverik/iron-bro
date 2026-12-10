@@ -2,6 +2,8 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/restricted';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
+import { getContributionEntitlement } from '../services/contribution/contribution.service.js';
+import { activeSuperuserExpiry } from '../services/auth/meatbagAuth.service.js';
 import {
     listOwnedIronbros,
     listOwnedReviews,
@@ -79,6 +81,20 @@ function endpoint(operation: (req: HumanAuthenticatedRequest) => Promise<unknown
 }
 ownerAccountRouter.use('/api/web/owner', requireHumanOwner);
 const owner = (req: HumanAuthenticatedRequest) => req.human!.meatbagId;
+ownerAccountRouter.get(
+    '/api/web/owner/access',
+    endpoint(async (req) => {
+        const owned = await listOwnedIronbros(owner(req));
+        if (owned.ironbros.length > 1) throw new Error('Account ownership integrity violation');
+        const ironbroId = owned.ironbros[0]?.ironbroId;
+        const entitlement = ironbroId ? await getContributionEntitlement(ironbroId) : null;
+        return {
+            tier: entitlement?.tier ?? null,
+            restrictionExpiresAt: entitlement?.restrictionExpiresAt ?? null,
+            superuserExpiresAt: activeSuperuserExpiry(req.human!),
+        };
+    }),
+);
 ownerAccountRouter.get(
     '/api/web/owner/ironbros',
     endpoint(async (req) => listOwnedIronbros(owner(req))),

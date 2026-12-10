@@ -55,6 +55,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             setSessionCookie(response, OWNER_COOKIE, output.token, 7 * 24 * 60 * 60);
             return response;
         }
+        if (action === 'stepup-revoke') {
+            if (form.size) return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
+            const result = await authBackend('/api/web/owner/stepup/revoke', {}, token);
+            if (!result.ok) return NextResponse.json({ code: 'STEPUP_REVOKE_FAILED' }, { status: result.status });
+            const output = ownerLoginResponse.parse(await result.json());
+            const response = NextResponse.json({ revoked: true }, { headers: { 'Cache-Control': 'no-store' } });
+            setSessionCookie(response, OWNER_COOKIE, output.token, 7 * 24 * 60 * 60);
+            return response;
+        }
         if (action === 'password') {
             const value = form.get('password');
             // Removing a password must be a deliberate explicit request, never an omitted field.

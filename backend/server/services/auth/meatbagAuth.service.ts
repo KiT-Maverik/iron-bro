@@ -31,7 +31,8 @@ const randomToken = (prefix: string) => prefix + randomBytes(32).toString('base6
 const SESSION_MS = 7 * 24 * 60 * 60_000; // Absolute expiry; no silent sliding renewal.
 const AGENT_SESSION_MS = 24 * 60 * 60_000;
 const OTP_MS = 5 * 60_000;
-const RECENT_STEPUP_MS = 5 * 60_000;
+export const OWNER_SUPERUSER_WINDOW_MS = 5 * 60_000;
+const RECENT_STEPUP_MS = OWNER_SUPERUSER_WINDOW_MS;
 const WINDOW_MS = 15 * 60_000;
 const invalid = () => new McpHttpError(401, 'AUTH_FAILED', 'Invalid or expired credentials');
 const forbidden = () => new McpHttpError(403, 'HUMAN_OWNER_REQUIRED', 'Verified Meatbag sign-in required');
@@ -279,8 +280,38 @@ export async function signInWithPassword(emailRaw: string, password: string) {
     return db.transaction((tx) => insertHumanSession(tx, owner.id, null));
 }
 
+/** Return a real server-backed expiry; this is informational, not authorization. */
+export function activeSuperuserExpiry(principal: HumanPrincipal, now = Date.now()): string | null {
+    if (!principal.stepupAt) return null;
+    const expiresAt = principal.stepupAt.getTime() + OWNER_SUPERUSER_WINDOW_MS;
+    return expiresAt > now && principal.stepupAt.getTime() <= now ? new Date(expiresAt).toISOString() : null;
+}
+
+/** Lower privileges immediately by invalidating this token and rotating to an ordinary human session. */
+export async function revokeOwnerSuperuser(raw: string) {
+    const principal = await authenticateHuman(raw);
+    return db.transaction(async (tx) => {
+        const now = new Date();
+        const [session] = await tx
+            .select({ id: MeatbagSessions_Table.id })
+            .from(MeatbagSessions_Table)
+            .where(and(
+                eq(MeatbagSessions_Table.id, principal.sessionId),
+                eq(MeatbagSessions_Table.meatbagId, principal.meatbagId),
+                eq(MeatbagSessions_Table.tokenHash, digest(raw)),
+                isNull(MeatbagSessions_Table.revokedAt),
+                gt(MeatbagSessions_Table.expiresAt, now),
+            ))
+            .for('update')
+            .limit(1);
+        if (!session) throw forbidden();
+        await tx.update(MeatbagSessions_Table).set({ revokedAt: now }).where(eq(MeatbagSessions_Table.id, session.id));
+        return insertHumanSession(tx, principal.meatbagId, null);
+    });
+}
+
 export function requireRecentOwnerStepup(principal: HumanPrincipal) {
-    if (!principal.stepupAt || Date.now() - principal.stepupAt.getTime() > RECENT_STEPUP_MS)
+    if (!activeSuperuserExpiry(principal))
         throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Confirm control of your verified email to continue');
 }
 
