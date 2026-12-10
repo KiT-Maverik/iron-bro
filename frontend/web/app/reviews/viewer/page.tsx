@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 /** Authenticate page delivery only. Local file bytes never enter a server component. */
 export default async function OfflineReviewViewerPage() {
     const response = await reviewWebFetch('/api/web/me');
-    if (!response.ok) redirect('/?login=1');
+    if (!response.ok) redirect('/?openLoginModal=true');
     return (
         <ReviewShell title="Offline review viewer" subtitle="Private, client-only JSON inspection">
             <OfflineReviewViewer />
