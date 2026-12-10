@@ -28,7 +28,7 @@ export const SignalSets_Table = pgTable(
     },
     (table) => [
         index('signal_sets_owner_updated_idx').on(table.ownerUserId, table.updatedAt),
-        check('signal_sets_owned_community_valid', sql`\${table.ownerUserId} IS NULL OR (\${table.type} = 'community' AND \${table.sourceId} IS NULL AND length(btrim(\${table.name})) BETWEEN \${sql.raw(String(privateSignalSetConstraints.name.minLength))} AND \${sql.raw(String(privateSignalSetConstraints.name.maxLength))} AND (\${table.description} IS NULL OR length(btrim(\${table.description})) BETWEEN \${sql.raw(String(privateSignalSetConstraints.description.minLength))} AND \${sql.raw(String(privateSignalSetConstraints.description.maxLength))}))`),
+        check('signal_sets_owned_community_valid', sql`${table.ownerUserId} IS NULL OR (${table.type} = 'community' AND ${table.sourceId} IS NULL AND length(btrim(${table.name})) BETWEEN ${sql.raw(String(privateSignalSetConstraints.name.minLength))} AND ${sql.raw(String(privateSignalSetConstraints.name.maxLength))} AND (${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN ${sql.raw(String(privateSignalSetConstraints.description.minLength))} AND ${sql.raw(String(privateSignalSetConstraints.description.maxLength))}))`),
         check('signal_sets_type_valid', inArray(table.type, [...signalSetTypeValues]).inlineParams()),
         check(
             'signal_sets_slug_format',
