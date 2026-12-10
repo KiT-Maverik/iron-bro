@@ -112,7 +112,6 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
     const area = optional(text(form, 'area'));
     const setId = optional(text(form, 'setId'));
     const defaultMode = optional(text(form, 'defaultMode'));
-    const size = optional(text(form, 'defaultSize'));
     const batchSize = optional(text(form, 'defaultBatchSize'));
     const body = {
         ...(profileId ? { profileId, expectedRevision: revision } : {}),
@@ -125,7 +124,6 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
             ...(styles.length ? { architectureStyles: styles } : {}),
             ...(Object.keys(projectContext).length ? { projectContext } : {}),
             ...(defaultMode ? { defaultMode } : {}),
-            ...(size ? { defaultSize: Number(size) } : {}),
             ...(batchSize ? { defaultBatchSize: Number(batchSize) } : {}),
         },
     };
