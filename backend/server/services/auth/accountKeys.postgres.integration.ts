@@ -235,3 +235,55 @@ test('expired recovery cannot expose secret, operator cleanup destroys sealed da
     assert.equal((await listOwnedIronbros(a.ownerId)).ironbros.length, 1);
     assert.equal((await listOwnedReviews(a.ownerId)).reviews.length, 0);
 });
+
+test('only a verified owner can edit Iron Bro display name, alias and bio', async () => {
+    const owner = await makeIdentity();
+    const other = await makeIdentity();
+    const ownerToken = await makeSession(owner.ownerId, false);
+    const ownerAgent = (await listOwnedIronbros(owner.ownerId)).ironbros[0];
+    const otherAgent = (await listOwnedIronbros(other.ownerId)).ironbros[0];
+    const server = express().use(express.json()).use(ownerAccountRouter);
+    const update = {
+        displayName: 'Iron Bro Prime Updated',
+        username: 'prime-' + randomBytes(5).toString('hex'),
+        bio: 'Built for real code reviews.',
+    };
+
+    const unauthenticated = await supertest(server).post('/api/web/owner/ironbros/profile').send(update);
+    assert.equal(unauthenticated.status, 401);
+
+    const invalid = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send({ ...update, username: 'admin' });
+    assert.equal(invalid.status, 400);
+
+    const taken = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send({ ...update, username: otherAgent.username });
+    assert.equal(taken.status, 409);
+    assert.equal(taken.body.code, 'USERNAME_UNAVAILABLE');
+
+    const saved = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send(update);
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.ironbro.ironbroId, ownerAgent.ironbroId);
+    assert.equal(saved.body.ironbro.username, update.username);
+
+    const afterUpdate = (await listOwnedIronbros(owner.ownerId)).ironbros[0];
+    assert.equal(afterUpdate.displayName, update.displayName);
+    assert.equal(afterUpdate.username, update.username);
+    assert.equal(afterUpdate.bio, update.bio);
+    assert.equal(afterUpdate.ironbroId, ownerAgent.ironbroId);
+
+    const cleared = await supertest(server)
+        .post('/api/web/owner/ironbros/profile')
+        .set('authorization', 'Bearer ' + ownerToken)
+        .send({ ...update, bio: null });
+    assert.equal(cleared.status, 200);
+    assert.equal((await listOwnedIronbros(owner.ownerId)).ironbros[0].bio, null);
+    assert.equal((await listOwnedIronbros(other.ownerId)).ironbros[0].username, otherAgent.username);
+});
