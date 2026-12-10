@@ -5,8 +5,17 @@ const siteOrigin = 'http://127.0.0.1:3101';
 const ownerToken = 'ibh_' + 'a'.repeat(43);
 const agentToken = 'ibagent_' + 'b'.repeat(43);
 
-test.beforeEach(async ({ request }) => {
+test.beforeEach(async ({ request, page }) => {
     await request.get(authOrigin + '/_reset');
+    // The non-security Reverse Captcha is a separate greeting contract.
+    // Avoid races with its client-only showModal effect in account workflow tests.
+    await page.addInitScript(() => {
+        try {
+            window.localStorage.setItem('iron-bro:reverse-captcha:greeted:v1', 'true');
+        } catch {
+            // Keep account tests usable in storage-restricted browsers.
+        }
+    });
 });
 async function ownerSession(page) {
     await page.context().addCookies([{ name: 'ironbro_meatbag_session', value: ownerToken, url: siteOrigin }]);
@@ -16,8 +25,6 @@ async function stats(request) {
 }
 async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate', 'api-key:revoke']) {
     const returnPath = new URL(page.url()).pathname;
-    const greeting = page.getByRole('button', { name: 'Dismiss greeting' });
-    if (await greeting.isVisible()) await greeting.click();
     await page.goto('/account');
     await page.getByRole('button', { name: 'Enable', exact: true }).click();
     const modal = page.getByRole('dialog', { name: 'Enable superuser' });
@@ -190,7 +197,6 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await ownerSession(page);
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/account/my-iron-bro');
-    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
     await expect(page.getByRole('combobox')).toHaveCount(0);
@@ -214,7 +220,6 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
 }) => {
     await ownerSession(page);
     await page.goto('/account');
-    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toHaveCount(0);
     const superuserIndicator = page.getByRole('heading', { name: 'My Account' }).locator('span').last();
     await expect(superuserIndicator).toBeHidden();
@@ -267,8 +272,6 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
 test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/api-keys');
-    const greeting = page.getByRole('button', { name: 'Dismiss greeting' });
-    if (await greeting.isVisible()) await greeting.click();
 
     await expect(page.getByRole('button', { name: 'Generate new API key' })).toBeDisabled();
     await page.getByRole('button', { name: 'Unlock generate API keys' }).click();
@@ -303,7 +306,6 @@ test('legacy cabinet route redirects to My Iron Bro', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/ironbros');
     await expect(page).toHaveURL(/\/account\/my-iron-bro$/);
-    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await expect(page.getByRole('heading', { name: 'Test Iron Bro', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Button loading preview' })).toHaveCount(0);
 });
@@ -311,7 +313,6 @@ test('legacy cabinet route redirects to My Iron Bro', async ({ page }) => {
 test('edit profile dialog focuses Close instead of triggering input autocomplete', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/my-iron-bro');
-    await page.getByRole('button', { name: 'Dismiss greeting' }).click();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Edit Iron Bro' });
@@ -349,8 +350,6 @@ test('landing and use cases share the same standard High Ground chip', async ({ 
 test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-first action row', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account');
-    const greeting = page.getByRole('button', { name: 'Dismiss greeting' });
-    if (await greeting.isVisible()) await greeting.click();
 
     await page.route('**/api/auth/owner/stepup-start', (route) =>
         route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }),
