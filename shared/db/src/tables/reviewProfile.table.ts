@@ -4,6 +4,7 @@ import type { ArchitectureStyleArray, SignalArea, SignalCategory } from '../cons
 import type { ReviewProjectContext } from './signalDelivery.table';
 import { Users_Table } from './user.table';
 import type { ReviewBatchSize } from '../constants/reviewSession.constraints.js';
+import { reviewProfileConstraints } from '../constants/reviewProfile.constraints.js';
 
 export type ReviewProfileConfig = {
     category?: SignalCategory;
@@ -39,10 +40,10 @@ export const ReviewProfiles_Table = pgTable(
     (table) => [
         uniqueIndex('review_profiles_owner_name_uq').on(table.userId, table.name),
         index('review_profiles_owner_updated_idx').on(table.userId, table.updatedAt),
-        check('review_profiles_name_valid', sql`length(btrim(${table.name})) BETWEEN 1 AND 120`),
+        check('review_profiles_name_valid', sql`length(btrim(${table.name})) BETWEEN ${sql.raw(String(reviewProfileConstraints.name.minLength))} AND ${sql.raw(String(reviewProfileConstraints.name.maxLength))}`),
         check(
             'review_profiles_description_valid',
-            sql`${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN 1 AND 500`,
+            sql`${table.description} IS NULL OR length(btrim(${table.description})) BETWEEN ${sql.raw(String(reviewProfileConstraints.description.minLength))} AND ${sql.raw(String(reviewProfileConstraints.description.maxLength))}`,
         ),
         check('review_profiles_revision_positive', sql`${table.revision} > 0`),
         check('review_profiles_config_object', sql`jsonb_typeof(${table.config}) = 'object'`),
