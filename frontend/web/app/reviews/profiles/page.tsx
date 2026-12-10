@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ButtonLink } from '../../_components/ButtonLink';
 import { EmptyState } from '../../_components/EmptyState';
+import { PageControls } from '../../_components/PageControls';
 import { ReviewProfileForm } from './ReviewProfileForm';
 import { redirect } from 'next/navigation';
 import { WebAccess_Output_Schema, SearchReviewProfileSignals_Output_Schema } from '@iron-bro/contracts/api';
@@ -57,9 +58,7 @@ export default async function ProfilesPage({
                     Could not save profile. Check field values, ownership, revision and current contribution access.
                 </p>
             )}
-            <div className={styles.reviewProfilesActions}>
-                <ButtonLink href="/reviews/profiles/create" size="sm">Create</ButtonLink>
-            </div>
+            <PageControls right={<ButtonLink href="/reviews/profiles/create" size="sm">Create</ButtonLink>} />
             {profiles.length === 0 ? (
                 <EmptyState
                     message="No review profiles saved yet."
