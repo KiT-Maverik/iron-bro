@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import type { ArchitectureStyleArray, SignalArea, SignalCategory } from '../constants/signal.constraints.js';
 import type { ReviewProjectContext } from './signalDelivery.table';
 import { Users_Table } from './user.table';
@@ -54,10 +54,10 @@ export const ReviewProfiles_Table = pgTable(
         check('review_profiles_default_batch_size_valid', sql`${table.defaultBatchSize} IS NULL OR ${table.defaultBatchSize} IN (${sql.raw(reviewBatchSizes.join(', '))})`),
         check('review_profiles_architecture_count_valid', sql`cardinality(${table.architectureStyles}) <= 16`),
         ...(['architectureStyles', 'languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments'] as const).map((key) =>
-            check(`review_profiles_${key}_sentinel_valid`, sql`NOT ('withheld' = ANY(${table[key]})) OR ${table[key]} = ARRAY['withheld']::text[]`),
+            check(`review_profiles_${key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)}_sentinel_valid`, sql`NOT ('withheld' = ANY(${table[key]})) OR ${table[key]} = ARRAY['withheld']::text[]`),
         ),
         ...(['architectureStyles', 'languages', 'frameworks'] as const).map((key) =>
-            check(`review_profiles_${key}_agnostic_valid`, sql`NOT ('agnostic' = ANY(${table[key]})) OR ${table[key]} = ARRAY['agnostic']::text[]`),
+            check(`review_profiles_${key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)}_agnostic_valid`, sql`NOT ('agnostic' = ANY(${table[key]})) OR ${table[key]} = ARRAY['agnostic']::text[]`),
         ),
     ],
 );
