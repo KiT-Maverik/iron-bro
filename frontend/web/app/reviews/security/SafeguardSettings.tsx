@@ -63,7 +63,6 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                 </div>
                 <p className={styles.hint}>
                     Require human approval before submitting findings in selected categories.
-                    Changes are saved together after email verification.
                 </p>
                 <div className={styles.safeguardGrid} role="group" aria-label="Finding category safeguards">
                     {policies.map((policy) => (
