@@ -53,8 +53,10 @@ export function ReviewHistoryControls(filters: ReviewHistoryFilters) {
                     aria-label={filters.order === 'asc' ? 'Sort descending' : 'Sort ascending'}
                     title={filters.order === 'asc' ? 'Change to descending' : 'Change to ascending'}
                 >
-                    <span aria-hidden="true">{filters.order === 'asc' ? '↑' : '↓'}</span>
-                    {filters.order.toUpperCase()}
+                    <span className={styles.directionLabel} aria-hidden="true">
+                        <span className={filters.order === 'asc' ? styles.directionActive : styles.directionHidden}>ASC</span>
+                        <span className={filters.order === 'desc' ? styles.directionActive : styles.directionHidden}>DESC</span>
+                    </span>
                 </button>
             </div>
         </div>
