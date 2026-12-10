@@ -40,7 +40,7 @@ for (const path of paths) {
     });
 
     test(`${path}: authorized backend 503 or network error is unavailable and cannot mutate`, async () => {
-        const noMutation = async (_bearer: string) => new Response(null, { status: 503 });
+        const noMutation = async () => new Response(null, { status: 503 });
         const result = await loadOwnerSettingsResponse(async () => 'owner-bearer', noMutation, goToLogin);
         assert.equal(result?.status, 503);
         assert.equal(result?.ok, false);
