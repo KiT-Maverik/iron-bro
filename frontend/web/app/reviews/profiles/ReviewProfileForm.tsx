@@ -1,3 +1,5 @@
+'use client';
+
 import type { z } from 'zod';
 import { signalConstraints, reviewBatchSizes, defaultReviewBatchSize } from '@iron-bro/db/safe';
 import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
@@ -5,7 +7,7 @@ import { categoryLabel, areaLabel } from '../../signals/_utils/categoryLabel';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
-import { ReviewProfileTextField } from './ReviewProfileTextField';
+import { ReviewProfileTextField, type ProfileTextFieldName } from './ReviewProfileTextField';
 import styles from '../reviews.module.css';
 
 type ReviewProfile = z.output<typeof GetReviewProfiles_Output_Schema>['profiles'][number];
@@ -19,7 +21,15 @@ const facets = [
 ] as const;
 
 /** Same editor for new profiles and revisions of existing saved profiles. */
-export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProfile; canEdit: boolean }) {
+export function ReviewProfileForm({
+    selected,
+    canEdit,
+    onTextValidityChange,
+}: {
+    selected?: ReviewProfile;
+    canEdit: boolean;
+    onTextValidityChange?: (field: ProfileTextFieldName, valid: boolean) => void;
+}) {
     const config = selected?.config;
     const arrayText = (v: string[] | 'withheld' | undefined) =>
         typeof v === 'string' ? v : (v ?? []).join(', ');
@@ -39,11 +49,17 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                 <input type="hidden" name="revision" value={selected.revision} />
                             </>
                         )}
-                        <ReviewProfileTextField key={`name-${selected?.id ?? 'new'}`} field="name" initialValue={selected?.name} />
+                        <ReviewProfileTextField
+                            key={`name-${selected?.id ?? 'new'}`}
+                            field="name"
+                            initialValue={selected?.name}
+                            onValidityChange={onTextValidityChange}
+                        />
                         <ReviewProfileTextField
                             key={`description-${selected?.id ?? 'new'}`}
                             field="description"
                             initialValue={selected?.description}
+                            onValidityChange={onTextValidityChange}
                         />
                         <label className={styles.field}>
                             <FieldLabelHeader label="Problem category" />
