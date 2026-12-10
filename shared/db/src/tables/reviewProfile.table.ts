@@ -3,6 +3,7 @@ import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uu
 import type { ArchitectureStyleArray, SignalArea, SignalCategory } from '../constants/signal.constraints.js';
 import type { ReviewProjectContext } from './signalDelivery.table';
 import { Users_Table } from './user.table';
+import type { ReviewBatchSize } from '../constants/reviewSession.constraints.js';
 
 export type ReviewProfileConfig = {
     category?: SignalCategory;
@@ -14,7 +15,7 @@ export type ReviewProfileConfig = {
     /** Legacy get_signals page size (1–10), not the frozen review batch size. */
     defaultSize?: number;
     /** Same canonical numeric options as start_review.batchSize. */
-    defaultBatchSize?: 10 | 20 | 30 | 40 | 50;
+    defaultBatchSize?: ReviewBatchSize;
 };
 
 export const ReviewProfiles_Table = pgTable(
