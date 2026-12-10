@@ -14,8 +14,12 @@ export default async function AccountLayout({ children }: { children: ReactNode 
     // A limited ibagent_ cookie does not pass this check.
     await getOwner();
     const access = await ownerData('access', accountAccessSchema);
+    // TEMPORARY local-only UI preview until outbound email is configured.
+    // Real OTP and all sensitive backend permissions remain unchanged.
+    const superuserUiPreview =
+        process.env.NODE_ENV === 'development' && process.env.IRON_BRO_SUPERUSER_UI_STUB !== '0';
     return (
-        <SuperuserProvider initial={access}>
+        <SuperuserProvider initial={access} uiPreview={superuserUiPreview}>
             <div className={siteStyles.site}>
             <SiteHeader />
             <main className={styles.main}>
