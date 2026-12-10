@@ -10,6 +10,7 @@ import {
     mutateOwnedKey,
     acknowledgeOwnedKey,
     updateOwnedIronbroProfile,
+    checkOwnedIronbroAliasAvailability,
 } from '../services/auth/accountKeys.service.js';
 import {
     requireHumanOwner,
@@ -81,6 +82,16 @@ ownerAccountRouter.get(
 ownerAccountRouter.post(
     '/api/web/owner/ironbros/profile',
     endpoint(async (req) => updateOwnedIronbroProfile(owner(req), profileUpdate.parse(req.body))),
+);
+const aliasAvailabilityQuery = z
+    .object({ username: profileUpdate.shape.username })
+    .strict();
+ownerAccountRouter.get(
+    '/api/web/owner/ironbros/alias-availability',
+    endpoint(async (req) => {
+        const { username } = aliasAvailabilityQuery.parse(req.query);
+        return checkOwnedIronbroAliasAvailability(owner(req), username);
+    }),
 );
 ownerAccountRouter.get(
     '/api/web/owner/reviews',
