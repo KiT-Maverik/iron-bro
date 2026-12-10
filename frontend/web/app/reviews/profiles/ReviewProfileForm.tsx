@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import { signalConstraints } from '@iron-bro/db/safe';
-import { GetReviewProfiles_Output_Schema, ReviewBatchSize_Schema } from '@iron-bro/contracts/mcp';
+import { signalConstraints, reviewBatchSizes } from '@iron-bro/db/safe';
+import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
 import styles from '../reviews.module.css';
@@ -14,7 +14,6 @@ const facets = [
     { key: 'tools', label: 'Development tools' },
     { key: 'agentEnvironments', label: 'AI agent environments' },
 ] as const;
-const batchSizes = ReviewBatchSize_Schema.options.map((option) => option.value);
 
 /** Same editor for new profiles and revisions of existing saved profiles. */
 export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProfile; canEdit: boolean }) {
@@ -100,7 +99,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                         </section>
                         <section className={styles.reviewProfileSection} aria-labelledby="signal-sampling-heading">
                             <h2 id="signal-sampling-heading">Signal sampling</h2>
-                            <div className={styles.reviewProfileFields}>
+                            <div className={`${styles.reviewProfileFields} ${styles.reviewProfileSamplingFields}`}>
                                 <label className={styles.field}>
                                     Default sampling strategy
                                     <select name="defaultMode" defaultValue={config?.defaultMode ?? ''}>
@@ -116,7 +115,7 @@ export function ReviewProfileForm({ selected, canEdit }: { selected?: ReviewProf
                                     Default batch size
                                     <select name="defaultBatchSize" defaultValue={config?.defaultBatchSize ?? ''}>
                                         <option value="">Use review default (10)</option>
-                                        {batchSizes.map((size) => (
+                                        {reviewBatchSizes.map((size) => (
                                             <option key={size} value={size}>
                                                 {size} signals
                                             </option>
