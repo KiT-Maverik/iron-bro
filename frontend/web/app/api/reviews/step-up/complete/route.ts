@@ -47,11 +47,9 @@ export async function POST(request: NextRequest) {
     const fail = () =>
         NextResponse.redirect(
             new URL(
-                (flow?.action === 'safeguard-update'
+                (flow?.action === 'safeguard-update' || flow?.action === 'safeguards-update' || flow?.action === 'anonymization-update'
                     ? '/reviews/security'
-                    : flow?.action === 'anonymization-update'
-                      ? '/reviews/privacy'
-                      : '/reviews') + '?notice=security-unavailable',
+                    : '/reviews') + '?notice=security-unavailable',
                 request.url,
             ),
             303,
@@ -107,7 +105,7 @@ export async function POST(request: NextRequest) {
                 ),
             );
         }
-        if (flow.action === 'safeguard-update' || flow.action === 'anonymization-update') {
+        if (flow.action === 'safeguard-update' || flow.action === 'safeguards-update' || flow.action === 'anonymization-update') {
             const completed = await completeSettingsAction(
                 flow.action,
                 flow.payload,
@@ -116,7 +114,7 @@ export async function POST(request: NextRequest) {
                 reviewWebFetch,
             );
             if (!completed) return fail();
-            const destination = flow.action === 'safeguard-update' ? '/reviews/security' : '/reviews/privacy';
+            const destination = '/reviews/security';
             return finish(NextResponse.redirect(new URL(destination + '?notice=' + completed, request.url), 303));
         }
         const checked = await reviewWebFetch('/api/web/security/step-up-verify', {

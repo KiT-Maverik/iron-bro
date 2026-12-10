@@ -9,7 +9,7 @@ DO $guard$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='ironbros'::regclass AND conname='ironbros_anonymization_delay_valid') THEN
         ALTER TABLE ironbros ADD CONSTRAINT ironbros_anonymization_delay_valid CHECK
-        (anonymization_delay IN ('off','1h','4h','6h','8h','12h','24h'));
+        (anonymization_delay IN ('off','1h','4h','6h','8h','12h','24h','168h','720h'));
     END IF;
 END $guard$;
 ALTER TABLE review_sessions ADD COLUMN IF NOT EXISTS closed_at timestamptz;
@@ -133,6 +133,8 @@ BEGIN
             WHEN '8h' THEN close_time + INTERVAL '8 hours'
             WHEN '12h' THEN close_time + INTERVAL '12 hours'
             WHEN '24h' THEN close_time + INTERVAL '24 hours'
+            WHEN '168h' THEN close_time + INTERVAL '168 hours'
+            WHEN '720h' THEN close_time + INTERVAL '720 hours'
             ELSE NULL END;
     END IF;
     RETURN NEW;

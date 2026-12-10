@@ -34,19 +34,21 @@ describe('canonical signal taxonomy', () => {
     test('category codes are the only persisted taxonomy and have labels', () => {
         assert.deepEqual(Object.values(SignalCategoryCode), [
             'AIE',
+            'ALY',
             'ARC',
             'CDQ',
-            'MNT',
             'CRS',
-            'SEC',
+            'EFC',
+            'MNT',
+            'OBS',
             'PRF',
             'RLB',
+            'SEC',
             'TST',
-            'ALY',
             'UXP',
-            'OBS',
-            'EFC',
         ]);
+        assert.deepEqual(signalCategoryCodeValues, Object.values(SignalCategoryCode));
+        assert.deepEqual(signalCategoryCodeValues, [...signalCategoryCodeValues].sort());
         assert.deepEqual(Object.keys(signalCategoryLabels).sort(), [...signalCategoryCodeValues].sort());
         assert.ok(Object.values(signalCategoryLabels).every((label) => label.length > 2));
         for (const code of signalCategoryCodeValues) assert.match(code, /^[A-Z]{3}$/);

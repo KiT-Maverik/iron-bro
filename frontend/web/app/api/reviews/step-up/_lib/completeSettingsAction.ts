@@ -6,7 +6,7 @@ import {
 
 const verification = z.object({ stepUpToken: z.string().regex(/^ibhuman_[A-Za-z0-9_-]{43}$/) }).strict();
 
-type Action = 'safeguard-update' | 'anonymization-update';
+type Action = 'safeguard-update' | 'safeguards-update' | 'anonymization-update';
 type AuthenticatedRequest = (path: string, init: RequestInit) => Promise<Response>;
 
 /**
@@ -27,7 +27,7 @@ export async function completeSettingsAction(
     });
     if (!verified.ok) return null; // Invalid/expired/replayed challenge: never issue a PUT.
     const { stepUpToken } = verification.parse(await verified.json());
-    const path = action === 'safeguard-update' ? '/api/web/security/safeguards' : '/api/web/privacy/anonymization';
+    const path = action === 'anonymization-update' ? '/api/web/privacy/anonymization' : '/api/web/security/safeguards';
     const updated = await webFetch(path, {
         method: 'PUT',
         headers: { 'x-ironbro-human-stepup': stepUpToken, 'content-type': 'application/json' },
@@ -35,9 +35,9 @@ export async function completeSettingsAction(
     });
     if (!updated.ok) return null; // Expired/used proof or stale CAS: no success redirect.
     const schema =
-        action === 'safeguard-update'
-            ? WebSafeguardPolicies_Response_Schema
-            : WebAnonymizationPreference_Response_Schema;
+        action === 'anonymization-update'
+            ? WebAnonymizationPreference_Response_Schema
+            : WebSafeguardPolicies_Response_Schema;
     schema.parse(await updated.json());
-    return action === 'safeguard-update' ? 'safeguard-updated' : 'anonymization-updated';
+    return action === 'anonymization-update' ? 'anonymization-updated' : 'safeguard-updated';
 }

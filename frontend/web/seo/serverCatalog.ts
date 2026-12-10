@@ -6,10 +6,6 @@ import type { PublicApiOptions } from '@iron-bro/api';
 /** The server reads only public visitor endpoints, without auth or database coupling. */
 export const CATALOG_REVALIDATE_SECONDS = 300;
 
-/** Browser MSW cannot intercept Server Component requests. Keep local mock browsing usable. */
-export const browserMocksEnabled =
-    process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_ENABLE_MSW === 'true';
-
 /** Cache public backend HTTP responses for five minutes; no cookies or tokens are forwarded. */
 const cachedFetch: typeof fetch = (input, init) =>
     fetch(input, { ...init, next: { revalidate: CATALOG_REVALIDATE_SECONDS } });

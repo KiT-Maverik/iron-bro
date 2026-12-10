@@ -1,6 +1,7 @@
 import {
     WebAnonymizationPreference_UpdateRequest_Schema,
     WebSafeguardPolicy_UpdateRequest_Schema,
+    WebSafeguardPolicies_BatchUpdateRequest_Schema,
 } from '@iron-bro/contracts/api';
 
 const field = (data: FormData, name: string): string => {
@@ -15,7 +16,7 @@ const booleanField = (data: FormData, name: string): boolean => {
 const delayField = (data: FormData, name: string): number | null => {
     const raw = field(data, name);
     if (raw === 'off') return null;
-    if (!/^(1|4|6|8|12|24)$/.test(raw)) throw new Error('Invalid anonymization delay');
+    if (!/^(1|4|6|8|12|24|168|720)$/.test(raw)) throw new Error('Invalid anonymization delay');
     return Number(raw);
 };
 
@@ -24,7 +25,7 @@ export function parseSettingsAction(
     kind: string,
     data: FormData,
 ): {
-    action: 'safeguard-update' | 'anonymization-update';
+    action: 'safeguard-update' | 'safeguards-update' | 'anonymization-update';
     payload: Record<string, unknown>;
 } {
     if (kind === 'safeguard-update') {
@@ -35,6 +36,14 @@ export function parseSettingsAction(
                 requireHumanApproval: booleanField(data, 'requireHumanApproval'),
                 expectedRequireHumanApproval: booleanField(data, 'expectedRequireHumanApproval'),
             }),
+        };
+    }
+    if (kind === 'safeguards-update') {
+        const updates = field(data, 'updates');
+        if (updates.length > 4096) throw new Error('Too many safeguard settings');
+        return {
+            action: kind,
+            payload: WebSafeguardPolicies_BatchUpdateRequest_Schema.parse(JSON.parse(updates)),
         };
     }
     if (kind === 'anonymization-update') {

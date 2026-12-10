@@ -16,3 +16,28 @@ export function safeguardFormValues(policy: Pick<Policy, 'category' | 'requireHu
         requireHumanApproval: String(!policy.requireHumanApproval),
     };
 }
+
+/** Only modified categories are submitted; every update includes the originally displayed value. */
+export function safeguardChanges(
+    policies: readonly Pick<Policy, 'category' | 'requireHumanApproval'>[],
+    draft: Readonly<Record<string, boolean>>,
+) {
+    return policies.flatMap((policy) => {
+        const next = draft[policy.category];
+        return typeof next === 'boolean' && next !== policy.requireHumanApproval
+            ? [{
+                category: policy.category,
+                requireHumanApproval: next,
+                expectedRequireHumanApproval: policy.requireHumanApproval,
+            }]
+            : [];
+    });
+}
+
+/** SEC disable requires independent browser consent before requesting the owner OTP. */
+export function batchDisablesSec(updates: ReturnType<typeof safeguardChanges>) {
+    return updates.some((item) => needsSecDisableConfirmation({
+        category: item.category,
+        requireHumanApproval: item.expectedRequireHumanApproval,
+    }) && !item.requireHumanApproval);
+}

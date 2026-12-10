@@ -303,6 +303,10 @@ const asHours = (delay: string): DelayHours => {
             return 12;
         case '24h':
             return 24;
+        case '168h':
+            return 168;
+        case '720h':
+            return 720;
         default:
             return null;
     }

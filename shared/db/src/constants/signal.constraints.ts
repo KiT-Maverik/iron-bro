@@ -19,20 +19,21 @@ export const supportingPublicationConstraints = {
 /** Avoid invisible control and bidi-override characters while permitting normal Unicode names. */
 export const safeDisplayNamePattern = /^[^\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]+$/;
 /** Immutable, three-letter category codes; public numbers are assigned by PostgreSQL. */
+/** Canonical category codes in alphabetical order for consistent presentation. */
 export enum SignalCategoryCode {
     AIE = 'AIE',
+    ALY = 'ALY',
     ARC = 'ARC',
     CDQ = 'CDQ',
-    MNT = 'MNT',
     CRS = 'CRS',
-    SEC = 'SEC',
+    EFC = 'EFC',
+    MNT = 'MNT',
+    OBS = 'OBS',
     PRF = 'PRF',
     RLB = 'RLB',
+    SEC = 'SEC',
     TST = 'TST',
-    ALY = 'ALY',
     UXP = 'UXP',
-    OBS = 'OBS',
-    EFC = 'EFC',
 }
 
 /** Canonical category code for storage, authoring, MCP, and HTTP. */
@@ -42,19 +43,19 @@ export const signalCategoryCodeValues = Object.values(SignalCategoryCode) as [Si
 /** Labels are presentation metadata, never alternative category identifiers. */
 export const signalCategoryLabels: Readonly<Record<SignalCategory, string>> = {
     AIE: 'AI engineering',
+    ALY: 'Accessibility',
     ARC: 'Architecture',
     CDQ: 'Code Quality',
-    MNT: 'Maintainability',
     CRS: 'Correctness',
-    SEC: 'Security',
+    EFC: 'Engineering Efficiency',
+    MNT: 'Maintainability',
+    OBS: 'Observability',
     PRF: 'Performance',
     RLB: 'Reliability',
+    SEC: 'Security',
     TST: 'Test Quality',
-    ALY: 'Accessibility',
     UXP: 'User Experience',
-    OBS: 'Observability',
-    EFC: 'Engineering Efficiency',
-};
+};;;
 
 /** Derived public address; never a stored column or relational key. */
 export function formatSignalCode(category: SignalCategory, index: number): string {

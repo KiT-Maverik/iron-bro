@@ -1,14 +1,16 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSuperuser } from './SuperuserProvider';
+import { useSuperuserAccess } from './useSuperuserAccess';
+import { useSuperuserStepUp } from './useSuperuserStepUp';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 
 export function PasswordSettings({ email, hasPassword }: { email: string; hasPassword: boolean }) {
     const router = useRouter();
-    const { isAllowed, refreshAccess } = useSuperuser();
+    const { isAllowed } = useSuperuserAccess();
+    const { refreshAccess } = useSuperuserStepUp();
     const [passwordEnabled, setPasswordEnabled] = useState(hasPassword);
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');

@@ -66,9 +66,15 @@ let steppedUp = false;
 let stepupExpiresAt = null;
 let stepupScopes = [];
 let pendingScopes = [];
+let savedAnonymizationHours = null;
+let savedSafeguardPolicies = [
+    { category: 'AIE', label: 'AI engineering', defaultRequireHumanApproval: false, requireHumanApproval: false, override: null },
+    { category: 'CDQ', label: 'Code Quality', defaultRequireHumanApproval: false, requireHumanApproval: false, override: null },
+    { category: 'SEC', label: 'Security', defaultRequireHumanApproval: true, requireHumanApproval: true, override: null },
+];
 let ownerTier = 'the-high-ground';
 let ownerRestrictionExpiresAt = null;
-const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke'];
+const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards'];
 let passwordEnabled = false;
 let loggedOut = false;
 const profileId = '55555555-5555-4555-8555-555555555555';
@@ -130,6 +136,12 @@ const server = createServer(async (req, res) => {
         stepupExpiresAt = null;
         stepupScopes = [];
         pendingScopes = [];
+        savedAnonymizationHours = null;
+        savedSafeguardPolicies = [
+            { category: 'AIE', label: 'AI engineering', defaultRequireHumanApproval: false, requireHumanApproval: false, override: null },
+            { category: 'CDQ', label: 'Code Quality', defaultRequireHumanApproval: false, requireHumanApproval: false, override: null },
+            { category: 'SEC', label: 'Security', defaultRequireHumanApproval: true, requireHumanApproval: true, override: null },
+        ];
         ownerTier = 'the-high-ground';
         ownerRestrictionExpiresAt = null;
         passwordEnabled = false;
@@ -192,6 +204,20 @@ const server = createServer(async (req, res) => {
             'ci:create-token', 'ci:revoke-token',
         ].map((capability) => [capability, true]));
         return respond(res, 200, { tier: 'the-high-ground', restrictionExpiresAt: null, capabilities });
+    }
+    // Owner-scoped policy fixtures for the consolidated Privacy and Security UI.
+    if (req.method === 'GET' && req.url === '/api/web/privacy/anonymization') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return respond(res, 200, {
+            ironbroId, autoAnonymizeAfterHours: savedAnonymizationHours, upcomingClosedReviews: [],
+        });
+    }
+    if (req.method === 'GET' && req.url === '/api/web/security/safeguards') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return respond(res, 200, {
+            ironbroId,
+            policies: savedSafeguardPolicies,
+        });
     }
     if (req.url === '/api/web/profile-set-options' && req.method === 'GET') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
@@ -293,6 +319,32 @@ const server = createServer(async (req, res) => {
         return respond(res, 400, { code: 'INVALID_REQUEST' });
     }
 
+    if (req.method === 'PUT' && req.url === '/api/web/privacy/anonymization') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        if (!stepupScopes.includes('reviews:anonymization') || !stepupExpiresAt || Date.parse(stepupExpiresAt) <= Date.now())
+            return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
+        if (input.expectedAutoAnonymizeAfterHours !== savedAnonymizationHours)
+            return respond(res, 409, { code: 'SETTINGS_CONFLICT' });
+        savedAnonymizationHours = input.autoAnonymizeAfterHours;
+        return respond(res, 200, { ironbroId, autoAnonymizeAfterHours: savedAnonymizationHours, upcomingClosedReviews: [] });
+    }
+    if (req.method === 'PUT' && req.url === '/api/web/security/safeguards') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        if (!stepupScopes.includes('reviews:safeguards') || !stepupExpiresAt || Date.parse(stepupExpiresAt) <= Date.now())
+            return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
+        if (!Array.isArray(input.updates) || !input.updates.length)
+            return respond(res, 400, { code: 'INVALID_ARGUMENTS' });
+        for (const update of input.updates) {
+            const original = savedSafeguardPolicies.find((policy) => policy.category === update.category);
+            if (!original || original.requireHumanApproval !== update.expectedRequireHumanApproval)
+                return respond(res, 409, { code: 'SETTINGS_CONFLICT' });
+        }
+        savedSafeguardPolicies = savedSafeguardPolicies.map((policy) => {
+            const update = input.updates.find((item) => item.category === policy.category);
+            return update ? { ...policy, requireHumanApproval: update.requireHumanApproval, override: update.requireHumanApproval === policy.defaultRequireHumanApproval ? null : update.requireHumanApproval } : policy;
+        });
+        return respond(res, 200, { ironbroId, policies: savedSafeguardPolicies });
+    }
     if (req.url === '/api/web/profiles' && req.method === 'POST') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
         reviewProfileSaveCalls.push(input);
@@ -423,6 +475,8 @@ const server = createServer(async (req, res) => {
 
     if (req.url === '/api/web/registration/create') {
         if (!signedClient(req)) return respond(res, 403, { code: 'TRUSTED_CLIENT_REQUIRED' });
+        if (input.email === 'registration-down@example.com')
+            return respond(res, 503, { code: 'DATABASE_CONNECTION_FAILURE' });
         registration = newRegistration();
         registration.alias = input.alias;
         registration.displayName = input.displayName;

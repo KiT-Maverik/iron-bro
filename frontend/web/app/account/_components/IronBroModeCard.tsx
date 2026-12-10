@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Chip } from '../../_components/Chip';
-import { countdownLabel, secondsRemaining, type AccountAccess } from './SuperuserProvider';
+import { countdownLabel, secondsRemaining, type AccountAccess } from './useSuperuserAccess';
 import styles from '../account.module.css';
 
 type IronBroModeCardProps = {

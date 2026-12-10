@@ -54,6 +54,7 @@ async function request(action: string, data: Record<string, unknown>) {
         body: JSON.stringify(data),
     });
     const body = await res.json().catch(() => ({}));
+    if (res.status >= 500) throw new Error(errors.REGISTRATION_UNAVAILABLE);
     if (!res.ok) throw new Error(errors[body.code] ?? 'That step could not be completed. Please try again.');
     return body;
 }

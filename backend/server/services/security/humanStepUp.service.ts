@@ -5,7 +5,7 @@ import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
 export type StepUpAction =
-    'security-grant' | 'safeguard-update' | 'anonymization-update' | 'review-anonymize' | 'comment-public';
+    'security-grant' | 'safeguard-update' | 'safeguards-update' | 'anonymization-update' | 'review-anonymize' | 'comment-public';
 export interface StepUpContext {
     userId: string;
     sessionBearer: string;
