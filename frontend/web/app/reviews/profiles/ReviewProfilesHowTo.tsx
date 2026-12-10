@@ -32,12 +32,13 @@ export function ReviewProfilesHowTo() {
                         <strong>Only Profile name is required.</strong> All other fields are optional defaults.
                     </li>
                     <li>
-                        <strong>Scalar values:</strong> a value supplied in a review request overrides the saved
-                        category, area, set or batch size.
+                        <strong>Category, area and set lists:</strong> select multiple values within each field (OR).
+                        Different filters combine with AND. An explicit selection in a review request
+                        replaces that saved list; batch size is also overridden explicitly.
                     </li>
                     <li>
-                        <strong>Lists:</strong> request values toggle the stored entries (XOR). A matching entry
-                        is removed; a new entry is added. Omit a list to keep its saved values unchanged.
+                        <strong>Technology lists:</strong> request values toggle the stored entries (XOR). A matching entry
+                        is removed; a new entry is added. Omit the technology list to keep saved values unchanged.
                     </li>
                     <li>
                         <strong>Technology context:</strong> enter comma-separated values, use{' '}
