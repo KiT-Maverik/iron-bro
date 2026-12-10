@@ -27,7 +27,7 @@ export async function webProof(registrationId: string) {
     return value && registrationProof.safeParse(value).success ? value : undefined;
 }
 /** Next BFF -> Express over private service boundary; never echo keys in logs. */
-export async function registrationBackend(
+export async function privateWebBackend(
     path: string,
     body: unknown,
     clientHeaders?: Record<string, string>,
@@ -35,8 +35,8 @@ export async function registrationBackend(
 ): Promise<Response> {
     const host = process.env.IRON_BRO_BACKEND_URL;
     const secret = process.env.IRON_BRO_INTERNAL_API_KEY;
-    if (!host || !secret || secret.length < 32) throw new Error('Registration backend unavailable');
-    return fetch(new URL('/api/web/registration/' + path, host), {
+    if (!host || !secret || secret.length < 32) throw new Error('Private backend unavailable');
+    return fetch(new URL('/api/web/' + path, host), {
         method: 'POST',
         headers: {
             'content-type': 'application/json',
@@ -49,4 +49,13 @@ export async function registrationBackend(
         redirect: 'error',
         signal: AbortSignal.timeout(12000),
     });
+}
+
+/** Registration-only adapter; name availability has its own /ironbro/name/check path. */
+export function registrationBackend(
+    path: string,
+    body: unknown,
+    clientHeaders?: Record<string, string>,
+): Promise<Response> {
+    return privateWebBackend('registration/' + path, body, clientHeaders);
 }
