@@ -5,7 +5,7 @@ import { EmptyState } from '../../_components/EmptyState';
 import { PageControls } from '../../_components/PageControls';
 import { ReviewProfileForm } from './ReviewProfileForm';
 import { redirect } from 'next/navigation';
-import { WebAccess_Output_Schema, SearchReviewProfileSignals_Output_Schema } from '@iron-bro/contracts/api';
+import { WebAccess_Output_Schema, SearchReviewProfileSignals_Output_Schema, ReviewProfileSetOptions_Output_Schema } from '@iron-bro/contracts/api';
 import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
 import { ReviewShell } from '../_components/ReviewShell';
 import { reviewWebFetch, parseReviewWebResponse } from '../_lib/api';
@@ -39,6 +39,10 @@ export default async function ProfilesPage({
     const canEdit = access?.capabilities['review-profile:write'] === true;
     const canPreview = access?.capabilities['signals:use-saved-profile'] === true;
     const selected = profileId ? profiles[0] : undefined;
+    const setsResponse = selected && canEdit ? await reviewWebFetch('/api/web/profile-set-options') : null;
+    const setOptions = setsResponse?.ok
+        ? (await parseReviewWebResponse(setsResponse, ReviewProfileSetOptions_Output_Schema)).sets
+        : [];
     // Read-only HTTP index: a profile preview never issues a delivery or consumes a Free slot.
     const previewResponse =
         selected && canPreview
@@ -118,7 +122,11 @@ export default async function ProfilesPage({
                     )}
                 </section>
             )}
-            {selected && <ReviewProfileForm selected={selected} canEdit={canEdit} />}
+            {selected && <ReviewProfileForm selected={selected}
+                canEdit={canEdit && Boolean(setsResponse?.ok)} setOptions={setOptions} />}
+            {selected && canEdit && !setsResponse?.ok && (
+                <p role="alert" className={styles.error}>Signal Sets could not be loaded; editing is unavailable.</p>
+            )}
         </ReviewShell>
     );
 }
