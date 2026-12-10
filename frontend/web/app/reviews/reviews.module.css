@@ -62,13 +62,33 @@
     gap: 16px;
     max-width: 740px;
 }
+.reviewProfileForm {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+.reviewProfileForm .field {
+    min-width: 0;
+}
+.reviewProfileForm .field input,
+.reviewProfileForm .field textarea,
+.reviewProfileForm .field select {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+}
+.reviewProfileSubmit {
+    justify-self: center;
+    width: fit-content;
+    max-width: 100%;
+}
 .reviewProfileEditTitle {
     margin: 0 0 14px;
     color: #edf3ec;
     font-size: 22px;
 }
 .reviewProfileIntro {
-    max-width: 740px;
+    width: 100%;
     margin: 0 0 20px;
     color: #acbfb1;
     font-size: 14px;
@@ -89,6 +109,8 @@
 }
 .reviewProfileFields {
     display: grid;
+    width: 100%;
+    min-width: 0;
     gap: 16px;
 }
 .field {
