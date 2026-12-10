@@ -55,7 +55,7 @@ export function AccountOverview() {
                                 Revoke
                             </Button>
                         ) : (
-                            <SuperuserTrigger variant="primary" className={styles.overviewHeaderButton}>
+                            <SuperuserTrigger variant="primary" size="sm">
                                 Enable
                             </SuperuserTrigger>
                         )}
