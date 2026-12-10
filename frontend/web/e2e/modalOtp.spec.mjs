@@ -212,7 +212,7 @@ test('login dialog never gains a transient scrollbar when password or OTP error 
     const body = dialog.locator(':scope > div');
 
     await dialog.getByRole('tab', { name: 'Password' }).click();
-    await expect(dialog.getByLabel('Password', { exact: true })).toBeVisible();
+    await expect(dialog.locator('input[name="password"]').and(dialog.getByLabel('Password', { exact: true }))).toBeVisible();
     await expect(dialog).toHaveCSS('overflow-y', 'hidden');
     expect(await body.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
 
