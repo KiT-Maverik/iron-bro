@@ -32,7 +32,7 @@ test('core public and authenticated pages render without fatal runtime errors', 
     await visit('/account');
     await expect(page.getByRole('heading', { name: 'Superuser Mode', exact: true })).toBeVisible();
     await visit('/account/my-iron-bro');
-    await expect(page.getByRole('heading', { name: 'Manage API keys' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'API Keys' })).toBeVisible();
     await visit('/account/reviews');
     await expect(page.getByRole('link', { name: 'Only owned review' })).toBeVisible();
     expect(errors).toEqual([]);
