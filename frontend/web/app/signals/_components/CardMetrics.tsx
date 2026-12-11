@@ -1,5 +1,6 @@
 import type { PublicCardPerformance } from '@iron-bro/contracts/api';
-import { performanceMetricQuestions } from '../../../content/performanceMetricQuestions';
+import Link from 'next/link';
+import { cardMetricQuestionHref } from '../../../content/performanceMetricQuestions';
 import { formatCompactNumber } from '../../../utils/numbers/formatCompactNumber';
 import { formatGroupedNumber } from '../../../utils/numbers/formatGroupedNumber';
 import styles from './CardMetrics.module.css';
@@ -76,9 +77,11 @@ const developmentPreview: PublicCardPerformance = {
 export function CardMetrics({
     performance,
     signalCount,
+    signalCountHref,
 }: {
     performance: PublicCardPerformance | null;
     signalCount?: number;
+    signalCountHref?: string;
 }) {
     const entries: Metric[] = [];
     if (signalCount !== undefined) {
@@ -129,28 +132,25 @@ export function CardMetrics({
         );
     }
     if (entries.length === 0) return null;
-    const consensusHelp = performanceMetricQuestions.find((question) => question.id === 'metric-consensus')!;
     return (
-        <div className={styles.metrics}>
-            {entries.map(({ kind, label, value, fullValue }) => (
-                <span
-                    className={styles.metric}
-                    key={kind}
-                    title={kind === 'consensus' ? undefined : label + ': ' + fullValue}
-                >
-                    <span className={styles.screenReaderOnly}>
-                        {label}: {fullValue}
-                        {kind === 'consensus' ? '. ' + consensusHelp.answer : ''}
-                    </span>
-                    <MetricIcon kind={kind} />
-                    <span aria-hidden="true">{value}</span>
-                    {kind === 'consensus' && (
-                        <span className={styles.consensusHelp} aria-hidden="true">
-                            ⓘ<span className={styles.consensusTooltip}>{consensusHelp.answer}</span>
-                        </span>
-                    )}
-                </span>
-            ))}
+        <div className={styles.metrics} role="group" aria-label="Performance metrics">
+            {entries.map(({ kind, label, value, fullValue }) => {
+                const isSignalCount = kind === 'signals';
+                const href = isSignalCount ? (signalCountHref ?? '/sets') : cardMetricQuestionHref(kind);
+                const hint = isSignalCount ? 'Signals in this set' : 'What is it?';
+                return (
+                    <Link
+                        className={styles.metric}
+                        href={href}
+                        key={kind}
+                        aria-label={isSignalCount ? `Signals in this set: ${fullValue}` : `${label}: ${fullValue}. Learn what it means`}
+                    >
+                        <MetricIcon kind={kind} />
+                        <span aria-hidden="true">{value}</span>
+                        <span className={styles.metricHint} aria-hidden="true">{hint}</span>
+                    </Link>
+                );
+            })}
         </div>
     );
 }
