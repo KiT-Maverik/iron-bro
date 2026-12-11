@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq, inArray } from 'drizzle-orm';
-import { ContributionRestrictions_Table, SignalSets_Table, Users_Table } from '@iron-bro/db/restricted';
+import { ContributionRestrictions_Table, SignalSets_Table, Signals_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
     getPrivateSets,
@@ -10,9 +10,11 @@ import {
     saveOwnedSignalSet,
     deleteOwnedSignalSet,
     savePrivateSet,
+    listOwnedSignalSetSignals,
 } from './privateSet.service.js';
 import { getSignalSet } from '../sets/getSet.service.js';
 import { listSignalSets } from '../sets/set.service.js';
+import { listPublishedSignals } from '../signals/signal.service.js';
 import { McpHttpError } from './mcp.errors.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Owned Signal Set integration requires disposable DATABASE_URL');
@@ -20,6 +22,7 @@ if (!process.env.DATABASE_URL) throw new Error('Owned Signal Set integration req
 const owner = randomUUID();
 const otherOwner = randomUUID();
 const created: string[] = [];
+const createdSignals: string[] = [];
 
 before(async () => {
     await db.insert(Users_Table).values([{ id: owner }, { id: otherOwner }]);
@@ -27,6 +30,8 @@ before(async () => {
 after(async () => {
     try {
         await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, created));
+        if (createdSignals.length)
+            await db.delete(Signals_Table).where(inArray(Signals_Table.id, createdSignals));
         await db.delete(Users_Table).where(inArray(Users_Table.id, [owner, otherOwner]));
     } finally {
         await closeDatabaseConnection();
@@ -192,4 +197,90 @@ test('contribution restriction blocks private writes but not owner-authenticated
     } finally {
         await db.delete(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, otherOwner));
     }
+});
+
+test('real signal memberships remain private until published and are revoked on privatization', async () => {
+    const slug = 'owned-membership-' + randomUUID().replaceAll('-', '');
+    const [signal] = await db.insert(Signals_Table).values({
+        slug,
+        name: 'Owned membership regression signal',
+        summary: 'Membership visibility should follow Signal Set visibility in all public APIs',
+        source: 'human',
+        category: 'EFC',
+        areas: ['backend'],
+        problem: 'Private group membership might leak through public catalog filters',
+        consequences: 'A third party could infer private selection intent',
+        detection: 'Compare authenticated and public member filtering',
+        recommendations: 'Require public visibility for visitor queries',
+        exceptions: 'The verified owner may read their own private set',
+    }).returning({ id: Signals_Table.id, publishedRevisionId: Signals_Table.publishedRevisionId });
+    assert.ok(signal, 'signal fixture must exist');
+    createdSignals.push(signal.id);
+    // Publishing triggers install an immutable revision for every fresh signal.
+    const createdSet = await saveOwnedSignalSet({
+        name: 'Member privacy ' + randomUUID().slice(0, 8),
+        description: null,
+        visibility: 'private',
+        signalIds: [signal.id],
+    }, owner);
+    created.push(createdSet.set.id);
+    assert.deepEqual(createdSet.set.signalIds, [signal.id]);
+    assert.deepEqual((await getPrivateSets({ setId: createdSet.set.id }, owner)).sets[0]?.signalIds, [signal.id]);
+    const privateMembers = await listOwnedSignalSetSignals({ setId: createdSet.set.id, page: 1, limit: 8 }, owner);
+    assert.equal(privateMembers.totalCount, 1);
+    assert.equal(privateMembers.signals[0]?.id, signal.id);
+    await assert.rejects(
+        listOwnedSignalSetSignals({ setId: createdSet.set.id, page: 1, limit: 8 }, otherOwner),
+        (error: unknown) => error instanceof McpHttpError && error.status === 404,
+    );
+    assert.equal(await getSignalSet(createdSet.set.id), null);
+    assert.equal((await listPublishedSignals({ setId: createdSet.set.id, page: 1, limit: 8 })).totalCount, 0);
+
+    const published = await saveOwnedSignalSet({
+        setId: createdSet.set.id,
+        expectedRevision: createdSet.set.revision,
+        name: createdSet.set.name,
+        description: null,
+        visibility: 'public',
+        signalIds: [signal.id],
+    }, owner);
+    assert.equal((await getSignalSet(published.set.id))?.signalCount, 1);
+    assert.equal((await listPublishedSignals({ setId: published.set.id, page: 1, limit: 8 })).totalCount, 1);
+
+    const privatized = await saveOwnedSignalSet({
+        setId: published.set.id,
+        expectedRevision: published.set.revision,
+        name: published.set.name,
+        description: null,
+        visibility: 'private',
+        signalIds: [signal.id],
+    }, owner);
+    assert.equal(privatized.set.slug, null);
+    assert.equal(await getSignalSet(privatized.set.id), null);
+    assert.equal((await listPublishedSignals({ setId: privatized.set.id, page: 1, limit: 8 })).totalCount, 0);
+    await assert.rejects(
+        saveOwnedSignalSet({
+            setId: privatized.set.id,
+            expectedRevision: published.set.revision,
+            name: 'Stale overwrite',
+            description: null,
+            visibility: 'public',
+            signalIds: [signal.id],
+        }, owner),
+        (error: unknown) => error instanceof McpHttpError && error.status === 409,
+    );
+    const finalDetails = await listOwnedSignalSets({ setId: privatized.set.id }, owner);
+    assert.deepEqual(finalDetails.sets[0]?.signalIds, [signal.id]);
+    assert.equal(finalDetails.sets[0]?.signalCount, 1);
+    await assert.rejects(
+        saveOwnedSignalSet({
+            setId: privatized.set.id,
+            expectedRevision: privatized.set.revision,
+            name: privatized.set.name,
+            description: null,
+            visibility: 'private',
+            signalIds: [signal.id, signal.id],
+        }, owner),
+        (error: unknown) => error instanceof McpHttpError && error.status === 400,
+    );
 });
