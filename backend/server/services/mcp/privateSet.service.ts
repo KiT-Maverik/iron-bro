@@ -53,8 +53,8 @@ const ownedProjection = (set: SetRow, signalIds?: string[]): OwnedSignalSet => (
     // Slugs are routable only for public sets. Private set IDs remain owner-only.
     slug: set.visibility === 'public' ? set.slug : null,
 });
-async function memberIds(setId: string): Promise<string[]> {
-    const rows = await db
+async function memberIds(setId: string, executor: typeof db = db): Promise<string[]> {
+    const rows = await executor
         .select({ signalId: SignalSetMembers_Table.signalId })
         .from(SignalSetMembers_Table)
         .where(eq(SignalSetMembers_Table.setId, setId))
@@ -69,14 +69,16 @@ export async function getPrivateSets(input: GetPrivateSets_Input, userId: string
         eq(SignalSets_Table.visibility, 'private'),
         ...(input.setId ? [eq(SignalSets_Table.id, input.setId)] : []),
     );
-    const rows = await db
+    return db.transaction(async (tx) => {
+    const rows = await tx
         .select()
         .from(SignalSets_Table)
         .where(where)
         .orderBy(asc(SignalSets_Table.name), asc(SignalSets_Table.id));
     if (input.setId && !rows.length) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Private set not found');
     if (!input.setId) return { sets: rows.map((row) => privateProjection(row)) } satisfies GetPrivateSets_Output;
-    return { sets: [privateProjection(rows[0]!, await memberIds(rows[0]!.id))] };
+    return { sets: [privateProjection(rows[0]!, await memberIds(rows[0]!.id, tx as unknown as typeof db))] };
+    }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }
 
 /** Owner-only paginated index of BOTH private and public (Community) contributions. */
@@ -89,20 +91,21 @@ export async function listOwnedSignalSets(
         eq(SignalSets_Table.ownerUserId, userId),
         ...(input.setId ? [eq(SignalSets_Table.id, input.setId)] : []),
     );
+    return db.transaction(async (tx) => {
     const [rows, totals] = await Promise.all([
-        db
+        tx
             .select()
             .from(SignalSets_Table)
             .where(where)
             .orderBy(desc(SignalSets_Table.updatedAt), asc(SignalSets_Table.id))
             .limit(input.setId ? 1 : input.limit)
             .offset(input.setId ? 0 : (input.page ?? 1) * input.limit - input.limit),
-        db.select({ value: count() }).from(SignalSets_Table).where(where),
+        tx.select({ value: count() }).from(SignalSets_Table).where(where),
     ]);
     if (input.setId && !rows.length) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
     const selectedIds = rows.map((row) => row.id);
     const members = selectedIds.length
-        ? await db
+        ? await tx
               .select({
                   setId: SignalSetMembers_Table.setId,
                   category: Signals_Table.category,
@@ -124,7 +127,7 @@ export async function listOwnedSignalSets(
                 const memberRows = coverage.get(row.id) ?? [];
                 const facets = deriveSignalSetCoverage(memberRows);
                 return {
-                    ...ownedProjection(row, input.setId ? await memberIds(row.id) : undefined),
+                    ...ownedProjection(row, input.setId ? await memberIds(row.id, tx as unknown as typeof db) : undefined),
                     signalCount: memberRows.length,
                     categories: facets.categories.map(({ category }) => category),
                     areas: facets.areas,
@@ -133,6 +136,7 @@ export async function listOwnedSignalSets(
         ),
         totalCount: totals[0]?.value ?? 0,
     };
+    }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }
 
 /** One owner-scoped write path across private/public, with revision CAS and atomic members. */
