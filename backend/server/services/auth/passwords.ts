@@ -2,19 +2,13 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { argon2idAsync } from '@noble/hashes/argon2';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
-/** OWASP-grade Argon2id: 64 MiB, three passes, isolated per-password salt. */
+import { isValidNewPassword } from '@iron-bro/contracts/api';
+
+/** Validate against the same policy displayed in the browser. */
 export function validateNewPassword(password: string): void {
-    const bytes = Buffer.byteLength(password, 'utf8');
-    const common = ['passwordpassword', '123456789012', 'qwertyqwerty', 'ironbroironbro'];
-    if (
-        bytes < 12 ||
-        bytes > 256 ||
-        password.trim().length < 12 ||
-        !/[A-Za-z]/.test(password) ||
-        !/[^A-Za-z]/.test(password) ||
-        common.includes(password.toLowerCase())
-    )
+    if (!isValidNewPassword(password)) {
         throw new McpHttpError(400, 'PASSWORD_WEAK', 'Use a longer, less predictable password (12–256 bytes)');
+    }
 }
 const options = { t: 3, m: 65536, p: 1, dkLen: 32, asyncTick: 20 };
 let activeDerivations = 0;

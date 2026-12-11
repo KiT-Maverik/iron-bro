@@ -7,6 +7,8 @@ import { useSuperuserStepUp } from './useSuperuserStepUp';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
+import { PasswordValidator } from '../../_components/PasswordValidator';
+import { isValidNewPassword, passwordConstraints } from '@iron-bro/contracts/api';
 
 export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
     const router = useRouter();
@@ -24,7 +26,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
     useEffect(() => setPasswordEnabled(hasPassword), [hasPassword]);
     const matches = password === confirmation;
     const valid = (!passwordEnabled || oldPassword.length > 0) &&
-        password.length >= 12 && password.length <= 256 &&
+        isValidNewPassword(password) &&
         confirmation.length > 0 && matches;
 
     async function updatePassword() {
@@ -101,9 +103,11 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                 <label className={styles.field}>
                     New password
                     <input type="password" name="password" autoComplete="new-password" value={password}
-                        minLength={12} maxLength={256} required
+                        minLength={passwordConstraints.minLength} maxLength={passwordConstraints.maxBytes} required
+                        aria-describedby="new-password-constraints"
                         onChange={(event) => setPassword(event.target.value)} />
                 </label>
+                <PasswordValidator id="new-password-constraints" password={password} />
                 <label className={styles.field}>
                     Confirm new password
                     <input type="password" name="confirm-password" autoComplete="new-password" value={confirmation}
