@@ -317,23 +317,24 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
                 .limit(1);
             if (!existing) throw missing();
             rotatedLabel = existing.label;
-            if (action === 'rotate' && existing.revokedAt)
+            // A fresh revoke of a previously rotated key must not report success
+            // while its replacement remains usable. Exact retries are handled
+            // by the idempotency receipt earlier in this transaction.
+            if (existing.revokedAt)
                 throw conflict('KEY_ALREADY_REVOKED', 'This credential has already been revoked');
-            if (!existing.revokedAt) {
-                await tx
-                    .update(AgentCredentials_Table)
-                    .set({ revokedAt: now })
-                    .where(eq(AgentCredentials_Table.id, existing.id));
-                await tx
-                    .update(AgentWebSessions_Table)
-                    .set({ revokedAt: now })
-                    .where(
-                        and(
-                            eq(AgentWebSessions_Table.credentialId, existing.id),
-                            isNull(AgentWebSessions_Table.revokedAt),
-                        ),
-                    );
-            }
+            await tx
+                .update(AgentCredentials_Table)
+                .set({ revokedAt: now })
+                .where(eq(AgentCredentials_Table.id, existing.id));
+            await tx
+                .update(AgentWebSessions_Table)
+                .set({ revokedAt: now })
+                .where(
+                    and(
+                        eq(AgentWebSessions_Table.credentialId, existing.id),
+                        isNull(AgentWebSessions_Table.revokedAt),
+                    ),
+                );
         }
         if (action === 'revoke') {
             await tx.insert(AccountKeyActions_Table).values({
