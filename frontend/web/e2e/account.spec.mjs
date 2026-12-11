@@ -178,19 +178,26 @@ test('password can be set and changed using the old password, but never removed'
     await expect(page.getByRole('heading', { name: 'Set password' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove password' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
+    await expect(page.getByLabel('New password', { exact: true })).toBeDisabled();
+    await expect(page.getByLabel('New password confirmation', { exact: true })).toBeDisabled();
     await confirmEmail(page, ['password:change']);
+    await expect(page.getByLabel('New password', { exact: true })).toBeEnabled();
+    await expect(page.getByLabel('New password confirmation', { exact: true })).toBeEnabled();
+    await expect(page.locator('label[for="account-new-password"]')).toContainText('0 / 256');
     const checklist = page.getByRole('list', { name: 'Password requirements' });
     await expect(checklist.getByRole('listitem')).toHaveCount(6);
     await page.getByLabel('New password', { exact: true }).fill('A sufficiently long password 2026!');
     await expect(checklist.locator('[data-valid="true"]')).toHaveCount(6);
-    await page.getByLabel('Confirm new password').fill('A different password 2026!');
+    await page.getByLabel('New password confirmation').fill('A different password 2026!');
     await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
-    await expect(page.getByText('Passwords do not match.')).toBeVisible();
-    await page.getByLabel('Confirm new password').fill('A sufficiently long password 2026!');
+    await expect(page.locator('label[for="account-confirm-password"]').getByText('Invalid', { exact: true })).toBeVisible();
+    await expect(page.locator('#account-confirm-password')).toHaveAttribute('aria-invalid', 'true');
+    await page.getByLabel('New password confirmation').fill('A sufficiently long password 2026!');
     await page.getByRole('button', { name: 'Save new password' }).click();
     await expect(page.getByRole('heading', { name: 'Change password' })).toBeVisible();
-    await expect(page.getByLabel('Old password')).toBeVisible();
-    for (const label of ['Old password', 'New password', 'Confirm new password']) {
+    await expect(page.getByLabel('Old password', { exact: true })).toBeDisabled();
+    await confirmEmail(page, ['password:change']);
+    for (const label of ['Old password', 'New password', 'New password confirmation']) {
         const input = page.getByLabel(label, { exact: true });
         await expect(input).toHaveAttribute('type', 'password');
         await page.getByRole('button', { name: 'Show ' + label, exact: true }).click();
@@ -198,10 +205,9 @@ test('password can be set and changed using the old password, but never removed'
         await page.getByRole('button', { name: 'Hide ' + label, exact: true }).click();
         await expect(input).toHaveAttribute('type', 'password');
     }
-    await confirmEmail(page, ['password:change']);
-    await page.getByLabel('Old password').fill('incorrect');
+    await page.getByLabel('Old password', { exact: true }).fill('incorrect');
     await page.getByLabel('New password', { exact: true }).fill('A changed password 2026!');
-    await page.getByLabel('Confirm new password').fill('A changed password 2026!');
+    await page.getByLabel('New password confirmation').fill('A changed password 2026!');
     await page.getByRole('button', { name: 'Save new password' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'current password' })).toBeVisible();
     await page.getByLabel('Old password').fill('A sufficiently long password 2026!');
