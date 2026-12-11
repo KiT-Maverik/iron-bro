@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { listOwnerNews, ownerNewsStatus, markOwnerNewsSeen } from '../services/news/news.service.js';
-import { NewsSeen_Request_Schema } from '@iron-bro/contracts/api';
+import { NewsSeen_Request_Schema, NewsListQuery_Schema } from '@iron-bro/contracts/api';
 import { z } from 'zod';
 import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/restricted';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
@@ -103,11 +103,11 @@ ownerAccountRouter.get(
 ownerAccountRouter.get(
     '/api/web/owner/news',
     endpoint(async (req) => {
-        const params = z
-            .object({ cursor: z.coerce.number().int().positive().safe().optional(), view: z.enum(['new', 'archive']).optional() })
-            .strict()
-            .parse(req.query);
-        return listOwnerNews(owner(req), params.cursor, params.view);
+        const params = NewsListQuery_Schema.extend({
+            cursor: z.coerce.number().int().positive().safe().optional(),
+        }).strict().parse(req.query);
+        const { cursor, ...options } = params;
+        return listOwnerNews(owner(req), cursor, options);
     }),
 );
 ownerAccountRouter.get(

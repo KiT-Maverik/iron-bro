@@ -4,6 +4,7 @@ import {
     NewsStatus_Schema,
     NewsSeen_Request_Schema,
     NewsSeen_Response_Schema,
+    NewsListQuery_Schema,
 } from '@iron-bro/contracts/api';
 import { z } from 'zod';
 import {
@@ -78,15 +79,18 @@ export async function handleAccountRead(
             .string()
             .regex(/^[1-9]\d*$/)
             .refine((value) => Number.isSafeInteger(Number(value)));
-        const parsed = z
-            .object({ cursor: cursor.optional(), view: z.enum(['new', 'archive']).optional() })
+        const parsed = NewsListQuery_Schema
+            .extend({ cursor: cursor.optional() })
             .strict()
             .safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
-        if (!parsed.success || (resource === 'news-status' && (parsed.data.cursor || parsed.data.view)))
+        if (!parsed.success || (resource === 'news-status' && Object.keys(parsed.data).length > 0))
             return json({ code: 'INVALID_ARGUMENTS' }, 400);
         try {
             const query = new URLSearchParams();
             if (parsed.data.view) query.set('view', parsed.data.view);
+            if (parsed.data.category) query.set('category', parsed.data.category);
+            if (parsed.data.q) query.set('q', parsed.data.q);
+            if (parsed.data.sort) query.set('sort', parsed.data.sort);
             if (parsed.data.cursor) query.set('cursor', parsed.data.cursor);
             const url = '/api/web/owner/' + resource + (query.size ? '?' + query.toString() : '');
             const response = await deps.backend(url, undefined, token);

@@ -1,6 +1,8 @@
-import { asc, desc, eq, gt, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, ilike, lt, or, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import { Ironbros_Table, Meatbags_Table, News_Table, newsConstraints } from '@iron-bro/db/restricted';
 import { NewsSeen_Request_Schema } from '@iron-bro/contracts/api';
+import type { NewsListQuery } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -13,26 +15,39 @@ const toItem = (row: typeof News_Table.$inferSelect) => ({
     createdAt: row.createdAt.toISOString(),
 });
 
-/** Human New and Archive are both bounded, indexed keyset feeds; no total-count scan. */
-export async function listOwnerNews(meatbagId: string, cursor?: number, view: 'new' | 'archive' = 'archive') {
+/** Keyset pagination with bound predicates. Never interpolate request text into raw SQL. */
+export async function listOwnerNews(
+    meatbagId: string,
+    cursor?: number,
+    options: NewsListQuery = {},
+) {
+    const view = options.view ?? 'archive';
+    const sort = options.sort ?? (view === 'new' ? 'asc' : 'desc');
     const [owner] = await db
         .select({ lastSeenNewsId: Meatbags_Table.lastSeenNewsId })
         .from(Meatbags_Table)
         .where(eq(Meatbags_Table.id, meatbagId))
         .limit(1);
     if (!owner) throw notFound();
+
     const [latest] = await db.select({ id: News_Table.id }).from(News_Table).orderBy(desc(News_Table.id)).limit(1);
+    const filters: SQL[] = [];
+    if (view === 'new') filters.push(gt(News_Table.id, owner.lastSeenNewsId));
+    if (cursor !== undefined) {
+        filters.push(sort === 'asc' ? gt(News_Table.id, cursor) : lt(News_Table.id, cursor));
+    }
+    if (options.category) filters.push(eq(News_Table.category, options.category));
+    if (options.q) {
+        // Regex validation excludes SQL LIKE wildcards; Drizzle binds this as a parameter.
+        const pattern = `%${options.q}%`;
+        filters.push(or(ilike(News_Table.title, pattern), ilike(News_Table.description, pattern))!);
+    }
+
     const rows = await db
         .select()
         .from(News_Table)
-        .where(
-            view === 'new'
-                ? gt(News_Table.id, Math.max(owner.lastSeenNewsId, cursor ?? 0))
-                : cursor === undefined
-                  ? undefined
-                  : lt(News_Table.id, cursor),
-        )
-        .orderBy(view === 'new' ? asc(News_Table.id) : desc(News_Table.id))
+        .where(and(...filters))
+        .orderBy(sort === 'asc' ? asc(News_Table.id) : desc(News_Table.id))
         .limit(newsConstraints.pageSize + 1);
     const page = rows.slice(0, newsConstraints.pageSize);
     return {
