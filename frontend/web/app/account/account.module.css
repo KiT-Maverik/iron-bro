@@ -490,3 +490,19 @@
     margin-left: auto;
     min-width: 0;
 }
+
+/* Tasks, coupons and code redemption share the Overview card vocabulary. */
+.rewardsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+.rewardList { display: grid; gap: 12px; list-style: none; padding: 0; margin: 16px 0 0; }
+.rewardItem { min-width: 0; padding: 12px; border: 1px solid #37463e; border-radius: 8px; background: #0c1419; overflow-wrap: anywhere; }
+.rewardItem p { margin: 8px 0; }
+.rewardRow { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.rewardForm { display: grid; gap: 10px; margin-top: 14px; }
+.rewardField { display: grid; gap: 6px; min-width: 0; color: #b5c8b8; font-size: 13px; }
+.rewardField input { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; font: inherit; border: 1px solid #4c6252; border-radius: 6px; background: #0a1215; color: #edf3ec; }
+.rewardField input:focus-visible { outline: 2px solid #c2fa89; outline-offset: 2px; }
+.rewardActions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.rewardSubheading { font-size: 15px; margin-top: 20px; }
+.rewardAdmin { display: grid; gap: 16px; }
+.rewardAdmin h1 { font-size: clamp(24px, 3vw, 34px); }
+.rewardAdmin h2 { font-size: 18px; margin: 0 0 12px; }
