@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { safeDisplayNamePattern, privateSignalSetConstraints } from '@iron-bro/db/safe';
+import { safeDisplayNamePattern, privateSignalSetConstraints, ironbroProfileTextLength } from '@iron-bro/db/safe';
 
 export const PrivateSet_Schema = z
     .object({
@@ -32,15 +32,15 @@ export const SavePrivateSet_Input_Schema = z
         name: z
             .string()
             .trim()
-            .min(privateSignalSetConstraints.name.minLength)
-            .max(privateSignalSetConstraints.name.maxLength)
+            .refine((value) => ironbroProfileTextLength(value) >= privateSignalSetConstraints.name.minLength, 'Name is too short')
+            .refine((value) => ironbroProfileTextLength(value) <= privateSignalSetConstraints.name.maxLength, 'Name is too long')
             .regex(safeDisplayNamePattern)
             .describe('Private set name.'),
         description: z
             .string()
             .trim()
-            .min(privateSignalSetConstraints.description.minLength)
-            .max(privateSignalSetConstraints.description.maxLength)
+            .refine((value) => ironbroProfileTextLength(value) >= privateSignalSetConstraints.description.minLength, 'Description is too short')
+            .refine((value) => ironbroProfileTextLength(value) <= privateSignalSetConstraints.description.maxLength, 'Description is too long')
             .regex(safeDisplayNamePattern)
             .nullable()
             .optional()
