@@ -124,15 +124,15 @@ export async function listPublishedSignals(
         }
     }
 
-    const ordering: SQL[] = input.sortBy
-        ? [
-              asc(rank),
-              input.sortOrder === 'desc' ? desc(score) : asc(score),
-              asc(Signals_Table.category),
-              asc(Signals_Table.index),
-              asc(Signals_Table.id),
-          ]
-        : [asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id)];
+    // Publication dates are available to everyone, so they need no disclosure
+    // rank. PostgreSQL interprets ORDER BY 0 as a column position, not a constant.
+    const ordering: SQL[] = [
+        ...(input.sortBy && !byPublicationDate ? [asc(rank)] : []),
+        ...(input.sortBy ? [input.sortOrder === 'desc' ? desc(score) : asc(score)] : []),
+        asc(Signals_Table.category),
+        asc(Signals_Table.index),
+        asc(Signals_Table.id),
+    ];
 
     // Count and page use one repeatable-read snapshot; future HTTP requests may
     // observe changed scores as feedback is ingested (live pagination limitation).
