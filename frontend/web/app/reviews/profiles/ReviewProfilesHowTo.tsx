@@ -41,8 +41,9 @@ export function ReviewProfilesHowTo() {
                         is removed; a new entry is added. Omit the technology list to keep saved values unchanged.
                     </li>
                     <li>
-                        <strong>Technology context:</strong> enter comma-separated values, use{' '}
-                        <code>withheld</code> when you cannot disclose a facet, or leave it empty for no default.
+                        <strong>Technology context:</strong> choose a suggestion or enter a new technology and press
+                        Enter (or leave the dropdown) to create a chip. Use <code>withheld</code> by itself to
+                        avoid disclosing a facet, or leave it empty for no default.
                     </li>
                 </ul>
                 <p className={styles.reviewProfileHelpOutro}>

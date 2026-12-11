@@ -87,6 +87,16 @@ const profileSets = Array.from({ length: 52 }, (_, index) => ({
     source: 'public',
 }));
 let setOptionsAvailable = true;
+let technologyOptionsAvailable = true;
+let technologyQueryRequests = [];
+const suggestedTechnologies = {
+    languages: ['typescript', 'javascript', 'python'],
+    frameworks: ['react', 'react-native', 'nextjs', 'angular'],
+    runtimes: ['nodejs', 'bun', 'deno'],
+    ecosystems: ['npm', 'pnpm', 'cargo'],
+    tools: ['vitest', 'playwright', 'eslint'],
+    agentEnvironments: ['codex', 'claude-code', 'cursor'],
+};
 let savedReviewProfile = null;
 let reviewProfileSaveCalls = [];
 const seededReviewProfile = (config) => ({
@@ -154,6 +164,8 @@ const server = createServer(async (req, res) => {
         loggedOut = false;
         counts = { start: 0, complete: 0, rejected: 0, keyRequests: [], keyCreates: 0, stepup: 0, revoked: 0 };
         setOptionsAvailable = true;
+        technologyOptionsAvailable = true;
+        technologyQueryRequests = [];
         savedReviewProfile = null;
         reviewProfileSaveCalls = [];
         return respond(res, 200, { reset: true });
@@ -161,13 +173,40 @@ const server = createServer(async (req, res) => {
     if (req.url === '/_stats') return respond(res, 200, counts);
     if (req.url === '/_profile_stats') return respond(res, 200, {
         saveCalls: reviewProfileSaveCalls, saved: savedReviewProfile, setOptionsAvailable,
+        technologyQueryRequests,
     });
+    if (req.url === '/_seed_review_profile_full_technology') {
+        savedReviewProfile = seededReviewProfile({
+            projectContext: { frameworks: Array.from({ length: 5 }, (_, n) => 'framework-' + n) },
+        });
+        return respond(res, 200, { id: profileId });
+    }
+    // Historical profiles created before the five-choice policy must remain
+    // readable and editable without silently losing stored selections.
+    if (req.url === '/_seed_review_profile_legacy_over_limit') {
+        savedReviewProfile = seededReviewProfile({
+            setIds: profileSets.slice(0, 6).map((set) => set.id),
+            projectContext: { frameworks: Array.from({ length: 6 }, (_, n) => 'framework-' + n) },
+        });
+        return respond(res, 200, { id: profileId });
+    }
+    if (req.url === '/_seed_review_profile_withheld') {
+        savedReviewProfile = seededReviewProfile({
+            categories: ['SEC'],
+            projectContext: { languages: 'withheld', frameworks: ['agnostic'] },
+        });
+        return respond(res, 200, { id: profileId });
+    }
     if (req.url === '/_seed_review_profile') {
         savedReviewProfile = seededReviewProfile({
-            categories: ['SEC'], areas: ['frontend'], setIds: profileSets.slice(0, 50).map((set) => set.id),
+            categories: ['SEC'], areas: ['frontend'], setIds: profileSets.slice(0, 5).map((set) => set.id),
             defaultBatchSize: 20,
         });
         return respond(res, 200, { id: profileId });
+    }
+    if (req.url === '/_technology_unavailable') {
+        technologyOptionsAvailable = false;
+        return respond(res, 200, { available: false });
     }
     if (req.url === '/_profile_sets_unavailable') {
         setOptionsAvailable = false;
@@ -224,6 +263,19 @@ const server = createServer(async (req, res) => {
             ironbroId,
             policies: savedSafeguardPolicies,
         });
+    }
+    if (req.url?.startsWith('/api/web/profile-technology-options') && req.method === 'GET') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        if (!technologyOptionsAvailable) return respond(res, 503, { code: 'SUGGESTIONS_UNAVAILABLE' });
+        const params = new URL(req.url, 'http://127.0.0.1:' + port).searchParams;
+        const facet = params.get('facet');
+        const query = params.get('query');
+        if (!Object.hasOwn(suggestedTechnologies, facet) || !query || query.trim().length < 3)
+            return respond(res, 400, { code: 'INVALID_ARGUMENTS' });
+        technologyQueryRequests.push({ facet, query });
+        const options = suggestedTechnologies[facet].filter((value) =>
+            value.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 20);
+        return respond(res, 200, { options });
     }
     if (req.url === '/api/web/profile-set-options' && req.method === 'GET') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });

@@ -145,18 +145,15 @@
 .reviewProfileSection > p {
     margin: 0;
 }
-.reviewProfileSamplingFields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 16px;
-}
-@media (max-width: 600px) {
-    .reviewProfileSamplingFields { grid-template-columns: minmax(0, 1fr); }
-}
 .reviewProfileFields {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     min-width: 0;
     gap: 16px;
+}
+@media (max-width: 600px) {
+    .reviewProfileFields { grid-template-columns: minmax(0, 1fr); }
 }
 .field {
     display: grid;
@@ -837,4 +834,110 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+}
+
+/* Technology facets keep the inline editable input introduced in PR #253.
+   Catalog and static filter popovers retain develop's shared design. */
+.reviewProfileMultiControl[data-creatable='true'] {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 8px;
+    cursor: text;
+}
+.reviewProfileTechnologyMenu {
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+/* Creatable facets expose one editable input directly in the chip control.
+   The dropdown contains suggestions only, never a second search input. */
+.reviewProfileMultiControl:has(.reviewProfileMultiInlineInput) {
+    cursor: text;
+}
+.reviewProfileMultiControl:has(.reviewProfileMultiInlineInput):focus-within {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.reviewProfileMultiControl:has(.reviewProfileMultiInlineInput) .reviewProfileChips {
+    flex: 0 1 auto;
+}
+.reviewProfileMultiField .reviewProfileMultiControl .reviewProfileMultiInlineInput {
+    box-sizing: border-box;
+    flex: 1 1 130px;
+    min-width: 110px;
+    width: auto;
+    min-height: 32px;
+    padding: 4px 2px;
+    border: 0;
+    outline: 0;
+    color: #edf3ec;
+    background: transparent;
+    font: inherit;
+}
+.reviewProfileMultiInlineInput::placeholder {
+    color: #b6c8bb;
+}
+.reviewProfileMultiInlineInput:focus {
+    outline: 0;
+}
+
+
+.reviewProfileMultiSearching {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px;
+    color: #c2fa89;
+}
+.reviewProfileMultiFooter {
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid #3d5542;
+    padding-top: 7px;
+}
+.reviewProfileMultiPin {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #a8bbaa;
+    cursor: pointer;
+}
+.reviewProfileMultiPin:hover,
+.reviewProfileMultiPin:focus-visible {
+    color: #c2fa89;
+    background: #213528;
+}
+.reviewProfileMultiPin:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.reviewProfileMultiPin[aria-pressed='true'] {
+    color: #c2fa89;
+    border-color: #557957;
+    background: #213528;
+}
+
+
+
+.reviewProfileMultiCreate {
+    width: 100%;
+    padding: 9px;
+    border: 0;
+    border-radius: 5px;
+    background: #213528;
+    color: #c2fa89;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.reviewProfileMultiCreate:hover,
+.reviewProfileMultiCreate:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: -2px;
 }
