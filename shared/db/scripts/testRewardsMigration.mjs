@@ -68,10 +68,9 @@ test('forward migration preserves existing owners and seeds five idempotent task
             "INSERT INTO reward_coupons(meatbag_id,type,task_completion_id) VALUES($1,'restore_high_ground',$2)",
             [ownerId, submissionId],
         ), { code: '23505' });
-        await client.query('ROLLBACK');
-        // Previous UNIQUE violation rolled back the implicit transaction only; verify rollback leaves the base schema intact.
+        // The failed INSERT rolls back only its implicit statement transaction.
         const preserved = await client.query('SELECT count(*)::int AS n FROM reward_coupons');
-        assert.equal(preserved.rows[0].n, 0);
+        assert.equal(preserved.rows[0].n, 1);
         assert.ok(couponId);
     });
 });
