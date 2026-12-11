@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { and, asc, count, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 import {
     SignalSets_Table,
     SignalSetMembers_Table,
     Signals_Table,
+    ReviewProfileSets_Table,
     signalSetScoreAverages,
 } from '@iron-bro/db/restricted';
 import { SavePrivateSet_Input_Schema } from '@iron-bro/contracts/mcp';
@@ -169,6 +170,22 @@ export async function saveOwnedSignalSet(
                 throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Private set write requires The High Ground');
             if (existing && existing.revision !== input.expectedRevision)
                 throw new McpHttpError(409, 'STALE_SET_REVISION', 'Set changed; reload and retry');
+            if (existing && input.visibility === 'private' && existing.visibility === 'public') {
+                // Other owners may have saved a public Community set in their
+                // Review Profiles. The DB trigger also guards the concurrent race.
+                const [foreignLink] = await tx
+                    .select({ profileId: ReviewProfileSets_Table.reviewProfileId })
+                    .from(ReviewProfileSets_Table)
+                    .where(and(
+                        eq(ReviewProfileSets_Table.setId, existing.id),
+                        ne(ReviewProfileSets_Table.userId, userId),
+                    ))
+                    .limit(1);
+                if (foreignLink)
+                    throw new McpHttpError(409, 'SIGNAL_SET_IN_USE',
+                        'This public set is used by other Review Profiles. It cannot be made private yet');
+            }
+
 
             const [nameConflict] = await tx
                 .select({ id: SignalSets_Table.id })
@@ -284,6 +301,15 @@ export async function deleteOwnedSignalSet(
                 throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
             if (owned.visibility === 'private' && !entitlement.capabilities['private-set:write'])
                 throw new McpHttpError(403, 'CONTRIBUTION_RESTRICTED', 'Private set write requires The High Ground');
+            const [linked] = await tx
+                .select({ profileId: ReviewProfileSets_Table.reviewProfileId })
+                .from(ReviewProfileSets_Table)
+                .where(eq(ReviewProfileSets_Table.setId, setId))
+                .limit(1);
+            if (linked)
+                throw new McpHttpError(409, 'SIGNAL_SET_IN_USE',
+                    'Remove this Signal Set from Review Profiles before deleting it');
+
             await tx
                 .delete(SignalSets_Table)
                 .where(and(eq(SignalSets_Table.id, owned.id), eq(SignalSets_Table.ownerUserId, userId)));
