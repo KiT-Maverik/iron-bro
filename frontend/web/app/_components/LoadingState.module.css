@@ -1,0 +1,32 @@
+.root {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 192px;
+    padding: 32px;
+    border: 1px solid rgba(211, 230, 216, 0.16);
+    border-radius: 8px;
+    background: #111a1d;
+    color: #b5c6b9;
+    text-align: center;
+    animation: loadingReveal 200ms ease-out 140ms both;
+}
+.icon {
+    color: #c2fa89;
+}
+.title {
+    color: #f4fff0;
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+@keyframes loadingReveal {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .root { animation: none; }
+}

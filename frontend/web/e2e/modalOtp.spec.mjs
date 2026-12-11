@@ -59,7 +59,7 @@ test('merged #248 mock backend rejects unsigned or forged OTP trusted-client hea
     }
 });
 
-test('modal OTP rejects cross-origin requests without sending a backend challenge', async ({ request }) => {
+test('modal OTP rejects cross-origin requests without sending a backend challenge', { tag: '@smoke' }, async ({ request }) => {
     const denied = await request.post('http://127.0.0.1:3101/api/auth/modal-otp/start', {
         data: { email: 'verified@example.com' },
         headers: {
@@ -290,7 +290,7 @@ test('login modal tabs and secret visibility controls', async ({ page }) => {
     await expect(dialog.getByText('Forgot password? Use your email code')).toHaveCount(0);
 });
 
-test('password sign-in handles failures and succeeds without navigating to the legacy login page', async ({ page }) => {
+test('password sign-in handles failures and succeeds without navigating to the legacy login page', { tag: '@smoke' }, async ({ page }) => {
     await openLogin(page);
     const dialog = page.getByRole('dialog', { name: 'Log in' });
     await dialog.getByRole('tab', { name: 'Password' }).click();

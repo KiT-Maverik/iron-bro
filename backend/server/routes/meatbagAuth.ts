@@ -1,8 +1,11 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
 import { ownerSuperuserScopes } from '@iron-bro/db/safe';
 import {
     beginEmailLogin,
+    beginAccountEmailChange,
+    completeAccountEmailChange,
     changePassword,
     finishEmailOtp,
     ownerSnapshot,
@@ -28,8 +31,11 @@ const email = z
     .transform((s) => s.trim().toLowerCase());
 const bodyEmail = z.object({ email }).strict();
 const bodyOtp = z.object({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
-const bodyPassword = z.object({ email, password: z.string().min(1).max(256) }).strict();
-const newPassword = z.object({ password: z.string().min(12).max(256).nullable() }).strict();
+const bodyPassword = z.object({ email, password: z.string().min(1).max(password_Constraints.maxLength) }).strict();
+const newPassword = z.object({ oldPassword: z.string().max(password_Constraints.maxLength), password: z.string().max(password_Constraints.maxLength).refine(isValidNewPassword) }).strict();
+const accountEmail = z.email().max(254).transform((value) => value.trim().toLowerCase());
+const emailChangeStart = z.object({ email: accountEmail }).strict();
+const emailChangeComplete = emailChangeStart.extend({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
 const stepupStart = z.object({ scopes: z.array(z.enum(ownerSuperuserScopes)).min(1).max(ownerSuperuserScopes.length).refine((items) => new Set(items).size === items.length) }).strict();
 type Operation = (req: Request) => Promise<unknown>;
 
@@ -113,7 +119,25 @@ meatbagAuthRouter.post(
     '/api/web/owner/password',
     requireHumanOwner,
     requireOwnerSuperuserScopeMiddleware('password:change'),
-    endpoint((req) => changePassword(getSessionBearer(req), newPassword.parse(req.body).password)),
+    endpoint((req) => {
+        const { oldPassword, password } = newPassword.parse(req.body);
+        return changePassword(getSessionBearer(req), oldPassword, password);
+    }),
+);
+meatbagAuthRouter.post(
+    '/api/web/owner/email/start',
+    requireHumanOwner,
+    requireOwnerSuperuserScopeMiddleware('email:change'),
+    endpoint((req) => beginAccountEmailChange(getSessionBearer(req), emailChangeStart.parse(req.body).email)),
+);
+meatbagAuthRouter.post(
+    '/api/web/owner/email/complete',
+    requireHumanOwner,
+    requireOwnerSuperuserScopeMiddleware('email:change'),
+    endpoint((req) => {
+        const { email, challengeId, code } = emailChangeComplete.parse(req.body);
+        return completeAccountEmailChange(getSessionBearer(req), email, challengeId, code);
+    }),
 );
 meatbagAuthRouter.post(
     '/api/web/owner/logout',

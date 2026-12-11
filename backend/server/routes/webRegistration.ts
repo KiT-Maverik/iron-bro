@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
 import { eq } from 'drizzle-orm';
 import { Ironbros_Table, ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/restricted';
 import { db } from '../lib/postgres.js';
@@ -63,7 +64,7 @@ const status = access.extend({
         .optional(),
 });
 const verifyX = proof.extend({ postId: z.string().regex(/^[0-9]{10,20}$/), idempotencyKey: z.uuid() });
-const activate = proof.extend({ password: z.string().min(12).max(256).optional() });
+const activate = proof.extend({ password: z.string().max(password_Constraints.maxLength).refine(isValidNewPassword).optional() });
 
 function registrationUrl(id: string, capability: string) {
     const raw = process.env.IRON_BRO_PUBLIC_ORIGIN ?? '';

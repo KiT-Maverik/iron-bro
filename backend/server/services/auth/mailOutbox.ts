@@ -103,7 +103,7 @@ export async function dispatchPendingAuthMail(): Promise<number> {
             body: JSON.stringify({
                 from: sender,
                 to: [email],
-                subject: 'Your Iron Bro sign-in code',
+                subject: 'Your Iron Bro verification code',
                 text:
                     'Your eight-digit Iron Bro code is ' +
                     code +

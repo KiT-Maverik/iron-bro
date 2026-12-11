@@ -1,0 +1,45 @@
+.root {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+}
+.root > input.input {
+    box-sizing: border-box;
+    width: 100%;
+    padding-right: 50px;
+}
+.input::-ms-reveal {
+    display: none;
+}
+.visibilityToggle {
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 34px;
+    padding: 6px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #b4c4b7;
+    cursor: pointer;
+}
+.visibilityToggle svg {
+    width: 20px;
+    height: 20px;
+}
+.visibilityToggle:hover:not(:disabled),
+.visibilityToggle[aria-pressed='true'] {
+    color: #c2fa89;
+}
+.visibilityToggle:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+.visibilityToggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}

@@ -4,7 +4,6 @@ import { ReviewSessions_Table } from '@iron-bro/db/restricted';
 import type {
     WebReviewHistory_Output,
     WebReviewDetail_Output,
-    WebReviewComparison_Output,
     WebReviewSharing_Output,
 } from '@iron-bro/contracts/api';
 import { db } from '../lib/postgres.js';
@@ -148,21 +147,4 @@ export async function cancelReview(reviewSessionId: string, userId: string): Pro
                 .where(eq(ReviewSessions_Table.id, row.id));
     });
     return getReviewDetails(reviewSessionId, userId);
-}
-export async function compareReviews(userId: string, left: string, right: string): Promise<WebReviewComparison_Output> {
-    const [first, second] = await Promise.all([
-        getReviewSession({ reviewSessionId: left }, userId),
-        getReviewSession({ reviewSessionId: right }, userId),
-    ]);
-    const a = first.review,
-        b = second.review;
-    return {
-        left: a,
-        right: b,
-        scoreDelta: a.score === null || b.score === null ? null : b.score - a.score,
-        coverageDelta: a.coverage === null || b.coverage === null ? null : b.coverage - a.coverage,
-        checkedDelta: b.checked - a.checked,
-        suspectedDelta: b.suspected - a.suspected,
-        caveat: 'Observational samples may differ in scope; score changes alone do not prove quality change.',
-    } satisfies WebReviewComparison_Output;
 }

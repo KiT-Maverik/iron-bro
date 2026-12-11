@@ -18,7 +18,6 @@ import {
     getReviewDetails,
     updateReviewDetails,
     updateReviewSharing,
-    compareReviews,
 } from '../services/webReview.service.js';
 import { completeReviewSession, closeReviewSession } from '../services/mcp/reviewSession.service.js';
 import {
@@ -33,7 +32,6 @@ import {
     WebMe_Output_Schema,
     WebReviewHistory_Output_Schema,
     WebReviewDetail_Output_Schema,
-    WebReviewComparison_Output_Schema,
     WebReviewSharing_Output_Schema,
     type WebMe_Output,
     WebAccess_Output_Schema,
@@ -144,13 +142,6 @@ webReviewsRouter.get(
     endpoint(WebReviewHistory_Output_Schema, async (req) =>
         listReviewHistory(auth(req), historyQuery.parse(req.query)),
     ),
-);
-webReviewsRouter.get(
-    '/api/web/reviews/compare',
-    endpoint(WebReviewComparison_Output_Schema, async (req) => {
-        const query = z.object({ left: uuid, right: uuid }).strict().parse(req.query);
-        return compareReviews(auth(req), query.left, query.right);
-    }),
 );
 webReviewsRouter.get(
     '/api/web/reviews/:id',
