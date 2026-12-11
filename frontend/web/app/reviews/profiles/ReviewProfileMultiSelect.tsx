@@ -261,6 +261,7 @@ export function ReviewProfileMultiSelect({
                             setSearch(event.target.value);
                             setOpen(true);
                         }}
+                        onClick={() => setOpen(true)}
                         onKeyDown={selectFromSearch}
                     />
                 ) : (
@@ -291,14 +292,20 @@ export function ReviewProfileMultiSelect({
                                     onChange={() => {
                                         const existing = selected.find((value) => normalized(value) === normalized(option.value));
                                         toggle(existing ?? option.value);
-                                        if (creatable) setSearch('');
+                                        if (creatable) {
+                                            setSearch('');
+                                            searchRef.current?.focus();
+                                        }
                                     }} />
                                 <span>{option.label}{option.description && <small>{option.description}</small>}</span>
                             </label>
                         ))}
                         {canCreate && (
                             <button type="button" className={styles.reviewProfileMultiCreate}
-                                onClick={() => add(search)}
+                                onClick={() => {
+                                    add(search);
+                                    searchRef.current?.focus();
+                                }}
                                 aria-label={'Create ' + search.trim()}>
                                 Create &quot;{search.trim()}&quot;
                             </button>
