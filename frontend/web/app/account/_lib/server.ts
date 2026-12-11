@@ -48,8 +48,7 @@ export const ownedReviewsSchema = z.object({ reviews: z.array(reviewSchema), nex
 export const keySchema = z.object({
     id: z.uuid(),
     ironbroId: z.uuid(),
-    keyPrefix: z.string(),
-    scopes: z.array(z.string()),
+    label: z.string(),
     createdAt: z.iso.datetime(),
     expiresAt: z.iso.datetime().nullable(),
     revokedAt: z.iso.datetime().nullable(),
