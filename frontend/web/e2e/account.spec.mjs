@@ -153,6 +153,8 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
     expect(snapshot.keyRequests[0].action).toBe('rotate');
     await ack(page);
     await expect(page.getByRole('button', { name: 'Revoke' })).toHaveCount(1);
+    await expect(page.getByText('Revoked', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Rotate', exact: true })).toHaveCount(1);
     await page.getByRole('button', { name: 'Revoke', exact: true }).click();
     const revokeDialog = page.getByRole('dialog', { name: 'Revoke "Original key"' });
     await expect(revokeDialog).toBeVisible();
@@ -164,6 +166,8 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
     });
     await expect(revokeDialog).not.toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'Credentials revoked.\nExisting clients must be reconfigured.' })).toBeVisible();
+    await expect(page.getByText('No credentials for this Iron Bro.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Rotate', exact: true })).toHaveCount(0);
     snapshot = await stats(request);
     expect(snapshot.revoked).toBe(2);
     expect(snapshot.keyCreates).toBe(1);
