@@ -12,6 +12,7 @@ import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 import { UnlockButton } from '../../_components/UnlockButton';
 import { ModalActions, ModalDialog } from '../../_components/ModalDialog';
+import { EmptyState } from '../../_components/EmptyState';
 import { Note } from '../../_components/Note';
 import { Toast } from '../../_components/Toast';
 
@@ -443,7 +444,7 @@ function KeyManagerCard({
                             ))}
                         </ul>
                     ) : (
-                        <p role="status">No credentials for this Iron Bro.</p>
+                        <EmptyState message="No credentials for this Iron Bro." />
                     )}
                     {secret && (
                         <div aria-live="polite">
