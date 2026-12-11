@@ -13,6 +13,14 @@ import { McpHttpError } from '../mcp/mcp.errors.js';
 import { getReviewDetails } from '../webReview.service.js';
 
 type KeyAction = 'generate' | 'rotate' | 'revoke';
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type KeyMutationOptions = {
+    tx?: Transaction;
+    /** Recover a consumed permission's receipt only in the session that issued it. */
+    authorizedSessionId?: string;
+    recoveryOnly?: boolean;
+    onReplay?: () => void;
+};
 type KeyOperation = {
     ironbroId: string;
     credentialId?: string;
@@ -240,9 +248,9 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
  * Every mutation locks the owner row first, serializing concurrent rotate/revoke
  * and same-key retries across API instances. Receipt uniqueness is database-enforced.
  */
-export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: KeyOperation) {
+export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: KeyOperation, options: KeyMutationOptions = {}) {
     const fingerprint = digest(JSON.stringify([action, input.ironbroId, input.credentialId ?? null]));
-    return db.transaction(async (tx) => {
+    const execute = async (tx: Transaction) => {
         const [owner] = await tx
             .select({ id: Meatbags_Table.id })
             .from(Meatbags_Table)
@@ -267,8 +275,11 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
             )
             .limit(1);
         if (receipt) {
+            if (options.recoveryOnly && (!options.authorizedSessionId || receipt.authorizedSessionId !== options.authorizedSessionId))
+                throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'One-time permission already consumed');
             if (receipt.action !== action || receipt.payloadHash !== fingerprint)
                 throw conflict('IDEMPOTENCY_CONFLICT', 'Operation key already used for another request');
+            options.onReplay?.();
             if (action === 'revoke') return { revoked: true as const };
             if (
                 !receipt.credentialId ||
@@ -286,6 +297,8 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
                 apiKey: unseal(receipt.sealedKey, ownerId, input.idempotencyKey),
             };
         }
+        if (options.recoveryOnly)
+            throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'One-time permission already consumed');
         const now = new Date();
         if (action !== 'generate') {
             const [existing] = await tx
@@ -323,6 +336,7 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
                 ownerMeatbagId: ownerId,
                 ironbroId: input.ironbroId,
                 idempotencyKey: input.idempotencyKey,
+                authorizedSessionId: options.authorizedSessionId ?? null,
                 payloadHash: fingerprint,
                 action,
                 credentialId: input.credentialId,
@@ -344,6 +358,7 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
             ownerMeatbagId: ownerId,
             ironbroId: input.ironbroId,
             idempotencyKey: input.idempotencyKey,
+            authorizedSessionId: options.authorizedSessionId ?? null,
             payloadHash: fingerprint,
             action,
             credentialId: created.id,
@@ -351,7 +366,8 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
             expiresAt: new Date(now.getTime() + DELIVERY_MS),
         });
         return { credentialId: created.id, apiKey };
-    });
+    };
+    return options.tx ? execute(options.tx) : db.transaction(execute);
 }
 
 export async function acknowledgeOwnedKey(ownerId: string, credentialId: string, idempotencyKey: string) {
