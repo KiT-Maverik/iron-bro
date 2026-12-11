@@ -1,5 +1,6 @@
 import { and, asc, count, desc, eq, sql, type SQL } from 'drizzle-orm';
 import { catalogFacetKeys, withPublicCatalogSortDefaults } from '@iron-bro/contracts/api';
+import { parseSignalCode } from '@iron-bro/db/safe';
 import {
     type SignalDatabase,
     Signals_Table,
@@ -209,7 +210,12 @@ export async function getPublishedSignal(
 ): Promise<GetSignal_Output | null> {
     const { id } = GetSignal_Input_Schema.parse(raw);
     const identifier = SignalId_Input_Schema.safeParse({ id });
-    const condition = identifier.success ? eq(Signals_Table.id, identifier.data.id) : eq(Signals_Table.slug, id);
+    const code = parseSignalCode(id);
+    const condition = identifier.success
+        ? eq(Signals_Table.id, identifier.data.id)
+        : code
+          ? and(eq(Signals_Table.category, code.category), eq(Signals_Table.index, code.index))
+          : eq(Signals_Table.slug, id);
     const [signal] = await database
         .select({
             ...signalPublicProjection,
