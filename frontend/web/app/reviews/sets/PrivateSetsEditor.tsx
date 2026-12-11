@@ -14,6 +14,7 @@ import { PageControls } from '../../_components/PageControls';
 import { SignalPagination } from '../../signals/_components/SignalPagination';
 import { saveOwnedSignalSet, deleteOwnedSignalSet } from '../actions';
 import { SignalSetCard } from '../../sets/SignalSetCard';
+import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPermissionSwitch';
 import styles from '../reviews.module.css';
 import dialogStyles from './PrivateSetsEditor.module.css';
 
@@ -105,7 +106,7 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
             <PageControls
                 right={
                     <Button size="sm" onClick={() => openEditor()}>
-                        Create
+                        Create set
                     </Button>
                 }
             />
@@ -233,7 +234,7 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                     </label>
                     <label className={styles.field}>
                         <FieldLabelHeader
-                            label="Published signal IDs (one per line)"
+                            label="Published signal IDs (optional, one per line)"
                             invalid={touched && Boolean(signalIdsError)}
                             error={touched ? signalIdsError : null}
                             errorId="owned-set-signal-ids-error"
@@ -250,37 +251,19 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                             aria-invalid={touched && Boolean(signalIdsError)}
                             aria-describedby={touched && signalIdsError ? 'owned-set-signal-ids-error' : undefined}
                         />
+                        <span className={dialogStyles.helpText}>Leave empty to create a set and add signals later.</span>
                     </label>
-                    <fieldset className={dialogStyles.visibility}>
-                        <legend>Visibility</legend>
-                        <label>
-                            <input
-                                type="radio"
-                                name="visibility"
-                                value="private"
-                                checked={visibility === 'private'}
-                                disabled={!canEditPrivate}
-                                onChange={() => {
-                                    setVisibility('private');
-                                    setShowSaveError(false);
-                                }}
-                            />{' '}
-                            Private
-                        </label>
-                        <label>
-                            <input
-                                type="radio"
-                                name="visibility"
-                                value="public"
-                                checked={visibility === 'public'}
-                                onChange={() => {
-                                    setVisibility('public');
-                                    setShowSaveError(false);
-                                }}
-                            />{' '}
-                            Public (Community)
-                        </label>
-                    </fieldset>
+                    <input type="hidden" name="visibility" value={visibility} />
+                    <SuperuserPermissionSwitch
+                        label="Public visibility"
+                        description="Publish this Community set in the public catalog. Turn off to keep it private (The High Ground required)."
+                        checked={visibility === 'public'}
+                        disabled={!canEditPrivate}
+                        onChange={(checked) => {
+                            setVisibility(checked ? 'public' : 'private');
+                            setShowSaveError(false);
+                        }}
+                    />
                     <ModalActions>
                         <Button variant="secondary" disabled={saving} onClick={() => dialogRef.current?.close()}>
                             Cancel
