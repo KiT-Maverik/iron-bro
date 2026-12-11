@@ -24,6 +24,15 @@ export const CatalogMultiFilter_Schema = z.string().trim().min(1).max(2048).refi
     { message: 'Expected 1–16 nonempty comma-separated values of at most 128 characters each' },
 ).transform((value) => normalizeCatalogFilter(value.split(','))!);
 
+/** Agnostic cannot be combined with concrete applicability values. */
+export const CatalogApplicabilityFilter_Schema = CatalogMultiFilter_Schema.refine(
+    (value) => {
+        const values = splitCatalogFilter(value);
+        return !values.includes('agnostic') || values.length === 1;
+    },
+    { message: 'Agnostic only cannot be combined with concrete values' },
+);
+
 export function catalogEnumFilterSchema<T extends string>(allowed: readonly T[]) {
     const values = new Set<string>(allowed);
     return CatalogMultiFilter_Schema.refine(

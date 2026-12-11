@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CatalogMultiFilter_Schema, catalogEnumFilterSchema } from '../catalogMultiFilter';
+import { CatalogMultiFilter_Schema, CatalogApplicabilityFilter_Schema, catalogEnumFilterSchema } from '../catalogMultiFilter';
 import { signalConstraints, signalCategoryCodeValues, reviewBatchSizes } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 import { AppliedThresholds_Schema, McpSignalQuery_Schema } from '../../mcp';
@@ -178,9 +178,9 @@ export const ListSignals_Input_Schema = z
         category: catalogEnumFilterSchema(signalConstraints.category.enum).optional(),
         area: catalogEnumFilterSchema(signalConstraints.areas.items.enum).optional(),
         setId: z.uuid().optional(),
-        architectureStyles: CatalogMultiFilter_Schema.optional(),
-        languages: CatalogMultiFilter_Schema.optional(),
-        frameworks: CatalogMultiFilter_Schema.optional(),
+        architectureStyles: CatalogApplicabilityFilter_Schema.optional(),
+        languages: CatalogApplicabilityFilter_Schema.optional(),
+        frameworks: CatalogApplicabilityFilter_Schema.optional(),
         runtimes: CatalogMultiFilter_Schema.optional(),
         ecosystems: CatalogMultiFilter_Schema.optional(),
         tools: CatalogMultiFilter_Schema.optional(),

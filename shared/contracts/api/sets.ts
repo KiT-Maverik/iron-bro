@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CatalogMultiFilter_Schema, catalogEnumFilterSchema } from './catalogMultiFilter';
+import { CatalogMultiFilter_Schema, CatalogApplicabilityFilter_Schema, catalogEnumFilterSchema } from './catalogMultiFilter';
 import { PublicSignalSummary_Schema } from './signals/common';
 import { PagePaginationQuery_Schema } from './pagination';
 import { SignalSetStatistics_Schema } from './setAnalytics';
@@ -29,9 +29,9 @@ export const ListSignalSets_Input_Schema = z
         type: z.enum(signalSetTypeValues).optional().describe('Optional editorial signal set type.'),
         category: catalogEnumFilterSchema(signalCategoryCodeValues).optional().describe('Comma-separated signal problem categories.'),
         area: catalogEnumFilterSchema(signalConstraints.areas.items.enum).optional().describe('Comma-separated review areas.'),
-        architectureStyles: CatalogMultiFilter_Schema.optional(),
-        languages: CatalogMultiFilter_Schema.optional().describe('Comma-separated programming languages.'),
-        frameworks: CatalogMultiFilter_Schema.optional().describe('Comma-separated frameworks.'),
+        architectureStyles: CatalogApplicabilityFilter_Schema.optional(),
+        languages: CatalogApplicabilityFilter_Schema.optional().describe('Comma-separated programming languages.'),
+        frameworks: CatalogApplicabilityFilter_Schema.optional().describe('Comma-separated frameworks.'),
         runtimes: CatalogMultiFilter_Schema.optional(),
         ecosystems: CatalogMultiFilter_Schema.optional(),
         tools: CatalogMultiFilter_Schema.optional(),

@@ -1174,3 +1174,11 @@ a.publicationItem:focus-visible {
     justify-content: center;
     text-align: center;
 }
+
+/* Searchable multiselect menus must escape the filter card and expanded-facet clipping. */
+.filterCard.filterCard {
+    overflow: visible;
+}
+.extraFilters[data-expanded='true'] .extraFiltersInner {
+    overflow: visible;
+}

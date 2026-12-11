@@ -64,7 +64,7 @@ export function FiltersCard<Key extends string>({
     );
 
     return (
-        <SidebarCard>
+        <SidebarCard className={styles.filterCard}>
             <SidebarCardHeading>Filters</SidebarCardHeading>
             <SidebarCardDivider />
             {fields.map(renderField)}

@@ -1,6 +1,6 @@
 # Task: Multi-select filters in the public Signals catalog
 
-**Status:** specification only — implementation belongs to a separate agent.
+**Status:** implementation in progress in this PR. The approved URL representation uses comma-separated values in one parameter.
 **Dependency:** PR #112 (`feat/signals-catalog-filters-cards`) introduces the catalog dropdowns, technology SQL predicates and the manual **Apply filters** workflow. Implement this task against the final merged version of #112; rebase the task branch onto `develop` after #112 merges. Do not modify or merge #112 as part of this task.
 
 ## Outcome
@@ -30,9 +30,9 @@ Replace each *single-value* Signals catalog filter control with an accessible, s
 
 - Support bookmarked/reloadable multi-value searches, e.g.:
   `/signals?category=AIE&category=ARC&area=backend&languages=typescript&languages=python&frameworks=react`.
-- Use repeated query parameters per field for multiple values and deterministic canonical encoding (dedupe and sort consistently). Keep single-value existing URLs valid, as well as `/signals` (server default AIE) and explicit `?category=all` (browse all).
+- Use one comma-separated query parameter per facet for multiple values and deterministic canonical encoding (dedupe and sort consistently); this supersedes the original repeated-key proposal. Keep single-value existing URLs valid, as well as `/signals` (server default AIE) and explicit `?category=all` (browse all).
 - Do **not** treat an omitted `category` as AIE when the request intentionally selects another facet, an explicit `category=all` or a set; keep existing server defaults consistent with #112.
-- Multi-value parameters must be deliberately parsed as arrays at the HTTP boundary. Reject malformed inputs, unknown category/area tokens, mixed `all` + concrete selections, overly long values, and excess selections; sanitize/dedupe where appropriate. Never silently take only the first repeated value.
+- Multi-value parameters must be deliberately parsed and normalized at the HTTP boundary. Reject malformed inputs, unknown category/area tokens, mixed `all` + concrete selections, overly long values, and excess selections; sanitize/dedupe where appropriate. Never silently take only the first repeated value.
 - Update `ListSignals_Input_Schema`, public client query serialization, route validation and server-side URL parsing together. A scalar from an old consumer should become a singleton selection, without breaking existing links.
 - Bind the **entire normalized multi-facet selection** to the TanStack Query key and opaque pagination cursor. Changing any selected value must invalidate previous cursors. Consider explicit cursor format/version migration; do not accept a cursor from a different filter combination.
 - SQL remains parameterized and efficient (PostgreSQL `ANY` / array overlap / condition builders), no client-side filtering of the current page, no query interpolated as raw SQL. Pagination must be correct *after filtering*, not filter a fetched page.

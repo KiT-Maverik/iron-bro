@@ -25,3 +25,11 @@ test('strict validation rejects malformed and excess filters on both catalogs', 
     assert.equal(ListSignalSets_Input_Schema.safeParse({ category: ['AIE', 'ARC'] }).success, false);
     assert.equal(catalogEnumFilterSchema(['AIE', 'ARC']).safeParse('ARC,AIE').success, true);
 });
+
+test('agnostic applicability cannot be mixed with concrete filter selections', () => {
+    for (const field of ['architectureStyles', 'languages', 'frameworks'] as const) {
+        assert.equal(ListSignals_Input_Schema.safeParse({ [field]: 'agnostic' }).success, true);
+        assert.equal(ListSignals_Input_Schema.safeParse({ [field]: 'typescript,agnostic' }).success, false);
+        assert.equal(ListSignalSets_Input_Schema.safeParse({ [field]: 'typescript,agnostic' }).success, false);
+    }
+});
