@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { z } from 'zod';
-import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import { KeyManagerPreview } from '../account/_components/KeyManager';
 import type { agentSchema, keySchema } from '../account/_lib/server';
 import accountStyles from '../account/account.module.css';
-import siteStyles from '../page.module.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -55,16 +53,10 @@ export default async function APIKeyPreviewPage({
     if (process.env.NODE_ENV !== 'development') notFound();
     const { empty } = await searchParams;
     return (
-        <div className={siteStyles.site}>
-            <SiteHeader />
-            <main className={accountStyles.main}>
-                <div className={siteStyles.container}>
-                    <div style={{ maxWidth: 940, margin: '0 auto' }}>
-                        <KeyManagerPreview agent={agent} keys={empty === '1' ? [] : keys} />
-                    </div>
-                </div>
-            </main>
-            <SiteFooter />
-        </div>
+        <main className={accountStyles.main} style={{ minHeight: '100vh', padding: '48px 20px' }}>
+            <div style={{ maxWidth: 940, margin: '0 auto' }}>
+                <KeyManagerPreview agent={agent} keys={empty === '1' ? [] : keys} />
+            </div>
+        </main>
     );
 }
