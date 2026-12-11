@@ -4,6 +4,13 @@
  */
 export const performanceMetricQuestions = [
     {
+        id: 'metric-served',
+        category: 'metrics',
+        index: '86',
+        question: 'What does Served measure?',
+        answer: 'Served counts how many times a signal was delivered to an agent for review. It does not mean that the agent checked the code, found a problem, received a confirming verdict or fixed anything. For Signal Sets, Served represents deliveries of current member signals, including deliveries from reviews that did not explicitly select the set.',
+    },
+    {
         id: 'metric-weight',
         category: 'metrics',
         index: '41',
@@ -32,3 +39,16 @@ export const performanceMetricQuestions = [
         answer: 'Consensus measures how often the review owner chooses the exact positive action independently recommended by the agent for the same suspected code finding. An agent may recommend only fix-now, put-in-backlog or too-expensive-to-fix; a negative owner verdict such as false-positive or not-worth-fixing is a disagreement, not a missing observation. A different positive owner action is also a disagreement about disposition, not necessarily about whether the finding is real. Only checked suspected findings with a stored agent recommendation and a substantive owner verdict count. Skipped, withheld, non-findings and historical NULL recommendations are excluded. When the owner withholds their verdict, the server stores no agent proposal. The Bayesian score conservatively shrinks toward 50% until sufficient evidence accumulates. No comparable pairs means Consensus is unavailable. It measures recommendation agreement, not objective correctness. Signal Sets show the mean Consensus of members with comparable evidence.',
     },
 ] as const;
+
+/** Canonical Q&A destinations for the Signal and Signal Set directory metrics. */
+export const cardMetricQuestionIds = {
+    served: 'metric-served',
+    weight: 'metric-weight',
+    rating: 'metric-rating',
+    consensus: 'metric-consensus',
+    score: 'metric-performance-score',
+} as const;
+
+export function cardMetricQuestionHref(kind: keyof typeof cardMetricQuestionIds): string {
+    return `/qa?category=metrics#${cardMetricQuestionIds[kind]}`;
+}
