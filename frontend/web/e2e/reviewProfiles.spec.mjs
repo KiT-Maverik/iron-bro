@@ -172,3 +172,100 @@ test('unavailable set directory does not block category-only creation or erase s
     expect(calls[0].config.categories).toEqual(['SEC']);
     expect(calls[0].config.setIds).toBeUndefined();
 });
+
+
+test('technology creatable multiselect searches the catalog, canonicalizes, and saves custom chips', async ({ page, request }) => {
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    await form.getByRole('textbox', { name: 'Profile name' }).fill('Technology choices');
+    await form.getByRole('button', { name: 'Frameworks', exact: true }).click();
+    const search = form.getByRole('searchbox', { name: 'Search frameworks' });
+
+    await search.fill('rea');
+    const existing = form.getByTestId('review-profile-option-frameworks-react');
+    await expect(existing).toBeVisible();
+    await search.fill('React');
+    await search.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="react"]')).toHaveCount(1);
+
+    // Duplicate casing cannot create two distinct chips.
+    await search.fill('REACT');
+    await search.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="frameworks"]')).toHaveCount(1);
+
+    await search.fill('SuperNewFramework');
+    await expect(form.getByRole('button', { name: 'Create SuperNewFramework' })).toBeVisible();
+    await search.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="SuperNewFramework"]')).toHaveCount(1);
+
+    // Moving focus outside commits pending free text without submitting the form.
+    await search.fill('AnotherFramework');
+    await form.getByRole('textbox', { name: 'Profile name' }).focus();
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="AnotherFramework"]')).toHaveCount(1);
+    expect((await state(request)).saveCalls).toHaveLength(0);
+
+    await form.getByRole('button', { name: 'Programming languages', exact: true }).click();
+    const languages = form.getByRole('searchbox', { name: 'Search programming languages' });
+    await languages.fill('js'); // No API query before 3 characters.
+    await languages.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="languages"][value="js"]')).toHaveCount(1);
+    await languages.fill('discarded');
+    await languages.press('Escape');
+    await expect(form.locator('input[type="hidden"][name="languages"]')).toHaveCount(1);
+    expect((await state(request)).technologyQueryRequests.some((entry) =>
+        entry.facet === 'languages' && entry.query === 'js')).toBe(false);
+
+    await page.getByRole('button', { name: 'Create profile' }).click();
+    await expect(page).toHaveURL(/\/reviews\/profiles$/);
+    const [saved] = (await state(request)).saveCalls;
+    expect(saved.config.projectContext.frameworks).toEqual(['react', 'SuperNewFramework', 'AnotherFramework']);
+    expect(saved.config.projectContext.languages).toEqual(['js']);
+});
+
+test('technology editor treats withheld and agnostic as exclusive values', async ({ page, request }) => {
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    await form.getByRole('textbox', { name: 'Profile name' }).fill('Exclusive values');
+    await form.getByRole('button', { name: 'Frameworks', exact: true }).click();
+    const search = form.getByRole('searchbox', { name: 'Search frameworks' });
+    await search.fill('react');
+    await search.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="react"]')).toHaveCount(1);
+
+    await search.fill('agnostic');
+    await search.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="agnostic"]')).toHaveCount(1);
+    await expect(form.locator('input[type="hidden"][name="frameworks"]')).toHaveCount(1);
+
+    await search.fill('nextjs');
+    await search.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="nextjs"]')).toHaveCount(1);
+    await expect(form.locator('input[type="hidden"][name="frameworks"]')).toHaveCount(1);
+
+    await search.fill('WITHHELD');
+    await search.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="withheld"]')).toHaveCount(1);
+    await expect(form.locator('input[type="hidden"][name="frameworks"]')).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Create profile' }).click();
+    await expect(page).toHaveURL(/\/reviews\/profiles$/);
+    const [saved] = (await state(request)).saveCalls;
+    expect(saved.config.projectContext.frameworks).toBe('withheld');
+});
+
+test('autocomplete failure does not block saving free-text chips', async ({ page, request }) => {
+    await request.get(authOrigin + '/_technology_unavailable');
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    await form.getByRole('textbox', { name: 'Profile name' }).fill('Offline technology');
+    await form.getByRole('button', { name: 'Runtime environments', exact: true }).click();
+    const search = form.getByRole('searchbox', { name: 'Search runtime environments' });
+    await search.fill('custom-runtime');
+    await expect(form.getByText('Suggestions unavailable. You can still add your value.')).toBeVisible();
+    await search.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="runtimes"][value="custom-runtime"]')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Create profile' }).click();
+    await expect(page).toHaveURL(/\/reviews\/profiles$/);
+    const [saved] = (await state(request)).saveCalls;
+    expect(saved.config.projectContext.runtimes).toEqual(['custom-runtime']);
+});
