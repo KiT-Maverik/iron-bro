@@ -67,6 +67,17 @@ CREATE INDEX IF NOT EXISTS signal_sets_owner_updated_idx ON signal_sets (owner_u
 CREATE UNIQUE INDEX IF NOT EXISTS signal_sets_owned_name_uq
   ON signal_sets (owner_user_id, name) WHERE owner_user_id IS NOT NULL;
 
+-- The new multi-set Review Profiles relation historically referenced the private
+-- table with a composite FK. Remove ONLY that FK inside this same transaction
+-- before migrating the private targets; keep existing link rows intact.
+DO $
+BEGIN
+  IF to_regclass('review_profile_sets') IS NULL THEN
+    RAISE EXCEPTION 'Missing review_profile_sets: apply migrateReviewProfileRelationalFilters.sql first';
+  END IF;
+  ALTER TABLE review_profile_sets DROP CONSTRAINT IF EXISTS review_profile_sets_owner_private_fk;
+END $;
+
 -- Fail instead of silently losing private data when the legacy table relationship is unexpected.
 DO $$
 DECLARE
@@ -109,6 +120,43 @@ BEGIN
     RAISE EXCEPTION 'Orphaned private_signal_set_members table; manual investigation required';
   END IF;
 END $$;
+
+-- Preserve the Review Profile-to-Set relationships from the legacy XOR columns.
+-- Do not cascade-delete or silently discard links to private sets. Both their
+-- owner and UUID have already been migrated to signal_sets above.
+DO $
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_attribute
+    WHERE attrelid = 'review_profile_sets'::regclass
+      AND attname = 'public_set_id' AND attnum > 0 AND NOT attisdropped
+  ) THEN
+    ALTER TABLE review_profile_sets ADD COLUMN IF NOT EXISTS set_id uuid;
+    UPDATE review_profile_sets
+    SET set_id = COALESCE(public_set_id, private_set_id)
+    WHERE set_id IS NULL;
+    ALTER TABLE review_profile_sets DROP CONSTRAINT IF EXISTS review_profile_sets_one_target;
+    ALTER TABLE review_profile_sets DROP COLUMN public_set_id;
+    ALTER TABLE review_profile_sets DROP COLUMN private_set_id;
+  END IF;
+  ALTER TABLE review_profile_sets ALTER COLUMN set_id SET NOT NULL;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'review_profile_sets'::regclass
+      AND conname = 'review_profile_sets_set_id_signal_sets_id_fk'
+  ) THEN
+    ALTER TABLE review_profile_sets ADD CONSTRAINT review_profile_sets_set_id_signal_sets_id_fk
+      FOREIGN KEY (set_id) REFERENCES signal_sets(id) ON DELETE RESTRICT;
+  END IF;
+END $;
+
+CREATE UNIQUE INDEX IF NOT EXISTS review_profile_sets_profile_set_uq
+  ON review_profile_sets (review_profile_id, set_id);
+CREATE INDEX IF NOT EXISTS review_profile_sets_set_idx
+  ON review_profile_sets (set_id);
+
+-- These two triggers prevent cross-owner private links and unsafe privatization.
+\ir installOwnedSignalSetProfileGuards.sql
 
 -- Historical set statistics are not authoritative; public statistics use deliveries.
 DROP TABLE IF EXISTS signal_set_statistics;
