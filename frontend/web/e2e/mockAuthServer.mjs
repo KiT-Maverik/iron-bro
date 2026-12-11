@@ -563,7 +563,7 @@ const server = createServer(async (req, res) => {
         if (input.ironbroId !== ironbroId) return respond(res, 404, { code: 'NOT_FOUND' });
         if (action === 'rename') {
             const credential = keys.find((k) => k.id === input.credentialId && k.ironbroId === input.ironbroId);
-            if (!credential) return respond(res, 404, { code: 'NOT_FOUND' });
+            if (!credential || credential.revokedAt) return respond(res, 404, { code: 'NOT_FOUND' });
             credential.label = input.label;
             return respond(res, 200, { renamed: true });
         }
@@ -581,7 +581,7 @@ const server = createServer(async (req, res) => {
         }
         const previous = keys.find((k) => k.id === input.credentialId && k.ironbroId === input.ironbroId);
         if (action !== 'generate' && !previous) return respond(res, 404, { code: 'NOT_FOUND' });
-        if (action === 'rotate' && previous.revokedAt) return respond(res, 409, { code: 'KEY_ALREADY_REVOKED' });
+        if (action !== 'generate' && previous.revokedAt) return respond(res, 409, { code: 'KEY_ALREADY_REVOKED' });
         if (action !== 'generate' && !previous.revokedAt) {
             previous.revokedAt = new Date().toISOString();
             counts.revoked++;
