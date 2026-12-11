@@ -75,19 +75,47 @@ export function ReviewProfileMultiSelect({
         if (first) toggle(first.value);
     };
     const closeOnBlur = (event: FocusEvent<HTMLDivElement>) => {
-        if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
+        // Clicking a label's non-focusable text can blur search with relatedTarget=null.
+        // The outside pointerdown listener handles that case; don't unmount the
+        // option before the label's default checkbox click can be dispatched.
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) {
+            setOpen(false);
+        }
+    };
+    const toggleMenu = () => {
+        if (disabled) return;
+        setOpen((previous) => !previous);
+        setSearch('');
     };
 
     return (
         <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root} onBlur={closeOnBlur}>
             <span id={labelId}><FieldLabelHeader label={label} /></span>
-            <div className={styles.reviewProfileMultiControl}>
+            <div className={styles.reviewProfileMultiControl}
+                data-testid={`review-profile-control-${name}`}
+                onClick={(event) => {
+                    // Make the entire control hit area clickable, including blank
+                    // space and selected chip text. Buttons handle their own clicks.
+                    if (!(event.target as HTMLElement).closest('button')) toggleMenu();
+                }}>
                 <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
                     {selected.map((value) => (
                         <span className={styles.reviewProfileChip} key={value}>
                             <span>{labels.get(value) ?? value}</span>
                             <span className={styles.reviewProfileChipDivider} aria-hidden="true" />
-                            <button type="button" onClick={() => toggle(value)} disabled={disabled}
+                            <button type="button" disabled={disabled}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    toggle(value);
+                                    // Removing a focused button unmounts it. Restore
+                                    // a stable keyboard focus target without an
+                                    // ephemeral control-wide focus ring on pointer use.
+                                    if (event.detail === 0) {
+                                        requestAnimationFrame(() => {
+                                            root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
+                                        });
+                                    }
+                                }}
                                 aria-label={`Remove ${labels.get(value) ?? value} from ${label}`} title="Remove">
                                 ×
                             </button>
@@ -99,7 +127,7 @@ export function ReviewProfileMultiSelect({
                     aria-label={`${label}: ${selected.length} selected. ${open ? 'Close options' : 'Choose options'}`}
                     aria-expanded={open} aria-controls={open ? menuId : undefined}
                     disabled={disabled}
-                    onClick={() => { setOpen((previous) => !previous); setSearch(''); }}>
+                    onClick={toggleMenu}>
                     {selected.length ? 'Add more' : placeholder}
                     <span aria-hidden="true">⌄</span>
                 </button>
@@ -112,7 +140,8 @@ export function ReviewProfileMultiSelect({
                         placeholder="Search options..." />
                     <div className={styles.reviewProfileMultiOptions} role="group" aria-label={label}>
                         {visible.map((option) => (
-                            <label className={styles.reviewProfileMultiOption} key={option.value}>
+                            <label className={styles.reviewProfileMultiOption} key={option.value}
+                                data-testid={`review-profile-option-${name}-${option.value}`}>
                                 <input type="checkbox" checked={selected.includes(option.value)}
                                     disabled={atLimit && !selected.includes(option.value)}
                                     onChange={() => toggle(option.value)} />
