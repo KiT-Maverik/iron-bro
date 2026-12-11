@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
-import { and, asc, count, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, isNotNull, isNull, lt, notExists, or, sql } from 'drizzle-orm';
 import {
     AccountKeyActions_Table,
     AgentCredentials_Table,
@@ -17,11 +17,13 @@ type KeyOperation = {
     ironbroId: string;
     credentialId?: string;
     idempotencyKey: string;
+    label?: string;
 };
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 const missing = () => new McpHttpError(404, 'NOT_FOUND', 'Resource not found');
 const conflict = (code: string, message: string) => new McpHttpError(409, code, message);
 const DELIVERY_MS = 15 * 60_000;
+export const REVOKED_CREDENTIAL_RETENTION_MS = 24 * 60 * 60_000;
 
 /** Domain-separated from the OTP mail outbox despite sharing the operator's 32-byte secret. */
 function sealingKey() {
@@ -193,8 +195,12 @@ export async function listOwnedReviews(
         )
         .orderBy(
             sortBy === 'name'
-                ? direction === 'asc' ? asc(nameKey) : desc(nameKey)
-                : direction === 'asc' ? asc(ReviewSessions_Table.createdAt) : desc(ReviewSessions_Table.createdAt),
+                ? direction === 'asc'
+                    ? asc(nameKey)
+                    : desc(nameKey)
+                : direction === 'asc'
+                  ? asc(ReviewSessions_Table.createdAt)
+                  : desc(ReviewSessions_Table.createdAt),
             direction === 'asc' ? asc(ReviewSessions_Table.id) : desc(ReviewSessions_Table.id),
         )
         .limit(51);
@@ -211,8 +217,7 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
         .select({
             id: AgentCredentials_Table.id,
             ironbroId: AgentCredentials_Table.userId,
-            keyPrefix: AgentCredentials_Table.keyPrefix,
-            scopes: AgentCredentials_Table.scopes,
+            label: AgentCredentials_Table.label,
             createdAt: AgentCredentials_Table.createdAt,
             expiresAt: AgentCredentials_Table.expiresAt,
             revokedAt: AgentCredentials_Table.revokedAt,
@@ -222,6 +227,7 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
         .where(
             and(
                 eq(Ironbros_Table.ownerMeatbagId, meatbagId),
+                isNull(AgentCredentials_Table.revokedAt),
                 ...(ironbroId ? [eq(AgentCredentials_Table.userId, ironbroId)] : []),
             ),
         )
@@ -241,7 +247,14 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
  * and same-key retries across API instances. Receipt uniqueness is database-enforced.
  */
 export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: KeyOperation) {
-    const fingerprint = digest(JSON.stringify([action, input.ironbroId, input.credentialId ?? null]));
+    const fingerprint = digest(
+        JSON.stringify([
+            action,
+            input.ironbroId,
+            input.credentialId ?? null,
+            action === 'generate' ? (input.label ?? 'API key') : null,
+        ]),
+    );
     return db.transaction(async (tx) => {
         const [owner] = await tx
             .select({ id: Meatbags_Table.id })
@@ -287,9 +300,14 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
             };
         }
         const now = new Date();
+        let rotatedLabel: string | undefined;
         if (action !== 'generate') {
             const [existing] = await tx
-                .select({ id: AgentCredentials_Table.id, revokedAt: AgentCredentials_Table.revokedAt })
+                .select({
+                    id: AgentCredentials_Table.id,
+                    revokedAt: AgentCredentials_Table.revokedAt,
+                    label: AgentCredentials_Table.label,
+                })
                 .from(AgentCredentials_Table)
                 .where(
                     and(
@@ -300,23 +318,21 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
                 .for('update')
                 .limit(1);
             if (!existing) throw missing();
-            if (action === 'rotate' && existing.revokedAt)
-                throw conflict('KEY_ALREADY_REVOKED', 'This credential has already been revoked');
-            if (!existing.revokedAt) {
-                await tx
-                    .update(AgentCredentials_Table)
-                    .set({ revokedAt: now })
-                    .where(eq(AgentCredentials_Table.id, existing.id));
-                await tx
-                    .update(AgentWebSessions_Table)
-                    .set({ revokedAt: now })
-                    .where(
-                        and(
-                            eq(AgentWebSessions_Table.credentialId, existing.id),
-                            isNull(AgentWebSessions_Table.revokedAt),
-                        ),
-                    );
-            }
+            rotatedLabel = existing.label;
+            // A fresh revoke of a previously rotated key must not report success
+            // while its replacement remains usable. Exact retries are handled
+            // by the idempotency receipt earlier in this transaction.
+            if (existing.revokedAt) throw conflict('KEY_ALREADY_REVOKED', 'This credential has already been revoked');
+            await tx
+                .update(AgentCredentials_Table)
+                .set({ revokedAt: now })
+                .where(eq(AgentCredentials_Table.id, existing.id));
+            await tx
+                .update(AgentWebSessions_Table)
+                .set({ revokedAt: now })
+                .where(
+                    and(eq(AgentWebSessions_Table.credentialId, existing.id), isNull(AgentWebSessions_Table.revokedAt)),
+                );
         }
         if (action === 'revoke') {
             await tx.insert(AccountKeyActions_Table).values({
@@ -336,6 +352,7 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
                 userId: input.ironbroId,
                 keyHash: digest(apiKey),
                 keyPrefix: apiKey.slice(0, 13),
+                label: action === 'rotate' ? rotatedLabel! : (input.label ?? 'API key'),
                 scopes: ['ironbro:mcp'],
             })
             .returning({ id: AgentCredentials_Table.id });
@@ -387,12 +404,87 @@ export async function acknowledgeOwnedKey(ownerId: string, credentialId: string,
     });
 }
 
+/**
+ * Label updates share the same per-owner row lock as generate/rotate/revoke.
+ * A concurrent rotation either inherits the new label, or wins first and makes
+ * the old credential ineligible for rename. Never mutate revoked credentials.
+ */
+export async function renameOwnedKey(ownerId: string, ironbroId: string, credentialId: string, label: string) {
+    return db.transaction(async (tx) => {
+        const [owner] = await tx
+            .select({ id: Meatbags_Table.id })
+            .from(Meatbags_Table)
+            .where(eq(Meatbags_Table.id, ownerId))
+            .for('update')
+            .limit(1);
+        if (!owner) throw missing();
+        const [agent] = await tx
+            .select({ id: Ironbros_Table.userId })
+            .from(Ironbros_Table)
+            .where(and(eq(Ironbros_Table.userId, ironbroId), eq(Ironbros_Table.ownerMeatbagId, ownerId)))
+            .limit(1);
+        if (!agent) throw missing();
+        const [updated] = await tx
+            .update(AgentCredentials_Table)
+            .set({ label })
+            .where(
+                and(
+                    eq(AgentCredentials_Table.id, credentialId),
+                    eq(AgentCredentials_Table.userId, ironbroId),
+                    isNull(AgentCredentials_Table.revokedAt),
+                ),
+            )
+            .returning({ id: AgentCredentials_Table.id });
+        if (!updated) throw missing();
+        return { renamed: true as const };
+    });
+}
+
 /** Operator-safe cleanup: no raw key is stored after the 15-minute recovery window. */
 export async function purgeAccountKeyReceipts() {
     await db
         .update(AccountKeyActions_Table)
         .set({ sealedKey: null })
-        .where(and(lt(AccountKeyActions_Table.expiresAt, new Date()), isNull(AccountKeyActions_Table.acknowledgedAt)));
+        .where(
+            and(
+                lt(AccountKeyActions_Table.expiresAt, new Date()),
+                isNull(AccountKeyActions_Table.acknowledgedAt),
+                isNotNull(AccountKeyActions_Table.sealedKey),
+            ),
+        );
+}
+
+/**
+ * Reclaim credential rows after a 24-hour safety window.
+ *
+ * Revocation is enforced immediately by revoked_at, not by this worker.
+ * We do not delete any row referenced by a still-sealed recovery receipt,
+ * even if receipt expiry cleanup is delayed. Existing agent sessions are
+ * already revoked in the mutation transaction and are cascade-deleted here.
+ * Historical idempotency receipts survive (their FK is SET NULL).
+ */
+export async function purgeRevokedAgentCredentials(now = new Date()) {
+    const cutoff = new Date(now.getTime() - REVOKED_CREDENTIAL_RETENTION_MS);
+    const deleted = await db
+        .delete(AgentCredentials_Table)
+        .where(
+            and(
+                lt(AgentCredentials_Table.revokedAt, cutoff),
+                notExists(
+                    db
+                        .select({ id: AccountKeyActions_Table.id })
+                        .from(AccountKeyActions_Table)
+                        .where(
+                            and(
+                                eq(AccountKeyActions_Table.credentialId, AgentCredentials_Table.id),
+                                isNotNull(AccountKeyActions_Table.sealedKey),
+                            ),
+                        ),
+                ),
+            ),
+        )
+        .returning({ id: AgentCredentials_Table.id });
+    return deleted.length;
 }
 
 /** Reuse the canonical detailed review projection after verifying owned agent membership. */

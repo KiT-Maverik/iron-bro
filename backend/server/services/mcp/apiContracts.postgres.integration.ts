@@ -182,9 +182,17 @@ test('real HTTP signal index/detail/statistics and set responses match canonical
     assert.equal(statistics.status, 200);
     assert.equal(GetSignalStatistics_Output_Schema.parse(statistics.body).signalId, signalId);
 
-    const sets = await supertest(app).get(`${apiModule.visitor}${visitorRoute.set.index}`);
+    const setDirectory = `${apiModule.visitor}${visitorRoute.set.index}`;
+    const sets = await supertest(app).get(`${setDirectory}?limit=24`);
     assert.equal(sets.status, 200);
-    assert.ok(ListSignalSets_Output_Schema.parse(sets.body).sets.some((set) => set.id === setId));
+    const firstSetPage = ListSignalSets_Output_Schema.parse(sets.body);
+    let foundSet = firstSetPage.sets.some((set) => set.id === setId);
+    for (let page = 2; !foundSet && page <= Math.ceil(firstSetPage.totalCount / 24); page++) {
+        const next = await supertest(app).get(`${setDirectory}?limit=24&page=${page}`);
+        assert.equal(next.status, 200);
+        foundSet = ListSignalSets_Output_Schema.parse(next.body).sets.some((set) => set.id === setId);
+    }
+    assert.ok(foundSet, 'the fixture set must appear in the paginated public directory');
 
     const set = await supertest(app).get(`${apiModule.visitor}${visitorRoute.set.getById(setId)}`);
     assert.equal(set.status, 200);
