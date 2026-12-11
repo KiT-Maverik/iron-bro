@@ -86,7 +86,16 @@ export default function RewardsAdminPage() {
                 setError('Operation succeeded, but the list did not refresh. Reload this page.');
             }
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'Operation failed.');
+            // A timeout is not proof of rollback. Refresh grants, campaigns and
+            // pending submissions so retries do not rely on stale UI state.
+            await Promise.allSettled([
+                cache.invalidateQueries({ queryKey: ['account', 'rewards-admin'] }),
+                cache.invalidateQueries({ queryKey: rewardQueryKey }),
+            ]);
+            setError(
+                (cause instanceof Error ? cause.message : 'Operation could not be confirmed.') +
+                    ' The lists have been refreshed; check before retrying.',
+            );
         } finally {
             inFlight.current = false;
             setSaving(false);

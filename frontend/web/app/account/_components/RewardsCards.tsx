@@ -88,7 +88,16 @@ export function RewardsCards() {
                 setError('Saved successfully, but the dashboard did not refresh. Reload this page.');
             }
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'Request failed.');
+            // The HTTP response may have been lost after the DB transaction committed.
+            // Reconcile both resources before the user retries a one-time action.
+            await Promise.allSettled([
+                cache.invalidateQueries({ queryKey: rewardQueryKey }),
+                cache.invalidateQueries({ queryKey: accessQueryKey }),
+            ]);
+            setError(
+                (cause instanceof Error ? cause.message : 'Request could not be confirmed.') +
+                    ' Your account status has been refreshed; check it before retrying.',
+            );
         } finally {
             inFlight.current = false;
             setSaving(false);
