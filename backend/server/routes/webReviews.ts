@@ -44,6 +44,8 @@ import {
     SaveOwnedSignalSet_Input_Schema,
     SaveOwnedSignalSet_Output_Schema,
     DeleteOwnedSignalSet_Output_Schema,
+    OwnedSignalSetSignals_Input_Schema,
+    OwnedSignalSetSignals_Output_Schema,
 } from '@iron-bro/contracts/api';
 import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
 import {
@@ -53,6 +55,7 @@ import {
     listOwnedSignalSets,
     saveOwnedSignalSet,
     deleteOwnedSignalSet,
+    listOwnedSignalSetSignals,
 } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
@@ -267,4 +270,14 @@ webReviewsRouter.delete(
     endpoint(DeleteOwnedSignalSet_Output_Schema, async (req) =>
         deleteOwnedSignalSet(uuid.parse(req.params.id), auth(req)),
     ),
+);
+
+/** Owner-bound private/public member reads, unlike visitor SignalCatalog which may read public sets only. */
+webReviewsRouter.get(
+    '/api/web/owned-sets/:id/signals',
+    requireHumanReviewOwner,
+    endpoint(OwnedSignalSetSignals_Output_Schema, async (req) => listOwnedSignalSetSignals(
+        OwnedSignalSetSignals_Input_Schema.parse({ ...req.query, setId: uuid.parse(req.params.id) }),
+        auth(req),
+    )),
 );
