@@ -23,7 +23,7 @@ async function ownerSession(page) {
 async function stats(request) {
     return (await request.get(authOrigin + '/_stats')).json();
 }
-async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate', 'api-key:revoke']) {
+async function confirmEmail(page, scopes = ['api-key:manage']) {
     const returnPath = new URL(page.url()).pathname;
     await page.goto('/account');
     await page.getByRole('button', { name: 'Enable', exact: true }).click();
@@ -31,9 +31,7 @@ async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate'
     for (const [scope, label] of [
         ['password:change', 'Change password'],
         ['email:change', 'Change account email'],
-        ['api-key:generate', 'Generate API keys'],
-        ['api-key:rotate', 'Rotate API keys'],
-        ['api-key:revoke', 'Revoke API keys'],
+        ['api-key:manage', 'Manage API keys'],
     ]) {
         if (scopes.includes(scope)) await modal.getByRole('switch', { name: label }).check();
     }
@@ -75,7 +73,7 @@ test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner cre
     await page.context().addCookies([{ name: 'ironbro_agent_session', value: agentToken, url: siteOrigin }]);
     await page.goto('/my-ironbro');
     await expect(page.getByRole('heading', { name: 'Test Iron Bro' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Manage API keys' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'API Keys' })).toHaveCount(0);
     await page.goto('/account/my-iron-bro');
     await expect(page).toHaveURL(/\?openLoginModal=true$/);
     await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
@@ -89,13 +87,15 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
 }) => {
     await ownerSession(page);
     await page.goto('/account/my-iron-bro');
-    await expect(page.getByRole('heading', { name: 'Manage API keys', exact: true })).toBeVisible();
-    const card = page.getByRole('heading', { name: 'Manage API keys', exact: true }).locator('xpath=../..');
-    await expect(card.getByRole('button', { name: 'Unlock generate API keys' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'API Keys', exact: true })).toBeVisible();
+    const card = page.getByRole('heading', { name: 'API Keys', exact: true }).locator('xpath=../..');
+    await expect(card.getByRole('button', { name: 'Unlock API key management' })).toBeVisible();
     await expect(card.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
     await confirmEmail(page);
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: siteOrigin });
-    await duplicateClick(page, 'Create');
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Key name' }).fill('Claude Code');
+    await duplicateClick(page, 'Create key');
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
     const secret = await page
         .locator('code')
@@ -122,6 +122,7 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
     await ownerSession(page);
     await page.goto('/account/my-iron-bro');
     await confirmEmail(page);
+    page.on('dialog', (dialog) => dialog.accept());
     await duplicateClick(page, 'Rotate');
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
     let snapshot = await stats(request);
@@ -155,11 +156,13 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
         } else await route.continue();
     });
     await page.getByRole('button', { name: 'Create' }).click();
+    await page.getByRole('textbox', { name: 'Key name' }).fill('Lost request test');
+    await page.getByRole('button', { name: 'Create key' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Network response lost' })).toContainText(
         'Network response lost',
     );
     expect((await stats(request)).keyCreates).toBe(1);
-    await page.getByRole('button', { name: 'Create' }).click();
+    await page.getByRole('button', { name: 'Create key' }).click();
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
     const snapshot = await stats(request);
     expect(snapshot.keyCreates).toBe(1);
@@ -355,7 +358,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(modal).toBeVisible();
     await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
     await modal.getByRole('switch', { name: 'Change password' }).check();
-    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Manage API keys' })).not.toBeChecked();
     const codeInput = modal.locator('input[name="code"]');
     await expect(codeInput).toBeHidden();
     const sendCodeButton = modal.getByRole('button', { name: 'Send Confirmation Code' });
@@ -387,7 +390,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(permissions.getByRole('switch')).toHaveCount(1);
     await expect(permissions.getByRole('switch', { name: 'Change password' })).toBeChecked();
     await expect(permissions.getByRole('switch', { name: 'Change password' })).toBeDisabled();
-    await expect(permissions.getByRole('switch', { name: 'Generate API keys' })).toHaveCount(0);
+    await expect(permissions.getByRole('switch', { name: 'Manage API keys' })).toHaveCount(0);
     await expect(permissions.getByRole('switch', { name: /All operations/ })).toHaveCount(0);
     await expect(superuserCard.getByText('Enables sensitive account operations.', { exact: true })).not.toBeVisible();
     await expect(superuserCard.locator('[class*="superuserBodyActive"]')).toHaveCount(1);
@@ -398,6 +401,7 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
         form: {
             ironbroId: '11111111-1111-4111-8111-111111111111',
             idempotencyKey: '55555555-5555-4555-8555-555555555555',
+            label: 'Denied key',
         },
         headers: { origin: siteOrigin },
     });
@@ -510,8 +514,8 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await page.goto('/account/my-iron-bro');
 
     await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
-    const unlockGenerate = page.getByRole('button', { name: 'Unlock generate API keys' });
-    await expect(unlockGenerate).toHaveAttribute('title', 'Unlock generate API keys');
+    const unlockGenerate = page.getByRole('button', { name: 'Unlock API key management' });
+    await expect(unlockGenerate).toHaveAttribute('title', 'Unlock API key management');
     await expect(unlockGenerate.locator('[data-icon-state="default"]')).toHaveCSS('opacity', '1');
     await expect(unlockGenerate.locator('[data-icon-state="hover"]')).toHaveCSS('opacity', '0');
     await unlockGenerate.hover();
@@ -520,23 +524,17 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await unlockGenerate.click();
     const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
     await expect(modal).toBeVisible();
-    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).toBeChecked();
-    await expect(modal.getByRole('switch', { name: 'Rotate API keys' })).not.toBeChecked();
-    await expect(modal.getByRole('switch', { name: 'Revoke API keys' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Manage API keys' })).toBeChecked();
     await expect(modal.getByRole('switch', { name: 'Change password' })).not.toBeChecked();
     await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
     await modal.getByRole('button', { name: 'Cancel' }).click();
 
-    await page.getByRole('button', { name: 'Unlock rotate API keys' }).first().click();
-    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
-    await expect(modal.getByRole('switch', { name: 'Rotate API keys' })).toBeChecked();
-    await modal.getByRole('button', { name: 'Cancel' }).click();
 
     await page.goto('/account/security');
     await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
     await page.getByRole('button', { name: 'Unlock password changes' }).click();
     await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
-    await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
+    await expect(modal.getByRole('switch', { name: 'Manage API keys' })).not.toBeChecked();
     await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
     await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
     await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
@@ -602,11 +600,11 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
 
     await page.getByRole('button', { name: 'Enable', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
-    await dialog.getByRole('switch', { name: 'Generate API keys' }).check();
+    await dialog.getByRole('switch', { name: 'Manage API keys' }).check();
 
     const cancel = dialog.getByRole('button', { name: 'Cancel' });
     const send = dialog.getByRole('button', { name: 'Send Confirmation Code' });
-    const selectedSwitch = dialog.getByRole('switch', { name: 'Generate API keys' });
+    const selectedSwitch = dialog.getByRole('switch', { name: 'Manage API keys' });
     const backgroundEnable = page.getByRole('region', { name: 'Superuser mode' }).getByRole('button', { name: 'Enable' });
     const cancelRect = await cancel.boundingBox();
     const sendRect = await send.boundingBox();
