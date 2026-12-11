@@ -2,9 +2,13 @@ import { Router, type Response } from 'express';
 import { z } from 'zod';
 import { requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
-import { requireRecentOwnerStepup } from '../services/auth/meatbagAuth.service.js';
+import { runOwnerSuperuserOperation } from '../services/auth/meatbagAuth.service.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
-import { listSafeguardPolicies, updateSafeguardPolicy, updateSafeguardPolicies } from '../services/security/safeguardPolicy.service.js';
+import {
+    listSafeguardPolicies,
+    updateSafeguardPolicy,
+    updateSafeguardPolicies,
+} from '../services/security/safeguardPolicy.service.js';
 import { getReviewSession } from '../services/mcp/reviewSession.service.js';
 import {
     issueReviewAnonymizationConsent,
@@ -209,19 +213,18 @@ webSecurityGrantRouter.get(
 webSecurityGrantRouter.put(
     '/api/web/security/safeguards',
     endpoint(async (req) => {
-        requireRecentOwnerStepup(req.human!, 'reviews:safeguards');
-        if (req.body && typeof req.body === 'object' && 'updates' in req.body) {
-            const payload = WebSafeguardPolicies_BatchUpdateRequest_Schema.parse(req.body);
+        const batchPayload =
+            req.body && typeof req.body === 'object' && 'updates' in req.body
+                ? WebSafeguardPolicies_BatchUpdateRequest_Schema.parse(req.body)
+                : null;
+        const singlePayload = batchPayload ? null : WebSafeguardPolicy_UpdateRequest_Schema.parse(req.body);
+        return runOwnerSuperuserOperation(webSessionBearer(req), 'reviews:safeguards', async ({ tx }) => {
             const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
-            return WebSafeguardPolicies_Response_Schema.parse(
-                await updateSafeguardPolicies(req.webUserId!, payload, humanOwnerId),
-            );
-        }
-        const payload = WebSafeguardPolicy_UpdateRequest_Schema.parse(req.body);
-        const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
-        return WebSafeguardPolicies_Response_Schema.parse(
-            await updateSafeguardPolicy(req.webUserId!, payload, humanOwnerId),
-        );
+            const updated = batchPayload
+                ? await updateSafeguardPolicies(req.webUserId!, batchPayload, humanOwnerId, tx)
+                : await updateSafeguardPolicy(req.webUserId!, singlePayload!, humanOwnerId, tx);
+            return { result: WebSafeguardPolicies_Response_Schema.parse(updated) };
+        });
     }),
 );
 
@@ -237,11 +240,14 @@ webSecurityGrantRouter.put(
     '/api/web/privacy/anonymization',
     endpoint(async (req) => {
         const payload = WebAnonymizationPreference_UpdateRequest_Schema.parse(req.body);
-        requireRecentOwnerStepup(req.human!, 'reviews:anonymization');
-        const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
-        return WebAnonymizationPreference_Response_Schema.parse(
-            await updateAnonymizationPreference(req.webUserId!, payload, humanOwnerId),
-        );
+        return runOwnerSuperuserOperation(webSessionBearer(req), 'reviews:anonymization', async ({ tx }) => {
+            const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
+            return {
+                result: WebAnonymizationPreference_Response_Schema.parse(
+                    await updateAnonymizationPreference(req.webUserId!, payload, humanOwnerId, tx),
+                ),
+            };
+        });
     }),
 );
 webSecurityGrantRouter.post(

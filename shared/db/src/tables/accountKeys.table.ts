@@ -18,6 +18,8 @@ export const AccountKeyActions_Table = pgTable(
             .notNull()
             .references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
         idempotencyKey: uuid('idempotency_key').notNull(),
+        /** Bind post-consumption retries to the session that made the privileged request. */
+        authorizedSessionId: uuid('authorized_session_id'),
         action: text('action').notNull(),
         payloadHash: text('payload_hash').notNull(),
         credentialId: uuid('credential_id').references(() => AgentCredentials_Table.id, { onDelete: 'set null' }),

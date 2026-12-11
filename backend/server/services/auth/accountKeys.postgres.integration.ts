@@ -50,7 +50,7 @@ async function makeIdentity() {
     created.push({ ownerId: owner.id, userId: user.id });
     return { ownerId: owner.id, userId: user.id };
 }
-async function makeSession(ownerId: string, recentlyVerified: boolean, scopes: string[] = ['api-key:manage']) {
+async function makeSession(ownerId: string, recentlyVerified: boolean, scopes: string[] = ['api-key:manage'], singleUse = false) {
     const token = 'ibh_' + randomBytes(32).toString('base64url');
     await db.insert(MeatbagSessions_Table).values({
         meatbagId: ownerId,
@@ -58,6 +58,7 @@ async function makeSession(ownerId: string, recentlyVerified: boolean, scopes: s
         expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
         stepupAt: recentlyVerified ? new Date() : null,
         stepupScopes: recentlyVerified ? scopes : [],
+        singleUse,
     });
     return token;
 }
@@ -526,4 +527,78 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
     assert.equal(unicode.status, 200, 'Valid Unicode code-point limits should not count surrogate pairs twice');
     assert.equal((await listOwnedIronbros(owner.ownerId)).ironbros[0].bio, '🤖'.repeat(500));
     assert.equal((await listOwnedIronbros(other.ownerId)).ironbros[0].alias, otherAgent.alias);
+});
+
+
+test('one-time grouped API-key management preserves safe replay and ordinary login', async () => {
+    const owner = await makeIdentity();
+    const token = await makeSession(owner.ownerId, true, ['api-key:manage'], true);
+    const server = express().use(express.json()).use(ownerAccountRouter);
+    const payload = { ironbroId: owner.userId, idempotencyKey: randomUUID(), label: 'One-shot client' };
+    const call = (bearer: string, action: string, body: Record<string, string>) =>
+        supertest(server).post('/api/web/owner/keys/' + action)
+            .set('authorization', 'Bearer ' + bearer).send(body);
+    const first = await call(token, 'generate', payload);
+    assert.equal(first.status, 200);
+    assert.match(first.body.apiKey, /^ibak_[A-Za-z0-9_-]{43}$/);
+    const [session] = await db.select({ scopes: MeatbagSessions_Table.stepupScopes, singleUse: MeatbagSessions_Table.singleUse })
+        .from(MeatbagSessions_Table).where(eq(MeatbagSessions_Table.tokenHash, sha(token)));
+    assert.equal(session?.singleUse, true);
+    assert.deepEqual(session?.scopes, [], 'Successful generation consumes grouped management scope');
+
+    const recovered = await call(token, 'generate', payload);
+    assert.equal(recovered.status, 200);
+    assert.equal(recovered.body.apiKey, first.body.apiKey);
+    const denied = await call(token, 'generate', { ...payload, idempotencyKey: randomUUID() });
+    assert.equal(denied.status, 403);
+    assert.equal((await listOwnedKeys(owner.ownerId)).keys.length, 1);
+    const acknowledged = await call(token, 'ack', {
+        credentialId: first.body.credentialId, idempotencyKey: payload.idempotencyKey,
+    });
+    assert.equal(acknowledged.status, 200);
+    const stillLoggedIn = await supertest(server).get('/api/web/owner/ironbros')
+        .set('authorization', 'Bearer ' + token);
+    assert.equal(stillLoggedIn.status, 200, 'Auto-revoke leaves ordinary human session active');
+
+    const fresh = await makeSession(owner.ownerId, true, ['api-key:manage'], true);
+    const revokePayload = { ironbroId: owner.userId, credentialId: first.body.credentialId, idempotencyKey: randomUUID() };
+    assert.equal((await call(fresh, 'revoke', revokePayload)).status, 200);
+    assert.equal((await call(fresh, 'revoke', revokePayload)).status, 200, 'Same-session revoke retry remains idempotent');
+    assert.equal((await call(fresh, 'revoke', { ...revokePayload, idempotencyKey: randomUUID() })).status, 403);
+});
+
+test('key rename consumes the same one-time management scope after successful change', async () => {
+    const owner = await makeIdentity();
+    const key = await mutateOwnedKey(owner.ownerId, 'generate', {
+        ironbroId: owner.userId, idempotencyKey: randomUUID(), label: 'Original label',
+    });
+    if (!('credentialId' in key)) throw new Error('Expected generated credential');
+    const token = await makeSession(owner.ownerId, true, ['api-key:manage'], true);
+    const server = express().use(express.json()).use(ownerAccountRouter);
+    const payload = { ironbroId: owner.userId, credentialId: key.credentialId, label: 'New label' };
+    const invalid = await supertest(server).post('/api/web/owner/keys/rename')
+        .set('authorization', 'Bearer ' + token).send({ ...payload, label: '  ' });
+    assert.equal(invalid.status, 400);
+    const first = await supertest(server).post('/api/web/owner/keys/rename')
+        .set('authorization', 'Bearer ' + token).send(payload);
+    assert.equal(first.status, 200);
+    assert.equal((await listOwnedKeys(owner.ownerId)).keys.find(row => row.id === key.credentialId)?.label, 'New label');
+    assert.equal((await supertest(server).post('/api/web/owner/keys/rename')
+        .set('authorization', 'Bearer ' + token).send({ ...payload, label: 'Try again' })).status, 403);
+});
+
+test('competing key generation requests cannot both spend the same one-time permission', async () => {
+    const owner = await makeIdentity();
+    const token = await makeSession(owner.ownerId, true, ['api-key:manage'], true);
+    const server = express().use(express.json()).use(ownerAccountRouter);
+    const requests = [randomUUID(), randomUUID()].map((idempotencyKey) =>
+        supertest(server)
+            .post('/api/web/owner/keys/generate')
+            .set('authorization', 'Bearer ' + token)
+            .send({ ironbroId: owner.userId, idempotencyKey, label: 'Concurrent attempt' }),
+    );
+    const results = await Promise.all(requests);
+    assert.equal(results.filter((r) => r.status === 200).length, 1);
+    assert.equal(results.filter((r) => r.status === 403).length, 1);
+    assert.equal((await listOwnedKeys(owner.ownerId)).keys.length, 1);
 });

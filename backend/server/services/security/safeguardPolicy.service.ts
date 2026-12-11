@@ -75,8 +75,9 @@ export async function updateSafeguardPolicies(
     userId: string,
     input: WebSafeguardPolicies_BatchUpdateRequest,
     expectedHumanOwnerId: string,
+    transaction?: Transaction,
 ): Promise<WebSafeguardPolicies_Response> {
-    return db.transaction(async (tx) => {
+    const execute = async (tx: Transaction) => {
         const ownerId = await lockSafeguardPolicyOwner(tx, userId, 'update');
         if (ownerId !== expectedHumanOwnerId)
             throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED', 'Human owner changed; reauthenticate before retrying');
@@ -84,16 +85,22 @@ export async function updateSafeguardPolicies(
         // No writes before all CAS checks: an outdated category cannot partially apply a batch.
         for (const update of input.updates) {
             if (effectiveRequiresHumanApproval(update.category, overrides) !== update.expectedRequireHumanApproval)
-                throw new McpHttpError(409, 'POLICY_CONFLICT', 'Safeguard settings changed; refresh them and reconfirm');
+                throw new McpHttpError(
+                    409,
+                    'POLICY_CONFLICT',
+                    'Safeguard settings changed; refresh them and reconfirm',
+                );
         }
         for (const update of input.updates) {
             if (update.requireHumanApproval === defaultRequiresHumanApproval(update.category)) {
                 await tx
                     .delete(IronbroSafeguardPolicies_Table)
-                    .where(and(
-                        eq(IronbroSafeguardPolicies_Table.ironbroId, userId),
-                        eq(IronbroSafeguardPolicies_Table.category, update.category),
-                    ));
+                    .where(
+                        and(
+                            eq(IronbroSafeguardPolicies_Table.ironbroId, userId),
+                            eq(IronbroSafeguardPolicies_Table.category, update.category),
+                        ),
+                    );
                 overrides.delete(update.category);
             } else {
                 await tx
@@ -111,7 +118,8 @@ export async function updateSafeguardPolicies(
             }
         }
         return describePolicies(userId, overrides);
-    });
+    };
+    return transaction ? execute(transaction) : db.transaction(execute);
 }
 
 /** Retain the existing single-category endpoint for backwards compatibility. */
@@ -119,6 +127,7 @@ export async function updateSafeguardPolicy(
     userId: string,
     input: WebSafeguardPolicy_UpdateRequest,
     expectedHumanOwnerId: string,
+    transaction?: Transaction,
 ): Promise<WebSafeguardPolicies_Response> {
-    return updateSafeguardPolicies(userId, { updates: [input] }, expectedHumanOwnerId);
+    return updateSafeguardPolicies(userId, { updates: [input] }, expectedHumanOwnerId, transaction);
 }

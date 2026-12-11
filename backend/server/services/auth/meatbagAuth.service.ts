@@ -107,12 +107,13 @@ async function insertHumanSession(
     meatbagId: string,
     stepupAt: Date | null,
     stepupScopes: readonly OwnerSuperuserScope[] = [],
+    singleUse = false,
 ) {
     const token = randomToken('ibh_');
     const expiresAt = new Date(Date.now() + SESSION_MS);
     await tx
         .insert(MeatbagSessions_Table)
-        .values({ meatbagId, tokenHash: digest(token), expiresAt, stepupAt, stepupScopes: [...stepupScopes] });
+        .values({ meatbagId, tokenHash: digest(token), expiresAt, stepupAt, stepupScopes: [...stepupScopes], singleUse });
     return { token, expiresAt: expiresAt.toISOString(), scope: 'human' as const };
 }
 async function insertAgentSession(ironbroId: string, credentialId: string) {
@@ -185,6 +186,7 @@ export async function startEmailOtp(
     purpose: Purpose,
     current?: HumanPrincipal,
     scopes: readonly OwnerSuperuserScope[] = [],
+    singleUse = false,
 ) {
     const email = normalizedEmail(emailRaw);
     const providerKey = process.env.IRON_BRO_RESEND_API_KEY;
@@ -199,7 +201,7 @@ export async function startEmailOtp(
             scopes.some((s) => !(ownerSuperuserScopes as readonly string[]).includes(s)))
     )
         throw new McpHttpError(400, 'INVALID_SUPERUSER_SCOPES', 'Select one or more permitted operations');
-    if (purpose === 'login' && scopes.length) throw forbidden();
+    if (purpose === 'login' && (scopes.length || singleUse)) throw forbidden();
     await rateLimit('otp:' + email, 3);
     const owner = await verifiedMeatbag(email);
     if (purpose === 'stepup' && (!owner || owner.id !== current!.meatbagId)) throw forbidden();
@@ -214,6 +216,7 @@ export async function startEmailOtp(
             sessionId: purpose === 'stepup' ? current!.sessionId : null,
             purpose,
             scopes: [...scopes],
+            singleUse: purpose === 'stepup' && singleUse,
             otpHash: otpDigest(id, code),
             expiresAt,
         });
@@ -299,6 +302,7 @@ export async function finishEmailOtp(id: string, code: string, purpose: Purpose,
                 owner.id,
                 purpose === 'stepup' ? now : null,
                 purpose === 'stepup' ? (row.scopes as OwnerSuperuserScope[]) : [],
+                purpose === 'stepup' && row.singleUse,
             );
         })
         .then((result) => {
@@ -362,6 +366,76 @@ export async function revokeOwnerSuperuser(raw: string) {
 export function requireRecentOwnerStepup(principal: HumanPrincipal, scope: OwnerSuperuserScope) {
     if (!activeSuperuserExpiry(principal) || !principal.stepupScopes.includes(scope))
         throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Confirm control of your verified email to continue');
+}
+
+/** Serialize one-time scope consumption with the protected mutation in a single DB transaction.
+ * The transaction callback must use the supplied tx for its writes.
+ * Recovery is exclusively for a previously committed idempotent operation on the same session.
+ */
+export type OwnerScopedTransaction = Transaction;
+export async function runOwnerSuperuserOperation<T>(
+    raw: string,
+    scope: OwnerSuperuserScope,
+    work: (context: {
+        tx: Transaction;
+        meatbagId: string;
+        sessionId: string;
+        authorized: boolean;
+    }) => Promise<{ result: T; consume?: boolean }>,
+    allowIdempotentRecovery = false,
+): Promise<T> {
+    if (!humanPattern.test(raw)) throw forbidden();
+    return db.transaction(async (tx) => {
+        const now = new Date();
+        const [session] = await tx
+            .select({
+                sessionId: MeatbagSessions_Table.id,
+                meatbagId: MeatbagSessions_Table.meatbagId,
+                stepupAt: MeatbagSessions_Table.stepupAt,
+                stepupScopes: MeatbagSessions_Table.stepupScopes,
+                singleUse: MeatbagSessions_Table.singleUse,
+            })
+            .from(MeatbagSessions_Table)
+            .innerJoin(Meatbags_Table, eq(MeatbagSessions_Table.meatbagId, Meatbags_Table.id))
+            .where(
+                and(
+                    eq(MeatbagSessions_Table.tokenHash, digest(raw)),
+                    isNull(MeatbagSessions_Table.revokedAt),
+                    gt(MeatbagSessions_Table.expiresAt, now),
+                    sql`${Meatbags_Table.verifiedAt} IS NOT NULL`,
+                ),
+            )
+            .for('update')
+            .limit(1);
+        if (!session) throw forbidden();
+        const fresh = Boolean(
+            session.stepupAt &&
+            session.stepupAt.getTime() <= now.getTime() &&
+            now.getTime() - session.stepupAt.getTime() < OWNER_SUPERUSER_WINDOW_MS,
+        );
+        const authorized = fresh && session.stepupScopes.includes(scope);
+        if (!authorized && !(allowIdempotentRecovery && fresh && session.singleUse))
+            throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Confirm control of your verified email to continue');
+
+        const { result, consume = true } = await work({
+            tx,
+            meatbagId: session.meatbagId,
+            sessionId: session.sessionId,
+            authorized,
+        });
+        if (!authorized && consume)
+            throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'One-time permission already consumed');
+        if (authorized && session.singleUse && consume) {
+            // Keep stepup_at for bounded same-session idempotency recovery.
+            // An empty scope list has no elevated privileges and reports expiry=null.
+            const remaining = session.stepupScopes.filter((item) => item !== scope);
+            await tx
+                .update(MeatbagSessions_Table)
+                .set({ stepupScopes: remaining })
+                .where(eq(MeatbagSessions_Table.id, session.sessionId));
+        }
+        return result;
+    });
 }
 
 /** Setting or changing a password revokes all active human sessions. Removal is not supported. */

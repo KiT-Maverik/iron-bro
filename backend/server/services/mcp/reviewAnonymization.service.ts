@@ -1,6 +1,8 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { createDatabaseClient } from '@iron-bro/db/restricted';
-import { postgres } from '../../lib/postgres.js';
+import { postgres, db } from '../../lib/postgres.js';
+import { and, asc, eq, gt, inArray, isNotNull } from 'drizzle-orm';
+import { Ironbros_Table, ReviewSessions_Table } from '@iron-bro/db/restricted';
 import { McpHttpError } from './mcp.errors.js';
 import type {
     WebAnonymizationPreference_Response,
@@ -11,6 +13,7 @@ import type {
 // void, so ReturnType<typeof connect> is NOT the Promise<PoolClient> overload.
 type PgClient = NonNullable<Parameters<Parameters<typeof postgres.pool.connect>[0]>[1]>;
 type ConsentResult = { authorizationToken: string; expiresAt: string };
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const denied = () => new McpHttpError(404, 'REVIEW_NOT_FOUND', 'Review not found or unavailable');
 const retryable = (error: unknown) =>
@@ -360,38 +363,72 @@ export async function getAnonymizationPreference(userId: string): Promise<WebAno
         client.release();
     }
 }
+/** Keep preference mutation and auto-revoke scope consumption in one transaction. */
 export async function updateAnonymizationPreference(
     userId: string,
     input: WebAnonymizationPreference_UpdateRequest,
     verifiedHumanOwnerId: string,
+    transaction?: Transaction,
 ): Promise<WebAnonymizationPreference_Response> {
     requireOperationalAnonymization();
-    return transaction(async (client) => {
-        const row = await client.query<{ anonymization_delay: string; owner_meatbag_id: string | null }>(
-            'SELECT anonymization_delay,owner_meatbag_id FROM ironbros WHERE user_id=$1 FOR UPDATE',
-            [userId],
-        );
-        if (!row.rows[0]?.owner_meatbag_id || row.rows[0].owner_meatbag_id !== verifiedHumanOwnerId)
+    const execute = async (tx: Transaction): Promise<WebAnonymizationPreference_Response> => {
+        const [owner] = await tx
+            .select({
+                ownerMeatbagId: Ironbros_Table.ownerMeatbagId,
+                anonymizationDelay: Ironbros_Table.anonymizationDelay,
+            })
+            .from(Ironbros_Table)
+            .where(eq(Ironbros_Table.userId, userId))
+            .for('update')
+            .limit(1);
+        if (!owner?.ownerMeatbagId || owner.ownerMeatbagId !== verifiedHumanOwnerId)
             throw new McpHttpError(
                 403,
                 'HUMAN_OWNER_CHANGED',
                 'Human owner changed or claim unavailable; authenticate and request fresh verification.',
             );
-        if (asHours(row.rows[0].anonymization_delay) !== input.expectedAutoAnonymizeAfterHours)
+        if (asHours(owner.anonymizationDelay) !== input.expectedAutoAnonymizeAfterHours)
             throw new McpHttpError(
                 409,
                 'ANONYMIZATION_POLICY_CONFLICT',
                 'Preference changed; reload Privacy settings before requesting a new confirmation.',
             );
-        await client.query('UPDATE ironbros SET anonymization_delay=$1 WHERE user_id=$2 AND owner_meatbag_id=$3', [
-            asStored(input.autoAnonymizeAfterHours),
-            userId,
-            verifiedHumanOwnerId,
-        ]);
+        await tx
+            .update(Ironbros_Table)
+            .set({
+                anonymizationDelay: asStored(
+                    input.autoAnonymizeAfterHours,
+                ) as typeof Ironbros_Table.$inferSelect.anonymizationDelay,
+            })
+            .where(and(eq(Ironbros_Table.userId, userId), eq(Ironbros_Table.ownerMeatbagId, verifiedHumanOwnerId)));
+        const upcoming = await tx
+            .select({
+                id: ReviewSessions_Table.id,
+                name: ReviewSessions_Table.name,
+                status: ReviewSessions_Table.status,
+                anonymizeAt: ReviewSessions_Table.anonymizeAt,
+            })
+            .from(ReviewSessions_Table)
+            .where(
+                and(
+                    eq(ReviewSessions_Table.userId, userId),
+                    inArray(ReviewSessions_Table.status, ['completed', 'cancelled']),
+                    isNotNull(ReviewSessions_Table.anonymizeAt),
+                    gt(ReviewSessions_Table.anonymizeAt, new Date()),
+                ),
+            )
+            .orderBy(asc(ReviewSessions_Table.anonymizeAt), asc(ReviewSessions_Table.id))
+            .limit(50);
         return {
             ironbroId: userId,
             autoAnonymizeAfterHours: input.autoAnonymizeAfterHours,
-            upcomingClosedReviews: await readUpcoming(client, userId),
+            upcomingClosedReviews: upcoming.map((review) => ({
+                reviewSessionId: review.id,
+                name: review.name,
+                status: review.status as 'completed' | 'cancelled',
+                anonymizeAt: review.anonymizeAt!.toISOString(),
+            })),
         };
-    });
+    };
+    return transaction ? execute(transaction) : db.transaction(execute);
 }

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import type { WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
 import { useSuperuserAccess } from '../../account/_components/useSuperuserAccess';
+import { useSuperuserStepUp } from '../../account/_components/useSuperuserStepUp';
 import { SuperuserTrigger } from '../../account/_components/SuperuserTrigger';
 import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPermissionSwitch';
 import { Button } from '../../_components/Button';
@@ -16,8 +17,8 @@ type Policy = WebSafeguardPolicies_Response['policies'][number];
 /** Save only changed categories through an owner-scoped atomic CAS update. */
 export function SafeguardSettings({ policies }: { policies: Policy[] }) {
     const [baseline, setBaseline] = useState(policies);
-    const [draft, setDraft] = useState<Record<string, boolean>>(
-        () => Object.fromEntries(policies.map((policy) => [policy.category, policy.requireHumanApproval])),
+    const [draft, setDraft] = useState<Record<string, boolean>>(() =>
+        Object.fromEntries(policies.map((policy) => [policy.category, policy.requireHumanApproval])),
     );
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -27,6 +28,7 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
     const apply = useRef<HTMLButtonElement>(null);
     const saving = useRef(false);
     const { isAllowed } = useSuperuserAccess();
+    const { refreshAccess } = useSuperuserStepUp();
     const canEdit = isAllowed('reviews:safeguards');
 
     async function persist() {
@@ -47,12 +49,11 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                 if (response.status === 409) throw new Error('Safeguard settings changed elsewhere. Refresh the page.');
                 throw new Error('Could not update safeguards. Try again.');
             }
-            const result = await response.json() as WebSafeguardPolicies_Response;
+            const result = (await response.json()) as WebSafeguardPolicies_Response;
             const updated: Policy[] = result.policies;
             setBaseline(updated);
-            setDraft(Object.fromEntries(updated.map((policy) => [
-                policy.category, policy.requireHumanApproval,
-            ])));
+            await refreshAccess().catch(() => undefined);
+            setDraft(Object.fromEntries(updated.map((policy) => [policy.category, policy.requireHumanApproval])));
             setToastKey((key) => key + 1);
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : 'Could not update safeguards.');
@@ -100,15 +101,17 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                     </Button>
                 </div>
             </div>
-            <p className={styles.hint}>
-                Require human approval before submitting findings in selected categories.
-            </p>
-            {error && <p role="alert" className={styles.error}>{error}</p>}
+            <p className={styles.hint}>Require human approval before submitting findings in selected categories.</p>
+            {error && (
+                <p role="alert" className={styles.error}>
+                    {error}
+                </p>
+            )}
             <div className={styles.safeguardGrid} role="group" aria-label="Finding category safeguards">
                 {baseline.map((policy) => (
                     <SuperuserPermissionSwitch
                         key={policy.category}
-                        label={(
+                        label={
                             <span className={styles.safeguardLabel}>
                                 <Chip
                                     variant={policy.category === 'SEC' ? 'highlighted' : 'standard'}
@@ -118,7 +121,7 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
                                 </Chip>
                                 <span>{policy.label}</span>
                             </span>
-                        )}
+                        }
                         ariaLabel={`${policy.category} ${policy.label}`}
                         danger={policy.category === 'SEC' && !(draft[policy.category] ?? policy.requireHumanApproval)}
                         checked={draft[policy.category] ?? policy.requireHumanApproval}
@@ -138,8 +141,8 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
             >
                 <h2 id="sec-policy-confirm">Disable the SEC safeguard?</h2>
                 <p>
-                    This Iron Bro will be able to submit security findings without independent human authorization.
-                    Its local code access and ordinary reporting consent remain unchanged.
+                    This Iron Bro will be able to submit security findings without independent human authorization. Its
+                    local code access and ordinary reporting consent remain unchanged.
                 </p>
                 <div className={styles.actions}>
                     <Button type="button" variant="secondary" onClick={() => warning.current?.close()}>

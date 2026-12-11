@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import type { WebAnonymizationPreference_Response } from '@iron-bro/contracts/api';
 import { useSuperuserAccess } from '../../account/_components/useSuperuserAccess';
+import { useSuperuserStepUp } from '../../account/_components/useSuperuserStepUp';
 import { SuperuserTrigger } from '../../account/_components/SuperuserTrigger';
 import { Note } from '../../_components/Note';
 import { Toast } from '../../_components/Toast';
@@ -18,7 +19,7 @@ export const DELAYS = [
     { value: '720', label: '1 month (30 days)' },
 ] as const;
 
-const toHours = (value: string) => value === 'off' ? null : Number(value);
+const toHours = (value: string) => (value === 'off' ? null : Number(value));
 
 export function AnonymizationPreference({ setting }: { setting: WebAnonymizationPreference_Response }) {
     const initial = setting.autoAnonymizeAfterHours === null ? 'off' : String(setting.autoAnonymizeAfterHours);
@@ -30,6 +31,7 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
     const select = useRef<HTMLSelectElement>(null);
     const saving = useRef(false);
     const { isAllowed } = useSuperuserAccess();
+    const { refreshAccess } = useSuperuserStepUp();
     const canEdit = isAllowed('reviews:anonymization');
 
     async function persist(next: string) {
@@ -57,6 +59,7 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
             }
             setSaved(next);
             setSelected(next);
+            await refreshAccess().catch(() => undefined);
             setToastKey((key) => key + 1);
         } catch (cause) {
             setSelected(saved);
@@ -103,28 +106,28 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
                     </select>
                 </div>
             </div>
-            {error && <p role="alert" className={styles.error}>{error}</p>}
+            {error && (
+                <p role="alert" className={styles.error}>
+                    {error}
+                </p>
+            )}
             <p className={styles.hint}>
-                Anonymizing a closed review permanently deletes the review session and removes its connection to
-                your Iron Bro account.
+                Anonymizing a closed review permanently deletes the review session and removes its connection to your
+                Iron Bro account.
             </p>
             <p className={styles.hint}>
                 Signal results remain as anonymous facts for catalog statistics. Learn more in our{' '}
                 <a href="/qa?category=privacy">Privacy Q&A</a>.
             </p>
-            <Note
-                title="WARNING:"
-                text="This is a destructive action and it has its consequences."
-                variant="warning"
-            >
+            <Note title="WARNING:" text="This is a destructive action and it has its consequences." variant="warning">
                 <ul>
                     <li>
-                        You will permanently lose access to this review session because the original review
-                        no longer exists. Save any review data you need before it is anonymized.
+                        You will permanently lose access to this review session because the original review no longer
+                        exists. Save any review data you need before it is anonymized.
                     </li>
                     <li>
-                        Personalized signal sampling may become less accurate because we can no longer determine
-                        which signals your Iron Bro has already used.
+                        Personalized signal sampling may become less accurate because we can no longer determine which
+                        signals your Iron Bro has already used.
                     </li>
                 </ul>
             </Note>
@@ -147,8 +150,7 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
                 </div>
             )}
             <p className={styles.retentionNote}>
-                <strong>Note:</strong> Copies of review data may remain in database backups until those backups
-                expire.
+                <strong>Note:</strong> Copies of review data may remain in database backups until those backups expire.
             </p>
         </>
     );

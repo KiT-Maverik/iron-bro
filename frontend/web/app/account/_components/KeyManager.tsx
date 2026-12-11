@@ -89,7 +89,11 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
         setDialogAction({ action, credentialId });
     }
     async function perform(action: Mutation, credentialId?: string) {
-        if (!selected || inFlight.current || secretRef.current || !canManage) return;
+        // Restore a previously consumed operation only through its exact idempotency receipt.
+        const retry = pendingRef.current?.action === action &&
+            pendingRef.current.ironbroId === selected &&
+            pendingRef.current.credentialId === credentialId;
+        if (!selected || inFlight.current || secretRef.current || (!canManage && !retry)) return;
         const label = action === 'generate' ? createLabel.trim() : undefined;
         if (action === 'generate' && !validLabel(createLabel)) {
             setError('Enter a key name (1–80 characters).');
@@ -155,6 +159,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                 setHiddenRevokedIds((ids) => (ids.includes(credentialId) ? ids : [...ids, credentialId]));
             }
             dialogRef.current?.close();
+            await queryClient.invalidateQueries({ queryKey: accessQueryKey });
             router.refresh();
         } catch {
             setError('Network response lost. Retry this same action to recover its result (up to 15 minutes).');
@@ -194,6 +199,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
             }
             setRenameId(null);
             notify('Key renamed.');
+            await queryClient.invalidateQueries({ queryKey: accessQueryKey });
             router.refresh();
         } catch {
             setError('Could not rename key. Please retry.');
@@ -446,7 +452,8 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                         <ModalActions>
                             <Button type="button" variant="secondary" disabled={busy}
                                 onClick={() => dialogRef.current?.close()}>Cancel</Button>
-                            <Button type="submit" loading={busy} disabled={!canManage || busy || Boolean(secret) || !validLabel(createLabel)}>
+                            <Button type="submit" loading={busy} disabled={(!canManage && pending?.action !== 'generate') || busy ||
+                                    Boolean(secret) || !validLabel(createLabel)}>
                                 Create
                             </Button>
                         </ModalActions>
@@ -464,7 +471,8 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                 onClick={() => dialogRef.current?.close()}>Cancel</Button>
                             <Button type="button" variant={dialogAction.action === 'revoke' ? 'danger' : 'primary'}
                                 loading={busy}
-                                disabled={!canManage || busy || Boolean(secret)}
+                                disabled={(!canManage && (pending?.action !== dialogAction.action ||
+                                    pending?.credentialId !== dialogAction.credentialId)) || busy || Boolean(secret)}
                                 onClick={() => void perform(dialogAction.action, dialogAction.credentialId)}>
                                 {dialogAction.action === 'rotate' ? 'Rotate' : 'Revoke'}
                             </Button>
