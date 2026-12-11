@@ -4,16 +4,17 @@ import {
     ReviewProfileSets_Table,
     SignalSets_Table,
     Subscriptions_Table,
+    Signals_Table,
     technologyFacetKeys,
 } from '@iron-bro/db/restricted';
-import type { ReviewProfile_Select, ReviewProfileConfig } from '@iron-bro/db/safe';
+import type { ReviewProfile_Select, ReviewProfileConfig, TechnologyFacetKey } from '@iron-bro/db/safe';
 import type {
     GetReviewProfiles_Input,
     SaveReviewProfile_Input,
     GetReviewProfiles_Output,
     SaveReviewProfile_Output,
 } from '@iron-bro/contracts/mcp';
-import { SaveReviewProfile_Input_Schema, ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
+import { SaveReviewProfile_Input_Schema, ReadReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { withContributionCapability } from '../contribution/contribution.service.js';
@@ -45,7 +46,7 @@ export function reviewProfileConfigFromRow(row: ReviewProfile_Select, setIds: st
             projectContext[key] = values.length === 1 && values[0] === 'withheld' ? 'withheld' : values;
         }
     }
-    return ReviewProfileConfig_Schema.parse({
+    return ReadReviewProfileConfig_Schema.parse({
         ...(row.categories.length ? { categories: row.categories } : {}),
         ...(row.areas.length ? { areas: row.areas } : {}),
         ...(setIds.length ? { setIds } : {}),
@@ -157,10 +158,11 @@ export async function saveReviewProfile(
     ];
     for (const facet of listedFacets) {
         if (!Array.isArray(facet)) continue;
+        const normalized = facet.map((value) => value.trim().toLowerCase());
         if (
-            new Set(facet).size !== facet.length ||
-            facet.includes('withheld') ||
-            (facet.includes('agnostic') && facet.length > 1)
+            new Set(normalized).size !== normalized.length ||
+            normalized.includes('withheld') ||
+            (normalized.includes('agnostic') && normalized.length > 1)
         )
             throw new McpHttpError(
                 400,
@@ -241,4 +243,30 @@ export async function listReviewProfileSetOptions(userId: string) {
             }))
             .sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source)),
     };
+}
+
+/**
+ * Read-only suggestions sourced exclusively from the public Signals catalog.
+ * No private Review Profile data is inspected; facet identifiers are an enum,
+ * and the search string is bound as a parameter (not SQL interpolation).
+ */
+export async function listReviewProfileTechnologyOptions(facet: TechnologyFacetKey, query: string) {
+    const needle = query.trim().toLowerCase();
+    const result = await db.execute<{ value: string }>(sql`
+        SELECT matches.value
+        FROM (
+            SELECT lower(btrim(item.value)) AS normalized_value,
+                   min(btrim(item.value)) AS value
+            FROM ${Signals_Table}
+            CROSS JOIN LATERAL unnest(${Signals_Table[facet]}) AS item(value)
+            WHERE length(btrim(item.value)) BETWEEN 1 AND 128
+              AND lower(btrim(item.value)) NOT IN ('withheld', 'agnostic')
+              AND strpos(lower(btrim(item.value)), ${needle}) > 0
+            GROUP BY lower(btrim(item.value))
+        ) AS matches
+        ORDER BY CASE WHEN starts_with(matches.normalized_value, ${needle}) THEN 0 ELSE 1 END,
+                 matches.normalized_value
+        LIMIT 20
+    `);
+    return { options: result.rows.map((row) => row.value) };
 }

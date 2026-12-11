@@ -68,8 +68,8 @@ export async function dispatchPendingAuthMail(): Promise<number> {
                     gt(MeatbagLoginOtps_Table.expiresAt, new Date()),
                     isNull(MeatbagAuthMailOutbox_Table.sentAt),
                     gt(MeatbagAuthMailOutbox_Table.expiresAt, new Date()),
-                    lte(MeatbagAuthMailOutbox_Table.nextAttemptAt, new Date()),
-                    lte(MeatbagAuthMailOutbox_Table.leaseUntil, new Date()),
+                    lte(MeatbagAuthMailOutbox_Table.nextAttemptAt, sql`clock_timestamp()`),
+                    lte(MeatbagAuthMailOutbox_Table.leaseUntil, sql`clock_timestamp()`),
                     lt(MeatbagAuthMailOutbox_Table.attempts, MAX_ATTEMPTS),
                 ),
             )

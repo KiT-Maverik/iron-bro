@@ -43,17 +43,19 @@ export function SignalSetCard({
     developmentPreviewEnabled?: boolean;
 }) {
     return (
-        <Link
-            className={[styles.signalCard, setStyles.card].join(' ')}
-            href={href}
-            aria-label={`Explore signal set: ${set.name}`}
-        >
+        <article className={[styles.signalCard, setStyles.card].join(' ')}>
+            <Link
+                className={styles.cardPrimaryLink}
+                href={href}
+                aria-label={`Explore signal set: ${set.name}`}
+            />
             <div className={setStyles.cardHeader}>
                 <h3>{set.name}</h3>
                 {set.signalCount !== undefined && (
                     <CardMetrics
                         performance={set.performance ?? null}
                         signalCount={set.signalCount}
+                        signalCountHref={href}
                         developmentPreviewEnabled={developmentPreviewEnabled}
                     />
                 )}
@@ -66,6 +68,6 @@ export function SignalSetCard({
                 </div>
             )}
             {metadata && <small className={setStyles.cardMetadata}>{metadata}</small>}
-        </Link>
+        </article>
     );
 }

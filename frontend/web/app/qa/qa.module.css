@@ -87,6 +87,33 @@
     display: none;
 }
 
+/* Keep the question's original text baseline; the glyph is independently positioned. */
+.metricName {
+    position: relative;
+    padding-left: 20px;
+    white-space: nowrap;
+}
+
+.metricGlyph {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    display: inline-flex;
+    width: 15px;
+    height: 15px;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--accent);
+}
+
+.metricGlyph svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+}
+
 .item summary:hover {
     color: var(--accent);
 }

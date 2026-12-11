@@ -36,6 +36,8 @@ import {
     type WebMe_Output,
     WebAccess_Output_Schema,
     ReviewProfileSetOptions_Output_Schema,
+    ReviewProfileTechnologyOptions_Query_Schema,
+    ReviewProfileTechnologyOptions_Output_Schema,
     WebReviewProgress_Output_Schema,
     WebCurrentReviewProgress_Output_Schema,
     ListOwnedSignalSets_Input_Schema,
@@ -50,6 +52,7 @@ import {
     getReviewProfiles,
     saveReviewProfile,
     listReviewProfileSetOptions,
+    listReviewProfileTechnologyOptions,
 } from '../services/mcp/reviewProfile.service.js';
 import {
     getPrivateSets,
@@ -215,6 +218,13 @@ webReviewsRouter.get(
     endpoint(GetReviewProfiles_Output_Schema, async (req) =>
         getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req)),
     ),
+);
+webReviewsRouter.get(
+    '/api/web/profile-technology-options',
+    endpoint(ReviewProfileTechnologyOptions_Output_Schema, async (req) => {
+        const { facet, query } = ReviewProfileTechnologyOptions_Query_Schema.parse(req.query);
+        return listReviewProfileTechnologyOptions(facet, query);
+    }),
 );
 webReviewsRouter.get(
     '/api/web/profile-set-options',

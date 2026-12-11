@@ -27,24 +27,15 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
     } = useListSignalSets({ placeholderData: keepPreviousData }, { limit: pageSize, page, ...filters });
 
     const totalPages = totalCount === null ? null : Math.ceil(totalCount / pageSize);
-    const { type, category, area, languages, frameworks, sortBy, sortOrder } = filters;
     const pageUrl = useCallback(
         (nextPage: number, nextPageSize: PaginationPageSize = pageSize) => {
             const params = new URLSearchParams({ page: String(nextPage), pageSize: String(nextPageSize) });
-            for (const [key, value] of Object.entries({
-                type,
-                category,
-                area,
-                languages,
-                frameworks,
-                sortBy,
-                sortOrder,
-            })) {
+            for (const [key, value] of Object.entries(filters)) {
                 if (value !== undefined) params.set(key, value);
             }
             return '/sets?' + params;
         },
-        [pageSize, type, category, area, languages, frameworks, sortBy, sortOrder],
+        [pageSize, filters],
     );
 
     useEffect(() => {
@@ -69,7 +60,9 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
                 </button>
             </div>
         );
-    const hasActiveFilters = [type, category, area, languages, frameworks].some((value) => value !== undefined);
+    const hasActiveFilters = Object.entries(filters).some(
+        ([key, value]) => key !== 'sortBy' && key !== 'sortOrder' && value !== undefined,
+    );
     if (!sets.length)
         return (
             <EmptyState

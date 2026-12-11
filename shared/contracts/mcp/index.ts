@@ -19,8 +19,9 @@ export { MCP_TOOL_DEFINITIONS, IRON_BRO_MCP_INSTRUCTIONS } from './tools';
 export type { McpToolName } from './tools';
 
 export {
-    MAX_REVIEW_PROFILE_SETS,
+    MULTI_SELECT_FILTER_THRESHOLD,
     ReviewProfileConfig_Schema,
+    ReadReviewProfileConfig_Schema,
     ReviewProfile_Schema,
     GetReviewProfiles_Input_Schema,
     GetReviewProfiles_Output_Schema,

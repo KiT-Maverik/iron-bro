@@ -149,6 +149,14 @@ jobs:
                   CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
                   test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
                   CHROME_EXECUTABLE="$CHROME_EXECUTABLE" npx playwright test --config frontend/web/e2e/playwright.config.mjs --grep @smoke
+            - name: Run full account browser regression on reviewed develop PRs
+              if: github.event_name == 'pull_request' && github.base_ref == 'develop' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+                  test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
+                  CHROME_EXECUTABLE="$CHROME_EXECUTABLE" npx playwright test --config frontend/web/e2e/playwright.config.mjs frontend/web/e2e/account.spec.mjs
             - name: Run required full release browser suite
               if: github.base_ref == 'master' || github.ref_name == 'master'
               run: npx playwright test --config frontend/web/e2e/playwright.config.mjs
@@ -239,6 +247,9 @@ jobs:
                    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewProfileGuards.sql
                    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installOwnedSignalSetProfileGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
+            - name: Regression-test populated API key label and Superuser scope migration
+              run: bash scripts/ci/test-api-key-labels-upgrade.sh
+
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
             - name: Verify backend startup after fresh privacy schema

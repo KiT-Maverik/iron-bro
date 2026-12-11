@@ -7,7 +7,8 @@ import {
     Signals_Table,
     type SignalDatabase,
 } from '@iron-bro/db/restricted';
-import { ListSignalSets_Input_Schema } from '@iron-bro/contracts/api';
+import { ListSignalSets_Input_Schema, catalogFacetKeys, splitCatalogFilter } from '@iron-bro/contracts/api';
+import type { CatalogFacetKey } from '@iron-bro/contracts/api';
 import { GetSets_Input_Schema } from '@iron-bro/contracts/mcp';
 import type { ListSignalSets_Input, ListSignalSets_Output } from '@iron-bro/contracts/api';
 import type { GetSets_Input } from '@iron-bro/contracts/mcp';
@@ -15,26 +16,49 @@ import { db } from '../../lib/postgres.js';
 import { MIN_PUBLIC_STATISTICS_DELIVERIES } from '../../constants/statistics.constants.js';
 import { deriveSignalSetDirectoryMetadata } from './setDirectoryMetadata.js';
 
-type SetFilters = Pick<ListSignalSets_Input, 'type' | 'category' | 'area' | 'languages' | 'frameworks'>;
+type SetFilters = Pick<ListSignalSets_Input, 'type' | 'category' | 'area' | CatalogFacetKey>;
 
 /**
  * One correlated EXISTS enforces ALL requested member facets on the SAME signal.
  * Filtering before LIMIT/OFFSET and COUNT prevents incorrect pagination.
  */
-function setFilterPredicates(input: SetFilters): SQL[] {
+function setFilterPredicates(input: SetFilters, allowMultipleValues = true): SQL[] {
+    // MCP get_sets keeps its legacy single-string matching; only HTTP filters use comma-separated OR.
+    const selectedValues = (value?: string) => (allowMultipleValues ? splitCatalogFilter(value) : value ? [value] : []);
     const predicates: SQL[] = [];
     if (input.type) predicates.push(eq(SignalSets_Table.type, input.type));
 
     const signalPredicates: SQL[] = [];
-    if (input.category) signalPredicates.push(eq(Signals_Table.category, input.category));
-    if (input.area) signalPredicates.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
-    for (const key of ['languages', 'frameworks'] as const) {
-        const value = input[key];
-        if (!value) continue;
-        const match = sql`${value} = ANY(${Signals_Table[key]})`;
-        // Match public signal-catalog behavior; "agnostic" selection remains exact.
+    if (input.category) {
         signalPredicates.push(
-            value === 'agnostic' ? match : sql`(${match} OR 'agnostic' = ANY(${Signals_Table[key]}))`,
+            inArray(
+                Signals_Table.category,
+                selectedValues(input.category) as (typeof Signals_Table.$inferSelect.category)[],
+            ),
+        );
+    }
+    if (input.area) {
+        const selected = selectedValues(input.area);
+        signalPredicates.push(
+            sql`${Signals_Table.areas} && ARRAY[${sql.join(
+                selected.map((value) => sql`${value}`),
+                sql`, `,
+            )}]::signal_area[]`,
+        );
+    }
+    for (const key of catalogFacetKeys) {
+        const selected = selectedValues(input[key]);
+        if (!selected.length) continue;
+        const column = Signals_Table[key];
+        const match = sql`${column} && ARRAY[${sql.join(
+            selected.map((value) => sql`${value}`),
+            sql`, `,
+        )}]::text[]`;
+        signalPredicates.push(
+            (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') &&
+                selected.some((value) => value !== 'agnostic')
+                ? sql`(${match} OR 'agnostic' = ANY(${column}))`
+                : match,
         );
     }
 
@@ -47,6 +71,7 @@ function setFilterPredicates(input: SetFilters): SQL[] {
               AND ${and(...signalPredicates)}
         )`);
     }
+    // Owner-private collections must never appear in the public catalog.
     predicates.push(eq(SignalSets_Table.visibility, 'public'));
     return predicates;
 }
@@ -175,7 +200,7 @@ export async function listSignalSets(
 
 /** Unpaginated MCP directory uses the exact same SQL filter semantics. */
 export async function listAllSignalSets(input: GetSets_Input = {}, database: SignalDatabase = db) {
-    const predicates = setFilterPredicates(GetSets_Input_Schema.parse(input));
+    const predicates = setFilterPredicates(GetSets_Input_Schema.parse(input), false);
     const sets = await database
         .select({
             id: SignalSets_Table.id,

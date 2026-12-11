@@ -12,7 +12,6 @@ import {
     WebMe_Output_Schema,
     WebReviewHistory_Output_Schema,
     WebReviewDetail_Output_Schema,
-    WebReviewComparison_Output_Schema,
     WebReviewSharing_Output_Schema,
     PublicReviewSummary_Output_Schema,
     ReviewCiResults_Output_Schema,
@@ -183,9 +182,17 @@ test('real HTTP signal index/detail/statistics and set responses match canonical
     assert.equal(statistics.status, 200);
     assert.equal(GetSignalStatistics_Output_Schema.parse(statistics.body).signalId, signalId);
 
-    const sets = await supertest(app).get(`${apiModule.visitor}${visitorRoute.set.index}`);
+    const setDirectory = `${apiModule.visitor}${visitorRoute.set.index}`;
+    const sets = await supertest(app).get(`${setDirectory}?limit=24`);
     assert.equal(sets.status, 200);
-    assert.ok(ListSignalSets_Output_Schema.parse(sets.body).sets.some((set) => set.id === setId));
+    const firstSetPage = ListSignalSets_Output_Schema.parse(sets.body);
+    let foundSet = firstSetPage.sets.some((set) => set.id === setId);
+    for (let page = 2; !foundSet && page <= Math.ceil(firstSetPage.totalCount / 24); page++) {
+        const next = await supertest(app).get(`${setDirectory}?limit=24&page=${page}`);
+        assert.equal(next.status, 200);
+        foundSet = ListSignalSets_Output_Schema.parse(next.body).sets.some((set) => set.id === setId);
+    }
+    assert.ok(foundSet, 'the fixture set must appear in the paginated public directory');
 
     const set = await supertest(app).get(`${apiModule.visitor}${visitorRoute.set.getById(setId)}`);
     assert.equal(set.status, 200);
@@ -239,11 +246,12 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
     assert.equal(amended.status, 200);
     assert.equal(WebReviewDetail_Output_Schema.parse(amended.body).review.name, 'Contract review');
 
-    const comparison = await supertest(app)
+    // Compare Reviews was removed from develop. The legacy path must not
+    // return review data: the dynamic /:id route rejects 'compare' as a UUID.
+    const removedComparison = await supertest(app)
         .get(`/api/web/reviews/compare?left=${reviewId}&right=${reviewId}`)
         .set('authorization', bearer);
-    assert.equal(comparison.status, 200);
-    assert.equal(WebReviewComparison_Output_Schema.parse(comparison.body).scoreDelta, null);
+    assert.equal(removedComparison.status, 400);
 
     const profiles = await supertest(app).get('/api/web/profiles').set('authorization', bearer);
     assert.equal(profiles.status, 200);

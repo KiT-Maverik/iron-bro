@@ -15,8 +15,10 @@ type SignalCardProps = {
 
 /** One clickable public signal summary; details stay on the signal page. */
 export function SignalCard({ signal, backQuery }: SignalCardProps) {
+    const href = '/signals/' + encodeURIComponent(signal.slug) + '?' + backQuery;
     return (
-        <Link className={styles.signalCard} href={'/signals/' + encodeURIComponent(signal.slug) + '?' + backQuery}>
+        <article className={styles.signalCard}>
+            <Link className={styles.cardPrimaryLink} href={href} aria-label={`Open signal: ${signal.name}`} />
             <div className={styles.signalMetaRow}>
                 <div className={styles.signalMeta}>
                     <code>{signal.code}</code>
@@ -36,8 +38,10 @@ export function SignalCard({ signal, backQuery }: SignalCardProps) {
                         <span key={item}>{areaLabel(item)}</span>
                     ))}
                 </div>
-                <span className={styles.readSignal}>{copy.catalog.openSignal}</span>
+                <Link className={styles.readSignal} href={href}>
+                    {copy.catalog.openSignal}
+                </Link>
             </div>
-        </Link>
+        </article>
     );
 }

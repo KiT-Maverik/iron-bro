@@ -9,11 +9,6 @@ import { reviewWebFetch, parseReviewWebResponse } from './_lib/api';
 const idSchema = z.uuid();
 const text = (data: FormData, name: string): string => String(data.get(name) ?? '').trim();
 const optional = (value: string) => value || undefined;
-const commaValues = (value: string): string[] =>
-    value
-        .split(',')
-        .map((x) => x.trim())
-        .filter(Boolean);
 const getId = (data: FormData, key: string) => idSchema.safeParse(text(data, key)).data;
 const requireOrigin = (id: string | undefined, path: string) => {
     if (!id) redirect(`${path}?error=invalid`);
@@ -103,11 +98,13 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
     const revision = Number(text(form, 'revision'));
     const projectContext: Record<string, string[] | 'withheld'> = {};
     for (const facet of ['languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments']) {
-        const value = text(form, facet);
-        if (value.toLowerCase() === 'withheld') projectContext[facet] = 'withheld';
-        else if (value) projectContext[facet] = commaValues(value);
+        const values = form.getAll(facet).map((value) => String(value).trim()).filter(Boolean);
+        if (values.length === 1 && values[0].toLowerCase() === 'withheld')
+            projectContext[facet] = 'withheld';
+        else if (values.length)
+            projectContext[facet] = values;
     }
-    const styles = commaValues(text(form, 'architectureStyles'));
+    const styles = form.getAll('architectureStyles').map((value) => String(value).trim()).filter(Boolean);
     const categories = form.getAll('categories').map(String);
     const areas = form.getAll('areas').map(String);
     const setIds = form.getAll('setIds').map(String);
@@ -129,11 +126,9 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
     };
     const response = await callMutation('/api/web/profiles', 'POST', body);
     if (!response.ok) {
-        redirect(
-            profileId
-                ? `/reviews/profiles?profileId=${encodeURIComponent(profileId)}&error=save`
-                : '/reviews/profiles/create?error=save',
-        );
+        redirect(profileId
+            ? `/reviews/profiles?profileId=${encodeURIComponent(profileId)}&error=save`
+            : '/reviews/profiles/create?error=save');
     }
     revalidatePath('/reviews/profiles');
     redirect('/reviews/profiles');

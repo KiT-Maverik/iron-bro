@@ -2,9 +2,7 @@
 export const ownerSuperuserScopes = [
     'password:change',
     'email:change',
-    'api-key:generate',
-    'api-key:rotate',
-    'api-key:revoke',
+    'api-key:manage',
     'reviews:anonymization',
     'reviews:delete',
     'reviews:safeguards',

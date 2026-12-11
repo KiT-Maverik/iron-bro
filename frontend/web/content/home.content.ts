@@ -1,7 +1,7 @@
-import { ListSignals_Input_Schema } from '@iron-bro/contracts/api';
+import { signalConstraints } from '@iron-bro/db/safe';
 import { aboutContent } from './about.content';
 
-const engineeringCategoryCount = ListSignals_Input_Schema.shape.category.unwrap().options.length;
+const engineeringCategoryCount = signalConstraints.category.enum.length;
 
 /**
  * Canonical, JSON-serializable data for the human homepage and its agent API.

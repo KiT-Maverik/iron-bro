@@ -74,6 +74,7 @@ export const AgentCredentials_Table = pgTable(
             .references(() => Ironbros_Table.userId, { onDelete: 'cascade' }),
         keyHash: text('key_hash').notNull(),
         keyPrefix: text('key_prefix').notNull(),
+        label: text('label').notNull().default('API key'),
         scopes: text('scopes')
             .array()
             .notNull()
@@ -86,6 +87,10 @@ export const AgentCredentials_Table = pgTable(
         uniqueIndex('agent_credentials_hash_uq').on(t.keyHash),
         index('agent_credentials_user_idx').on(t.userId),
         check('agent_credentials_hash_valid', sql`${t.keyHash} ~ '^[a-f0-9]{64}$'`),
+        check(
+            'agent_credentials_label_valid',
+            sql`char_length(${t.label}) BETWEEN 1 AND 80 AND ${t.label} = btrim(${t.label}) AND ${t.label} !~ '[[:cntrl:]]'`,
+        ),
         check(
             'agent_credentials_scopes_valid',
             sql`cardinality(${t.scopes}) >= 1 AND ${t.scopes} <@ ARRAY['ironbro:mcp']::text[]`,

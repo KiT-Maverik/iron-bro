@@ -1,5 +1,5 @@
-import { and, asc, count, desc, eq, sql, type SQL } from 'drizzle-orm';
-import { catalogFacetKeys, withPublicCatalogSortDefaults } from '@iron-bro/contracts/api';
+import { and, asc, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { catalogFacetKeys, splitCatalogFilter, withPublicCatalogSortDefaults } from '@iron-bro/contracts/api';
 import { parseSignalCode } from '@iron-bro/db/safe';
 import {
     type SignalDatabase,
@@ -40,15 +40,34 @@ export async function listPublishedSignals(
 ): Promise<PublicCatalogListSignals_Output> {
     const input = ListSignals_Input_Schema.parse(withPublicCatalogSortDefaults(raw));
     const predicates: SQL[] = [];
-    if (input.category) predicates.push(eq(Signals_Table.category, input.category));
-    if (input.area) predicates.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
-    for (const key of catalogFacetKeys) {
-        const selected = input[key];
-        if (!selected) continue;
-        const column = Signals_Table[key];
-        const match = sql`${selected} = ANY(${column})`;
+    if (input.category) {
         predicates.push(
-            (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') && selected !== 'agnostic'
+            inArray(
+                Signals_Table.category,
+                splitCatalogFilter(input.category) as (typeof Signals_Table.$inferSelect.category)[],
+            ),
+        );
+    }
+    if (input.area) {
+        const selected = splitCatalogFilter(input.area);
+        predicates.push(
+            sql`${Signals_Table.areas} && ARRAY[${sql.join(
+                selected.map((value) => sql`${value}`),
+                sql`, `,
+            )}]::signal_area[]`,
+        );
+    }
+    for (const key of catalogFacetKeys) {
+        const selected = splitCatalogFilter(input[key]);
+        if (!selected.length) continue;
+        const column = Signals_Table[key];
+        const match = sql`${column} && ARRAY[${sql.join(
+            selected.map((value) => sql`${value}`),
+            sql`, `,
+        )}]::text[]`;
+        predicates.push(
+            (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') &&
+                selected.some((value) => value !== 'agnostic')
                 ? sql`(${match} OR 'agnostic' = ANY(${column}))`
                 : match,
         );

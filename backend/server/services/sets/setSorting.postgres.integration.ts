@@ -18,7 +18,8 @@ import {
 import { createApp } from '../../app.js';
 import { MIN_PUBLIC_STATISTICS_DELIVERIES } from '../../constants/statistics.constants.js';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
-import { listSignalSets } from './set.service.js';
+import { listAllSignalSets, listSignalSets } from './set.service.js';
+import { listPublishedSignals } from '../signals/signal.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Signal Set sort PostgreSQL integration requires DATABASE_URL');
 
@@ -38,6 +39,7 @@ const fixtureScores = [
 const suffix = randomUUID().replaceAll('-', '');
 const language = `sort-test-${suffix}`;
 const framework = `sort-framework-${suffix}`;
+const exclusiveLanguage = `exclusive-language-${suffix}`;
 const filters: ListSignalSets_Input = {
     type: 'dynamic',
     category: 'ALY',
@@ -105,6 +107,51 @@ before(async () => {
             signalId: signal.id,
         })),
     );
+
+    // Two-member fixtures prove filters cannot match different members of the
+    // same set; explicitly agnostic members must still match concrete searches.
+    const additional = await db
+        .insert(Signals_Table)
+        .values([
+            {
+                slug: `sort-other-member-${suffix}`,
+                name: `Other member ${suffix}`,
+                summary: 'Separate member must not satisfy unrelated facets',
+                source: 'human' as const,
+                category: 'AIE' as const,
+                areas: ['frontend' as const],
+                languages: [exclusiveLanguage],
+                frameworks: ['other-framework'],
+                problem: 'Cross-member filtering gives false positives',
+                consequences: 'A set incorrectly appears in the catalog',
+                detection: 'Apply filters that are split between two members',
+                recommendations: 'Require one matching member for every facet',
+                exceptions: 'A genuinely matching member is allowed',
+            },
+            {
+                slug: `sort-agnostic-member-${suffix}`,
+                name: `Agnostic member ${suffix}`,
+                summary: 'Explicitly agnostic applicability should match concrete searches',
+                source: 'human' as const,
+                category: 'AIE' as const,
+                areas: ['frontend' as const],
+                architectureStyles: ['agnostic'],
+                languages: ['agnostic'],
+                frameworks: ['agnostic'],
+                problem: 'Agnostic signals can disappear in narrow filtering',
+                consequences: 'Relevant general advice is omitted',
+                detection: 'Query the catalog with explicit technology filters',
+                recommendations: 'Include explicitly agnostic applicability',
+                exceptions: 'Selecting agnostic only must be exact',
+            },
+        ])
+        .returning({ id: Signals_Table.id });
+    assert.equal(additional.length, 2);
+    fixtureSignalIds.push(...additional.map((signal) => signal.id));
+    await db.insert(SignalSetMembers_Table).values([
+        { setId: fixtureSetIds[0]!, signalId: additional[0]!.id },
+        { setId: fixtureSetIds[1]!, signalId: additional[1]!.id },
+    ]);
 
     const [review] = await db
         .insert(ReviewSessions_Table)
@@ -378,4 +425,75 @@ test('Signal Set Consensus sorting ranks observed evidence ahead of unknown or s
             sortOrder,
         );
     }
+});
+
+test('multi-select facets match OR within one facet and AND on one member signal', async () => {
+    const baseline = await listSignalSets({ ...filters, limit: 24 });
+    const selected = {
+        ...filters,
+        category: 'ALY,AIE',
+        area: 'backend,frontend',
+        languages: `${language},python`,
+        frameworks: `${framework},react`,
+        limit: 24,
+    };
+    const multi = await listSignalSets(selected);
+    assert.equal(multi.totalCount, baseline.totalCount);
+    assert.deepEqual(
+        multi.sets.map((set) => set.id),
+        baseline.sets.map((set) => set.id),
+    );
+
+    const signalPage = await listPublishedSignals({
+        setId: fixtureSetIds[0]!,
+        category: selected.category,
+        area: selected.area,
+        languages: selected.languages,
+        frameworks: selected.frameworks,
+        limit: 8,
+    });
+    assert.equal(signalPage.totalCount, 1);
+    assert.deepEqual(
+        signalPage.signals.map((signal) => signal.id),
+        [fixtureSignalIds[0]],
+    );
+
+    const nonMatching = await listSignalSets({
+        ...selected,
+        category: 'SEC,TST',
+    });
+    assert.equal(nonMatching.totalCount, 0);
+    const noTool = await listSignalSets({ ...selected, tools: 'not-a-fixture-tool' });
+    assert.equal(noTool.totalCount, 0);
+
+    // The MCP get_sets tool retains its original scalar matching semantics.
+    const mcpLiteral = await listAllSignalSets({ ...filters, languages: `${language},python` });
+    assert.equal(mcpLiteral.sets.length, 0);
+
+    const splitAcrossMembers = await listSignalSets({
+        type: 'dynamic',
+        category: 'AIE',
+        languages: language,
+        limit: 24,
+    });
+    assert.equal(
+        splitAcrossMembers.sets.some((set) => set.id === fixtureSetIds[0]),
+        false,
+        'category and language from different members must not satisfy the same set',
+    );
+    assert.ok(
+        splitAcrossMembers.sets.some((set) => set.id === fixtureSetIds[1]),
+        'the explicitly agnostic member matches a concrete language filter',
+    );
+    const selectedAgnostic = await listPublishedSignals({
+        setId: fixtureSetIds[1]!,
+        languages: 'agnostic',
+        limit: 8,
+    });
+    assert.deepEqual(
+        selectedAgnostic.signals.map((signal) => signal.id),
+        [fixtureSignalIds.at(-1)],
+    );
+    const concrete = await listSignalSets({ type: 'dynamic', category: 'AIE', languages: exclusiveLanguage });
+    assert.ok(concrete.sets.some((set) => set.id === fixtureSetIds[0]));
 });
