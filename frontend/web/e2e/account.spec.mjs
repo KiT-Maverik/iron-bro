@@ -977,7 +977,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
 test('compare and offline review forms stretch inputs and buttons to card width', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/reviews/compare');
-    const compareForm = page.locator('form.fullWidthForm');
+    const compareForm = page.getByRole('button', { name: 'Compare', exact: true }).locator('xpath=..');
     await expect(compareForm).toBeVisible();
     expect(await compareForm.evaluate((form) => {
         const width = form.getBoundingClientRect().width;
@@ -985,7 +985,7 @@ test('compare and offline review forms stretch inputs and buttons to card width'
             Math.abs(item.getBoundingClientRect().width - width) < 2);
     })).toBe(true);
     await page.goto('/reviews/viewer');
-    const offlineForm = page.locator('div.fullWidthForm');
+    const offlineForm = page.getByRole('button', { name: 'View pasted JSON' }).locator('xpath=..');
     await expect(offlineForm).toBeVisible();
     expect(await offlineForm.evaluate((form) => {
         const width = form.getBoundingClientRect().width;
