@@ -31,7 +31,14 @@ function CoverageFacet({ label, values }: { label: string; values: readonly stri
 }
 
 /** Shared catalog/account Signal Set card; private metadata is never fetched from public endpoints. */
-export function SignalSetCard({ set, href, metadata }: { set: SignalSetCardData; href: string; metadata?: string }) {
+export function SignalSetCard({
+    set, href, metadata, developmentPreviewEnabled = true,
+}: {
+    set: SignalSetCardData;
+    href: string;
+    metadata?: string;
+    developmentPreviewEnabled?: boolean;
+}) {
     return (
         <Link
             className={[styles.signalCard, setStyles.card].join(' ')}
@@ -41,7 +48,7 @@ export function SignalSetCard({ set, href, metadata }: { set: SignalSetCardData;
             <div className={setStyles.cardHeader}>
                 <h3>{set.name}</h3>
                 {set.signalCount !== undefined && (
-                    <CardMetrics performance={set.performance ?? null} signalCount={set.signalCount} />
+                    <CardMetrics performance={set.performance ?? null} signalCount={set.signalCount} developmentPreviewEnabled={developmentPreviewEnabled} />
                 )}
             </div>
             <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
