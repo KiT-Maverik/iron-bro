@@ -5,7 +5,6 @@ import type { ReviewProjectContext } from './signalDelivery.table';
 import { Users_Table } from './user.table';
 import { SignalCategory_Enum, SignalArea_Enum } from './signal.table';
 import { SignalSets_Table } from './signalSet.table';
-import { PrivateSignalSets_Table } from './privateSignalSet.table';
 import { reviewBatchSizes, type ReviewBatchSize } from '../constants/reviewSession.constraints.js';
 import { reviewProfileConstraints } from '../constants/reviewProfile.constraints.js';
 
@@ -63,31 +62,22 @@ export const ReviewProfiles_Table = pgTable(
     ],
 );
 
-/** Public and private sets are separate FK targets; XOR ensures exactly one is referenced. */
+/** Profile-to-set links are a Review Profile relation, not duplicate Signal Set storage. */
 export const ReviewProfileSets_Table = pgTable(
     'review_profile_sets',
     {
         reviewProfileId: uuid('review_profile_id').notNull(),
         userId: uuid('user_id').notNull(),
-        publicSetId: uuid('public_set_id').references(() => SignalSets_Table.id, { onDelete: 'restrict' }),
-        privateSetId: uuid('private_set_id'),
+        setId: uuid('set_id').notNull().references(() => SignalSets_Table.id, { onDelete: 'restrict' }),
     },
     (table) => [
-        check('review_profile_sets_one_target', sql`(${table.publicSetId} IS NULL) <> (${table.privateSetId} IS NULL)`),
         foreignKey({
             name: 'review_profile_sets_owner_profile_fk',
             columns: [table.reviewProfileId, table.userId],
             foreignColumns: [ReviewProfiles_Table.id, ReviewProfiles_Table.userId],
         }).onDelete('cascade'),
-        foreignKey({
-            name: 'review_profile_sets_owner_private_fk',
-            columns: [table.privateSetId, table.userId],
-            foreignColumns: [PrivateSignalSets_Table.id, PrivateSignalSets_Table.userId],
-        }).onDelete('cascade'),
-        uniqueIndex('review_profile_sets_public_uq').on(table.reviewProfileId, table.publicSetId),
-        uniqueIndex('review_profile_sets_private_uq').on(table.reviewProfileId, table.privateSetId),
-        index('review_profile_sets_public_idx').on(table.publicSetId),
-        index('review_profile_sets_private_idx').on(table.privateSetId),
+        uniqueIndex('review_profile_sets_profile_set_uq').on(table.reviewProfileId, table.setId),
+        index('review_profile_sets_set_idx').on(table.setId),
     ],
 );
 export type ReviewProfile_Select = typeof ReviewProfiles_Table.$inferSelect;
