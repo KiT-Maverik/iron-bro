@@ -240,7 +240,7 @@ test('account email requires a separate superuser scope and verification at the 
     await expect(otp).toHaveValue('12345678');
     await expect(verify).toBeDisabled();
     await expect(email).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.getByText('- OTP verification is valid only for "new-owner@example.com". Click Reset to use another email.', { exact: true })).toBeVisible();
+    await expect(page.getByText('- OTP verification is valid only for "new-owner@example.com".', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Request email change' })).toHaveCount(0);
     await email.fill('new-owner@example.com');
     await expect(email).toHaveAttribute('aria-invalid', 'false');

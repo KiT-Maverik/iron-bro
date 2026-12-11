@@ -32,7 +32,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
     const showOtp = unlocked && Boolean(challenge);
     const emailMismatch = showOtp && challenge !== null && normalized !== challenge.email;
     const emailError = emailMismatch && challenge
-        ? `- OTP verification is valid only for "${challenge.email}". Click Reset to use another email.`
+        ? `- OTP verification is valid only for "${challenge.email}".`
         : null;
     const canSave = unlocked && emailValid && !emailMismatch && (!challenge || /^[0-9]{8}$/.test(code));
 
