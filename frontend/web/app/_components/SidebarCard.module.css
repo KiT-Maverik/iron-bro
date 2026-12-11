@@ -28,7 +28,6 @@
 
 .navLink {
     position: relative;
-    padding-right: 24px;
     display: flex;
     align-items: center;
     min-width: 0;
@@ -136,6 +135,10 @@
     .filterOption {
         transition: none;
     }
+}
+
+.navLinkWithNotification {
+    padding-right: 28px;
 }
 
 .navNotification {

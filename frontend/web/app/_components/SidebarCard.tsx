@@ -32,7 +32,11 @@ export function SidebarCardLink({
     notification?: boolean;
 }) {
     return (
-        <Link href={href} className={styles.navLink} aria-current={active ? 'page' : undefined}>
+        <Link
+            href={href}
+            className={[styles.navLink, notification && styles.navLinkWithNotification].filter(Boolean).join(' ')}
+            aria-current={active ? 'page' : undefined}
+        >
             {children}
             {notification && (
                 <span className={styles.navNotification}>
