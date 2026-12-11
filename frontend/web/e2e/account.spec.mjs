@@ -838,8 +838,8 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(howToDialog.getByText(/Save your preferred signal filters/)).toBeVisible();
     await expect(howToDialog.getByRole('listitem')).toHaveCount(4);
     await expect(howToDialog.getByText(/Only Profile name is required/)).toBeVisible();
-    await expect(howToDialog.getByText(/Scalar values/)).toBeVisible();
-    await expect(howToDialog.getByText(/Lists/)).toBeVisible();
+    await expect(howToDialog.getByText(/Category, area and set lists/)).toBeVisible();
+    await expect(howToDialog.getByText(/Technology lists/)).toBeVisible();
     await expect(howToDialog.getByText(/Technology context/)).toBeVisible();
     await expect(howToDialog.getByText(/ask it in chat to create or update a Review Profile/)).toBeVisible();
     await page.keyboard.press('Escape');
@@ -847,17 +847,16 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     const profileForm = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
     await expect(profileForm).toBeVisible();
     await expect(profileForm.locator('xpath=ancestor::section')).toHaveCount(0);
-    const category = profileForm.getByRole('combobox', { name: 'Problem category' });
-    await expect(category.locator('option[value="AIE"]')).toHaveText('AI engineering');
-    await expect(category.locator('option[value="SEC"]')).toHaveText('Security');
-    await category.selectOption('SEC');
-    await expect(category).toHaveValue('SEC');
-    const area = profileForm.getByRole('combobox', { name: 'Review area' });
-    await expect(area.locator('option[value="frontend"]')).toHaveText('Frontend');
-    await expect(area.locator('option[value="ci-cd"]')).toHaveText('CI/CD');
-    await expect(area.locator('option[value="agent-workflows"]')).toHaveText('Agent Workflows');
-    await area.selectOption('ci-cd');
-    await expect(area).toHaveValue('ci-cd');
+    const category = profileForm.getByRole('button', { name: 'Problem categories' });
+    await category.click();
+    await profileForm.getByRole('checkbox', { name: 'Security' }).check();
+    await expect(profileForm.locator('input[type="hidden"][name="categories"]')).toHaveValue('SEC');
+    await page.keyboard.press('Escape');
+    const area = profileForm.getByRole('button', { name: 'Review areas' });
+    await area.click();
+    await profileForm.getByRole('checkbox', { name: 'CI/CD' }).check();
+    await expect(profileForm.locator('input[type="hidden"][name="areas"]')).toHaveValue('ci-cd');
+    await page.keyboard.press('Escape');
     const technology = page.getByRole('region', { name: 'Technology context' });
     await expect(technology.getByText('Comma-separated values or exactly')).toBeVisible();
     for (const label of [

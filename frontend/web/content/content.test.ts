@@ -319,8 +319,8 @@ test('Iron Bro Story uses independent unnumbered sentences and explicit non-blan
 test('all use cases have stable links, two noncommercial categories and exact canonical landing projections', async () => {
     const items = useCasesContent.items;
     const byId = new Map(items.map((item) => [item.id, item]));
-    assert.equal(items.length, 15);
-    assert.equal(byId.size, 15);
+    assert.equal(items.length, 17);
+    assert.equal(byId.size, items.length);
     assert.ok(items.every((item) => item.title && item.hook && item.challenge && item.approach && item.value));
     assert.ok(items.every((item) => ['ainakin-slopwalker', 'the-high-ground'].includes(item.accessCategory)));
     assert.deepEqual(

@@ -113,7 +113,7 @@ describe('Scripts', () => {
                     }
                 }
                 if (entityName === 'ReviewProfile') {
-                    for (const field of ['userId', 'revision', 'config']) {
+                    for (const field of ['userId', 'revision', 'categories', 'areas', 'architectureStyles', 'languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments', 'defaultMode', 'defaultBatchSize']) {
                         assert.ok(content.includes(field), `Missing ${field} from review profile schema`);
                     }
                 }

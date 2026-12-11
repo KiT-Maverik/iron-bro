@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { and, eq, inArray } from 'drizzle-orm';
 import supertest from 'supertest';
@@ -15,6 +15,7 @@ import {
     IronbroSafeguardPolicies_Table,
     Ironbros_Table,
     Meatbags_Table,
+    MeatbagSessions_Table,
 } from '@iron-bro/db/restricted';
 import { Report_Input_Schema } from '@iron-bro/contracts/mcp';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
@@ -202,6 +203,19 @@ async function verifiedStepUp(
     assert.equal(proof.status, 200, JSON.stringify(proof.body));
     assert.match(proof.body.stepUpToken, /^ibhuman_[A-Za-z0-9_-]{43}$/);
     return proof.body.stepUpToken as string;
+}
+
+/** Scoped Owner OTP replaces legacy one-use proof for safeguard preferences.
+ * The owner-auth integration suite tests real OTP/session rotation separately.
+ * These endpoint tests seed a recent, narrow superuser scope on a disposable DB.
+ */
+async function grantSafeguardScope(bearer: string): Promise<void> {
+    const raw = bearer.startsWith('Bearer ') ? bearer.slice(7) : bearer;
+    const updated = await db.update(MeatbagSessions_Table)
+        .set({ stepupAt: new Date(), stepupScopes: ['reviews:safeguards'] })
+        .where(eq(MeatbagSessions_Table.tokenHash, createHash('sha256').update(raw).digest('hex')))
+        .returning({ id: MeatbagSessions_Table.id });
+    assert.equal(updated.length, 1, 'scoped owner session fixture must exist');
 }
 
 test('default SEC policy records ordinary and protected-withheld but blocks unapproved findings', async () => {
@@ -538,26 +552,26 @@ test('owner-only safeguard settings require independent step-up and take effect 
     const disable = { category: 'SEC' as const, requireHumanApproval: false, expectedRequireHumanApproval: true };
     const noHuman = await supertest(app).put('/api/web/security/safeguards').set('authorization', bearer).send(disable);
     assert.equal(noHuman.status, 403);
-    assert.equal(noHuman.body.code, 'HUMAN_STEP_UP_REQUIRED');
+    assert.equal(noHuman.body.code, 'OWNER_STEPUP_REQUIRED');
+    await grantSafeguardScope(bearer);
     const forgedOwner = await supertest(app)
         .put('/api/web/security/safeguards')
         .set('authorization', bearer)
         .send({ ...disable, ironbroId: stranger });
     assert.equal(forgedOwner.status, 400, 'cannot submit a foreign Iron Bro ID in this contract');
-    const proof = await verifiedStepUp(app, bearer, 'safeguard-update', disable, email);
     const accepted = await supertest(app)
         .put('/api/web/security/safeguards')
         .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', proof)
         .send(disable);
     assert.equal(accepted.status, 200, JSON.stringify(accepted.body));
     assert.equal(accepted.body.policies.find((p: { category: string }) => p.category === 'SEC').override, false);
+    // The session remains scoped; the stale CAS prevents a second identical write.
     const replay = await supertest(app)
         .put('/api/web/security/safeguards')
         .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', proof)
         .send(disable);
-    assert.equal(replay.status, 403);
+    assert.equal(replay.status, 409);
+    assert.equal(replay.body.code, 'POLICY_CONFLICT');
     await assert.rejects(
         updateSafeguardPolicy(principal.id, disable),
         (err: unknown) => (err as { code?: string }).code === 'POLICY_CONFLICT',
@@ -580,11 +594,9 @@ test('owner-only safeguard settings require independent step-up and take effect 
 
     // New opt-in category is protected even when the check was issued BEFORE the change.
     const enable = { category: 'CDQ' as const, requireHumanApproval: true, expectedRequireHumanApproval: false };
-    const enableProof = await verifiedStepUp(app, bearer, 'safeguard-update', enable, email);
     const enabled = await supertest(app)
         .put('/api/web/security/safeguards')
         .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', enableProof)
         .send(enable);
     assert.equal(enabled.status, 200);
     const gated = await saveReport(
@@ -660,11 +672,11 @@ test('owner-only safeguard settings require independent step-up and take effect 
     );
 });
 
-test('batch safeguard Apply has one OTP, commits atomically and rejects stale compare-and-swap', async () => {
+test('batch safeguard Apply requires one scoped owner session, commits atomically and rejects stale CAS', async () => {
     const app = createApp();
     const [principal] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
     assert.ok(principal);
-    const email = (await seedClaimedTestIronbro(principal.id)).email;
+    await seedClaimedTestIronbro(principal.id);
     const { token } = await seedHumanTestSession(principal.id);
     const bearer = 'Bearer ' + token;
 
@@ -679,11 +691,10 @@ test('batch safeguard Apply has one OTP, commits atomically and rejects stale co
         .send(payload);
     assert.equal(noProof.status, 403, 'one browser session never substitutes for human approval');
 
-    const proof = await verifiedStepUp(app, bearer, 'safeguards-update', payload, email);
+    await grantSafeguardScope(bearer);
     const accepted = await supertest(app)
         .put('/api/web/security/safeguards')
         .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', proof)
         .send(payload);
     assert.equal(accepted.status, 200, JSON.stringify(accepted.body));
     assert.equal(accepted.body.policies.find((p: { category: string }) => p.category === 'SEC').requireHumanApproval, false);
@@ -692,9 +703,9 @@ test('batch safeguard Apply has one OTP, commits atomically and rejects stale co
     const replay = await supertest(app)
         .put('/api/web/security/safeguards')
         .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', proof)
         .send(payload);
-    assert.equal(replay.status, 403, 'batch OTP cannot be replayed');
+    assert.equal(replay.status, 409, 'an unchanged batch cannot bypass compare-and-swap');
+    assert.equal(replay.body.code, 'POLICY_CONFLICT');
 
     // First update is fresh, second is stale. The first must NOT partially commit.
     const stale = {
@@ -703,11 +714,9 @@ test('batch safeguard Apply has one OTP, commits atomically and rejects stale co
             { category: 'CDQ', requireHumanApproval: true, expectedRequireHumanApproval: false },
         ],
     };
-    const staleProof = await verifiedStepUp(app, bearer, 'safeguards-update', stale, email);
     const rejected = await supertest(app)
         .put('/api/web/security/safeguards')
         .set('authorization', bearer)
-        .set('x-ironbro-human-stepup', staleProof)
         .send(stale);
     assert.equal(rejected.status, 409);
     const after = await supertest(app).get('/api/web/security/safeguards').set('authorization', bearer);
@@ -957,6 +966,9 @@ test('safeguard API rejects invalid category, boolean values and unknown fields 
     const session = await seedHumanTestSession(principal.id);
     const app = createApp();
     const bearer = 'Bearer ' + session.token;
+    // Authorization precedes body validation; provide a scoped owner session
+    // so the test actually exercises the invalid-input contract.
+    await grantSafeguardScope(bearer);
     const cases = [
         {
             body: { category: 'Security', requireHumanApproval: true, expectedRequireHumanApproval: false },

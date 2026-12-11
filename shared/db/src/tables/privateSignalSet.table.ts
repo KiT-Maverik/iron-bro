@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, index, integer, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table';
 import { Signals_Table } from './signal.table';
 
@@ -22,6 +22,7 @@ export const PrivateSignalSets_Table = pgTable(
     },
     (table) => [
         uniqueIndex('private_sets_owner_name_uq').on(table.userId, table.name),
+        unique('private_sets_id_owner_uq').on(table.id, table.userId),
         index('private_sets_owner_updated_idx').on(table.userId, table.updatedAt),
         check('private_sets_name_valid', sql`length(btrim(${table.name})) BETWEEN 1 AND 120`),
         check(

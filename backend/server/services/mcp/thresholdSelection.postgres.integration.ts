@@ -9,7 +9,6 @@ import {
     PrivateSignalSets_Table,
     PrivateSignalSetMembers_Table,
     SignalStatistics_Table,
-    SignalSetStatistics_Table,
     Signals_Table,
     Subscriptions_Table,
     Users_Table,
@@ -318,13 +317,6 @@ after(async () => {
                         .select({ id: SignalSets_Table.id })
                         .from(SignalSets_Table)
                         .where(inArray(SignalSets_Table.id, publicSetIds)),
-                );
-                await assertMissing(
-                    'fixture public set statistics',
-                    tx
-                        .select({ id: SignalSetStatistics_Table.setId })
-                        .from(SignalSetStatistics_Table)
-                        .where(inArray(SignalSetStatistics_Table.setId, publicSetIds)),
                 );
             }
             if (fixtures.subscriptions.length)
