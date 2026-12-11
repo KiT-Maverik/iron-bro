@@ -169,6 +169,13 @@ const server = createServer(async (req, res) => {
         saveCalls: reviewProfileSaveCalls, saved: savedReviewProfile, setOptionsAvailable,
         technologyQueryRequests,
     });
+    if (req.url === '/_seed_review_profile_withheld') {
+        savedReviewProfile = seededReviewProfile({
+            categories: ['SEC'],
+            projectContext: { languages: 'withheld', frameworks: ['agnostic'] },
+        });
+        return respond(res, 200, { id: profileId });
+    }
     if (req.url === '/_seed_review_profile') {
         savedReviewProfile = seededReviewProfile({
             categories: ['SEC'], areas: ['frontend'], setIds: profileSets.slice(0, 50).map((set) => set.id),
