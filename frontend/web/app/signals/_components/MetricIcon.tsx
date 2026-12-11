@@ -54,4 +54,3 @@ export function MetricIcon({ kind }: { kind: MetricKind }) {
             );
     }
 }
-
