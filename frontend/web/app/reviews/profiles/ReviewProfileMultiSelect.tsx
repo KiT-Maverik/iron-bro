@@ -219,7 +219,7 @@ export function ReviewProfileMultiSelect({
         <div className={styles.field + ' ' + styles.reviewProfileMultiField} ref={root} onBlur={closeOnBlur}>
             <span>
                 <FieldLabelHeader label={label} showCounter current={selected.length}
-                    maximum={maxSelected ?? options.length} />
+                    maximum={maxSelected ?? options.length} invalid={maxSelected !== undefined && selected.length > maxSelected} />
             </span>
             <div className={styles.reviewProfileMultiControl}
                 data-testid={'review-profile-control-' + name}

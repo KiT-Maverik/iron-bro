@@ -2,7 +2,7 @@
 
 import type { z } from 'zod';
 import { signalConstraints, reviewBatchSizes, defaultReviewBatchSize } from '@iron-bro/db/safe';
-import { GetReviewProfiles_Output_Schema, MAX_REVIEW_PROFILE_SETS, MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES } from '@iron-bro/contracts/mcp';
+import { GetReviewProfiles_Output_Schema, MULTI_SELECT_FILTER_THRESHOLD } from '@iron-bro/contracts/mcp';
 import { categoryLabel, areaLabel } from '../../signals/_utils/categoryLabel';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
@@ -70,6 +70,7 @@ export function ReviewProfileForm({
                         <ReviewProfileMultiSelect
                             key={`categories-${selected?.id ?? 'new'}`}
                             name="categories"
+                            maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
                             label="Problem categories"
                             placeholder="Any category"
                             initialValues={config?.categories}
@@ -78,6 +79,7 @@ export function ReviewProfileForm({
                         <ReviewProfileMultiSelect
                             key={`areas-${selected?.id ?? 'new'}`}
                             name="areas"
+                            maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
                             label="Review areas"
                             placeholder="Any area"
                             initialValues={config?.areas}
@@ -87,7 +89,7 @@ export function ReviewProfileForm({
                             key={`setIds-${selected?.id ?? 'new'}`}
                             name="setIds"
                             disabled={!setOptionsAvailable}
-                            maxSelected={MAX_REVIEW_PROFILE_SETS}
+                            maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
                             label="Signal Sets"
                             placeholder="Any Signal Set"
                             initialValues={config?.setIds}
@@ -115,7 +117,7 @@ export function ReviewProfileForm({
                                         facet={key}
                                         label={label}
                                         mode="async-creatable"
-                                        maxSelected={MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES}
+                                        maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
                                         placeholder="Any technology"
                                         initialValues={config?.projectContext?.[key]}
                                     />

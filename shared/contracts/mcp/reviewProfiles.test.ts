@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { reviewProfileConstraints } from '@iron-bro/db/safe';
+import { reviewProfileConstraints, signalConstraints } from '@iron-bro/db/safe';
 import { SaveReviewProfileApi_Request_Schema } from '../api/mcp.js';
-import { MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES, ReviewProfileConfig_Schema, SaveReviewProfile_Input_Schema } from './reviewProfiles.js';
+import { MULTI_SELECT_FILTER_THRESHOLD, ReadReviewProfileConfig_Schema, ReviewProfileConfig_Schema, SaveReviewProfile_Input_Schema } from './reviewProfiles.js';
 
 test('saved review batch defaults use the canonical strict 10/20/30/40/50 enum', () => {
     for (const defaultBatchSize of [10, 20, 30, 40, 50]) {
@@ -73,7 +73,7 @@ test('profiles accept multiple categories, review areas and Signal Set IDs', () 
 
 test('saved technology facets enforce the shared maximum in MCP and HTTP while preserving withheld', () => {
     const facets = ['languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments'] as const;
-    const atLimit = Array.from({ length: MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES }, (_, index) => 'custom-' + index);
+    const atLimit = Array.from({ length: MULTI_SELECT_FILTER_THRESHOLD }, (_, index) => 'custom-' + index);
     const tooMany = [...atLimit, 'one-more'];
     for (const facet of facets) {
         const valid = { projectContext: { [facet]: atLimit } };
@@ -84,4 +84,25 @@ test('saved technology facets enforce the shared maximum in MCP and HTTP while p
         assert.equal(SaveReviewProfileApi_Request_Schema.safeParse({ name: 'Profile', config: invalid }).success, false, facet);
         assert.equal(ReviewProfileConfig_Schema.safeParse({ projectContext: { [facet]: 'withheld' } }).success, true, facet);
     }
+});
+
+test('one five-choice threshold governs categories, areas, Signal Sets and every technology facet', () => {
+    assert.equal(MULTI_SELECT_FILTER_THRESHOLD, 5);
+    const choices = [
+        ['categories', signalConstraints.category.enum.slice(0, 6)],
+        ['areas', signalConstraints.areas.items.enum.slice(0, 6)],
+        ['setIds', Array.from({ length: 6 }, (_, i) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`)],
+    ] as const;
+    for (const [key, values] of choices) {
+        const valid = { [key]: values.slice(0, MULTI_SELECT_FILTER_THRESHOLD) };
+        const invalid = { [key]: [...values] };
+        assert.equal(ReviewProfileConfig_Schema.safeParse(valid).success, true, key);
+        assert.equal(ReviewProfileConfig_Schema.safeParse(invalid).success, false, key);
+        assert.equal(SaveReviewProfile_Input_Schema.safeParse({ name: 'Limits', config: invalid }).success, false, key);
+        assert.equal(ReadReviewProfileConfig_Schema.safeParse(invalid).success, true,
+            'Previous saved choices remain readable: ' + key);
+    }
+    const previousTechnology = { projectContext: { frameworks: Array.from({ length: 6 }, (_, i) => 'framework-' + i) } };
+    assert.equal(ReviewProfileConfig_Schema.safeParse(previousTechnology).success, false);
+    assert.equal(ReadReviewProfileConfig_Schema.safeParse(previousTechnology).success, true);
 });

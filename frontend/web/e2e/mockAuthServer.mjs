@@ -177,7 +177,16 @@ const server = createServer(async (req, res) => {
     });
     if (req.url === '/_seed_review_profile_full_technology') {
         savedReviewProfile = seededReviewProfile({
-            projectContext: { frameworks: Array.from({ length: 32 }, (_, n) => 'framework-' + n) },
+            projectContext: { frameworks: Array.from({ length: 5 }, (_, n) => 'framework-' + n) },
+        });
+        return respond(res, 200, { id: profileId });
+    }
+    // Historical profiles created before the five-choice policy must remain
+    // readable and editable without silently losing stored selections.
+    if (req.url === '/_seed_review_profile_legacy_over_limit') {
+        savedReviewProfile = seededReviewProfile({
+            setIds: profileSets.slice(0, 6).map((set) => set.id),
+            projectContext: { frameworks: Array.from({ length: 6 }, (_, n) => 'framework-' + n) },
         });
         return respond(res, 200, { id: profileId });
     }
@@ -190,7 +199,7 @@ const server = createServer(async (req, res) => {
     }
     if (req.url === '/_seed_review_profile') {
         savedReviewProfile = seededReviewProfile({
-            categories: ['SEC'], areas: ['frontend'], setIds: profileSets.slice(0, 50).map((set) => set.id),
+            categories: ['SEC'], areas: ['frontend'], setIds: profileSets.slice(0, 5).map((set) => set.id),
             defaultBatchSize: 20,
         });
         return respond(res, 200, { id: profileId });

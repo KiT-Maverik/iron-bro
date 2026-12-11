@@ -7,7 +7,7 @@ import type {
     GetReviewProfiles_Output,
     SaveReviewProfile_Output,
 } from '@iron-bro/contracts/mcp';
-import { SaveReviewProfile_Input_Schema, ReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
+import { SaveReviewProfile_Input_Schema, ReadReviewProfileConfig_Schema } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { withContributionCapability } from '../contribution/contribution.service.js';
@@ -39,7 +39,7 @@ export function reviewProfileConfigFromRow(row: ReviewProfile_Select, setIds: st
             projectContext[key] = values.length === 1 && values[0] === 'withheld' ? 'withheld' : values;
         }
     }
-    return ReviewProfileConfig_Schema.parse({
+    return ReadReviewProfileConfig_Schema.parse({
         ...(row.categories.length ? { categories: row.categories } : {}),
         ...(row.areas.length ? { areas: row.areas } : {}),
         ...(setIds.length ? { setIds } : {}),
