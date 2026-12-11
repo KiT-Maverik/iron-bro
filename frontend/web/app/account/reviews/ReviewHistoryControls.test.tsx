@@ -2,11 +2,24 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ReviewHistoryControlsView } from './ReviewHistoryControls';
+import { ReviewHistoryControlsView } from './ReviewHistoryControlsView';
 import type { ReviewHistoryFilters } from './reviewHistoryQuery';
 
+const styles = {
+    controls: 'controls',
+    selectShell: 'selectShell',
+    selectPrefix: 'selectPrefix',
+    select: 'select',
+    statusSelect: 'statusSelect',
+    sortControls: 'sortControls',
+    sortSelect: 'sortSelect',
+    direction: 'direction',
+    directionLabel: 'directionLabel',
+    directionHidden: 'directionHidden',
+};
+
 const render = (selected: ReviewHistoryFilters) =>
-    renderToStaticMarkup(createElement(ReviewHistoryControlsView, { selected, onChange: () => undefined }));
+    renderToStaticMarkup(createElement(ReviewHistoryControlsView, { selected, onChange: () => undefined, styles }));
 
 test('review controls render fixed prefixes inside native selects, with unchanged dropdown option names', () => {
     const html = render({ status: 'all', sortBy: 'created', order: 'desc' });
