@@ -58,7 +58,7 @@ async function duplicateClick(page, name, first = true) {
     });
 }
 
-test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF', async ({
+test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF', { tag: '@smoke' }, async ({
     page,
     request,
 }) => {
@@ -636,13 +636,13 @@ test('account and review pages share grouped cabinet navigation without redundan
     const reviewLinks = [
         ['My Reviews', '/account/reviews'],
         ['Profiles', '/reviews/profiles'],
-        ['Compare', '/reviews/compare'],
         ['Offline viewer', '/reviews/viewer'],
         ['Privacy and Security', '/reviews/security'],
     ];
     for (const [name, href] of reviewLinks) {
         await expect(reviewsNav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     }
+    await expect(reviewsNav.getByRole('link', { name: 'Compare', exact: true })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'Review workspace' })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'Signal Sets' })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'My Reviews' })).toHaveAttribute('aria-current', 'page');
@@ -656,17 +656,9 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(pageControls).toHaveCSS('display', 'flex');
     await expect(pageControls.locator('xpath=..')).not.toHaveClass(/panel/);
 
-    await page.goto('/reviews/compare');
-    const comparisonHeading = page.getByRole('heading', { name: 'Choose two owned reviews' });
-    await expect(comparisonHeading).toBeVisible();
-    // First review card starts flush with the sidebar after removing the page header.
-    await expect(comparisonHeading.locator('..')).toHaveCSS('margin-top', '0px');
-    await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toHaveCount(0);
-    await expect(page.getByText('IRON BRO / CODE REVIEW')).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Compare' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
+    // The deleted feature must not resolve via the dynamic /reviews/[id] route.
+    const removedComparePage = await page.goto('/reviews/compare');
+    expect(removedComparePage?.status()).toBe(404);
 });
 
 test('review Privacy and Security shares one page and preserves old privacy links', async ({ page }) => {
@@ -1023,16 +1015,8 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
 });
 
 
-test('compare and offline review forms stretch inputs and buttons to card width', async ({ page }) => {
+test('offline review form stretches inputs and buttons to card width', async ({ page }) => {
     await ownerSession(page);
-    await page.goto('/reviews/compare');
-    const compareForm = page.getByRole('button', { name: 'Compare', exact: true }).locator('xpath=..');
-    await expect(compareForm).toBeVisible();
-    expect(await compareForm.evaluate((form) => {
-        const width = form.getBoundingClientRect().width;
-        return [...form.querySelectorAll('input,button')].every((item) =>
-            Math.abs(item.getBoundingClientRect().width - width) < 2);
-    })).toBe(true);
     await page.goto('/reviews/viewer');
     const offlineForm = page.getByRole('button', { name: 'View pasted JSON' }).locator('xpath=..');
     await expect(offlineForm).toBeVisible();
