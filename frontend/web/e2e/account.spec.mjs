@@ -231,11 +231,15 @@ test('account email requires a separate superuser scope and verification at the 
     await expect(newEmailLabel).toHaveText('Your new email address');
     await expect(page.getByLabel('Enter OTP code sent to your new email')).toBeHidden();
     await email.fill('new-owner@example.com');
+    const primaryAction = page.locator('section').filter({ has: email }).locator('button[type="submit"]');
+    const requestWidth = await primaryAction.evaluate((button) => button.getBoundingClientRect().width);
     await page.getByRole('button', { name: 'Request email change' }).click();
     await expect(page.getByLabel('Enter OTP code sent to your new email')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Verify new email' })).toBeDisabled();
     const otp = page.getByLabel('Enter OTP code sent to your new email');
     const verify = page.getByRole('button', { name: 'Verify new email' });
+    await expect.poll(async () => Math.abs(await verify.evaluate((button) => button.getBoundingClientRect().width) - requestWidth)).toBeLessThan(1);
+    await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeVisible();
     await otp.fill('12345678');
     await expect(verify).toBeEnabled();
     await expect(email).toBeDisabled();
@@ -248,7 +252,8 @@ test('account email requires a separate superuser scope and verification at the 
     await expect(email).toBeEnabled();
     await expect(email).toHaveValue('new-owner@example.com');
     await email.fill('other-owner@example.com');
-    await expect(page.getByRole('button', { name: 'Reset', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeHidden();
+    await expect.poll(async () => Math.abs(await primaryAction.evaluate((button) => button.getBoundingClientRect().width) - requestWidth)).toBeLessThan(1);
     await expect(page.getByRole('button', { name: 'Request email change' })).toBeEnabled();
     await email.fill('new-owner@example.com');
     await page.getByRole('button', { name: 'Request email change' }).click();

@@ -138,13 +138,31 @@ export function AccountEmailSettings({ email }: { email: string }) {
                                 hideWhenAuthorized
                             />
                         )}
-                        {showOtp && (
-                            <Button type="button" variant="secondary" disabled={busy} onClick={resetVerification}>
-                                Reset
-                            </Button>
-                        )}
-                        <Button type="submit" loading={busy} disabled={!canSave || busy}>
-                            {showOtp ? 'Verify new email' : 'Request email change'}
+                        <div
+                            className={`${styles.emailResetReveal} ${showOtp ? styles.emailResetRevealOpen : ''}`}
+                            aria-hidden={!showOtp}
+                            inert={!showOtp}
+                        >
+                            <div className={styles.emailResetRevealInner}>
+                                <Button type="button" variant="secondary" disabled={!showOtp || busy} onClick={resetVerification}>
+                                    Reset
+                                </Button>
+                            </div>
+                        </div>
+                        <Button
+                            type="submit"
+                            loading={busy}
+                            disabled={!canSave || busy}
+                            aria-label={showOtp ? 'Verify new email' : 'Request email change'}
+                        >
+                            <span className={styles.emailActionLabel}>
+                                <span aria-hidden={showOtp} className={showOtp ? styles.emailActionLabelHidden : undefined}>
+                                    Request email change
+                                </span>
+                                <span aria-hidden={!showOtp} className={!showOtp ? styles.emailActionLabelHidden : undefined}>
+                                    Verify new email
+                                </span>
+                            </span>
                         </Button>
                     </div>
                 </div>
