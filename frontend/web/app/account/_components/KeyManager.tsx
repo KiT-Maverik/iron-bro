@@ -415,7 +415,7 @@ function KeyManagerCard({
                                                     type="button"
                                                     variant="secondary"
                                                     disabled={!canManage || busy || Boolean(secret)}
-                                                    onClick={() => openDialog('rotate', key.id)
+                                                    onClick={() => openDialog('rotate', key.id)}
                                                 >
                                                     Rotate
                                                 </Button>
@@ -423,7 +423,7 @@ function KeyManagerCard({
                                                     type="button"
                                                     variant="danger"
                                                     disabled={!canManage || busy || Boolean(secret)}
-                                                    onClick={() => openDialog('revoke', key.id)
+                                                    onClick={() => openDialog('revoke', key.id)}
                                                 >
                                                     Revoke
                                                 </Button>
