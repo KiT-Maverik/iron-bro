@@ -939,7 +939,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(categoryControl.getByText('Add more')).toHaveCount(0);
     await expect(category.locator('svg')).toBeVisible();
     await expect(category).toHaveAttribute('aria-expanded', 'false');
-    await categoryControl.getByText('Any', { exact: true }).click();
+    await categoryControl.getByText('Any category', { exact: true }).click();
     await expect(category).toHaveAttribute('aria-expanded', 'true');
     await profileForm.getByRole('checkbox', { name: 'Security' }).check();
     await expect(profileForm.locator('input[type="hidden"][name="categories"]')).toHaveValue('SEC');
@@ -951,7 +951,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
         'background-color',
         'rgb(60, 93, 67)',
     );
-    await categoryControl.hover({ position: { x: 8, y: 8 } });
+    await category.hover();
     await expect(categoryControl).toHaveCSS('background-color', 'rgb(18, 32, 27)');
     await expect(categoryControl.getByText('Add more')).toHaveCount(0);
     await page.keyboard.press('Escape');
