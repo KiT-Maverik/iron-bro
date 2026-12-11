@@ -271,7 +271,7 @@ export function ReviewProfileMultiSelect({
                 </div>
             )}
             {maxSelected !== undefined && (
-                <small id={hintId} className={styles.hint} role="status">
+                <small id={hintId} className={styles.hint} role={creatable ? undefined : "status"}>
                     {selected.length} of {maxSelected} maximum {label.toLowerCase()} selected
                 </small>
             )}
