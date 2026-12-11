@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import type { OwnedSignalSetSignals_Output, PaginationPageSize } from '@iron-bro/contracts/api';
-import { SignalList } from '../../signals/_components/SignalList';
-import { SignalPagination } from '../../signals/_components/SignalPagination';
+import { SignalList } from '../../../signals/_components/SignalList';
+import { SignalPagination } from '../../../signals/_components/SignalPagination';
 
 export function OwnedSetSignals({
     name, setId, signals, totalCount, page, pageSize,
