@@ -31,8 +31,6 @@ type SignalFiltersProps = {
     /** Keep the same filter sidebar within a signal-set detail route. */
     basePath?: string;
     fixedSetId?: string;
-    /** Live status of the catalog API request for the applied URL. */
-    catalogFetching?: boolean;
 };
 
 type SignalFilterKey = 'category' | 'area' | CatalogFacetKey;
@@ -73,7 +71,6 @@ export function SignalFilters({
     pageSize,
     basePath = '/signals',
     fixedSetId,
-    catalogFetching = false,
 }: SignalFiltersProps) {
     const router = useRouter();
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
@@ -195,7 +192,7 @@ export function SignalFilters({
                 onSortOrderChange={(value) => selectFilter('sortOrder', value)}
                 onApply={applySort}
                 applyDisabled={!hasSortDraftChanges || isApplying}
-                loading={isSortApplying || (catalogFetching && !hasSortDraftChanges && !isFacetApplying && !isClearing)}
+                loading={isSortApplying}
             />
             <FiltersCard
                 fields={fields}
