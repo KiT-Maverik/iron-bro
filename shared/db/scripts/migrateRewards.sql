@@ -64,7 +64,7 @@ SET redemptions_count = GREATEST(c.redemptions_count, (
 WHERE c.redemptions_count < (
     SELECT count(*)::integer FROM reward_coupon_code_redemptions r WHERE r.coupon_code_id = c.id
 );
-DO $ BEGIN
+DO $rewards$ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
         WHERE conrelid = 'reward_coupon_codes'::regclass
@@ -73,7 +73,7 @@ DO $ BEGIN
         ALTER TABLE reward_coupon_codes
         ADD CONSTRAINT reward_coupon_codes_count_valid CHECK (redemptions_count >= 0);
     END IF;
-END $;
+END $rewards$;
 INSERT INTO reward_tasks (slug,title,description,cooldown_seconds,action_url) VALUES
  ('connect-linkedin','Connect with the founder on LinkedIn','Connect with the Iron Bro founder on LinkedIn and request a coupon.',NULL,'https://www.linkedin.com/in/orlovn/'),
  ('follow-ironbro-x','Follow Iron Bro on X','Follow the official Iron Bro account on X.',NULL,NULL),
