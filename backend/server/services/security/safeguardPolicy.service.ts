@@ -1,7 +1,11 @@
 import { and, eq } from 'drizzle-orm';
 import { Ironbros_Table, IronbroSafeguardPolicies_Table } from '@iron-bro/db/restricted';
 import { signalCategoryCodeValues, signalCategoryLabels } from '@iron-bro/db/safe';
-import type { WebSafeguardPolicy_UpdateRequest, WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
+import type {
+    WebSafeguardPolicy_UpdateRequest,
+    WebSafeguardPolicies_BatchUpdateRequest,
+    WebSafeguardPolicies_Response,
+} from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { defaultRequiresHumanApproval, effectiveRequiresHumanApproval } from './securityReportPolicy.js';
@@ -66,9 +70,10 @@ export async function listSafeguardPolicies(userId: string): Promise<WebSafeguar
     });
 }
 
-export async function updateSafeguardPolicy(
+/** Check every expected value under the same owner lock, then commit all writes atomically. */
+export async function updateSafeguardPolicies(
     userId: string,
-    input: WebSafeguardPolicy_UpdateRequest,
+    input: WebSafeguardPolicies_BatchUpdateRequest,
     expectedHumanOwnerId: string,
 ): Promise<WebSafeguardPolicies_Response> {
     return db.transaction(async (tx) => {
@@ -76,34 +81,44 @@ export async function updateSafeguardPolicy(
         if (ownerId !== expectedHumanOwnerId)
             throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED', 'Human owner changed; reauthenticate before retrying');
         const overrides = await readSafeguardOverrides(tx, userId);
-        const previous = effectiveRequiresHumanApproval(input.category, overrides);
-        if (previous !== input.expectedRequireHumanApproval)
-            throw new McpHttpError(409, 'POLICY_CONFLICT', 'Safeguard settings changed; refresh them and reconfirm');
-        const defaultValue = defaultRequiresHumanApproval(input.category);
-        if (input.requireHumanApproval === defaultValue) {
-            await tx
-                .delete(IronbroSafeguardPolicies_Table)
-                .where(
-                    and(
+        // No writes before all CAS checks: an outdated category cannot partially apply a batch.
+        for (const update of input.updates) {
+            if (effectiveRequiresHumanApproval(update.category, overrides) !== update.expectedRequireHumanApproval)
+                throw new McpHttpError(409, 'POLICY_CONFLICT', 'Safeguard settings changed; refresh them and reconfirm');
+        }
+        for (const update of input.updates) {
+            if (update.requireHumanApproval === defaultRequiresHumanApproval(update.category)) {
+                await tx
+                    .delete(IronbroSafeguardPolicies_Table)
+                    .where(and(
                         eq(IronbroSafeguardPolicies_Table.ironbroId, userId),
-                        eq(IronbroSafeguardPolicies_Table.category, input.category),
-                    ),
-                );
-            overrides.delete(input.category);
-        } else {
-            await tx
-                .insert(IronbroSafeguardPolicies_Table)
-                .values({
-                    ironbroId: userId,
-                    category: input.category,
-                    requireHumanApproval: input.requireHumanApproval,
-                })
-                .onConflictDoUpdate({
-                    target: [IronbroSafeguardPolicies_Table.ironbroId, IronbroSafeguardPolicies_Table.category],
-                    set: { requireHumanApproval: input.requireHumanApproval, updatedAt: new Date() },
-                });
-            overrides.set(input.category, input.requireHumanApproval);
+                        eq(IronbroSafeguardPolicies_Table.category, update.category),
+                    ));
+                overrides.delete(update.category);
+            } else {
+                await tx
+                    .insert(IronbroSafeguardPolicies_Table)
+                    .values({
+                        ironbroId: userId,
+                        category: update.category,
+                        requireHumanApproval: update.requireHumanApproval,
+                    })
+                    .onConflictDoUpdate({
+                        target: [IronbroSafeguardPolicies_Table.ironbroId, IronbroSafeguardPolicies_Table.category],
+                        set: { requireHumanApproval: update.requireHumanApproval, updatedAt: new Date() },
+                    });
+                overrides.set(update.category, update.requireHumanApproval);
+            }
         }
         return describePolicies(userId, overrides);
     });
+}
+
+/** Retain the existing single-category endpoint for backwards compatibility. */
+export async function updateSafeguardPolicy(
+    userId: string,
+    input: WebSafeguardPolicy_UpdateRequest,
+    expectedHumanOwnerId: string,
+): Promise<WebSafeguardPolicies_Response> {
+    return updateSafeguardPolicies(userId, { updates: [input] }, expectedHumanOwnerId);
 }

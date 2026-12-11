@@ -5,7 +5,7 @@ import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import { PageHeader } from '../_components/PageHeader';
 import { signalsPageContent } from '../../content/signals.content';
-import { browserMocksEnabled, serverCatalogListOptions, serverCatalogOptions } from '../../seo/serverCatalog';
+import { serverCatalogListOptions, serverCatalogOptions } from '../../seo/serverCatalog';
 import { getSiteOrigin } from '../../seo/siteOrigin';
 import { SignalCatalog } from './_components/SignalCatalog';
 import { resolveCatalogPagination, resolveCatalogFilters, catalogSearchQuery } from './_utils/catalog';
@@ -41,25 +41,24 @@ export default async function SignalsPage({ searchParams }: PageProps) {
           : filters.setId
             ? 'Signal set'
             : null;
-    let catalog = (
-        <SignalCatalog
-            filters={filters}
-            pagination={pagination}
-            allCategories={allCategories}
-            backQuery={backQuery}
-            categories={signalCategories}
-        />
+    const queryClient = createApiQueryClient();
+    const listInput = { ...filters, limit: pagination.pageSize, page: pagination.page };
+    await queryClient.fetchQuery({
+        ...publicQueryOptions.signals(listInput, serverCatalogListOptions),
+        retry: false,
+    });
+    if (filters.setId) await queryClient.prefetchQuery(publicQueryOptions.set(filters.setId, serverCatalogOptions));
+    const catalog = (
+        <HydrationBoundary state={dehydrate(queryClient)}>
+            <SignalCatalog
+                filters={filters}
+                pagination={pagination}
+                allCategories={allCategories}
+                backQuery={backQuery}
+                categories={signalCategories}
+            />
+        </HydrationBoundary>
     );
-    if (!browserMocksEnabled) {
-        const queryClient = createApiQueryClient();
-        const listInput = { ...filters, limit: pagination.pageSize, page: pagination.page };
-        await queryClient.fetchQuery({
-            ...publicQueryOptions.signals(listInput, serverCatalogListOptions),
-            retry: false,
-        });
-        if (filters.setId) await queryClient.prefetchQuery(publicQueryOptions.set(filters.setId, serverCatalogOptions));
-        catalog = <HydrationBoundary state={dehydrate(queryClient)}>{catalog}</HydrationBoundary>;
-    }
 
     return (
         <div className={siteStyles.site}>

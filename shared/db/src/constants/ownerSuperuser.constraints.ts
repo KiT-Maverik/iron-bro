@@ -4,6 +4,9 @@ export const ownerSuperuserScopes = [
     'api-key:generate',
     'api-key:rotate',
     'api-key:revoke',
+    'reviews:anonymization',
+    'reviews:delete',
+    'reviews:safeguards',
 ] as const;
 
 export type OwnerSuperuserScope = (typeof ownerSuperuserScopes)[number];

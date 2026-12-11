@@ -83,3 +83,27 @@ test('only off and 1/4/6/8/12/24 hours can reach automatic preference mutation',
         ),
     );
 });
+
+test('safeguard batches parse exactly the changed categories into a single action-bound OTP payload', () => {
+    const updates = [
+        { category: 'SEC', requireHumanApproval: false, expectedRequireHumanApproval: true },
+        { category: 'CDQ', requireHumanApproval: true, expectedRequireHumanApproval: false },
+    ];
+    const parsed = parseSettingsAction('safeguards-update', form({ updates: JSON.stringify({ updates }) }));
+    assert.deepEqual(parsed, {
+        action: 'safeguards-update',
+        payload: { updates },
+    });
+    for (const invalid of [
+        [],
+        [updates[0], updates[0]],
+        [{ ...updates[0], requireHumanApproval: true }],
+        [{ ...updates[0], category: 'INVALID' }],
+        [{ ...updates[0], requireHumanApproval: 'false' }],
+    ]) {
+        assert.throws(() =>
+            parseSettingsAction('safeguards-update', form({ updates: JSON.stringify({ updates: invalid }) })),
+        );
+    }
+    assert.throws(() => parseSettingsAction('safeguards-update', form({ updates: '{not-json' })));
+});

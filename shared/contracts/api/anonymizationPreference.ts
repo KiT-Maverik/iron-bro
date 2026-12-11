@@ -12,6 +12,8 @@ export const AnonymizationDelayHours_Schema = z.union([
     z.literal(8),
     z.literal(12),
     z.literal(24),
+    z.literal(168),
+    z.literal(720),
     z.null(),
 ]);
 export const WebAnonymizationPreference_UpdateRequest_Schema = z

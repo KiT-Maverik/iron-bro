@@ -17,11 +17,9 @@ export async function POST(request: NextRequest) {
     let kind = '';
     const destination = (code: string) => {
         const base =
-            kind === 'safeguard-update'
+            kind === 'safeguard-update' || kind === 'safeguards-update' || kind === 'anonymization-update'
                 ? '/reviews/security'
-                : kind === 'anonymization-update'
-                  ? '/reviews/privacy'
-                  : '/reviews';
+                : '/reviews';
         return NextResponse.redirect(new URL(base + '?notice=security-' + code, request.url), 303);
     };
     try {
@@ -36,7 +34,7 @@ export async function POST(request: NextRequest) {
             if (!signalIds.length || signalIds.length > 100 || new Set(signalIds).size !== signalIds.length)
                 throw new Error('Invalid scope');
             payload = { requestId, signalIds };
-        } else if (kind === 'safeguard-update' || kind === 'anonymization-update') {
+        } else if (kind === 'safeguard-update' || kind === 'safeguards-update' || kind === 'anonymization-update') {
             ({ action, payload } = parseSettingsAction(kind, form));
         } else if (kind === 'review-anonymize') {
             action = 'review-anonymize';

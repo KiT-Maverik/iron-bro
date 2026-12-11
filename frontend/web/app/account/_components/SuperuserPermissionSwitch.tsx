@@ -1,10 +1,12 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import styles from '../account.module.css';
 
 type SuperuserPermissionSwitchProps = {
-    label: string;
+    label: ReactNode;
+    /** Accessible name for labels containing visual elements such as a category chip. */
+    ariaLabel?: string;
     description?: string;
     danger?: boolean;
     checked: boolean;
@@ -15,6 +17,7 @@ type SuperuserPermissionSwitchProps = {
 /** Shared switch row used by both the editable OTP modal and the read-only account card. */
 export function SuperuserPermissionSwitch({
     label,
+    ariaLabel,
     description,
     danger = false,
     checked,
@@ -31,7 +34,7 @@ export function SuperuserPermissionSwitch({
             <input
                 type="checkbox"
                 role="switch"
-                aria-label={label}
+                aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
                 aria-describedby={description ? descriptionId : undefined}
                 checked={checked}
                 disabled={disabled}

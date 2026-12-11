@@ -2,8 +2,9 @@ import { Router, type Response } from 'express';
 import { z } from 'zod';
 import { requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
+import { requireRecentOwnerStepup } from '../services/auth/meatbagAuth.service.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
-import { listSafeguardPolicies, updateSafeguardPolicy } from '../services/security/safeguardPolicy.service.js';
+import { listSafeguardPolicies, updateSafeguardPolicy, updateSafeguardPolicies } from '../services/security/safeguardPolicy.service.js';
 import { getReviewSession } from '../services/mcp/reviewSession.service.js';
 import {
     issueReviewAnonymizationConsent,
@@ -12,6 +13,7 @@ import {
 } from '../services/mcp/reviewAnonymization.service.js';
 import {
     WebSafeguardPolicy_UpdateRequest_Schema,
+    WebSafeguardPolicies_BatchUpdateRequest_Schema,
     WebSafeguardPolicies_Response_Schema,
     WebAnonymizationPreference_UpdateRequest_Schema,
     WebAnonymizationPreference_Response_Schema,
@@ -54,6 +56,12 @@ const stepUpChallengeRequest = z.discriminatedUnion('action', [
         .object({
             action: z.literal('safeguard-update'),
             payload: WebSafeguardPolicy_UpdateRequest_Schema,
+        })
+        .strict(),
+    z
+        .object({
+            action: z.literal('safeguards-update'),
+            payload: WebSafeguardPolicies_BatchUpdateRequest_Schema,
         })
         .strict(),
     z
@@ -133,7 +141,7 @@ webSecurityGrantRouter.post(
     endpoint(async (req) => {
         const { action, payload } = stepUpChallengeRequest.parse(req.body);
         await ensureStepUpSupported(req.webUserId!);
-        if (action === 'safeguard-update' || action === 'anonymization-update') {
+        if (action === 'safeguard-update' || action === 'safeguards-update' || action === 'anonymization-update') {
             // Validate the verified human owns this Iron Bro before issuing the OTP.
             await listSafeguardPolicies(req.webUserId!);
         }
@@ -201,12 +209,18 @@ webSecurityGrantRouter.get(
 webSecurityGrantRouter.put(
     '/api/web/security/safeguards',
     endpoint(async (req) => {
+        requireRecentOwnerStepup(req.human!, 'reviews:safeguards');
+        if (req.body && typeof req.body === 'object' && 'updates' in req.body) {
+            const payload = WebSafeguardPolicies_BatchUpdateRequest_Schema.parse(req.body);
+            const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
+            return WebSafeguardPolicies_Response_Schema.parse(
+                await updateSafeguardPolicies(req.webUserId!, payload, humanOwnerId),
+            );
+        }
         const payload = WebSafeguardPolicy_UpdateRequest_Schema.parse(req.body);
-        await ensureStepUpSupported(req.webUserId!);
-        const context = await securityStepUpContext(req, 'safeguard-update', payload);
-        await requireHumanStepUp(stepUpToken(req), context);
+        const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
         return WebSafeguardPolicies_Response_Schema.parse(
-            await updateSafeguardPolicy(req.webUserId!, payload, context.humanOwnerId!),
+            await updateSafeguardPolicy(req.webUserId!, payload, humanOwnerId),
         );
     }),
 );
@@ -223,11 +237,10 @@ webSecurityGrantRouter.put(
     '/api/web/privacy/anonymization',
     endpoint(async (req) => {
         const payload = WebAnonymizationPreference_UpdateRequest_Schema.parse(req.body);
-        await ensureStepUpSupported(req.webUserId!);
-        const context = await securityStepUpContext(req, 'anonymization-update', payload);
-        await requireHumanStepUp(stepUpToken(req), context);
+        requireRecentOwnerStepup(req.human!, 'reviews:anonymization');
+        const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
         return WebAnonymizationPreference_Response_Schema.parse(
-            await updateAnonymizationPreference(req.webUserId!, payload, context.humanOwnerId!),
+            await updateAnonymizationPreference(req.webUserId!, payload, humanOwnerId),
         );
     }),
 );
