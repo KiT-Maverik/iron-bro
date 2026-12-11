@@ -6,6 +6,7 @@ import { useSuperuserAccess } from './useSuperuserAccess';
 import { useSuperuserStepUp } from './useSuperuserStepUp';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import { Button } from '../../_components/Button';
+import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import styles from '../account.module.css';
 
 export function AccountEmailSettings({ email }: { email: string }) {
@@ -14,7 +15,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
     const { refreshAccess } = useSuperuserStepUp();
     const inFlight = useRef(false);
     const [nextEmail, setNextEmail] = useState(email);
-    const [challenge, setChallenge] = useState<string | null>(null);
+    const [challenge, setChallenge] = useState<{ id: string; email: string } | null>(null);
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
@@ -29,7 +30,11 @@ export function AccountEmailSettings({ email }: { email: string }) {
     const emailValid = normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) && normalized !== email;
     const unlocked = isAllowed('email:change');
     const showOtp = unlocked && Boolean(challenge);
-    const canSave = unlocked && emailValid && (!challenge || /^[0-9]{8}$/.test(code));
+    const emailMismatch = showOtp && challenge !== null && normalized !== challenge.email;
+    const emailError = emailMismatch && challenge
+        ? `- You requested verification for "${challenge.email}". You can only use this email.`
+        : null;
+    const canSave = unlocked && emailValid && !emailMismatch && (!challenge || /^[0-9]{8}$/.test(code));
 
     useEffect(() => {
         if (!unlocked) {
@@ -52,7 +57,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
                 credentials: 'same-origin',
                 body: new URLSearchParams({
                     email: normalized,
-                    ...(challenge ? { challengeId: challenge, code } : {}),
+                    ...(challenge ? { challengeId: challenge.id, code } : {}),
                 }),
             });
             if (!response.ok) {
@@ -74,7 +79,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
                 const result: unknown = await response.json();
                 if (!result || typeof result !== 'object' || !('challengeId' in result) ||
                     typeof result.challengeId !== 'string') throw new Error('Invalid email challenge');
-                setChallenge(result.challengeId);
+                setChallenge({ id: result.challengeId, email: normalized });
                 setMessage('Verification code sent to your new email.');
             }
         } catch {
@@ -110,15 +115,20 @@ export function AccountEmailSettings({ email }: { email: string }) {
                     <p>A verification code will be sent to your new email.</p>
                 </div>
                 <label className={styles.field}>
-                    <span>Account email{unlocked && ' - you can change it now'}</span>
+                    <FieldLabelHeader
+                        label={unlocked && !showOtp ? 'Account email - you can change it now' : 'Account email'}
+                        error={emailError}
+                        errorId="account-email-verification-error"
+                        invalid={emailMismatch}
+                    />
                     <input type="email" name="email" autoComplete="email" value={nextEmail}
                         disabled={!isAllowed('email:change') || busy}
                         required maxLength={254}
+                        aria-invalid={emailMismatch}
+                        aria-describedby={emailError ? 'account-email-verification-error' : undefined}
                         onChange={(event) => {
                             setNextEmail(event.target.value);
-                            setChallenge(null);
-                            setCode('');
-                            setMessage(null);
+                            setError(null);
                         }} />
                 </label>
                 <div
