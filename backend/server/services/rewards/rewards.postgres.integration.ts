@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
@@ -69,7 +69,6 @@ before(async () => {
 });
 after(async () => {
     if (taskId) {
-        const codes = await db.select({ id: RewardCouponCodes_Table.id }).from(RewardCouponCodes_Table);
         // Tests use only their freshly generated codes, identified by their unique description prefix.
         const ownCodes = await db.select({ id: RewardCouponCodes_Table.id }).from(RewardCouponCodes_Table)
             .where(eq(RewardCouponCodes_Table.description, 'test-' + prefix));
@@ -90,7 +89,6 @@ after(async () => {
             await db.delete(RewardCouponCodes_Table).where(eq(RewardCouponCodes_Table.id, entry.id));
         }
         await db.delete(RewardTasks_Table).where(eq(RewardTasks_Table.id, taskId));
-        void codes;
     }
     if (previousAdmin === undefined) delete process.env.IRON_BRO_REWARDS_ADMIN_MEATBAG_ID;
     else process.env.IRON_BRO_REWARDS_ADMIN_MEATBAG_ID = previousAdmin;
