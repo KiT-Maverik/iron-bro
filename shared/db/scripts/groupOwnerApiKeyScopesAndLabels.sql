@@ -13,7 +13,7 @@ SET label = 'API key ' || numbered.ordinal
 FROM numbered WHERE numbered.id = credential.id;
 ALTER TABLE agent_credentials
     ADD CONSTRAINT agent_credentials_label_valid
-    CHECK (char_length(label) BETWEEN 1 AND 80 AND label = btrim(label));
+    CHECK (char_length(label) BETWEEN 1 AND 80 AND label = btrim(label) AND label !~ '[[:cntrl:]]');
 
 ALTER TABLE meatbag_sessions ALTER COLUMN stepup_scopes DROP DEFAULT;
 ALTER TABLE meatbag_login_otps ALTER COLUMN scopes DROP DEFAULT;
