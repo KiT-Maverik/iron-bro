@@ -12,9 +12,8 @@ import { ModalActions, ModalDialog } from '../../_components/ModalDialog';
 import { PageControls } from '../../_components/PageControls';
 import { SignalPagination } from '../../signals/_components/SignalPagination';
 import { saveOwnedSignalSet, deleteOwnedSignalSet } from '../actions';
+import { SignalSetCard } from '../../sets/SignalSetCard';
 import styles from '../reviews.module.css';
-import cardStyles from '../../signals/signals.module.css';
-import setStyles from '../../sets/sets.module.css';
 import dialogStyles from './PrivateSetsEditor.module.css';
 
 type Props = {
@@ -97,22 +96,14 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                 />
             ) : (
                 <section aria-label="Your signal sets">
-                    <div className={cardStyles.signalList}>
+                    <div className={styles.grid}>
                         {sets.map((set) => (
-                            <Link
-                                className={[cardStyles.signalCard, setStyles.card].join(' ')}
+                            <SignalSetCard
                                 key={set.id}
-                                href={`/reviews/sets?setId=${encodeURIComponent(set.id)}&page=${currentPage}&pageSize=${pageSize}`}
-                            >
-                                <div className={setStyles.cardHeader}>
-                                    <h3>{set.name}</h3>
-                                </div>
-                                <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
-                                <small className={dialogStyles.cardMeta}>
-                                    {set.visibility === 'public' ? 'Public · Community' : 'Private'} · Revision{' '}
-                                    {set.revision}
-                                </small>
-                            </Link>
+                                set={set}
+                                href={`/reviews/sets/${encodeURIComponent(set.id)}`}
+                                metadata={`${set.visibility === 'public' ? 'Public · Community' : 'Private'} · Revision ${set.revision}`}
+                            />
                         ))}
                     </div>
                     {totalPages > 0 && (
