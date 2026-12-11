@@ -1091,7 +1091,10 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     expect(strategyBounds).not.toBeNull();
     expect(sizeBounds).not.toBeNull();
     expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
-    await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
+    await expect(profileForm.getByRole('searchbox', { name: 'Search programming languages' })).toHaveCSS(
+        'box-sizing',
+        'border-box',
+    );
     await expect(
         page.getByRole('navigation', { name: 'Reviews' }).getByRole('link', { name: 'Profiles' }),
     ).toHaveAttribute('aria-current', 'page');
