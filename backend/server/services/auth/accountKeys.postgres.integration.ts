@@ -7,6 +7,7 @@ import { and, eq } from 'drizzle-orm';
 import {
     AccountKeyActions_Table,
     AgentCredentials_Table,
+    AgentWebSessions_Table,
     Ironbros_Table,
     Meatbags_Table,
     MeatbagSessions_Table,
@@ -25,6 +26,8 @@ import {
     mutateOwnedKey,
     renameOwnedKey,
     purgeAccountKeyReceipts,
+    purgeRevokedAgentCredentials,
+    REVOKED_CREDENTIAL_RETENTION_MS,
 } from './accountKeys.service.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
@@ -232,6 +235,7 @@ test('rotation invalidates old MCP key and agent session atomically, revocation 
     if (!('apiKey' in rotated)) throw new Error('Expected rotated key');
     assert.notEqual(first.apiKey, rotated.apiKey);
     const rotatedKeys = (await listOwnedKeys(a.ownerId)).keys;
+    assert.ok(!rotatedKeys.some((key) => key.id === first.credentialId), 'Rotated credential is hidden');
     assert.equal(rotatedKeys.find((key) => key.id === rotated.credentialId)?.label, 'Cursor');
     assert.deepEqual(await renameOwnedKey(a.ownerId, a.userId, rotated.credentialId, 'Cursor workstation'), {
         renamed: true,
@@ -256,6 +260,7 @@ test('rotation invalidates old MCP key and agent session atomically, revocation 
     };
     const revoked = await mutateOwnedKey(a.ownerId, 'revoke', revokeInput);
     assert.deepEqual(revoked, { revoked: true });
+    assert.equal((await listOwnedKeys(a.ownerId)).keys.length, 0, 'Revoked credentials must be hidden');
     assert.deepEqual(
         await mutateOwnedKey(a.ownerId, 'revoke', revokeInput),
         { revoked: true },
@@ -294,7 +299,11 @@ test('concurrent rename and rotate preserve an atomic label transition', async (
         throw new Error('Expected rotated key');
     const rotated = outcomes[1].value;
     const keyRows = (await listOwnedKeys(a.ownerId)).keys;
-    const oldKey = keyRows.find((key) => key.id === first.credentialId);
+    assert.ok(!keyRows.some((key) => key.id === first.credentialId));
+    const [oldKey] = await db
+        .select({ label: AgentCredentials_Table.label, revokedAt: AgentCredentials_Table.revokedAt })
+        .from(AgentCredentials_Table)
+        .where(eq(AgentCredentials_Table.id, first.credentialId));
     const newKey = keyRows.find((key) => key.id === rotated.credentialId);
     assert.ok(oldKey?.revokedAt);
     assert.ok(newKey);
@@ -338,11 +347,73 @@ test('concurrent rotate and revoke cannot both succeed for the same credential',
     if (operations[0].status === 'fulfilled') {
         const replacement = operations[0].value;
         if (!('apiKey' in replacement)) throw new Error('Expected rotated key');
-        assert.equal(allKeys.length, 2);
+        assert.equal(allKeys.length, 1);
         assert.equal((await verifyAgentKey(replacement.apiKey)).ironbroId, a.userId);
     } else {
-        assert.equal(allKeys.length, 1, 'Revoke-first must not create a replacement');
+        assert.equal(allKeys.length, 0, 'Revoke-first must not leave any visible credentials');
     }
+});
+
+test('revoked keys disappear immediately and are physically purged only after retention and secret recovery', async () => {
+    const a = await makeIdentity();
+    async function newKey(label: string) {
+        const idempotencyKey = randomUUID();
+        const value = await mutateOwnedKey(a.ownerId, 'generate', { ironbroId: a.userId, idempotencyKey, label });
+        if (!('apiKey' in value)) throw new Error('Expected generated key');
+        return { ...value, idempotencyKey };
+    }
+    const old = await newKey('Old revoked');
+    const young = await newKey('Young revoked');
+    const protectedKey = await newKey('Protected by unacknowledged receipt');
+    const active = await newKey('Active key');
+    const oldSession = await signInAgentKey(old.apiKey);
+    await acknowledgeOwnedKey(a.ownerId, old.credentialId, old.idempotencyKey);
+    await acknowledgeOwnedKey(a.ownerId, young.credentialId, young.idempotencyKey);
+    const oldRevokeInput = { ironbroId: a.userId, credentialId: old.credentialId, idempotencyKey: randomUUID() };
+    await mutateOwnedKey(a.ownerId, 'revoke', oldRevokeInput);
+    await mutateOwnedKey(a.ownerId, 'revoke', {
+        ironbroId: a.userId, credentialId: young.credentialId, idempotencyKey: randomUUID(),
+    });
+    await mutateOwnedKey(a.ownerId, 'revoke', {
+        ironbroId: a.userId, credentialId: protectedKey.credentialId, idempotencyKey: randomUUID(),
+    });
+    assert.deepEqual((await listOwnedKeys(a.ownerId)).keys.map((key) => key.id), [active.credentialId]);
+
+    // Simulate aged revocations deterministically; never sleep a whole retention window.
+    const aged = new Date(Date.now() - REVOKED_CREDENTIAL_RETENTION_MS - 60_000);
+    await db
+        .update(AgentCredentials_Table)
+        .set({ revokedAt: aged })
+        .where(eq(AgentCredentials_Table.id, old.credentialId));
+    await db
+        .update(AgentCredentials_Table)
+        .set({ revokedAt: aged })
+        .where(eq(AgentCredentials_Table.id, protectedKey.credentialId));
+    const count = await purgeRevokedAgentCredentials();
+    assert.equal(count, 1, 'Only the aged revoked credential without a recoverable secret is deletable');
+    const rows = await db
+        .select({ id: AgentCredentials_Table.id })
+        .from(AgentCredentials_Table)
+        .where(eq(AgentCredentials_Table.userId, a.userId));
+    assert.deepEqual(new Set(rows.map((row) => row.id)), new Set([young.credentialId, protectedKey.credentialId, active.credentialId]));
+    assert.equal(
+        (await db.select().from(AgentWebSessions_Table).where(eq(AgentWebSessions_Table.credentialId, old.credentialId))).length,
+        0,
+        'Cascade deletes historical sessions when the old revoked credential is eventually purged',
+    );
+    await assert.rejects(authenticateAgentWeb(oldSession.token));
+    assert.deepEqual(await mutateOwnedKey(a.ownerId, 'revoke', oldRevokeInput), { revoked: true },
+        'Idempotent revoke retry must continue working after physical deletion');
+    const [receipt] = await db.select().from(AccountKeyActions_Table)
+        .where(eq(AccountKeyActions_Table.idempotencyKey, oldRevokeInput.idempotencyKey));
+    assert.equal(receipt.credentialId, null, 'Historical receipt remains but its deleted FK is cleared');
+
+    // A currently recoverable secret blocks deletion even if the key was revoked long ago.
+    assert.deepEqual(await purgeRevokedAgentCredentials(), 0);
+    await acknowledgeOwnedKey(a.ownerId, protectedKey.credentialId, protectedKey.idempotencyKey);
+    assert.equal(await purgeRevokedAgentCredentials(), 1);
+    assert.deepEqual((await listOwnedKeys(a.ownerId)).keys.map((key) => key.id), [active.credentialId]);
+    assert.equal((await verifyAgentKey(active.apiKey)).ironbroId, a.userId);
 });
 
 test('expired recovery cannot expose secret, operator cleanup destroys sealed data', async () => {
