@@ -10,6 +10,11 @@ import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import styles from '../account.module.css';
 
 export function AccountEmailSettings({ email }: { email: string }) {
+    // TEMPORARY UI PREVIEW: development only, never grants real superuser access.
+    const preview = process.env.NODE_ENV === 'development';
+    const [previewUnlocked, setPreviewUnlocked] = useState(false);
+    const [previewEmail, setPreviewEmail] = useState(email);
+    const currentEmail = preview ? previewEmail : email;
     const router = useRouter();
     const { isAllowed } = useSuperuserAccess();
     const { refreshAccess } = useSuperuserStepUp();
@@ -21,14 +26,14 @@ export function AccountEmailSettings({ email }: { email: string }) {
     const [message, setMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     useEffect(() => {
-        setNextEmail(email);
+        setNextEmail(currentEmail);
         setChallenge(null);
         setCode('');
-    }, [email]);
+    }, [currentEmail]);
 
     const normalized = nextEmail.trim().toLowerCase();
-    const emailValid = normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) && normalized !== email;
-    const unlocked = isAllowed('email:change');
+    const emailValid = normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) && normalized !== currentEmail;
+    const unlocked = preview ? previewUnlocked : isAllowed('email:change');
     const showOtp = unlocked && Boolean(challenge);
     const emailMismatch = showOtp && challenge !== null && normalized !== challenge.email;
     const emailError = emailMismatch && challenge
@@ -58,6 +63,20 @@ export function AccountEmailSettings({ email }: { email: string }) {
         setError(null);
         setMessage(null);
         try {
+            if (preview) {
+                await new Promise<void>((resolve) => setTimeout(resolve, 350));
+                if (challenge) {
+                    setPreviewEmail(normalized);
+                    setPreviewUnlocked(false);
+                    setChallenge(null);
+                    setCode('');
+                    setMessage('Account email updated. Other owner sessions were revoked.');
+                } else {
+                    setChallenge({ id: 'ui-preview', email: normalized });
+                    setMessage('Verification code sent to your new email.');
+                }
+                return;
+            }
             const response = await fetch('/api/auth/owner/' + (challenge ? 'email-complete' : 'email-start'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -107,12 +126,22 @@ export function AccountEmailSettings({ email }: { email: string }) {
                 <div className={styles.securityCardHeader}>
                     <h2>Account email</h2>
                     <div className={styles.securityCardActions}>
-                        <SuperuserTrigger
-                            scopes={['email:change']}
-                            ariaLabel="Unlock change account email"
-                            disabled={busy}
-                            hideWhenAuthorized
-                        />
+                        {preview ? (
+                            !unlocked && (
+                                <Button variant="secondary" type="button" disabled={busy}
+                                    aria-label="Unlock change account email"
+                                    onClick={() => { setPreviewUnlocked(true); setMessage(null); setError(null); }}>
+                                    Unlock
+                                </Button>
+                            )
+                        ) : (
+                            <SuperuserTrigger
+                                scopes={['email:change']}
+                                ariaLabel="Unlock change account email"
+                                disabled={busy}
+                                hideWhenAuthorized
+                            />
+                        )}
                         {showOtp && (
                             <Button type="button" variant="secondary" disabled={busy} onClick={resetVerification}>
                                 Reset
@@ -135,7 +164,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
                         invalid={emailMismatch}
                     />
                     <input type="email" name="email" autoComplete="email" value={nextEmail}
-                        disabled={!isAllowed('email:change') || busy}
+                        disabled={!unlocked || busy}
                         required maxLength={254}
                         aria-invalid={emailMismatch}
                         aria-describedby={emailError ? 'account-email-verification-error' : undefined}
