@@ -188,11 +188,11 @@ test('password can be set and changed using the old password, but never removed'
     await expect(checklist.getByRole('listitem')).toHaveCount(6);
     await page.getByLabel('New password', { exact: true }).fill('A sufficiently long password 2026!');
     await expect(checklist.locator('[data-valid="true"]')).toHaveCount(6);
-    await page.getByLabel('New password confirmation').fill('A different password 2026!');
+    await page.getByLabel('New password confirmation', { exact: true }).fill('A different password 2026!');
     await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
     await expect(page.locator('label[for="account-confirm-password"]').getByText('invalid', { exact: true })).toBeVisible();
     await expect(page.locator('#account-confirm-password')).toHaveAttribute('aria-invalid', 'true');
-    await page.getByLabel('New password confirmation').fill('A sufficiently long password 2026!');
+    await page.getByLabel('New password confirmation', { exact: true }).fill('A sufficiently long password 2026!');
     await page.getByRole('button', { name: 'Update password' }).click();
     await expect(page.getByRole('heading', { name: 'Password management' })).toBeVisible();
     await expect(page.getByLabel('Old password', { exact: true })).toBeDisabled();
@@ -207,10 +207,10 @@ test('password can be set and changed using the old password, but never removed'
     }
     await page.getByLabel('Old password', { exact: true }).fill('incorrect');
     await page.getByLabel('New password', { exact: true }).fill('A changed password 2026!');
-    await page.getByLabel('New password confirmation').fill('A changed password 2026!');
+    await page.getByLabel('New password confirmation', { exact: true }).fill('A changed password 2026!');
     await page.getByRole('button', { name: 'Update password' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'current password' })).toBeVisible();
-    await page.getByLabel('Old password').fill('A sufficiently long password 2026!');
+    await page.getByLabel('Old password', { exact: true }).fill('A sufficiently long password 2026!');
     await page.getByRole('button', { name: 'Update password' }).click();
     const toast = page.getByRole('status').filter({ hasText: 'Password changed' });
     await expect(toast).toBeVisible();

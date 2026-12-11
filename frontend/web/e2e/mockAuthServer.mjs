@@ -211,6 +211,11 @@ const server = createServer(async (req, res) => {
         });
     }
     // Browser-only fixtures for the Review Profiles empty state and create form.
+    // The offline viewer checks verified owner access through the existing web/me route.
+    if (req.url === '/api/web/me') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return respond(res, 200, { premium: true });
+    }
     if (req.url === '/api/web/access') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
         const capabilities = Object.fromEntries([
