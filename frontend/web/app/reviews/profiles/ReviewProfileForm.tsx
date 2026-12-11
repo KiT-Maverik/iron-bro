@@ -115,6 +115,7 @@ export function ReviewProfileForm({
                                         facet={key}
                                         label={label}
                                         mode="async-creatable"
+                                        maxSelected={32}
                                         placeholder="Any technology"
                                         initialValues={config?.projectContext?.[key]}
                                     />
