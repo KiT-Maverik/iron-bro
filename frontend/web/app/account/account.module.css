@@ -1082,3 +1082,42 @@
     margin-top: 16px;
     gap: 12px;
 }
+
+/* A single accessible click target for the one-time API key. */
+.keySecretNote {
+    margin-top: 16px;
+}
+.keyCopySurface {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #54734d;
+    border-radius: 8px;
+    background: #091610;
+    color: #e4ffbf;
+    cursor: copy;
+    text-align: center;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+.keyCopySurface code {
+    display: block;
+    overflow-wrap: anywhere;
+    user-select: all;
+    font: 600 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.keyCopySurface:hover:not(:disabled),
+.keyCopySurface:focus-visible {
+    background: #20412b;
+    border-color: #c2fa89;
+}
+.keyCopySurface:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+.keyCopySurface:disabled {
+    cursor: wait;
+}
+@media (prefers-reduced-motion: reduce) {
+    .keyCopySurface { transition: none; }
+}
