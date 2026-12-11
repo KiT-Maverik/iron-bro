@@ -490,3 +490,10 @@
     margin-left: auto;
     min-width: 0;
 }
+
+.newsPagination {
+    display: flex;
+    gap: 20px;
+    margin: 20px 0 0;
+    font-size: 14px;
+}

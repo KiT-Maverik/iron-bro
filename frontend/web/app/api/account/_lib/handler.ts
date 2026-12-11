@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { NewsList_Schema, NewsStatus_Schema } from '@iron-bro/contracts/api';
 import { z } from 'zod';
 import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases, ownerSuperuserScopes } from '@iron-bro/db/safe';
 import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib/formBody';
@@ -50,7 +51,7 @@ const querySchema = z
         order: z.enum(['asc', 'desc']).optional(),
     })
     .strict();
-const resourceNames = new Set(['ironbros', 'reviews', 'keys', 'access']);
+const resourceNames = new Set(['ironbros', 'reviews', 'keys', 'access', 'news', 'news-status']);
 
 /** Exact NextRequest -> NextResponse code path shared by production route and tests. */
 export async function handleAccountRead(
@@ -62,6 +63,25 @@ export async function handleAccountRead(
     if (!resourceNames.has(resource)) return json({ code: 'NOT_FOUND' }, 404);
     const token = request.cookies.get(deps.ownerCookie)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
+    if (resource === 'news' || resource === 'news-status') {
+        const cursor = z.string().regex(/^[1-9]\\d*$/).refine((value) => Number.isSafeInteger(Number(value)));
+        const parsed = z.object({ cursor: cursor.optional() }).strict()
+            .safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
+        if (!parsed.success || (resource === 'news-status' && parsed.data.cursor))
+            return json({ code: 'INVALID_ARGUMENTS' }, 400);
+        try {
+            const url = '/api/web/owner/' + resource + (parsed.data.cursor ? '?cursor=' + parsed.data.cursor : '');
+            const response = await deps.backend(url, undefined, token);
+            if (!response.ok) {
+                return json({ code: response.status === 401 ? 'HUMAN_OWNER_REQUIRED' : 'ACCOUNT_UNAVAILABLE' },
+                    response.status === 401 ? 401 : 503);
+            }
+            const result: unknown = await response.json();
+            return json((resource === 'news' ? NewsList_Schema : NewsStatus_Schema).parse(result));
+        } catch {
+            return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
+        }
+    }
     const input = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
     if (
         !input.success ||

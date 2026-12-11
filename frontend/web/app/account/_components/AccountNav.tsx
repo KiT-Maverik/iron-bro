@@ -1,5 +1,8 @@
 'use client';
 import { usePathname } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import { NewsStatus_Schema } from '@iron-bro/contracts/api';
+import { newsStatusQueryKey } from '../_lib/newsStatusQueryKey';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading, SidebarCardLink } from '../../_components/SidebarCard';
 import { Button } from '../../_components/Button';
 import { GreenDot } from '../../_components/GreenDot';
@@ -14,6 +17,7 @@ const groups = [
             ['/account/my-iron-bro', 'My Iron Bro'],
             ['/reviews/sets', 'Signal Sets'],
             ['/account/security', 'Security'],
+            ['/account/news', 'News'],
         ],
     },
     {
@@ -37,6 +41,17 @@ function isActive(path: string, href: string) {
 export function AccountNav() {
     const path = usePathname();
     const { elevated } = useSuperuserAccess();
+    const { data: newsStatus } = useQuery({
+        queryKey: newsStatusQueryKey,
+        queryFn: async () => {
+            const response = await fetch('/api/account/news-status', { cache: 'no-store' });
+            if (!response.ok) throw new Error('News status unavailable');
+            return NewsStatus_Schema.parse(await response.json());
+        },
+        staleTime: 30_000,
+        retry: 1,
+        refetchOnWindowFocus: true,
+    });
     return (
         <aside className={styles.sidebar}>
             {groups.map((group) => (
@@ -53,7 +68,7 @@ export function AccountNav() {
                     <SidebarCardDivider />
                     <nav className={styles.links} aria-label={group.heading}>
                         {group.links.map(([href, label]) => (
-                            <SidebarCardLink key={href} href={href} active={isActive(path, href)}>
+                            <SidebarCardLink key={href} href={href} active={isActive(path, href)} notification={href === '/account/news' && Boolean(newsStatus?.hasUnread)}>
                                 {label}
                             </SidebarCardLink>
                         ))}
