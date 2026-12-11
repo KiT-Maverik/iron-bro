@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { newsConstraints } from '@iron-bro/db/safe';
-import { NewsItem_Schema, NewsList_Schema, NewsSeen_Request_Schema, NewsStatus_Schema } from './news';
+import { NewsItem_Schema, NewsList_Schema, NewsListQuery_Schema, NewsSearch_Schema, NewsSeen_Request_Schema, NewsStatus_Schema } from './news';
 import { GetNews_Input_Schema, GetNews_Output_Schema } from '../mcp/news';
 
 const item = { id: 1, category: 'info', title: 'Hello Iron Bro', description: 'A brief update', createdAt: '2026-12-11T00:00:00.000Z' };
@@ -47,4 +47,17 @@ test('zero-argument MCP news rejects identity injection and limits batches to te
     assert.ok(GetNews_Input_Schema.safeParse({ ironbroId: 'someone-else' }).success === false);
     assert.ok(GetNews_Output_Schema.safeParse({ news: [item], hasMore: false }).success);
     assert.ok(GetNews_Output_Schema.safeParse({ news: Array(11).fill(item), hasMore: true }).success === false);
+});
+
+test('search input rejects SQL metacharacters and allows real language titles', () => {
+    for (const valid of ['Updates', 'Iron Bro', 'Оновлення', 'Новини Iron Bro', 'café']) {
+        assert.ok(NewsSearch_Schema.safeParse(valid).success, valid);
+    }
+    for (const invalid of ["' OR 1=1 --", '%', 'a_b', 'x;DROP TABLE news', '<script>', 'foo\\bar', '🤖', '']) {
+        assert.ok(!NewsSearch_Schema.safeParse(invalid).success, invalid);
+    }
+    assert.ok(!NewsSearch_Schema.safeParse('A'.repeat(81)).success);
+    assert.ok(NewsListQuery_Schema.safeParse({ view: 'new', category: 'mcp', q: 'Updates', sort: 'desc' }).success);
+    assert.ok(!NewsListQuery_Schema.safeParse({ sort: 'random' }).success);
+    assert.ok(!NewsListQuery_Schema.safeParse({ q: '%News%' }).success);
 });

@@ -49,3 +49,18 @@ Re-run `migrateNews.sql` after updating from the first News version: it is addit
 idempotent, and adds the `category` column/check without erasing existing news. If an MCP invocation fails after server-side delivery and before the
 agent receives its response, that invocation may be ambiguous; v1 uses server-side
 at-most-once delivery cursors, not per-message acknowledgements.
+
+## Browser filters
+
+The page controls are Category (all or one editorial category), publish-date order
+(Oldest first / Newest first) and a title-only search (up to 80 letters/combining marks
+and spaces). Choosing controls does not send requests. **Search** applies the draft
+selection, resets its keyset cursor and replaces the visible results only after the
+response succeeds; the previous cards remain visible during loading or failure.
+Previously fetched selections are cached for the lifetime of the page.
+
+The button is disabled when there are no unapplied changes. On New, automatic
+acknowledgements only occur for an unfiltered Oldest first sequence, since the
+single human watermark cannot represent gaps introduced by search or categories.
+Archive never changes the human watermark. A tab with fewer than 11 matching
+rows has no **See next** button: it is shown only when more than 10 rows match.

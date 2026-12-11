@@ -71,27 +71,42 @@ test('real PostgreSQL: independent human/agent cursors, durable batches, paginat
     assert.deepEqual(thirdPage.news.map((row) => row.id), [...ids.slice(0, 6)].reverse());
     assert.equal(thirdPage.nextCursor, null);
 
-    const newFirst = await listOwnerNews(a.ownerId, undefined, 'new');
+    const newFirst = await listOwnerNews(a.ownerId, undefined, { view: 'new' });
     assert.deepEqual(newFirst.news.map((row) => row.id), ids.slice(0, 10));
     assert.equal(newFirst.nextCursor, ids[9], 'New loads oldest unread first to preserve the watermark');
-    const newSecond = await listOwnerNews(a.ownerId, newFirst.nextCursor!, 'new');
+    const newSecond = await listOwnerNews(a.ownerId, newFirst.nextCursor!, { view: 'new' });
     assert.deepEqual(newSecond.news.map((row) => row.id), ids.slice(10, 20));
     assert.equal(newSecond.nextCursor, ids[19]);
 
     await markOwnerNewsSeen(a.ownerId, { lastSeenNewsId: ids[9] });
-    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, 'new')).news.map((row) => row.id),
+    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { view: 'new' })).news.map((row) => row.id),
         ids.slice(10, 20), 'read first batch must not swallow other unread entries');
     await markOwnerNewsSeen(a.ownerId, { lastSeenNewsId: ids[19] });
-    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, 'new')).news.map((row) => row.id),
+    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { view: 'new' })).news.map((row) => row.id),
         ids.slice(20, 26));
-    assert.deepEqual((await listOwnerNews(b.ownerId, undefined, 'new')).news.map((row) => row.id),
+    assert.deepEqual((await listOwnerNews(b.ownerId, undefined, { view: 'new' })).news.map((row) => row.id),
         ids.slice(0, 10), 'other human remains unread');
+    const newestFirst = await listOwnerNews(a.ownerId, undefined, { view: 'new', sort: 'desc' });
+    assert.deepEqual(newestFirst.news.map((row) => row.id), [...ids.slice(16, 26)].reverse());
+    const oldestPublished = await listOwnerNews(a.ownerId, undefined, { view: 'archive', sort: 'asc' });
+    assert.deepEqual(oldestPublished.news.map((row) => row.id), ids.slice(0, 10));
+    assert.deepEqual((await listOwnerNews(a.ownerId, oldestPublished.nextCursor!, { view: 'archive', sort: 'asc' }))
+        .news.map((row) => row.id), ids.slice(10, 20));
+
+    const mcpOnly = await listOwnerNews(a.ownerId, undefined, { category: 'mcp', q: 'NEWS', sort: 'desc' });
+    assert.deepEqual(mcpOnly.news.map((row) => row.id), [...ids.slice(16, 26)].reverse(),
+        'category and title search are combined with cursor-safe ordering');
+    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { category: 'updates' })).news, []);
+    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { q: 'Bounded' })).news, [],
+        'search is intentionally title-only, not description');
+    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { q: 'missing' })).news, []);
+
     assert.deepEqual((await listOwnerNews(a.ownerId)).news.map((row) => row.id),
         [...ids.slice(16, 26)].reverse(), 'Archive always retains history');
 
     assert.deepEqual(await markOwnerNewsSeen(a.ownerId, { lastSeenNewsId: firstPage.latestNewsId }),
         { lastSeenNewsId: ids[25] });
-    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, 'new')).news, []);
+    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { view: 'new' })).news, []);
     assert.deepEqual(await ownerNewsStatus(a.ownerId), { hasUnread: false });
     assert.deepEqual(await ownerNewsStatus(b.ownerId), { hasUnread: true },
         'reading as one human does not mark another human read');
@@ -143,7 +158,7 @@ test('real PostgreSQL: independent human/agent cursors, durable batches, paginat
     NewsItem_Schema.parse(newPage.news[0]);
     assert.equal(newPage.news[0]!.id, unicodeNews!.id);
     assert.equal(newPage.news[0]!.category, 'agents');
-    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, 'new')).news.map((row) => row.id),
+    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { view: 'new' })).news.map((row) => row.id),
         [unicodeNews!.id], 'new items published after last read must become visible');
     assert.deepEqual(await ownerNewsStatus(a.ownerId), { hasUnread: true });
     assert.deepEqual((await consumeAgentNews(a.userId)).news.map((row) => row.id), [unicodeNews!.id]);
