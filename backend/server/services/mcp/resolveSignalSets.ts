@@ -1,12 +1,12 @@
-import { and, eq, inArray } from 'drizzle-orm';
-import { PrivateSignalSets_Table, SignalSets_Table } from '@iron-bro/db/restricted';
+import { inArray } from 'drizzle-orm';
+import { SignalSets_Table } from '@iron-bro/db/restricted';
 import type { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 
 /**
- * Resolve a complete set union before selecting signals. An unknown or foreign
- * private set fails closed; every existing public/private set is FK-backed.
- * Operate in the same transaction/snapshot as the review selection.
+ * Validate the COMPLETE requested union using the caller's MVCC snapshot.
+ * A private set must belong to the caller; unauthorised and missing IDs are
+ * indistinguishable. A public user-created Community set needs no private gate.
  */
 export async function resolveSelectedSignalSets(
     executor: typeof db,
@@ -17,18 +17,20 @@ export async function resolveSelectedSignalSets(
     if (setIds.length !== requested.length)
         throw new McpHttpError(400, 'INVALID_FILTERS', 'Duplicate Signal Set IDs');
     if (!setIds.length) return { publicSetIds: [], privateSetIds: [] };
-    const publicRows = await executor
-        .select({ id: SignalSets_Table.id })
+
+    const rows = await executor
+        .select({
+            id: SignalSets_Table.id,
+            visibility: SignalSets_Table.visibility,
+            ownerUserId: SignalSets_Table.ownerUserId,
+        })
         .from(SignalSets_Table)
         .where(inArray(SignalSets_Table.id, setIds));
-    const publicSetIds = publicRows.map((row) => row.id);
-    const remaining = setIds.filter((id) => !publicSetIds.includes(id));
-    const privateRows = remaining.length
-        ? await executor.select({ id: PrivateSignalSets_Table.id }).from(PrivateSignalSets_Table)
-              .where(and(eq(PrivateSignalSets_Table.userId, userId), inArray(PrivateSignalSets_Table.id, remaining)))
-        : [];
-    const privateSetIds = privateRows.map((row) => row.id);
-    if (publicSetIds.length + privateSetIds.length !== setIds.length)
+    if (rows.length !== setIds.length ||
+        rows.some((row) => row.visibility === 'private' && row.ownerUserId !== userId))
         throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'A Signal Set does not exist or is not owned');
-    return { publicSetIds, privateSetIds };
+    return {
+        publicSetIds: rows.filter((row) => row.visibility === 'public').map((row) => row.id),
+        privateSetIds: rows.filter((row) => row.visibility === 'private').map((row) => row.id),
+    };
 }
