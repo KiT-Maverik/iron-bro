@@ -21,17 +21,17 @@ test('card metrics navigate to canonical Q&A definitions', () => {
         assert.ok(metricItems.some((item) => item.id === id), kind);
         assert.equal(cardMetricQuestionHref(kind as keyof typeof cardMetricQuestionIds), `/qa?category=metrics#${id}`);
         assert.equal(cardMetricKindForQuestionId(id), kind);
-        const expectedName = {
+        const metricNames: Record<string, string> = {
             served: 'Served',
             weight: 'Weight',
             rating: 'Rating',
             consensus: 'Consensus',
             score: 'Performance Score',
-        }[kind];
+        };
+        const expectedName = metricNames[kind];
         assert.ok(expectedName);
         const metricQuestion = metricItems.find((item) => item.id === id);
         assert.equal(metricQuestion?.question.includes(`"${expectedName}"`), true);
-
     }
     assert.equal(cardMetricKindForQuestionId('unrelated-question'), undefined);
     const consensus = performanceMetricQuestions.find((item) => item.id === 'metric-consensus');
