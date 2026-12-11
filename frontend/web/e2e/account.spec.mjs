@@ -80,7 +80,7 @@ test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner cre
     expect((await stats(request)).keyCreates).toBe(0);
 });
 
-test('same-tick Generate activates exactly once; secret is copied and acknowledged', async ({
+test('same-tick Generate activates exactly once; secret is copied and acknowledged', { tag: '@smoke' }, async ({
     page,
     request,
     context,
@@ -91,6 +91,10 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
     const card = page.getByRole('heading', { name: 'API Keys', exact: true }).locator('xpath=../..');
     await expect(card.getByRole('button', { name: 'Unlock API key management' })).toBeVisible();
     await expect(card.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
+    await expect(card.getByText('Original key', { exact: true })).toBeVisible();
+    await expect(card.locator('time')).toHaveCount(1);
+    await expect(card.getByText(/Scopes:|Active|Created /)).toHaveCount(0);
+    await expect(card.getByText('ibak_original')).toHaveCount(0);
     await confirmEmail(page);
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: siteOrigin });
     await page.getByRole('button', { name: 'Create', exact: true }).click();
@@ -116,6 +120,11 @@ test('same-tick Generate activates exactly once; secret is copied and acknowledg
     await expect(page.locator('code').filter({ hasText: secret })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Create' })).toBeEnabled();
     expect((await stats(request)).keyCreates).toBe(1);
+    await page.getByRole('button', { name: 'Rename Claude Code' }).click();
+    await page.getByRole('textbox', { name: 'Key name' }).fill('CI bot');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('CI bot', { exact: true })).toBeVisible();
+    await expect(page.getByText('Claude Code', { exact: true })).toHaveCount(0);
 });
 
 test('double Rotate and Revoke are serialized, old credential is deactivated once', async ({ page, request }) => {
