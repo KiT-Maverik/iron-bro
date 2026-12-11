@@ -68,6 +68,27 @@ test('task submissions require meaningful social evidence and reject unknown or 
     }, token: owner }]);
 });
 
+test('coupon code redemption requires an idempotency UUID and forwards it unchanged', async () => {
+    assert.equal(
+        (await mutateRewards(
+            form('code', { code: 'IB-E2E-TEST' }), 'code', false, { ownerCookie, backend: never },
+        )).status,
+        400,
+    );
+    const seen: unknown[] = [];
+    const backend = async (path: string, body?: unknown) => {
+        seen.push({ path, body });
+        return Response.json({ couponId: id });
+    };
+    const response = await mutateRewards(
+        form('code', { code: 'IB-E2E-TEST', requestKey }), 'code', false, { ownerCookie, backend },
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(seen, [{
+        path: '/api/web/owner/rewards/code', body: { code: 'IB-E2E-TEST', requestKey },
+    }]);
+});
+
 test('coupon claiming validates IDs and only projects expected backend output', async () => {
     assert.equal((await mutateRewards(form('claim', { couponId: 'invalid' }), 'claim', false, { ownerCookie, backend: never })).status, 400);
     const backend = async (): Promise<Response> => Response.json({ restored: true });

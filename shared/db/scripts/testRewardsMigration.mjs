@@ -64,6 +64,10 @@ test('forward migration preserves existing owners and seeds five idempotent task
             'INSERT INTO task_completions (task_id, meatbag_id) VALUES ($1,$2)',
             [taskId, ownerId],
         ), { code: '23505' });
+        const [indexed] = (await client.query(
+            "SELECT count(*)::int AS n FROM pg_index WHERE indexrelid = 'reward_coupon_code_redemptions_request_key_uq'::regclass AND indisunique",
+        )).rows;
+        assert.equal(indexed.n, 1, 'Redemption retry index must be installed');
         const couponId = (await client.query(
             "INSERT INTO reward_coupons(meatbag_id,type,task_completion_id) VALUES($1,'restore_high_ground',$2) RETURNING id",
             [ownerId, submissionId],

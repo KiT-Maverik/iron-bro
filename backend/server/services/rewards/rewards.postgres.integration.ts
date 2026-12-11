@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
@@ -145,12 +145,15 @@ test('single-use code limits withstand parallel redemptions and never leak code 
         description: 'test-' + prefix, maxRedemptions: 2, maxPerOwner: 1, startsAt: null, expiresAt: null,
     });
     assert.match(code, /^IB-[A-F0-9]{40}$/);
-    const outcomes = await Promise.allSettled([redeemRewardCode(admin, code), redeemRewardCode(admin, code)]);
+    const outcomes = await Promise.allSettled([
+        redeemRewardCode(admin, code, randomUUID()),
+        redeemRewardCode(admin, code, randomUUID()),
+    ]);
     assert.equal(outcomes.filter((v) => v.status === 'fulfilled').length, 1);
     assert.ok(outcomes.some((v) => v.status === 'rejected' && fails('CODE_ALREADY_USED')(v.reason)));
-    const third = await redeemRewardCode(other, code);
+    const third = await redeemRewardCode(other, code, randomUUID());
     assert.ok(third.couponId);
-    await assert.rejects(redeemRewardCode(other, code), fails('CODE_EXHAUSTED'));
+    await assert.rejects(redeemRewardCode(other, code, randomUUID()), fails('CODE_EXHAUSTED'));
     const listing = await listRewardsForAdmin(admin);
     assert.ok(listing.codes.some((row) => row.description === 'test-' + prefix && row.uses === 2));
     assert.ok(!JSON.stringify(listing).includes(code));
@@ -161,9 +164,33 @@ test('single-use code limits withstand parallel redemptions and never leak code 
     // a campaign's global consumption cap.
     await db.delete(RewardCouponCodeRedemptions_Table)
         .where(eq(RewardCouponCodeRedemptions_Table.couponCodeId, usedCampaign.id));
-    await assert.rejects(redeemRewardCode(other, code), fails('CODE_EXHAUSTED'));
+    await assert.rejects(redeemRewardCode(other, code, randomUUID()), fails('CODE_EXHAUSTED'));
     const afterPrivacyErase = await listRewardsForAdmin(admin);
     assert.equal(afterPrivacyErase.codes.find((row) => row.id === usedCampaign.id)?.uses, 2);
+});
+
+test('coupon-code redemption retries reuse the original coupon even after the campaign is exhausted', async () => {
+    const { code } = await createRewardCode(admin, {
+        description: 'test-' + prefix, maxRedemptions: 1, maxPerOwner: 2,
+        startsAt: null, expiresAt: null,
+    });
+    const requestKey = randomUUID();
+    const [first, retry] = await Promise.all([
+        redeemRewardCode(admin, code, requestKey),
+        redeemRewardCode(admin, code, requestKey),
+    ]);
+    assert.equal(first.couponId, retry.couponId);
+    const finalRetry = await redeemRewardCode(admin, code, requestKey);
+    assert.equal(finalRetry.couponId, first.couponId);
+    await assert.rejects(
+        redeemRewardCode(admin, code, randomUUID()),
+        fails('CODE_EXHAUSTED'),
+    );
+    const audit = await listRewardsForAdmin(admin);
+    const campaign = audit.codes.find((row) => row.description === 'test-' + prefix &&
+        row.maxRedemptions === 1);
+    assert.equal(campaign?.uses, 1);
+    assert.equal(audit.redemptions.filter((row) => row.couponCodeId === campaign?.id).length, 1);
 });
 
 test('manually issued coupons are idempotent across retry and reject key reuse for another owner', async () => {

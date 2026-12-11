@@ -80,6 +80,7 @@ let rewardStatus = 'available';
 let rewardProof = null;
 let rewardCoupons = [];
 let rewardCodes = [];
+let rewardCodeAttempts = new Map();
 let rewardIssued = 0;
 const newRewardCoupon = () => ({ id: randomUUID(), type: 'restore_high_ground', createdAt: new Date().toISOString() });
 const knownSuperuserScopes = ['email:change', 'password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards', 'rewards:manage'];
@@ -159,6 +160,7 @@ const server = createServer(async (req, res) => {
         rewardProof = null;
         rewardCoupons = [];
         rewardCodes = [];
+        rewardCodeAttempts = new Map();
         rewardIssued = 0;
         passwordEnabled = false;
         currentPassword = null;
@@ -531,7 +533,12 @@ const server = createServer(async (req, res) => {
         }
         if (action === 'code') {
             if (input.code !== 'IB-E2E-TEST') return respond(res, 400, { code: 'INVALID_CODE' });
-            const coupon = newRewardCoupon(); rewardCoupons.push(coupon);
+            if (typeof input.requestKey !== 'string') return respond(res, 400, { code: 'INVALID_ARGUMENTS' });
+            const previousCoupon = rewardCodeAttempts.get(input.requestKey);
+            if (previousCoupon) return respond(res, 200, { couponId: previousCoupon });
+            const coupon = newRewardCoupon();
+            rewardCoupons.push(coupon);
+            rewardCodeAttempts.set(input.requestKey, coupon.id);
             return respond(res, 200, { couponId: coupon.id });
         }
         if (action === 'claim') {
