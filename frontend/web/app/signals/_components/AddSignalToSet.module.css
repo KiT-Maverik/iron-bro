@@ -79,7 +79,11 @@
 }
 
 .menu .createSet {
+    box-sizing: border-box;
+    width: calc(100% + 10px);
+    margin-inline: -5px;
     border-top: 1px solid #37463e;
     border-radius: 0;
     color: #c2fa89;
+    text-align: center;
 }
