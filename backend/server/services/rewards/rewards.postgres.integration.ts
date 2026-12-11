@@ -127,6 +127,7 @@ test('single-use code limits withstand parallel redemptions and never leak code 
     assert.ok(listing.codes.some((row) => row.description === 'test-' + prefix && row.uses === 2));
     assert.ok(!JSON.stringify(listing).includes(code));
     assert.ok(!JSON.stringify(listing).includes(digest(code)));
+    assert.equal(listing.redemptions.filter((row) => row.couponCodeId === listing.codes.find((c) => c.description === 'test-' + prefix)?.id).length, 2);
     const usedCampaign = listing.codes.find((row) => row.description === 'test-' + prefix)!;
     // Simulate privacy deletion: removing all personal redemption rows must not reset
     // a campaign's global consumption cap.

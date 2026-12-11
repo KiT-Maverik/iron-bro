@@ -289,6 +289,7 @@ const server = createServer(async (req, res) => {
                 proof: rewardProof, submittedAt: new Date().toISOString(),
             }],
             codes: rewardCodes,
+            redemptions: [],
         });
     }
     if (req.url === '/api/web/owner/me') {

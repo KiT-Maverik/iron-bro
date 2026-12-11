@@ -58,6 +58,9 @@ const adminSchema = z
                 })
                 .strict(),
         ),
+        redemptions: z.array(
+            z.object({ couponCodeId: uuid, meatbagId: uuid, redeemedAt: date }).strict(),
+        ),
     })
     .strict();
 const submit = z

@@ -27,7 +27,8 @@ type Code = {
     expiresAt: string | null;
     uses: number;
 };
-type AdminData = { submissions: Pending[]; codes: Code[] };
+type Redemption = { couponCodeId: string; meatbagId: string; redeemedAt: string };
+type AdminData = { submissions: Pending[]; codes: Code[]; redemptions: Redemption[] };
 async function fetchAdmin(): Promise<AdminData> {
     const res = await fetch('/api/account/rewards/admin', { cache: 'no-store', credentials: 'same-origin' });
     if (!res.ok)
@@ -273,6 +274,31 @@ export default function RewardsAdminPage() {
                                         {code.expiresAt
                                             ? ' · Expires ' + new Date(code.expiresAt).toLocaleString()
                                             : ' · Never expires'}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                    <section className={styles.overviewCard}>
+                        <h2>Recent Coupon Code Redemptions</h2>
+                        <p className={styles.muted}>
+                            Latest 100 activations. If an owner deletes their account, their personal history is
+                            deleted; campaign lifetime-use counters remain unchanged.
+                        </p>
+                        {query.data.redemptions.length === 0 && (
+                            <p className={styles.muted}>No coupon codes redeemed yet.</p>
+                        )}
+                        <ul className={styles.rewardList}>
+                            {query.data.redemptions.map((redemption, index) => (
+                                <li key={redemption.couponCodeId + '-' + redemption.meatbagId + '-' + redemption.redeemedAt + '-' + index}
+                                    className={styles.rewardItem}>
+                                    <strong>
+                                        {query.data.codes.find((code) => code.id === redemption.couponCodeId)?.description
+                                            ?? 'Campaign ' + redemption.couponCodeId}
+                                    </strong>
+                                    <p className={styles.small}>Account: {redemption.meatbagId}</p>
+                                    <p className={styles.small}>
+                                        Redeemed: {new Date(redemption.redeemedAt).toLocaleString()}
                                     </p>
                                 </li>
                             ))}

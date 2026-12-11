@@ -239,7 +239,7 @@ export async function claimHighGroundCoupon(owner: string, couponId: string) {
 
 export async function listRewardsForAdmin(admin: string) {
     requireRewardsAdmin(admin);
-    const [submissions, codeRows] = await Promise.all([
+    const [submissions, codeRows, redemptions] = await Promise.all([
         db
             .select({
                 id: TaskCompletions_Table.id,
@@ -268,10 +268,20 @@ export async function listRewardsForAdmin(admin: string) {
             .from(RewardCouponCodes_Table)
             .orderBy(desc(RewardCouponCodes_Table.createdAt))
             .limit(100),
+        db
+            .select({
+                couponCodeId: RewardCouponCodeRedemptions_Table.couponCodeId,
+                meatbagId: RewardCouponCodeRedemptions_Table.meatbagId,
+                redeemedAt: RewardCouponCodeRedemptions_Table.redeemedAt,
+            })
+            .from(RewardCouponCodeRedemptions_Table)
+            .orderBy(desc(RewardCouponCodeRedemptions_Table.redeemedAt))
+            .limit(100),
     ]);
     return {
         submissions: submissions.map((s) => ({ ...s, submittedAt: s.submittedAt.toISOString() })),
         codes: codeRows.map((c) => ({ ...c, expiresAt: iso(c.expiresAt) })),
+        redemptions: redemptions.map((r) => ({ ...r, redeemedAt: r.redeemedAt.toISOString() })),
     };
 }
 
