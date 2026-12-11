@@ -163,7 +163,10 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
             if (!result.ok) {
                 if (result.status === 401 || result.status === 403)
                     void queryClient.invalidateQueries({ queryKey: accessQueryKey });
-                if (result.status === 404 || result.status === 409) router.refresh();
+                if (result.status === 404 || result.status === 409) {
+                    setRenameId(null);
+                    router.refresh();
+                }
                 setError(
                     result.status === 401
                         ? 'Your account session has expired. Sign in again before retrying.'
@@ -300,7 +303,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                             })}
                                         </time>
                                         <div className={styles.keyIdentity}>
-                                            {renameId === key.id ? (
+                                            {renameId === key.id && !key.revokedAt ? (
                                                 <form
                                                     className={styles.keyRenameForm}
                                                     onSubmit={(event) => {
