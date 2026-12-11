@@ -15,6 +15,7 @@ const context = (action: string) => ({ params: Promise.resolve({ action }) });
 const resourceContext = (resource: string) => ({ params: Promise.resolve({ resource }) });
 const deps = (backend: AccountBackend) => ({ ownerCookie, backend });
 const params = { ironbroId, idempotencyKey, credentialId };
+const namedParams = { ironbroId, idempotencyKey, label: 'Claude Code' };
 const keyData = { credentialId, apiKey };
 function mutation(
     action: string,
@@ -45,7 +46,7 @@ const never = async (): Promise<Response> => {
 test('actual Next BFF rejects agent-only, anonymous and wrong Origin before any upstream call', async () => {
     for (const cookies of ['', 'ironbro_agent_session=' + agent, 'authorization=' + agent]) {
         const result = await handleAccountMutation(
-            mutation('generate', { ironbroId, idempotencyKey }, { cookie: cookies }),
+            mutation('generate', namedParams, { cookie: cookies }),
             context('generate'),
             deps(never),
         );
@@ -67,7 +68,7 @@ test('actual Next BFF rejects agent-only, anonymous and wrong Origin before any 
     ];
     for (const headers of rejectedHeaders) {
         const response = await handleAccountMutation(
-            mutation('generate', { ironbroId, idempotencyKey }, headers),
+            mutation('generate', namedParams, headers),
             context('generate'),
             deps(never),
         );
@@ -79,7 +80,7 @@ test('actual Next BFF rejects agent-only, anonymous and wrong Origin before any 
 test('actual Next BFF enforces bounded form, type, strict UUIDs and no duplicate form keys', async () => {
     const oversized = mutation('generate', { ironbroId, idempotencyKey, extra: 'x'.repeat(9000) });
     assert.equal((await handleAccountMutation(oversized, context('generate'), deps(never))).status, 413);
-    const badType = mutation('generate', { ironbroId, idempotencyKey }, { 'content-type': 'text/plain' });
+    const badType = mutation('generate', namedParams, { 'content-type': 'text/plain' });
     assert.equal((await handleAccountMutation(badType, context('generate'), deps(never))).status, 415);
     const invalidBodies: Record<string, string>[] = [
         { ironbroId, idempotencyKey: 'bad' },
@@ -116,7 +117,7 @@ test('BFF produces no-store secret delivery only on generate/rotate and strips b
     for (const action of ['generate', 'rotate', 'revoke', 'ack']) {
         const input =
             action === 'generate'
-                ? { ironbroId, idempotencyKey }
+                ? namedParams
                 : action === 'ack'
                   ? { credentialId, idempotencyKey }
                   : params;
@@ -141,7 +142,7 @@ test('BFF produces no-store secret delivery only on generate/rotate and strips b
         assert.deepEqual(
             call.body,
             call.path.endsWith('/generate')
-                ? { ironbroId, idempotencyKey }
+                ? namedParams
                 : call.path.endsWith('/ack')
                   ? { credentialId, idempotencyKey }
                   : params,
@@ -163,7 +164,7 @@ test('backend error codes and transport failures never echo key, digest or owner
         assert.equal(response.headers.get('cache-control'), 'private, no-store');
     }
     const disconnected = await handleAccountMutation(
-        mutation('generate', { ironbroId, idempotencyKey }),
+        mutation('generate', namedParams),
         context('generate'),
         deps(async () => {
             throw new Error('Private secret ' + apiKey);
@@ -186,6 +187,7 @@ test('read BFF strips raw secret and key hash from owner-scoped metadata, reject
                         id: credentialId,
                         ironbroId,
                         keyPrefix: 'ibak_XXXX',
+                        label: 'Claude Code',
                         scopes: ['ironbro:mcp'],
                         createdAt: new Date().toISOString(),
                         expiresAt: null,
@@ -200,6 +202,9 @@ test('read BFF strips raw secret and key hash from owner-scoped metadata, reject
     assert.equal(readKeys.status, 200);
     const text = await readKeys.text();
     assert.ok(!text.includes(apiKey));
+    assert.ok(!text.includes('ibak_XXXX'));
+    assert.ok(!text.includes('ironbro:mcp'));
+    assert.ok(text.includes('Claude Code'));
     assert.ok(!text.includes('h'.repeat(64)));
     assert.equal(readKeys.headers.get('cache-control'), 'private, no-store');
     const unknown = await handleAccountRead(
@@ -230,12 +235,12 @@ test('ambiguous response can be retried with identical key UUID without a second
         return Response.json(stored);
     };
     const response1 = await handleAccountMutation(
-        mutation('generate', { ironbroId, idempotencyKey }),
+        mutation('generate', namedParams),
         context('generate'),
         deps(backend),
     );
     const response2 = await handleAccountMutation(
-        mutation('generate', { ironbroId, idempotencyKey }),
+        mutation('generate', namedParams),
         context('generate'),
         deps(backend),
     );
