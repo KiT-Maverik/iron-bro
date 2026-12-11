@@ -549,7 +549,7 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, scoped owner step-up, CAS
     assert.ok(upcoming);
     assert.equal(upcoming.status, 'cancelled');
     assert.equal(upcoming.name, 'Future-close review');
-    assert.match(upcoming.anonymizeAt, /^\\d{4}-\\d{2}-\\d{2}T/);
+    assert.match(upcoming.anonymizeAt, /^\d{4}-\d{2}-\d{2}T/);
     const stored = (
         await query<{ closed_at: Date; anonymize_at: Date }>(
             'SELECT closed_at,anonymize_at FROM review_sessions WHERE id=$1',
