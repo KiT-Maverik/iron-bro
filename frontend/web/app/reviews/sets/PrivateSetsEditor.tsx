@@ -113,6 +113,7 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                             <SignalSetCard
                                 key={set.id}
                                 set={set}
+                                developmentPreviewEnabled={false}
                                 href={`/reviews/sets/${encodeURIComponent(set.id)}`}
                                 metadata={`${set.visibility === 'public' ? 'Public · Community' : 'Private'} · Revision ${set.revision}`}
                             />
