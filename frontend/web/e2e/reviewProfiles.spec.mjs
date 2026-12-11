@@ -269,3 +269,17 @@ test('autocomplete failure does not block saving free-text chips', async ({ page
     const [saved] = (await state(request)).saveCalls;
     expect(saved.config.projectContext.runtimes).toEqual(['custom-runtime']);
 });
+
+
+test('editing an existing profile preserves withheld as a scalar and agnostic as a single chip', async ({ page, request }) => {
+    await request.get(authOrigin + '/_seed_review_profile_withheld');
+    await page.goto('/reviews/profiles?profileId=' + savedProfileId);
+    const form = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
+    await expect(form.locator('input[type="hidden"][name="languages"][value="withheld"]')).toHaveCount(1);
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="agnostic"]')).toHaveCount(1);
+    await form.getByRole('button', { name: 'Save revision' }).click();
+    await expect(page).toHaveURL(/\/reviews\/profiles$/);
+    const [saved] = (await state(request)).saveCalls;
+    expect(saved.config.projectContext.languages).toBe('withheld');
+    expect(saved.config.projectContext.frameworks).toEqual(['agnostic']);
+});
