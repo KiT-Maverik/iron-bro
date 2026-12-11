@@ -1,9 +1,0 @@
-pending/*
-!pending/.gitkeep
-audit/*
-!audit/.gitkeep
-.env
-relationships/*
-!relationships/.gitkeep
-generated/*
-!generated/.gitkeep

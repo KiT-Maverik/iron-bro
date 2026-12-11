@@ -1,4 +1,5 @@
 import express from 'express';
+import { rewardsRouter } from './routes/rewards.js';
 import { publicSignalDiscussionsRouter, webSignalDiscussionsRouter } from './routes/webSignalDiscussions.js';
 import { webRegistrationRouter } from './routes/webRegistration.js';
 import { ownerAccountRouter } from './routes/ownerAccount.js';
@@ -39,6 +40,7 @@ export const createApp = () => {
     app.use(shareReviewRouter);
     app.use(meatbagAuthRouter);
     app.use(ownerAccountRouter);
+    app.use(rewardsRouter);
     app.use(webRegistrationRouter);
     app.use(agentWebRouter);
     app.use(webReviewsRouter);
