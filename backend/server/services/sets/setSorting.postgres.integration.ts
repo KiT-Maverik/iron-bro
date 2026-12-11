@@ -460,7 +460,7 @@ test('multi-select facets match OR within one facet and AND on one member signal
 
     const nonMatching = await listSignalSets({
         ...selected,
-        category: 'AIE,SEC',
+        category: 'SEC,TST',
     });
     assert.equal(nonMatching.totalCount, 0);
     const noTool = await listSignalSets({ ...selected, tools: 'not-a-fixture-tool' });
