@@ -187,32 +187,60 @@ after(async () => {
 });
 
 test('a profile cannot link a private Signal Set owned by a different account at the FK boundary', async () => {
-    const [profile] = await db.insert(ReviewProfiles_Table).values({
-        userId: another, name: 'Foreign set FK ' + fixtureSlug,
-    }).returning({ id: ReviewProfiles_Table.id });
-    const [foreignSet] = await db.insert(SignalSets_Table).values({ slug: 'private-fixture-' + randomUUID(), visibility: 'private', type: 'community',
-        ownerUserId: owner, name: 'Foreign link test ' + fixtureSlug,
-    }).returning({ id: SignalSets_Table.id });
+    const [profile] = await db
+        .insert(ReviewProfiles_Table)
+        .values({
+            userId: another,
+            name: 'Foreign set FK ' + fixtureSlug,
+        })
+        .returning({ id: ReviewProfiles_Table.id });
+    const [foreignSet] = await db
+        .insert(SignalSets_Table)
+        .values({
+            slug: 'private-fixture-' + randomUUID(),
+            visibility: 'private',
+            type: 'community',
+            ownerUserId: owner,
+            name: 'Foreign link test ' + fixtureSlug,
+        })
+        .returning({ id: SignalSets_Table.id });
     assert.ok(profile && foreignSet);
-    await assert.rejects(db.insert(ReviewProfileSets_Table).values({
-        reviewProfileId: profile.id, userId: another, setId: foreignSet.id,
-    }), (error: unknown) => (error as { cause?: { code?: string } }).cause?.code === '23514');
+    await assert.rejects(
+        db.insert(ReviewProfileSets_Table).values({
+            reviewProfileId: profile.id,
+            userId: another,
+            setId: foreignSet.id,
+        }),
+        (error: unknown) => (error as { cause?: { code?: string } }).cause?.code === '23514',
+    );
 });
 
 test('deleting an account with linked private sets cascades its profiles and junction rows', async () => {
-    const [account] = await db.insert(Users_Table).values({
-        authIssuer: 'review-profile-cascade-test',
-        authSubject: randomUUID(),
-    }).returning({ id: Users_Table.id });
+    const [account] = await db
+        .insert(Users_Table)
+        .values({
+            authIssuer: 'review-profile-cascade-test',
+            authSubject: randomUUID(),
+        })
+        .returning({ id: Users_Table.id });
     assert.ok(account);
-    const [profile] = await db.insert(ReviewProfiles_Table).values({
-        userId: account.id,
-        name: 'Cascade test ' + fixtureSlug,
-    }).returning({ id: ReviewProfiles_Table.id });
-    const [ownedSet] = await db.insert(SignalSets_Table).values({ slug: 'private-fixture-' + randomUUID(), visibility: 'private', type: 'community',
-        ownerUserId: account.id,
-        name: 'Cascade set ' + fixtureSlug,
-    }).returning({ id: SignalSets_Table.id });
+    const [profile] = await db
+        .insert(ReviewProfiles_Table)
+        .values({
+            userId: account.id,
+            name: 'Cascade test ' + fixtureSlug,
+        })
+        .returning({ id: ReviewProfiles_Table.id });
+    const [ownedSet] = await db
+        .insert(SignalSets_Table)
+        .values({
+            slug: 'private-fixture-' + randomUUID(),
+            visibility: 'private',
+            type: 'community',
+            ownerUserId: account.id,
+            name: 'Cascade set ' + fixtureSlug,
+        })
+        .returning({ id: SignalSets_Table.id });
     assert.ok(profile && ownedSet);
     await db.insert(ReviewProfileSets_Table).values({
         userId: account.id,
@@ -220,35 +248,47 @@ test('deleting an account with linked private sets cascades its profiles and jun
         setId: ownedSet.id,
     });
     await db.delete(Users_Table).where(eq(Users_Table.id, account.id));
-    const links = await db.select().from(ReviewProfileSets_Table)
+    const links = await db
+        .select()
+        .from(ReviewProfileSets_Table)
         .where(eq(ReviewProfileSets_Table.reviewProfileId, profile.id));
     assert.equal(links.length, 0);
-    assert.equal((await db.select().from(ReviewProfiles_Table)
-        .where(eq(ReviewProfiles_Table.id, profile.id))).length, 0);
-    assert.equal((await db.select().from(SignalSets_Table)
-        .where(eq(SignalSets_Table.id, ownedSet.id))).length, 0);
+    assert.equal(
+        (await db.select().from(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, profile.id))).length,
+        0,
+    );
+    assert.equal((await db.select().from(SignalSets_Table).where(eq(SignalSets_Table.id, ownedSet.id))).length, 0);
 });
 
 test('Review Profile API round-trips plural defaults and relational Signal Sets', async () => {
-    const [ownedSet] = await db.insert(SignalSets_Table).values({ slug: 'private-fixture-' + randomUUID(), visibility: 'private', type: 'community',
-        ownerUserId: owner,
-        name: 'Round-trip set ' + fixtureSlug,
-    }).returning({ id: SignalSets_Table.id });
+    const [ownedSet] = await db
+        .insert(SignalSets_Table)
+        .values({
+            slug: 'private-fixture-' + randomUUID(),
+            visibility: 'private',
+            type: 'community',
+            ownerUserId: owner,
+            name: 'Round-trip set ' + fixtureSlug,
+        })
+        .returning({ id: SignalSets_Table.id });
     assert.ok(ownedSet);
     await db.insert(SignalSetMembers_Table).values({
         setId: ownedSet.id,
         signalId: ids.signals[1]!,
     });
-    const initial = await saveReviewProfile({
-        name: 'Multi-filter profile ' + fixtureSlug,
-        config: {
-            categories: ['SEC', 'EFC'],
-            areas: ['frontend', 'backend'],
-            setIds: [publicSet, ownedSet.id],
-            projectContext: { languages: ['typescript'] },
-            defaultBatchSize: 20,
+    const initial = await saveReviewProfile(
+        {
+            name: 'Multi-filter profile ' + fixtureSlug,
+            config: {
+                categories: ['SEC', 'EFC'],
+                areas: ['frontend', 'backend'],
+                setIds: [publicSet, ownedSet.id],
+                projectContext: { languages: ['typescript'] },
+                defaultBatchSize: 20,
+            },
         },
-    }, owner);
+        owner,
+    );
     assert.equal(initial.profile.revision, 1);
     const [loaded] = (await getReviewProfiles({ profileId: initial.profile.id }, owner)).profiles;
     assert.deepEqual(loaded?.config?.categories, ['SEC', 'EFC']);
@@ -259,36 +299,53 @@ test('Review Profile API round-trips plural defaults and relational Signal Sets'
         reviewProfileId: initial.profile.id,
     });
     assert.equal(review.selectionCount, 64);
-    const [persisted] = await db.select({ snapshot: ReviewSessions_Table.selectionSnapshot })
-        .from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, review.reviewSessionId));
+    const [persisted] = await db
+        .select({ snapshot: ReviewSessions_Table.selectionSnapshot })
+        .from(ReviewSessions_Table)
+        .where(eq(ReviewSessions_Table.id, review.reviewSessionId));
     const filters = persisted?.snapshot?.filters as { categories?: string[]; areas?: string[]; setIds?: string[] };
     assert.deepEqual(filters.categories, ['EFC', 'SEC']);
     assert.deepEqual(filters.areas, ['backend', 'frontend']);
     assert.deepEqual(filters.setIds, [publicSet, ownedSet.id].sort());
 
-    const updated = await saveReviewProfile({
-        profileId: initial.profile.id,
-        expectedRevision: initial.profile.revision,
-        name: initial.profile.name,
-        description: null,
-        config: { categories: ['EFC'], areas: ['backend'], setIds: [ownedSet.id] },
-    }, owner);
+    const updated = await saveReviewProfile(
+        {
+            profileId: initial.profile.id,
+            expectedRevision: initial.profile.revision,
+            name: initial.profile.name,
+            description: null,
+            config: { categories: ['EFC'], areas: ['backend'], setIds: [ownedSet.id] },
+        },
+        owner,
+    );
     assert.equal(updated.profile.revision, 2);
-    assert.deepEqual((await getReviewProfiles({ profileId: initial.profile.id }, owner))
-        .profiles[0]?.config?.setIds, [ownedSet.id]);
-    const before = await db.select({ snapshot: ReviewSessions_Table.selectionSnapshot })
-        .from(ReviewSessions_Table).where(eq(ReviewSessions_Table.id, review.reviewSessionId));
-    assert.deepEqual(before[0]?.snapshot, persisted?.snapshot,
-        'Profile edits must never rewrite a frozen review selection');
+    assert.deepEqual((await getReviewProfiles({ profileId: initial.profile.id }, owner)).profiles[0]?.config?.setIds, [
+        ownedSet.id,
+    ]);
+    const before = await db
+        .select({ snapshot: ReviewSessions_Table.selectionSnapshot })
+        .from(ReviewSessions_Table)
+        .where(eq(ReviewSessions_Table.id, review.reviewSessionId));
+    assert.deepEqual(
+        before[0]?.snapshot,
+        persisted?.snapshot,
+        'Profile edits must never rewrite a frozen review selection',
+    );
 });
 
 test('mixed public/private set IDs form a deduplicated union under plural category and area filters', async () => {
-    const [privateSet] = await db.insert(SignalSets_Table).values({ slug: 'private-fixture-' + randomUUID(), visibility: 'private', type: 'community',
-        ownerUserId: owner, name: 'Union private ' + fixtureSlug,
-    }).returning({ id: SignalSets_Table.id });
+    const [privateSet] = await db
+        .insert(SignalSets_Table)
+        .values({
+            slug: 'private-fixture-' + randomUUID(),
+            visibility: 'private',
+            type: 'community',
+            ownerUserId: owner,
+            name: 'Union private ' + fixtureSlug,
+        })
+        .returning({ id: SignalSets_Table.id });
     assert.ok(privateSet);
-    await db.insert(SignalSetMembers_Table)
-        .values({ setId: privateSet.id, signalId: ids.signals[0]! });
+    await db.insert(SignalSetMembers_Table).values({ setId: privateSet.id, signalId: ids.signals[0]! });
 
     const fromPrivate = await newSelection(owner, {
         setId: undefined,
@@ -297,8 +354,10 @@ test('mixed public/private set IDs form a deduplicated union under plural catego
         areas: ['backend', 'api'],
     });
     assert.equal(fromPrivate.selectionCount, 1);
-    assert.deepEqual((await listFrozenReviewSelection(fromPrivate.reviewSessionId, owner))
-        .map((row) => row.signalId), [ids.signals[0]]);
+    assert.deepEqual(
+        (await listFrozenReviewSelection(fromPrivate.reviewSessionId, owner)).map((row) => row.signalId),
+        [ids.signals[0]],
+    );
 
     const union = await newSelection(owner, {
         setId: undefined,
@@ -307,13 +366,16 @@ test('mixed public/private set IDs form a deduplicated union under plural catego
         areas: ['api', 'backend'],
     });
     assert.equal(union.selectionCount, 32);
-    const idsFromUnion = (await listFrozenReviewSelection(union.reviewSessionId, owner))
-        .map((row) => row.signalId);
+    const idsFromUnion = (await listFrozenReviewSelection(union.reviewSessionId, owner)).map((row) => row.signalId);
     assert.equal(new Set(idsFromUnion).size, idsFromUnion.length);
 
-    await assert.rejects(newSelection(another, {
-        setId: undefined, setIds: [privateSet.id],
-    }), isCode('SIGNAL_SET_NOT_FOUND'));
+    await assert.rejects(
+        newSelection(another, {
+            setId: undefined,
+            setIds: [privateSet.id],
+        }),
+        isCode('SIGNAL_SET_NOT_FOUND'),
+    );
 });
 
 test('explicit signalIds freeze caller order, deduplicate, and permit a singleton without a set', async () => {
@@ -731,7 +793,13 @@ test('sampling modes freeze a complete unique order and retain deterministic see
 test('private sets are owner-scoped and Free batches preserve the report gate', async () => {
     const [privateSet] = await db
         .insert(SignalSets_Table)
-        .values({ slug: 'private-fixture-' + randomUUID(), visibility: 'private', type: 'community', ownerUserId: owner, name: 'Frozen private set ' + fixtureSlug })
+        .values({
+            slug: 'private-fixture-' + randomUUID(),
+            visibility: 'private',
+            type: 'community',
+            ownerUserId: owner,
+            name: 'Frozen private set ' + fixtureSlug,
+        })
         .returning({ id: SignalSets_Table.id });
     await db.insert(SignalSetMembers_Table).values([
         { setId: privateSet!.id, signalId: ids.signals[0]! },
@@ -833,7 +901,9 @@ test('profile, thresholds, statistics, text and membership changes cannot recalc
             languages: ['typescript'],
         })
         .returning({ id: ReviewProfiles_Table.id });
-    await db.insert(ReviewProfileSets_Table).values({ reviewProfileId: profile!.id, userId: another, setId: publicSet });
+    await db
+        .insert(ReviewProfileSets_Table)
+        .values({ reviewProfileId: profile!.id, userId: another, setId: publicSet });
     const created = await newSelection(another, {
         reviewProfileId: profile!.id,
         setId: undefined,

@@ -14,8 +14,7 @@ export async function resolveSelectedSignalSets(
     requested: readonly string[],
 ): Promise<{ publicSetIds: string[]; privateSetIds: string[] }> {
     const setIds = [...new Set(requested)];
-    if (setIds.length !== requested.length)
-        throw new McpHttpError(400, 'INVALID_FILTERS', 'Duplicate Signal Set IDs');
+    if (setIds.length !== requested.length) throw new McpHttpError(400, 'INVALID_FILTERS', 'Duplicate Signal Set IDs');
     if (!setIds.length) return { publicSetIds: [], privateSetIds: [] };
 
     const rows = await executor
@@ -26,8 +25,7 @@ export async function resolveSelectedSignalSets(
         })
         .from(SignalSets_Table)
         .where(inArray(SignalSets_Table.id, setIds));
-    if (rows.length !== setIds.length ||
-        rows.some((row) => row.visibility === 'private' && row.ownerUserId !== userId))
+    if (rows.length !== setIds.length || rows.some((row) => row.visibility === 'private' && row.ownerUserId !== userId))
         throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'A Signal Set does not exist or is not owned');
     return {
         publicSetIds: rows.filter((row) => row.visibility === 'public').map((row) => row.id),

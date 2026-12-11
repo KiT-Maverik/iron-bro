@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq, inArray } from 'drizzle-orm';
-import { ContributionRestrictions_Table, ReviewProfiles_Table, ReviewProfileSets_Table, SignalSets_Table, Signals_Table, Users_Table } from '@iron-bro/db/restricted';
+import {
+    ContributionRestrictions_Table,
+    ReviewProfiles_Table,
+    ReviewProfileSets_Table,
+    SignalSets_Table,
+    Signals_Table,
+    Users_Table,
+} from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
     getPrivateSets,
@@ -30,8 +37,7 @@ before(async () => {
 after(async () => {
     try {
         await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, created));
-        if (createdSignals.length)
-            await db.delete(Signals_Table).where(inArray(Signals_Table.id, createdSignals));
+        if (createdSignals.length) await db.delete(Signals_Table).where(inArray(Signals_Table.id, createdSignals));
         await db.delete(Users_Table).where(inArray(Users_Table.id, [owner, otherOwner]));
     } finally {
         await closeDatabaseConnection();
@@ -201,28 +207,34 @@ test('contribution restriction blocks private writes but not owner-authenticated
 
 test('real signal memberships remain private until published and are revoked on privatization', async () => {
     const slug = 'owned-membership-' + randomUUID().replaceAll('-', '');
-    const [signal] = await db.insert(Signals_Table).values({
-        slug,
-        name: 'Owned membership regression signal',
-        summary: 'Membership visibility should follow Signal Set visibility in all public APIs',
-        source: 'human',
-        category: 'EFC',
-        areas: ['backend'],
-        problem: 'Private group membership might leak through public catalog filters',
-        consequences: 'A third party could infer private selection intent',
-        detection: 'Compare authenticated and public member filtering',
-        recommendations: 'Require public visibility for visitor queries',
-        exceptions: 'The verified owner may read their own private set',
-    }).returning({ id: Signals_Table.id, publishedRevisionId: Signals_Table.publishedRevisionId });
+    const [signal] = await db
+        .insert(Signals_Table)
+        .values({
+            slug,
+            name: 'Owned membership regression signal',
+            summary: 'Membership visibility should follow Signal Set visibility in all public APIs',
+            source: 'human',
+            category: 'EFC',
+            areas: ['backend'],
+            problem: 'Private group membership might leak through public catalog filters',
+            consequences: 'A third party could infer private selection intent',
+            detection: 'Compare authenticated and public member filtering',
+            recommendations: 'Require public visibility for visitor queries',
+            exceptions: 'The verified owner may read their own private set',
+        })
+        .returning({ id: Signals_Table.id, publishedRevisionId: Signals_Table.publishedRevisionId });
     assert.ok(signal, 'signal fixture must exist');
     createdSignals.push(signal.id);
     // Publishing triggers install an immutable revision for every fresh signal.
-    const createdSet = await saveOwnedSignalSet({
-        name: 'Member privacy ' + randomUUID().slice(0, 8),
-        description: null,
-        visibility: 'private',
-        signalIds: [signal.id],
-    }, owner);
+    const createdSet = await saveOwnedSignalSet(
+        {
+            name: 'Member privacy ' + randomUUID().slice(0, 8),
+            description: null,
+            visibility: 'private',
+            signalIds: [signal.id],
+        },
+        owner,
+    );
     created.push(createdSet.set.id);
     assert.deepEqual(createdSet.set.signalIds, [signal.id]);
     assert.deepEqual((await getPrivateSets({ setId: createdSet.set.id }, owner)).sets[0]?.signalIds, [signal.id]);
@@ -236,95 +248,128 @@ test('real signal memberships remain private until published and are revoked on 
     assert.equal(await getSignalSet(createdSet.set.id), null);
     assert.equal((await listPublishedSignals({ setId: createdSet.set.id, page: 1, limit: 8 })).totalCount, 0);
 
-    const published = await saveOwnedSignalSet({
-        setId: createdSet.set.id,
-        expectedRevision: createdSet.set.revision,
-        name: createdSet.set.name,
-        description: null,
-        visibility: 'public',
-        signalIds: [signal.id],
-    }, owner);
+    const published = await saveOwnedSignalSet(
+        {
+            setId: createdSet.set.id,
+            expectedRevision: createdSet.set.revision,
+            name: createdSet.set.name,
+            description: null,
+            visibility: 'public',
+            signalIds: [signal.id],
+        },
+        owner,
+    );
     assert.equal((await getSignalSet(published.set.id))?.signalCount, 1);
     assert.equal((await listPublishedSignals({ setId: published.set.id, page: 1, limit: 8 })).totalCount, 1);
 
-    const privatized = await saveOwnedSignalSet({
-        setId: published.set.id,
-        expectedRevision: published.set.revision,
-        name: published.set.name,
-        description: null,
-        visibility: 'private',
-        signalIds: [signal.id],
-    }, owner);
+    const privatized = await saveOwnedSignalSet(
+        {
+            setId: published.set.id,
+            expectedRevision: published.set.revision,
+            name: published.set.name,
+            description: null,
+            visibility: 'private',
+            signalIds: [signal.id],
+        },
+        owner,
+    );
     assert.equal(privatized.set.slug, null);
     assert.equal(await getSignalSet(privatized.set.id), null);
     assert.equal((await listPublishedSignals({ setId: privatized.set.id, page: 1, limit: 8 })).totalCount, 0);
     await assert.rejects(
-        saveOwnedSignalSet({
-            setId: privatized.set.id,
-            expectedRevision: published.set.revision,
-            name: 'Stale overwrite',
-            description: null,
-            visibility: 'public',
-            signalIds: [signal.id],
-        }, owner),
+        saveOwnedSignalSet(
+            {
+                setId: privatized.set.id,
+                expectedRevision: published.set.revision,
+                name: 'Stale overwrite',
+                description: null,
+                visibility: 'public',
+                signalIds: [signal.id],
+            },
+            owner,
+        ),
         (error: unknown) => error instanceof McpHttpError && error.status === 409,
     );
     const finalDetails = await listOwnedSignalSets({ setId: privatized.set.id }, owner);
     assert.deepEqual(finalDetails.sets[0]?.signalIds, [signal.id]);
     assert.equal(finalDetails.sets[0]?.signalCount, 1);
     await assert.rejects(
-        saveOwnedSignalSet({
-            setId: privatized.set.id,
-            expectedRevision: privatized.set.revision,
-            name: privatized.set.name,
-            description: null,
-            visibility: 'private',
-            signalIds: [signal.id, signal.id],
-        }, owner),
+        saveOwnedSignalSet(
+            {
+                setId: privatized.set.id,
+                expectedRevision: privatized.set.revision,
+                name: privatized.set.name,
+                description: null,
+                visibility: 'private',
+                signalIds: [signal.id, signal.id],
+            },
+            owner,
+        ),
         (error: unknown) => error instanceof McpHttpError && error.status === 400,
     );
 });
 
-test('foreign Review Profiles cannot hold the creator\'s public Set hostage', async () => {
+test("foreign Review Profiles cannot hold the creator's public Set hostage", async () => {
     const suffix = randomUUID().slice(0, 8);
-    const original = await saveOwnedSignalSet({
-        name: 'Public link protection ' + suffix,
-        description: null,
-        visibility: 'public',
-        signalIds: [],
-    }, owner);
+    const original = await saveOwnedSignalSet(
+        {
+            name: 'Public link protection ' + suffix,
+            description: null,
+            visibility: 'public',
+            signalIds: [],
+        },
+        owner,
+    );
     created.push(original.set.id);
-    const [externalProfile] = await db.insert(ReviewProfiles_Table).values({
-        userId: otherOwner,
-        name: 'External set subscriber ' + suffix,
-    }).returning({ id: ReviewProfiles_Table.id });
+    const [externalProfile] = await db
+        .insert(ReviewProfiles_Table)
+        .values({
+            userId: otherOwner,
+            name: 'External set subscriber ' + suffix,
+        })
+        .returning({ id: ReviewProfiles_Table.id });
     assert.ok(externalProfile);
     await db.insert(ReviewProfileSets_Table).values({
         reviewProfileId: externalProfile.id,
         userId: otherOwner,
         setId: original.set.id,
     });
-    const privatized = await saveOwnedSignalSet({
-        setId: original.set.id,
-        expectedRevision: original.set.revision,
-        name: original.set.name,
-        description: null,
-        visibility: 'private',
-        signalIds: [],
-    }, owner);
+    const privatized = await saveOwnedSignalSet(
+        {
+            setId: original.set.id,
+            expectedRevision: original.set.revision,
+            name: original.set.name,
+            description: null,
+            visibility: 'private',
+            signalIds: [],
+        },
+        owner,
+    );
     assert.equal(privatized.set.visibility, 'private');
     assert.equal(await getSignalSet(privatized.set.id), null);
-    assert.equal((await db.select().from(ReviewProfileSets_Table)
-        .where(eq(ReviewProfileSets_Table.reviewProfileId, externalProfile.id))).length, 0,
-        'privatization must revoke foreign profile links');
-    assert.equal((await db.select().from(ReviewProfiles_Table)
-        .where(eq(ReviewProfiles_Table.id, externalProfile.id))).length, 1,
-        'revocation must preserve the external profile');
+    assert.equal(
+        (
+            await db
+                .select()
+                .from(ReviewProfileSets_Table)
+                .where(eq(ReviewProfileSets_Table.reviewProfileId, externalProfile.id))
+        ).length,
+        0,
+        'privatization must revoke foreign profile links',
+    );
+    assert.equal(
+        (await db.select().from(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, externalProfile.id))).length,
+        1,
+        'revocation must preserve the external profile',
+    );
 
-    const [ownProfile] = await db.insert(ReviewProfiles_Table).values({
-        userId: owner,
-        name: 'Own private profile ' + suffix,
-    }).returning({ id: ReviewProfiles_Table.id });
+    const [ownProfile] = await db
+        .insert(ReviewProfiles_Table)
+        .values({
+            userId: owner,
+            name: 'Own private profile ' + suffix,
+        })
+        .returning({ id: ReviewProfiles_Table.id });
     assert.ok(ownProfile);
     await db.insert(ReviewProfileSets_Table).values({
         reviewProfileId: ownProfile.id,
@@ -332,26 +377,40 @@ test('foreign Review Profiles cannot hold the creator\'s public Set hostage', as
         setId: privatized.set.id,
     });
     assert.deepEqual(await deleteOwnedSignalSet(privatized.set.id, owner), { deleted: true });
-    assert.equal((await db.select().from(ReviewProfileSets_Table)
-        .where(eq(ReviewProfileSets_Table.reviewProfileId, ownProfile.id))).length, 0,
-        'deletion cascades only the junction rows');
-    assert.equal((await db.select().from(ReviewProfiles_Table)
-        .where(eq(ReviewProfiles_Table.id, ownProfile.id))).length, 1,
-        'owner profile survives its deleted Set');
-    await db.delete(ReviewProfiles_Table)
-        .where(inArray(ReviewProfiles_Table.id, [externalProfile.id, ownProfile.id]));
+    assert.equal(
+        (
+            await db
+                .select()
+                .from(ReviewProfileSets_Table)
+                .where(eq(ReviewProfileSets_Table.reviewProfileId, ownProfile.id))
+        ).length,
+        0,
+        'deletion cascades only the junction rows',
+    );
+    assert.equal(
+        (await db.select().from(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, ownProfile.id))).length,
+        1,
+        'owner profile survives its deleted Set',
+    );
+    await db.delete(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.id, [externalProfile.id, ownProfile.id]));
 
-    const deletedPublic = await saveOwnedSignalSet({
-        name: 'Public deletion protection ' + suffix,
-        description: null,
-        visibility: 'public',
-        signalIds: [],
-    }, owner);
+    const deletedPublic = await saveOwnedSignalSet(
+        {
+            name: 'Public deletion protection ' + suffix,
+            description: null,
+            visibility: 'public',
+            signalIds: [],
+        },
+        owner,
+    );
     created.push(deletedPublic.set.id);
-    const [foreign] = await db.insert(ReviewProfiles_Table).values({
-        userId: otherOwner,
-        name: 'Public deletion subscriber ' + suffix,
-    }).returning({ id: ReviewProfiles_Table.id });
+    const [foreign] = await db
+        .insert(ReviewProfiles_Table)
+        .values({
+            userId: otherOwner,
+            name: 'Public deletion subscriber ' + suffix,
+        })
+        .returning({ id: ReviewProfiles_Table.id });
     assert.ok(foreign);
     await db.insert(ReviewProfileSets_Table).values({
         reviewProfileId: foreign.id,
@@ -359,9 +418,14 @@ test('foreign Review Profiles cannot hold the creator\'s public Set hostage', as
         setId: deletedPublic.set.id,
     });
     assert.deepEqual(await deleteOwnedSignalSet(deletedPublic.set.id, owner), { deleted: true });
-    assert.equal((await db.select().from(ReviewProfileSets_Table)
-        .where(eq(ReviewProfileSets_Table.reviewProfileId, foreign.id))).length, 0);
-    assert.equal((await db.select().from(ReviewProfiles_Table)
-        .where(eq(ReviewProfiles_Table.id, foreign.id))).length, 1);
+    assert.equal(
+        (await db.select().from(ReviewProfileSets_Table).where(eq(ReviewProfileSets_Table.reviewProfileId, foreign.id)))
+            .length,
+        0,
+    );
+    assert.equal(
+        (await db.select().from(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, foreign.id))).length,
+        1,
+    );
     await db.delete(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, foreign.id));
 });

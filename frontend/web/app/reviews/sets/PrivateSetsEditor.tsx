@@ -33,8 +33,7 @@ function fieldError(value: string, field: 'name' | 'description'): string | null
     if (field === 'name' && !trimmed) return 'Name is required';
     if (!trimmed) return null;
     if (ironbroProfileTextLength(trimmed) < minLength) return `At least ${minLength} characters`;
-    if (ironbroProfileTextLength(trimmed) > maxLength)
-        return `Maximum ${maxLength} characters`;
+    if (ironbroProfileTextLength(trimmed) > maxLength) return `Maximum ${maxLength} characters`;
     if (!safeDisplayNamePattern.test(trimmed)) return 'Contains unsupported characters';
     return null;
 }
@@ -54,12 +53,16 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
 
     const nameError = fieldError(name, 'name');
     const descriptionError = fieldError(description, 'description');
-    const parsedSignalIds = signalIds.split(/\r?\n/).map((id) => id.trim()).filter(Boolean);
-    const signalIdsError = new Set(parsedSignalIds).size !== parsedSignalIds.length
-        ? 'Remove duplicate signal IDs.'
-        : !SaveOwnedSignalSet_Input_Schema.shape.signalIds.safeParse(parsedSignalIds).success
-            ? 'Enter valid signal UUIDs, one per line, within the allowed collection size.'
-            : null;
+    const parsedSignalIds = signalIds
+        .split(/\r?\n/)
+        .map((id) => id.trim())
+        .filter(Boolean);
+    const signalIdsError =
+        new Set(parsedSignalIds).size !== parsedSignalIds.length
+            ? 'Remove duplicate signal IDs.'
+            : !SaveOwnedSignalSet_Input_Schema.shape.signalIds.safeParse(parsedSignalIds).success
+              ? 'Enter valid signal UUIDs, one per line, within the allowed collection size.'
+              : null;
     const canSubmit =
         !nameError &&
         !descriptionError &&
@@ -105,7 +108,10 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
             {error && (
                 <p className={styles.error} role="alert">
                     {error === 'in-use' ? (
-                        <>This Signal Set is used by a Review Profile. Remove the link from <Link href="/reviews/profiles">Review Profiles</Link> before deleting it.</>
+                        <>
+                            This Signal Set is used by a Review Profile. Remove the link from{' '}
+                            <Link href="/reviews/profiles">Review Profiles</Link> before deleting it.
+                        </>
                     ) : (
                         'Operation failed. Check signal IDs, duplicates, revision and your current access.'
                     )}
@@ -250,7 +256,10 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                                 value="private"
                                 checked={visibility === 'private'}
                                 disabled={!canEditPrivate}
-                                onChange={() => { setVisibility('private'); setShowSaveError(false); }}
+                                onChange={() => {
+                                    setVisibility('private');
+                                    setShowSaveError(false);
+                                }}
                             />{' '}
                             Private
                         </label>
@@ -260,7 +269,10 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                                 name="visibility"
                                 value="public"
                                 checked={visibility === 'public'}
-                                onChange={() => { setVisibility('public'); setShowSaveError(false); }}
+                                onChange={() => {
+                                    setVisibility('public');
+                                    setShowSaveError(false);
+                                }}
                             />{' '}
                             Public (Community)
                         </label>

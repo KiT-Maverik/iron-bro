@@ -48,7 +48,11 @@ import {
     OwnedSignalSetSignals_Input_Schema,
     OwnedSignalSetSignals_Output_Schema,
 } from '@iron-bro/contracts/api';
-import { getReviewProfiles, saveReviewProfile, listReviewProfileSetOptions } from '../services/mcp/reviewProfile.service.js';
+import {
+    getReviewProfiles,
+    saveReviewProfile,
+    listReviewProfileSetOptions,
+} from '../services/mcp/reviewProfile.service.js';
 import {
     getPrivateSets,
     savePrivateSet,

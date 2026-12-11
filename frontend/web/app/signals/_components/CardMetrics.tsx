@@ -93,7 +93,8 @@ export function CardMetrics({
         });
     }
     const displayedPerformance =
-        performance ?? (developmentPreviewEnabled && process.env.NODE_ENV === 'development' ? developmentPreview : null);
+        performance ??
+        (developmentPreviewEnabled && process.env.NODE_ENV === 'development' ? developmentPreview : null);
     if (displayedPerformance) {
         const { served, scores } = displayedPerformance;
         entries.push(

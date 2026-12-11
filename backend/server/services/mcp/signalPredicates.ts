@@ -4,7 +4,10 @@ import { technologyFacetKeys } from '@iron-bro/db/safe';
 import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 
 /** DB filters are parameterized. Category and set membership can be intersected. */
-export const buildSignalPredicates = (input: McpSignalQuery, _privateSetIds: readonly string[] | string | null = []): SQL[] => {
+export const buildSignalPredicates = (
+    input: McpSignalQuery,
+    _privateSetIds: readonly string[] | string | null = [],
+): SQL[] => {
     const result: SQL[] = [];
     // Parameterize each element as SQL text[], rather than passing a JS array
     // as one scalar parameter (which PostgreSQL rejects as malformed array literal).
@@ -17,7 +20,13 @@ export const buildSignalPredicates = (input: McpSignalQuery, _privateSetIds: rea
     const categories = input.categories?.length ? input.categories : input.category ? [input.category] : [];
     const areas = input.areas?.length ? input.areas : input.area ? [input.area] : [];
     if (categories.length) result.push(inArray(Signals_Table.category, categories));
-    if (areas.length) result.push(sql`${Signals_Table.areas} && ARRAY[${sql.join(areas.map((area) => sql`${area}::signal_area`), sql`, `)}]::signal_area[]`);
+    if (areas.length)
+        result.push(
+            sql`${Signals_Table.areas} && ARRAY[${sql.join(
+                areas.map((area) => sql`${area}::signal_area`),
+                sql`, `,
+            )}]::signal_area[]`,
+        );
     const selectedSetIds = [...new Set(input.setIds?.length ? input.setIds : input.setId ? [input.setId] : [])];
     if (selectedSetIds.length) {
         // Authorization is performed by resolveSelectedSignalSets in the caller's

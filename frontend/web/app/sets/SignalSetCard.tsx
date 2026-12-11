@@ -32,7 +32,10 @@ function CoverageFacet({ label, values }: { label: string; values: readonly stri
 
 /** Shared catalog/account Signal Set card; private metadata is never fetched from public endpoints. */
 export function SignalSetCard({
-    set, href, metadata, developmentPreviewEnabled = true,
+    set,
+    href,
+    metadata,
+    developmentPreviewEnabled = true,
 }: {
     set: SignalSetCardData;
     href: string;
@@ -48,7 +51,11 @@ export function SignalSetCard({
             <div className={setStyles.cardHeader}>
                 <h3>{set.name}</h3>
                 {set.signalCount !== undefined && (
-                    <CardMetrics performance={set.performance ?? null} signalCount={set.signalCount} developmentPreviewEnabled={developmentPreviewEnabled} />
+                    <CardMetrics
+                        performance={set.performance ?? null}
+                        signalCount={set.signalCount}
+                        developmentPreviewEnabled={developmentPreviewEnabled}
+                    />
                 )}
             </div>
             <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>

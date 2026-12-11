@@ -32,15 +32,27 @@ export const SavePrivateSet_Input_Schema = z
         name: z
             .string()
             .trim()
-            .refine((value) => ironbroProfileTextLength(value) >= privateSignalSetConstraints.name.minLength, 'Name is too short')
-            .refine((value) => ironbroProfileTextLength(value) <= privateSignalSetConstraints.name.maxLength, 'Name is too long')
+            .refine(
+                (value) => ironbroProfileTextLength(value) >= privateSignalSetConstraints.name.minLength,
+                'Name is too short',
+            )
+            .refine(
+                (value) => ironbroProfileTextLength(value) <= privateSignalSetConstraints.name.maxLength,
+                'Name is too long',
+            )
             .regex(safeDisplayNamePattern)
             .describe('Private set name.'),
         description: z
             .string()
             .trim()
-            .refine((value) => ironbroProfileTextLength(value) >= privateSignalSetConstraints.description.minLength, 'Description is too short')
-            .refine((value) => ironbroProfileTextLength(value) <= privateSignalSetConstraints.description.maxLength, 'Description is too long')
+            .refine(
+                (value) => ironbroProfileTextLength(value) >= privateSignalSetConstraints.description.minLength,
+                'Description is too short',
+            )
+            .refine(
+                (value) => ironbroProfileTextLength(value) <= privateSignalSetConstraints.description.maxLength,
+                'Description is too long',
+            )
             .regex(safeDisplayNamePattern)
             .nullable()
             .optional()

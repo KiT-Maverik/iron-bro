@@ -129,9 +129,11 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
     };
     const response = await callMutation('/api/web/profiles', 'POST', body);
     if (!response.ok) {
-        redirect(profileId
-            ? `/reviews/profiles?profileId=${encodeURIComponent(profileId)}&error=save`
-            : '/reviews/profiles/create?error=save');
+        redirect(
+            profileId
+                ? `/reviews/profiles?profileId=${encodeURIComponent(profileId)}&error=save`
+                : '/reviews/profiles/create?error=save',
+        );
     }
     revalidatePath('/reviews/profiles');
     redirect('/reviews/profiles');
@@ -174,7 +176,10 @@ export async function saveOwnedSignalSet(
         visibility: text(form, 'visibility'),
         name: text(form, 'name'),
         description: optional(text(form, 'description')) ?? null,
-        signalIds: text(form, 'signalIds').split(/\r?\n/).map((id) => id.trim()).filter(Boolean),
+        signalIds: text(form, 'signalIds')
+            .split(/\r?\n/)
+            .map((id) => id.trim())
+            .filter(Boolean),
     };
     const validation = SaveOwnedSignalSet_Input_Schema.safeParse(body);
     if (!validation.success) return { error: 'Check the name, description and signal IDs before saving.' };

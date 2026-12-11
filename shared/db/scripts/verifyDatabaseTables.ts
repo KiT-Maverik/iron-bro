@@ -109,7 +109,7 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
     if (!Object.values(profileSetModel.rows[0] ?? {}).every(Boolean)) {
         throw new Error(
             'Incomplete Review Profile / Signal Set ownership protection: ' +
-            'run installOwnedSignalSetProfileGuards.sql on the consolidated schema',
+                'run installOwnedSignalSetProfileGuards.sql on the consolidated schema',
         );
     }
 

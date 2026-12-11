@@ -98,7 +98,8 @@ export async function listPublishedSignals(
     // NULL Consensus is unavailable evidence, not 0% agreement. Rank it after
     // observed values, like privacy-suppressed scores, in both sort directions.
     const scored = input.sortBy ? sql`(${published} AND ${scoreColumn} IS NOT NULL)` : sql`FALSE`;
-    const rank = input.sortBy && !byPublicationDate ? sql<number>`CASE WHEN ${scored} THEN 0 ELSE 1 END` : sql<number>`0`;
+    const rank =
+        input.sortBy && !byPublicationDate ? sql<number>`CASE WHEN ${scored} THEN 0 ELSE 1 END` : sql<number>`0`;
     const score = byPublicationDate
         ? publicationKey
         : input.sortBy
