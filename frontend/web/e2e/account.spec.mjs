@@ -182,7 +182,7 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
     });
     await expect(revokeDialog).not.toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'Credentials revoked.\nExisting clients must be reconfigured.' })).toBeVisible();
-    await expect(page.getByText('No credentials for this Iron Bro.')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'No credentials for this Iron Bro.' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Rotate', exact: true })).toHaveCount(0);
     snapshot = await stats(request);
     expect(snapshot.revoked).toBe(2);
