@@ -19,5 +19,6 @@ export type SignalSetSortBy = NonNullable<ListSignalSets_Input['sortBy']>;
 export type SignalSetSortOrder = NonNullable<ListSignalSets_Input['sortOrder']>;
 export type SignalSetDirectoryFilters = Pick<
     ListSignalSets_Input,
-    'type' | 'category' | 'area' | 'languages' | 'frameworks' | 'sortBy' | 'sortOrder'
+    'type' | 'category' | 'area' | 'architectureStyles' | 'languages' | 'frameworks' |
+    'runtimes' | 'ecosystems' | 'tools' | 'agentEnvironments' | 'sortBy' | 'sortOrder'
 >;
