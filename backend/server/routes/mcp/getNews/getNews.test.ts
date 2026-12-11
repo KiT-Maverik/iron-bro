@@ -27,3 +27,14 @@ test('get_news rejects caller-controlled identity and arbitrary options before t
         assert.equal(response.body.code, 'INVALID_ARGUMENTS');
     }
 });
+
+test('get_news accepts unclaimed agents with valid trusted MCP identity (no claim gate)', async () => {
+    // The service layer checks that an Iron Bro row exists, so a well-authenticated
+    // but non-existent UUID returns 404 rather than CLAIM_REQUIRED (403).
+    const response = await supertest(createApp())
+        .post(mcpApiRoutes.getNews)
+        .set('x-ironbro-internal-key', key)
+        .set('x-ironbro-user-id', userId)
+        .send({});
+    assert.notEqual(response.status, 403, 'public news must not require a human claim');
+});

@@ -31,6 +31,50 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error(`Incomplete Iron Bro database: missing Drizzle tables: ${missing.join(', ')}`);
     }
 
+    // A pre-existing PostgreSQL installation must apply the additive News migration.
+    // Deriving table names above cannot detect new required columns and constraints.
+    const newsReadiness = await client.query<{ missing: string }>(`
+        WITH required(table_name, column_name, db_type) AS (
+            VALUES
+                ('news', 'id', 'bigint'),
+                ('news', 'title', 'text'),
+                ('news', 'description', 'text'),
+                ('news', 'created_at', 'timestamp with time zone'),
+                ('meatbags', 'last_seen_news_id', 'bigint'),
+                ('ironbros', 'last_consumed_news_id', 'bigint')
+        )
+        SELECT table_name || '.' || column_name AS missing
+        FROM required
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM information_schema.columns c
+            WHERE c.table_schema = current_schema()
+              AND c.table_name = required.table_name
+              AND c.column_name = required.column_name
+              AND c.data_type = required.db_type
+              AND c.is_nullable = 'NO'
+        )
+        UNION ALL
+        SELECT 'constraint:' || required.name FROM (VALUES
+            ('news', 'news_title_length'),
+            ('news', 'news_description_length'),
+            ('meatbags', 'meatbags_news_cursor_nonnegative'),
+            ('ironbros', 'ironbros_news_cursor_nonnegative')
+        ) AS required(table_name, name)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_constraint c
+            JOIN pg_class t ON t.oid = c.conrelid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = required.table_name
+              AND c.conname = required.name
+              AND c.contype = 'c'
+              AND c.convalidated
+        )
+    `);
+    if (newsReadiness.rows.length)
+        throw new Error('Incomplete News schema (apply migrateNews.sql): ' +
+            newsReadiness.rows.map((row) => row.missing).join(', '));
+
     // Application-generated Drizzle tables do not install composite constraints
     // or the parent guard: validate the explicit SQL migration separately.
     const discussionsReady = await client.query<{
