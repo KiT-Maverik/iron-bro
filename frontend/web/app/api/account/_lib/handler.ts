@@ -18,7 +18,7 @@ import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib
 export type AccountBackend = (path: string, body?: unknown, token?: string) => Promise<Response>;
 export type AccountDependencies = { ownerCookie: string; backend: AccountBackend };
 const uuid = z.uuid();
-const keyLabel = z.string().trim().min(1).max(80);
+const keyLabel = z.string().trim().min(1).max(80).regex(/^[^\u0000-\u001f\u007f]*$/u);
 const generate = z.object({ ironbroId: uuid, idempotencyKey: uuid, label: keyLabel }).strict();
 const withCredential = generate.omit({ label: true }).extend({ credentialId: uuid }).strict();
 const renameKey = z.object({ ironbroId: uuid, credentialId: uuid, label: keyLabel }).strict();
