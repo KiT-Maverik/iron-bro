@@ -4,6 +4,7 @@ import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { splitCatalogFilter } from '@iron-bro/contracts/api';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
+import { getNavigationIdentity } from '../_components/navigationSession.server';
 import { PageHeader } from '../_components/PageHeader';
 import { signalsPageContent } from '../../content/signals.content';
 import { serverCatalogListOptions, serverCatalogOptions } from '../../seo/serverCatalog';
@@ -30,7 +31,7 @@ type PageProps = {
 };
 
 export default async function SignalsPage({ searchParams }: PageProps) {
-    const params = await searchParams;
+    const [params, identity] = await Promise.all([searchParams, getNavigationIdentity()]);
     const filters = resolveCatalogFilters(params);
     const pagination = resolveCatalogPagination(params);
     const allCategories = params.category === 'all';
@@ -57,6 +58,7 @@ export default async function SignalsPage({ searchParams }: PageProps) {
                 allCategories={allCategories}
                 backQuery={backQuery}
                 categories={signalCategories}
+                canAddToSet={identity === 'human'}
             />
         </HydrationBoundary>
     );

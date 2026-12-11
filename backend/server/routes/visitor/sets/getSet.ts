@@ -20,8 +20,9 @@ getSetRouter.get(
                 res.status(404).json({ code: 'SET_NOT_FOUND', message: 'Signal set not found' });
                 return;
             }
-            // Editorial membership changes are infrequent; avoid per-page recomputation at the edge.
-            res.set('Cache-Control', 'public, max-age=60, s-maxage=300');
+            // Community sets may become private or be deleted at any time. Never cache
+            // this response: a shared or browser cache would outlive the visibility change.
+            res.set('Cache-Control', 'no-store, max-age=0');
             res.json(set);
         } catch {
             res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Could not load signal set' });

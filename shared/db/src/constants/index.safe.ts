@@ -26,12 +26,22 @@ export type {
     ArchitectureStyle,
     ArchitectureStyleArray,
 } from './signal.constraints.js';
-export { signalSetTypeValues } from './signalSet.constraints.js';
+export { signalSetTypeValues, privateSignalSetConstraints } from './signalSet.constraints.js';
 export type { SignalSetType } from './signalSet.constraints.js';
 export { signalProposalConstraints } from './signalProposal.constraints.js';
 export { userConstraints } from './user.constraints.js';
-export { ironbroProfileConstraints, reservedIronbroAliases, ironbroProfileTextLength, ironbroProfileLengthValid } from './ironbroProfile.constraints.js';
-export { reviewSessionConstraints, reportDisclosureValue, reviewBatchSizes, defaultReviewBatchSize } from './reviewSession.constraints.js';
+export {
+    ironbroProfileConstraints,
+    reservedIronbroAliases,
+    ironbroProfileTextLength,
+    ironbroProfileLengthValid,
+} from './ironbroProfile.constraints.js';
+export {
+    reviewSessionConstraints,
+    reportDisclosureValue,
+    reviewBatchSizes,
+    defaultReviewBatchSize,
+} from './reviewSession.constraints.js';
 export { reviewProfileConstraints } from './reviewProfile.constraints.js';
 export type { ReviewBatchSize } from './reviewSession.constraints.js';
 export { reportContributorContextConstraints } from './reportContributorContext.constraints.js';
@@ -64,6 +74,5 @@ export {
 
 export { ownerSuperuserScopes } from './ownerSuperuser.constraints.js';
 export type { OwnerSuperuserScope } from './ownerSuperuser.constraints.js';
-
 export { newsConstraints, newsTextLengthValid, newsCategories } from './news.constraints.js';
 export type { NewsCategory } from './news.constraints.js';

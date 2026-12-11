@@ -29,7 +29,7 @@ export function SuperuserPermissionSwitch({
         <label className={danger ? styles.scopeDanger : styles.scopeOption}>
             <span>
                 {danger ? <strong>{label}</strong> : label}
-                {description && <span id={descriptionId} className={styles.scopeWarning}>{description}</span>}
+                {description && <span id={descriptionId} className={danger ? styles.scopeWarning : styles.scopeDescription}>{description}</span>}
             </span>
             <input
                 type="checkbox"

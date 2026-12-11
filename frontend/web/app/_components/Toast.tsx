@@ -1,21 +1,53 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import styles from './Toast.module.css';
 
+type ToastProps = {
+    message: string;
+    variant?: 'success' | 'warning' | 'error';
+    title?: string;
+    action?: { label: string; href: string };
+};
+
 /** Reusable, accessible, self-dismissing status toast. */
-export function Toast({ message, variant = 'success' }: { message: string; variant?: 'success' | 'warning' | 'error' }) {
+export function Toast({ message, variant = 'success', title, action }: ToastProps) {
     const [visible, setVisible] = useState(true);
+    const [hovered, setHovered] = useState(false);
+    const [focused, setFocused] = useState(false);
 
     useEffect(() => {
-        const timeout = window.setTimeout(() => setVisible(false), 5000);
+        if (hovered || focused) return;
+        const timeout = window.setTimeout(() => setVisible(false), action ? 10000 : 5000);
         return () => window.clearTimeout(timeout);
-    }, [message]);
+    }, [message, action, hovered, focused]);
 
     if (!visible) return null;
     return (
-        <div role={variant === "error" ? "alert" : "status"} aria-live={variant === "error" ? "assertive" : "polite"} className={[styles.toast, styles[variant]].join(' ')} data-variant={variant}>
-            <span>{message}</span>
+        <div
+            className={[styles.toast, styles[variant]].join(' ')}
+            data-variant={variant}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocusCapture={() => setFocused(true)}
+            onBlurCapture={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+            }}
+        >
+            <div
+                className={styles.content}
+                role={variant === 'error' ? 'alert' : 'status'}
+                aria-live={variant === 'error' ? 'assertive' : 'polite'}
+            >
+                {title && <strong className={styles.title}>{title}</strong>}
+                <span>{message}</span>
+            </div>
+            {action && (
+                <Link className={styles.action} href={action.href} onClick={() => setVisible(false)}>
+                    {action.label}
+                </Link>
+            )}
             <button type="button" onClick={() => setVisible(false)} aria-label="Dismiss notification">
                 ×
             </button>

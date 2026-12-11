@@ -103,3 +103,34 @@
     gap: 5px;
     min-width: 0;
 }
+
+.cardMetadata {
+    display: block;
+    margin-top: 16px;
+    color: #b7c8b7;
+    font-size: 12px;
+}
+
+.visibilityHeader {
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid rgba(211, 230, 216, 0.15);
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+}
+.public,
+.private {
+    padding: 6px 18px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 750;
+}
+.public {
+    color: #ffbca8;
+    background: #321d1b;
+}
+.private {
+    color: #c2fa89;
+    background: #15231a;
+}

@@ -84,11 +84,21 @@ BEGIN
            AND attname IN ('default_mode','default_batch_size')
            AND attnum>0 AND NOT attisdropped) <> 2
       OR (SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('review_profile_sets')
-           AND conname IN ('review_profile_sets_one_target','review_profile_sets_owner_profile_fk',
-                'review_profile_sets_owner_private_fk') AND convalidated) <> 3
-      OR (SELECT count(*) FROM pg_index WHERE indexrelid IN (
-           to_regclass('review_profile_sets_public_uq'),to_regclass('review_profile_sets_private_uq'))
-           AND indisunique AND indisvalid AND indisready) <> 2
+           AND conname IN ('review_profile_sets_owner_profile_fk',
+                'review_profile_sets_set_id_signal_sets_id_fk') AND convalidated) <> 2
+      OR NOT EXISTS (SELECT 1 FROM pg_index WHERE indexrelid =
+           to_regclass('review_profile_sets_profile_set_uq')
+           AND indisunique AND indisvalid AND indisready)
+      OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('review_profile_sets')
+           AND attname='set_id' AND attnotnull AND NOT attisdropped)
+      OR EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('review_profile_sets')
+           AND attname IN ('public_set_id','private_set_id') AND NOT attisdropped)
+      OR NOT EXISTS (SELECT 1 FROM pg_trigger
+           WHERE tgrelid=to_regclass('review_profile_sets')
+           AND tgname='review_profile_sets_owner_guard' AND tgenabled IN ('O','A') AND NOT tgisinternal)
+      OR NOT EXISTS (SELECT 1 FROM pg_trigger
+           WHERE tgrelid=to_regclass('signal_sets')
+           AND tgname='signal_sets_private_profile_links_guard' AND tgenabled IN ('O','A') AND NOT tgisinternal)
       OR NOT EXISTS (SELECT 1 FROM pg_trigger
            WHERE tgrelid=to_regclass('review_profiles')
            AND tgname='review_profiles_validate_facets_before_write'

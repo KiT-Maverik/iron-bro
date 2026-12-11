@@ -35,14 +35,34 @@ import {
     WebReviewSharing_Output_Schema,
     type WebMe_Output,
     WebAccess_Output_Schema,
-    WebReviewProgress_Output_Schema,
-    WebCurrentReviewProgress_Output_Schema,
     ReviewProfileSetOptions_Output_Schema,
     ReviewProfileTechnologyOptions_Query_Schema,
     ReviewProfileTechnologyOptions_Output_Schema,
+    WebReviewProgress_Output_Schema,
+    WebCurrentReviewProgress_Output_Schema,
+    ListOwnedSignalSets_Input_Schema,
+    ListOwnedSignalSets_Output_Schema,
+    SaveOwnedSignalSet_Input_Schema,
+    SaveOwnedSignalSet_Output_Schema,
+    DeleteOwnedSignalSet_Output_Schema,
+    OwnedSignalSetSignals_Input_Schema,
+    OwnedSignalSetSignals_Output_Schema,
 } from '@iron-bro/contracts/api';
-import { getReviewProfiles, saveReviewProfile, listReviewProfileSetOptions, listReviewProfileTechnologyOptions } from '../services/mcp/reviewProfile.service.js';
-import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
+import {
+    getReviewProfiles,
+    saveReviewProfile,
+    listReviewProfileSetOptions,
+    listReviewProfileTechnologyOptions,
+} from '../services/mcp/reviewProfile.service.js';
+import {
+    getPrivateSets,
+    savePrivateSet,
+    deletePrivateSet,
+    listOwnedSignalSets,
+    saveOwnedSignalSet,
+    deleteOwnedSignalSet,
+    listOwnedSignalSetSignals,
+} from '../services/mcp/privateSet.service.js';
 import { requireWebSession, requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { exportClosedReviewJson } from '../services/mcp/reviewResults.service.js';
@@ -194,6 +214,12 @@ webReviewsRouter.post(
 );
 
 webReviewsRouter.get(
+    '/api/web/profiles',
+    endpoint(GetReviewProfiles_Output_Schema, async (req) =>
+        getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req)),
+    ),
+);
+webReviewsRouter.get(
     '/api/web/profile-technology-options',
     endpoint(ReviewProfileTechnologyOptions_Output_Schema, async (req) => {
         const { facet, query } = ReviewProfileTechnologyOptions_Query_Schema.parse(req.query);
@@ -202,13 +228,8 @@ webReviewsRouter.get(
 );
 webReviewsRouter.get(
     '/api/web/profile-set-options',
+    requireHumanReviewOwner,
     endpoint(ReviewProfileSetOptions_Output_Schema, async (req) => listReviewProfileSetOptions(auth(req))),
-);
-webReviewsRouter.get(
-    '/api/web/profiles',
-    endpoint(GetReviewProfiles_Output_Schema, async (req) =>
-        getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req)),
-    ),
 );
 webReviewsRouter.post(
     '/api/web/profiles',
@@ -236,5 +257,40 @@ webReviewsRouter.delete(
     requireHumanReviewOwner,
     endpoint(DeletePrivateSet_Output_Schema, async (req) =>
         deletePrivateSet({ setId: uuid.parse(req.params.id) }, auth(req)),
+    ),
+);
+
+/** Owner-only management of both visibility modes; public catalog uses separate read-only routes. */
+webReviewsRouter.get(
+    '/api/web/owned-sets',
+    requireHumanReviewOwner,
+    endpoint(ListOwnedSignalSets_Output_Schema, async (req) =>
+        listOwnedSignalSets(ListOwnedSignalSets_Input_Schema.parse(req.query), auth(req)),
+    ),
+);
+webReviewsRouter.post(
+    '/api/web/owned-sets',
+    requireHumanReviewOwner,
+    endpoint(SaveOwnedSignalSet_Output_Schema, async (req) =>
+        saveOwnedSignalSet(SaveOwnedSignalSet_Input_Schema.parse(req.body), auth(req)),
+    ),
+);
+webReviewsRouter.delete(
+    '/api/web/owned-sets/:id',
+    requireHumanReviewOwner,
+    endpoint(DeleteOwnedSignalSet_Output_Schema, async (req) =>
+        deleteOwnedSignalSet(uuid.parse(req.params.id), auth(req)),
+    ),
+);
+
+/** Owner-bound private/public member reads, unlike visitor SignalCatalog which may read public sets only. */
+webReviewsRouter.get(
+    '/api/web/owned-sets/:id/signals',
+    requireHumanReviewOwner,
+    endpoint(OwnedSignalSetSignals_Output_Schema, async (req) =>
+        listOwnedSignalSetSignals(
+            OwnedSignalSetSignals_Input_Schema.parse({ ...req.query, setId: uuid.parse(req.params.id) }),
+            auth(req),
+        ),
     ),
 );

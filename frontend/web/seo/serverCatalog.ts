@@ -28,5 +28,7 @@ async function required<T>(operation: () => Promise<T>): Promise<T> {
 }
 
 /** React request memoization shares the loaded entity between metadata and page rendering. */
-export const loadSet = cache((id: string) => required(() => getSignalSet({ id }, serverCatalogOptions)));
+// Unlike editorial signals, community sets can switch to private without notice.
+// Never cache Signal Set metadata or membership across requests.
+export const loadSet = cache((id: string) => required(() => getSignalSet({ id }, serverCatalogListOptions)));
 export const loadSignal = cache((id: string) => required(() => getSignal({ id }, serverCatalogOptions)));

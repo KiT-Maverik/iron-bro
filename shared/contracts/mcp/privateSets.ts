@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { safeDisplayNamePattern } from '@iron-bro/db/safe';
+import { safeDisplayNamePattern, privateSignalSetConstraints, ironbroProfileTextLength } from '@iron-bro/db/safe';
 
 export const PrivateSet_Schema = z
     .object({
@@ -29,18 +29,36 @@ export const SavePrivateSet_Input_Schema = z
     .object({
         setId: z.uuid().optional().describe('Omit to create; supply to update a private set.'),
         expectedRevision: z.number().int().positive().optional().describe('Required on update to avoid lost edits.'),
-        name: z.string().trim().min(1).max(120).regex(safeDisplayNamePattern).describe('Private set name.'),
+        name: z
+            .string()
+            .trim()
+            .refine(
+                (value) => ironbroProfileTextLength(value) >= privateSignalSetConstraints.name.minLength,
+                'Name is too short',
+            )
+            .refine(
+                (value) => ironbroProfileTextLength(value) <= privateSignalSetConstraints.name.maxLength,
+                'Name is too long',
+            )
+            .regex(safeDisplayNamePattern)
+            .describe('Private set name.'),
         description: z
             .string()
             .trim()
-            .min(1)
-            .max(500)
+            .refine(
+                (value) => ironbroProfileTextLength(value) >= privateSignalSetConstraints.description.minLength,
+                'Description is too short',
+            )
+            .refine(
+                (value) => ironbroProfileTextLength(value) <= privateSignalSetConstraints.description.maxLength,
+                'Description is too long',
+            )
             .regex(safeDisplayNamePattern)
             .nullable()
             .optional()
             .describe('Private optional description; null clears.'),
         signalIds: z
-            .array(z.string().trim().min(1).max(128))
+            .array(z.uuid())
             .max(2000)
             .describe('Complete membership of existing published signal IDs. Duplicate or unknown IDs are rejected.'),
     })

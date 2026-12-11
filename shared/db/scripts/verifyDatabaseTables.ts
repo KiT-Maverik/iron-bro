@@ -77,6 +77,88 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         throw new Error('Incomplete News schema (apply migrateNews.sql): ' +
             newsReadiness.rows.map((row) => row.missing).join(', '));
 
+    const retiredSetTables = ['private_signal_sets', 'private_signal_set_members', 'signal_set_statistics'].filter(
+        (table) => present.has(table),
+    );
+    if (retiredSetTables.length) {
+        throw new Error(
+            'Legacy Signal Set tables remain: ' +
+                retiredSetTables.join(', ') +
+                '. Apply migrateOwnedCommunitySignalSets.sql before deployment',
+        );
+    }
+
+    const ownedSetModel = await client.query<{ missing: string }>(`
+        WITH columns(name, must_be_not_null) AS (
+            VALUES ('owner_user_id', false), ('visibility', true),
+                   ('revision', true), ('created_at', true), ('updated_at', true)
+        ), required_checks(name) AS (
+            VALUES ('signal_sets_owned_community_valid'),
+                   ('signal_sets_private_owner_valid'),
+                   ('signal_sets_visibility_valid'),
+                   ('signal_sets_revision_positive')
+        )
+        SELECT 'column:' || c.name AS missing FROM columns AS c
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_attribute AS a
+            JOIN pg_catalog.pg_class AS t ON a.attrelid = t.oid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = 'signal_sets' AND a.attname = c.name
+              AND a.attnum > 0 AND NOT a.attisdropped
+              AND (NOT c.must_be_not_null OR a.attnotnull)
+        )
+        UNION ALL
+        SELECT 'check:' || r.name AS missing FROM required_checks AS r
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_constraint AS c
+            JOIN pg_catalog.pg_class AS t ON c.conrelid = t.oid
+            WHERE t.relnamespace = current_schema()::regnamespace
+              AND t.relname = 'signal_sets' AND c.conname = r.name
+              AND c.contype = 'c' AND c.convalidated
+        )
+    `);
+    if (ownedSetModel.rows.length) {
+        throw new Error(
+            'Incomplete consolidated Signal Set model: ' +
+                ownedSetModel.rows.map((row) => row.missing).join(', ') +
+                '. Apply migrateOwnedCommunitySignalSets.sql before deployment',
+        );
+    }
+
+    const profileSetModel = await client.query<{
+        canonical_link: boolean;
+        owner_guard: boolean;
+        privatization_guard: boolean;
+    }>(`
+        SELECT
+            EXISTS (
+                SELECT 1 FROM pg_attribute
+                WHERE attrelid = 'review_profile_sets'::regclass AND attname = 'set_id'
+                  AND attnotnull AND NOT attisdropped
+            ) AND NOT EXISTS (
+                SELECT 1 FROM pg_attribute
+                WHERE attrelid = 'review_profile_sets'::regclass
+                  AND attname IN ('private_set_id', 'public_set_id')
+                  AND NOT attisdropped
+            ) AS canonical_link,
+            EXISTS (
+                SELECT 1 FROM pg_trigger
+                WHERE tgrelid = 'review_profile_sets'::regclass
+                  AND tgname = 'review_profile_sets_owner_guard' AND tgenabled <> 'D'
+            ) AS owner_guard,
+            EXISTS (
+                SELECT 1 FROM pg_trigger
+                WHERE tgrelid = 'signal_sets'::regclass
+                  AND tgname = 'signal_sets_private_profile_links_guard' AND tgenabled <> 'D'
+            ) AS privatization_guard
+    `);
+    if (!Object.values(profileSetModel.rows[0] ?? {}).every(Boolean)) {
+        throw new Error(
+            'Incomplete Review Profile / Signal Set ownership protection: ' +
+                'run installOwnedSignalSetProfileGuards.sql on the consolidated schema',
+        );
+    }
+
     // Application-generated Drizzle tables do not install composite constraints
     // or the parent guard: validate the explicit SQL migration separately.
     const discussionsReady = await client.query<{

@@ -6,6 +6,7 @@ import {
     Signals_Table,
     SignalStatistics_Table,
     SignalSetMembers_Table,
+    SignalSets_Table,
 } from '@iron-bro/db/restricted';
 import {
     GetSignal_Input_Schema,
@@ -74,8 +75,10 @@ export async function listPublishedSignals(
     if (input.setId)
         predicates.push(sql`EXISTS (
     SELECT 1 FROM ${SignalSetMembers_Table}
+    INNER JOIN ${SignalSets_Table} ON ${SignalSets_Table.id} = ${SignalSetMembers_Table.setId}
     WHERE ${SignalSetMembers_Table.signalId} = ${Signals_Table.id}
     AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
+    AND ${SignalSets_Table.visibility} = 'public'
   )`);
 
     // Signals enter the public catalog on insertion. Initial revision backfills

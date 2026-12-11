@@ -24,8 +24,6 @@ export type { SignalSource_Select, SignalSource_Insert } from './signalSource.ta
 export type { SignalPublicationProposal_Select } from './signalPublicationProposal.table';
 export type { SignalProposalSource_Select, SignalProposalSource_Insert } from './signalProposalSource.table';
 
-export type { PrivateSignalSet_Select, PrivateSignalSet_Insert } from './privateSignalSet.table';
-
 export type { ReviewCiToken_Select, ReviewCiToken_Insert } from './reviewCiToken.table';
 
 export type { PlatformFeedback_Select, PlatformFeedback_Insert } from './platformFeedback.table';
@@ -46,5 +44,4 @@ export type { HumanStepup_Select } from './agentIdentity.table';
 export type { IronbroSafeguardPolicy_Select, IronbroSafeguardPolicy_Insert } from './ironbroSafeguardPolicy.table';
 
 export type { AnonymousReviewCheck_Select, AnonymousReviewCheck_Insert } from './reviewAnonymization.table';
-
 export type { News_Select } from './news.table';

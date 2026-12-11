@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect } from 'react';
-import Link from 'next/link';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useListSignalSets } from '@iron-bro/api-hooks/endpoints/visitor';
@@ -9,31 +8,14 @@ import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import type { SignalSetDirectoryFilters } from './setTypes';
 import { EmptyState } from '../_components/EmptyState';
 import { SignalPagination } from '../signals/_components/SignalPagination';
-import { CardMetrics } from '../signals/_components/CardMetrics';
-import { categoryLabel, areaLabel } from '../signals/_utils/categoryLabel';
 import styles from '../signals/signals.module.css';
-import setStyles from './sets.module.css';
+import { SignalSetCard } from './SignalSetCard';
 
 type Props = {
     page: number;
     pageSize: PaginationPageSize;
     filters: SignalSetDirectoryFilters;
 };
-
-function CoverageFacet({ label, values }: { label: string; values: readonly string[] }) {
-    if (!values.length) return null;
-    return (
-        <div className={setStyles.facet} role="group" aria-label={label}>
-            <div className={setStyles.facetTags} title={values.join(', ')}>
-                {values.map((value) => (
-                    <span className={setStyles.tag} key={value}>
-                        {value}
-                    </span>
-                ))}
-            </div>
-        </div>
-    );
-}
 
 /** Bounded directory: the URL controls pages and each card links to its set detail. */
 export function SignalSetsList({ page, pageSize, filters }: Props) {
@@ -98,26 +80,7 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
         <section aria-label="Published signal sets" aria-busy={query.isFetching}>
             <div className={styles.signalList}>
                 {sets.map((set) => (
-                    <article className={[styles.signalCard, setStyles.card].join(' ')} key={set.id}>
-                        <Link
-                            className={styles.cardPrimaryLink}
-                            href={'/sets/' + encodeURIComponent(set.slug)}
-                            aria-label={'Explore signal set: ' + set.name}
-                        />
-                        <div className={setStyles.cardHeader}>
-                            <h3>{set.name}</h3>
-                            <CardMetrics
-                                performance={set.performance}
-                                signalCount={set.signalCount}
-                                signalCountHref={'/sets/' + encodeURIComponent(set.slug)}
-                            />
-                        </div>
-                        <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
-                        <div className={setStyles.coverage}>
-                            <CoverageFacet label="Categories" values={set.categories.map(categoryLabel)} />
-                            <CoverageFacet label="Review areas" values={set.areas.map(areaLabel)} />
-                        </div>
-                    </article>
+                    <SignalSetCard key={set.id} set={set} href={'/sets/' + encodeURIComponent(set.slug)} />
                 ))}
             </div>
             {totalPages !== null && totalCount !== null && totalCount > 0 && (

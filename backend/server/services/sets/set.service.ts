@@ -71,6 +71,8 @@ function setFilterPredicates(input: SetFilters, allowMultipleValues = true): SQL
               AND ${and(...signalPredicates)}
         )`);
     }
+    // Owner-private collections must never appear in the public catalog.
+    predicates.push(eq(SignalSets_Table.visibility, 'public'));
     return predicates;
 }
 
@@ -109,8 +111,11 @@ export async function listSignalSets(
 ): Promise<ListSignalSets_Output> {
     const { limit, page = 1, sortBy, sortOrder, ...filters } = ListSignalSets_Input_Schema.parse(input);
     const predicates = setFilterPredicates(filters);
+    // A set can switch Public -> Private concurrently with member edits.
+    // Directory rows, facets and totals must all describe one MVCC snapshot.
+    return database.transaction(async (tx) => {
     const [sets, total] = await Promise.all([
-        database
+        tx
             .select({
                 id: SignalSets_Table.id,
                 slug: SignalSets_Table.slug,
@@ -141,14 +146,14 @@ export async function listSignalSets(
             .orderBy(...setDirectoryOrder(sortBy, sortOrder))
             .limit(limit)
             .offset((page - 1) * limit),
-        database
+        tx
             .select({ value: count() })
             .from(SignalSets_Table)
             .where(and(...predicates)),
     ]);
     if (!sets.length) return { sets: [], totalCount: total[0]?.value ?? 0 };
 
-    const members = await database
+    const members = await tx
         .select({
             setId: SignalSetMembers_Table.setId,
             category: Signals_Table.category,
@@ -190,6 +195,7 @@ export async function listSignalSets(
         ),
         totalCount: total[0]?.value ?? 0,
     };
+    }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }
 
 /** Unpaginated MCP directory uses the exact same SQL filter semantics. */

@@ -239,21 +239,14 @@ jobs:
               run: |
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
-                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateIronbroOwnership.sql
-                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewProfileGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installDeliveryOwnershipGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalComments.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewAnonymization.sql
+                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewProfileGuards.sql
+                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installOwnedSignalSetProfileGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
-            - name: Exercise Review Profile relational upgrade on separate disposable PostgreSQL
-              run: bash scripts/ci/test-review-profile-upgrade.sh
-
-            - name: Smoke-test additive News migration on populated disposable PostgreSQL
-              if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')
-              run: bash scripts/ci/test-news-upgrade.sh
-
             - name: Regression-test populated API key label and Superuser scope migration
               run: bash scripts/ci/test-api-key-labels-upgrade.sh
 
@@ -261,6 +254,12 @@ jobs:
               run: npm run -w @iron-bro/db db:verify
             - name: Verify backend startup after fresh privacy schema
               run: npm exec -- tsx backend/server/scripts/verifyDbStartup.ts
+            - name: Exercise Review Profile relational upgrade on separate disposable PostgreSQL
+              run: bash scripts/ci/test-review-profile-upgrade.sh
+            - name: Smoke-test additive News migration on populated disposable PostgreSQL
+              if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')
+              run: bash scripts/ci/test-news-upgrade.sh
+
             - name: Test reporter privacy expand/contract on disposable populated PostgreSQL
               run: REPORTER_IDENTITY_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:reporter-identity
             - name: Regression-test actual minimal Books migration against UUID relationships
@@ -271,6 +270,9 @@ jobs:
               run: CONSENSUS_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" node --test shared/db/scripts/testAgentVerdictConsensusMigration.mjs
             - name: Verify prelaunch cleanup refuses historical data and preserves catalog on disposable PostgreSQL
               run: bash scripts/ci/test-prelaunch-contract.sh
+
+            - name: Rehearse populated Signal Set consolidation, rollback and privacy checks
+              run: bash scripts/ci/test-owned-signal-sets-upgrade.sh
 
             - name: Verify catalog-safe legacy registration removal and fail-closed guards
               run: bash scripts/ci/test-registration-catalog-upgrade.sh
@@ -339,3 +341,75 @@ jobs:
             - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
               run: bash scripts/ci/test-thresholds-upgrade.sh
+
+    signal-set-integration:
+        name: Signal Set PostgreSQL integration
+        # Opt-in, isolated database verification on the PR that owns this migration.
+        if: >-
+            github.event_name == 'pull_request' &&
+            github.event.pull_request.draft == false &&
+            contains(github.event.pull_request.body, '<!-- ci:postgres -->')
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: iron_bro_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d iron_bro_test"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            CI: 'true'
+            DATABASE_URL: postgres://postgres:postgres@localhost:5432/iron_bro_test
+            PGPASSWORD: postgres
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Install dependencies
+              run: npm ci --no-audit --no-fund
+            - name: Build shared dependencies
+              run: npm run app:build:dependencies
+            - name: Initialize fresh DB schema
+              run: npm run -w @iron-bro/db db:push -- --force
+            - name: Install guards and revision schema for Signal Sets
+              run: |
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installDeliveryOwnershipGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalComments.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewAnonymization.sql
+                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewProfileGuards.sql
+                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installOwnedSignalSetProfileGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
+            - name: Validate consolidated schema
+              run: npm run -w @iron-bro/db db:verify
+            - name: Rehearse populated Signal Set migration and rollback
+              run: bash scripts/ci/test-owned-signal-sets-upgrade.sh
+            - name: Regress historical Review Profile relational upgrade on disposable PostgreSQL
+              run: bash scripts/ci/test-review-profile-upgrade.sh
+            - name: Verify private/public ownership and membership against PostgreSQL
+              run: npm exec -- tsx --test backend/server/services/mcp/ownedSignalSets.postgres.integration.ts
+            - name: Initialize isolated anonymization ledger for frozen review integration
+              run: |
+                  createdb -h localhost -U postgres iron_bro_anonymization_ci
+                  psql "postgres://postgres:postgres@localhost:5432/iron_bro_anonymization_ci" -v ON_ERROR_STOP=1 -f shared/db/scripts/createIndependentAnonymizationLedger.sql
+            - name: Verify plural Review Profile and frozen review selection against PostgreSQL
+              env:
+                  IRON_BRO_ANONYMIZATION_ENABLED: '1'
+                  IRON_BRO_ANONYMIZATION_LEDGER_URL: postgres://postgres:postgres@localhost:5432/iron_bro_anonymization_ci
+                  IRON_BRO_ANONYMIZATION_HMAC_KEY: ephemeral-ci-anonymization-hmac-secret-at-least-32
+              run: npm exec -- tsx --test backend/server/services/mcp/frozenReviewSelection.postgres.integration.ts

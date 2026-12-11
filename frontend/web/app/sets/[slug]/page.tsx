@@ -4,6 +4,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
 import { SiteFooter, SiteHeader } from '../../_components/SiteChrome';
+import { getNavigationIdentity } from '../../_components/navigationSession.server';
 import { resolveCatalogFilters, resolveCatalogPagination } from '../../signals/_utils/catalog';
 import { SignalSetDetail } from '../SignalSetDetail';
 import { loadSet, serverCatalogListOptions } from '../../../seo/serverCatalog';
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SetDetailsPage({ params, searchParams }: Props) {
-    const [{ slug }, query] = await Promise.all([params, searchParams]);
+    const [{ slug }, query, identity] = await Promise.all([params, searchParams, getNavigationIdentity()]);
 
     // The public route uses the editorial slug; membership and analytics use the UUID.
     const set = await loadSet(slug);
@@ -64,7 +65,12 @@ export default async function SetDetailsPage({ params, searchParams }: Props) {
     await queryClient.prefetchQuery(publicQueryOptions.signals(listInput, serverCatalogListOptions));
     const detail = (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <SignalSetDetail setId={setId} filters={filters} pagination={pagination} />
+            <SignalSetDetail
+                setId={setId}
+                filters={filters}
+                pagination={pagination}
+                canAddToSet={identity === 'human'}
+            />
         </HydrationBoundary>
     );
     return (

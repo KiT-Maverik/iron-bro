@@ -21,5 +21,5 @@ test('sources are a single canonical book/article/repository entity with only th
     assert.equal(Sources_Table.affiliations.notNull, true);
     assert.equal(Sources_Table.id.hasDefault, true);
     assert.equal(SignalSets_Table.sourceId.getSQLType(), 'uuid');
-    assert.equal(getTableConfig(SignalSets_Table).foreignKeys.length, 1);
+    assert.equal(getTableConfig(SignalSets_Table).foreignKeys.length, 2);
 });

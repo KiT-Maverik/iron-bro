@@ -21,10 +21,12 @@ export function SignalSetDetail({
     setId,
     filters,
     pagination,
+    canAddToSet = false,
 }: {
     setId: string;
     filters: CatalogFilters;
     pagination: CatalogPagination;
+    canAddToSet?: boolean;
 }) {
     const [tab, setTab] = useState<SetTab>('signals');
     const { set, getSignalSet: query } = useGetSignalSet(setId);
@@ -98,6 +100,7 @@ export function SignalSetDetail({
                         categories={signalCategories}
                         basePath={`/sets/${encodeURIComponent(set.slug)}`}
                         selectionName={set.name}
+                        canAddToSet={canAddToSet}
                     />
                 )}
                 {tab === 'stats' && <SignalSetStats set={set} />}
