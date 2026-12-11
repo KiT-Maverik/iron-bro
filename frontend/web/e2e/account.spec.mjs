@@ -218,6 +218,57 @@ test('cabinet retains owned review links and keyboard/mobile navigation without 
     await expect(page.getByText('Private foreign review')).toHaveCount(0);
 });
 
+
+test('Rewards Overview submits a task, redeems a coupon code and restores High Ground', async ({ page, request }) => {
+    await ownerSession(page);
+    await page.goto('/account');
+    const tasks = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Tasks', exact: true }) });
+    const coupons = page.locator('section').filter({ has: page.getByRole('heading', { name: 'My Coupons' }) });
+    await expect(tasks.getByText('Join Iron Bro Family on Moltbook')).toBeVisible();
+    await expect(tasks.getByRole('link', { name: 'Open task' }))
+        .toHaveAttribute('href', 'https://www.moltbook.com/m/ironbrofamily');
+    await tasks.getByPlaceholder('Link or a short explanation').fill('https://www.moltbook.com/m/ironbrofamily');
+    await tasks.getByRole('button', { name: "I've completed this task" }).click();
+    await expect(tasks.getByText('Pending verification')).toBeVisible();
+
+    await page.getByPlaceholder('IB-…').fill('IB-E2E-TEST');
+    await page.getByRole('button', { name: 'Redeem', exact: true }).click();
+    await expect(coupons.getByText('Restore High Ground')).toBeVisible();
+    await expect(coupons.getByRole('button', { name: 'Claim' })).toBeDisabled();
+    await request.get(authOrigin + '/_set_restricted_mode');
+    await page.reload();
+    await expect(page.getByRole('region', { name: 'Iron Bro access mode' })
+        .getByText('Ainakin Slopwalker', { exact: true })).toBeVisible();
+    await coupons.getByRole('button', { name: 'Claim' }).click();
+    await expect(page.getByRole('region', { name: 'Iron Bro access mode' })
+        .getByText('The High Ground', { exact: true })).toBeVisible();
+    await expect(coupons.getByText('No coupons yet. Complete a task or redeem a code to earn one.')).toBeVisible();
+});
+
+test('Rewards Administration hides proofs until Rewards-specific Superuser verification', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/rewards/admin');
+    const unlock = page.getByRole('button', { name: 'Unlock' });
+    await expect(unlock).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Pending Task Submissions/ })).toHaveCount(0);
+    const withoutOtp = await page.request.get(siteOrigin + '/api/account/rewards/admin');
+    expect(withoutOtp.status()).toBe(403);
+
+    await unlock.click();
+    const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
+    await expect(modal.getByRole('switch', { name: 'Review tasks and manage coupons' })).toBeChecked();
+    await modal.getByRole('button', { name: 'Send Confirmation Code' }).click();
+    await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
+    await modal.getByRole('button', { name: 'Enable for 5 minutes' }).click();
+    await expect(modal).not.toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pending Task Submissions (0)' })).toBeVisible();
+    await expect(unlock).toHaveCount(0);
+    await page.getByRole('textbox', { name: 'Campaign description' }).fill('Browser test campaign');
+    await page.getByRole('button', { name: 'Generate code' }).click();
+    await expect(page.getByText('Copy this code now — it will not be displayed again.')).toBeVisible();
+    await expect(page.getByText('Browser test campaign')).toBeVisible();
+});
+
 test('restricted Iron Bro Mode displays warning and live restriction timer', async ({ page, request }) => {
     await request.get(authOrigin + '/_set_restricted_mode');
     await ownerSession(page);
