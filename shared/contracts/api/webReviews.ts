@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { technologyFacetKeys, safeDisplayNamePattern } from '@iron-bro/db/safe';
 import { ReviewSessionSummary_Schema } from '../mcp/reviewSessions';
 import { ContributionEntitlement_Output_Schema } from '../mcp/contributionEntitlement';
 
@@ -20,6 +21,16 @@ export const ReviewProfileSetOptions_Output_Schema = z.object({
     }).strict()),
 }).strict();
 export type ReviewProfileSetOption = z.output<typeof ReviewProfileSetOptions_Output_Schema>['sets'][number];
+
+/** Owner-authenticated, read-only suggestions from public signal technology facets. */
+export const ReviewProfileTechnologyOptions_Query_Schema = z.object({
+    facet: z.enum(technologyFacetKeys),
+    query: z.string().trim().min(3).max(64).regex(safeDisplayNamePattern),
+}).strict();
+export const ReviewProfileTechnologyOptions_Output_Schema = z.object({
+    options: z.array(z.string().min(1).max(128)).max(20),
+}).strict();
+
 
 /** Authenticated owner-only status; never includes selected signals or private report contents. */
 export const WebAccess_Output_Schema = ContributionEntitlement_Output_Schema;
