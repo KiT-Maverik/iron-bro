@@ -15,6 +15,9 @@ export const OwnedSignalSet_Schema = z
         visibility: OwnedSignalSetVisibility_Schema,
         /** User-owned Signal Sets are Community by editorial type, independent of visibility. */
         type: z.literal('community'),
+        signalCount: z.number().int().nonnegative().optional(),
+        categories: z.array(z.string()).optional(),
+        areas: z.array(z.string()).optional(),
         slug: z.string().nullable(),
         signalIds: z.array(z.uuid()).optional(),
         createdAt: z.iso.datetime(),
