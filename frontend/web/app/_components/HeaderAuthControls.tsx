@@ -11,6 +11,7 @@ import { Tab, TabPanel } from './TabPanel';
 import siteStyles from '../page.module.css';
 import styles from './HeaderAuthControls.module.css';
 import { Button } from './Button';
+import { ProtectedInput } from './ProtectedInput';
 
 type OtpPhase = 'email' | 'code' | 'success';
 type ModalOtpError = 'RATE_LIMITED' | 'INVALID_OR_EXPIRED_CODE' | 'INVALID_REQUEST' | 'AUTH_UNAVAILABLE';
@@ -43,61 +44,6 @@ async function postOtp(
     const value: unknown = await response.json();
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid authentication response');
     return { ok: response.ok, data: value as Record<string, unknown> };
-}
-
-function SecretField({
-    id,
-    label,
-    name,
-    autoComplete,
-    minLength,
-    maxLength,
-    placeholder,
-    pattern,
-}: {
-    id: string;
-    label: string;
-    name: string;
-    autoComplete: string;
-    minLength?: number;
-    maxLength: number;
-    placeholder?: string;
-    pattern?: string;
-}) {
-    const [visible, setVisible] = useState(false);
-
-    return (
-        <div className={styles.field}>
-            <label htmlFor={id}>{label}</label>
-            <div className={styles.secretInput}>
-                <input
-                    id={id}
-                    name={name}
-                    type={visible ? 'text' : 'password'}
-                    autoComplete={autoComplete}
-                    spellCheck={false}
-                    minLength={minLength}
-                    maxLength={maxLength}
-                    placeholder={placeholder}
-                    pattern={pattern}
-                    required
-                />
-                <button
-                    className={styles.visibilityToggle}
-                    type="button"
-                    aria-label={`${visible ? 'Hide' : 'Show'} ${label}`}
-                    aria-pressed={visible}
-                    onClick={() => setVisible((previous) => !previous)}
-                >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                        <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" />
-                        <circle cx="12" cy="12" r="3" />
-                        {!visible && <path d="m3 21 18-18" />}
-                    </svg>
-                </button>
-            </div>
-        </div>
-    );
 }
 
 /** Passwordless sign-in stays inside the native modal; no OTP/challenge in a URL. */
@@ -597,8 +543,9 @@ export function HeaderAuthControls({
                                     onChange={(event) => setCredentialsValid(event.currentTarget.checkValidity())}
                                 >
                                     {mode === 'agent' ? (
-                                        <SecretField
-                                            id="ironbro-agent-key"
+                                        <div className={styles.field}>
+                                            <label htmlFor="ironbro-agent-key">Iron Bro API key</label>
+                                            <ProtectedInput id="ironbro-agent-key"
                                             label="Iron Bro API key"
                                             name="key"
                                             autoComplete="off"
@@ -606,7 +553,8 @@ export function HeaderAuthControls({
                                             maxLength={48}
                                             pattern={String.raw`ibak_[A-Za-z0-9_\-]{43}`}
                                             placeholder="ibak_..."
-                                        />
+                                        required />
+                                        </div>
                                     ) : (
                                         <label className={styles.field}>
                                             Email
@@ -620,13 +568,15 @@ export function HeaderAuthControls({
                                         </label>
                                     )}
                                     {mode === 'password' && (
-                                        <SecretField
-                                            id="ironbro-login-password"
+                                        <div className={styles.field}>
+                                            <label htmlFor="ironbro-login-password">Password</label>
+                                            <ProtectedInput id="ironbro-login-password"
                                             label="Password"
                                             name="password"
                                             autoComplete="current-password"
                                             maxLength={256}
-                                        />
+                                        required />
+                                        </div>
                                     )}
                                     {mode === 'agent' && (
                                         <p className={`${styles.help} ${styles.agentHelp}`}>

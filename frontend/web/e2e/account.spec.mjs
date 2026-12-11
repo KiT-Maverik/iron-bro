@@ -190,6 +190,14 @@ test('password can be set and changed using the old password, but never removed'
     await page.getByRole('button', { name: 'Save new password' }).click();
     await expect(page.getByRole('heading', { name: 'Change password' })).toBeVisible();
     await expect(page.getByLabel('Old password')).toBeVisible();
+    for (const label of ['Old password', 'New password', 'Confirm new password']) {
+        const input = page.getByLabel(label, { exact: true });
+        await expect(input).toHaveAttribute('type', 'password');
+        await page.getByRole('button', { name: 'Show ' + label, exact: true }).click();
+        await expect(input).toHaveAttribute('type', 'text');
+        await page.getByRole('button', { name: 'Hide ' + label, exact: true }).click();
+        await expect(input).toHaveAttribute('type', 'password');
+    }
     await confirmEmail(page, ['password:change']);
     await page.getByLabel('Old password').fill('incorrect');
     await page.getByLabel('New password', { exact: true }).fill('A changed password 2026!');

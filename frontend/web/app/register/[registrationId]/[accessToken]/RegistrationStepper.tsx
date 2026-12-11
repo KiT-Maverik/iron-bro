@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from '../../registration.module.css';
 import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
+import { ProtectedInput } from '../../../_components/ProtectedInput';
 import { PasswordValidator } from '../../../_components/PasswordValidator';
 import { Button } from '../../../_components/Button';
 import { ButtonLink } from '../../../_components/ButtonLink';
@@ -481,10 +482,10 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             identity.
                         </p>
                         <label htmlFor="new-password">Optional password</label>
-                        <input
+                        <ProtectedInput
                             id="new-password"
+                            label="Optional password"
                             name="newPassword"
-                            type="password"
                             autoComplete="new-password"
                             maxLength={password_Constraints.maxLength}
                             aria-describedby="registration-password-constraints"
@@ -493,10 +494,10 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                         />
                         <PasswordValidator id="registration-password-constraints" password={password} />
                         <label htmlFor="confirm-password">Confirm password</label>
-                        <input
+                        <ProtectedInput
                             id="confirm-password"
+                            label="Confirm password"
                             name="confirmPassword"
-                            type="password"
                             autoComplete="new-password"
                             maxLength={password_Constraints.maxLength}
                             value={confirm}

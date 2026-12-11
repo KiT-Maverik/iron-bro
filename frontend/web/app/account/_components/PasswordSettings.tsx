@@ -7,6 +7,7 @@ import { useSuperuserStepUp } from './useSuperuserStepUp';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
+import { ProtectedInput } from '../../_components/ProtectedInput';
 import { PasswordValidator } from '../../_components/PasswordValidator';
 import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
 
@@ -93,28 +94,28 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                     <p>{passwordEnabled ? 'Enter your current password to set a new one.' : 'No password is currently set for this account.'}</p>
                 </div>
                 {passwordEnabled && (
-                    <label className={styles.field}>
-                        Old password
-                        <input type="password" name="old-password" autoComplete="current-password"
+                    <div className={styles.field}>
+                        <label htmlFor="account-old-password">Old password</label>
+                        <ProtectedInput id="account-old-password" label="Old password" name="old-password" autoComplete="current-password"
                             value={oldPassword} maxLength={password_Constraints.maxLength} required
                             onChange={(event) => setOldPassword(event.target.value)} />
-                    </label>
+                    </div>
                 )}
-                <label className={styles.field}>
-                    New password
-                    <input type="password" name="password" autoComplete="new-password" value={password}
+                <div className={styles.field}>
+                    <label htmlFor="account-new-password">New password</label>
+                    <ProtectedInput id="account-new-password" label="New password" name="password" autoComplete="new-password" value={password}
                         maxLength={password_Constraints.maxLength} required
                         aria-describedby="new-password-constraints"
                         onChange={(event) => setPassword(event.target.value)} />
-                </label>
+                </div>
                 <PasswordValidator id="new-password-constraints" password={password} />
-                <label className={styles.field}>
-                    Confirm new password
-                    <input type="password" name="confirm-password" autoComplete="new-password" value={confirmation}
+                <div className={styles.field}>
+                    <label htmlFor="account-confirm-password">Confirm new password</label>
+                    <ProtectedInput id="account-confirm-password" label="Confirm new password" name="confirm-password" autoComplete="new-password" value={confirmation}
                         maxLength={password_Constraints.maxLength} required
                         aria-invalid={confirmation.length > 0 && !matches}
                         onChange={(event) => setConfirmation(event.target.value)} />
-                </label>
+                </div>
                 {confirmation.length > 0 && !matches && (
                     <p role="alert" className={styles.error}>Passwords do not match.</p>
                 )}
