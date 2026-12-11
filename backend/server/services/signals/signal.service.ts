@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, sql, type SQL } from 'drizzle-orm';
-import { catalogFacetKeys } from '@iron-bro/contracts/api';
+import { catalogFacetKeys, withPublicCatalogSortDefaults } from '@iron-bro/contracts/api';
 import {
     type SignalDatabase,
     Signals_Table,
@@ -36,7 +36,7 @@ export async function listPublishedSignals(
     raw: ListSignals_Input,
     database: SignalDatabase = db,
 ): Promise<PublicCatalogListSignals_Output> {
-    const input = ListSignals_Input_Schema.parse(raw);
+    const input = ListSignals_Input_Schema.parse(withPublicCatalogSortDefaults(raw));
     const predicates: SQL[] = [];
     if (input.category) predicates.push(eq(Signals_Table.category, input.category));
     if (input.area) predicates.push(sql`${input.area} = ANY(${Signals_Table.areas})`);

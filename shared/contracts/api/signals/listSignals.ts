@@ -35,6 +35,16 @@ export const catalogSortOrders = ['asc', 'desc'] as const;
 export type CatalogSortBy = (typeof catalogSortFields)[number];
 export type CatalogSortOrder = (typeof catalogSortOrders)[number];
 
+/** Canonical newest-first default for all public visitor catalog entry points. */
+export const defaultPublicCatalogSort = { sortBy: 'publishedAt', sortOrder: 'desc' } as const;
+
+/** Preserve validation of malformed partial sorts, but default a missing pair. */
+export function withPublicCatalogSortDefaults<T extends { sortBy?: unknown; sortOrder?: unknown }>(input: T) {
+    return input.sortBy === undefined && input.sortOrder === undefined
+        ? { ...input, ...defaultPublicCatalogSort }
+        : input;
+}
+
 type CursorFilters = Partial<Record<CatalogFacetKey, string>> & {
     category?: (typeof signalCategoryCodeValues)[number];
     area?: (typeof signalConstraints.areas.items.enum)[number];

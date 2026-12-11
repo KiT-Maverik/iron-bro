@@ -155,7 +155,7 @@ test('SQL-first score sort: 3 persisted metrics, both directions, signed/tied sc
 });
 
 test('default publication ordering, exact set/facet totals, and disclosure threshold remain unchanged', async () => {
-    const initial = await listPublishedSignals({ setId, sortBy: 'publishedAt', sortOrder: 'desc', limit: 24 });
+    const initial = await listPublishedSignals({ setId, limit: 24 });
     assert.equal(initial.totalCount, fixtures.length);
     assert.deepEqual(
         initial.signals.map((s) => s.id),
