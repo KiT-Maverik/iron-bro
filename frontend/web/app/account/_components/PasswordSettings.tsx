@@ -8,7 +8,7 @@ import { SuperuserTrigger } from './SuperuserTrigger';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 import { PasswordValidator } from '../../_components/PasswordValidator';
-import { isValidNewPassword, passwordConstraints } from '@iron-bro/contracts/api';
+import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
 
 export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
     const router = useRouter();
@@ -96,14 +96,14 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                     <label className={styles.field}>
                         Old password
                         <input type="password" name="old-password" autoComplete="current-password"
-                            value={oldPassword} maxLength={256} required
+                            value={oldPassword} maxLength={password_Constraints.maxLength} required
                             onChange={(event) => setOldPassword(event.target.value)} />
                     </label>
                 )}
                 <label className={styles.field}>
                     New password
                     <input type="password" name="password" autoComplete="new-password" value={password}
-                        minLength={passwordConstraints.minLength} maxLength={passwordConstraints.maxBytes} required
+                        maxLength={password_Constraints.maxLength} required
                         aria-describedby="new-password-constraints"
                         onChange={(event) => setPassword(event.target.value)} />
                 </label>
@@ -111,7 +111,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                 <label className={styles.field}>
                     Confirm new password
                     <input type="password" name="confirm-password" autoComplete="new-password" value={confirmation}
-                        minLength={12} maxLength={256} required
+                        maxLength={password_Constraints.maxLength} required
                         aria-invalid={confirmation.length > 0 && !matches}
                         onChange={(event) => setConfirmation(event.target.value)} />
                 </label>

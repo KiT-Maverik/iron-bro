@@ -2,12 +2,12 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { argon2idAsync } from '@noble/hashes/argon2';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
-import { isValidNewPassword } from '@iron-bro/contracts/api';
+import { isValidNewPassword } from '@iron-bro/contracts/constraints';
 
 /** Validate against the same policy displayed in the browser. */
 export function validateNewPassword(password: string): void {
     if (!isValidNewPassword(password)) {
-        throw new McpHttpError(400, 'PASSWORD_WEAK', 'Use a longer, less predictable password (12–256 bytes)');
+        throw new McpHttpError(400, 'PASSWORD_WEAK', 'Password must meet all six password requirements');
     }
 }
 const options = { t: 3, m: 65536, p: 1, dkLen: 32, asyncTick: 20 };

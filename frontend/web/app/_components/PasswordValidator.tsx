@@ -1,4 +1,4 @@
-import { getPasswordConstraintStatus, passwordConstraints } from '@iron-bro/contracts/api';
+import { getPasswordConstraintStatus, password_Constraints } from '@iron-bro/contracts/constraints';
 import styles from './PasswordValidator.module.css';
 
 type PasswordValidatorProps = {
@@ -10,12 +10,12 @@ type PasswordValidatorProps = {
 export function PasswordValidator({ password, id }: PasswordValidatorProps) {
     const status = getPasswordConstraintStatus(password);
     const checks = [
-        { label: `Min ${passwordConstraints.minLength} bytes`, valid: status.minimumLength, emoji: '😎' },
-        { label: `Max ${passwordConstraints.maxBytes} bytes`, valid: status.maximumLength, emoji: '😉' },
-        { label: `Min ${passwordConstraints.minLength} characters excluding surrounding whitespace`, valid: status.trimmedLength, emoji: '🫡' },
-        { label: 'At least 1 letter (A–Z, a–z)', valid: status.letter, emoji: '😘' },
-        { label: 'At least 1 character outside A–Z / a–z (e.g. 0–9, !, @)', valid: status.nonLetter, emoji: '🤟' },
-        { label: 'Not passwordpassword, 123456789012, qwertyqwerty or ironbroironbro (any case)', valid: status.notCommon, emoji: '🙀' },
+        { label: `Minimum length: ${password_Constraints.minLength} bytes`, valid: status.minimumLength, emoji: '😎' },
+        { label: `Maximum length: ${password_Constraints.maxLength} bytes`, valid: status.maximumLength, emoji: '😉' },
+        { label: 'Uppercase letter', valid: status.uppercase, emoji: '🫡' },
+        { label: 'Lowercase letter', valid: status.lowercase, emoji: '😘' },
+        { label: 'Number', valid: status.digit, emoji: '🤟' },
+        { label: 'Special character', valid: status.specialCharacter, emoji: '🙀' },
     ];
 
     return (
