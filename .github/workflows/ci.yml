@@ -1,0 +1,262 @@
+name: CI
+
+on:
+    push:
+        branches: [develop, master]
+    pull_request:
+        branches: [develop, master, 'integration/**']
+        types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    quality:
+        name: Quality Gate
+        runs-on: ubuntu-latest
+        timeout-minutes: 35
+        env:
+            CI: 'true'
+            NEXT_TELEMETRY_DISABLED: '1'
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - name: Select quality tier
+              id: tier
+              env:
+                  EVENT_NAME: ${{ github.event_name }}
+                  IS_DRAFT: ${{ github.event.pull_request.draft }}
+                  BASE_BRANCH: ${{ github.base_ref }}
+                  REF_NAME: ${{ github.ref_name }}
+              shell: bash
+              run: |
+                  if [[ "$EVENT_NAME" == "pull_request" && "$IS_DRAFT" == "true" ]]; then
+                    echo "value=draft" >> "$GITHUB_OUTPUT"
+                    echo "Draft FastGate"
+                  elif [[ "$BASE_BRANCH" == "master" || "$REF_NAME" == "master" ]]; then
+                    echo "value=production" >> "$GITHUB_OUTPUT"
+                    echo "Production Quality"
+                  else
+                    echo "value=develop" >> "$GITHUB_OUTPUT"
+                    echo "Develop FastGate"
+                  fi
+
+            - name: Check changed-line whitespace
+              if: github.event_name == 'pull_request'
+              env:
+                  BASE_BRANCH: ${{ github.base_ref }}
+              shell: bash
+              run: git diff --check "origin/$BASE_BRANCH...HEAD"
+
+            - name: Validate workspace manifests and lockfile
+              run: node scripts/ci/validate-workspaces.mjs
+
+            - name: Set up Node.js
+              if: steps.tier.outputs.value != 'draft'
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Install locked dependencies
+              if: steps.tier.outputs.value != 'draft'
+              run: npm ci --no-audit --no-fund
+
+            # Run before build: Next.js rewrites the tracked next-env.d.ts during
+            # production compilation, which must not affect source formatting.
+            - name: Check changed-file formatting
+              if: steps.tier.outputs.value == 'production' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+              env:
+                  CI_PREVIOUS_SHA: ${{ github.event.before }}
+              run: npm run ci:format:check
+
+            - name: Build shared dependencies
+              if: steps.tier.outputs.value != 'draft'
+              run: npm run app:build:dependencies
+
+            - name: Type-check every active workspace
+              if: steps.tier.outputs.value != 'draft'
+              run: npm run code:check-types
+
+            - name: Lint every active workspace
+              if: steps.tier.outputs.value != 'draft'
+              run: npm run code:lint
+
+            - name: Backend smoke tests
+              if: steps.tier.outputs.value != 'draft'
+              run: npm run -w @iron-bro/server test:smoke
+
+            - name: Run all tests in all workspaces
+              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
+              run: npm test
+
+            - name: Build backend for production
+              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
+              run: npm run -w @iron-bro/server app:build
+
+            - name: Build frontend for production
+              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
+              run: npm run -w @iron-bro/web app:build
+            # Pinned browser runtime is isolated from npm ci's locked workspace tree.
+            - name: Verify offline viewer in real Chromium (network, XSS, size and keyboard)
+              if: steps.tier.outputs.value == 'production'
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  TEST_RUNNER="$(mktemp -d)"
+                  npm install --prefix "$TEST_RUNNER" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+                  # GitHub-hosted ubuntu-26.04 already includes Google Chrome.
+                  # Playwright 1.56 cannot install bundled Chromium on this OS.
+                  CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+                  test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
+                  CHROME_EXECUTABLE="$CHROME_EXECUTABLE" PLAYWRIGHT_ENTRY="$TEST_RUNNER/node_modules/playwright/index.js" node frontend/web/scripts/offlineViewer.browser.mjs
+
+    postgres-integration:
+        name: Review DB integration
+        # Release-only PostgreSQL verification, never production data.
+        # A catalog-preserving prelaunch contract gate replaces obsolete pre-v2 history.
+        if: >-
+            (github.event_name == 'pull_request' &&
+             (github.base_ref == 'master' ||
+              contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')) &&
+             github.event.pull_request.draft == false) ||
+            (github.event_name == 'push' && github.ref_name == 'master')
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: iron_bro_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d iron_bro_test"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            CI: 'true'
+            DATABASE_URL: postgres://postgres:postgres@localhost:5432/iron_bro_test
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Install dependencies
+              run: npm ci --no-audit --no-fund
+            - name: Build shared dependencies
+              run: npm run app:build:dependencies
+            - name: Initialize the fresh Drizzle schema in ephemeral PostgreSQL
+              run: npm run -w @iron-bro/db db:push -- --force
+            - name: Install fresh-database signal index allocation triggers
+              run: |
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateIronbroOwnership.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewProfileGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installDeliveryOwnershipGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalComments.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewAnonymization.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
+            - name: Exercise Review Profile relational upgrade on separate disposable PostgreSQL
+              run: bash scripts/ci/test-review-profile-upgrade.sh
+
+            - name: Verify complete Drizzle schema and custom triggers
+              run: npm run -w @iron-bro/db db:verify
+            - name: Verify backend startup after fresh privacy schema
+              run: npm exec -- tsx backend/server/scripts/verifyDbStartup.ts
+            - name: Test reporter privacy expand/contract on disposable populated PostgreSQL
+              run: REPORTER_IDENTITY_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:reporter-identity
+            - name: Regression-test actual minimal Books migration against UUID relationships
+              run: BOOK_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:books
+            - name: Regression-test populated Sources migration
+              run: SOURCES_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:sources
+            - name: Regression-test populated Consensus migration
+              run: CONSENSUS_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" node --test shared/db/scripts/testAgentVerdictConsensusMigration.mjs
+            - name: Verify prelaunch cleanup refuses historical data and preserves catalog on disposable PostgreSQL
+              run: bash scripts/ci/test-prelaunch-contract.sh
+
+            - name: Verify catalog-safe legacy registration removal and fail-closed guards
+              run: bash scripts/ci/test-registration-catalog-upgrade.sh
+
+            - name: Verify non-destructive 1:1 Meatbag ownership forward migration
+              run: bash scripts/ci/test-ironbro-ownership-upgrade.sh
+
+            - name: Regression-test source affiliation and citation scoring lock ordering
+              run: node shared/db/scripts/testSourceLockOrdering.mjs
+
+            - name: Initialize isolated disposable restore ledger for anonymization tests
+              run: |
+                  createdb -h localhost -U postgres iron_bro_anonymization_ci
+                  psql "postgres://postgres:postgres@localhost:5432/iron_bro_anonymization_ci" -v ON_ERROR_STOP=1 -f shared/db/scripts/createIndependentAnonymizationLedger.sql
+              env:
+                  PGPASSWORD: postgres
+
+            - name: Verify real-DB review lifecycle, concurrency and entitlements
+              env:
+                  IRON_BRO_ANONYMIZATION_ENABLED: '1'
+                  IRON_BRO_ANONYMIZATION_LEDGER_URL: postgres://postgres:postgres@localhost:5432/iron_bro_anonymization_ci
+                  IRON_BRO_ANONYMIZATION_HMAC_KEY: ephemeral-ci-anonymization-hmac-secret-at-least-32
+              run: npm run -w @iron-bro/server test:postgres
+
+            - name: Signed OAuth MCP-to-Express-to-PostgreSQL integration
+              working-directory: frontend/web
+              run: npm exec -- tsx --test ../../scripts/ci/mcp-transport.postgres.integration.ts
+
+            - name: Provision restricted DB Curator roles on disposable PostgreSQL
+              run: |
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/grants.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/access-admin-grants.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE iron_bro_curator WITH PASSWORD 'ephemeral-curator-ci'"
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER ROLE iron_bro_access_admin WITH PASSWORD 'ephemeral-admin-ci'"
+
+            - name: Regression-test curator grant reconciliation after populated upgrade
+              run: |
+                  # Simulate the legacy curator role: old identity UPDATE grants exist,
+                  # while newly added Source/Signal Set columns have no grants yet.
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "GRANT UPDATE (type, url) ON sources TO iron_bro_curator; REVOKE UPDATE (affiliations, last_reviewed_commit_sha) ON sources FROM iron_bro_curator; REVOKE UPDATE (source_id) ON signal_sets FROM iron_bro_curator;"
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v DB_CURATOR_ALLOW_NONLOCAL_DATABASE=1 -f tools/db-curator/scripts/grants.sql
+
+            - name: Test actual DB Curator mutations, atomicity and permissions
+              env:
+                  DB_CURATOR_E2E: '1'
+                  DB_CURATOR_DATABASE_URL: postgres://iron_bro_curator:ephemeral-curator-ci@127.0.0.1:5432/iron_bro_test
+                  DB_CURATOR_ACCESS_ADMIN_URL: postgres://iron_bro_access_admin:ephemeral-admin-ci@127.0.0.1:5432/iron_bro_test
+              run: npm run -w @iron-bro/db-curator test:postgres
+
+            - name: Smoke-test model provenance upgrade on populated database
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-d-model-context-taxonomy'
+              run: bash scripts/ci/test-model-provenance-upgrade.sh
+
+            - name: Smoke-test populated assignment upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-l-distributed-review-assignments'
+              run: bash scripts/ci/test-review-assignment-upgrade.sh
+
+            - name: Smoke-test populated contribution restriction upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-c-contribution-entitlement-policy'
+              run: bash scripts/ci/test-contribution-upgrade.sh
+
+            - name: Smoke-test populated report data minimization upgrade
+              if: github.base_ref == 'integration/iron-bro-2-professional-network' && github.head_ref == 'feature/iron-bro-2-a-report-data-minimization'
+              run: bash scripts/ci/test-report-minimization-upgrade.sh
+
+            - name: Smoke-test additive threshold migration from populated legacy database
+              if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
+              run: bash scripts/ci/test-thresholds-upgrade.sh

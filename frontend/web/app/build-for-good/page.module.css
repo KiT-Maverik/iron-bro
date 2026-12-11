@@ -1,0 +1,134 @@
+.main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #090e12;
+}
+
+.hero {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    padding: clamp(38px, 6vh, 78px) 0;
+}
+
+.heroHeader {
+    max-width: 1000px;
+    margin: 0;
+}
+
+.heroHeader h1 {
+    max-width: 1000px;
+    margin: 18px 0 27px;
+    font-size: clamp(43px, 7.3vw, 91px);
+    font-weight: 780;
+    line-height: 1.06;
+    letter-spacing: -0.075em;
+    text-wrap: balance;
+}
+
+.heroHeader h1 span {
+    color: #c2fa89;
+}
+
+.heroHeader > p {
+    max-width: 870px;
+    margin: 0;
+    color: #b8cabd;
+    font-size: clamp(16px, 1.65vw, 19px);
+    line-height: 1.75;
+    text-align: justify;
+    hyphens: auto;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: clamp(28px, 4vw, 44px);
+    padding-top: clamp(25px, 3vw, 36px);
+    border-top: 1px solid rgba(194, 250, 137, 0.25);
+}
+
+.contactButton,
+.questionsButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    padding: 13px 23px;
+    border: 1px solid #c2fa89;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        transform 230ms ease,
+        background-color 230ms ease,
+        box-shadow 230ms ease;
+}
+
+.contactButton {
+    background: #c2fa89;
+    color: #11210e;
+}
+
+.questionsButton {
+    background: transparent;
+    color: #c2fa89;
+}
+
+.contactButton:hover,
+.questionsButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 34px rgba(138, 211, 106, 0.14);
+}
+
+.contactButton:hover {
+    background: #dbffbb;
+}
+
+.questionsButton:hover {
+    background: rgba(194, 250, 137, 0.1);
+}
+
+.contactButton:focus-visible,
+.questionsButton:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+    .hero {
+        padding: 34px 0 46px;
+    }
+
+    .heroHeader h1 {
+        font-size: clamp(39px, 10vw, 59px);
+        overflow-wrap: break-word;
+    }
+
+    .actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .contactButton,
+    .questionsButton {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contactButton,
+    .questionsButton {
+        transition: none;
+    }
+
+    .contactButton:hover,
+    .questionsButton:hover {
+        transform: none;
+    }
+}

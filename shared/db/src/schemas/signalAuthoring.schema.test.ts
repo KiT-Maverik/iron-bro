@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+
+import { SignalAuthoring_Schema, SignalProposalAuthoring_Schema } from './signalAuthoring.schema.js';
+
+describe('signal and proposal creation contracts', () => {
+    test('supporting publications decision is mandatory; obsolete reporter field is absent', () => {
+        for (const schema of [SignalAuthoring_Schema, SignalProposalAuthoring_Schema]) {
+            const field = schema.shape.supportingPublications;
+            assert.equal(field.safeParse(undefined).success, false);
+            assert.equal(field.safeParse(null).success, true);
+            assert.equal(schema.shape.supportingPublications.safeParse([]).success, false);
+            assert.equal(
+                schema.shape.supportingPublications.safeParse(
+                    schema === SignalAuthoring_Schema
+                        ? ['00000000-0000-4000-8000-000000000044']
+                        : [{ type: 'article', title: 'Research article', url: 'https://example.org/article' }],
+                ).success,
+                true,
+            );
+        }
+    });
+
+    test('signal authoring requires explicit publication decision at full-object validation', () => {
+        const base = {
+            slug: 'noisy-ci-logs',
+            category: 'ARC',
+            areas: ['ci-cd'],
+            name: 'Noisy CI logs',
+            summary: 'Excessive CI output',
+            source: 'human',
+            problem: 'Oversized log output',
+            consequences: 'Review becomes difficult',
+            detection: 'Inspect CI logs',
+            recommendations: 'Reduce unnecessary output',
+            exceptions: 'Verbose diagnostics while debugging',
+        };
+        assert.equal(SignalAuthoring_Schema.safeParse(base).success, false);
+        assert.equal(
+            SignalAuthoring_Schema.safeParse({
+                ...base,
+                supportingPublications: null,
+            }).success,
+            true,
+        );
+        for (const forbidden of [
+            { id: '00000000-0000-4000-8000-000000000001' },
+            { index: 1 },
+            { code: 'ARC-001' },
+            { weight: 500 },
+            { rating: 4.5 },
+            { performanceScore: 22.5 },
+            { category: 'architecture' },
+        ]) {
+            assert.equal(
+                SignalAuthoring_Schema.safeParse({
+                    ...base,
+                    supportingPublications: null,
+                    ...forbidden,
+                }).success,
+                false,
+                JSON.stringify(forbidden),
+            );
+        }
+    });
+});

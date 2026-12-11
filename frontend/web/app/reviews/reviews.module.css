@@ -1,0 +1,682 @@
+.main {
+    min-height: 75vh;
+    min-width: 0;
+    padding: var(--page-content-top-gap) 0 var(--page-footer-content-gap);
+    background: #090e12;
+    color: #edf3ec;
+}
+.hint {
+    color: #acbfb1;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.nav {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+.nav a {
+    color: #c2fa89;
+    font-size: 14px;
+}
+.panel {
+    padding: 24px;
+    background: #11191e;
+    border: 1px solid #37463e;
+    border-radius: 10px;
+    margin: 0 0 16px;
+}
+.panel h2 {
+    margin-top: 0;
+    font-size: 22px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+}
+.item {
+    display: block;
+    padding: 22px;
+    border: 1px solid #34483b;
+    border-radius: 8px;
+    background: #10191b;
+    color: #edf3ec;
+    text-decoration: none;
+}
+.item:hover,
+.item:focus-visible {
+    border-color: #c2fa89;
+}
+.item strong {
+    display: block;
+    margin-bottom: 9px;
+}
+.item span,
+.item small {
+    color: #b8c9bb;
+}
+.form {
+    display: grid;
+    gap: 16px;
+    max-width: 740px;
+}
+.reviewProfileForm {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+.reviewProfileForm .field {
+    min-width: 0;
+}
+.reviewProfileForm .field [aria-invalid='true'] {
+    border-color: #dc776c;
+}
+.reviewProfileForm .field input,
+.reviewProfileForm .field textarea,
+.reviewProfileForm .field select {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+}
+.reviewProfileSubmit {
+    justify-self: center;
+    width: fit-content;
+    max-width: 100%;
+}
+.reviewProfileEditTitle {
+    margin: 0 0 14px;
+    color: #edf3ec;
+    font-size: 22px;
+}
+.reviewProfileHelpDialog {
+    box-sizing: border-box;
+    width: min(560px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    padding: clamp(20px, 3vw, 28px);
+    border: 1px solid #58745b;
+    border-radius: 12px;
+    background: #11191e;
+    color: #edf3ec;
+    box-shadow: 0 24px 80px #000c;
+}
+.reviewProfileHelpDialog h2 {
+    color: #c2fa89;
+}
+.reviewProfileHelpIntro,
+.reviewProfileHelpOutro,
+.reviewProfileHelpList {
+    font-size: 14px;
+    line-height: 1.65;
+}
+.reviewProfileHelpIntro {
+    margin: 16px 0 12px;
+    color: #c0d0c3;
+}
+.reviewProfileHelpList {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-left: 20px;
+    color: #c0d0c3;
+}
+.reviewProfileHelpList strong {
+    color: #edf3ec;
+}
+.reviewProfileHelpList code {
+    color: #c2fa89;
+}
+.reviewProfileHelpOutro {
+    margin: 16px 0 0;
+    color: #c2fa89;
+}
+.reviewProfileSection {
+    display: grid;
+    gap: 16px;
+    padding-top: 8px;
+}
+.reviewProfileSection h2 {
+    margin: 0;
+    color: #edf3ec;
+    font-size: 20px;
+}
+.reviewProfileSection > p {
+    margin: 0;
+}
+.reviewProfileSamplingFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+}
+@media (max-width: 600px) {
+    .reviewProfileSamplingFields { grid-template-columns: minmax(0, 1fr); }
+}
+.reviewProfileFields {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    gap: 16px;
+}
+.field {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    color: #ccdbcf;
+}
+.field input,
+.field textarea,
+.field select {
+    width: 100%;
+    padding: 12px 14px;
+    color: #edf3ec;
+    background: #0a1215;
+    border: 1px solid #4c6252;
+    border-radius: 5px;
+    font: inherit;
+}
+.field textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+.field :focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+.error {
+    color: #ffbca8;
+}
+.success {
+    color: #c2fa89;
+}
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 20px 0;
+}
+.stats strong {
+    display: block;
+    font-size: 32px;
+    color: #c2fa89;
+}
+.stats span {
+    display: block;
+    font-size: 12px;
+    color: #a9b9ae;
+}
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.table th,
+.table td {
+    border-bottom: 1px solid #344339;
+    text-align: left;
+    padding: 9px;
+}
+.fieldset {
+    border: 1px solid #405145;
+    padding: 18px;
+    border-radius: 8px;
+}
+.fieldset legend {
+    color: #c2fa89;
+    padding: 0 8px;
+}
+.warning {
+    border-left: 3px solid #e4bd82;
+    padding-left: 16px;
+    color: #dcccae;
+}
+@media (max-width: 600px) {
+    .main {
+        padding-top: 30px;
+    }
+    .panel {
+        padding: 16px;
+    }
+}
+
+.accessHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.accessHeader > div {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+.countdown {
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    color: #c2fa89;
+    white-space: nowrap;
+}
+.capabilities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 8px 20px;
+    margin: 0 0 18px;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.assignmentGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 14px;
+    min-width: 0;
+}
+.assignmentCard {
+    min-width: 0;
+    padding: 18px;
+    background: #0a1215;
+    border: 1px solid #405145;
+    border-radius: 8px;
+}
+.assignmentCard h4 {
+    margin: 0 0 10px;
+    color: #edf3ec;
+    overflow-wrap: anywhere;
+}
+.assignmentPrompt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 13px;
+}
+.assignmentPrompt label {
+    color: #c2fa89;
+}
+.assignmentPrompt textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 110px;
+    padding: 10px;
+    color: #edf3ec;
+    background: #11191e;
+    border: 1px solid #58745b;
+    border-radius: 5px;
+    resize: vertical;
+    overflow-wrap: anywhere;
+    font: inherit;
+    line-height: 1.6;
+}
+.assignmentPrompt textarea:focus-visible,
+.assignmentPrompt button:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+@media (max-width: 600px) {
+    .accessHeader > :global(button),
+    .assignmentPrompt > :global(button) {
+        width: 100%;
+    }
+    .assignmentCard {
+        padding: 14px;
+    }
+    .stats {
+        gap: 16px;
+    }
+}
+
+/* Independent human consent: native dialog provides focus trapping and Escape. */
+.consentDialog {
+    color: #edf3ec;
+    background: #10191c;
+    border: 1px solid #8dad81;
+    box-shadow: 0 24px 80px #000c;
+    border-radius: 12px;
+    width: min(92vw, 600px);
+    max-height: min(85dvh, 740px);
+    overflow: auto;
+    padding: clamp(18px, 4vw, 32px);
+}
+.consentDialog::backdrop {
+    background: #000c;
+    backdrop-filter: blur(5px);
+}
+.consentDialog h2 {
+    color: #c2fa89;
+    font-size: clamp(24px, 4vw, 36px);
+    margin: 0 0 16px;
+}
+.consentDialog p {
+    line-height: 1.65;
+}
+.consentDialog .actions {
+    margin-top: 22px;
+}
+.consentDialog :global(button) {
+    white-space: normal;
+    text-align: center;
+}
+.hoodedRobot {
+    width: min(220px, 60vw);
+    margin: 0 auto 18px;
+    color: #c2fa89;
+}
+.hoodedRobot svg {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 7px #81da6180);
+}
+.identityField {
+    display: grid;
+    gap: 8px;
+    margin-block: 14px;
+}
+.identityField label:last-child,
+.selectionItem {
+    font-size: 13px;
+    color: #c9d9ca;
+    line-height: 1.5;
+}
+.selectionList {
+    display: grid;
+    gap: 8px;
+    max-height: min(50vh, 480px);
+    overflow-y: auto;
+}
+.selectionItem {
+    display: flex;
+    align-items: start;
+    gap: 12px;
+    border: 1px solid #394e40;
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+}
+.selectionItem:focus-within,
+.selectionItem:hover {
+    border-color: #c2fa89;
+}
+.selectionItem input {
+    margin-top: 5px;
+    accent-color: #c2fa89;
+    min-width: 18px;
+    min-height: 18px;
+}
+.selectionItem strong,
+.selectionItem small {
+    display: block;
+}
+.selectionItem small {
+    word-break: break-all;
+    color: #b8c9bb;
+    margin-top: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .consentDialog,
+    .consentDialog::backdrop {
+        animation: none;
+        transition: none;
+    }
+}
+
+.field input[type='checkbox'] {
+    width: auto;
+    padding: 0;
+    margin: 0 8px 0 0;
+    accent-color: #c2fa89;
+}
+
+/* Two switches per row on desktop, preserving the shared Superuser switch styling. */
+.safeguardGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+.safeguardHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.safeguardHeading h2 {
+    margin: 0;
+}
+.safeguardActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: auto;
+}
+.safeguardHeading button {
+    flex-shrink: 0;
+}
+.safeguardLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+.safeguardGrid > label {
+    box-sizing: border-box;
+    min-width: 0;
+    height: 100%;
+}
+@media (max-width: 640px) {
+    .safeguardGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Retention settings share a compact title row with their editable delay. */
+.retentionHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.retentionHeading h2 {
+    margin: 0;
+}
+.retentionControls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.retentionSelect {
+    max-width: 100%;
+    min-width: 155px;
+    padding: 10px 12px;
+    border: 1px solid #4c6252;
+    border-radius: 6px;
+    background: #0a1215;
+    color: #edf3ec;
+    font: inherit;
+    font-size: 14px;
+}
+.retentionSelect:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+.retentionNote {
+    margin: 18px 0 0;
+    color: #a9b9ae;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.retentionUpcoming {
+    margin-top: 16px;
+    font-size: 13px;
+}
+.retentionUpcoming h3 {
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+@media (max-width: 640px) {
+    .retentionControls {
+        width: 100%;
+    }
+    .retentionSelect {
+        flex: 1 1 150px;
+    }
+}
+
+.retentionPreviewNotice {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border: 1px solid #53645a;
+    border-radius: 6px;
+    background: #0a1215;
+    color: #c2fa89;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+
+/* Review Profile chips and searchable multiselects share the existing dark field theme. */
+.reviewProfileMultiField {
+    position: relative;
+    min-width: 0;
+}
+.reviewProfileMultiControl {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 8px;
+    min-height: 44px;
+    background: #0a1215;
+    border: 1px solid #4c6252;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.reviewProfileMultiControl:has(.reviewProfileMultiToggle:focus-visible) {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.reviewProfileChips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+.reviewProfileChip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    border: 1px solid #557957;
+    border-radius: 6px;
+    color: #e4f5dc;
+    background: #213528;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.reviewProfileChip > span:first-child {
+    padding: 5px 8px;
+}
+.reviewProfileChipDivider {
+    align-self: stretch;
+    border-left: 1px solid #557957;
+}
+.reviewProfileChip button {
+    display: inline-grid;
+    place-items: center;
+    min-width: 28px;
+    min-height: 28px;
+    border: 0;
+    color: #d2efc4;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 18px;
+}
+.reviewProfileChip button:hover {
+    background: #395841;
+}
+.reviewProfileChip button:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: -2px;
+    border-radius: 3px;
+}
+.reviewProfileMultiToggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 32px;
+    border: 0;
+    padding: 4px 8px;
+    background: transparent;
+    color: #b6c8bb;
+    cursor: pointer;
+    font: inherit;
+}
+.reviewProfileMultiToggle:hover {
+    color: #c2fa89;
+}
+.reviewProfileMultiMenu {
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #58745b;
+    border-radius: 8px;
+    background: #11191e;
+    box-shadow: 0 16px 42px #000a;
+}
+.reviewProfileMultiMenu input[type='search'] {
+    box-sizing: border-box;
+    width: 100%;
+}
+.reviewProfileMultiOptions {
+    display: grid;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.reviewProfileMultiOption {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 9px;
+    border-radius: 5px;
+    color: #edf3ec;
+    cursor: pointer;
+}
+.reviewProfileMultiOption:hover,
+.reviewProfileMultiOption:focus-within {
+    background: #213528;
+}
+.reviewProfileMultiOption input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: #c2fa89;
+}
+.reviewProfileMultiOption small {
+    display: block;
+    margin-top: 2px;
+    color: #a8bbaa;
+}

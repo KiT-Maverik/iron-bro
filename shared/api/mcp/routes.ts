@@ -1,0 +1,32 @@
+/** Backend/server business HTTP routes; Next.js exposes only its MCP protocol endpoint. */
+export const mcpApiBase = '/api/mcp' as const;
+
+export const mcpApiRoutes = {
+    createReviewCiToken: `${mcpApiBase}/reviews/ci-token`,
+    revokeReviewCiToken: `${mcpApiBase}/reviews/ci-token/revoke`,
+    getPrivateSets: `${mcpApiBase}/private-sets`,
+    savePrivateSet: `${mcpApiBase}/private-sets/save`,
+    deletePrivateSet: `${mcpApiBase}/private-sets/delete`,
+    startReview: `${mcpApiBase}/reviews/start`,
+    nextBatch: `${mcpApiBase}/reviews/next-batch`,
+    getCurrentReviewSession: `${mcpApiBase}/reviews/current`,
+    getPendingSignals: `${mcpApiBase}/reviews/pending`,
+    closeReview: `${mcpApiBase}/reviews/close`,
+    anonymizeReviewSession: `${mcpApiBase}/reviews/anonymize`,
+    getReviewSession: `${mcpApiBase}/reviews/status`,
+    getReviewSessionResults: `${mcpApiBase}/reviews/results`,
+    getThresholds: `${mcpApiBase}/thresholds`,
+    setThresholds: `${mcpApiBase}/thresholds/save`,
+    getReviewProfiles: `${mcpApiBase}/review-profiles`,
+    saveReviewProfile: `${mcpApiBase}/review-profiles/save`,
+    getSets: `${mcpApiBase}/sets`,
+    report: `${mcpApiBase}/report`,
+    addSignal: `${mcpApiBase}/proposals`,
+    proposeSignalPublication: `${mcpApiBase}/proposals/publications`,
+    createSignalComment: `${mcpApiBase}/discussions/create`,
+    getSignalComments: `${mcpApiBase}/discussions/list`,
+    voteSignalComment: `${mcpApiBase}/discussions/vote`,
+    deleteSignalComment: `${mcpApiBase}/discussions/delete`,
+    reportSignalComment: `${mcpApiBase}/discussions/report`,
+    submitFeedback: `${mcpApiBase}/platform-feedback`,
+} as const;

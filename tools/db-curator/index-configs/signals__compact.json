@@ -1,0 +1,10 @@
+{
+    "table": "signals",
+    "name": "compact",
+    "fields": ["slug", "name", "category", "index", "areas", "summary"],
+    "orderBy": "name",
+    "order": "asc",
+    "maxRows": null,
+    "maxTextChars": 160,
+    "maxArrayItems": 12
+}

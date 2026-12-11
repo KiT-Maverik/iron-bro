@@ -1,0 +1,73 @@
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(var(--tabs-count), minmax(0, 1fr));
+    position: relative;
+    width: 100%;
+    border: 1px solid #354b40;
+    background: #101a1c;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.tab {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    min-height: 76px;
+    border: 0;
+    border-right: 1px solid rgba(211, 230, 216, 0.09);
+    border-radius: 0;
+    background: transparent;
+    color: #a8b6ab;
+    cursor: pointer;
+    font:
+        700 14px/1.4 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    letter-spacing: 0.04em;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+.tab:last-of-type {
+    border-right: 0;
+}
+.tab:hover:not(:disabled) {
+    background: rgba(194, 250, 137, 0.08);
+    color: #f1ffe6;
+}
+.tab[aria-selected='true'] {
+    color: #c2fa89;
+    background: rgba(194, 250, 137, 0.045);
+}
+.tab:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.tab:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: -3px;
+}
+.indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: calc(100% / var(--tabs-count));
+    height: 3px;
+    background: #c2fa89;
+    pointer-events: none;
+    transform: translateX(calc(var(--active-index) * 100%));
+    transition: transform 230ms ease;
+}
+@media (max-width: 800px) {
+    .tab {
+        min-height: 60px;
+        font-size: 12px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tab,
+    .indicator {
+        transition: none;
+    }
+}

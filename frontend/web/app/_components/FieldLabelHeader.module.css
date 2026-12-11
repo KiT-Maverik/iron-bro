@@ -1,0 +1,27 @@
+.header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 600;
+}
+
+.heading {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 0.35em;
+}
+
+.error {
+    font-weight: 500;
+}
+
+.invalid {
+    color: #ff9b94;
+}
+
+.required {
+    color: #ffbca8;
+}

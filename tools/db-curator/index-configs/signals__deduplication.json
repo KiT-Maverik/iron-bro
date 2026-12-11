@@ -1,0 +1,21 @@
+{
+    "table": "signals",
+    "name": "deduplication",
+    "fields": [
+        "slug",
+        "name",
+        "category",
+        "index",
+        "areas",
+        "summary",
+        "problem",
+        "consequences",
+        "languages",
+        "frameworks"
+    ],
+    "orderBy": "category",
+    "order": "asc",
+    "maxRows": null,
+    "maxTextChars": 650,
+    "maxArrayItems": 24
+}

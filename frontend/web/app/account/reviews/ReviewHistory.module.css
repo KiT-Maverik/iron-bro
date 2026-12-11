@@ -1,0 +1,85 @@
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    color: #d5e3d7;
+    font-size: 13px;
+}
+.statusControls {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+}
+.sortControls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    min-height: 30px;
+    border-left: 1px solid #506458;
+    padding-left: 14px;
+}
+.sortControls label {
+    white-space: nowrap;
+}
+.select, .direction {
+    min-height: 34px;
+    border: 1px solid #526b57;
+    border-radius: 6px;
+    background: #0a1215;
+    color: #edf3ec;
+    font: inherit;
+}
+.select {
+    padding: 5px 8px;
+    cursor: pointer;
+}
+.direction {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 5px 9px;
+    cursor: pointer;
+    font-weight: 700;
+}
+.directionLabel {
+    display: inline-grid;
+    grid-template-areas: "label";
+    place-items: center;
+}
+.directionActive,
+.directionHidden {
+    grid-area: label;
+}
+.directionHidden {
+    visibility: hidden;
+}
+.select:focus-visible, .direction:focus-visible, .pagination a:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 3px;
+}
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+    font-size: 14px;
+}
+.pagination a {
+    color: #c2fa89;
+    text-underline-offset: 3px;
+}
+.pageLabel {
+    color: #b5c8b8;
+}
+.paginationSpacer {
+    width: 64px;
+}
+@media (max-width: 560px) {
+    .controls { justify-content: flex-start; width: 100%; }
+    .sortControls { gap: 6px; padding-left: 10px; }
+}
