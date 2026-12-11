@@ -41,7 +41,9 @@ export function QaQuestion({ id, question, answer, link, links }: QaQuestionProp
                         <>
                             {question.slice(0, metricNameMatch.index)}
                             <span className={styles.metricName}>
-                                <MetricIcon kind={metricKind} />
+                                <span className={styles.metricGlyph} aria-hidden="true">
+                                    <MetricIcon kind={metricKind} />
+                                </span>
                                 {metricNameMatch[0]}
                             </span>
                             {question.slice(metricNameMatch.index + metricNameMatch[0].length)}
