@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq, inArray } from 'drizzle-orm';
-import { ContributionRestrictions_Table, SignalSets_Table, Signals_Table, Users_Table } from '@iron-bro/db/restricted';
+import { ContributionRestrictions_Table, ReviewProfiles_Table, ReviewProfileSets_Table, SignalSets_Table, Signals_Table, Users_Table } from '@iron-bro/db/restricted';
 import { db, closeDatabaseConnection } from '../../lib/postgres.js';
 import {
     getPrivateSets,
@@ -283,4 +283,73 @@ test('real signal memberships remain private until published and are revoked on 
         }, owner),
         (error: unknown) => error instanceof McpHttpError && error.status === 400,
     );
+});
+
+test('owner mutations return 409 instead of breaking linked Review Profiles', async () => {
+    const suffix = randomUUID().slice(0, 8);
+    const saved = await saveOwnedSignalSet({
+        name: 'Public link protection ' + suffix,
+        description: null,
+        visibility: 'public',
+        signalIds: [],
+    }, owner);
+    created.push(saved.set.id);
+    const [externalProfile] = await db.insert(ReviewProfiles_Table).values({
+        userId: otherOwner,
+        name: 'External set subscriber ' + suffix,
+    }).returning({ id: ReviewProfiles_Table.id });
+    assert.ok(externalProfile);
+    await db.insert(ReviewProfileSets_Table).values({
+        reviewProfileId: externalProfile.id,
+        userId: otherOwner,
+        setId: saved.set.id,
+    });
+    await assert.rejects(
+        saveOwnedSignalSet({
+            setId: saved.set.id,
+            expectedRevision: saved.set.revision,
+            name: saved.set.name,
+            description: null,
+            visibility: 'private',
+            signalIds: [],
+        }, owner),
+        (error: unknown) => error instanceof McpHttpError &&
+            error.status === 409 && error.code === 'SIGNAL_SET_IN_USE',
+    );
+    await assert.rejects(
+        deleteOwnedSignalSet(saved.set.id, owner),
+        (error: unknown) => error instanceof McpHttpError &&
+            error.status === 409 && error.code === 'SIGNAL_SET_IN_USE',
+    );
+    assert.equal((await getSignalSet(saved.set.id))?.id, saved.set.id);
+    await db.delete(ReviewProfileSets_Table).where(eq(ReviewProfileSets_Table.reviewProfileId, externalProfile.id));
+    await db.delete(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, externalProfile.id));
+
+    const privatized = await saveOwnedSignalSet({
+        setId: saved.set.id,
+        expectedRevision: saved.set.revision,
+        name: saved.set.name,
+        description: null,
+        visibility: 'private',
+        signalIds: [],
+    }, owner);
+    assert.equal(privatized.set.visibility, 'private');
+    assert.equal(await getSignalSet(privatized.set.id), null);
+    const [ownProfile] = await db.insert(ReviewProfiles_Table).values({
+        userId: owner,
+        name: 'Own private profile ' + suffix,
+    }).returning({ id: ReviewProfiles_Table.id });
+    assert.ok(ownProfile);
+    await db.insert(ReviewProfileSets_Table).values({
+        reviewProfileId: ownProfile.id,
+        userId: owner,
+        setId: privatized.set.id,
+    });
+    await assert.rejects(
+        deleteOwnedSignalSet(privatized.set.id, owner),
+        (error: unknown) => error instanceof McpHttpError &&
+            error.status === 409 && error.code === 'SIGNAL_SET_IN_USE',
+    );
+    await db.delete(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, ownProfile.id));
+    assert.deepEqual(await deleteOwnedSignalSet(privatized.set.id, owner), { deleted: true });
 });
