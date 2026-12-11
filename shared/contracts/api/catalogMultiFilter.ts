@@ -21,12 +21,12 @@ export const CatalogMultiFilter_Schema = z
     .string()
     .trim()
     .min(1)
-    .max(2048)
+    .max(MAX_CATALOG_FILTER_VALUES * 128 + MAX_CATALOG_FILTER_VALUES - 1)
     .refine(
         (raw) => {
             const values = raw.split(',');
             return (
-                values.length <= MAX_CATALOG_FILTER_VALUES &&
+                new Set(values.map((value) => value.trim())).size <= MAX_CATALOG_FILTER_VALUES &&
                 values.every((value) => {
                     const item = value.trim();
                     return item.length > 0 && item.length <= 128 && !/[\u0000-\u001f\u007f]/.test(item);

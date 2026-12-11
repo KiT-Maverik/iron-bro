@@ -31,7 +31,7 @@ test('strict validation rejects malformed and excess filters on both catalogs', 
         ',python',
         'typescript,,python',
         'x'.repeat(129),
-        'x'.repeat(16) + ',x'.repeat(17),
+        'typescript,py\\nthon',
         Array.from({ length: 17 }, (_, index) => 'f' + index).join(','),
     ];
     for (const value of invalid) {
@@ -42,6 +42,18 @@ test('strict validation rejects malformed and excess filters on both catalogs', 
     assert.equal(ListSignalSets_Input_Schema.safeParse({ area: 'frontend,UNKNOWN' }).success, false);
     assert.equal(ListSignalSets_Input_Schema.safeParse({ category: ['AIE', 'ARC'] }).success, false);
     assert.equal(catalogEnumFilterSchema(['AIE', 'ARC']).safeParse('ARC,AIE').success, true);
+    assert.equal(CatalogMultiFilter_Schema.parse('x'.repeat(16) + ',x'.repeat(17)), 'x'.repeat(16) + ',x'.repeat(17));
+    assert.equal(
+        CatalogMultiFilter_Schema.parse(Array.from({ length: 17 }, () => 'typescript').join(',')),
+        'typescript',
+        'duplicate entries count as one selection',
+    );
+    const sixteenMaxLength = Array.from(
+        { length: 16 },
+        (_, index) => String(index).padStart(2, '0') + 'x'.repeat(126),
+    ).join(',');
+    assert.equal(sixteenMaxLength.length, 16 * 128 + 15);
+    assert.equal(CatalogMultiFilter_Schema.safeParse(sixteenMaxLength).success, true);
 });
 
 test('agnostic applicability cannot be mixed with concrete filter selections', () => {
