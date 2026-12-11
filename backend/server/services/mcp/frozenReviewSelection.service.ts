@@ -19,13 +19,14 @@ import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 import {
     ExplicitReviewSignalIds_Schema,
     ReviewBatchSize_Schema,
-    ReviewProfileConfig_Schema,
 } from '@iron-bro/contracts/mcp';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { buildSignalPredicates } from './signalPredicates.js';
 import { buildThresholdPredicates, readPremiumThresholds } from './thresholdSelection.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from './resolveSignalFilters.js';
+import { resolveSelectedSignalSets } from './resolveSignalSets.js';
+import { loadReviewProfileSelection } from './reviewProfile.service.js';
 import { sampleSignals, type SamplingMode } from './sampleSignals.js';
 import { retryConsistentSelection } from './selectionSnapshot.js';
 import { issuanceFingerprint } from './issuanceIdempotency.js';
@@ -140,7 +141,7 @@ export async function createFrozenReviewSelection(
         isPremium,
     });
     if ('cursor' in raw) throw new McpHttpError(400, 'INVALID_CURSOR', 'Frozen selections do not accept a cursor');
-    if (!explicitSignalIds && !raw.category && !raw.area && !raw.setId && !raw.reviewProfileId)
+    if (!explicitSignalIds && !raw.category && !raw.area && !raw.setId && !raw.categories?.length && !raw.areas?.length && !raw.setIds?.length && !raw.reviewProfileId)
         throw new McpHttpError(400, 'FILTER_REQUIRED', 'Specify a category, area, set, signalIds, or Review Profile');
     if (sampling && !isPremium)
         throw new McpHttpError(
@@ -228,7 +229,10 @@ export async function createFrozenReviewSelection(
                     if (!savedProfile)
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
-                const config = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+                const profileSelection = savedProfile
+                    ? await loadReviewProfileSelection(tx as unknown as typeof db, savedProfile)
+                    : undefined;
+                const config = profileSelection?.config;
                 // Explicit start_review batchSize wins over the shared saved batch-size default.
                 const effectiveBatchSize =
                     input.batchSize === undefined ? parseBatchSize(config?.defaultBatchSize) : batchSize;
@@ -247,34 +251,26 @@ export async function createFrozenReviewSelection(
                     !effective.category &&
                     !effective.area &&
                     !effective.setId &&
+                    !effective.categories?.length &&
+                    !effective.areas?.length &&
+                    !effective.setIds?.length &&
                     !(savedProfile && hasStack)
                 )
                     throw new McpHttpError(400, 'FILTER_REQUIRED', 'Review Profile has no eligible selection filters');
 
-                let privateSet = false;
-                if (effective.setId) {
-                    const [set] = await tx
-                        .select({
-                            id: SignalSets_Table.id,
-                            visibility: SignalSets_Table.visibility,
-                            ownerUserId: SignalSets_Table.ownerUserId,
-                        })
-                        .from(SignalSets_Table)
-                        .where(eq(SignalSets_Table.id, effective.setId))
-                        .limit(1);
-                    // Do not leak existence of private sets to other owners.
-                    if (!set || (set.visibility === 'private' && set.ownerUserId !== userId))
-                        throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                    if (set.visibility === 'private') {
-                        await requireContributionCapability(tx, userId, 'signals:use-saved-profile');
-                        privateSet = true;
-                    }
-                }
+                const selectedSetIds = effective.setIds ?? (effective.setId ? [effective.setId] : []);
+                const privateSetIds = savedProfile && raw.setIds === undefined && raw.setId === undefined
+                    ? profileSelection!.privateSetIds
+                    : (await resolveSelectedSignalSets(
+                        tx as unknown as typeof db, userId, selectedSetIds,
+                    )).privateSetIds;
+                if (privateSetIds.length)
+                    await requireContributionCapability(tx, userId, 'signals:use-saved-profile');
                 const thresholds = isPremium
                     ? await readPremiumThresholds(tx as unknown as typeof db, userId)
                     : undefined;
                 const predicates = [
-                    ...buildSignalPredicates(effective),
+                    ...buildSignalPredicates(effective, privateSetIds),
                     ...buildThresholdPredicates(thresholds?.rules ?? []),
                 ];
                 let orderedIds: string[];
@@ -350,7 +346,7 @@ export async function createFrozenReviewSelection(
                             candidates.length,
                             sampling.seed ?? randomBytes(16).toString('hex'),
                             new Set(),
-                            Boolean(effective.category),
+                            Boolean(effective.category || effective.categories?.length === 1),
                         );
                         orderedIds = provenance.ids;
                     }
@@ -378,7 +374,7 @@ export async function createFrozenReviewSelection(
                             filters: effective,
                             profileRevision: savedProfile?.revision ?? null,
                             thresholds: thresholds ?? null,
-                            privateSet,
+                            privateSetIds,
                             sampling: provenance ?? null,
                         },
                     })
@@ -631,8 +627,14 @@ export async function issueFrozenReviewBatch(
                     throw new McpHttpError(500, 'SNAPSHOT_CORRUPTED', 'Frozen selection is missing a position');
                 const signalIds = rows.map((row) => row.signalId);
                 const snapshot = session.selectionSnapshot;
-                const filterSnapshot = snapshot.filters as { setId?: string } | undefined;
-                const curatedSetId = snapshot.privateSet ? null : (filterSnapshot?.setId ?? null);
+                const filters = snapshot.filters as { setId?: string; setIds?: string[] } | undefined;
+                const setIds = filters?.setIds ?? (filters?.setId ? [filters.setId] : []);
+                const privateSetIds = (snapshot.privateSetIds as string[] | undefined) ??
+                    (snapshot.privateSet && filters?.setId ? [filters.setId] : []);
+                // Single public set provenance only. Multi-set selections remain in the immutable snapshot.
+                // This is NOT a separate set delivery counter.
+                const curatedSetId = setIds.length === 1 && !privateSetIds.includes(setIds[0]!)
+                    ? setIds[0]! : null;
                 // Score rebuild takes a SHARE table lock on review_checks
                 // before updating signal rows. Reserve the compatible write
                 // intent BEFORE acquiring signal FOR SHARE locks; otherwise a
@@ -641,18 +643,14 @@ export async function issueFrozenReviewBatch(
                 // ROW EXCLUSIVE is compatible with other ordinary issues and
                 // reports, so unrelated owners remain parallel.
                 await tx.execute(sql`LOCK TABLE ${ReviewChecks_Table} IN ROW EXCLUSIVE MODE`);
-                // Delivery and set-statistics foreign keys acquire KEY SHARE on
-                // the curated Set. Reserve it BEFORE Signal FOR SHARE locks.
-                // Otherwise another owner's report could hold the Set FOR UPDATE,
-                // wait for our Signal, and block our later FK lock (40P01).
+                // FK KEY SHARE must be acquired before Signal SHARE locks to
+                // avoid lock-order inversion with concurrent set updates and reports.
                 if (curatedSetId) {
-                    const [set] = await tx
-                        .select({ id: SignalSets_Table.id })
+                    const [set] = await tx.select({ id: SignalSets_Table.id })
                         .from(SignalSets_Table)
                         .where(eq(SignalSets_Table.id, curatedSetId))
                         .for('key share');
-                    if (!set)
-                        throw new McpHttpError(409, 'SIGNAL_SET_MISSING', 'Selected public Signal Set is unavailable');
+                    if (!set) throw new McpHttpError(409, 'SIGNAL_SET_MISSING', 'Selected public Signal Set is unavailable');
                 }
                 // Linearize publication against issuance. FOR SHARE waits for
                 // concurrent editors holding an UPDATE lock and blocks them
