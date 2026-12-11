@@ -88,11 +88,6 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                         </Button>
                     </div>
                 </div>
-                <div className={styles.securityCopy}>
-                    <p>Email-code login always remains available.</p>
-                    <p>Changing a password invalidates all other owner sessions.</p>
-                    <p>{passwordEnabled ? 'Enter your current password to set a new one.' : 'No password is currently set for this account.'}</p>
-                </div>
                 {passwordEnabled && (
                     <div className={styles.field}>
                         <label htmlFor="account-old-password">Old password</label>

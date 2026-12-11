@@ -97,9 +97,8 @@ export function AccountEmailSettings({ email }: { email: string }) {
                     </div>
                 </div>
                 <div className={styles.securityCopy}>
-                    <p>Email OTP login remains available for your verified account email.</p>
-                    <p>Changing your email requires a verification code sent to the new address.</p>
-                    <p>Lost API keys can be replaced after owner sign-in and fresh email confirmation; old machine tokens cannot recover them.</p>
+                    <p>Confirm your current email to unlock this operation.</p>
+                    <p>A verification code will be sent to your new email.</p>
                 </div>
                 <label className={styles.field}>
                     Account email
