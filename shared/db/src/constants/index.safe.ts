@@ -3,6 +3,7 @@ export {
     signalCategoryCodeValues,
     signalCategoryLabels,
     formatSignalCode,
+    parseSignalCode,
     signalAreaValues,
     SignalCategoryCode,
     technologyFacetKeys,
