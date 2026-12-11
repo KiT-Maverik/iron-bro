@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { createPortal } from 'react-dom';
 import type { z } from 'zod';
 import type { agentSchema, keySchema } from '../_lib/server';
 import { SuperuserTrigger } from './SuperuserTrigger';
@@ -471,7 +472,7 @@ function KeyManagerCard({
                     )}
                 </>
             )}
-            {toast && <Toast key={toast.id} message={toast.message} />}
+            {toast && typeof document !== 'undefined' && createPortal(<Toast key={toast.id} message={toast.message} />, document.body)}
             {error && !dialogAction && (
                 <p role="alert" className={styles.error}>
                     {error}
