@@ -140,14 +140,9 @@ BEGIN
     ALTER TABLE review_profile_sets DROP COLUMN private_set_id;
   END IF;
   ALTER TABLE review_profile_sets ALTER COLUMN set_id SET NOT NULL;
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conrelid = 'review_profile_sets'::regclass
-      AND conname = 'review_profile_sets_set_id_signal_sets_id_fk'
-  ) THEN
-    ALTER TABLE review_profile_sets ADD CONSTRAINT review_profile_sets_set_id_signal_sets_id_fk
-      FOREIGN KEY (set_id) REFERENCES signal_sets(id) ON DELETE RESTRICT;
-  END IF;
+  ALTER TABLE review_profile_sets DROP CONSTRAINT IF EXISTS review_profile_sets_set_id_signal_sets_id_fk;
+  ALTER TABLE review_profile_sets ADD CONSTRAINT review_profile_sets_set_id_signal_sets_id_fk
+    FOREIGN KEY (set_id) REFERENCES signal_sets(id) ON DELETE CASCADE;
 END $$;
 
 CREATE UNIQUE INDEX IF NOT EXISTS review_profile_sets_profile_set_uq
