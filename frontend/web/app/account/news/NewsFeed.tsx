@@ -17,8 +17,8 @@ import styles from '../account.module.css';
 type View = 'new' | 'archive';
 type SortOrder = 'asc' | 'desc';
 type Criteria = { category: NewsCategory | ''; search: string; sort: SortOrder };
-type Selection = Criteria & { view: View };
-type FeedBatch = { items: NewsItem[]; nextCursor: number | null; loading: boolean; error: boolean };
+type Selection = Criteria & { view: View; page?: number };
+type FeedBatch = { items: NewsItem[]; nextCursor: number | null; totalCount: number | null; page: number | null; loading: boolean; error: boolean };
 
 const categoryStyles: Record<NewsCategory, string> = {
     info: styles.newsCategoryInfo,
@@ -68,7 +68,7 @@ const defaults: Record<View, Criteria> = {
 };
 
 function selectionKey(selection: Selection): string {
-    return JSON.stringify([selection.view, selection.category, selection.search, selection.sort]);
+    return JSON.stringify([selection.view, selection.category, selection.search, selection.sort, selection.view === 'archive' ? (selection.page ?? 1) : null]);
 }
 
 function sanitizeSearch(raw: string): string {
@@ -83,16 +83,60 @@ async function fetchNews(selection: Selection, cursor: number | null): Promise<N
     const query = new URLSearchParams({ view: selection.view, sort: selection.sort });
     if (selection.category) query.set('category', selection.category);
     if (selection.search) query.set('q', selection.search);
-    if (cursor !== null) query.set('cursor', String(cursor));
+    if (selection.view === 'new' && cursor !== null) query.set('cursor', String(cursor));
+    if (selection.view === 'archive') query.set('page', String(selection.page ?? 1));
     const response = await fetch('/api/account/news?' + query.toString(), { cache: 'no-store' });
     if (!response.ok) throw new Error('Could not load news');
     return NewsList_Schema.parse(await response.json());
 }
 
+/** Archive uses known total count, not the New feed's continuation cursor. */
+function NewsPagination({
+    page,
+    totalCount,
+    pending,
+    onPageChange,
+}: {
+    page: number;
+    totalCount: number;
+    pending: boolean;
+    onPageChange: (page: number) => void;
+}) {
+    const totalPages = Math.ceil(totalCount / 10);
+    if (totalPages <= 1) return null;
+    const start = Math.max(1, Math.min(page - 2, totalPages - 4));
+    const end = Math.min(totalPages, start + 4);
+    return (
+        <nav className={styles.newsPageNav} aria-label="Archive pagination" aria-busy={pending}>
+            <button type="button" disabled={pending || page === 1} onClick={() => onPageChange(page - 1)}>
+                Previous
+            </button>
+            {start > 1 && <span aria-hidden="true">…</span>}
+            {Array.from({ length: end - start + 1 }, (_, index) => start + index).map((number) => (
+                <button
+                    type="button"
+                    key={number}
+                    aria-current={number === page ? 'page' : undefined}
+                    aria-label={`Page ${number}`}
+                    disabled={pending || number === page}
+                    onClick={() => onPageChange(number)}
+                >
+                    {number}
+                </button>
+            ))}
+            {end < totalPages && <span aria-hidden="true">…</span>}
+            <button type="button" disabled={pending || page >= totalPages} onClick={() => onPageChange(page + 1)}>
+                Next
+            </button>
+            <span className={styles.newsPageCount}>{totalCount} news</span>
+        </nav>
+    );
+}
+
 /**
  * Draft controls never send requests. Search atomically applies them after a successful fetch,
  * keeping the previous cards visible (including an empty state) during the transition.
- * Each view/criteria combination has its own cached keyset cursor.
+ * New uses a cached keyset cursor; Archive caches independently numbered pages.
  */
 export function NewsFeed({ initial }: { initial: NewsList }) {
     const queryClient = useQueryClient();
@@ -109,10 +153,14 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
         [selectionKey({ view: 'new', ...defaults.new })]: {
             items: initial.news,
             nextCursor: initial.nextCursor,
+            totalCount: initial.totalCount,
+            page: initial.page,
             loading: false,
             error: false,
         },
     });
+    const [archivePage, setArchivePage] = useState(1);
+    const [pagePending, setPagePending] = useState(false);
     const [applying, setApplying] = useState(false);
     const [searchError, setSearchError] = useState(false);
     const [ackError, setAckError] = useState(false);
@@ -122,7 +170,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
 
     const draft = draftByView[view];
     const applied = appliedByView[view];
-    const selection: Selection = { view, ...applied };
+    const selection: Selection = { view, ...applied, ...(view === 'archive' ? { page: archivePage } : {}) };
     const key = selectionKey(selection);
     const current = feeds[key];
     const canApply =
@@ -146,6 +194,8 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
             [targetKey]: {
                 items: previous[targetKey]?.items ?? [],
                 nextCursor: previous[targetKey]?.nextCursor ?? null,
+                totalCount: previous[targetKey]?.totalCount ?? null,
+                page: previous[targetKey]?.page ?? null,
                 loading: true,
                 error: false,
             },
@@ -160,6 +210,8 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                     [targetKey]: {
                         items: [...existing, ...result.news.filter((item) => !known.has(item.id))],
                         nextCursor: result.nextCursor,
+                        totalCount: result.totalCount,
+                        page: result.page,
                         loading: false,
                         error: false,
                     },
@@ -171,6 +223,8 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                 [targetKey]: {
                     items: previous[targetKey]?.items ?? [],
                     nextCursor: previous[targetKey]?.nextCursor ?? null,
+                    totalCount: previous[targetKey]?.totalCount ?? null,
+                    page: previous[targetKey]?.page ?? null,
                     loading: false,
                     error: true,
                 },
@@ -182,8 +236,8 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
 
     // A tab's applied query is lazy-loaded only once. Toggling draft controls does not fetch.
     useEffect(() => {
-        if (current === undefined) void loadBatch({ view, ...appliedByView[view] }, null, false);
-    }, [key, current, view, appliedByView, loadBatch]);
+        if (current === undefined) void loadBatch({ view, ...appliedByView[view], ...(view === 'archive' ? { page: archivePage } : {}) }, null, false);
+    }, [key, current, view, archivePage, appliedByView, loadBatch]);
 
     const acknowledge = useCallback(async (lastSeenNewsId: number) => {
         if (lastSeenNewsId <= acknowledgedId.current || lastSeenNewsId <= 0) return;
@@ -216,12 +270,13 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
         if (!canApply || applying) return;
 
         const next: Criteria = { ...draft, search: normalizeSearch(draft.search) };
-        const target: Selection = { view, ...next };
+        const target: Selection = { view, ...next, ...(view === 'archive' ? { page: 1 } : {}) };
         const targetKey = selectionKey(target);
         setSearchError(false);
 
         // Switching to previously fetched results is instant; no new SQL request.
         if (feeds[targetKey] && !feeds[targetKey].error) {
+            if (view === 'archive') setArchivePage(1);
             setAppliedByView((previous) => ({ ...previous, [view]: next }));
             return;
         }
@@ -234,16 +289,50 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                 [targetKey]: {
                     items: result.news,
                     nextCursor: result.nextCursor,
+                    totalCount: result.totalCount,
+                    page: result.page,
                     loading: false,
                     error: false,
                 },
             }));
             // The old cards never disappear while the request is pending.
+            if (view === 'archive') setArchivePage(1);
             setAppliedByView((previous) => ({ ...previous, [view]: next }));
         } catch {
             setSearchError(true);
         } finally {
             setApplying(false);
+        }
+    }
+
+    async function changeArchivePage(nextPage: number) {
+        if (pagePending || view !== 'archive' || nextPage === archivePage || nextPage < 1) return;
+        const target: Selection = { view: 'archive', ...appliedByView.archive, page: nextPage };
+        const targetKey = selectionKey(target);
+        setSearchError(false);
+        if (feeds[targetKey] && !feeds[targetKey].error) {
+            setArchivePage(nextPage);
+            return;
+        }
+        setPagePending(true);
+        try {
+            const result = await fetchNews(target, null);
+            setFeeds((previous) => ({
+                ...previous,
+                [targetKey]: {
+                    items: result.news,
+                    nextCursor: null,
+                    totalCount: result.totalCount,
+                    page: result.page,
+                    loading: false,
+                    error: false,
+                },
+            }));
+            setArchivePage(nextPage);
+        } catch {
+            setSearchError(true);
+        } finally {
+            setPagePending(false);
         }
     }
 
@@ -326,7 +415,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                 role="tabpanel"
                 aria-labelledby={`account-news-tabs-tab-${view === 'new' ? 0 : 1}`}
                 tabIndex={0}
-                aria-busy={current?.loading ?? false}
+                aria-busy={(current?.loading ?? false) || pagePending || applying}
             >
                 {current?.items.length ? (
                     <NewsCards items={current.items} />
@@ -368,7 +457,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                         </Button>
                     </div>
                 )}
-                {current?.nextCursor !== null && current?.nextCursor !== undefined && (
+                {view === 'new' && current?.nextCursor !== null && current?.nextCursor !== undefined && (
                     <div className={styles.newsLoadMore}>
                         <Button
                             variant="secondary"
@@ -378,6 +467,14 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                             See next
                         </Button>
                     </div>
+                )}
+                {view === 'archive' && current?.totalCount !== null && current?.totalCount !== undefined && (
+                    <NewsPagination
+                        page={archivePage}
+                        totalCount={current.totalCount}
+                        pending={pagePending}
+                        onPageChange={(number) => { void changeArchivePage(number); }}
+                    />
                 )}
             </section>
         </>
