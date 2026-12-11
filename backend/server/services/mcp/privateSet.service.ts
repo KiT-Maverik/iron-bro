@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import {
     SignalSets_Table,
     SignalSetMembers_Table,
@@ -182,7 +182,7 @@ export async function saveOwnedSignalSet(
                 const published = await tx
                     .select({ id: Signals_Table.id })
                     .from(Signals_Table)
-                    .where(inArray(Signals_Table.id, unique));
+                    .where(and(inArray(Signals_Table.id, unique), isNotNull(Signals_Table.publishedRevisionId)));
                 if (published.length !== unique.length)
                     throw new McpHttpError(
                         400,
