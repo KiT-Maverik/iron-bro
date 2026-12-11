@@ -54,7 +54,13 @@ test('agnostic applicability cannot be mixed with concrete filter selections', (
 
 test('public multi-select does not change the existing MCP get_sets input contract', () => {
     assert.deepEqual(Object.keys(GetSets_Input_Schema.shape).sort(), [
-        'area', 'category', 'frameworks', 'languages', 'sortBy', 'sortOrder', 'type',
+        'area',
+        'category',
+        'frameworks',
+        'languages',
+        'sortBy',
+        'sortOrder',
+        'type',
     ]);
     assert.equal(GetSets_Input_Schema.safeParse({ category: 'AIE', languages: 'typescript' }).success, true);
     assert.equal(GetSets_Input_Schema.safeParse({ category: 'AIE,ARC' }).success, false);

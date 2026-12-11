@@ -95,11 +95,12 @@ export function ReviewProfileMultiSelect({
         onValuesChange?.(next);
     };
     const labels = new Map(options.map((option) => [option.value, option.label]));
-    const selectedSummary = selected.length === 0
-        ? placeholder
-        : selected.length <= 2
-          ? selected.map((item) => labels.get(item) ?? item).join(', ')
-          : `${selected.length} selected`;
+    const selectedSummary =
+        selected.length === 0
+            ? placeholder
+            : selected.length <= 2
+              ? selected.map((item) => labels.get(item) ?? item).join(', ')
+              : `${selected.length} selected`;
     const visible = options.filter((option) =>
         (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(search.trim().toLowerCase()),
     );

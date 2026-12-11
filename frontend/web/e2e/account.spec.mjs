@@ -250,7 +250,10 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     const accessCard = page.getByRole('region', { name: 'Iron Bro access mode', exact: true });
     await expect(accessCard.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
     await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-tone', 'premium');
-    await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-variant', 'highlighted');
+    await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute(
+        'data-variant',
+        'highlighted',
+    );
     await expect(accessCard.getByText('Good... Good, Ainakin!', { exact: true })).toBeVisible();
     await expect(accessCard.getByText('You can use the full potential of', { exact: false })).toBeVisible();
     await expect(accessCard.getByRole('link', { name: 'Iron Bro Force' })).toHaveAttribute('href', '/use-cases');
@@ -327,7 +330,6 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(superuserCard.getByText('Enables sensitive account operations.', { exact: true })).toBeVisible();
 });
 
-
 test('All-operation Superuser access shows only one locked All operations switch in the card', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account');
@@ -368,8 +370,12 @@ test('All operations authorizes both review settings without either Unlock contr
     await expect(superuser).not.toBeVisible();
 
     await page.goto('/reviews/security');
-    const retention = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
-    const safeguards = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Finding submission safeguards' }) });
+    const retention = page
+        .locator('section')
+        .filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
+    const safeguards = page
+        .locator('section')
+        .filter({ has: page.getByRole('heading', { name: 'Finding submission safeguards' }) });
     await expect(retention.getByRole('button', { name: 'Unlock' })).toHaveCount(0);
     await expect(safeguards.getByRole('button', { name: 'Unlock' })).toHaveCount(0);
     const delay = retention.getByRole('combobox', { name: 'Anonymize closed reviews after' });
@@ -417,7 +423,9 @@ test('Superuser grants survive navigation between Review Security and Account Ov
     await expect(delay).toBeDisabled();
 });
 
-test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({ page }) => {
+test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({
+    page,
+}) => {
     await ownerSession(page);
     await page.goto('/account/my-iron-bro');
 
@@ -488,9 +496,12 @@ test('landing and use cases share the same standard High Ground chip', async ({ 
     await expect(landingChip).toHaveAttribute('data-variant', 'standard');
 
     await page.goto('/use-cases');
-    const catalogChip = page.getByRole('article').filter({
-        has: page.getByRole('heading', { name: 'One review. Multiple AI agents.' }),
-    }).getByText('The High Ground', { exact: true });
+    const catalogChip = page
+        .getByRole('article')
+        .filter({
+            has: page.getByRole('heading', { name: 'One review. Multiple AI agents.' }),
+        })
+        .getByText('The High Ground', { exact: true });
     await expect(catalogChip).toHaveAttribute('data-tone', 'premium');
     await expect(catalogChip).toHaveAttribute('data-variant', 'standard');
 });
@@ -501,7 +512,9 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
 
     let releaseRequest;
     await page.route('**/api/auth/owner/stepup-start', async (route) => {
-        await new Promise((resolve) => { releaseRequest = resolve; });
+        await new Promise((resolve) => {
+            releaseRequest = resolve;
+        });
         await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
     });
 
@@ -512,7 +525,9 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
     const cancel = dialog.getByRole('button', { name: 'Cancel' });
     const send = dialog.getByRole('button', { name: 'Send Confirmation Code' });
     const selectedSwitch = dialog.getByRole('switch', { name: 'Generate API keys' });
-    const backgroundEnable = page.getByRole('region', { name: 'Superuser mode' }).getByRole('button', { name: 'Enable' });
+    const backgroundEnable = page
+        .getByRole('region', { name: 'Superuser mode' })
+        .getByRole('button', { name: 'Enable' });
     const cancelRect = await cancel.boundingBox();
     const sendRect = await send.boundingBox();
     const dialogRect = await dialog.boundingBox();
@@ -548,10 +563,7 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(sidebar.locator(':scope > div')).toHaveCount(3);
     const accountNav = sidebar.getByRole('navigation', { name: 'My Account' });
     const reviewsNav = sidebar.getByRole('navigation', { name: 'Reviews' });
-    await expect(accountNav.getByRole('link', { name: 'My Iron Bro' })).toHaveAttribute(
-        'href',
-        '/account/my-iron-bro',
-    );
+    await expect(accountNav.getByRole('link', { name: 'My Iron Bro' })).toHaveAttribute('href', '/account/my-iron-bro');
     await expect(accountNav.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/account');
     await expect(accountNav.getByRole('link', { name: 'Signal Sets' })).toHaveAttribute('href', '/reviews/sets');
     await expect(accountNav.getByRole('link', { name: 'API Keys' })).toHaveCount(0);
@@ -585,8 +597,9 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(comparisonHeading.locator('..')).toHaveCSS('margin-top', '0px');
     await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toHaveCount(0);
     await expect(page.getByText('IRON BRO / CODE REVIEW')).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Compare' })).toHaveAttribute('aria-current', 'page');
+    await expect(
+        page.getByRole('navigation', { name: 'Reviews' }).getByRole('link', { name: 'Compare' }),
+    ).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
 });
@@ -594,7 +607,9 @@ test('account and review pages share grouped cabinet navigation without redundan
 test('review Privacy and Security shares one page and preserves old privacy links', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/reviews/privacy?notice=anonymization-updated');
-    await expect(page).toHaveURL((url) => url.pathname === '/reviews/security' && url.searchParams.get('notice') === 'anonymization-updated');
+    await expect(page).toHaveURL(
+        (url) => url.pathname === '/reviews/security' && url.searchParams.get('notice') === 'anonymization-updated',
+    );
     const privacy = page.getByRole('heading', { name: 'Automatic review anonymization' });
     const safeguards = page.getByRole('heading', { name: 'Finding submission safeguards' });
     await expect(privacy).toBeVisible();
@@ -603,8 +618,7 @@ test('review Privacy and Security shares one page and preserves old privacy link
     const safeguardsRect = await safeguards.boundingBox();
     expect(privacyRect.y).toBeLessThan(safeguardsRect.y);
     const nav = page.getByRole('navigation', { name: 'Reviews' });
-    await expect(nav.getByRole('link', { name: 'Privacy and Security' }))
-        .toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Privacy and Security' })).toHaveAttribute('aria-current', 'page');
     await expect(nav.getByRole('link', { name: 'Privacy', exact: true })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Security', exact: true })).toHaveCount(0);
 
@@ -681,7 +695,9 @@ test('safeguards Apply displays loading until the BFF save completes', async ({ 
 
     let releaseSave;
     await page.route('**/api/reviews/settings', async (route) => {
-        await new Promise((resolve) => { releaseSave = resolve; });
+        await new Promise((resolve) => {
+            releaseSave = resolve;
+        });
         await route.continue();
     });
 
@@ -705,7 +721,9 @@ test('anonymization settings use production copy and auto-save without extra dia
     await expect(destructiveNote).toHaveAttribute('data-variant', 'warning');
     await expect(destructiveNote.locator('strong')).toHaveText('WARNING:');
     await expect(destructiveNote.getByRole('listitem')).toHaveCount(2);
-    const retention = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
+    const retention = page
+        .locator('section')
+        .filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
     await expect(retention.getByRole('link', { name: 'Privacy Q&A' })).toHaveAttribute('href', '/qa?category=privacy');
     await expect(retention.getByRole('button', { name: 'Apply' })).toHaveCount(0);
     const delay = retention.getByRole('combobox', { name: 'Anonymize closed reviews after' });
@@ -732,11 +750,15 @@ test('anonymization settings use production copy and auto-save without extra dia
     await expect(delay).toHaveValue('720');
 });
 
-test('review retention changes require the existing Superuser scope rather than a second OTP flow', async ({ page }) => {
+test('review retention changes require the existing Superuser scope rather than a second OTP flow', async ({
+    page,
+}) => {
     await ownerSession(page);
     await page.goto('/reviews/security');
     const delay = page.getByRole('combobox', { name: 'Anonymize closed reviews after' });
-    const retention = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
+    const retention = page
+        .locator('section')
+        .filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
     const unlock = retention.getByRole('button', { name: 'Unlock' });
     await expect(delay).toBeDisabled();
     await unlock.click();
@@ -874,7 +896,11 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     const batchSize = sampling.getByRole('combobox', { name: 'Default batch size' });
     await expect(batchSize).toBeVisible();
     await expect(batchSize.locator('option')).toHaveText([
-        '10 signals', '20 signals', '30 signals', '40 signals', '50 signals',
+        '10 signals',
+        '20 signals',
+        '30 signals',
+        '40 signals',
+        '50 signals',
     ]);
     await expect(batchSize).toHaveValue('10');
     await expect(profileForm).toHaveCSS('max-width', 'none');
@@ -940,6 +966,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     expect(sizeBounds).not.toBeNull();
     expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
     await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
-    await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Profiles' })).toHaveAttribute('aria-current', 'page');
+    await expect(
+        page.getByRole('navigation', { name: 'Reviews' }).getByRole('link', { name: 'Profiles' }),
+    ).toHaveAttribute('aria-current', 'page');
 });

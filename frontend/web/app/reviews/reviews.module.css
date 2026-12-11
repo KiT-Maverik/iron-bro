@@ -150,7 +150,9 @@
     column-gap: 16px;
 }
 @media (max-width: 600px) {
-    .reviewProfileSamplingFields { grid-template-columns: minmax(0, 1fr); }
+    .reviewProfileSamplingFields {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 .reviewProfileFields {
     display: grid;
@@ -546,7 +548,6 @@
     font-size: 13px;
     line-height: 1.55;
 }
-
 
 /* Review Profile chips and searchable multiselects share the existing dark field theme. */
 .reviewProfileMultiField {

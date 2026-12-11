@@ -24,8 +24,7 @@ type SetFilters = Pick<ListSignalSets_Input, 'type' | 'category' | 'area' | Cata
  */
 function setFilterPredicates(input: SetFilters, allowMultipleValues = true): SQL[] {
     // MCP get_sets keeps its legacy single-string matching; only HTTP filters use comma-separated OR.
-    const selectedValues = (value?: string) =>
-        allowMultipleValues ? splitCatalogFilter(value) : value ? [value] : [];
+    const selectedValues = (value?: string) => (allowMultipleValues ? splitCatalogFilter(value) : value ? [value] : []);
     const predicates: SQL[] = [];
     if (input.type) predicates.push(eq(SignalSets_Table.type, input.type));
 
