@@ -70,12 +70,8 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
     const sortBy: CatalogSortBy = requestedSortBy ?? DEFAULT_SORT_BY;
     const sortOrder: CatalogSortOrder = requestedSortBy && params.sortOrder === 'asc' ? 'asc' : DEFAULT_SORT_ORDER;
     return {
-        // An explicit category=all prevents the implicit AIE fallback.
-        ...(category
-            ? { category }
-            : params.category === 'all' || setId || area || Object.keys(facets).length
-              ? {}
-              : { category: 'AIE' as const }),
+        // No category parameter means all categories; only explicit choices constrain the catalog.
+        ...(category ? { category } : {}),
         ...(area ? { area } : {}),
         ...(setId ? { setId } : {}),
         ...facets,
@@ -111,7 +107,7 @@ export function catalogSearchQuery(
     return query.toString();
 }
 
-/** A default AIE category is an actual constraint: Clear removes it as well. */
+/** Only explicitly selected filters constrain the catalog. */
 export function hasActiveCatalogFilters(filters: CatalogFilters): boolean {
     return Boolean(
         filters.category ||
@@ -123,7 +119,7 @@ export function hasActiveCatalogFilters(filters: CatalogFilters): boolean {
     );
 }
 
-/** Any selected category (including the initial AIE category) is an active, clearable filter. */
+/** An explicitly selected category is an active, clearable filter. */
 export function hasClearableCatalogFilters(draft: CatalogFilters, applied: CatalogFilters): boolean {
     return hasActiveCatalogFilters(draft) || hasActiveCatalogFilters(applied);
 }
@@ -191,7 +187,7 @@ export function applyCatalogSortDraft(draft: CatalogFilters, applied: CatalogFil
     };
 }
 
-/** Applying a cleared draft must not silently restore the server's AIE default. */
+/** A cleared draft always navigates to an explicitly unfiltered category state. */
 export function appliedCatalogUrl(filters: CatalogFilters, pageSize?: CatalogPageSize, basePath = '/signals'): string {
     return basePath + '?' + catalogSearchQuery(filters, true, pageSize ? { page: 1, pageSize } : undefined);
 }

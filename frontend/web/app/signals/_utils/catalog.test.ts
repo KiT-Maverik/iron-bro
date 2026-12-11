@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { resolveSetDirectoryFilters } from '../../sets/setFilters';
 import { nextMultiSelectValues } from '../../reviews/profiles/multiSelectSelection';
+import { signalAreas } from './categories';
+import { areaLabel } from './categoryLabel';
 import {
     catalogSearchQuery,
     catalogPageCount,
@@ -20,12 +22,14 @@ import {
 
 const defaultSort = { sortBy: 'publishedAt', sortOrder: 'desc' } as const;
 
-test('the server chooses AI engineering for unfiltered catalog requests', () => {
-    assert.deepEqual(resolveCatalogFilters({}), { category: 'AIE', ...defaultSort });
+test('the server shows all categories for unfiltered requests', () => {
+    assert.deepEqual(resolveCatalogFilters({}), defaultSort);
     assert.deepEqual(resolveCatalogFilters({ category: 'ARC' }), { category: 'ARC', ...defaultSort });
     assert.deepEqual(resolveCatalogFilters({ area: 'mcp' }), { area: 'mcp', ...defaultSort });
     assert.deepEqual(resolveCatalogFilters({ category: 'all' }), defaultSort);
-    assert.equal(catalogSearchQuery(resolveCatalogFilters({})), 'category=AIE');
+    assert.equal(catalogSearchQuery(resolveCatalogFilters({})), '');
+    assert.deepEqual(resolveCatalogFilters({ category: 'invalid' }), defaultSort);
+    assert.deepEqual(resolveCatalogFilters({ category: ['AIE', 'ARC'] }), defaultSort);
     assert.equal(catalogSearchQuery(resolveCatalogFilters({ category: 'all' }), true), 'category=all');
 });
 
@@ -51,10 +55,7 @@ test('catalog search params preserve independent technology facets and reject ar
         catalogSearchQuery(selected),
         'category=ARC&area=frontend&languages=typescript&frameworks=react&runtimes=nodejs&tools=eslint',
     );
-    assert.deepEqual(resolveCatalogFilters({ languages: ['typescript', 'python'] }), {
-        category: 'AIE',
-        ...defaultSort,
-    });
+    assert.deepEqual(resolveCatalogFilters({ languages: ['typescript', 'python'] }), defaultSort);
     assert.deepEqual(resolveCatalogFilters({ frameworks: 'agnostic' }), {
         frameworks: 'agnostic',
         ...defaultSort,
@@ -68,7 +69,8 @@ test('catalog search params preserve independent technology facets and reject ar
 test('Clear is inactive only when there are no active catalog restrictions', () => {
     assert.equal(hasActiveCatalogFilters({}), false);
     assert.equal(hasActiveCatalogFilters(resolveCatalogFilters({ category: 'all' })), false);
-    assert.equal(hasActiveCatalogFilters(resolveCatalogFilters({})), true);
+    assert.equal(hasActiveCatalogFilters(resolveCatalogFilters({})), false);
+    assert.equal(hasActiveCatalogFilters(resolveCatalogFilters({ category: 'AIE' })), true);
     assert.equal(hasActiveCatalogFilters({ languages: 'typescript' }), true);
     assert.equal(hasActiveCatalogFilters({ tools: 'prettier' }), true);
     assert.equal(hasActiveCatalogFilters({ area: 'mcp' }), true);
@@ -79,10 +81,9 @@ test('draft selections stay local until Apply constructs one URL', () => {
     let draft = updateCatalogDraftFilter(applied, 'languages', 'typescript');
     draft = updateCatalogDraftFilter(draft, 'frameworks', 'react');
     draft = updateCatalogDraftFilter(draft, 'tools', 'prettier');
-    assert.deepEqual(applied, { category: 'AIE', ...defaultSort });
+    assert.deepEqual(applied, defaultSort);
     assert.deepEqual(draft, {
         ...defaultSort,
-        category: 'AIE',
         languages: 'typescript',
         frameworks: 'react',
         tools: 'prettier',
@@ -90,7 +91,7 @@ test('draft selections stay local until Apply constructs one URL', () => {
     assert.equal(areCatalogFiltersEqual(applied, draft), false);
     assert.equal(
         appliedCatalogUrl(draft),
-        '/signals?category=AIE&languages=typescript&frameworks=react&tools=prettier',
+        '/signals?category=all&languages=typescript&frameworks=react&tools=prettier',
     );
     assert.equal(areCatalogFiltersEqual(draft, { ...draft }), true);
     draft = updateCatalogDraftFilter(draft, 'frameworks', 'all');
@@ -119,16 +120,19 @@ test('reselecting the applied value disables Apply without any changes to applie
     assert.deepEqual(updateCatalogDraftFilter({}, 'area', 'mcp'), { area: 'mcp' });
 });
 
-test('Clear is enabled for the initial AIE selection and disabled only after resetting all filters', () => {
+test('Clear starts disabled for all categories and becomes enabled after an explicit selection', () => {
     const initial = resolveCatalogFilters({});
-    const cleared = resolveCatalogFilters({ category: 'all' });
-    assert.equal(hasClearableCatalogFilters(initial, initial), true);
-    assert.equal(hasClearableCatalogFilters(cleared, cleared), false);
-    assert.equal(hasClearableCatalogFilters(initial, cleared), true);
-    assert.equal(hasClearableCatalogFilters(cleared, initial), true);
+    const explicitAll = resolveCatalogFilters({ category: 'all' });
+    const selectedAie = resolveCatalogFilters({ category: 'AIE' });
+    assert.deepEqual(initial, defaultSort);
+    assert.deepEqual(explicitAll, defaultSort);
+    assert.deepEqual(selectedAie, { category: 'AIE', ...defaultSort });
+    assert.equal(hasClearableCatalogFilters(initial, initial), false);
+    assert.equal(hasClearableCatalogFilters(explicitAll, initial), false);
+    assert.equal(hasClearableCatalogFilters(selectedAie, initial), true);
+    assert.equal(hasClearableCatalogFilters(initial, selectedAie), true);
+    assert.equal(hasClearableCatalogFilters(selectedAie, selectedAie), true);
     assert.equal(appliedCatalogUrl({}), '/signals?category=all');
-    assert.deepEqual(resolveCatalogFilters({ category: 'AIE' }), { category: 'AIE', ...defaultSort });
-    assert.equal(hasClearableCatalogFilters(resolveCatalogFilters({ category: 'AIE' }), initial), true);
 });
 
 test('Clear can reset draft and applied nondefault filters in one action', () => {
@@ -151,6 +155,17 @@ test('Editing away from AIE keeps Clear enabled when draft returns to the applie
     assert.equal(hasClearableCatalogFilters(restored, initial), true);
     assert.equal(hasClearableCatalogFilters({ category: 'ARC' }, initial), true);
     assert.equal(hasClearableCatalogFilters({ category: 'AIE', area: 'frontend' }, initial), true);
+});
+
+test('Review area options use alphabetical display names across Signals and Signal Sets', () => {
+    const labels = signalAreas.map(areaLabel);
+    assert.deepEqual(
+        labels,
+        [...labels].sort((left, right) => left.localeCompare(right, 'en', { sensitivity: 'base' })),
+    );
+    assert.equal(labels[0], 'Agent Context');
+    assert.ok(labels.indexOf('Backend') < labels.indexOf('Frontend'));
+    assert.equal(new Set(signalAreas).size, signalAreas.length);
 });
 
 test('numeric pagination supports four page sizes and exact page counts', () => {
