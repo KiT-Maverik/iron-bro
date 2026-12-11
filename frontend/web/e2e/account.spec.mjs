@@ -557,8 +557,8 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(accountNav.getByRole('link', { name: 'API Keys' })).toHaveCount(0);
     const reviewLinks = [
         ['My Reviews', '/account/reviews'],
-        ['Review Profiles', '/reviews/profiles'],
-        ['Compare reviews', '/reviews/compare'],
+        ['Profiles', '/reviews/profiles'],
+        ['Compare', '/reviews/compare'],
         ['Offline viewer', '/reviews/viewer'],
         ['Privacy and Security', '/reviews/security'],
     ];
@@ -941,5 +941,5 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
     await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
     await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Review Profiles' })).toHaveAttribute('aria-current', 'page');
+        .getByRole('link', { name: 'Profiles' })).toHaveAttribute('aria-current', 'page');
 });

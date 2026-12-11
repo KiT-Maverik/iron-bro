@@ -43,6 +43,8 @@ export function ReviewProfileMultiSelect({
     const selected = value ?? localSelected;
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
+    const [openUpwards, setOpenUpwards] = useState(false);
+    const [availableMenuHeight, setAvailableMenuHeight] = useState<number>();
     const root = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const menuId = useId();
@@ -61,12 +63,28 @@ export function ReviewProfileMultiSelect({
                 root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
             }
         };
+        // Popovers close to the viewport bottom should expand upwards instead of
+        // rendering inaccessible checkbox rows off-screen, including on mobile.
+        const positionMenu = () => {
+            const bounds = root.current?.getBoundingClientRect();
+            if (!bounds) return;
+            const below = Math.max(0, window.innerHeight - bounds.bottom - 12);
+            const above = Math.max(0, bounds.top - 12);
+            const upwards = below < 320 && above > below;
+            setOpenUpwards(upwards);
+            setAvailableMenuHeight(Math.max(64, Math.floor(upwards ? above : below)));
+        };
+        positionMenu();
         document.addEventListener('pointerdown', closeOutside);
         document.addEventListener('keydown', closeEscape);
+        window.addEventListener('resize', positionMenu);
+        window.addEventListener('scroll', positionMenu, true);
         searchRef.current?.focus();
         return () => {
             document.removeEventListener('pointerdown', closeOutside);
             document.removeEventListener('keydown', closeEscape);
+            window.removeEventListener('resize', positionMenu);
+            window.removeEventListener('scroll', positionMenu, true);
         };
     }, [open, disabled]);
 
@@ -77,6 +95,11 @@ export function ReviewProfileMultiSelect({
         onValuesChange?.(next);
     };
     const labels = new Map(options.map((option) => [option.value, option.label]));
+    const selectedSummary = selected.length === 0
+        ? placeholder
+        : selected.length <= 2
+          ? selected.map((item) => labels.get(item) ?? item).join(', ')
+          : `${selected.length} selected`;
     const visible = options.filter((option) =>
         (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(search.trim().toLowerCase()),
     );
@@ -146,7 +169,7 @@ export function ReviewProfileMultiSelect({
                 <button
                     className={styles.reviewProfileMultiToggle}
                     type="button"
-                    aria-label={`${label}: ${selected.length ? selected.length <= 2 ? selected.map((item) => labels.get(item) ?? item).join(', ') : `${selected.length} selected` : placeholder}. ${open ? 'Close options' : 'Choose options'}`}
+                    aria-label={`${label}: ${selectedSummary}. ${open ? 'Close options' : 'Choose options'}`}
                     aria-expanded={open}
                     aria-controls={open ? menuId : undefined}
                     disabled={disabled}
@@ -157,7 +180,12 @@ export function ReviewProfileMultiSelect({
                 </button>
             </div>
             {open && !disabled && (
-                <div id={menuId} className={styles.reviewProfileMultiMenu}>
+                <div
+                    id={menuId}
+                    className={styles.reviewProfileMultiMenu}
+                    data-side={openUpwards ? 'top' : 'bottom'}
+                    style={{ maxHeight: availableMenuHeight }}
+                >
                     <input
                         ref={searchRef}
                         aria-label={`Search ${label.toLowerCase()}`}

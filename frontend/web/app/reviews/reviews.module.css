@@ -645,12 +645,20 @@
     background: #11191e;
     box-shadow: 0 16px 42px #000a;
 }
+.reviewProfileMultiMenu {
+    grid-template-rows: auto minmax(0, 1fr);
+}
+.reviewProfileMultiMenu[data-side='top'] {
+    top: auto;
+    bottom: 100%;
+}
 .reviewProfileMultiMenu input[type='search'] {
     box-sizing: border-box;
     width: 100%;
 }
 .reviewProfileMultiOptions {
     display: grid;
+    min-height: 0;
     max-height: 240px;
     overflow-y: auto;
     overscroll-behavior: contain;

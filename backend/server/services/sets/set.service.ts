@@ -22,7 +22,10 @@ type SetFilters = Pick<ListSignalSets_Input, 'type' | 'category' | 'area' | Cata
  * One correlated EXISTS enforces ALL requested member facets on the SAME signal.
  * Filtering before LIMIT/OFFSET and COUNT prevents incorrect pagination.
  */
-function setFilterPredicates(input: SetFilters): SQL[] {
+function setFilterPredicates(input: SetFilters, allowMultipleValues = true): SQL[] {
+    // MCP get_sets keeps its legacy single-string matching; only HTTP filters use comma-separated OR.
+    const selectedValues = (value?: string) =>
+        allowMultipleValues ? splitCatalogFilter(value) : value ? [value] : [];
     const predicates: SQL[] = [];
     if (input.type) predicates.push(eq(SignalSets_Table.type, input.type));
 
@@ -31,12 +34,12 @@ function setFilterPredicates(input: SetFilters): SQL[] {
         signalPredicates.push(
             inArray(
                 Signals_Table.category,
-                splitCatalogFilter(input.category) as (typeof Signals_Table.$inferSelect.category)[],
+                selectedValues(input.category) as (typeof Signals_Table.$inferSelect.category)[],
             ),
         );
     }
     if (input.area) {
-        const selected = splitCatalogFilter(input.area);
+        const selected = selectedValues(input.area);
         signalPredicates.push(
             sql`${Signals_Table.areas} && ARRAY[${sql.join(
                 selected.map((value) => sql`${value}`),
@@ -45,7 +48,7 @@ function setFilterPredicates(input: SetFilters): SQL[] {
         );
     }
     for (const key of catalogFacetKeys) {
-        const selected = splitCatalogFilter(input[key]);
+        const selected = selectedValues(input[key]);
         if (!selected.length) continue;
         const column = Signals_Table[key];
         const match = sql`${column} && ARRAY[${sql.join(
@@ -192,7 +195,7 @@ export async function listSignalSets(
 
 /** Unpaginated MCP directory uses the exact same SQL filter semantics. */
 export async function listAllSignalSets(input: GetSets_Input = {}, database: SignalDatabase = db) {
-    const predicates = setFilterPredicates(GetSets_Input_Schema.parse(input));
+    const predicates = setFilterPredicates(GetSets_Input_Schema.parse(input), false);
     const sets = await database
         .select({
             id: SignalSets_Table.id,

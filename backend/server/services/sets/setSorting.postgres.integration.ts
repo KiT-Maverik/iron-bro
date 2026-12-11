@@ -18,7 +18,7 @@ import {
 import { createApp } from '../../app.js';
 import { MIN_PUBLIC_STATISTICS_DELIVERIES } from '../../constants/statistics.constants.js';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
-import { listSignalSets } from './set.service.js';
+import { listAllSignalSets, listSignalSets } from './set.service.js';
 import { listPublishedSignals } from '../signals/signal.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Signal Set sort PostgreSQL integration requires DATABASE_URL');
@@ -413,4 +413,8 @@ test('multi-select facets match OR within one facet and AND on one member signal
     assert.equal(nonMatching.totalCount, 0);
     const noTool = await listSignalSets({ ...selected, tools: 'not-a-fixture-tool' });
     assert.equal(noTool.totalCount, 0);
+
+    // The MCP get_sets tool retains its original scalar matching semantics.
+    const mcpLiteral = await listAllSignalSets({ ...filters, languages: `${language},python` });
+    assert.equal(mcpLiteral.sets.length, 0);
 });
