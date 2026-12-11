@@ -321,6 +321,13 @@ const server = createServer(async (req, res) => {
             superuserScopes: stepupExpiresAt && Date.parse(stepupExpiresAt) > Date.now() ? stepupScopes : [],
         });
     }
+    // A human owner or agent session can view the authenticated review viewer.
+    // Mirror the backend's /api/web/me endpoint rather than redirecting to login.
+    if (req.url === '/api/web/me') {
+        const agentAuthorized = req.headers.authorization === 'Bearer ibagent_' + 'b'.repeat(43);
+        if (!ownerAuth(req) && !agentAuthorized) return respond(res, 401, { code: 'INVALID_SESSION' });
+        return respond(res, 200, { premium: ownerTier === 'the-high-ground' });
+    }
     if (req.url === '/api/web/owner/me') {
         return ownerAuth(req)
             ? respond(res, 200, {
