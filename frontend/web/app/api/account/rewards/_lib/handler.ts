@@ -111,11 +111,11 @@ async function relayError(response: Response) {
 }
 
 /** BFF: backend receives the HttpOnly human-owner token; browser never receives it. */
-export async function readRewards(request: NextRequest, admin = false) {
+export async function readRewards(request: NextRequest, admin = false, backend: typeof authBackend = authBackend) {
     const token = request.cookies.get(OWNER_COOKIE)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
     try {
-        const response = await authBackend('/api/web/owner/rewards' + (admin ? '/admin' : ''), undefined, token);
+        const response = await backend('/api/web/owner/rewards' + (admin ? '/admin' : ''), undefined, token);
         if (!response.ok) return relayError(response);
         const untrusted: unknown = await response.json();
         return json((admin ? adminSchema : dashboardSchema).parse(untrusted));
@@ -125,7 +125,7 @@ export async function readRewards(request: NextRequest, admin = false) {
 }
 
 /** Strict, same-origin, 8KB-capped URL-encoded forms; no cross-site token relay. */
-export async function mutateRewards(request: NextRequest, action: string, admin = false) {
+export async function mutateRewards(request: NextRequest, action: string, admin = false, backend: typeof authBackend = authBackend) {
     if (
         !allowed.has(action as RewardAction) ||
         ['review', 'issue', 'create-code', 'disable-code'].includes(action) !== admin
@@ -167,7 +167,7 @@ export async function mutateRewards(request: NextRequest, action: string, admin 
     }
     try {
         const path = '/api/web/owner/rewards/' + (admin ? 'admin/' : '') + action;
-        const response = await authBackend(path, payload, token);
+        const response = await backend(path, payload, token);
         if (!response.ok) return relayError(response);
         const untrusted: unknown = await response.json();
         // Explicit output projection avoids leaking hashed code or private data via the BFF.
