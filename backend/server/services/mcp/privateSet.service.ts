@@ -29,6 +29,7 @@ import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { getContributionEntitlementInTransaction } from '../contribution/contribution.service.js';
 import { signalSummaryProjection } from '../signals/signal.projection.js';
+import { deriveSignalSetCoverage } from '../sets/setMetadata.js';
 
 type SetRow = typeof SignalSets_Table.$inferSelect;
 
@@ -95,10 +96,33 @@ export async function listOwnedSignalSets(
         db.select({ value: count() }).from(SignalSets_Table).where(where),
     ]);
     if (input.setId && !rows.length) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+    const selectedIds = rows.map((row) => row.id);
+    const members = selectedIds.length
+        ? await db.select({
+            setId: SignalSetMembers_Table.setId,
+            category: Signals_Table.category,
+            areas: Signals_Table.areas,
+        }).from(SignalSetMembers_Table)
+            .innerJoin(Signals_Table, eq(Signals_Table.id, SignalSetMembers_Table.signalId))
+            .where(inArray(SignalSetMembers_Table.setId, selectedIds))
+        : [];
+    const coverage = new Map<string, typeof members>();
+    for (const member of members) {
+        const collection = coverage.get(member.setId) ?? [];
+        collection.push(member);
+        coverage.set(member.setId, collection);
+    }
     return {
-        sets: await Promise.all(
-            rows.map(async (row) => ownedProjection(row, input.setId ? await memberIds(row.id) : undefined)),
-        ),
+        sets: await Promise.all(rows.map(async (row) => {
+            const memberRows = coverage.get(row.id) ?? [];
+            const facets = deriveSignalSetCoverage(memberRows);
+            return {
+                ...ownedProjection(row, input.setId ? await memberIds(row.id) : undefined),
+                signalCount: memberRows.length,
+                categories: facets.categories.map(({ category }) => category),
+                areas: facets.areas,
+            };
+        })),
         totalCount: totals[0]?.value ?? 0,
     };
 }
