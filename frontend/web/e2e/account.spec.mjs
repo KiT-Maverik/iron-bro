@@ -43,7 +43,7 @@ async function confirmEmail(page, scopes = ['api-key:manage']) {
 }
 async function ack(page) {
     await page.getByRole('button', { name: 'I saved the key' }).click();
-    await expect(page.getByRole('note').filter({ hasText: 'Save your new API key' })).toHaveCount(0);
+    await expect(page.getByRole('note').filter({ hasText: 'Save your API key now' })).toHaveCount(0);
     await expect(page.getByText('Key acknowledged.', { exact: false })).toHaveCount(0);
 }
 async function duplicateClick(page, name, first = true) {
@@ -101,10 +101,21 @@ test(
         await page.getByRole('button', { name: 'Create', exact: true }).click();
         const createDialog = page.getByRole('dialog', { name: 'Create API key' });
         await expect(createDialog).toBeVisible();
-        await expect(createDialog.getByRole('textbox', { name: 'Key name' })).toBeFocused();
-        await page.getByRole('textbox', { name: 'Key name' }).fill('Claude Code');
-        await duplicateClick(page, 'Create key');
-        await expect(page.getByRole('note').filter({ hasText: 'Save your new API key' })).toBeVisible();
+        const createName = createDialog.getByRole('textbox', { name: 'Name', exact: true });
+        await expect(createName).toBeFocused();
+        await expect(createName).toHaveAttribute('placeholder', 'Kill all meatbags!');
+        await createName.fill('Claude Code');
+        const createConfirm = createDialog.getByRole('button', { name: 'Create', exact: true });
+        await expect(createConfirm).toBeEnabled();
+        await createConfirm.evaluate((element) => {
+            element.click();
+            element.click();
+        });
+        const secretNote = page.getByRole('note').filter({ hasText: 'Save your API key now' });
+        await expect(secretNote).toBeVisible();
+        await expect(secretNote).toContainText('You will never see it again.');
+        await expect(secretNote).not.toContainText('Copy and store this key now.');
+        await expect(secretNote.getByRole('button', { name: 'I saved the key' }).locator('xpath=..')).toHaveCSS('justify-content', 'flex-end');
         const copyTarget = page.getByRole('button', { name: 'Copy new API key' });
         const secret = await copyTarget.locator('code').innerText();
         expect(secret).toMatch(/^ibak_[A-Za-z0-9_-]{43}$/);
@@ -143,9 +154,14 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
     await rotateDialog.getByRole('button', { name: 'Cancel' }).click();
     expect((await stats(request)).keyRequests).toHaveLength(0);
     await page.getByRole('button', { name: 'Rotate', exact: true }).click();
-    await duplicateClick(page, 'Rotate key');
+    const rotateConfirm = rotateDialog.getByRole('button', { name: 'Rotate', exact: true });
+    await expect(rotateConfirm).toBeEnabled();
+    await rotateConfirm.evaluate((element) => {
+        element.click();
+        element.click();
+    });
     await expect(rotateDialog).not.toBeVisible();
-    await expect(page.getByRole('note').filter({ hasText: 'Save your new API key' })).toBeVisible();
+    await expect(page.getByRole('note').filter({ hasText: 'Save your API key now' })).toBeVisible();
     let snapshot = await stats(request);
     expect(snapshot.keyCreates).toBe(1);
     expect(snapshot.revoked).toBe(1);
@@ -189,14 +205,15 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
         } else await route.continue();
     });
     await page.getByRole('button', { name: 'Create' }).click();
-    await page.getByRole('textbox', { name: 'Key name' }).fill('Lost request test');
-    await page.getByRole('button', { name: 'Create key' }).click();
+    const createDialog = page.getByRole('dialog', { name: 'Create API key' });
+    await createDialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Lost request test');
+    await createDialog.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Network response lost' })).toContainText(
         'Network response lost',
     );
     expect((await stats(request)).keyCreates).toBe(1);
-    await page.getByRole('button', { name: 'Create key' }).click();
-    await expect(page.getByRole('note').filter({ hasText: 'Save your new API key' })).toBeVisible();
+    await createDialog.getByRole('button', { name: 'Create', exact: true }).click();
+    await expect(page.getByRole('note').filter({ hasText: 'Save your API key now' })).toBeVisible();
     const snapshot = await stats(request);
     expect(snapshot.keyCreates).toBe(1);
     expect(snapshot.keyRequests).toHaveLength(2);
