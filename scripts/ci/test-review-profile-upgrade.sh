@@ -14,7 +14,19 @@ DATABASE_URL="$db_url" npm run -w @iron-bro/db db:push -- --force
 
 # Re-create just the pre-upgrade profile table layout on a fresh disposable DB.
 psql "$db_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+-- Recreate the historical (pre-consolidation) private Set target in this
+-- disposable migration fixture only. Live code and canonical tables remain unified.
 DROP TABLE review_profile_sets;
+CREATE TABLE private_signal_sets (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    description text,
+    revision integer NOT NULL DEFAULT 1,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT private_sets_id_owner_uq UNIQUE (id,user_id)
+);
 ALTER TABLE review_profiles DROP CONSTRAINT review_profiles_id_owner_uq;
 ALTER TABLE private_signal_sets DROP CONSTRAINT private_sets_id_owner_uq;
 ALTER TABLE review_profiles
