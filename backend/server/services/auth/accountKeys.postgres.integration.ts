@@ -162,6 +162,13 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
         .set('authorization', 'Bearer ' + passwordOnly)
         .send({ ironbroId: a.userId, credentialId: randomUUID(), label: 'Unauthorized' });
     assert.equal(deniedRename.status, 403, 'Rename must require the same grouped superuser scope');
+    for (const invalidLabel of ['   ', 'First line\nSecond line', 'x'.repeat(81)]) {
+        const malformed = await supertest(server)
+            .post('/api/web/owner/keys/generate')
+            .set('authorization', 'Bearer ' + recent)
+            .send({ ironbroId: a.userId, idempotencyKey: randomUUID(), label: invalidLabel });
+        assert.equal(malformed.status, 400, 'Invalid names must fail before key creation');
+    }
     const foreign = await makeIdentity();
     const foreignResult = await supertest(server)
         .post('/api/web/owner/keys/generate')
