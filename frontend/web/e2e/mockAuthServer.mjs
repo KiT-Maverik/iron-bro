@@ -77,6 +77,24 @@ let ownerRestrictionExpiresAt = null;
 const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards'];
 let passwordEnabled = false;
 let loggedOut = false;
+const profileId = '55555555-5555-4555-8555-555555555555';
+const profileSets = Array.from({ length: 52 }, (_, index) => ({
+    id: '77777777-7777-4777-8777-' + String(index + 1).padStart(12, '0'),
+    name: 'Curated set ' + String(index + 1).padStart(2, '0'),
+    source: 'public',
+}));
+let setOptionsAvailable = true;
+let savedReviewProfile = null;
+let reviewProfileSaveCalls = [];
+const seededReviewProfile = (config) => ({
+    id: profileId,
+    name: 'Stored review filters',
+    description: null,
+    revision: 1,
+    config,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+});
 const ownerAuth = (req) => req.headers.authorization === `Bearer ${token}` && !loggedOut;
 const ownerAgents = () => ({
     ironbros: [
@@ -129,9 +147,26 @@ const server = createServer(async (req, res) => {
         passwordEnabled = false;
         loggedOut = false;
         counts = { start: 0, complete: 0, rejected: 0, keyRequests: [], keyCreates: 0, stepup: 0, revoked: 0 };
+        setOptionsAvailable = true;
+        savedReviewProfile = null;
+        reviewProfileSaveCalls = [];
         return respond(res, 200, { reset: true });
     }
     if (req.url === '/_stats') return respond(res, 200, counts);
+    if (req.url === '/_profile_stats') return respond(res, 200, {
+        saveCalls: reviewProfileSaveCalls, saved: savedReviewProfile, setOptionsAvailable,
+    });
+    if (req.url === '/_seed_review_profile') {
+        savedReviewProfile = seededReviewProfile({
+            categories: ['SEC'], areas: ['frontend'], setIds: profileSets.slice(0, 50).map((set) => set.id),
+            defaultBatchSize: 20,
+        });
+        return respond(res, 200, { id: profileId });
+    }
+    if (req.url === '/_profile_sets_unavailable') {
+        setOptionsAvailable = false;
+        return respond(res, 200, { available: false });
+    }
     // Browser-test-only fixture: exercise the restricted Iron Bro Mode card.
     if (req.url === '/_set_restricted_mode') {
         ownerTier = 'ainakin-slopwalker';
@@ -184,9 +219,20 @@ const server = createServer(async (req, res) => {
             policies: savedSafeguardPolicies,
         });
     }
+    if (req.url === '/api/web/profile-set-options' && req.method === 'GET') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return setOptionsAvailable ? respond(res, 200, { sets: profileSets }) :
+            respond(res, 503, { code: 'SETS_UNAVAILABLE' });
+    }
     if (req.url?.startsWith('/api/web/profiles') && req.method === 'GET') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
-        return respond(res, 200, { profiles: [] });
+        const url = new URL(req.url, 'http://127.0.0.1:' + port);
+        const requested = url.searchParams.get('profileId');
+        return respond(res, 200, {
+            profiles: savedReviewProfile && (!requested || requested === savedReviewProfile.id)
+                ? [requested ? savedReviewProfile : (({ config: _config, ...overview }) => overview)(savedReviewProfile)]
+                : [],
+        });
     }
     if (req.url === '/api/web/owner/access') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
@@ -299,6 +345,20 @@ const server = createServer(async (req, res) => {
         });
         return respond(res, 200, { ironbroId, policies: savedSafeguardPolicies });
     }
+    if (req.url === '/api/web/profiles' && req.method === 'POST') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        reviewProfileSaveCalls.push(input);
+        savedReviewProfile = {
+            ...(savedReviewProfile ?? seededReviewProfile({})),
+            name: input.name,
+            description: input.description ?? null,
+            revision: (savedReviewProfile?.revision ?? 0) + 1,
+            config: input.config,
+            updatedAt: new Date().toISOString(),
+        };
+        return respond(res, 200, { profile: savedReviewProfile });
+    }
+
     if (req.url === '/api/web/owner/stepup/start') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
         if (!Array.isArray(input.scopes) || !input.scopes.length || new Set(input.scopes).size !== input.scopes.length || input.scopes.some((scope) => !knownSuperuserScopes.includes(scope)))

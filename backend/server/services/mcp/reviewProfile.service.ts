@@ -1,6 +1,6 @@
 import { and, eq, gt, sql } from 'drizzle-orm';
-import { ReviewProfiles_Table, Subscriptions_Table } from '@iron-bro/db/restricted';
-import type { ReviewProfile_Select } from '@iron-bro/db/safe';
+import { ReviewProfiles_Table, ReviewProfileSets_Table, SignalSets_Table, PrivateSignalSets_Table, Subscriptions_Table, technologyFacetKeys } from '@iron-bro/db/restricted';
+import type { ReviewProfile_Select, ReviewProfileConfig } from '@iron-bro/db/safe';
 import type {
     GetReviewProfiles_Input,
     SaveReviewProfile_Input,
@@ -11,13 +11,73 @@ import { SaveReviewProfile_Input_Schema, ReviewProfileConfig_Schema } from '@iro
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { withContributionCapability } from '../contribution/contribution.service.js';
+import { resolveSelectedSignalSets } from './resolveSignalSets.js';
 
-const toProfile = (row: ReviewProfile_Select, includeConfig: boolean) => ({
+const persistedFacet = (value: string[] | 'withheld' | undefined): string[] =>
+    value === 'withheld' ? ['withheld'] : (value ?? []);
+
+const toDbConfig = (config: ReviewProfileConfig) => ({
+    categories: config.categories ?? [],
+    areas: config.areas ?? [],
+    architectureStyles: config.architectureStyles ?? [],
+    languages: persistedFacet(config.projectContext?.languages),
+    frameworks: persistedFacet(config.projectContext?.frameworks),
+    runtimes: persistedFacet(config.projectContext?.runtimes),
+    ecosystems: persistedFacet(config.projectContext?.ecosystems),
+    tools: persistedFacet(config.projectContext?.tools),
+    agentEnvironments: persistedFacet(config.projectContext?.agentEnvironments),
+    defaultMode: config.defaultMode ?? null,
+    defaultBatchSize: config.defaultBatchSize ?? null,
+});
+
+/** Map only the selected, validated relational columns back to the public MCP shape. */
+export function reviewProfileConfigFromRow(row: ReviewProfile_Select, setIds: string[]): ReviewProfileConfig {
+    const projectContext: Record<string, string[] | 'withheld'> = {};
+    for (const key of technologyFacetKeys) {
+        const values = row[key];
+        if (values.length) {
+            projectContext[key] = values.length === 1 && values[0] === 'withheld' ? 'withheld' : values;
+        }
+    }
+    return ReviewProfileConfig_Schema.parse({
+        ...(row.categories.length ? { categories: row.categories } : {}),
+        ...(row.areas.length ? { areas: row.areas } : {}),
+        ...(setIds.length ? { setIds } : {}),
+        ...(row.architectureStyles.length ? { architectureStyles: row.architectureStyles } : {}),
+        ...(Object.keys(projectContext).length ? { projectContext } : {}),
+        ...(row.defaultMode ? { defaultMode: row.defaultMode } : {}),
+        ...(row.defaultBatchSize ? { defaultBatchSize: row.defaultBatchSize } : {}),
+    });
+}
+
+export async function loadReviewProfileSelection(
+    executor: typeof db,
+    row: ReviewProfile_Select,
+): Promise<{ config: ReviewProfileConfig; privateSetIds: string[] }> {
+    const links = await executor
+        .select({ publicSetId: ReviewProfileSets_Table.publicSetId, privateSetId: ReviewProfileSets_Table.privateSetId })
+        .from(ReviewProfileSets_Table)
+        .where(eq(ReviewProfileSets_Table.reviewProfileId, row.id));
+    const setIds = links.map((link) => (link.publicSetId ?? link.privateSetId)!).sort();
+    return {
+        config: reviewProfileConfigFromRow(row, setIds),
+        privateSetIds: links.flatMap((link) => link.privateSetId ? [link.privateSetId] : []),
+    };
+}
+
+export async function loadReviewProfileConfig(
+    executor: typeof db,
+    row: ReviewProfile_Select,
+): Promise<ReviewProfileConfig> {
+    return (await loadReviewProfileSelection(executor, row)).config;
+}
+
+const toProfile = (row: ReviewProfile_Select, config?: ReviewProfileConfig) => ({
     id: row.id,
     name: row.name,
     description: row.description,
     revision: row.revision,
-    ...(includeConfig ? { config: ReviewProfileConfig_Schema.parse(row.config) } : {}),
+    ...(config ? { config } : {}),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
 });
@@ -41,22 +101,22 @@ export async function getReviewProfiles(
     input: GetReviewProfiles_Input,
     userId: string,
 ): Promise<GetReviewProfiles_Output> {
-    // Read-after-downgrade is allowed for the owner; no public profile lookup.
-    const rows = await db
-        .select()
-        .from(ReviewProfiles_Table)
-        .where(
-            and(
-                eq(ReviewProfiles_Table.userId, userId),
-                ...(input.profileId ? [eq(ReviewProfiles_Table.id, input.profileId)] : []),
-            ),
-        )
-        .orderBy(ReviewProfiles_Table.name);
-    if (input.profileId && !rows.length)
-        throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
-    return {
-        profiles: rows.map((row) => toProfile(row, Boolean(input.profileId))),
-    } satisfies GetReviewProfiles_Output;
+    return db.transaction(async (tx) => {
+        const rows = await tx
+            .select()
+            .from(ReviewProfiles_Table)
+            .where(and(eq(ReviewProfiles_Table.userId, userId),
+                ...(input.profileId ? [eq(ReviewProfiles_Table.id, input.profileId)] : [])))
+            .orderBy(ReviewProfiles_Table.name);
+        if (input.profileId && !rows.length)
+            throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
+        return {
+            profiles: await Promise.all(rows.map(async (row) =>
+                toProfile(row, input.profileId
+                    ? await loadReviewProfileConfig(tx as unknown as typeof db, row)
+                    : undefined))),
+        } satisfies GetReviewProfiles_Output;
+    }, { isolationLevel: 'repeatable read' });
 }
 
 export async function saveReviewProfile(
@@ -71,53 +131,81 @@ export async function saveReviewProfile(
             'Updating a profile requires its expected revision; creating one forbids a revision',
         );
     }
+    const listedFacets = [
+        input.config.architectureStyles,
+        ...technologyFacetKeys.map((key) => input.config.projectContext?.[key]),
+    ];
+    for (const facet of listedFacets) {
+        if (!Array.isArray(facet)) continue;
+        if (new Set(facet).size !== facet.length ||
+            facet.includes('withheld') ||
+            (facet.includes('agnostic') && facet.length > 1))
+            throw new McpHttpError(400, 'INVALID_PROFILE_CONFIGURATION',
+                'Technology lists must be unique; withheld is a scalar and agnostic must be exclusive');
+    }
+    const setIds = input.config.setIds ?? [];
+    if (new Set(setIds).size !== setIds.length ||
+        new Set(input.config.categories ?? []).size !== (input.config.categories ?? []).length ||
+        new Set(input.config.areas ?? []).size !== (input.config.areas ?? []).length)
+        throw new McpHttpError(400, 'INVALID_PROFILE_CONFIGURATION', 'Duplicate filter values');
+
     return withContributionCapability(userId, 'review-profile:write', async (tx) => {
+        const setTargets = await resolveSelectedSignalSets(tx as unknown as typeof db, userId, setIds);
+        const data = toDbConfig(input.config);
+        let saved: ReviewProfile_Select | undefined;
         if (!input.profileId) {
-            const [inserted] = await tx
-                .insert(ReviewProfiles_Table)
-                .values({
-                    userId,
-                    name: input.name,
-                    description: input.description ?? null,
-                    config: input.config,
-                })
-                .returning();
-            if (!inserted) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review Profile was not saved');
-            return {
-                profile: { ...toProfile(inserted, false), config: ReviewProfileConfig_Schema.parse(inserted.config) },
-            } satisfies SaveReviewProfile_Output;
-        }
-        // The CAS revision check is atomic and prevents accidental overwrites.
-        const [updated] = await tx
-            .update(ReviewProfiles_Table)
-            .set({
+            [saved] = await tx.insert(ReviewProfiles_Table).values({
+                userId,
                 name: input.name,
                 description: input.description ?? null,
-                config: input.config,
-                revision: sql`${ReviewProfiles_Table.revision} + 1`,
-            })
-            .where(
-                and(
+                ...data,
+            }).returning();
+        } else {
+            [saved] = await tx.update(ReviewProfiles_Table)
+                .set({
+                    name: input.name,
+                    description: input.description ?? null,
+                    ...data,
+                    revision: sql`${ReviewProfiles_Table.revision} + 1`,
+                })
+                .where(and(
                     eq(ReviewProfiles_Table.id, input.profileId),
                     eq(ReviewProfiles_Table.userId, userId),
                     eq(ReviewProfiles_Table.revision, input.expectedRevision!),
-                ),
-            )
-            .returning();
-        if (updated)
-            return {
-                profile: { ...toProfile(updated, false), config: ReviewProfileConfig_Schema.parse(updated.config) },
-            } satisfies SaveReviewProfile_Output;
-        const [existing] = await tx
-            .select({ id: ReviewProfiles_Table.id })
-            .from(ReviewProfiles_Table)
-            .where(and(eq(ReviewProfiles_Table.id, input.profileId), eq(ReviewProfiles_Table.userId, userId)))
-            .limit(1);
-        if (!existing) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
-        throw new McpHttpError(
-            409,
-            'STALE_PROFILE_REVISION',
-            'Profile changed since it was loaded; reload and retry with the latest revision',
-        );
+                )).returning();
+            if (!saved) {
+                const [existing] = await tx.select({ id: ReviewProfiles_Table.id })
+                    .from(ReviewProfiles_Table)
+                    .where(and(eq(ReviewProfiles_Table.id, input.profileId), eq(ReviewProfiles_Table.userId, userId)))
+                    .limit(1);
+                if (!existing) throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
+                throw new McpHttpError(409, 'STALE_PROFILE_REVISION', 'Profile changed; reload and retry');
+            }
+            await tx.delete(ReviewProfileSets_Table)
+                .where(eq(ReviewProfileSets_Table.reviewProfileId, saved.id));
+        }
+        if (!saved) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Review Profile was not saved');
+        const links = [
+            ...setTargets.publicSetIds.map((publicSetId) => ({ reviewProfileId: saved!.id, userId, publicSetId })),
+            ...setTargets.privateSetIds.map((privateSetId) => ({ reviewProfileId: saved!.id, userId, privateSetId })),
+        ];
+        if (links.length) await tx.insert(ReviewProfileSets_Table).values(links);
+        const config = reviewProfileConfigFromRow(saved, [...setIds].sort());
+        return { profile: { ...toProfile(saved), config } } satisfies SaveReviewProfile_Output;
     });
+}
+
+/** Name lookup for the owner-only profile picker. IDs are stored, not display labels. */
+export async function listReviewProfileSetOptions(userId: string) {
+    const [curated, owned] = await Promise.all([
+        db.select({ id: SignalSets_Table.id, name: SignalSets_Table.name }).from(SignalSets_Table),
+        db.select({ id: PrivateSignalSets_Table.id, name: PrivateSignalSets_Table.name })
+            .from(PrivateSignalSets_Table).where(eq(PrivateSignalSets_Table.userId, userId)),
+    ]);
+    return {
+        sets: [
+            ...curated.map((set) => ({ ...set, source: 'public' as const })),
+            ...owned.map((set) => ({ ...set, source: 'private' as const })),
+        ].sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source)),
+    };
 }

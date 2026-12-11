@@ -2,12 +2,14 @@
 
 import type { z } from 'zod';
 import { signalConstraints, reviewBatchSizes, defaultReviewBatchSize } from '@iron-bro/db/safe';
-import { GetReviewProfiles_Output_Schema } from '@iron-bro/contracts/mcp';
+import { GetReviewProfiles_Output_Schema, MAX_REVIEW_PROFILE_SETS } from '@iron-bro/contracts/mcp';
 import { categoryLabel, areaLabel } from '../../signals/_utils/categoryLabel';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import { ReviewProfileTextField, type ProfileTextFieldName } from './ReviewProfileTextField';
+import { ReviewProfileMultiSelect } from './ReviewProfileMultiSelect';
+import type { ReviewProfileSetOption } from '@iron-bro/contracts/api';
 import styles from '../reviews.module.css';
 
 type ReviewProfile = z.output<typeof GetReviewProfiles_Output_Schema>['profiles'][number];
@@ -25,10 +27,14 @@ export function ReviewProfileForm({
     selected,
     canEdit,
     onTextValidityChange,
+    setOptions = [],
+    setOptionsAvailable = true,
 }: {
     selected?: ReviewProfile;
     canEdit: boolean;
     onTextValidityChange?: (field: ProfileTextFieldName, valid: boolean) => void;
+    setOptions?: readonly ReviewProfileSetOption[];
+    setOptionsAvailable?: boolean;
 }) {
     const config = selected?.config;
     const arrayText = (v: string[] | 'withheld' | undefined) =>
@@ -61,32 +67,36 @@ export function ReviewProfileForm({
                             initialValue={selected?.description}
                             onValidityChange={onTextValidityChange}
                         />
-                        <label className={styles.field}>
-                            <FieldLabelHeader label="Problem category" />
-                            <select name="category" defaultValue={config?.category ?? ''}>
-                                <option value="">Inherit request choice / any</option>
-                                {signalConstraints.category.enum.map((cat) => (
-                                    <option key={cat} value={cat}>
-                                        {categoryLabel(cat)}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                        <label className={styles.field}>
-                            <FieldLabelHeader label="Review area" />
-                            <select name="area" defaultValue={config?.area ?? ''}>
-                                <option value="">Any area</option>
-                                {signalConstraints.areas.items.enum.map((area) => (
-                                    <option key={area} value={area}>
-                                        {areaLabel(area)}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                        <label className={styles.field}>
-                            <FieldLabelHeader label="Set ID (curated or owned private)" />
-                            <input name="setId" maxLength={128} defaultValue={config?.setId ?? ''} />
-                        </label>
+                        <ReviewProfileMultiSelect
+                            key={`categories-${selected?.id ?? 'new'}`}
+                            name="categories"
+                            label="Problem categories"
+                            placeholder="Any category"
+                            initialValues={config?.categories}
+                            options={signalConstraints.category.enum.map((cat) => ({ value: cat, label: categoryLabel(cat) }))}
+                        />
+                        <ReviewProfileMultiSelect
+                            key={`areas-${selected?.id ?? 'new'}`}
+                            name="areas"
+                            label="Review areas"
+                            placeholder="Any area"
+                            initialValues={config?.areas}
+                            options={signalConstraints.areas.items.enum.map((area) => ({ value: area, label: areaLabel(area) }))}
+                        />
+                        <ReviewProfileMultiSelect
+                            key={`setIds-${selected?.id ?? 'new'}`}
+                            name="setIds"
+                            disabled={!setOptionsAvailable}
+                            maxSelected={MAX_REVIEW_PROFILE_SETS}
+                            label="Signal Sets"
+                            placeholder="Any Signal Set"
+                            initialValues={config?.setIds}
+                            options={setOptions.map((set) => ({
+                                value: set.id,
+                                label: set.name,
+                                description: set.source === 'private' ? 'Your private set' : 'Curated public set',
+                            }))}
+                        />
                         <label className={styles.field}>
                             <FieldLabelHeader label="Architecture styles (comma-separated)" />
                             <input name="architectureStyles" defaultValue={arrayText(config?.architectureStyles)} />

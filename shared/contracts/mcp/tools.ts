@@ -69,7 +69,7 @@ import { Report_Input_Schema, Report_Output_Schema } from './report';
  */
 export const IRON_BRO_MCP_INSTRUCTIONS = [
     'Iron Bro supplies contextual engineering review signals, not automatic verdicts; beware false positives. Investigate the code and exceptions; never fabricate findings, owner verdicts or fixes.',
-    'Use get_sets for discovery and start_review to freeze a single signalId, an exact caller-ordered signalIds[] list, a set, category/area, profile or technology selection. Never combine signalIds with signalId or sampling. All explicit IDs must match every supplied filter; duplicates are removed without changing first-occurrence order. batchSize MUST be exactly 10, 20, 30, 40 or 50; selectionLimit caps the whole frozen selection, not one batch.',
+    'Use get_sets for discovery and start_review to freeze a single signalId, an exact caller-ordered signalIds[] list, one or more sets/categories/areas, a profile or a technology selection. Never combine signalIds with signalId or sampling. All explicit IDs must match every supplied filter; duplicates are removed without changing first-occurrence order. batchSize MUST be exactly 10, 20, 30, 40 or 50; selectionLimit caps the whole frozen selection, not one batch.',
     'Sequential start_review returns the first real delivery. Distributed start_review with parallelAgents 2–64 gives assignment handles and copyable commands but issues NO signals; each agent calls next_batch with its own agentAssignmentId for first delivery. Assignment IDs are not bearer secrets.',
     'Report issued checks with their original requestId, real check outcomes and independent signalFeedback plus all six projectContext facets. Ask the human for informed disclosure consent. Do not send source code, secrets, project identities, private paths or personally identifying data; never assume a generated-model identity.',
     'Ordinary withheld in ANY required projectContext or check field triggers WITHHELD_WARNING on first deliberate report intent. Explain 24-hour Ainakin Slopwalker consequences and ask the owner whether to proceed. A second distinct idempotencyKey with unchanged warned scope is deliberate; the SAME key on transport retry replays the warning, NEVER consent.',
@@ -155,7 +155,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_sets',
         title: 'List curated signal sets',
         description:
-            'List curated Iron Bro signal sets by optional type, category, area, languages and frameworks; selected facets must match the same member signal. Returns stable IDs, slugs, types, names and descriptions. Use a returned setId in start_review. This read-only call does not create a review session or require reporting.',
+            'List curated Iron Bro signal sets by optional type, category, area, languages and frameworks; selected facets must match the same member signal. Returns stable IDs, slugs, types, names and descriptions. Use returned IDs with setIds[] in start_review; sets use OR within their group and intersect other filters. This read-only call does not create a review session or require reporting.',
         inputSchema: GetSets_Input_Schema,
         outputSchema: GetSets_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
@@ -183,7 +183,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'get_review_profiles',
         title: 'List or read private Review Profiles',
         description:
-            'Read your own saved Review Profiles. Without profileId, return compact names/IDs; with an exact profileId, return full filter defaults so the agent can apply XOR toggles correctly. Reading remains owner-private during a contribution restriction. No account ID argument.',
+            'Read your own saved Review Profiles. Without profileId, return compact names/IDs; with an exact profileId, return full filter defaults. Category/area/set lists replace saved values on explicit override, while architecture and technology facets use XOR toggles. Reading remains owner-private during a contribution restriction. No account ID argument.',
         inputSchema: GetReviewProfiles_Input_Schema,
         outputSchema: GetReviewProfiles_Output_Schema,
         annotations: { readOnlyHint: true, openWorldHint: false },
@@ -192,7 +192,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'save_review_profile',
         title: 'Create or update a High Ground Review Profile',
         description:
-            'With The High Ground capability, save named, partial selection defaults. To update, supply profileId and expectedRevision to prevent lost edits. Ordinary requests never mutate profiles. Inline scalar query values later replace these defaults; inline array values later XOR-toggle them per facet. Never store source code or secrets.',
+            'With The High Ground capability, save named, partial selection defaults. To update, supply profileId and expectedRevision to prevent lost edits. Ordinary requests never mutate profiles. Explicit categories[], areas[] and setIds[] (or legacy scalar aliases) replace the corresponding saved list; only architecture and technology arrays XOR-toggle profile defaults. Never store source code or secrets.',
         inputSchema: SaveReviewProfile_Input_Schema,
         outputSchema: SaveReviewProfile_Output_Schema,
         annotations: { readOnlyHint: false, openWorldHint: false },
@@ -202,7 +202,7 @@ export const MCP_TOOL_DEFINITIONS = {
         name: 'start_review',
         title: 'Start an Iron Bro review',
         description:
-            'Freeze one owner-scoped selection: signalIds:[UUID,...] selects 1–100 exact published signals in caller order (deduplicated), All requested IDs must satisfy any supplied category/area/set/profile/technology/threshold filters or the whole start fails. signalIds cannot be sampled or silently truncated by selectionLimit. Alternatively select by set/category/area/profile and optionally sample. Strict batchSize 10|20|30|40|50, inheriting the saved Review Profile defaultBatchSize when omitted (otherwise 10), even for a singleton. parallelAgents default 1 issues the first delivery; 2–64 returns assignments ONLY. Reuse identical idempotencyKey and canonical input on transport retry.',
+            'Freeze one owner-scoped selection: signalIds:[UUID,...] selects 1–100 exact published signals in caller order (deduplicated), All requested IDs must satisfy any supplied category/area/set/profile/technology/threshold filters or the whole start fails. signalIds cannot be sampled or silently truncated by selectionLimit. Alternatively select by setIds[], categories[], areas[] or reviewProfileId and optionally sample. Values within a filter combine with OR; different filters combine with AND. Legacy scalar aliases remain supported. Strict batchSize 10|20|30|40|50, inheriting the saved Review Profile defaultBatchSize when omitted (otherwise 10), even for a singleton. parallelAgents default 1 issues the first delivery; 2–64 returns assignments ONLY. Reuse identical idempotencyKey and canonical input on transport retry.',
         inputSchema: StartReview_Input_Schema,
         outputSchema: StartReview_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },

@@ -38,7 +38,12 @@ export default async function PrivateSetsPage({
         <ReviewShell>
             {error && (
                 <p role="alert" className={styles.error}>
-                    Operation failed. Check signal IDs, duplicates, revision and current contribution access.
+                    {error === 'in-use' ? (
+                        <>This Signal Set is used by a Review Profile. Remove it from the
+                            <Link href="/reviews/profiles"> linked profiles</Link> before deleting the set.</>
+                    ) : (
+                        'Operation failed. Check signal IDs, duplicates, revision and current contribution access.'
+                    )}
                 </p>
             )}
             <section className={styles.panel}>

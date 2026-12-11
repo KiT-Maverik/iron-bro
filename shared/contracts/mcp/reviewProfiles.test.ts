@@ -50,3 +50,23 @@ test('Review Profile name and description lengths use DB constraints through MCP
         assert.equal(SaveReviewProfileApi_Request_Schema.safeParse(input).success, false);
     }
 });
+
+test('profiles accept multiple categories, review areas and Signal Set IDs', () => {
+    const ids = ['00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000022'];
+    const config = {
+        categories: ['SEC', 'PRF'],
+        areas: ['frontend', 'backend', 'api'],
+        setIds: ids,
+        architectureStyles: ['microservices'],
+        projectContext: { languages: ['typescript', 'javascript'] },
+    };
+    assert.deepEqual(ReviewProfileConfig_Schema.parse(config), config);
+    assert.equal(SaveReviewProfile_Input_Schema.safeParse({ name: 'Full stack', config }).success, true);
+    for (const field of ['category', 'area', 'setId']) {
+        assert.equal(ReviewProfileConfig_Schema.safeParse({ [field]: 'SEC' }).success, false, field);
+    }
+    assert.equal(ReviewProfileConfig_Schema.safeParse({ categories: ['NOPE'] }).success, false);
+    assert.equal(ReviewProfileConfig_Schema.safeParse({ areas: ['NOPE'] }).success, false);
+    assert.equal(ReviewProfileConfig_Schema.safeParse({ setIds: ['not-uuid'] }).success, false);
+    assert.equal(ReviewProfileConfig_Schema.safeParse({ setIds: Array.from({ length: 51 }, () => ids[0]) }).success, false);
+});

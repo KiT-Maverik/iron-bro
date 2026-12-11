@@ -39,8 +39,9 @@ import {
     WebAccess_Output_Schema,
     WebReviewProgress_Output_Schema,
     WebCurrentReviewProgress_Output_Schema,
+    ReviewProfileSetOptions_Output_Schema,
 } from '@iron-bro/contracts/api';
-import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
+import { getReviewProfiles, saveReviewProfile, listReviewProfileSetOptions } from '../services/mcp/reviewProfile.service.js';
 import { getPrivateSets, savePrivateSet, deletePrivateSet } from '../services/mcp/privateSet.service.js';
 import { requireWebSession, requireHumanReviewOwner, type WebAuthenticatedRequest } from './requireWebAuth.js';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
@@ -199,6 +200,10 @@ webReviewsRouter.post(
     ),
 );
 
+webReviewsRouter.get(
+    '/api/web/profile-set-options',
+    endpoint(ReviewProfileSetOptions_Output_Schema, async (req) => listReviewProfileSetOptions(auth(req))),
+);
 webReviewsRouter.get(
     '/api/web/profiles',
     endpoint(GetReviewProfiles_Output_Schema, async (req) =>

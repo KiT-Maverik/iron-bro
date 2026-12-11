@@ -1,0 +1,164 @@
+'use client';
+
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
+import styles from '../reviews.module.css';
+
+export type MultiSelectOption = { value: string; label: string; description?: string };
+
+/**
+ * Searchable checkbox multiselect. Hidden values are always submitted, including
+ * while the auxiliary Signal Set directory is unavailable.
+ */
+export function ReviewProfileMultiSelect({
+    name,
+    label,
+    options,
+    initialValues = [],
+    placeholder = 'Any',
+    disabled = false,
+    maxSelected,
+}: {
+    name: string;
+    label: string;
+    options: readonly MultiSelectOption[];
+    initialValues?: readonly string[];
+    placeholder?: string;
+    disabled?: boolean;
+    maxSelected?: number;
+}) {
+    const [selected, setSelected] = useState<string[]>(() => [...new Set(initialValues)]);
+    const [open, setOpen] = useState(false);
+    const [search, setSearch] = useState('');
+    const root = useRef<HTMLDivElement>(null);
+    const searchRef = useRef<HTMLInputElement>(null);
+    const menuId = useId();
+    const labelId = useId();
+    const hintId = useId();
+    const atLimit = maxSelected !== undefined && selected.length >= maxSelected;
+
+    useEffect(() => {
+        if (!open || disabled) return;
+        const closeOutside = (event: PointerEvent) => {
+            if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+        };
+        const closeEscape = (event: globalThis.KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                setOpen(false);
+                root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
+            }
+        };
+        document.addEventListener('pointerdown', closeOutside);
+        document.addEventListener('keydown', closeEscape);
+        searchRef.current?.focus();
+        return () => {
+            document.removeEventListener('pointerdown', closeOutside);
+            document.removeEventListener('keydown', closeEscape);
+        };
+    }, [open, disabled]);
+
+    const toggle = (value: string) => setSelected((prev) => {
+        if (prev.includes(value)) return prev.filter((item) => item !== value);
+        if (maxSelected !== undefined && prev.length >= maxSelected) return prev;
+        return [...prev, value];
+    });
+    const labels = new Map(options.map((option) => [option.value, option.label]));
+    const visible = options.filter((option) =>
+        (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(search.trim().toLowerCase()),
+    );
+    const selectFromSearch = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key !== 'Enter') return;
+        // An unhandled Enter inside an input implicitly submits the parent form.
+        event.preventDefault();
+        const first = visible.find((option) => selected.includes(option.value) || !atLimit);
+        if (first) toggle(first.value);
+    };
+    const closeOnBlur = (event: FocusEvent<HTMLDivElement>) => {
+        // Clicking a label's non-focusable text can blur search with relatedTarget=null.
+        // The outside pointerdown listener handles that case; don't unmount the
+        // option before the label's default checkbox click can be dispatched.
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) {
+            setOpen(false);
+        }
+    };
+    const toggleMenu = () => {
+        if (disabled) return;
+        setOpen((previous) => !previous);
+        setSearch('');
+    };
+
+    return (
+        <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root} onBlur={closeOnBlur}>
+            <span id={labelId}><FieldLabelHeader label={label} /></span>
+            <div className={styles.reviewProfileMultiControl}
+                data-testid={`review-profile-control-${name}`}
+                onClick={(event) => {
+                    // Make the entire control hit area clickable, including blank
+                    // space and selected chip text. Buttons handle their own clicks.
+                    if (!(event.target as HTMLElement).closest('button')) toggleMenu();
+                }}>
+                <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
+                    {selected.map((value) => (
+                        <span className={styles.reviewProfileChip} key={value}>
+                            <span>{labels.get(value) ?? value}</span>
+                            <span className={styles.reviewProfileChipDivider} aria-hidden="true" />
+                            <button type="button" disabled={disabled}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    toggle(value);
+                                    // Removing a focused button unmounts it. Restore
+                                    // a stable keyboard focus target without an
+                                    // ephemeral control-wide focus ring on pointer use.
+                                    if (event.detail === 0) {
+                                        requestAnimationFrame(() => {
+                                            root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
+                                        });
+                                    }
+                                }}
+                                aria-label={`Remove ${labels.get(value) ?? value} from ${label}`} title="Remove">
+                                ×
+                            </button>
+                        </span>
+                    ))}
+                </div>
+                <button className={styles.reviewProfileMultiToggle} type="button"
+                    aria-labelledby={labelId}
+                    aria-label={`${label}: ${selected.length} selected. ${open ? 'Close options' : 'Choose options'}`}
+                    aria-expanded={open} aria-controls={open ? menuId : undefined}
+                    disabled={disabled}
+                    onClick={toggleMenu}>
+                    {selected.length ? 'Add more' : placeholder}
+                    <span aria-hidden="true">⌄</span>
+                </button>
+            </div>
+            {open && !disabled && (
+                <div id={menuId} className={styles.reviewProfileMultiMenu}>
+                    <input ref={searchRef} aria-label={`Search ${label.toLowerCase()}`}
+                        type="search" value={search} onKeyDown={selectFromSearch}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search options..." />
+                    <div className={styles.reviewProfileMultiOptions} role="group" aria-label={label}>
+                        {visible.map((option) => (
+                            <label className={styles.reviewProfileMultiOption} key={option.value}
+                                data-testid={`review-profile-option-${name}-${option.value}`}>
+                                <input type="checkbox" checked={selected.includes(option.value)}
+                                    disabled={atLimit && !selected.includes(option.value)}
+                                    onChange={() => toggle(option.value)} />
+                                <span>{option.label}{option.description &&
+                                    <small>{option.description}</small>}</span>
+                            </label>
+                        ))}
+                        {!visible.length && <p className={styles.hint}>No matching options</p>}
+                    </div>
+                </div>
+            )}
+            {maxSelected !== undefined && (
+                <small id={hintId} className={styles.hint} role="status">
+                    {selected.length} of {maxSelected} maximum {label.toLowerCase()} selected
+                </small>
+            )}
+            {selected.map((value) => <input type="hidden" name={name} value={value} key={value} />)}
+        </div>
+    );
+}

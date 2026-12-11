@@ -94,15 +94,15 @@ jobs:
               run: npm run -w @iron-bro/server test:smoke
 
             - name: Run all tests in all workspaces
-              if: steps.tier.outputs.value == 'production'
+              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
               run: npm test
 
             - name: Build backend for production
-              if: steps.tier.outputs.value == 'production'
+              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
               run: npm run -w @iron-bro/server app:build
 
             - name: Build frontend for production
-              if: steps.tier.outputs.value == 'production'
+              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
               run: npm run -w @iron-bro/web app:build
             # Pinned browser runtime is isolated from npm ci's locked workspace tree.
             - name: Verify offline viewer in real Chromium (network, XSS, size and keyboard)
@@ -124,7 +124,8 @@ jobs:
         # A catalog-preserving prelaunch contract gate replaces obsolete pre-v2 history.
         if: >-
             (github.event_name == 'pull_request' &&
-             github.base_ref == 'master' &&
+             (github.base_ref == 'master' ||
+              contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')) &&
              github.event.pull_request.draft == false) ||
             (github.event_name == 'push' && github.ref_name == 'master')
         runs-on: ubuntu-latest
@@ -166,12 +167,17 @@ jobs:
               run: |
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateIronbroOwnership.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewProfileGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installDeliveryOwnershipGuards.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalComments.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewAnonymization.sql
                   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
+            - name: Exercise Review Profile relational upgrade on separate disposable PostgreSQL
+              run: bash scripts/ci/test-review-profile-upgrade.sh
+
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
             - name: Verify backend startup after fresh privacy schema
