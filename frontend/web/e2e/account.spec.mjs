@@ -315,8 +315,12 @@ test('Rewards Overview submits a task, redeems a coupon code and restores High G
     await expect(tasks.getByText('Join Iron Bro Family on Moltbook')).toBeVisible();
     await expect(tasks.getByRole('link', { name: 'Open task' }))
         .toHaveAttribute('href', 'https://www.moltbook.com/m/ironbrofamily');
-    await tasks.getByPlaceholder('Link or a short explanation').fill('https://www.moltbook.com/m/ironbrofamily');
-    await tasks.getByRole('button', { name: "I've completed this task" }).click();
+    const submitTask = tasks.getByRole('button', { name: "I've completed this task" });
+    await expect(submitTask).toBeDisabled();
+    await tasks.getByPlaceholder('Post URL, profile URL or social handle')
+        .fill('https://www.moltbook.com/m/ironbrofamily');
+    await expect(submitTask).toBeEnabled();
+    await submitTask.click();
     await expect(tasks.getByText('Pending verification')).toBeVisible();
 
     await page.getByPlaceholder('IB-…').fill('IB-E2E-TEST');
