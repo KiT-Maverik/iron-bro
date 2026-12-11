@@ -175,9 +175,9 @@ test('password can be set and changed using the old password, but never removed'
     await ownerSession(page);
     await page.goto('/account/security');
     await expect(page.getByRole('heading', { name: 'Security' })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Set password' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Password management' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove password' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
     await expect(page.getByLabel('New password', { exact: true })).toBeDisabled();
     await expect(page.getByLabel('New password confirmation', { exact: true })).toBeDisabled();
     await confirmEmail(page, ['password:change']);
@@ -189,12 +189,12 @@ test('password can be set and changed using the old password, but never removed'
     await page.getByLabel('New password', { exact: true }).fill('A sufficiently long password 2026!');
     await expect(checklist.locator('[data-valid="true"]')).toHaveCount(6);
     await page.getByLabel('New password confirmation').fill('A different password 2026!');
-    await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
     await expect(page.locator('label[for="account-confirm-password"]').getByText('invalid', { exact: true })).toBeVisible();
     await expect(page.locator('#account-confirm-password')).toHaveAttribute('aria-invalid', 'true');
     await page.getByLabel('New password confirmation').fill('A sufficiently long password 2026!');
-    await page.getByRole('button', { name: 'Save new password' }).click();
-    await expect(page.getByRole('heading', { name: 'Change password' })).toBeVisible();
+    await page.getByRole('button', { name: 'Update password' }).click();
+    await expect(page.getByRole('heading', { name: 'Password management' })).toBeVisible();
     await expect(page.getByLabel('Old password', { exact: true })).toBeDisabled();
     await confirmEmail(page, ['password:change']);
     for (const label of ['Old password', 'New password', 'New password confirmation']) {
@@ -208,10 +208,10 @@ test('password can be set and changed using the old password, but never removed'
     await page.getByLabel('Old password', { exact: true }).fill('incorrect');
     await page.getByLabel('New password', { exact: true }).fill('A changed password 2026!');
     await page.getByLabel('New password confirmation').fill('A changed password 2026!');
-    await page.getByRole('button', { name: 'Save new password' }).click();
+    await page.getByRole('button', { name: 'Update password' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'current password' })).toBeVisible();
     await page.getByLabel('Old password').fill('A sufficiently long password 2026!');
-    await page.getByRole('button', { name: 'Save new password' }).click();
+    await page.getByRole('button', { name: 'Update password' }).click();
     const toast = page.getByRole('status').filter({ hasText: 'Password changed' });
     await expect(toast).toBeVisible();
     await expect(toast).toHaveAttribute('data-variant', 'success');
@@ -526,7 +526,7 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await modal.getByRole('button', { name: 'Cancel' }).click();
 
     await page.goto('/account/security');
-    await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
     await page.getByRole('button', { name: 'Unlock password changes' }).click();
     await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
@@ -534,7 +534,7 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
     await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
-    await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Unlock password changes' })).toHaveCount(0);
 });
 

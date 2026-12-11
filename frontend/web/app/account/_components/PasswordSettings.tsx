@@ -94,7 +94,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                 void updatePassword();
             }}>
                 <div className={styles.securityCardHeader}>
-                    <h2>{passwordEnabled ? 'Change password' : 'Set password'}</h2>
+                    <h2>Password management</h2>
                     <div className={styles.securityCardActions}>
                         {preview ? (
                             !unlocked && (
@@ -120,7 +120,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                             />
                         )}
                         <Button type="submit" loading={busy} disabled={!unlocked || !valid || busy}>
-                            Save new password
+                            Update password
                         </Button>
                     </div>
                 </div>
