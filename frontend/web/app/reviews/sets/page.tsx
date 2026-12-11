@@ -21,13 +21,13 @@ export default async function PrivateSetsPage({
     searchParams: Promise<{ setId?: string; error?: string; page?: string; pageSize?: string }>;
 }) {
     const { setId, error, page: rawPage, pageSize: rawPageSize } = await searchParams;
+    if (setId) redirect(`/reviews/sets/${encodeURIComponent(setId)}`);
     const pageSize = PaginationPageSize_Schema.parse(rawPageSize) as PaginationPageSize;
     const parsedPage = PaginationPage_Schema.safeParse(rawPage);
     const page = parsedPage.success ? parsedPage.data : 1;
-    const [response, me, detailResponse] = await Promise.all([
+    const [response, me] = await Promise.all([
         reviewWebFetch(`/api/web/owned-sets?limit=${pageSize}&page=${page}`),
         reviewWebFetch('/api/web/access'),
-        setId ? reviewWebFetch(`/api/web/owned-sets?setId=${encodeURIComponent(setId)}`) : Promise.resolve(null),
     ]);
     if (response.status === 401) redirect('/?openLoginModal=true');
     if (!response.ok)
@@ -42,20 +42,16 @@ export default async function PrivateSetsPage({
     const totalPages = Math.ceil(totalCount / pageSize);
     if (totalCount && page > totalPages) redirect(`/reviews/sets?page=${totalPages}&pageSize=${pageSize}`);
     const access = me.ok ? await parseReviewWebResponse(me, WebAccess_Output_Schema) : null;
-    const details = detailResponse?.ok
-        ? await parseReviewWebResponse(detailResponse, ListOwnedSignalSets_Output_Schema)
-        : null;
 
     return (
         <ReviewShell>
             <PrivateSetsEditor
                 sets={sets}
-                selected={details?.sets[0]}
                 totalCount={totalCount}
                 currentPage={page}
                 pageSize={pageSize}
                 canEditPrivate={access?.capabilities['private-set:write'] === true}
-                error={error || (setId && !details ? 'not-found' : undefined)}
+                error={error}
             />
         </ReviewShell>
     );
