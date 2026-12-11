@@ -1,6 +1,10 @@
 import { getSignal, getSignalSet, listSignalSets, listSignals } from '@iron-bro/api';
 import type { PublicApiOptions } from '@iron-bro/api';
-import { ListSignals_Input_Schema, ListSignalSets_Input_Schema, withPublicCatalogSortDefaults } from '@iron-bro/contracts/api';
+import {
+    ListSignals_Input_Schema,
+    ListSignalSets_Input_Schema,
+    withPublicCatalogSortDefaults,
+} from '@iron-bro/contracts/api';
 import type { GetSignal_Input, ListSignals_Input, ListSignalSets_Input } from '@iron-bro/contracts/api';
 import { signalQueryKeys } from '../types/query.types.js';
 

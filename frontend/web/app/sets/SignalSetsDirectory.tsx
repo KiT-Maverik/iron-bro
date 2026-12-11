@@ -89,8 +89,8 @@ export function SignalSetsDirectory({
     const [selectedSortOrder, setSelectedSortOrder] = useState<SignalSetSortOrder>(filters.sortOrder ?? 'desc');
     const hasSortChanges =
         selectedSortBy !== (filters.sortBy ?? 'weight') || selectedSortOrder !== (filters.sortOrder ?? 'desc');
-    const [draft, setDraft] = useState<FacetDraft>(() =>
-        Object.fromEntries(filterKeys.map((key) => [key, filters[key]])) as FacetDraft,
+    const [draft, setDraft] = useState<FacetDraft>(
+        () => Object.fromEntries(filterKeys.map((key) => [key, filters[key]])) as FacetDraft,
     );
     const hasDraftFilters = filterKeys.some((key) => Boolean(draft[key]));
     const isDirty = filterKeys.some((key) => (draft[key] || undefined) !== filters[key]);

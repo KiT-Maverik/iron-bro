@@ -5,7 +5,7 @@
 
 ## Outcome
 
-Replace each *single-value* Signals catalog filter control with an accessible, styled multi-select while preserving the manual Apply/Clear workflow. A user should be able to choose multiple categories, review areas, languages, frameworks and secondary technology facets **without generating any catalog API request until Apply is pressed**.
+Replace each _single-value_ Signals catalog filter control with an accessible, styled multi-select while preserving the manual Apply/Clear workflow. A user should be able to choose multiple categories, review areas, languages, frameworks and secondary technology facets **without generating any catalog API request until Apply is pressed**.
 
 ## Filter scope
 
@@ -35,7 +35,7 @@ Replace each *single-value* Signals catalog filter control with an accessible, s
 - Multi-value parameters must be deliberately parsed and normalized at the HTTP boundary. Reject malformed inputs, unknown category/area tokens, mixed `all` + concrete selections, overly long values, and excess selections; sanitize/dedupe where appropriate. Never silently take only the first repeated value.
 - Update `ListSignals_Input_Schema`, public client query serialization, route validation and server-side URL parsing together. A scalar from an old consumer should become a singleton selection, without breaking existing links.
 - Bind the **entire normalized multi-facet selection** to the TanStack Query key and opaque pagination cursor. Changing any selected value must invalidate previous cursors. Consider explicit cursor format/version migration; do not accept a cursor from a different filter combination.
-- SQL remains parameterized and efficient (PostgreSQL `ANY` / array overlap / condition builders), no client-side filtering of the current page, no query interpolated as raw SQL. Pagination must be correct *after filtering*, not filter a fetched page.
+- SQL remains parameterized and efficient (PostgreSQL `ANY` / array overlap / condition builders), no client-side filtering of the current page, no query interpolated as raw SQL. Pagination must be correct _after filtering_, not filter a fetched page.
 - Align the development MSW mock handler and real backend predicates exactly; keep tests for both.
 - Do not modify the MCP schema or its XOR patch semantics as a side effect of this public-catalog task.
 

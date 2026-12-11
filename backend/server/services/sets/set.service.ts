@@ -28,21 +28,33 @@ function setFilterPredicates(input: SetFilters): SQL[] {
 
     const signalPredicates: SQL[] = [];
     if (input.category) {
-        signalPredicates.push(inArray(Signals_Table.category,
-            splitCatalogFilter(input.category) as (typeof Signals_Table.$inferSelect.category)[]));
+        signalPredicates.push(
+            inArray(
+                Signals_Table.category,
+                splitCatalogFilter(input.category) as (typeof Signals_Table.$inferSelect.category)[],
+            ),
+        );
     }
     if (input.area) {
         const selected = splitCatalogFilter(input.area);
-        signalPredicates.push(sql`${Signals_Table.areas} && ARRAY[${sql.join(selected.map((value) => sql`${value}`), sql`, `)}]::signal_area[]`);
+        signalPredicates.push(
+            sql`${Signals_Table.areas} && ARRAY[${sql.join(
+                selected.map((value) => sql`${value}`),
+                sql`, `,
+            )}]::signal_area[]`,
+        );
     }
     for (const key of catalogFacetKeys) {
         const selected = splitCatalogFilter(input[key]);
         if (!selected.length) continue;
         const column = Signals_Table[key];
-        const match = sql`${column} && ARRAY[${sql.join(selected.map((value) => sql`${value}`), sql`, `)}]::text[]`;
+        const match = sql`${column} && ARRAY[${sql.join(
+            selected.map((value) => sql`${value}`),
+            sql`, `,
+        )}]::text[]`;
         signalPredicates.push(
             (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') &&
-            selected.some((value) => value !== 'agnostic')
+                selected.some((value) => value !== 'agnostic')
                 ? sql`(${match} OR 'agnostic' = ANY(${column}))`
                 : match,
         );

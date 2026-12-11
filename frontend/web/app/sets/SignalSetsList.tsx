@@ -78,8 +78,8 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
                 </button>
             </div>
         );
-    const hasActiveFilters = Object.entries(filters).some(([key, value]) =>
-        key !== 'sortBy' && key !== 'sortOrder' && value !== undefined,
+    const hasActiveFilters = Object.entries(filters).some(
+        ([key, value]) => key !== 'sortBy' && key !== 'sortOrder' && value !== undefined,
     );
     if (!sets.length)
         return (

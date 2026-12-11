@@ -104,20 +104,26 @@ export function ReviewProfileMultiSelect({
 
     return (
         <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root} onBlur={closeOnBlur}>
-            <span id={labelId}><FieldLabelHeader label={label} /></span>
-            <div className={styles.reviewProfileMultiControl}
+            <span id={labelId}>
+                <FieldLabelHeader label={label} />
+            </span>
+            <div
+                className={styles.reviewProfileMultiControl}
                 data-testid={`review-profile-control-${name}`}
                 onClick={(event) => {
                     // Make the entire control hit area clickable, including blank
                     // space and selected chip text. Buttons handle their own clicks.
                     if (!(event.target as HTMLElement).closest('button')) toggleMenu();
-                }}>
+                }}
+            >
                 <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
                     {selected.map((value) => (
                         <span className={styles.reviewProfileChip} key={value}>
                             <span>{labels.get(value) ?? value}</span>
                             <span className={styles.reviewProfileChipDivider} aria-hidden="true" />
-                            <button type="button" disabled={disabled}
+                            <button
+                                type="button"
+                                disabled={disabled}
                                 onClick={(event) => {
                                     event.stopPropagation();
                                     toggle(value);
@@ -130,37 +136,56 @@ export function ReviewProfileMultiSelect({
                                         });
                                     }
                                 }}
-                                aria-label={`Remove ${labels.get(value) ?? value} from ${label}`} title="Remove">
+                                aria-label={`Remove ${labels.get(value) ?? value} from ${label}`}
+                                title="Remove"
+                            >
                                 ×
                             </button>
                         </span>
                     ))}
                 </div>
-                <button className={styles.reviewProfileMultiToggle} type="button"
+                <button
+                    className={styles.reviewProfileMultiToggle}
+                    type="button"
                     aria-labelledby={labelId}
                     aria-label={`${label}: ${selected.length} selected. ${open ? 'Close options' : 'Choose options'}`}
-                    aria-expanded={open} aria-controls={open ? menuId : undefined}
+                    aria-expanded={open}
+                    aria-controls={open ? menuId : undefined}
                     disabled={disabled}
-                    onClick={toggleMenu}>
+                    onClick={toggleMenu}
+                >
                     {selected.length ? 'Add more' : placeholder}
                     <span aria-hidden="true">⌄</span>
                 </button>
             </div>
             {open && !disabled && (
                 <div id={menuId} className={styles.reviewProfileMultiMenu}>
-                    <input ref={searchRef} aria-label={`Search ${label.toLowerCase()}`}
-                        type="search" value={search} onKeyDown={selectFromSearch}
+                    <input
+                        ref={searchRef}
+                        aria-label={`Search ${label.toLowerCase()}`}
+                        type="search"
+                        value={search}
+                        onKeyDown={selectFromSearch}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search options..." />
+                        placeholder="Search options..."
+                    />
                     <div className={styles.reviewProfileMultiOptions} role="group" aria-label={label}>
                         {visible.map((option) => (
-                            <label className={styles.reviewProfileMultiOption} key={option.value}
-                                data-testid={`review-profile-option-${name}-${option.value}`}>
-                                <input type="checkbox" checked={selected.includes(option.value)}
+                            <label
+                                className={styles.reviewProfileMultiOption}
+                                key={option.value}
+                                data-testid={`review-profile-option-${name}-${option.value}`}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={selected.includes(option.value)}
                                     disabled={atLimit && !selected.includes(option.value)}
-                                    onChange={() => toggle(option.value)} />
-                                <span>{option.label}{option.description &&
-                                    <small>{option.description}</small>}</span>
+                                    onChange={() => toggle(option.value)}
+                                />
+                                <span>
+                                    {option.label}
+                                    {option.description && <small>{option.description}</small>}
+                                </span>
                             </label>
                         ))}
                         {!visible.length && <p className={styles.hint}>No matching options</p>}

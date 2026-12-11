@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { CatalogMultiFilter_Schema, CatalogApplicabilityFilter_Schema, catalogEnumFilterSchema } from '../catalogMultiFilter';
+import {
+    CatalogMultiFilter_Schema,
+    CatalogApplicabilityFilter_Schema,
+    catalogEnumFilterSchema,
+} from '../catalogMultiFilter';
 import { signalConstraints, signalCategoryCodeValues, reviewBatchSizes } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 import { AppliedThresholds_Schema, McpSignalQuery_Schema } from '../../mcp';

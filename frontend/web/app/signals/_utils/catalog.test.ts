@@ -319,14 +319,23 @@ test('publication date selection survives an unapplied draft and resolves throug
     const draft = updateCatalogDraftFilter(applied, 'sortBy', 'publishedAt');
     assert.equal(draft.sortBy, 'publishedAt');
     assert.equal(applied.sortBy, 'weight');
-    assert.equal(appliedCatalogUrl(applyCatalogSortDraft(draft, applied), 8), '/signals?category=all&page=1&pageSize=8');
-    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: 'publishedAt' }), { sortBy: 'publishedAt', sortOrder: 'desc' });
+    assert.equal(
+        appliedCatalogUrl(applyCatalogSortDraft(draft, applied), 8),
+        '/signals?category=all&page=1&pageSize=8',
+    );
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: 'publishedAt' }), {
+        sortBy: 'publishedAt',
+        sortOrder: 'desc',
+    });
 });
 
 test('publication date sorting round-trips through catalog URLs and resets pagination', () => {
     const selected = resolveCatalogFilters({ category: 'all', sortBy: 'publishedAt', sortOrder: 'asc' });
     assert.deepEqual(selected, { sortBy: 'publishedAt', sortOrder: 'asc' });
-    assert.equal(appliedCatalogUrl(selected, 8), '/signals?category=all&sortBy=publishedAt&sortOrder=asc&page=1&pageSize=8');
+    assert.equal(
+        appliedCatalogUrl(selected, 8),
+        '/signals?category=all&sortBy=publishedAt&sortOrder=asc&page=1&pageSize=8',
+    );
     assert.equal(updateCatalogDraftFilter(defaultSort, 'sortBy', 'weight').sortBy, 'weight');
 });
 
@@ -338,17 +347,24 @@ test('multi-select URL serialization is canonical and survives page reload and s
         frameworks: 'react,vue',
     });
     assert.deepEqual(selected, {
-        category: 'AIE,ARC', area: 'backend,frontend',
-        languages: 'python,typescript', frameworks: 'react,vue', ...defaultSort,
+        category: 'AIE,ARC',
+        area: 'backend,frontend',
+        languages: 'python,typescript',
+        frameworks: 'react,vue',
+        ...defaultSort,
     });
     const path = appliedCatalogUrl(selected, 8, '/sets/clean-code');
-    assert.equal(path, '/sets/clean-code?category=AIE%2CARC&area=backend%2Cfrontend&languages=python%2Ctypescript&frameworks=react%2Cvue&page=1&pageSize=8');
+    assert.equal(
+        path,
+        '/sets/clean-code?category=AIE%2CARC&area=backend%2Cfrontend&languages=python%2Ctypescript&frameworks=react%2Cvue&page=1&pageSize=8',
+    );
     const restored = resolveCatalogFilters(Object.fromEntries(new URLSearchParams(path.slice(path.indexOf('?') + 1))));
     assert.deepEqual(restored, selected);
     assert.equal(areCatalogFiltersEqual(restored, { ...selected, languages: 'typescript,python' }), false);
     const draft = updateCatalogDraftFilter(selected, 'languages', 'python,typescript');
     assert.ok(areCatalogFiltersEqual(draft, selected));
     assert.deepEqual(resolveCatalogFilters({ languages: 'typescript,python' }), {
-        languages: 'python,typescript', ...defaultSort,
+        languages: 'python,typescript',
+        ...defaultSort,
     });
 });

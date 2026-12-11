@@ -47,13 +47,11 @@ export function resolveCatalogPagination(params: CatalogSearchParams): CatalogPa
 
 /** Resolve defaults on the server, before the query and client hydration. */
 export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilters {
-    const parsedCategory = typeof params.category === 'string'
-        ? ListSignals_Input_Schema.shape.category.safeParse(params.category)
-        : null;
+    const parsedCategory =
+        typeof params.category === 'string' ? ListSignals_Input_Schema.shape.category.safeParse(params.category) : null;
     const category = parsedCategory?.success ? parsedCategory.data : undefined;
-    const parsedArea = typeof params.area === 'string'
-        ? ListSignals_Input_Schema.shape.area.safeParse(params.area)
-        : null;
+    const parsedArea =
+        typeof params.area === 'string' ? ListSignals_Input_Schema.shape.area.safeParse(params.area) : null;
     const area = parsedArea?.success ? parsedArea.data : undefined;
     const setId =
         typeof params.setId === 'string' && ListSignals_Input_Schema.shape.setId.safeParse(params.setId).success
@@ -73,9 +71,11 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
     const sortOrder: CatalogSortOrder = requestedSortBy && params.sortOrder === 'asc' ? 'asc' : DEFAULT_SORT_ORDER;
     return {
         // An explicit category=all prevents the implicit AIE fallback.
-        ...(category ? { category } : params.category === 'all' || setId || area || Object.keys(facets).length
-            ? {}
-            : { category: 'AIE' as const }),
+        ...(category
+            ? { category }
+            : params.category === 'all' || setId || area || Object.keys(facets).length
+              ? {}
+              : { category: 'AIE' as const }),
         ...(area ? { area } : {}),
         ...(setId ? { setId } : {}),
         ...facets,

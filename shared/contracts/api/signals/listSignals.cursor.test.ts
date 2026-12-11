@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ListSignals_Input_Schema, SignalListCursor_Schema, makeListCursor, parseListCursor, withPublicCatalogSortDefaults, defaultPublicCatalogSort } from './listSignals';
+import {
+    ListSignals_Input_Schema,
+    SignalListCursor_Schema,
+    makeListCursor,
+    parseListCursor,
+    withPublicCatalogSortDefaults,
+    defaultPublicCatalogSort,
+} from './listSignals';
 
 const signal = {
     category: 'ARC',
@@ -147,7 +154,11 @@ test('publication date cursors preserve the numeric position, direction and filt
         assert.deepEqual(parseListCursor(cursor, sort), { ...signal, rank: 0, score: sortScore });
         assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, cursor }).success, true);
         assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, sortBy: 'weight', cursor }).success, false);
-        assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, sortOrder: sortOrder === 'asc' ? 'desc' : 'asc', cursor }).success, false);
+        assert.equal(
+            ListSignals_Input_Schema.safeParse({ ...sort, sortOrder: sortOrder === 'asc' ? 'desc' : 'asc', cursor })
+                .success,
+            false,
+        );
         assert.throws(() => makeListCursor({ ...signal, sortRank: 1, sortScore: null }, sort));
     }
 });
@@ -160,11 +171,19 @@ test('public API defaults to newest publication without overriding explicit sort
         sortOrder: 'desc',
     });
     assert.deepEqual(withPublicCatalogSortDefaults({ sortBy: 'weight' }), { sortBy: 'weight' });
-    assert.equal(ListSignals_Input_Schema.safeParse(withPublicCatalogSortDefaults({ sortOrder: 'desc' })).success, false);
+    assert.equal(
+        ListSignals_Input_Schema.safeParse(withPublicCatalogSortDefaults({ sortOrder: 'desc' })).success,
+        false,
+    );
 });
 
 test('multi-filter cursors bind normalized values and reject any changed selection', () => {
-    const selected = { category: 'AIE,ARC', area: 'backend,frontend', languages: 'python,typescript', tools: 'eslint,prettier' };
+    const selected = {
+        category: 'AIE,ARC',
+        area: 'backend,frontend',
+        languages: 'python,typescript',
+        tools: 'eslint,prettier',
+    };
     const cursor = makeListCursor(signal, selected);
     assert.deepEqual(parseListCursor(cursor, selected), { ...signal, rank: 0, score: null });
     assert.equal(ListSignals_Input_Schema.safeParse({ ...selected, cursor }).success, true);

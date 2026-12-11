@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { CatalogMultiFilter_Schema, CatalogApplicabilityFilter_Schema, catalogEnumFilterSchema } from './catalogMultiFilter';
+import {
+    CatalogMultiFilter_Schema,
+    CatalogApplicabilityFilter_Schema,
+    catalogEnumFilterSchema,
+} from './catalogMultiFilter';
 import { PublicSignalSummary_Schema } from './signals/common';
 import { PagePaginationQuery_Schema } from './pagination';
 import { SignalSetStatistics_Schema } from './setAnalytics';
@@ -27,8 +31,12 @@ export const ListSignalSets_Input_Schema = z
     .object({
         ...PagePaginationQuery_Schema.shape,
         type: z.enum(signalSetTypeValues).optional().describe('Optional editorial signal set type.'),
-        category: catalogEnumFilterSchema(signalCategoryCodeValues).optional().describe('Comma-separated signal problem categories.'),
-        area: catalogEnumFilterSchema(signalConstraints.areas.items.enum).optional().describe('Comma-separated review areas.'),
+        category: catalogEnumFilterSchema(signalCategoryCodeValues)
+            .optional()
+            .describe('Comma-separated signal problem categories.'),
+        area: catalogEnumFilterSchema(signalConstraints.areas.items.enum)
+            .optional()
+            .describe('Comma-separated review areas.'),
         architectureStyles: CatalogApplicabilityFilter_Schema.optional(),
         languages: CatalogApplicabilityFilter_Schema.optional().describe('Comma-separated programming languages.'),
         frameworks: CatalogApplicabilityFilter_Schema.optional().describe('Comma-separated frameworks.'),

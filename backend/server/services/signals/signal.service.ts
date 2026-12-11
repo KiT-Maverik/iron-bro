@@ -40,21 +40,33 @@ export async function listPublishedSignals(
     const input = ListSignals_Input_Schema.parse(withPublicCatalogSortDefaults(raw));
     const predicates: SQL[] = [];
     if (input.category) {
-        predicates.push(inArray(Signals_Table.category,
-            splitCatalogFilter(input.category) as (typeof Signals_Table.$inferSelect.category)[]));
+        predicates.push(
+            inArray(
+                Signals_Table.category,
+                splitCatalogFilter(input.category) as (typeof Signals_Table.$inferSelect.category)[],
+            ),
+        );
     }
     if (input.area) {
         const selected = splitCatalogFilter(input.area);
-        predicates.push(sql`${Signals_Table.areas} && ARRAY[${sql.join(selected.map((value) => sql`${value}`), sql`, `)}]::signal_area[]`);
+        predicates.push(
+            sql`${Signals_Table.areas} && ARRAY[${sql.join(
+                selected.map((value) => sql`${value}`),
+                sql`, `,
+            )}]::signal_area[]`,
+        );
     }
     for (const key of catalogFacetKeys) {
         const selected = splitCatalogFilter(input[key]);
         if (!selected.length) continue;
         const column = Signals_Table[key];
-        const match = sql`${column} && ARRAY[${sql.join(selected.map((value) => sql`${value}`), sql`, `)}]::text[]`;
+        const match = sql`${column} && ARRAY[${sql.join(
+            selected.map((value) => sql`${value}`),
+            sql`, `,
+        )}]::text[]`;
         predicates.push(
             (key === 'architectureStyles' || key === 'languages' || key === 'frameworks') &&
-            selected.some((value) => value !== 'agnostic')
+                selected.some((value) => value !== 'agnostic')
                 ? sql`(${match} OR 'agnostic' = ANY(${column}))`
                 : match,
         );
@@ -102,7 +114,8 @@ export async function listPublishedSignals(
     // NULL Consensus is unavailable evidence, not 0% agreement. Rank it after
     // observed values, like privacy-suppressed scores, in both sort directions.
     const scored = input.sortBy ? sql`(${published} AND ${scoreColumn} IS NOT NULL)` : sql`FALSE`;
-    const rank = input.sortBy && !byPublicationDate ? sql<number>`CASE WHEN ${scored} THEN 0 ELSE 1 END` : sql<number>`0`;
+    const rank =
+        input.sortBy && !byPublicationDate ? sql<number>`CASE WHEN ${scored} THEN 0 ELSE 1 END` : sql<number>`0`;
     const score = byPublicationDate
         ? publicationKey
         : input.sortBy
