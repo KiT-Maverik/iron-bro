@@ -21,7 +21,7 @@ export default async function AccountNewsPage({ searchParams }: { searchParams: 
         <>
             <header className={styles.heading}>
                 <h1>News</h1>
-                <p>Stay up to date with what's new in Iron Bro.</p>
+                <p>Stay up to date with what&apos;s new in Iron Bro.</p>
             </header>
             {!validCursor && <NewsSeen latestNewsId={result.latestNewsId} />}
             {result.news.length ? (
