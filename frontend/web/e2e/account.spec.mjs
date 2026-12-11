@@ -557,8 +557,8 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(accountNav.getByRole('link', { name: 'API Keys' })).toHaveCount(0);
     const reviewLinks = [
         ['My Reviews', '/account/reviews'],
-        ['Review Profiles', '/reviews/profiles'],
-        ['Compare reviews', '/reviews/compare'],
+        ['Profiles', '/reviews/profiles'],
+        ['Compare', '/reviews/compare'],
         ['Offline viewer', '/reviews/viewer'],
         ['Privacy and Security', '/reviews/security'],
     ];
@@ -858,7 +858,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(profileForm.locator('input[type="hidden"][name="areas"]')).toHaveValue('ci-cd');
     await page.keyboard.press('Escape');
     const technology = page.getByRole('region', { name: 'Technology context' });
-    await expect(technology.getByText('Comma-separated values or exactly')).toBeVisible();
+    await expect(technology.getByText(/Search existing technologies or enter your own/)).toBeVisible();
     for (const label of [
         'Programming languages',
         'Frameworks',
@@ -867,7 +867,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
         'Development tools',
         'AI agent environments',
     ]) {
-        await expect(technology.getByRole('textbox', { name: label, exact: true })).toBeVisible();
+        await expect(technology.getByRole('button', { name: label, exact: true })).toBeVisible();
     }
     const sampling = page.getByRole('region', { name: 'Signal sampling' });
     await expect(sampling.getByRole('combobox', { name: 'Default sampling strategy' })).toBeVisible();

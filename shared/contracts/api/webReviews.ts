@@ -25,7 +25,7 @@ export type ReviewProfileSetOption = z.output<typeof ReviewProfileSetOptions_Out
 /** Owner-authenticated, read-only suggestions from public signal technology facets. */
 export const ReviewProfileTechnologyOptions_Query_Schema = z.object({
     facet: z.enum(technologyFacetKeys),
-    query: z.string().trim().min(3).max(64).regex(safeDisplayNamePattern),
+    query: z.string().trim().min(3).max(128).regex(safeDisplayNamePattern),
 }).strict();
 export const ReviewProfileTechnologyOptions_Output_Schema = z.object({
     options: z.array(z.string().min(1).max(128)).max(20),

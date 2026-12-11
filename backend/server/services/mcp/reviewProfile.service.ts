@@ -137,9 +137,10 @@ export async function saveReviewProfile(
     ];
     for (const facet of listedFacets) {
         if (!Array.isArray(facet)) continue;
-        if (new Set(facet).size !== facet.length ||
-            facet.includes('withheld') ||
-            (facet.includes('agnostic') && facet.length > 1))
+        const normalized = facet.map((value) => value.trim().toLowerCase());
+        if (new Set(normalized).size !== normalized.length ||
+            normalized.includes('withheld') ||
+            (normalized.includes('agnostic') && normalized.length > 1))
             throw new McpHttpError(400, 'INVALID_PROFILE_CONFIGURATION',
                 'Technology lists must be unique; withheld is a scalar and agnostic must be exclusive');
     }
@@ -218,15 +219,19 @@ export async function listReviewProfileSetOptions(userId: string) {
 export async function listReviewProfileTechnologyOptions(facet: TechnologyFacetKey, query: string) {
     const needle = query.trim().toLowerCase();
     const result = await db.execute<{ value: string }>(sql`
-        SELECT min(btrim(item.value)) AS value
-        FROM ${Signals_Table}
-        CROSS JOIN LATERAL unnest(${Signals_Table[facet]}) AS item(value)
-        WHERE length(btrim(item.value)) BETWEEN 1 AND 128
-          AND lower(btrim(item.value)) NOT IN ('withheld', 'agnostic')
-          AND strpos(lower(btrim(item.value)), ${needle}) > 0
-        GROUP BY lower(btrim(item.value))
-        ORDER BY CASE WHEN starts_with(lower(btrim(item.value)), ${needle}) THEN 0 ELSE 1 END,
-                 lower(btrim(item.value))
+        SELECT matches.value
+        FROM (
+            SELECT lower(btrim(item.value)) AS normalized_value,
+                   min(btrim(item.value)) AS value
+            FROM ${Signals_Table}
+            CROSS JOIN LATERAL unnest(${Signals_Table[facet]}) AS item(value)
+            WHERE length(btrim(item.value)) BETWEEN 1 AND 128
+              AND lower(btrim(item.value)) NOT IN ('withheld', 'agnostic')
+              AND strpos(lower(btrim(item.value)), ${needle}) > 0
+            GROUP BY lower(btrim(item.value))
+        ) AS matches
+        ORDER BY CASE WHEN starts_with(matches.normalized_value, ${needle}) THEN 0 ELSE 1 END,
+                 matches.normalized_value
         LIMIT 20
     `);
     return { options: result.rows.map((row) => row.value) };

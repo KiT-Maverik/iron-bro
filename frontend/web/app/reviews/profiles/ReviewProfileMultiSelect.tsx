@@ -81,7 +81,7 @@ export function ReviewProfileMultiSelect({
         (creatable ? lookup.options.find((option) => normalized(option.value) === needle) : undefined) ??
         (canonical ? { value: canonical, label: canonical } : undefined);
     const existingMatch = selected.find((value) => normalized(value) === needle);
-    const canCreate = creatable && validText && !knownMatch && !existingMatch && !atLimit;
+    const canCreate = creatable && validText && !knownMatch && !existingMatch && (!atLimit || exclusive(search));
 
     // Per-component bounded query cache, 300ms debounce and cancellation on
     // query changes, dropdown close or unmount. Old responses cannot replace new.
@@ -119,7 +119,7 @@ export function ReviewProfileMultiSelect({
 
     const toggle = (value: string) => setSelected((previous) => {
         if (previous.includes(value)) return previous.filter((item) => item !== value);
-        if (maxSelected !== undefined && previous.length >= maxSelected) return previous;
+        if (maxSelected !== undefined && previous.length >= maxSelected && !(creatable && exclusive(value))) return previous;
         if (!creatable) return [...previous, value];
         if (exclusive(value)) return [value];
         return [...previous.filter((item) => !exclusive(item)), value];
@@ -129,7 +129,7 @@ export function ReviewProfileMultiSelect({
         if (!value || value.length > 128 || !safeDisplayNamePattern.test(value)) return;
         setSelected((previous) => {
             const duplicate = previous.find((item) => normalized(item) === normalized(value));
-            if (duplicate || (maxSelected !== undefined && previous.length >= maxSelected)) return previous;
+            if (duplicate || (maxSelected !== undefined && previous.length >= maxSelected && !exclusive(value))) return previous;
             if (exclusive(value)) return [normalized(value)];
             return [...previous.filter((item) => !exclusive(item)), value];
         });
@@ -243,7 +243,7 @@ export function ReviewProfileMultiSelect({
                             <label className={styles.reviewProfileMultiOption} key={option.value}
                                 data-testid={'review-profile-option-' + name + '-' + option.value}>
                                 <input type="checkbox" checked={selected.some((value) => normalized(value) === normalized(option.value))}
-                                    disabled={atLimit && !selected.some((value) => normalized(value) === normalized(option.value))}
+                                    disabled={atLimit && !exclusive(option.value) && !selected.some((value) => normalized(value) === normalized(option.value))}
                                     onChange={() => {
                                         const existing = selected.find((value) => normalized(value) === normalized(option.value));
                                         toggle(existing ?? option.value);
