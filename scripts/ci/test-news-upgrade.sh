@@ -44,16 +44,23 @@ psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateNews.sql
 test "$before" = "$(fingerprint)"
 
 test "$(psql "$database_url" -XAtc "SELECT count(*) FROM news")" = "0"
+test "$(psql "$database_url" -XAtc "SELECT count(*) FROM pg_constraint WHERE conrelid='news'::regclass AND conname='news_category_valid' AND convalidated")" = "1"
 test "$(psql "$database_url" -XAtc "SELECT last_seen_news_id FROM meatbags")" = "0"
 test "$(psql "$database_url" -XAtc "SELECT last_consumed_news_id FROM ironbros")" = "0"
 psql "$database_url" -X -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO news (title, description) VALUES ('Available now', 'News migration fixture');
 SQL
 test "$(psql "$database_url" -XAtc "SELECT count(*) FROM news")" = "1"
+test "$(psql "$database_url" -XAtc "SELECT category FROM news LIMIT 1")" = "info"
+psql "$database_url" -X -v ON_ERROR_STOP=1 -c "INSERT INTO news (title, description, category) VALUES ('Agent news', 'MCP batch', 'mcp')" >/dev/null
+psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateNews.sql >/dev/null
+test "$(psql "$database_url" -XAtc "SELECT count(*) FROM news")" = "2"
+test "$(psql "$database_url" -XAtc "SELECT category FROM news WHERE title='Agent news'")" = "mcp"
 for sql in \
     "INSERT INTO news (title, description) VALUES (repeat('t', 121), 'ok')" \
     "INSERT INTO news (title, description) VALUES ('ok', repeat('d', 501))" \
     "INSERT INTO news (title, description) VALUES ('  ', 'ok')" \
+    "INSERT INTO news (title, description, category) VALUES ('Invalid category', 'ok', 'anything')" \
     "UPDATE meatbags SET last_seen_news_id = -1" \
     "UPDATE ironbros SET last_consumed_news_id = -1"; do
     if psql "$database_url" -X -v ON_ERROR_STOP=1 -c "$sql" >/dev/null 2>&1; then

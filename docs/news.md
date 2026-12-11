@@ -21,8 +21,8 @@ BEGIN;
 -- publish a higher identity before a lower uncommitted one and skip announcements.
 SELECT pg_advisory_xact_lock(hashtext('ironbro-news-publication-v1'));
 
-INSERT INTO news (title, description)
-VALUES ('New benchmark results', 'The latest Iron Bro benchmark results are now available.');
+INSERT INTO news (title, description, category)
+VALUES ('New benchmark results', 'The latest Iron Bro benchmark results are now available.', 'benchmarks');
 
 COMMIT;
 ```

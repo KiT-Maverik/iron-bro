@@ -4,10 +4,12 @@ import { newsConstraints } from '@iron-bro/db/safe';
 import { NewsItem_Schema, NewsList_Schema, NewsSeen_Request_Schema, NewsStatus_Schema } from './news';
 import { GetNews_Input_Schema, GetNews_Output_Schema } from '../mcp/news';
 
-const item = { id: 1, title: 'Hello Iron Bro', description: 'A brief update', createdAt: '2026-12-11T00:00:00.000Z' };
+const item = { id: 1, category: 'info', title: 'Hello Iron Bro', description: 'A brief update', createdAt: '2026-12-11T00:00:00.000Z' };
 
 test('news is concise and strictly validated across human and MCP boundaries', () => {
     assert.ok(NewsItem_Schema.safeParse(item).success);
+    assert.equal(NewsItem_Schema.safeParse({ ...item, category: 'unknown' }).success, false);
+    assert.equal(NewsItem_Schema.safeParse({ ...item, category: 'mcp' }).success, true);
     assert.ok(
         NewsItem_Schema.safeParse({ ...item, title: 't'.repeat(newsConstraints.title.maxLength + 1) }).success ===
             false,
@@ -34,7 +36,7 @@ test('news is concise and strictly validated across human and MCP boundaries', (
 test('human news pages and status have strict bounded envelopes', () => {
     assert.ok(NewsList_Schema.safeParse({ news: [item], nextCursor: null, latestNewsId: 1 }).success);
     assert.ok(
-        NewsList_Schema.safeParse({ news: Array(21).fill(item), nextCursor: null, latestNewsId: 1 }).success === false,
+        NewsList_Schema.safeParse({ news: Array(newsConstraints.pageSize + 1).fill(item), nextCursor: null, latestNewsId: 1 }).success === false,
     );
     assert.ok(NewsStatus_Schema.safeParse({ hasUnread: false }).success);
     assert.ok(NewsStatus_Schema.safeParse({ hasUnread: false, email: 'private' }).success === false);
