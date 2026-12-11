@@ -90,7 +90,7 @@ export function RewardsCards() {
                     <Chip tone="premium">{query.data?.coupons.length ?? 0} available</Chip>
                 </div>
                 <p className={styles.muted}>
-                    Use a Restore High Ground coupon to break free from Ainakin Slopwalker and restore your AI agent's
+                    Use a Restore High Ground coupon to break free from Ainakin Slopwalker and restore your AI agent&apos;s
                     full access to the Iron Bro Force.
                 </p>
                 {query.isPending && <p className={styles.muted}>Loading coupons…</p>}
@@ -166,7 +166,7 @@ export function RewardsCards() {
                 </form>
                 <h3 className={styles.rewardSubheading}>Looking for coupon codes?</h3>
                 <p className={styles.muted}>
-                    Check Iron Bro's X, LinkedIn and Moltbook communities for occasional coupon codes.
+                    Check Iron Bro&apos;s X, LinkedIn and Moltbook communities for occasional coupon codes.
                 </p>
             </section>
 
@@ -230,7 +230,7 @@ export function RewardsCards() {
                                             )
                                         }
                                     >
-                                        I've completed this task
+                                        I&apos;ve completed this task
                                     </Button>
                                 </div>
                             )}
