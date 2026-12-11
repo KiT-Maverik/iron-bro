@@ -12,10 +12,10 @@ export function PasswordValidator({ password, id }: PasswordValidatorProps) {
     const checks = [
         { label: `Min ${passwordConstraints.minLength} bytes`, valid: status.minimumLength, emoji: '😎' },
         { label: `Max ${passwordConstraints.maxBytes} bytes`, valid: status.maximumLength, emoji: '😉' },
-        { label: `${passwordConstraints.minLength} chars after trimming`, valid: status.trimmedLength, emoji: '🫡' },
-        { label: 'Latin letter', valid: status.letter, emoji: '😘' },
-        { label: 'Non-letter character', valid: status.nonLetter, emoji: '🤟' },
-        { label: 'Not a common password', valid: status.notCommon, emoji: '🙀' },
+        { label: `Min ${passwordConstraints.minLength} characters excluding surrounding whitespace`, valid: status.trimmedLength, emoji: '🫡' },
+        { label: 'At least 1 letter (A–Z, a–z)', valid: status.letter, emoji: '😘' },
+        { label: 'At least 1 character outside A–Z / a–z (e.g. 0–9, !, @)', valid: status.nonLetter, emoji: '🤟' },
+        { label: 'Not passwordpassword, 123456789012, qwertyqwerty or ironbroironbro (any case)', valid: status.notCommon, emoji: '🙀' },
     ];
 
     return (
