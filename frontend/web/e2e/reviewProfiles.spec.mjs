@@ -178,10 +178,19 @@ test('technology creatable multiselect searches the catalog, canonicalizes, and 
     await page.goto('/reviews/profiles/create');
     const form = page.locator('form#create-review-profile-form');
     await form.getByRole('textbox', { name: 'Profile name' }).fill('Technology choices');
-    await form.getByRole('button', { name: 'Frameworks', exact: true }).click();
     const search = form.getByRole('searchbox', { name: 'Search frameworks' });
+    await expect(search).toBeVisible(); // Editable without first opening a nested search field.
+    await expect(form.getByRole('button', { name: 'Frameworks', exact: true })).toHaveCount(0);
+    await search.focus();
 
     await search.fill('rea');
+    // Suggestions live in a popup without another textbox: typing continues in
+    // the original input before and after the popup appears.
+    const frameworkControl = form.getByTestId('review-profile-control-frameworks');
+    await expect(frameworkControl.locator('input[type="search"]')).toHaveCount(1);
+    const suggestions = form.getByRole('group', { name: 'Frameworks' });
+    await expect(suggestions.getByRole('searchbox')).toHaveCount(0);
+    await expect(search).toBeFocused();
     const existing = form.getByTestId('review-profile-option-frameworks-react');
     await expect(existing).toBeVisible();
     await search.fill('React');
@@ -204,8 +213,9 @@ test('technology creatable multiselect searches the catalog, canonicalizes, and 
     await expect(form.locator('input[type="hidden"][name="frameworks"][value="AnotherFramework"]')).toHaveCount(1);
     expect((await state(request)).saveCalls).toHaveLength(0);
 
-    await form.getByRole('button', { name: 'Programming languages', exact: true }).click();
     const languages = form.getByRole('searchbox', { name: 'Search programming languages' });
+    await expect(languages).toBeVisible();
+    await languages.focus();
     await languages.fill('js'); // No API query before 3 characters.
     await languages.press('Enter');
     await expect(form.locator('input[type="hidden"][name="languages"][value="js"]')).toHaveCount(1);
@@ -226,8 +236,10 @@ test('technology editor treats withheld and agnostic as exclusive values', async
     await page.goto('/reviews/profiles/create');
     const form = page.locator('form#create-review-profile-form');
     await form.getByRole('textbox', { name: 'Profile name' }).fill('Exclusive values');
-    await form.getByRole('button', { name: 'Frameworks', exact: true }).click();
     const search = form.getByRole('searchbox', { name: 'Search frameworks' });
+    await expect(search).toBeVisible(); // Editable without first opening a nested search field.
+    await expect(form.getByRole('button', { name: 'Frameworks', exact: true })).toHaveCount(0);
+    await search.focus();
     await search.fill('react');
     await search.press('Enter');
     await expect(form.locator('input[type="hidden"][name="frameworks"][value="react"]')).toHaveCount(1);
@@ -258,8 +270,9 @@ test('autocomplete failure does not block saving free-text chips', async ({ page
     await page.goto('/reviews/profiles/create');
     const form = page.locator('form#create-review-profile-form');
     await form.getByRole('textbox', { name: 'Profile name' }).fill('Offline technology');
-    await form.getByRole('button', { name: 'Runtime environments', exact: true }).click();
     const search = form.getByRole('searchbox', { name: 'Search runtime environments' });
+    await expect(search).toBeVisible();
+    await search.focus();
     await search.fill('custom-runtime');
     await expect(form.getByText('Suggestions unavailable. You can still add your value.')).toBeVisible();
     await search.press('Enter');
@@ -289,7 +302,7 @@ test('withheld replaces a full technology selection without exceeding the limit'
     await page.goto('/reviews/profiles?profileId=' + savedProfileId);
     const form = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
     await expect(form.locator('input[type="hidden"][name="frameworks"]')).toHaveCount(32);
-    await form.getByRole('button', { name: 'Frameworks', exact: true }).click();
+    await form.getByRole('searchbox', { name: 'Search frameworks' }).focus();
     await expect(form.getByText('32 of 32 maximum frameworks selected')).toBeVisible();
     const withheld = form.getByRole('checkbox', { name: 'Withheld (do not disclose)' });
     await expect(withheld).toBeEnabled();

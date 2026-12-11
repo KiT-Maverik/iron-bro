@@ -51,6 +51,9 @@ export function ReviewProfileMultiSelect({
     const cache = useRef(new Map<string, MultiSelectOption[]>());
     const root = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
+    // Escape may return focus from a suggestion checkbox. Do not reopen the
+    // inline picker as a side effect of that programmatic focus.
+    const suppressNextFocusOpen = useRef(false);
     const menuId = useId();
     const labelId = useId();
     const hintId = useId();
@@ -158,7 +161,14 @@ export function ReviewProfileMultiSelect({
             event.preventDefault();
             setSearch('');
             setOpen(false);
-            root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
+            if (creatable) {
+                if (searchRef.current && document.activeElement !== searchRef.current) {
+                    suppressNextFocusOpen.current = true;
+                    searchRef.current.focus();
+                }
+            } else {
+                root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
+            }
         };
         document.addEventListener('pointerdown', closeOutside);
         document.addEventListener('keydown', closeEscape);
@@ -166,7 +176,7 @@ export function ReviewProfileMultiSelect({
             document.removeEventListener('pointerdown', closeOutside);
             document.removeEventListener('keydown', closeEscape);
         };
-    }, [open, disabled, commitSearch]);
+    }, [open, disabled, commitSearch, creatable]);
 
     const selectFromSearch = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key !== 'Enter') return;
@@ -200,7 +210,9 @@ export function ReviewProfileMultiSelect({
             <div className={styles.reviewProfileMultiControl}
                 data-testid={'review-profile-control-' + name}
                 onClick={(event) => {
-                    if (!(event.target as HTMLElement).closest('button')) toggleMenu();
+                    if ((event.target as HTMLElement).closest('button')) return;
+                    if (creatable) searchRef.current?.focus();
+                    else toggleMenu();
                 }}>
                 <div className={styles.reviewProfileChips} aria-label={'Selected ' + label.toLowerCase()}>
                     {selected.map((value) => (
@@ -213,7 +225,8 @@ export function ReviewProfileMultiSelect({
                                     toggle(value);
                                     if (event.detail === 0) {
                                         requestAnimationFrame(() => {
-                                            root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
+                                            if (creatable) searchRef.current?.focus();
+                                            else root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
                                         });
                                     }
                                 }}
@@ -223,21 +236,52 @@ export function ReviewProfileMultiSelect({
                         </span>
                     ))}
                 </div>
-                <button className={styles.reviewProfileMultiToggle} type="button"
-                    aria-labelledby={labelId}
-                    aria-label={label + ': ' + selected.length + ' selected. ' + (open ? 'Close options' : 'Choose options')}
-                    aria-expanded={open} aria-controls={open ? menuId : undefined}
-                    disabled={disabled} onClick={toggleMenu}>
-                    {selected.length ? 'Add more' : placeholder}
-                    <span aria-hidden="true">⌄</span>
-                </button>
+                {creatable ? (
+                    <input
+                        ref={searchRef}
+                        className={styles.reviewProfileMultiInlineInput}
+                        aria-label={'Search ' + label.toLowerCase()}
+                        aria-expanded={open}
+                        aria-controls={open ? menuId : undefined}
+                        aria-autocomplete="list"
+                        type="search"
+                        autoComplete="off"
+                        disabled={disabled}
+                        maxLength={128}
+                        value={search}
+                        placeholder={selected.length ? 'Add another…' : 'Type to search or add…'}
+                        onFocus={() => {
+                            if (suppressNextFocusOpen.current) {
+                                suppressNextFocusOpen.current = false;
+                            } else {
+                                setOpen(true);
+                            }
+                        }}
+                        onChange={(event) => {
+                            setSearch(event.target.value);
+                            setOpen(true);
+                        }}
+                        onKeyDown={selectFromSearch}
+                    />
+                ) : (
+                    <button className={styles.reviewProfileMultiToggle} type="button"
+                        aria-labelledby={labelId}
+                        aria-label={label + ': ' + selected.length + ' selected. ' + (open ? 'Close options' : 'Choose options')}
+                        aria-expanded={open} aria-controls={open ? menuId : undefined}
+                        disabled={disabled} onClick={toggleMenu}>
+                        {selected.length ? 'Add more' : placeholder}
+                        <span aria-hidden="true">⌄</span>
+                    </button>
+                )}
             </div>
             {open && !disabled && (
                 <div id={menuId} className={styles.reviewProfileMultiMenu}>
-                    <input ref={searchRef} aria-label={'Search ' + label.toLowerCase()}
-                        type="search" value={search} maxLength={creatable ? 128 : undefined}
-                        onKeyDown={selectFromSearch} onChange={(event) => setSearch(event.target.value)}
-                        placeholder={creatable ? 'Search or enter a new value...' : 'Search options...'} />
+                    {!creatable && (
+                        <input ref={searchRef} aria-label={'Search ' + label.toLowerCase()}
+                            type="search" value={search}
+                            onKeyDown={selectFromSearch} onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search options..." />
+                    )}
                     <div className={styles.reviewProfileMultiOptions} role="group" aria-label={label}>
                         {visible.map((option) => (
                             <label className={styles.reviewProfileMultiOption} key={option.value}

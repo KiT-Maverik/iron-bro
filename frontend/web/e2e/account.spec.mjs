@@ -954,7 +954,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
         'Development tools',
         'AI agent environments',
     ]) {
-        await expect(technology.getByRole('button', { name: label, exact: true })).toBeVisible();
+        await expect(technology.getByRole('searchbox', { name: 'Search ' + label.toLowerCase() })).toBeVisible();
     }
     const sampling = page.getByRole('region', { name: 'Signal sampling' });
     await expect(sampling.getByRole('combobox', { name: 'Default sampling strategy' })).toBeVisible();
@@ -1026,9 +1026,10 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     expect(strategyBounds).not.toBeNull();
     expect(sizeBounds).not.toBeNull();
     expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
-    await technology.getByRole('button', { name: 'Programming languages', exact: true }).click();
-    await expect(technology.getByRole('searchbox', { name: 'Search programming languages' }))
-        .toHaveCSS('box-sizing', 'border-box');
+    const languageInput = technology.getByRole('searchbox', { name: 'Search programming languages' });
+    await languageInput.focus();
+    await expect(languageInput).toHaveCSS('box-sizing', 'border-box');
+    await expect(technology.getByRole('searchbox')).toHaveCount(6);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('navigation', { name: 'Reviews' })
         .getByRole('link', { name: 'Profiles' })).toHaveAttribute('aria-current', 'page');
