@@ -989,7 +989,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     const profileForm = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
     await expect(profileForm).toBeVisible();
     await expect(profileForm.locator('xpath=ancestor::section')).toHaveCount(0);
-    const category = profileForm.getByRole('button', { name: 'Problem categories' });
+    const category = profileForm.getByRole('button', { name: 'Problem categories', exact: true });
     const categoryControl = profileForm.getByTestId('review-profile-control-categories');
     await expect(categoryControl.getByText('Add more')).toHaveCount(0);
     await expect(category.locator('svg')).toBeVisible();
