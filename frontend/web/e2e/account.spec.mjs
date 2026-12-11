@@ -115,7 +115,7 @@ test(
         await expect(secretNote).toBeVisible();
         await expect(secretNote).toContainText('You will never see it again.');
         await expect(secretNote).not.toContainText('Copy and store this key now.');
-        await expect(secretNote.getByRole('button', { name: 'I saved the key' }).locator('xpath=..')).toHaveCSS('justify-content', 'flex-end');
+        await expect(secretNote.getByRole('button', { name: 'I saved the key' }).locator('xpath=..')).toHaveCSS('justify-content', 'flow-end');
         const copyTarget = page.getByRole('button', { name: 'Copy new API key' });
         const secret = await copyTarget.locator('code').innerText();
         expect(secret).toMatch(/^ibak_[A-Za-z0-9_-]{43}$/);
