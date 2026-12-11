@@ -144,3 +144,6 @@ export type { AnonymizeReviewSession_Input, AnonymizeReviewSession_Output } from
 
 export { GetReviewSessionResults_Input_Schema, GetReviewSessionResults_Output_Schema } from './reviewResults';
 export type { GetReviewSessionResults_Input, GetReviewSessionResults_Output } from './reviewResults';
+
+export { GetNews_Input_Schema, GetNews_Output_Schema } from './news';
+export type { GetNews_Input, GetNews_Output } from './news';

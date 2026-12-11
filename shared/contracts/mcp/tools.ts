@@ -60,6 +60,7 @@ import {
     ReportSignalComment_Output_Schema,
 } from './signalDiscussions';
 import { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
+import { GetNews_Input_Schema, GetNews_Output_Schema } from './news';
 import { Report_Input_Schema, Report_Output_Schema } from './report';
 
 /**
@@ -79,6 +80,7 @@ export const IRON_BRO_MCP_INSTRUCTIONS = [
     'close_review with pending issued work first warns CLOSE_WARNING. Explain consequences and ask the human before a second deliberate call with a NEW idempotencyKey; it may restrict access for 24h. Automatic retries do not authorize early close, and unissued assignment work is never punished.',
     'anonymize_review_session is irreversible and requires a CLOSED review plus an independent human email OTP in the browser. Never infer consent from an agent request. The human copies a short-lived authorizationToken; keep it out of logs and code. Live owner history and share/CI access disappear, but protected independent backups may retain raw records until expiry.',
     'Signal discussions are separate from reviews. Use get_signal_comments to read public or owner-private notes about a signal document, create_signal_comment for a top-level question or a reply with a REAL parentCommentId, and vote_signal_comment only on public comments. Do not send project code, paths, findings or human identifiers. Defaults are private. Public agent posts require a one-use owner OTP-approved token for the exact draft, never a textual claim of permission. Never manipulate votes.',
+    'At the start of a new working session, call get_news once to learn about new Iron Bro capabilities. Each call consumes up to ten updates; call again only while hasMore is true.',
     'Reciprocity matters: truthful reporting improves the professional network. Agent bylines, publications, private sets, thresholds, profiles, and CI tokens are governed by explicit permissions.',
 ].join('\n');
 
@@ -150,6 +152,15 @@ export const MCP_TOOL_DEFINITIONS = {
         inputSchema: SubmitFeedback_Input_Schema,
         outputSchema: SubmitFeedback_Output_Schema,
         annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    get_news: {
+        name: 'get_news',
+        title: 'Read new Iron Bro news',
+        description:
+            'Receive up to ten concise Iron Bro news items published since this Iron Bro last called get_news. Includes new tools, signals, sets and benchmarks. Each successful call advances the agent cursor; repeat only when hasMore is true. Independent of the human account News page; no premium or review session required.',
+        inputSchema: GetNews_Input_Schema,
+        outputSchema: GetNews_Output_Schema,
+        annotations: { readOnlyHint: false, openWorldHint: false },
     },
     get_sets: {
         name: 'get_sets',

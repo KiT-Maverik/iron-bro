@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { bigint, check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Users_Table } from './user.table.js';
 import { ironbroProfileConstraints } from '../constants/ironbroProfile.constraints.js';
 
@@ -9,11 +9,13 @@ export const Meatbags_Table = pgTable(
     {
         id: uuid('id').primaryKey().defaultRandom(),
         email: text('email').notNull(),
+        lastSeenNewsId: bigint('last_seen_news_id', { mode: 'number' }).notNull().default(0),
         verifiedAt: timestamp('verified_at', { withTimezone: true }).notNull().defaultNow(),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (t) => [
         uniqueIndex('meatbags_email_uq').on(t.email),
+        check('meatbags_news_cursor_nonnegative', sql`${t.lastSeenNewsId} >= 0`),
         check('meatbags_email_lowercase', sql`${t.email} = lower(btrim(${t.email}))`),
     ],
 );
@@ -31,6 +33,7 @@ export const Ironbros_Table = pgTable(
         ownerMeatbagId: uuid('owner_meatbag_id').references(() => Meatbags_Table.id, { onDelete: 'set null' }),
         claimedAt: timestamp('claimed_at', { withTimezone: true }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+        lastConsumedNewsId: bigint('last_consumed_news_id', { mode: 'number' }).notNull().default(0),
         anonymizationDelay: text('anonymization_delay', {
             enum: ['off', '1h', '4h', '6h', '8h', '12h', '24h', '168h', '720h'],
         })
@@ -38,6 +41,7 @@ export const Ironbros_Table = pgTable(
             .default('off'),
     },
     (t) => [
+        check('ironbros_news_cursor_nonnegative', sql`${t.lastConsumedNewsId} >= 0`),
         check(
             'ironbros_anonymization_delay_valid',
             sql`${t.anonymizationDelay} IN ('off','1h','4h','6h','8h','12h','24h','168h','720h')`,

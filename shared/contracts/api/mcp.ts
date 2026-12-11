@@ -137,3 +137,5 @@ export {
     ReportSignalComment_Input_Schema as ReportSignalCommentApi_Request_Schema,
     ReportSignalComment_Output_Schema as ReportSignalCommentApi_Response_Schema,
 } from '../mcp/signalDiscussions';
+
+export { GetNews_Input_Schema as GetNewsApi_Request_Schema, GetNews_Output_Schema as GetNewsApi_Response_Schema } from '../mcp/news';
