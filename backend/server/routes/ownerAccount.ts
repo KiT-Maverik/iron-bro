@@ -33,7 +33,7 @@ const historyQuery = query
         order: z.enum(['asc', 'desc']).optional(),
     })
     .strict();
-const keyLabel = z.string().trim().min(1).max(80);
+const keyLabel = z.string().trim().min(1).max(80).regex(/^[^\u0000-\u001f\u007f]*$/u);
 const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid, label: keyLabel }).strict();
 const mutation = creation.omit({ label: true }).extend({ credentialId: uuid }).strict();
 const rename = z.object({ ironbroId: uuid, credentialId: uuid, label: keyLabel }).strict();
