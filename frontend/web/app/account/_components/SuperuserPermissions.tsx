@@ -7,6 +7,7 @@ import styles from '../account.module.css';
 
 export const superuserScopeLabels: Record<OwnerSuperuserScope, string> = {
     'password:change': 'Change password',
+    'email:change': 'Change account email',
     'api-key:generate': 'Generate API keys',
     'api-key:rotate': 'Rotate API keys',
     'api-key:revoke': 'Revoke API keys',

@@ -150,9 +150,7 @@
     column-gap: 16px;
 }
 @media (max-width: 600px) {
-    .reviewProfileSamplingFields {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .reviewProfileSamplingFields { grid-template-columns: minmax(0, 1fr); }
 }
 .reviewProfileFields {
     display: grid;
@@ -549,6 +547,7 @@
     line-height: 1.55;
 }
 
+
 /* Review Profile chips and searchable multiselects share the existing dark field theme. */
 .reviewProfileMultiField {
     position: relative;
@@ -688,6 +687,26 @@
     display: block;
     margin-top: 2px;
     color: #a8bbaa;
+}
+
+/* Compare reviews and the offline viewer use the card's full content width. */
+.fullWidthForm {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+.fullWidthForm .field {
+    min-width: 0;
+}
+.fullWidthForm .field input,
+.fullWidthForm .field textarea {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+}
+.fullWidthForm button {
+    width: 100%;
 }
 
 /* Retain the exact control name for stable screen-reader navigation and

@@ -81,9 +81,7 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
             <div className={styles.retentionHeading}>
                 <h2>Automatic review anonymization</h2>
                 <div className={styles.retentionControls}>
-                    <SuperuserTrigger scopes={['reviews:anonymization']} hideWhenAuthorized>
-                        Unlock
-                    </SuperuserTrigger>
+                    <SuperuserTrigger scopes={['reviews:anonymization']} hideWhenAuthorized />
                     <select
                         ref={select}
                         name="autoAnonymizeAfterHours"

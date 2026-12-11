@@ -114,3 +114,6 @@ export type {
 } from '../mcp/signalDiscussions';
 
 export * from './anonymization';
+
+export * from './news';
+export { GetNewsApi_Request_Schema, GetNewsApi_Response_Schema } from './mcp';
