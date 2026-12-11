@@ -1,4 +1,5 @@
 /** The sole barrel for MCP tool registration. Non-tool helpers are not exported. */
+export { registerGetSignal } from './getSignal/getSignal';
 export { registerGetSets } from './getSets/getSets';
 export { registerReport } from './report/report';
 export { registerAddSignal } from './addSignal/addSignal';
@@ -31,3 +32,5 @@ export {
     registerDeleteSignalComment,
     registerReportSignalComment,
 } from './signalDiscussions/signalDiscussions';
+
+export { registerGetNews } from './news/news';

@@ -1,0 +1,26 @@
+.root {
+    min-width: 0;
+    margin-bottom: 16px;
+    padding: clamp(16px, 3vw, 24px);
+    background: #11191e;
+    border: 1px solid #37463e;
+    border-radius: 10px;
+    color: #edf3ec;
+    overflow-wrap: anywhere;
+}
+.title {
+    margin: 0 0 14px;
+    font-size: 20px;
+}
+.messages {
+    margin: 0 0 16px;
+}
+.message {
+    margin: 0;
+    color: #b5c8b8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.message + .message {
+    margin-top: 8px;
+}

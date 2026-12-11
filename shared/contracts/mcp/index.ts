@@ -2,6 +2,8 @@ export { McpSignal_Schema, McpProjectContext_Schema, McpSignalQuery_Schema, McpT
 export type { McpSignal, McpProjectContext, McpSignalQuery } from './common';
 
 export { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
+export { GetSignalMcp_Input_Schema, GetSignalMcp_Output_Schema } from './getSignal';
+export type { GetSignalMcp_Input, GetSignalMcp_Output } from './getSignal';
 export type { GetSets_Input, GetSets_Output } from './getSets';
 
 export { Report_Input_Schema, Report_Output_Schema, ReportCheck_Schema, Report_Validation_Schema } from './report';
@@ -144,3 +146,6 @@ export type { AnonymizeReviewSession_Input, AnonymizeReviewSession_Output } from
 
 export { GetReviewSessionResults_Input_Schema, GetReviewSessionResults_Output_Schema } from './reviewResults';
 export type { GetReviewSessionResults_Input, GetReviewSessionResults_Output } from './reviewResults';
+
+export { GetNews_Input_Schema, GetNews_Output_Schema } from './news';
+export type { GetNews_Input, GetNews_Output } from './news';

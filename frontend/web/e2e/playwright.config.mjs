@@ -7,13 +7,16 @@ const mockAuthKey = 'modal-otp-e2e-fixture-only-key-not-for-production-2026';
 
 export default defineConfig({
     testDir: '.',
-    testMatch: ['modalOtp.spec.mjs', 'registration.spec.mjs', 'account.spec.mjs', 'reviewProfiles.spec.mjs'],
+    testMatch: ['modalOtp.spec.mjs', 'registration.spec.mjs', 'account.spec.mjs', 'reviewProfiles.spec.mjs', 'smoke.spec.mjs'],
     workers: 1,
     retries: 0,
     timeout: 30_000,
     use: {
         baseURL: 'http://127.0.0.1:3101',
         trace: 'retain-on-failure',
+        ...(process.env.CHROME_EXECUTABLE
+            ? { launchOptions: { executablePath: process.env.CHROME_EXECUTABLE } }
+            : {}),
     },
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
     webServer: [

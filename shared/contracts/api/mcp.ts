@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import {
     GetSets_Input_Schema,
+    GetSignalMcp_Input_Schema,
+    GetSignalMcp_Output_Schema,
     GetSets_Output_Schema,
     Report_Input_Schema,
     Report_Output_Schema,
@@ -47,6 +49,11 @@ import {
 } from '../mcp';
 
 /** HTTP wire contracts reuse exactly the existing MCP tool schemas. */
+export const GetSignalApi_Request_Schema = GetSignalMcp_Input_Schema;
+export const GetSignalApi_Response_Schema = GetSignalMcp_Output_Schema;
+export type GetSignalApi_Request = z.input<typeof GetSignalApi_Request_Schema>;
+export type GetSignalApi_Response = z.output<typeof GetSignalApi_Response_Schema>;
+
 export const GetSetsApi_Request_Schema = GetSets_Input_Schema;
 export const GetSetsApi_Response_Schema = GetSets_Output_Schema;
 export const ReportApi_Request_Schema = Report_Input_Schema;
@@ -137,3 +144,5 @@ export {
     ReportSignalComment_Input_Schema as ReportSignalCommentApi_Request_Schema,
     ReportSignalComment_Output_Schema as ReportSignalCommentApi_Response_Schema,
 } from '../mcp/signalDiscussions';
+
+export { GetNews_Input_Schema as GetNewsApi_Request_Schema, GetNews_Output_Schema as GetNewsApi_Response_Schema } from '../mcp/news';

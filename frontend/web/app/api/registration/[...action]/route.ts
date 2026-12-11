@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
 import { ironbroProfileConstraints, ironbroProfileLengthValid } from '@iron-bro/db/safe';
 import { boundedJson } from '../../auth/modal-otp/_lib/handler';
 import { isOriginAuthorized } from '../../auth/modal-otp/_lib/protocol';
@@ -51,7 +52,7 @@ const send = registrationAccess.extend({ email: z.email().max(254), idempotencyK
 const emailVerify = registrationAccess.extend({ code: z.string().regex(/^[0-9]{8}$/), idempotencyKey: z.uuid() });
 const xVerify = registrationAccess.extend({ postId: z.string().regex(/^[0-9]{10,20}$/), idempotencyKey: z.uuid() });
 const activate = registrationAccess.extend({
-    password: z.string().min(12).max(256).optional(),
+    password: z.string().max(password_Constraints.maxLength).refine(isValidNewPassword).optional(),
     // Same-form verified email is a browser password-manager hint ONLY, never used by backend.
     email: z.email().max(254).optional(),
 });

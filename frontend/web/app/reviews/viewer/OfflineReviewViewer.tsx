@@ -72,7 +72,7 @@ export function OfflineReviewViewer() {
                     viewer. You can continue inspecting an already loaded review with the backend disconnected. Treat
                     exports as sensitive: you are responsible for keeping and deleting your offline copies.
                 </p>
-                <div className={styles.form}>
+                <div className={styles.form + ' ' + styles.fullWidthForm}>
                     <label className={styles.field}>
                         Review JSON (up to 8 MiB)
                         <textarea ref={pasteRef} rows={5} placeholder="Paste an ironbro.review JSON document" />

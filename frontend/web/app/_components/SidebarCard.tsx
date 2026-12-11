@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import styles from './SidebarCard.module.css';
+import { GreenDot } from './GreenDot';
 
 /** Shared sidebar panel for navigational lists and filter controls. */
 export function SidebarCard({ children, className }: { children: ReactNode; className?: string }) {
@@ -22,14 +23,27 @@ export function SidebarCardLink({
     href,
     children,
     active = false,
+    notification = false,
 }: {
     href: string;
     children: ReactNode;
     active?: boolean;
+    /** Optional decorative new-content marker; links stay accessible without it. */
+    notification?: boolean;
 }) {
     return (
-        <Link href={href} className={styles.navLink} aria-current={active ? 'page' : undefined}>
+        <Link
+            href={href}
+            className={[styles.navLink, notification && styles.navLinkWithNotification].filter(Boolean).join(' ')}
+            aria-current={active ? 'page' : undefined}
+        >
             {children}
+            {notification && (
+                <span className={styles.navNotification}>
+                    <span className={styles.srOnly}>New updates</span>
+                    <GreenDot />
+                </span>
+            )}
         </Link>
     );
 }

@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { catalogFacetOptions } from '@iron-bro/contracts/api';
-import type { CatalogFacetKey } from '@iron-bro/contracts/api';
+import type { CatalogFacetKey, CatalogSortBy } from '@iron-bro/contracts/api';
 import { signalAreas } from '../_utils/categories';
 import type { SignalCategory } from '../_utils/categories';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
@@ -16,6 +16,8 @@ import {
     areCatalogFiltersEqual,
     updateCatalogDraftFilter,
     appliedCatalogUrl,
+    DEFAULT_SORT_BY,
+    DEFAULT_SORT_ORDER,
 } from '../_utils/catalog';
 import { FiltersCard, type FilterFieldConfig } from './FiltersCard';
 import type { FilterOption } from './FilterSelect';
@@ -72,27 +74,36 @@ export function SignalFilters({
 }: SignalFiltersProps) {
     const router = useRouter();
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
-    const [isApplying, startApplyTransition] = useTransition();
+    const [isSortApplying, startSortTransition] = useTransition();
+    const [isFacetApplying, startFacetTransition] = useTransition();
+    const [isClearing, startClearTransition] = useTransition();
+    const isApplying = isSortApplying || isFacetApplying || isClearing;
     const hasFacetDraftChanges = !areCatalogFiltersEqual(
         catalogFacetSelection(draftFilters),
         catalogFacetSelection(filters),
     );
     const hasSortDraftChanges =
-        (draftFilters.sortBy ?? 'weight') !== (filters.sortBy ?? 'weight') ||
-        (draftFilters.sortOrder ?? 'desc') !== (filters.sortOrder ?? 'desc');
+        (draftFilters.sortBy ?? DEFAULT_SORT_BY) !== (filters.sortBy ?? DEFAULT_SORT_BY) ||
+        (draftFilters.sortOrder ?? DEFAULT_SORT_ORDER) !== (filters.sortOrder ?? DEFAULT_SORT_ORDER);
     // The set identity is not clearable, and Clear must preserve the applied sorting.
     const baseFacets: CatalogFilters = fixedSetId ? { setId: fixedSetId } : {};
     const canClearFilters =
         !areCatalogFiltersEqual(catalogFacetSelection(draftFilters), baseFacets) ||
         !areCatalogFiltersEqual(catalogFacetSelection(filters), baseFacets);
 
-    function selectFilter(key: SignalFilterKey | 'sortBy' | 'sortOrder', value: string) {
+    // SortCard only supplies valid catalog fields. Keep the chosen value immediately
+    // rather than round-tripping the selection through API query validation.
+    function selectSortBy(value: CatalogSortBy) {
+        setDraftFilters((previous) => ({ ...previous, sortBy: value }));
+    }
+
+    function selectFilter(key: SignalFilterKey | 'sortOrder', value: string) {
         setDraftFilters((previous) => updateCatalogDraftFilter(previous, key, value));
     }
 
     function applyFilters() {
         if (!hasFacetDraftChanges || isApplying) return;
-        startApplyTransition(() => {
+        startFacetTransition(() => {
             const nextFilters = applyCatalogFacetDraft(
                 fixedSetId ? { ...draftFilters, setId: fixedSetId } : draftFilters,
                 filters,
@@ -106,14 +117,14 @@ export function SignalFilters({
         const cleared = applyCatalogFacetDraft(baseFacets, filters);
         setDraftFilters((previous) => applyCatalogSortDraft(previous, cleared));
         if (areCatalogFiltersEqual(filters, cleared)) return;
-        startApplyTransition(() => {
+        startClearTransition(() => {
             router.push(appliedCatalogUrl(cleared, pageSize, basePath));
         });
     }
 
     function applySort() {
         if (!hasSortDraftChanges || isApplying) return;
-        startApplyTransition(() => {
+        startSortTransition(() => {
             router.push(appliedCatalogUrl(applyCatalogSortDraft(draftFilters, filters), pageSize, basePath));
         });
     }
@@ -174,12 +185,14 @@ export function SignalFilters({
     return (
         <aside className={styles.sidebar} aria-label="Catalog filters">
             <SortCard
-                sortBy={draftFilters.sortBy ?? 'weight'}
-                sortOrder={draftFilters.sortOrder ?? 'desc'}
-                onSortByChange={(value) => selectFilter('sortBy', value)}
+                includePublishedAt
+                sortBy={draftFilters.sortBy ?? DEFAULT_SORT_BY}
+                sortOrder={draftFilters.sortOrder ?? DEFAULT_SORT_ORDER}
+                onSortByChange={selectSortBy}
                 onSortOrderChange={(value) => selectFilter('sortOrder', value)}
                 onApply={applySort}
                 applyDisabled={!hasSortDraftChanges || isApplying}
+                loading={isSortApplying}
             />
             <FiltersCard
                 fields={fields}
@@ -190,6 +203,8 @@ export function SignalFilters({
                 onClear={clearFilters}
                 applyDisabled={!hasFacetDraftChanges || isApplying}
                 clearDisabled={!canClearFilters || isApplying}
+                applyLoading={isFacetApplying}
+                clearLoading={isClearing}
             />
         </aside>
     );

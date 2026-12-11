@@ -18,7 +18,7 @@
         "modules:update": "npm update",
         "test": "tsx --test routes/mcp/*.test.ts routes/mcp/*/*.test.ts routes/user/*.test.ts routes/visitor/signals/*/*.test.ts services/mcp/*.test.ts services/signals/*.test.ts services/agentIdentity/*.test.ts services/auth/*.test.ts services/rewards/*.test.ts",
         "test:smoke": "tsx scripts/smoke.ts",
-        "test:postgres": "tsx --test --test-concurrency=1 services/mcp/*.postgres.integration.ts services/sets/*.postgres.integration.ts services/contribution/*.postgres.integration.ts services/signals/*.postgres.integration.ts services/agentIdentity/*.postgres.integration.ts services/auth/*.postgres.integration.ts services/rewards/*.postgres.integration.ts",
+        "test:postgres": "tsx --test --test-concurrency=1 services/mcp/*.postgres.integration.ts services/sets/*.postgres.integration.ts services/contribution/*.postgres.integration.ts services/signals/*.postgres.integration.ts services/agentIdentity/*.postgres.integration.ts services/auth/*.postgres.integration.ts services/news/*.postgres.integration.ts services/rewards/*.postgres.integration.ts",
         "test:signal-routes": "tsx --test routes/visitor/signals/*/*.test.ts"
     },
     "dependencies": {

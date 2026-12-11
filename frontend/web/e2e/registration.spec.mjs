@@ -67,7 +67,7 @@ test('registration service 503 displays retryable error and preserves create ide
     expect(sentKeys[0]).toBe(sentKeys[1]);
 });
 
-test('web signup, OTP, X link stripping, password manager DOM and one-time key delivery', async ({ page, request }) => {
+test('web signup, OTP, X link stripping, password manager DOM and one-time key delivery', { tag: '@smoke' }, async ({ page, request }) => {
     await page.goto('/register');
     await dismissGreeting(page);
     await expect(page.getByRole('heading', { name: 'Register your Iron Bro' })).toBeVisible();
@@ -127,7 +127,23 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     await expect(password).toHaveAttribute('autocomplete', 'new-password');
     // Both elements reside in the SAME actual HTML form for Chromium password managers.
     expect(await verifiedEmail.evaluate((el) => el.form === document.querySelector('#new-password')?.form)).toBe(true);
+    const checklist = page.getByRole('list', { name: 'Password requirements' });
+    await expect(checklist.getByRole('listitem')).toHaveCount(6);
+    await password.fill('lowercase1234!');
+    await page.locator('input#confirm-password').fill('lowercase1234!');
+    await expect(page.getByRole('button', { name: 'Activate and reveal API key' })).toBeDisabled();
     await password.fill('CorrectLongPassword$12345');
+    await page.getByRole('button', { name: 'Show Optional password' }).click();
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(password).toHaveValue('CorrectLongPassword$12345');
+    await page.getByRole('button', { name: 'Hide Optional password' }).click();
+    await expect(password).toHaveAttribute('type', 'password');
+    const confirmation = page.locator('input#confirm-password');
+    await page.getByRole('button', { name: 'Show Confirm password' }).click();
+    await expect(confirmation).toHaveAttribute('type', 'text');
+    await page.getByRole('button', { name: 'Hide Confirm password' }).click();
+    await expect(confirmation).toHaveAttribute('type', 'password');
+    await expect(checklist.locator('[data-valid="true"]')).toHaveCount(6);
     await page.locator('input#confirm-password').fill('CorrectLongPassword$12345');
     const continuationUrl = page.url();
     const activationResponse = page.waitForResponse(

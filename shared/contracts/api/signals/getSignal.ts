@@ -1,13 +1,15 @@
 import { z } from 'zod';
+import { parseSignalCode } from '@iron-bro/db/safe';
 import { PublicSignal_Schema, SignalId_Input_Schema } from './common';
 import { SignalStatistics_Schema } from './statistics';
 import { PerformanceScores_Schema } from '../performanceScores';
 
-/** Accept UUID deep links during migration and canonical public slugs going forward. */
+/** Accept a stable UUID, public editorial slug, or category/index display code. */
 export const GetSignal_Input_Schema = z
     .object({
         id: z.union([
             SignalId_Input_Schema.shape.id,
+            z.string().max(64).regex(/^[A-Z]{3}-0*[1-9][0-9]*$/).refine((value) => parseSignalCode(value) !== null),
             z
                 .string()
                 .min(1)
