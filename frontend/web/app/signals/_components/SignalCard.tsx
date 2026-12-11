@@ -18,9 +18,7 @@ export function SignalCard({ signal, backQuery }: SignalCardProps) {
     const href = '/signals/' + encodeURIComponent(signal.slug) + '?' + backQuery;
     return (
         <article className={styles.signalCard}>
-            <Link className={styles.cardPrimaryLink} href={href} aria-label={`Open signal: ${signal.name}`}>
-                <span className={styles.visuallyHidden}>Open signal</span>
-            </Link>
+            <Link className={styles.cardPrimaryLink} href={href} aria-label={`Open signal: ${signal.name}`} />
             <div className={styles.signalMetaRow}>
                 <div className={styles.signalMeta}>
                     <code>{signal.code}</code>
@@ -40,7 +38,9 @@ export function SignalCard({ signal, backQuery }: SignalCardProps) {
                         <span key={item}>{areaLabel(item)}</span>
                     ))}
                 </div>
-                <span className={styles.readSignal}>{copy.catalog.openSignal}</span>
+                <Link className={styles.readSignal} href={href}>
+                    {copy.catalog.openSignal}
+                </Link>
             </div>
         </article>
     );
