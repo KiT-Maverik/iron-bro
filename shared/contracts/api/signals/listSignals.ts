@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { CatalogMultiFilter_Schema, catalogEnumFilterSchema } from '../catalogMultiFilter';
 import { signalConstraints, signalCategoryCodeValues, reviewBatchSizes } from '@iron-bro/db/safe';
 import { PublicSignalSummary_Schema } from './common';
 import { AppliedThresholds_Schema, McpSignalQuery_Schema } from '../../mcp';
 import { PagePaginationQuery_Schema, PAGINATION_PAGE_SIZES } from '../pagination';
 import { PublicCardPerformance_Schema } from '../performanceScores';
 
-/** Public catalog facets use one selection per dropdown, independently of category/area. */
+/** Public catalog facets accept multiple selections in one comma-separated URL parameter. */
 export const catalogFacetKeys = [
     'architectureStyles',
     'languages',
@@ -46,8 +47,8 @@ export function withPublicCatalogSortDefaults<T extends { sortBy?: unknown; sort
 }
 
 type CursorFilters = Partial<Record<CatalogFacetKey, string>> & {
-    category?: (typeof signalCategoryCodeValues)[number];
-    area?: (typeof signalConstraints.areas.items.enum)[number];
+    category?: string;
+    area?: string;
     setId?: string;
     sortBy?: CatalogSortBy;
     sortOrder?: CatalogSortOrder;
@@ -72,8 +73,8 @@ const CursorPayload_Schema = z
         sortOrder: z.enum(catalogSortOrders),
         filters: z
             .object({
-                category: z.enum(signalCategoryCodeValues).nullable(),
-                area: z.enum(signalConstraints.areas.items.enum).nullable(),
+                category: z.string().nullable(),
+                area: z.string().nullable(),
                 setId: z.uuid().nullable(),
                 architectureStyles: z.string().nullable(),
                 languages: z.string().nullable(),
@@ -97,7 +98,7 @@ function readCursorPayload(cursor: string) {
 export const SignalListCursor_Schema = z
     .string()
     .min(4)
-    .max(4096)
+    .max(65536)
     .refine(
         (cursor) => {
             try {
@@ -174,16 +175,16 @@ export function parseListCursor(cursor: string, filters: CursorFilters) {
 
 export const ListSignals_Input_Schema = z
     .object({
-        category: z.enum(signalConstraints.category.enum).optional(),
-        area: z.enum(signalConstraints.areas.items.enum).optional(),
+        category: catalogEnumFilterSchema(signalConstraints.category.enum).optional(),
+        area: catalogEnumFilterSchema(signalConstraints.areas.items.enum).optional(),
         setId: z.uuid().optional(),
-        architectureStyles: z.string().trim().min(1).max(128).optional(),
-        languages: z.string().trim().min(1).max(128).optional(),
-        frameworks: z.string().trim().min(1).max(128).optional(),
-        runtimes: z.string().trim().min(1).max(128).optional(),
-        ecosystems: z.string().trim().min(1).max(128).optional(),
-        tools: z.string().trim().min(1).max(128).optional(),
-        agentEnvironments: z.string().trim().min(1).max(128).optional(),
+        architectureStyles: CatalogMultiFilter_Schema.optional(),
+        languages: CatalogMultiFilter_Schema.optional(),
+        frameworks: CatalogMultiFilter_Schema.optional(),
+        runtimes: CatalogMultiFilter_Schema.optional(),
+        ecosystems: CatalogMultiFilter_Schema.optional(),
+        tools: CatalogMultiFilter_Schema.optional(),
+        agentEnvironments: CatalogMultiFilter_Schema.optional(),
         sortBy: z.enum(catalogSortFields).optional(),
         sortOrder: z.enum(catalogSortOrders).default('asc'),
         ...PagePaginationQuery_Schema.shape,

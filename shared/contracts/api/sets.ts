@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CatalogMultiFilter_Schema, catalogEnumFilterSchema } from './catalogMultiFilter';
 import { PublicSignalSummary_Schema } from './signals/common';
 import { PagePaginationQuery_Schema } from './pagination';
 import { SignalSetStatistics_Schema } from './setAnalytics';
@@ -26,10 +27,15 @@ export const ListSignalSets_Input_Schema = z
     .object({
         ...PagePaginationQuery_Schema.shape,
         type: z.enum(signalSetTypeValues).optional().describe('Optional editorial signal set type.'),
-        category: z.enum(signalCategoryCodeValues).optional().describe('Optional signal problem category.'),
-        area: z.enum(signalConstraints.areas.items.enum).optional().describe('Optional review area.'),
-        languages: z.string().trim().min(1).max(128).optional().describe('Optional programming language.'),
-        frameworks: z.string().trim().min(1).max(128).optional().describe('Optional framework.'),
+        category: catalogEnumFilterSchema(signalCategoryCodeValues).optional().describe('Comma-separated signal problem categories.'),
+        area: catalogEnumFilterSchema(signalConstraints.areas.items.enum).optional().describe('Comma-separated review areas.'),
+        architectureStyles: CatalogMultiFilter_Schema.optional(),
+        languages: CatalogMultiFilter_Schema.optional().describe('Comma-separated programming languages.'),
+        frameworks: CatalogMultiFilter_Schema.optional().describe('Comma-separated frameworks.'),
+        runtimes: CatalogMultiFilter_Schema.optional(),
+        ecosystems: CatalogMultiFilter_Schema.optional(),
+        tools: CatalogMultiFilter_Schema.optional(),
+        agentEnvironments: CatalogMultiFilter_Schema.optional(),
         sortBy: z
             .enum(['weight', 'rating', 'performanceScore', 'consensusScore'])
             .optional()
