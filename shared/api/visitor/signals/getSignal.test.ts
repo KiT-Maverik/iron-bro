@@ -21,6 +21,17 @@ test('getSignal encodes the ID through the shared route generator', async () => 
     );
 });
 
+test('getSignal accepts a category-index code as a public identifier', async () => {
+    const fake: typeof fetch = async (url) => {
+        assert.equal(
+            String(url),
+            `https://api.example.com${apiModule.visitor}${visitorRoute.signal.getById('AIE-001')}`,
+        );
+        return new Response(JSON.stringify({}), { status: 404 });
+    };
+    await assert.rejects(getSignal({ id: 'AIE-001' }, { baseUrl: 'https://api.example.com', fetcher: fake }));
+});
+
 test('getSignal accepts an editorial slug as a public identifier', async () => {
     const fake: typeof fetch = async (url) => {
         assert.equal(
