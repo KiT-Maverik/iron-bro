@@ -283,3 +283,22 @@ test('editing an existing profile preserves withheld as a scalar and agnostic as
     expect(saved.config.projectContext.languages).toBe('withheld');
     expect(saved.config.projectContext.frameworks).toEqual(['agnostic']);
 });
+
+test('withheld replaces a full technology selection without exceeding the limit', async ({ page, request }) => {
+    await request.get(authOrigin + '/_seed_review_profile_full_technology');
+    await page.goto('/reviews/profiles?profileId=' + savedProfileId);
+    const form = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
+    await expect(form.locator('input[type="hidden"][name="frameworks"]')).toHaveCount(32);
+    await form.getByRole('button', { name: 'Frameworks', exact: true }).click();
+    await expect(form.getByText('32 of 32 maximum frameworks selected')).toBeVisible();
+    const withheld = form.getByRole('checkbox', { name: 'Withheld (do not disclose)' });
+    await expect(withheld).toBeEnabled();
+    await withheld.check();
+    await expect(form.locator('input[type="hidden"][name="frameworks"]')).toHaveCount(1);
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="withheld"]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await form.getByRole('button', { name: 'Save revision' }).click();
+    await expect(page).toHaveURL(/\/reviews\/profiles$/);
+    const [saved] = (await state(request)).saveCalls;
+    expect(saved.config.projectContext.frameworks).toBe('withheld');
+});
