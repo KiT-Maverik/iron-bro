@@ -347,6 +347,9 @@ test('expired recovery cannot expose secret, operator cleanup destroys sealed da
     const payload = { ironbroId: a.userId, idempotencyKey: randomUUID() };
     const key = await mutateOwnedKey(a.ownerId, 'generate', payload);
     if (!('apiKey' in key)) throw new Error('Expected generated key');
+    const unexpiredPayload = { ironbroId: a.userId, idempotencyKey: randomUUID(), label: 'Still recoverable' };
+    const unexpired = await mutateOwnedKey(a.ownerId, 'generate', unexpiredPayload);
+    if (!('apiKey' in unexpired)) throw new Error('Expected second generated key');
     await db
         .update(AccountKeyActions_Table)
         .set({ expiresAt: new Date(0) })
@@ -366,6 +369,13 @@ test('expired recovery cannot expose secret, operator cleanup destroys sealed da
         .from(AccountKeyActions_Table)
         .where(eq(AccountKeyActions_Table.idempotencyKey, payload.idempotencyKey));
     assert.equal(receipt.sealedKey, null);
+    const [unexpiredReceipt] = await db
+        .select({ sealedKey: AccountKeyActions_Table.sealedKey })
+        .from(AccountKeyActions_Table)
+        .where(eq(AccountKeyActions_Table.idempotencyKey, unexpiredPayload.idempotencyKey));
+    assert.ok(unexpiredReceipt.sealedKey, 'Cleanup must not erase nonexpired delivery receipts');
+    assert.deepEqual(await mutateOwnedKey(a.ownerId, 'generate', unexpiredPayload), unexpired);
+    await purgeAccountKeyReceipts();
     assert.equal((await listOwnedIronbros(a.ownerId)).ironbros.length, 1);
     assert.equal((await listOwnedReviews(a.ownerId)).reviews.length, 0);
 });
