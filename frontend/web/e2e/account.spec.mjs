@@ -98,6 +98,7 @@ test(
         await confirmEmail(page);
         await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: siteOrigin });
         await page.getByRole('button', { name: 'Create', exact: true }).click();
+        await expect(page.getByRole('textbox', { name: 'Key name' })).toBeFocused();
         await page.getByRole('textbox', { name: 'Key name' }).fill('Claude Code');
         await duplicateClick(page, 'Create key');
         await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
@@ -121,6 +122,7 @@ test(
         await expect(page.getByRole('button', { name: 'Create' })).toBeEnabled();
         expect((await stats(request)).keyCreates).toBe(1);
         await page.getByRole('button', { name: 'Rename Claude Code' }).click();
+        await expect(page.getByRole('textbox', { name: 'Key name' })).toBeFocused();
         await page.getByRole('textbox', { name: 'Key name' }).fill('CI bot');
         await page.getByRole('button', { name: 'Save', exact: true }).click();
         await expect(page.getByText('CI bot', { exact: true })).toBeVisible();
