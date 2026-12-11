@@ -68,7 +68,7 @@ export const ReviewProfileSets_Table = pgTable(
     {
         reviewProfileId: uuid('review_profile_id').notNull(),
         userId: uuid('user_id').notNull(),
-        setId: uuid('set_id').notNull().references(() => SignalSets_Table.id, { onDelete: 'restrict' }),
+        setId: uuid('set_id').notNull().references(() => SignalSets_Table.id, { onDelete: 'cascade' }),
     },
     (table) => [
         foreignKey({
