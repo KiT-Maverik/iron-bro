@@ -79,6 +79,7 @@ export type {
     AnonymizeReviewSessionApi_Request,
 } from './mcp';
 export * from './pagination';
+export * from './catalogMultiFilter';
 export * from './signals';
 export * from './sets';
 export * from './setAnalytics';
