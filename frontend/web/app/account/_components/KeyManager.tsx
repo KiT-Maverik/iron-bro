@@ -11,9 +11,10 @@ import { Button } from '../../_components/Button';
 type Agent = z.infer<typeof agentSchema>;
 type Key = z.infer<typeof keySchema>;
 type Mutation = 'generate' | 'rotate' | 'revoke';
-type Pending = { action: Mutation; ironbroId: string; credentialId?: string; idempotencyKey: string };
+type Pending = { action: Mutation; ironbroId: string; credentialId?: string; label?: string; idempotencyKey: string };
 type Secret = { apiKey: string; credentialId: string; idempotencyKey: string; action: 'generate' | 'rotate' };
 const keyPattern = /^ibak_[A-Za-z0-9_-]{43}$/;
+const validLabel = (value: string) => value.trim().length > 0 && value.trim().length <= 80;
 
 // An SSR-visible button must not appear actionable until its React handler is attached.
 const subscribeHydration = () => () => {};
@@ -43,11 +44,19 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const secretRef = useRef<Secret | null>(null);
     const [secret, setSecret] = useState<Secret | null>(null);
     const [busy, setBusy] = useState(false);
+    const [creating, setCreating] = useState(false);
+    const [createLabel, setCreateLabel] = useState('');
+    const [renameId, setRenameId] = useState<string | null>(null);
+    const [renameLabel, setRenameLabel] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
-    const active = keys.filter((key) => key.ironbroId === selected);
+    const credentials = keys.filter((key) => key.ironbroId === selected);
+    const canManage = hydrated && isAllowed('api-key:manage');
     async function perform(action: Mutation, credentialId?: string) {
-        if (!selected || inFlight.current || secretRef.current) return;
+        if (!selected || inFlight.current || secretRef.current || !canManage) return;
+        const label = action === 'generate' ? createLabel.trim() : undefined;
+        if (action === 'generate' && !validLabel(createLabel)) { setError('Enter a key name (1–80 characters).'); return; }
+        if (action === 'rotate' && !window.confirm('Rotate this key? The previous key and sessions will stop working immediately.')) return;
         inFlight.current = true;
         if (
             action === 'revoke' &&
@@ -61,10 +70,11 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
         const idempotencyKey =
             pendingRef.current?.action === action &&
             pendingRef.current.ironbroId === selected &&
-            pendingRef.current.credentialId === credentialId
+            pendingRef.current.credentialId === credentialId &&
+            pendingRef.current.label === label
                 ? pendingRef.current.idempotencyKey
                 : crypto.randomUUID();
-        const attempt = { action, credentialId, ironbroId: selected, idempotencyKey };
+        const attempt = { action, credentialId, ironbroId: selected, label, idempotencyKey };
         pendingRef.current = attempt;
         setPending(attempt);
         setBusy(true);
@@ -75,11 +85,12 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                 ironbroId: selected,
                 idempotencyKey,
                 ...(credentialId ? { credentialId } : {}),
+                ...(label ? { label } : {}),
             });
             if (!data.ok) {
                 setError(
                     data.status === 403
-                        ? 'Unlock this operation and retry with the same request.'
+                        ? 'Unlock API key management and retry with the same request.'
                         : data.status === 409
                           ? 'This operation conflicts with current state. Refresh and inspect credentials.'
                           : 'Could not complete the operation. Retry to recover the same result.',
@@ -96,6 +107,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                 const delivered = { apiKey: data.data.apiKey, credentialId: data.data.credentialId, idempotencyKey, action };
                 secretRef.current = delivered;
                 setSecret(delivered);
+                setCreating(false);
                 setMessage('Copy and store this key now. It will never appear in your key list.');
             } else {
                 setMessage('Credential revoked. Existing clients must be reconfigured.');
@@ -105,6 +117,28 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
             router.refresh();
         } catch {
             setError('Network response lost. Retry this same action to recover its result (up to 15 minutes).');
+        } finally {
+            inFlight.current = false;
+            setBusy(false);
+        }
+    }
+    async function rename(credentialId: string) {
+        if (!selected || !canManage || inFlight.current || secretRef.current || !validLabel(renameLabel)) return;
+        inFlight.current = true;
+        setBusy(true);
+        setError(null);
+        setMessage(null);
+        try {
+            const result = await callAccount('rename', { ironbroId: selected, credentialId, label: renameLabel.trim() });
+            if (!result.ok) {
+                setError(result.status === 403 ? 'Unlock API key management to rename this key.' : 'Could not rename key.');
+                return;
+            }
+            setRenameId(null);
+            setMessage('Key renamed.');
+            router.refresh();
+        } catch {
+            setError('Could not rename key. Please retry.');
         } finally {
             inFlight.current = false;
             setBusy(false);
@@ -129,6 +163,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
             pendingRef.current = null;
             setSecret(null);
             setPending(null);
+            setCreateLabel('');
             setMessage('Key acknowledged. Its temporary recoverable copy has been deleted.');
         } catch {
             setError('Could not acknowledge. Keep the key saved and retry.');
@@ -140,19 +175,19 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     return (
         <section className={styles.panel}>
             <div className={styles.keyManagerHeader}>
-                <h2>Manage API keys</h2>
+                <h2>API Keys</h2>
                 {agent && (
                     <div className={styles.keyManagerHeaderActions}>
                         <SuperuserTrigger
-                            scopes={['api-key:generate']}
-                            ariaLabel="Unlock generate API keys"
+                            scopes={['api-key:manage']}
+                            ariaLabel="Unlock API key management"
                             disabled={busy || Boolean(secret)}
                             hideWhenAuthorized
                         />
                         <Button
                             type="button"
-                            disabled={!hydrated || busy || Boolean(secret) || !isAllowed('api-key:generate')}
-                            onClick={() => perform('generate')}
+                            disabled={!canManage || busy || Boolean(secret)}
+                            onClick={() => { setCreating((value) => !value); setRenameId(null); setError(null); }}
                         >
                             Create
                         </Button>
@@ -163,61 +198,63 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                 <p role="status">No Iron Bro account yet. Register an account before creating keys.</p>
             ) : (
                 <>
-                    <h3>Credentials</h3>
-                    {active.length ? (
+                    {creating && (
+                        <form className={styles.keyCreateForm} onSubmit={(event) => { event.preventDefault(); void perform('generate'); }}>
+                            <label className={styles.field}>
+                                Key name
+                                <input value={createLabel} onChange={(event) => {
+                                    setCreateLabel(event.target.value);
+                                    if (pendingRef.current?.action === 'generate') pendingRef.current = null;
+                                }} maxLength={80} placeholder="e.g. Claude Code" autoComplete="off"
+                                required disabled={busy || Boolean(secret)} />
+                            </label>
+                            <div className={styles.keyRowActions}>
+                                <Button type="submit" disabled={!canManage || busy || Boolean(secret) || !validLabel(createLabel)}>Create key</Button>
+                                <Button variant="secondary" type="button" disabled={busy} onClick={() => setCreating(false)}>Cancel</Button>
+                            </div>
+                        </form>
+                    )}
+                    {credentials.length ? (
                         <ul className={styles.list}>
-                            {active.map((key) => (
+                            {credentials.map((key) => (
                                 <li key={key.id} className={styles.listItem}>
-                                    <strong>
-                                        <code>{key.keyPrefix}…</code>
-                                    </strong>
-                                    <p className={styles.itemMeta}>
-                                        Created {new Date(key.createdAt).toLocaleString('en-GB')} ·
-                                        {key.revokedAt
-                                            ? ' Revoked'
-                                            : key.expiresAt && new Date(key.expiresAt) < new Date()
-                                              ? ' Expired'
-                                              : ' Active'}
-                                    </p>
-                                    <p className={styles.itemMeta}>Scopes: {key.scopes.join(', ')}</p>
-                                    {!key.revokedAt && (
-                                        <div className={styles.actions}>
-                                            <Button
-                                                variant="secondary"
-                                                type="button"
-                                                disabled={!hydrated || busy || Boolean(secret) || !isAllowed('api-key:rotate')}
-                                                onClick={() => perform('rotate', key.id)}
-                                            >
-                                                Rotate
-                                            </Button>
-                                            <Button
-                                                variant="danger"
-                                                type="button"
-                                                disabled={!hydrated || busy || Boolean(secret) || !isAllowed('api-key:revoke')}
-                                                onClick={() => perform('revoke', key.id)}
-                                            >
-                                                Revoke
-                                            </Button>
-                                            <SuperuserTrigger
-                                                scopes={['api-key:rotate']}
-                                                ariaLabel="Unlock rotate API keys"
-                                                disabled={busy || Boolean(secret)}
-                                                hideWhenAuthorized
-                                            />
-                                            <SuperuserTrigger
-                                                scopes={['api-key:revoke']}
-                                                ariaLabel="Unlock revoke API keys"
-                                                disabled={busy || Boolean(secret)}
-                                                hideWhenAuthorized
-                                            />
+                                    <div className={styles.keyRow}>
+                                        <time className={styles.keyDate} dateTime={key.createdAt}>
+                                            {new Date(key.createdAt).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'})}
+                                        </time>
+                                        <div className={styles.keyIdentity}>
+                                            {renameId === key.id ? (
+                                                <form className={styles.keyRenameForm} onSubmit={(event) => { event.preventDefault(); void rename(key.id); }}>
+                                                    <input aria-label="Key name" value={renameLabel} maxLength={80} required autoComplete="off"
+                                                        disabled={busy} onChange={(event) => setRenameLabel(event.target.value)}
+                                                        onKeyDown={(event) => { if (event.key === 'Escape') setRenameId(null); }} />
+                                                    <Button size="sm" type="submit" disabled={!canManage || busy || !validLabel(renameLabel)}>Save</Button>
+                                                    <Button size="sm" type="button" variant="secondary" disabled={busy} onClick={() => setRenameId(null)}>Cancel</Button>
+                                                </form>
+                                            ) : (
+                                                <div className={styles.keyLabelRow}>
+                                                    <strong className={styles.keyLabel}>{key.label}</strong>
+                                                    {!key.revokedAt && <button className={styles.keyRenameButton} type="button"
+                                                        aria-label={'Rename ' + key.label} title="Rename key"
+                                                        disabled={!canManage || busy || Boolean(secret)}
+                                                        onClick={() => { setRenameId(key.id); setRenameLabel(key.label); setCreating(false); }}>✎</button>}
+                                                </div>
+                                            )}
+                                            {key.revokedAt && <span className={styles.itemMeta}>Revoked</span>}
                                         </div>
-                                    )}
+                                        {!key.revokedAt && (
+                                            <div className={styles.keyRowActions}>
+                                                <Button type="button" variant="secondary" disabled={!canManage || busy || Boolean(secret)}
+                                                    onClick={() => void perform('rotate', key.id)}>Rotate</Button>
+                                                <Button type="button" variant="danger" disabled={!canManage || busy || Boolean(secret)}
+                                                    onClick={() => void perform('revoke', key.id)}>Revoke</Button>
+                                            </div>
+                                        )}
+                                    </div>
                                 </li>
                             ))}
                         </ul>
-                    ) : (
-                        <p role="status">No credentials for this Iron Bro.</p>
-                    )}
+                    ) : <p role="status">No credentials for this Iron Bro.</p>}
                     {secret && (
                         <div className={styles.listItem} aria-live="polite">
                             <h3>New API key — one-time delivery</h3>
@@ -244,17 +281,12 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                 <Button
                                     variant="secondary"
                                     type="button"
-                                    disabled={busy || !isAllowed(secret.action === 'generate' ? 'api-key:generate' : 'api-key:rotate')}
+                                    disabled={busy}
                                     onClick={acknowledge}
                                 >
                                     I saved the key
                                 </Button>
-                                <SuperuserTrigger
-                                    scopes={[secret.action === 'generate' ? 'api-key:generate' : 'api-key:rotate']}
-                                    ariaLabel="Unlock API key acknowledgement"
-                                    disabled={busy}
-                                    hideWhenAuthorized
-                                />
+                                
                             </div>
                         </div>
                     )}
