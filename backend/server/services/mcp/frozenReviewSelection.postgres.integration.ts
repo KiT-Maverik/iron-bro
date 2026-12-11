@@ -231,7 +231,7 @@ test('deleting an account with linked private sets cascades its profiles and jun
 
 test('Review Profile API round-trips plural defaults and relational Signal Sets', async () => {
     const [ownedSet] = await db.insert(SignalSets_Table).values({ slug: 'private-fixture-' + randomUUID(), visibility: 'private', type: 'community',
-        userId: owner,
+        ownerUserId: owner,
         name: 'Round-trip set ' + fixtureSlug,
     }).returning({ id: SignalSets_Table.id });
     assert.ok(ownedSet);
