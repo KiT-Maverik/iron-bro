@@ -88,7 +88,8 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
             <div className={styles.signalList}>
                 {sets.map((set) => (
                     <SignalSetCard key={set.id} set={set} href={'/sets/' + encodeURIComponent(set.slug)} />
-                ))}           </div>
+                ))}
+            </div>
             {totalPages !== null && totalCount !== null && totalCount > 0 && (
                 <SignalPagination
                     currentPage={page}
