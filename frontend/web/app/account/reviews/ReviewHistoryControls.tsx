@@ -42,4 +42,3 @@ export function ReviewHistoryControls(filters: ReviewHistoryFilters) {
 
     return <ReviewHistoryControlsView selected={selected} onChange={change} styles={styles} />;
 }
-
