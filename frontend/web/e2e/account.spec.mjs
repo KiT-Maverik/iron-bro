@@ -56,76 +56,77 @@ async function duplicateClick(page, name, first = true) {
     });
 }
 
-test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF', { tag: '@smoke' }, async ({
-    page,
-    request,
-}) => {
-    await page.goto('/account');
-    await expect(page).toHaveURL(/\?openLoginModal=true$/);
-    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
-    const anonymous = await request.get(siteOrigin + '/api/account/keys');
-    expect(anonymous.status()).toBe(401);
-    const noCookie = await request.post(siteOrigin + '/api/account/keys/generate', {
-        data: 'ironbroId=11111111-1111-4111-8111-111111111111',
-        headers: { origin: siteOrigin, 'content-type': 'application/x-www-form-urlencoded' },
-    });
-    expect(noCookie.status()).toBe(401);
-    await page.context().addCookies([{ name: 'ironbro_agent_session', value: agentToken, url: siteOrigin }]);
-    await page.goto('/my-ironbro');
-    await expect(page.getByRole('heading', { name: 'Test Iron Bro' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'API Keys' })).toHaveCount(0);
-    await page.goto('/account/my-iron-bro');
-    await expect(page).toHaveURL(/\?openLoginModal=true$/);
-    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
-    expect((await stats(request)).keyCreates).toBe(0);
-});
+test(
+    'anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF',
+    { tag: '@smoke' },
+    async ({ page, request }) => {
+        await page.goto('/account');
+        await expect(page).toHaveURL(/\?openLoginModal=true$/);
+        await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
+        const anonymous = await request.get(siteOrigin + '/api/account/keys');
+        expect(anonymous.status()).toBe(401);
+        const noCookie = await request.post(siteOrigin + '/api/account/keys/generate', {
+            data: 'ironbroId=11111111-1111-4111-8111-111111111111',
+            headers: { origin: siteOrigin, 'content-type': 'application/x-www-form-urlencoded' },
+        });
+        expect(noCookie.status()).toBe(401);
+        await page.context().addCookies([{ name: 'ironbro_agent_session', value: agentToken, url: siteOrigin }]);
+        await page.goto('/my-ironbro');
+        await expect(page.getByRole('heading', { name: 'Test Iron Bro' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'API Keys' })).toHaveCount(0);
+        await page.goto('/account/my-iron-bro');
+        await expect(page).toHaveURL(/\?openLoginModal=true$/);
+        await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
+        expect((await stats(request)).keyCreates).toBe(0);
+    },
+);
 
-test('same-tick Generate activates exactly once; secret is copied and acknowledged', { tag: '@smoke' }, async ({
-    page,
-    request,
-    context,
-}) => {
-    await ownerSession(page);
-    await page.goto('/account/my-iron-bro');
-    await expect(page.getByRole('heading', { name: 'API Keys', exact: true })).toBeVisible();
-    const card = page.getByRole('heading', { name: 'API Keys', exact: true }).locator('xpath=../..');
-    await expect(card.getByRole('button', { name: 'Unlock API key management' })).toBeVisible();
-    await expect(card.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
-    await expect(card.getByText('Original key', { exact: true })).toBeVisible();
-    await expect(card.locator('time')).toHaveCount(1);
-    await expect(card.getByText(/Scopes:|Active|Created /)).toHaveCount(0);
-    await expect(card.getByText('ibak_original')).toHaveCount(0);
-    await confirmEmail(page);
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: siteOrigin });
-    await page.getByRole('button', { name: 'Create', exact: true }).click();
-    await page.getByRole('textbox', { name: 'Key name' }).fill('Claude Code');
-    await duplicateClick(page, 'Create key');
-    await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
-    const secret = await page
-        .locator('code')
-        .filter({ hasText: /^ibak_/ })
-        .last()
-        .innerText();
-    expect(secret).toMatch(/^ibak_[A-Za-z0-9_-]{43}$/);
-    await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
-    const values = await stats(request);
-    expect(values.keyCreates).toBe(1);
-    expect(values.keyRequests).toHaveLength(1);
-    expect(values.keyRequests[0].action).toBe('generate');
-    await page.getByRole('button', { name: 'Copy key' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toBeVisible();
-    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-    expect(clipboard).toBe(secret);
-    await ack(page);
-    await expect(page.locator('code').filter({ hasText: secret })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Create' })).toBeEnabled();
-    expect((await stats(request)).keyCreates).toBe(1);
-    await page.getByRole('button', { name: 'Rename Claude Code' }).click();
-    await page.getByRole('textbox', { name: 'Key name' }).fill('CI bot');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(page.getByText('CI bot', { exact: true })).toBeVisible();
-    await expect(page.getByText('Claude Code', { exact: true })).toHaveCount(0);
-});
+test(
+    'same-tick Generate activates exactly once; secret is copied and acknowledged',
+    { tag: '@smoke' },
+    async ({ page, request, context }) => {
+        await ownerSession(page);
+        await page.goto('/account/my-iron-bro');
+        await expect(page.getByRole('heading', { name: 'API Keys', exact: true })).toBeVisible();
+        const card = page.getByRole('heading', { name: 'API Keys', exact: true }).locator('xpath=../..');
+        await expect(card.getByRole('button', { name: 'Unlock API key management' })).toBeVisible();
+        await expect(card.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
+        await expect(card.getByText('Original key', { exact: true })).toBeVisible();
+        await expect(card.locator('time')).toHaveCount(1);
+        await expect(card.getByText(/Scopes:|Active|Created /)).toHaveCount(0);
+        await expect(card.getByText('ibak_original')).toHaveCount(0);
+        await confirmEmail(page);
+        await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: siteOrigin });
+        await page.getByRole('button', { name: 'Create', exact: true }).click();
+        await page.getByRole('textbox', { name: 'Key name' }).fill('Claude Code');
+        await duplicateClick(page, 'Create key');
+        await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
+        const secret = await page
+            .locator('code')
+            .filter({ hasText: /^ibak_/ })
+            .last()
+            .innerText();
+        expect(secret).toMatch(/^ibak_[A-Za-z0-9_-]{43}$/);
+        await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
+        const values = await stats(request);
+        expect(values.keyCreates).toBe(1);
+        expect(values.keyRequests).toHaveLength(1);
+        expect(values.keyRequests[0].action).toBe('generate');
+        await page.getByRole('button', { name: 'Copy key' }).click();
+        await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toBeVisible();
+        const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+        expect(clipboard).toBe(secret);
+        await ack(page);
+        await expect(page.locator('code').filter({ hasText: secret })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Create' })).toBeEnabled();
+        expect((await stats(request)).keyCreates).toBe(1);
+        await page.getByRole('button', { name: 'Rename Claude Code' }).click();
+        await page.getByRole('textbox', { name: 'Key name' }).fill('CI bot');
+        await page.getByRole('button', { name: 'Save', exact: true }).click();
+        await expect(page.getByText('CI bot', { exact: true })).toBeVisible();
+        await expect(page.getByText('Claude Code', { exact: true })).toHaveCount(0);
+    },
+);
 
 test('double Rotate and Revoke are serialized, old credential is deactivated once', async ({ page, request }) => {
     await ownerSession(page);
@@ -180,10 +181,7 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
     await ack(page);
 });
 
-test('password can be set and changed using the old password, but never removed', async ({
-    page,
-    request,
-}) => {
+test('password can be set and changed using the old password, but never removed', async ({ page, request }) => {
     await ownerSession(page);
     await page.goto('/account/security');
     await expect(page.getByRole('heading', { name: 'Security' })).toHaveCount(0);
@@ -202,7 +200,9 @@ test('password can be set and changed using the old password, but never removed'
     await expect(checklist.locator('[data-valid="true"]')).toHaveCount(6);
     await page.getByLabel('New password confirmation').fill('A different password 2026!');
     await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
-    await expect(page.locator('label[for="account-confirm-password"]').getByText('invalid', { exact: true })).toBeVisible();
+    await expect(
+        page.locator('label[for="account-confirm-password"]').getByText('invalid', { exact: true }),
+    ).toBeVisible();
     await expect(page.locator('#account-confirm-password')).toHaveAttribute('aria-invalid', 'true');
     await page.getByLabel('New password confirmation').fill('A sufficiently long password 2026!');
     await page.getByRole('button', { name: 'Update password' }).click();
@@ -260,7 +260,11 @@ test('account email requires a separate superuser scope and verification at the 
     await expect(page.getByRole('button', { name: 'Verify new email' })).toBeDisabled();
     const otp = page.getByLabel('Enter OTP code sent to your new email');
     const verify = page.getByRole('button', { name: 'Verify new email' });
-    await expect.poll(async () => Math.abs(await verify.evaluate((button) => button.getBoundingClientRect().width) - requestWidth)).toBeLessThan(1);
+    await expect
+        .poll(async () =>
+            Math.abs((await verify.evaluate((button) => button.getBoundingClientRect().width)) - requestWidth),
+        )
+        .toBeLessThan(1);
     await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeVisible();
     await otp.fill('12345678');
     await expect(verify).toBeEnabled();
@@ -275,7 +279,11 @@ test('account email requires a separate superuser scope and verification at the 
     await expect(email).toHaveValue('new-owner@example.com');
     await email.fill('other-owner@example.com');
     await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeHidden();
-    await expect.poll(async () => Math.abs(await primaryAction.evaluate((button) => button.getBoundingClientRect().width) - requestWidth)).toBeLessThan(1);
+    await expect
+        .poll(async () =>
+            Math.abs((await primaryAction.evaluate((button) => button.getBoundingClientRect().width)) - requestWidth),
+        )
+        .toBeLessThan(1);
     await expect(page.getByRole('button', { name: 'Request email change' })).toBeEnabled();
     await email.fill('new-owner@example.com');
     await page.getByRole('button', { name: 'Request email change' }).click();
@@ -288,7 +296,9 @@ test('account email requires a separate superuser scope and verification at the 
     await expect(toast).toHaveAttribute('data-variant', 'success');
     await expect(toast.locator('span')).toHaveText('Account email updated. Other owner sessions were revoked.');
     await expect(toast.locator('span')).toHaveCSS('white-space', 'pre-line');
-    await expect(page.locator('section').filter({ has: email }).getByText('Account email updated.', { exact: false })).toHaveCount(0);
+    await expect(
+        page.locator('section').filter({ has: email }).getByText('Account email updated.', { exact: false }),
+    ).toHaveCount(0);
     await expect(email).toHaveValue('new-owner@example.com');
     await expect(email).toBeDisabled();
     await expect(newEmailLabel).toBeHidden();
@@ -350,7 +360,10 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     const accessCard = page.getByRole('region', { name: 'Iron Bro access mode', exact: true });
     await expect(accessCard.getByRole('heading', { name: 'Iron Bro Mode' })).toBeVisible();
     await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-tone', 'premium');
-    await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute('data-variant', 'highlighted');
+    await expect(accessCard.getByText('The High Ground', { exact: true })).toHaveAttribute(
+        'data-variant',
+        'highlighted',
+    );
     await expect(accessCard.getByText('Good... Good, Ainakin!', { exact: true })).toBeVisible();
     await expect(accessCard.getByText('You can use the full potential of', { exact: false })).toBeVisible();
     await expect(accessCard.getByRole('link', { name: 'Iron Bro Force' })).toHaveAttribute('href', '/use-cases');
@@ -428,7 +441,6 @@ test('Overview shows real account mode and server-backed five-minute Superuser M
     await expect(superuserCard.getByText('Enables sensitive account operations.', { exact: true })).toBeVisible();
 });
 
-
 test('All-operation Superuser access shows only one locked All operations switch in the card', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account');
@@ -469,8 +481,12 @@ test('All operations authorizes both review settings without either Unlock contr
     await expect(superuser).not.toBeVisible();
 
     await page.goto('/reviews/security');
-    const retention = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
-    const safeguards = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Finding submission safeguards' }) });
+    const retention = page
+        .locator('section')
+        .filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
+    const safeguards = page
+        .locator('section')
+        .filter({ has: page.getByRole('heading', { name: 'Finding submission safeguards' }) });
     await expect(retention.getByRole('button', { name: 'Unlock' })).toHaveCount(0);
     await expect(safeguards.getByRole('button', { name: 'Unlock' })).toHaveCount(0);
     const delay = retention.getByRole('combobox', { name: 'Anonymize closed reviews after' });
@@ -518,7 +534,9 @@ test('Superuser grants survive navigation between Review Security and Account Ov
     await expect(delay).toBeDisabled();
 });
 
-test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({ page }) => {
+test('Unlock on a sensitive action preselects exactly that Superuser scope without granting others', async ({
+    page,
+}) => {
     await ownerSession(page);
     await page.goto('/account/my-iron-bro');
 
@@ -537,7 +555,6 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await expect(modal.getByRole('switch', { name: 'Change password' })).not.toBeChecked();
     await expect(modal.getByRole('switch', { name: /All operations/ })).not.toBeChecked();
     await modal.getByRole('button', { name: 'Cancel' }).click();
-
 
     await page.goto('/account/security');
     await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
@@ -590,9 +607,12 @@ test('landing and use cases share the same standard High Ground chip', async ({ 
     await expect(landingChip).toHaveAttribute('data-variant', 'standard');
 
     await page.goto('/use-cases');
-    const catalogChip = page.getByRole('article').filter({
-        has: page.getByRole('heading', { name: 'One review. Multiple AI agents.' }),
-    }).getByText('The High Ground', { exact: true });
+    const catalogChip = page
+        .getByRole('article')
+        .filter({
+            has: page.getByRole('heading', { name: 'One review. Multiple AI agents.' }),
+        })
+        .getByText('The High Ground', { exact: true });
     await expect(catalogChip).toHaveAttribute('data-tone', 'premium');
     await expect(catalogChip).toHaveAttribute('data-variant', 'standard');
 });
@@ -603,7 +623,9 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
 
     let releaseRequest;
     await page.route('**/api/auth/owner/stepup-start', async (route) => {
-        await new Promise((resolve) => { releaseRequest = resolve; });
+        await new Promise((resolve) => {
+            releaseRequest = resolve;
+        });
         await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
     });
 
@@ -614,7 +636,9 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
     const cancel = dialog.getByRole('button', { name: 'Cancel' });
     const send = dialog.getByRole('button', { name: 'Send Confirmation Code' });
     const selectedSwitch = dialog.getByRole('switch', { name: 'Manage API keys' });
-    const backgroundEnable = page.getByRole('region', { name: 'Superuser mode' }).getByRole('button', { name: 'Enable' });
+    const backgroundEnable = page
+        .getByRole('region', { name: 'Superuser mode' })
+        .getByRole('button', { name: 'Enable' });
     const cancelRect = await cancel.boundingBox();
     const sendRect = await send.boundingBox();
     const dialogRect = await dialog.boundingBox();
@@ -650,10 +674,7 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(sidebar.locator(':scope > div')).toHaveCount(3);
     const accountNav = sidebar.getByRole('navigation', { name: 'My Account' });
     const reviewsNav = sidebar.getByRole('navigation', { name: 'Reviews' });
-    await expect(accountNav.getByRole('link', { name: 'My Iron Bro' })).toHaveAttribute(
-        'href',
-        '/account/my-iron-bro',
-    );
+    await expect(accountNav.getByRole('link', { name: 'My Iron Bro' })).toHaveAttribute('href', '/account/my-iron-bro');
     await expect(accountNav.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/account');
     await expect(accountNav.getByRole('link', { name: 'Signal Sets' })).toHaveAttribute('href', '/reviews/sets');
     await expect(accountNav.getByRole('link', { name: 'API Keys' })).toHaveCount(0);
@@ -688,7 +709,9 @@ test('account and review pages share grouped cabinet navigation without redundan
 test('review Privacy and Security shares one page and preserves old privacy links', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/reviews/privacy?notice=anonymization-updated');
-    await expect(page).toHaveURL((url) => url.pathname === '/reviews/security' && url.searchParams.get('notice') === 'anonymization-updated');
+    await expect(page).toHaveURL(
+        (url) => url.pathname === '/reviews/security' && url.searchParams.get('notice') === 'anonymization-updated',
+    );
     const privacy = page.getByRole('heading', { name: 'Automatic review anonymization' });
     const safeguards = page.getByRole('heading', { name: 'Finding submission safeguards' });
     await expect(privacy).toBeVisible();
@@ -697,8 +720,7 @@ test('review Privacy and Security shares one page and preserves old privacy link
     const safeguardsRect = await safeguards.boundingBox();
     expect(privacyRect.y).toBeLessThan(safeguardsRect.y);
     const nav = page.getByRole('navigation', { name: 'Reviews' });
-    await expect(nav.getByRole('link', { name: 'Privacy and Security' }))
-        .toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Privacy and Security' })).toHaveAttribute('aria-current', 'page');
     await expect(nav.getByRole('link', { name: 'Privacy', exact: true })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Security', exact: true })).toHaveCount(0);
 
@@ -775,7 +797,9 @@ test('safeguards Apply displays loading until the BFF save completes', async ({ 
 
     let releaseSave;
     await page.route('**/api/reviews/settings', async (route) => {
-        await new Promise((resolve) => { releaseSave = resolve; });
+        await new Promise((resolve) => {
+            releaseSave = resolve;
+        });
         await route.continue();
     });
 
@@ -799,7 +823,9 @@ test('anonymization settings use production copy and auto-save without extra dia
     await expect(destructiveNote).toHaveAttribute('data-variant', 'warning');
     await expect(destructiveNote.locator('strong')).toHaveText('WARNING:');
     await expect(destructiveNote.getByRole('listitem')).toHaveCount(2);
-    const retention = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
+    const retention = page
+        .locator('section')
+        .filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
     await expect(retention.getByRole('link', { name: 'Privacy Q&A' })).toHaveAttribute('href', '/qa?category=privacy');
     await expect(retention.getByRole('button', { name: 'Apply' })).toHaveCount(0);
     const delay = retention.getByRole('combobox', { name: 'Anonymize closed reviews after' });
@@ -826,11 +852,15 @@ test('anonymization settings use production copy and auto-save without extra dia
     await expect(delay).toHaveValue('720');
 });
 
-test('review retention changes require the existing Superuser scope rather than a second OTP flow', async ({ page }) => {
+test('review retention changes require the existing Superuser scope rather than a second OTP flow', async ({
+    page,
+}) => {
     await ownerSession(page);
     await page.goto('/reviews/security');
     const delay = page.getByRole('combobox', { name: 'Anonymize closed reviews after' });
-    const retention = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
+    const retention = page
+        .locator('section')
+        .filter({ has: page.getByRole('heading', { name: 'Automatic review anonymization' }) });
     const unlock = retention.getByRole('button', { name: 'Unlock' });
     await expect(delay).toBeDisabled();
     await unlock.click();
@@ -968,7 +998,11 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     const batchSize = sampling.getByRole('combobox', { name: 'Default batch size' });
     await expect(batchSize).toBeVisible();
     await expect(batchSize.locator('option')).toHaveText([
-        '10 signals', '20 signals', '30 signals', '40 signals', '50 signals',
+        '10 signals',
+        '20 signals',
+        '30 signals',
+        '40 signals',
+        '50 signals',
     ]);
     await expect(batchSize).toHaveValue('10');
     await expect(profileForm).toHaveCSS('max-width', 'none');
@@ -1034,19 +1068,22 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     expect(sizeBounds).not.toBeNull();
     expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
     await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
-    await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Profiles' })).toHaveAttribute('aria-current', 'page');
+    await expect(
+        page.getByRole('navigation', { name: 'Reviews' }).getByRole('link', { name: 'Profiles' }),
+    ).toHaveAttribute('aria-current', 'page');
 });
-
 
 test('offline review form stretches inputs and buttons to card width', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/reviews/viewer');
     const offlineForm = page.getByRole('button', { name: 'View pasted JSON' }).locator('xpath=..');
     await expect(offlineForm).toBeVisible();
-    expect(await offlineForm.evaluate((form) => {
-        const width = form.getBoundingClientRect().width;
-        return [...form.querySelectorAll('textarea,button')].every((item) =>
-            Math.abs(item.getBoundingClientRect().width - width) < 2);
-    })).toBe(true);
+    expect(
+        await offlineForm.evaluate((form) => {
+            const width = form.getBoundingClientRect().width;
+            return [...form.querySelectorAll('textarea,button')].every(
+                (item) => Math.abs(item.getBoundingClientRect().width - width) < 2,
+            );
+        }),
+    ).toBe(true);
 });

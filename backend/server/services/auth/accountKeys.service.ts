@@ -194,8 +194,12 @@ export async function listOwnedReviews(
         )
         .orderBy(
             sortBy === 'name'
-                ? direction === 'asc' ? asc(nameKey) : desc(nameKey)
-                : direction === 'asc' ? asc(ReviewSessions_Table.createdAt) : desc(ReviewSessions_Table.createdAt),
+                ? direction === 'asc'
+                    ? asc(nameKey)
+                    : desc(nameKey)
+                : direction === 'asc'
+                  ? asc(ReviewSessions_Table.createdAt)
+                  : desc(ReviewSessions_Table.createdAt),
             direction === 'asc' ? asc(ReviewSessions_Table.id) : desc(ReviewSessions_Table.id),
         )
         .limit(51);
@@ -241,7 +245,14 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
  * and same-key retries across API instances. Receipt uniqueness is database-enforced.
  */
 export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: KeyOperation) {
-    const fingerprint = digest(JSON.stringify([action, input.ironbroId, input.credentialId ?? null, action === 'generate' ? input.label ?? 'API key' : null]));
+    const fingerprint = digest(
+        JSON.stringify([
+            action,
+            input.ironbroId,
+            input.credentialId ?? null,
+            action === 'generate' ? (input.label ?? 'API key') : null,
+        ]),
+    );
     return db.transaction(async (tx) => {
         const [owner] = await tx
             .select({ id: Meatbags_Table.id })
@@ -290,7 +301,11 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
         let rotatedLabel: string | undefined;
         if (action !== 'generate') {
             const [existing] = await tx
-                .select({ id: AgentCredentials_Table.id, revokedAt: AgentCredentials_Table.revokedAt, label: AgentCredentials_Table.label })
+                .select({
+                    id: AgentCredentials_Table.id,
+                    revokedAt: AgentCredentials_Table.revokedAt,
+                    label: AgentCredentials_Table.label,
+                })
                 .from(AgentCredentials_Table)
                 .where(
                     and(
@@ -338,7 +353,7 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
                 userId: input.ironbroId,
                 keyHash: digest(apiKey),
                 keyPrefix: apiKey.slice(0, 13),
-                label: action === 'rotate' ? rotatedLabel! : input.label ?? 'API key',
+                label: action === 'rotate' ? rotatedLabel! : (input.label ?? 'API key'),
                 scopes: ['ironbro:mcp'],
             })
             .returning({ id: AgentCredentials_Table.id });

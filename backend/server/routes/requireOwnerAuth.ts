@@ -39,13 +39,15 @@ export const requireAgentScope: RequestHandler = async (req, res, next) => {
     }
 };
 
-export const requireOwnerSuperuserScopeMiddleware = (scope: OwnerSuperuserScope): RequestHandler => (req, res, next) => {
-    try {
-        const owner = (req as HumanAuthenticatedRequest).human;
-        if (!owner) throw new Error('Human authentication was not checked');
-        requireRecentOwnerStepup(owner, scope);
-        next();
-    } catch {
-        res.status(403).json({ code: 'OWNER_STEPUP_REQUIRED', message: 'Fresh email confirmation required' });
-    }
-};
+export const requireOwnerSuperuserScopeMiddleware =
+    (scope: OwnerSuperuserScope): RequestHandler =>
+    (req, res, next) => {
+        try {
+            const owner = (req as HumanAuthenticatedRequest).human;
+            if (!owner) throw new Error('Human authentication was not checked');
+            requireRecentOwnerStepup(owner, scope);
+            next();
+        } catch {
+            res.status(403).json({ code: 'OWNER_STEPUP_REQUIRED', message: 'Fresh email confirmation required' });
+        }
+    };

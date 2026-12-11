@@ -718,7 +718,9 @@
     width: clamp(160px, 19vw, 260px);
     min-width: 120px;
 }
-.newsSearchInput::placeholder { color: #9aaca0; }
+.newsSearchInput::placeholder {
+    color: #9aaca0;
+}
 
 .newsCategoryFilter {
     display: inline-flex;
@@ -761,7 +763,9 @@
     font-size: 13px;
     font-weight: 400;
 }
-.newsSortButton:hover { background: #1b3020; }
+.newsSortButton:hover {
+    background: #1b3020;
+}
 .newsSortButton:focus-visible,
 .newsSearchInput:focus-visible,
 .newsCategoryFilter:focus-within {
@@ -790,7 +794,9 @@
     line-height: 1.6;
 }
 @media (prefers-reduced-motion: reduce) {
-    .newsSortLabel > span { transition: none; }
+    .newsSortLabel > span {
+        transition: none;
+    }
 }
 
 .newsPageNav {
@@ -814,15 +820,26 @@
     cursor: pointer;
     font: inherit;
 }
-.newsPageNav button:hover:not(:disabled) { background: #20332a; }
+.newsPageNav button:hover:not(:disabled) {
+    background: #20332a;
+}
 .newsPageNav button[aria-current='page'] {
     background: #20332a;
     border-color: #85b75a;
     color: #eff6eb;
 }
-.newsPageNav button:disabled { cursor: default; opacity: 0.7; }
-.newsPageNav button:focus-visible { outline: 2px solid #c2fa89; outline-offset: 2px; }
-.newsPageCount { margin-left: 10px; white-space: nowrap; }
+.newsPageNav button:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+.newsPageNav button:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.newsPageCount {
+    margin-left: 10px;
+    white-space: nowrap;
+}
 
 /* Keep the news panel's footprint stable as async states replace one another. */
 .newsResults {
@@ -832,8 +849,14 @@
     animation: newsResultAppear 200ms ease-out both;
 }
 @keyframes newsResultAppear {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Preserve the native search clear affordance, but give the cross a pointer. */
@@ -841,9 +864,10 @@
     cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) {
-    .newsResultContent { animation: none; }
+    .newsResultContent {
+        animation: none;
+    }
 }
-
 
 /* Security cards: actions stay in the top-right and forms fill the card. */
 .securityForm {
@@ -934,12 +958,16 @@
     justify-self: center;
     opacity: 1;
     visibility: visible;
-    transition: opacity 180ms ease, visibility 0s;
+    transition:
+        opacity 180ms ease,
+        visibility 0s;
 }
 .emailActionLabel > .emailActionLabelHidden {
     opacity: 0;
     visibility: hidden;
-    transition: opacity 180ms ease, visibility 0s 180ms;
+    transition:
+        opacity 180ms ease,
+        visibility 0s 180ms;
 }
 
 /* Collapse Reset's width and the flex gap together, without unmounting the control. */
@@ -1019,7 +1047,7 @@
     font: inherit;
 }
 .keyRenameButton:disabled {
-    opacity: .4;
+    opacity: 0.4;
     cursor: not-allowed;
 }
 .keyRenameButton:focus-visible,
@@ -1034,7 +1062,9 @@
     align-items: center;
     gap: 8px;
 }
-.keyRowActions { margin-left: auto; }
+.keyRowActions {
+    margin-left: auto;
+}
 .keyRenameForm input {
     box-sizing: border-box;
     min-width: 120px;

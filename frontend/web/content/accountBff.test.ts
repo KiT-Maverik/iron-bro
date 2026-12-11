@@ -116,11 +116,7 @@ test('BFF produces no-store secret delivery only on generate/rotate and strips b
     };
     for (const action of ['generate', 'rotate', 'revoke', 'ack']) {
         const input =
-            action === 'generate'
-                ? namedParams
-                : action === 'ack'
-                  ? { credentialId, idempotencyKey }
-                  : params;
+            action === 'generate' ? namedParams : action === 'ack' ? { credentialId, idempotencyKey } : params;
         const result = await handleAccountMutation(
             mutation(action, input as Record<string, string>),
             context(action),

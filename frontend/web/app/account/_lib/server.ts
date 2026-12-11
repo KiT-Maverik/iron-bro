@@ -33,7 +33,7 @@ export const accountAccessSchema = z
         tier: z.enum(['the-high-ground', 'ainakin-slopwalker']).nullable(),
         restrictionExpiresAt: z.iso.datetime().nullable(),
         superuserExpiresAt: z.iso.datetime().nullable(),
-    superuserScopes: z.array(z.enum(ownerSuperuserScopes)),
+        superuserScopes: z.array(z.enum(ownerSuperuserScopes)),
     })
     .strict();
 export const reviewSchema = z.object({

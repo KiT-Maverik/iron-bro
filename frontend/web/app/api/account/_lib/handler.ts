@@ -80,13 +80,15 @@ export async function handleAccountRead(
             .string()
             .regex(/^[1-9]\d*$/)
             .refine((value) => Number.isSafeInteger(Number(value)));
-        const page = z.string().regex(/^[1-9]\d*$/).refine((value) => Number(value) <= 100_000);
-        const parsed = NewsListQuery_Schema
-            .omit({ page: true })
+        const page = z
+            .string()
+            .regex(/^[1-9]\d*$/)
+            .refine((value) => Number(value) <= 100_000);
+        const parsed = NewsListQuery_Schema.omit({ page: true })
             .extend({ cursor: cursor.optional(), page: page.optional() })
             .strict()
-            .refine(
-                (value) => (value.view ?? 'archive') === 'new' ? value.page === undefined : value.cursor === undefined,
+            .refine((value) =>
+                (value.view ?? 'archive') === 'new' ? value.page === undefined : value.cursor === undefined,
             )
             .safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
         if (!parsed.success || (resource === 'news-status' && Object.keys(parsed.data).length > 0))
@@ -171,9 +173,9 @@ export async function handleAccountMutation(
     let payload: unknown;
     try {
         const form = await parseBoundedForm(request);
-        payload = (action === 'ack' ? ack : action === 'generate' ? generate : action === 'rename' ? renameKey : withCredential).parse(
-            Object.fromEntries(form),
-        );
+        payload = (
+            action === 'ack' ? ack : action === 'generate' ? generate : action === 'rename' ? renameKey : withCredential
+        ).parse(Object.fromEntries(form));
     } catch (error) {
         return json({ code: 'INVALID_ARGUMENTS' }, error instanceof AuthBodyError ? error.status : 400);
     }
@@ -200,7 +202,7 @@ export async function handleAccountMutation(
                   ? z.object({ acknowledged: z.literal(true) })
                   : action === 'rename'
                     ? z.object({ renamed: z.literal(true) })
-                  : z.object({ credentialId: uuid, apiKey: z.string().regex(/^ibak_[A-Za-z0-9_-]{43}$/) });
+                    : z.object({ credentialId: uuid, apiKey: z.string().regex(/^ibak_[A-Za-z0-9_-]{43}$/) });
         return json(result.parse(value));
     } catch {
         // Preserve the idempotency UUID on the client's retry: ambiguous POSTs

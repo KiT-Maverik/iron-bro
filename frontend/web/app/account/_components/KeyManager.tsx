@@ -55,8 +55,15 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     async function perform(action: Mutation, credentialId?: string) {
         if (!selected || inFlight.current || secretRef.current || !canManage) return;
         const label = action === 'generate' ? createLabel.trim() : undefined;
-        if (action === 'generate' && !validLabel(createLabel)) { setError('Enter a key name (1–80 characters).'); return; }
-        if (action === 'rotate' && !window.confirm('Rotate this key? The previous key and sessions will stop working immediately.')) return;
+        if (action === 'generate' && !validLabel(createLabel)) {
+            setError('Enter a key name (1–80 characters).');
+            return;
+        }
+        if (
+            action === 'rotate' &&
+            !window.confirm('Rotate this key? The previous key and sessions will stop working immediately.')
+        )
+            return;
         inFlight.current = true;
         if (
             action === 'revoke' &&
@@ -104,7 +111,12 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                     typeof data.data.credentialId !== 'string'
                 )
                     throw new Error('Invalid key response');
-                const delivered = { apiKey: data.data.apiKey, credentialId: data.data.credentialId, idempotencyKey, action };
+                const delivered = {
+                    apiKey: data.data.apiKey,
+                    credentialId: data.data.credentialId,
+                    idempotencyKey,
+                    action,
+                };
                 secretRef.current = delivered;
                 setSecret(delivered);
                 setCreating(false);
@@ -129,9 +141,15 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
         setError(null);
         setMessage(null);
         try {
-            const result = await callAccount('rename', { ironbroId: selected, credentialId, label: renameLabel.trim() });
+            const result = await callAccount('rename', {
+                ironbroId: selected,
+                credentialId,
+                label: renameLabel.trim(),
+            });
             if (!result.ok) {
-                setError(result.status === 403 ? 'Unlock API key management to rename this key.' : 'Could not rename key.');
+                setError(
+                    result.status === 403 ? 'Unlock API key management to rename this key.' : 'Could not rename key.',
+                );
                 return;
             }
             setRenameId(null);
@@ -187,7 +205,11 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                         <Button
                             type="button"
                             disabled={!canManage || busy || Boolean(secret)}
-                            onClick={() => { setCreating((value) => !value); setRenameId(null); setError(null); }}
+                            onClick={() => {
+                                setCreating((value) => !value);
+                                setRenameId(null);
+                                setError(null);
+                            }}
                         >
                             Create
                         </Button>
@@ -199,18 +221,43 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
             ) : (
                 <>
                     {creating && (
-                        <form className={styles.keyCreateForm} onSubmit={(event) => { event.preventDefault(); void perform('generate'); }}>
+                        <form
+                            className={styles.keyCreateForm}
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                void perform('generate');
+                            }}
+                        >
                             <label className={styles.field}>
                                 Key name
-                                <input value={createLabel} onChange={(event) => {
-                                    setCreateLabel(event.target.value);
-                                    if (pendingRef.current?.action === 'generate') pendingRef.current = null;
-                                }} maxLength={80} placeholder="e.g. Claude Code" autoComplete="off"
-                                required disabled={busy || Boolean(secret)} />
+                                <input
+                                    value={createLabel}
+                                    onChange={(event) => {
+                                        setCreateLabel(event.target.value);
+                                        if (pendingRef.current?.action === 'generate') pendingRef.current = null;
+                                    }}
+                                    maxLength={80}
+                                    placeholder="e.g. Claude Code"
+                                    autoComplete="off"
+                                    required
+                                    disabled={busy || Boolean(secret)}
+                                />
                             </label>
                             <div className={styles.keyRowActions}>
-                                <Button type="submit" disabled={!canManage || busy || Boolean(secret) || !validLabel(createLabel)}>Create key</Button>
-                                <Button variant="secondary" type="button" disabled={busy} onClick={() => setCreating(false)}>Cancel</Button>
+                                <Button
+                                    type="submit"
+                                    disabled={!canManage || busy || Boolean(secret) || !validLabel(createLabel)}
+                                >
+                                    Create key
+                                </Button>
+                                <Button
+                                    variant="secondary"
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => setCreating(false)}
+                                >
+                                    Cancel
+                                </Button>
                             </div>
                         </form>
                     )}
@@ -220,41 +267,100 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                 <li key={key.id} className={styles.listItem}>
                                     <div className={styles.keyRow}>
                                         <time className={styles.keyDate} dateTime={key.createdAt}>
-                                            {new Date(key.createdAt).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'})}
+                                            {new Date(key.createdAt).toLocaleDateString('en-GB', {
+                                                day: 'numeric',
+                                                month: 'short',
+                                                year: 'numeric',
+                                            })}
                                         </time>
                                         <div className={styles.keyIdentity}>
                                             {renameId === key.id ? (
-                                                <form className={styles.keyRenameForm} onSubmit={(event) => { event.preventDefault(); void rename(key.id); }}>
-                                                    <input aria-label="Key name" value={renameLabel} maxLength={80} required autoComplete="off"
-                                                        disabled={busy} onChange={(event) => setRenameLabel(event.target.value)}
-                                                        onKeyDown={(event) => { if (event.key === 'Escape') setRenameId(null); }} />
-                                                    <Button size="sm" type="submit" disabled={!canManage || busy || !validLabel(renameLabel)}>Save</Button>
-                                                    <Button size="sm" type="button" variant="secondary" disabled={busy} onClick={() => setRenameId(null)}>Cancel</Button>
+                                                <form
+                                                    className={styles.keyRenameForm}
+                                                    onSubmit={(event) => {
+                                                        event.preventDefault();
+                                                        void rename(key.id);
+                                                    }}
+                                                >
+                                                    <input
+                                                        aria-label="Key name"
+                                                        value={renameLabel}
+                                                        maxLength={80}
+                                                        required
+                                                        autoComplete="off"
+                                                        disabled={busy}
+                                                        onChange={(event) => setRenameLabel(event.target.value)}
+                                                        onKeyDown={(event) => {
+                                                            if (event.key === 'Escape') setRenameId(null);
+                                                        }}
+                                                    />
+                                                    <Button
+                                                        size="sm"
+                                                        type="submit"
+                                                        disabled={!canManage || busy || !validLabel(renameLabel)}
+                                                    >
+                                                        Save
+                                                    </Button>
+                                                    <Button
+                                                        size="sm"
+                                                        type="button"
+                                                        variant="secondary"
+                                                        disabled={busy}
+                                                        onClick={() => setRenameId(null)}
+                                                    >
+                                                        Cancel
+                                                    </Button>
                                                 </form>
                                             ) : (
                                                 <div className={styles.keyLabelRow}>
                                                     <strong className={styles.keyLabel}>{key.label}</strong>
-                                                    {!key.revokedAt && <button className={styles.keyRenameButton} type="button"
-                                                        aria-label={'Rename ' + key.label} title="Rename key"
-                                                        disabled={!canManage || busy || Boolean(secret)}
-                                                        onClick={() => { setRenameId(key.id); setRenameLabel(key.label); setCreating(false); }}>✎</button>}
+                                                    {!key.revokedAt && (
+                                                        <button
+                                                            className={styles.keyRenameButton}
+                                                            type="button"
+                                                            aria-label={'Rename ' + key.label}
+                                                            title="Rename key"
+                                                            disabled={!canManage || busy || Boolean(secret)}
+                                                            onClick={() => {
+                                                                setRenameId(key.id);
+                                                                setRenameLabel(key.label);
+                                                                setCreating(false);
+                                                            }}
+                                                        >
+                                                            ✎
+                                                        </button>
+                                                    )}
                                                 </div>
                                             )}
                                             {key.revokedAt && <span className={styles.itemMeta}>Revoked</span>}
                                         </div>
                                         {!key.revokedAt && (
                                             <div className={styles.keyRowActions}>
-                                                <Button type="button" variant="secondary" disabled={!canManage || busy || Boolean(secret)}
-                                                    onClick={() => void perform('rotate', key.id)}>Rotate</Button>
-                                                <Button type="button" variant="danger" disabled={!canManage || busy || Boolean(secret)}
-                                                    onClick={() => void perform('revoke', key.id)}>Revoke</Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="secondary"
+                                                    disabled={!canManage || busy || Boolean(secret)}
+                                                    onClick={() => void perform('rotate', key.id)}
+                                                >
+                                                    Rotate
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="danger"
+                                                    disabled={!canManage || busy || Boolean(secret)}
+                                                    onClick={() => void perform('revoke', key.id)}
+                                                >
+                                                    Revoke
+                                                </Button>
                                             </div>
                                         )}
                                     </div>
                                 </li>
                             ))}
                         </ul>
-                    ) : <p role="status">No credentials for this Iron Bro.</p>}
+                    ) : (
+                        <p role="status">No credentials for this Iron Bro.</p>
+                    )}
                     {secret && (
                         <div className={styles.listItem} aria-live="polite">
                             <h3>New API key — one-time delivery</h3>
@@ -264,7 +370,6 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                             <code className={styles.secret}>{secret.apiKey}</code>
                             <div className={styles.actions}>
                                 <Button
-
                                     type="button"
                                     disabled={busy}
                                     onClick={async () => {
@@ -278,15 +383,9 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                 >
                                     Copy key
                                 </Button>
-                                <Button
-                                    variant="secondary"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={acknowledge}
-                                >
+                                <Button variant="secondary" type="button" disabled={busy} onClick={acknowledge}>
                                     I saved the key
                                 </Button>
-
                             </div>
                         </div>
                     )}

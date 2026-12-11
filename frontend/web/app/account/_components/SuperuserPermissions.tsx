@@ -39,9 +39,11 @@ export function SuperuserPermissions({
             {(!readOnly || allSelected) && (
                 <SuperuserPermissionSwitch
                     label="All operations"
-                    description={readOnly
-                        ? 'Dangerous · act fast and hit "Revoke"'
-                        : 'Dangerous · grants every available sensitive operation'}
+                    description={
+                        readOnly
+                            ? 'Dangerous · act fast and hit "Revoke"'
+                            : 'Dangerous · grants every available sensitive operation'
+                    }
                     danger
                     checked={allSelected}
                     disabled={locked}
@@ -57,9 +59,12 @@ export function SuperuserPermissions({
                     checked={scopes.includes(scope)}
                     disabled={locked}
                     onChange={(checked) => {
-                        if (!locked) onChange?.(checked
-                            ? [...scopes.filter((item) => item !== scope), scope]
-                            : scopes.filter((item) => item !== scope));
+                        if (!locked)
+                            onChange?.(
+                                checked
+                                    ? [...scopes.filter((item) => item !== scope), scope]
+                                    : scopes.filter((item) => item !== scope),
+                            );
                     }}
                 />
             ))}

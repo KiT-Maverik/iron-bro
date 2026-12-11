@@ -126,7 +126,15 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     assert.doesNotThrow(() => requireRecentOwnerStepup(elevated, 'password:change'));
     assert.throws(() => requireRecentOwnerStepup(elevated, 'api-key:manage'), /Confirm control/);
     assert.ok(elevated.stepupAt);
-    assert.equal((await db.select({ scopes: MeatbagSessions_Table.stepupScopes }).from(MeatbagSessions_Table).where(eq(MeatbagSessions_Table.id, elevated.sessionId)))[0]?.scopes[0], 'password:change');
+    assert.equal(
+        (
+            await db
+                .select({ scopes: MeatbagSessions_Table.stepupScopes })
+                .from(MeatbagSessions_Table)
+                .where(eq(MeatbagSessions_Table.id, elevated.sessionId))
+        )[0]?.scopes[0],
+        'password:change',
+    );
     await assert.rejects(authenticateHuman(success.token), 'Rotated token must be revoked');
     await assert.rejects(finishEmailOtp(stepup.challengeId, emails.at(-1)!, 'stepup', success.token));
 
@@ -139,7 +147,6 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     await assert.rejects(authenticateHuman(passwordSession.token), 'Logout is server-side');
     await revokeSession(changed.token);
 });
-
 
 test('account email change is bound to owner step-up, destination and a single-use OTP', async () => {
     const oldEmail = 'old-' + randomBytes(5).toString('hex') + '@example.test';
@@ -156,7 +163,14 @@ test('account email change is bound to owner step-up, destination and a single-u
     assert.equal(await dispatchPendingAuthMail(), 1);
     const code = emails.at(-1)!;
     await assert.rejects(completeAccountEmailChange(elevated.token, oldEmail, requested.challengeId, code));
-    await assert.rejects(completeAccountEmailChange(elevated.token, newEmail, requested.challengeId, code === '99999999' ? '00000000' : '99999999'));
+    await assert.rejects(
+        completeAccountEmailChange(
+            elevated.token,
+            newEmail,
+            requested.challengeId,
+            code === '99999999' ? '00000000' : '99999999',
+        ),
+    );
     const complete = await completeAccountEmailChange(elevated.token, newEmail, requested.challengeId, code);
     assert.equal((await ownerSnapshot(owner.meatbagId)).email, newEmail);
     await assert.rejects(authenticateHuman(elevated.token), 'Rotated token must be revoked');

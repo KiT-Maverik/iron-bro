@@ -207,14 +207,22 @@ test('rotation invalidates old MCP key and agent session atomically, revocation 
     assert.notEqual(first.apiKey, rotated.apiKey);
     const rotatedKeys = (await listOwnedKeys(a.ownerId)).keys;
     assert.equal(rotatedKeys.find((key) => key.id === rotated.credentialId)?.label, 'Cursor');
-    assert.deepEqual(await renameOwnedKey(a.ownerId, a.userId, rotated.credentialId, 'Cursor workstation'), { renamed: true });
-    assert.equal((await listOwnedKeys(a.ownerId)).keys.find((key) => key.id === rotated.credentialId)?.label, 'Cursor workstation');
+    assert.deepEqual(await renameOwnedKey(a.ownerId, a.userId, rotated.credentialId, 'Cursor workstation'), {
+        renamed: true,
+    });
+    assert.equal(
+        (await listOwnedKeys(a.ownerId)).keys.find((key) => key.id === rotated.credentialId)?.label,
+        'Cursor workstation',
+    );
     await assert.rejects(verifyAgentKey(first.apiKey));
     await assert.rejects(authenticateAgentWeb(agentSession.token));
     assert.equal((await verifyAgentKey(rotated.apiKey)).ironbroId, a.userId);
     assert.deepEqual(await mutateOwnedKey(a.ownerId, 'rotate', rotateInput), rotated);
     const unauthorized = await makeIdentity();
-    await assert.rejects(renameOwnedKey(unauthorized.ownerId, a.userId, rotated.credentialId, 'Stolen'), (e: unknown) => e instanceof McpHttpError && e.status === 404);
+    await assert.rejects(
+        renameOwnedKey(unauthorized.ownerId, a.userId, rotated.credentialId, 'Stolen'),
+        (e: unknown) => e instanceof McpHttpError && e.status === 404,
+    );
     const revoked = await mutateOwnedKey(a.ownerId, 'revoke', {
         ironbroId: a.userId,
         credentialId: rotated.credentialId,
