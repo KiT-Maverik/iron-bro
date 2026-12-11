@@ -1,9 +1,11 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import type { agentSchema, keySchema } from '../_lib/server';
 import { SuperuserTrigger } from './SuperuserTrigger';
+import { accessQueryKey } from '../_lib/accessQueryKey';
 import { useSuperuserAccess } from './useSuperuserAccess';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
@@ -34,6 +36,7 @@ async function callAccount(action: string, params: Record<string, string>) {
 
 export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const router = useRouter();
+    const queryClient = useQueryClient();
     const { isAllowed } = useSuperuserAccess();
     const hydrated = useSyncExternalStore(subscribeHydration, getHydrated, getServerHydrated);
     const selected = agent?.ironbroId ?? '';
@@ -48,27 +51,34 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const [createLabel, setCreateLabel] = useState('');
     const [renameId, setRenameId] = useState<string | null>(null);
     const [renameLabel, setRenameLabel] = useState('');
+    const createInputRef = useRef<HTMLInputElement>(null);
+    const renameInputRef = useRef<HTMLInputElement>(null);
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
     const credentials = keys.filter((key) => key.ironbroId === selected);
     const canManage = hydrated && isAllowed('api-key:manage');
+    useEffect(() => {
+        if (renameId !== null) renameInputRef.current?.focus();
+        else if (creating) createInputRef.current?.focus();
+    }, [renameId, creating]);
     async function perform(action: Mutation, credentialId?: string) {
         if (!selected || inFlight.current || secretRef.current || !canManage) return;
         const label = action === 'generate' ? createLabel.trim() : undefined;
+        const targetLabel = credentials.find((key) => key.id === credentialId)?.label ?? 'this API key';
         if (action === 'generate' && !validLabel(createLabel)) {
             setError('Enter a key name (1–80 characters).');
             return;
         }
         if (
             action === 'rotate' &&
-            !window.confirm('Rotate this key? The previous key and sessions will stop working immediately.')
+            !window.confirm('Rotate "' + targetLabel + '"? The previous key and sessions will stop working immediately.')
         )
             return;
         inFlight.current = true;
         if (
             action === 'revoke' &&
             !window.confirm(
-                'Revoke this API key? Existing MCP connections and sessions using this key will stop working immediately.',
+                'Revoke "' + targetLabel + '"? Existing MCP connections and sessions using this key will stop working immediately.',
             )
         ) {
             inFlight.current = false;
@@ -95,9 +105,13 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                 ...(label ? { label } : {}),
             });
             if (!data.ok) {
+                if (data.status === 401 || data.status === 403)
+                    void queryClient.invalidateQueries({ queryKey: accessQueryKey });
                 setError(
-                    data.status === 403
-                        ? 'Unlock API key management and retry with the same request.'
+                    data.status === 401
+                        ? 'Your account session has expired. Sign in again before retrying.'
+                        : data.status === 403
+                          ? 'Unlock API key management and retry with the same request.'
                         : data.status === 409
                           ? 'This operation conflicts with current state. Refresh and inspect credentials.'
                           : 'Could not complete the operation. Retry to recover the same result.',
@@ -147,8 +161,17 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                 label: renameLabel.trim(),
             });
             if (!result.ok) {
+                if (result.status === 401 || result.status === 403)
+                    void queryClient.invalidateQueries({ queryKey: accessQueryKey });
+                if (result.status === 404 || result.status === 409) router.refresh();
                 setError(
-                    result.status === 403 ? 'Unlock API key management to rename this key.' : 'Could not rename key.',
+                    result.status === 401
+                        ? 'Your account session has expired. Sign in again before retrying.'
+                        : result.status === 403
+                          ? 'Unlock API key management to rename this key.'
+                          : result.status === 404 || result.status === 409
+                            ? 'Key changed in another session. Refresh the list before retrying.'
+                            : 'Could not rename key.',
                 );
                 return;
             }
@@ -231,6 +254,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                             <label className={styles.field}>
                                 Key name
                                 <input
+                                    ref={createInputRef}
                                     value={createLabel}
                                     onChange={(event) => {
                                         setCreateLabel(event.target.value);
@@ -285,6 +309,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                                     }}
                                                 >
                                                     <input
+                                                        ref={renameInputRef}
                                                         aria-label="Key name"
                                                         value={renameLabel}
                                                         maxLength={80}
