@@ -1,3 +1,7 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
 import styles from '../qa.module.css';
 
 type QaQuestionProps = {
@@ -10,8 +14,23 @@ type QaQuestionProps = {
 
 /** One accessible, native disclosure item; shared by every Q&A category. */
 export function QaQuestion({ id, question, answer, link, links }: QaQuestionProps) {
+    const detailsRef = useRef<HTMLDetailsElement>(null);
+
+    useEffect(() => {
+        const revealLinkedAnswer = () => {
+            if (window.location.hash !== `#${id}`) return;
+            const details = detailsRef.current;
+            if (!details) return;
+            details.open = true;
+            window.requestAnimationFrame(() => details.scrollIntoView({ block: 'start' }));
+        };
+        revealLinkedAnswer();
+        window.addEventListener('hashchange', revealLinkedAnswer);
+        return () => window.removeEventListener('hashchange', revealLinkedAnswer);
+    }, [id]);
+
     return (
-        <details className={styles.item} id={id}>
+        <details ref={detailsRef} className={styles.item} id={id}>
             <summary>
                 <span>{question}</span>
                 <span className={styles.indicator} aria-hidden="true" />
