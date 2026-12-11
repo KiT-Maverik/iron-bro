@@ -3,6 +3,9 @@ import { signalConstraints, safeDisplayNamePattern, reviewProfileConstraints } f
 import { McpProjectContext_Schema } from './common';
 import { ReviewBatchSize_Schema } from './reviewBatchSize';
 
+/** Set selection cap shared across web and MCP authoring flows. */
+export const MAX_REVIEW_PROFILE_SETS = 50;
+
 const ReviewProfileName_Schema = z.string().trim()
     .min(reviewProfileConstraints.name.minLength)
     .max(reviewProfileConstraints.name.maxLength)
@@ -16,12 +19,12 @@ export const SamplingMode_Schema = z.enum(['random', 'balanced', 'unexplored', '
 
 export const ReviewProfileConfig_Schema = z
     .object({
-        category: z
-            .enum(signalConstraints.category.enum)
-            .optional()
-            .describe('Optional single problem category default.'),
-        area: z.enum(signalConstraints.areas.items.enum).optional().describe('Optional single review area default.'),
-        setId: z.uuid().optional().describe('Optional curated or authorized private set ID.'),
+        categories: z.array(z.enum(signalConstraints.category.enum)).max(signalConstraints.category.enum.length).optional()
+            .describe('Problem categories (OR). Empty or omitted means any category.'),
+        areas: z.array(z.enum(signalConstraints.areas.items.enum)).max(signalConstraints.areas.items.enum.length).optional()
+            .describe('Review areas (OR). Empty or omitted means any area.'),
+        setIds: z.array(z.uuid()).max(MAX_REVIEW_PROFILE_SETS).optional()
+            .describe('Public curated or owned private signal set UUIDs (OR). Empty or omitted means any set.'),
         architectureStyles: z
             .array(z.string().trim().min(1).max(128))
             .max(16)

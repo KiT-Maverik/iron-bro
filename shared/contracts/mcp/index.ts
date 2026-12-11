@@ -2,6 +2,8 @@ export { McpSignal_Schema, McpProjectContext_Schema, McpSignalQuery_Schema, McpT
 export type { McpSignal, McpProjectContext, McpSignalQuery } from './common';
 
 export { GetSets_Input_Schema, GetSets_Output_Schema } from './getSets';
+export { GetSignalMcp_Input_Schema, GetSignalMcp_Output_Schema } from './getSignal';
+export type { GetSignalMcp_Input, GetSignalMcp_Output } from './getSignal';
 export type { GetSets_Input, GetSets_Output } from './getSets';
 
 export { Report_Input_Schema, Report_Output_Schema, ReportCheck_Schema, Report_Validation_Schema } from './report';
@@ -17,6 +19,7 @@ export { MCP_TOOL_DEFINITIONS, IRON_BRO_MCP_INSTRUCTIONS } from './tools';
 export type { McpToolName } from './tools';
 
 export {
+    MAX_REVIEW_PROFILE_SETS,
     ReviewProfileConfig_Schema,
     ReviewProfile_Schema,
     GetReviewProfiles_Input_Schema,

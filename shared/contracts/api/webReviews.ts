@@ -11,6 +11,16 @@ export const WebReview_Schema = ReviewSessionSummary_Schema.safeExtend({
     hasShareLink: z.boolean(),
 });
 
+/** Names and IDs for the searchable Review Profile Signal Sets multiselect. */
+export const ReviewProfileSetOptions_Output_Schema = z.object({
+    sets: z.array(z.object({
+        id: z.uuid(),
+        name: z.string(),
+        source: z.enum(['public', 'private']),
+    }).strict()),
+}).strict();
+export type ReviewProfileSetOption = z.output<typeof ReviewProfileSetOptions_Output_Schema>['sets'][number];
+
 /** Authenticated owner-only status; never includes selected signals or private report contents. */
 export const WebAccess_Output_Schema = ContributionEntitlement_Output_Schema;
 

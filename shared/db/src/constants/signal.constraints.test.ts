@@ -8,6 +8,7 @@ import {
     signalCategoryCodeValues,
     signalCategoryLabels,
     formatSignalCode,
+    parseSignalCode,
 } from './signal.constraints.js';
 import { signalProposalConstraints } from './signalProposal.constraints.js';
 import { SignalArea_Enum, SignalCategory_Enum, Signals_Table } from '../tables/signal.table.js';
@@ -57,6 +58,13 @@ describe('canonical signal taxonomy', () => {
     test('database category and area enums match the only taxonomy source', () => {
         assert.deepEqual(SignalCategory_Enum.enumValues, signalCategoryCodeValues);
         assert.equal(formatSignalCode(SignalCategoryCode.ARC, 1), 'ARC-001');
+        assert.deepEqual(parseSignalCode('ARC-001'), { category: 'ARC', index: 1 });
+        assert.deepEqual(parseSignalCode('ARC-1'), { category: 'ARC', index: 1 });
+        assert.deepEqual(parseSignalCode('ARC-010'), { category: 'ARC', index: 10 });
+        assert.deepEqual(parseSignalCode('ARC-1000'), { category: 'ARC', index: 1000 });
+        for (const bad of ['ARC-000', 'ARC-0', 'ARC--001', 'ZZZ-001', 'arc-001', 'ARC-2147483648']) {
+            assert.equal(parseSignalCode(bad), null, bad);
+        }
         assert.equal(formatSignalCode(SignalCategoryCode.ARC, 1000), 'ARC-1000');
         assert.throws(() => formatSignalCode(SignalCategoryCode.SEC, 0), RangeError);
         assert.deepEqual(SignalArea_Enum.enumValues, signalAreaValues);

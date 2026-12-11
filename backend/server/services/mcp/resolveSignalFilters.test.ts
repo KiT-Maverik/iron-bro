@@ -114,3 +114,32 @@ test('invalid agnostic conflicts fail after resolution, never silently discard v
         (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_FILTERS',
     );
 });
+
+test('multi-value profile filters inherit, are normalized, and explicit selections replace them', () => {
+    const profile = {
+        categories: ['PRF', 'SEC'] as Array<'PRF' | 'SEC'>,
+        areas: ['frontend', 'backend'] as Array<'frontend' | 'backend'>,
+        setIds: ['00000000-0000-4000-8000-000000000022', '00000000-0000-4000-8000-000000000011'],
+    };
+    const inherited = resolveSignalFilters(McpSignalQuery_Schema.parse({ reviewProfileId: id }), profile);
+    assert.deepEqual(inherited.effective.categories, ['PRF', 'SEC']);
+    assert.deepEqual(inherited.effective.areas, ['backend', 'frontend']);
+    assert.deepEqual(inherited.effective.setIds, [...profile.setIds].sort());
+
+    const replaced = resolveSignalFilters(McpSignalQuery_Schema.parse({
+        reviewProfileId: id,
+        category: 'CDQ',
+        areas: ['api'],
+        setIds: [profile.setIds[0]!],
+    }), profile);
+    assert.equal(replaced.effective.category, 'CDQ');
+    assert.equal(replaced.effective.categories, undefined);
+    assert.deepEqual(replaced.effective.areas, ['api']);
+    assert.deepEqual(replaced.effective.setIds, [profile.setIds[0]]);
+    assert.equal(resolveSignalFilters(McpSignalQuery_Schema.parse({ reviewProfileId: id, setIds: [] }), profile)
+        .effective.setIds, undefined);
+    assert.throws(
+        () => resolveSignalFilters(McpSignalQuery_Schema.parse({ category: 'SEC', categories: ['PRF'] })),
+        (error: unknown) => error instanceof McpHttpError && error.code === 'INVALID_FILTERS',
+    );
+});

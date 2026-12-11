@@ -33,6 +33,7 @@ export async function verifyDatabaseConnection() {
         registrationDrafts: boolean;
         meatbagAuthReady: boolean;
         ownerUnique: boolean;
+        reviewProfileSchemaReady: boolean;
     }>(`
         SELECT
             to_regclass('signal_category_counters') IS NOT NULL AS counters,
@@ -64,6 +65,49 @@ export async function verifyDatabaseConnection() {
                   AND c.conname = 'signal_sets_type_valid'
                   AND c.contype = 'c' AND c.convalidated
             ) AS "setTypeCheck",
+            (
+                to_regclass('review_profiles') IS NOT NULL
+                AND to_regclass('review_profile_sets') IS NOT NULL
+                AND NOT EXISTS (
+                    SELECT 1 FROM pg_attribute
+                    WHERE attrelid = to_regclass('review_profiles')
+                      AND attname = 'config' AND attnum > 0 AND NOT attisdropped
+                )
+                AND (SELECT count(*) = 9 FROM pg_attribute
+                     WHERE attrelid = to_regclass('review_profiles')
+                       AND attname IN ('categories','areas','architecture_styles','languages',
+                           'frameworks','runtimes','ecosystems','tools','agent_environments')
+                       AND attnum > 0 AND NOT attisdropped AND attnotnull
+                       AND attndims = 1)
+                AND EXISTS (
+                    SELECT 1 FROM pg_attribute
+                    WHERE attrelid = to_regclass('review_profiles') AND attname = 'categories'
+                      AND atttypid = to_regtype('signal_primary_category[]') AND attnotnull
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_attribute
+                    WHERE attrelid = to_regclass('review_profiles') AND attname = 'areas'
+                      AND atttypid = to_regtype('signal_area[]') AND attnotnull
+                )
+                AND (SELECT count(*) = 2 FROM pg_attribute
+                     WHERE attrelid = to_regclass('review_profiles')
+                       AND attname IN ('default_mode','default_batch_size')
+                       AND attnum > 0 AND NOT attisdropped)
+                AND (SELECT count(*) = 3 FROM pg_constraint
+                     WHERE conrelid = to_regclass('review_profile_sets')
+                       AND conname IN ('review_profile_sets_one_target',
+                           'review_profile_sets_owner_profile_fk',
+                           'review_profile_sets_owner_private_fk')
+                       AND convalidated)
+                AND (SELECT count(*) = 2 FROM pg_index
+                     WHERE indexrelid IN (to_regclass('review_profile_sets_public_uq'),
+                         to_regclass('review_profile_sets_private_uq'))
+                       AND indisunique AND indisvalid AND indisready)
+                AND EXISTS (SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = to_regclass('review_profiles')
+                      AND tgname = 'review_profiles_validate_facets_before_write'
+                      AND tgenabled IN ('O', 'A') AND NOT tgisinternal)
+            ) AS "reviewProfileSchemaReady",
             to_regclass('threshold_policies') IS NOT NULL AS "thresholdPolicies",
             to_regclass('threshold_rules') IS NOT NULL AS "thresholdRules",
             (
@@ -166,6 +210,10 @@ export async function verifyDatabaseConnection() {
         throw new Error(
             'Prelaunch review contract incomplete: require frozen selections, issued revisions and no synthetic history. Apply migrateRemovePrelaunchLegacy.sql',
         );
+    }
+    if (!state.reviewProfileSchemaReady) {
+        throw new Error('Review Profile schema is incomplete: apply ' +
+            'shared/db/scripts/migrateReviewProfileRelationalFilters.sql before starting the backend.');
     }
     if (!state.thresholdPolicies || !state.thresholdRules) {
         throw new Error(

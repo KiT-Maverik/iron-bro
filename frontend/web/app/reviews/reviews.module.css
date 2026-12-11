@@ -546,3 +546,137 @@
     font-size: 13px;
     line-height: 1.55;
 }
+
+
+/* Review Profile chips and searchable multiselects share the existing dark field theme. */
+.reviewProfileMultiField {
+    position: relative;
+    min-width: 0;
+}
+.reviewProfileMultiControl {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 8px;
+    min-height: 44px;
+    background: #0a1215;
+    border: 1px solid #4c6252;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.reviewProfileMultiControl:has(.reviewProfileMultiToggle:focus-visible) {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.reviewProfileChips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+.reviewProfileChip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    border: 1px solid #557957;
+    border-radius: 6px;
+    color: #e4f5dc;
+    background: #213528;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.reviewProfileChip > span:first-child {
+    padding: 5px 8px;
+}
+.reviewProfileChipDivider {
+    align-self: stretch;
+    border-left: 1px solid #557957;
+}
+.reviewProfileChip button {
+    display: inline-grid;
+    place-items: center;
+    min-width: 28px;
+    min-height: 28px;
+    border: 0;
+    color: #d2efc4;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 18px;
+}
+.reviewProfileChip button:hover {
+    background: #395841;
+}
+.reviewProfileChip button:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: -2px;
+    border-radius: 3px;
+}
+.reviewProfileMultiToggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 32px;
+    border: 0;
+    padding: 4px 8px;
+    background: transparent;
+    color: #b6c8bb;
+    cursor: pointer;
+    font: inherit;
+}
+.reviewProfileMultiToggle:hover {
+    color: #c2fa89;
+}
+.reviewProfileMultiMenu {
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #58745b;
+    border-radius: 8px;
+    background: #11191e;
+    box-shadow: 0 16px 42px #000a;
+}
+.reviewProfileMultiMenu input[type='search'] {
+    box-sizing: border-box;
+    width: 100%;
+}
+.reviewProfileMultiOptions {
+    display: grid;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.reviewProfileMultiOption {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 9px;
+    border-radius: 5px;
+    color: #edf3ec;
+    cursor: pointer;
+}
+.reviewProfileMultiOption:hover,
+.reviewProfileMultiOption:focus-within {
+    background: #213528;
+}
+.reviewProfileMultiOption input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: #c2fa89;
+}
+.reviewProfileMultiOption small {
+    display: block;
+    margin-top: 2px;
+    color: #a8bbaa;
+}

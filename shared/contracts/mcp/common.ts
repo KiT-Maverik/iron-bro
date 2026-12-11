@@ -215,19 +215,25 @@ export const McpSignalQuery_Schema = z
             .uuid()
             .optional()
             .describe(
-                'Premium Review Profile ID. Scalar request fields override saved defaults; array values XOR-toggle saved values. A saved profile is never modified by fetching signals.',
+                'Premium Review Profile ID. Explicit category/area/set lists replace saved defaults; technology facet arrays XOR-toggle them. A saved profile is never modified by fetching signals.',
             ),
+        categories: z.array(z.enum(signalConstraints.category.enum)).max(signalConstraints.category.enum.length).optional()
+            .describe('Optional problem categories to match with OR. Explicit list replaces saved Review Profile categories.'),
+        areas: z.array(z.enum(signalConstraints.areas.items.enum)).max(signalConstraints.areas.items.enum.length).optional()
+            .describe('Optional review areas to match with OR. Explicit list replaces saved Review Profile areas.'),
+        setIds: z.array(z.uuid()).max(50).optional()
+            .describe('Optional public or owned private set IDs to match with OR. Explicit list replaces saved profile set IDs.'),
         category: z
             .enum(signalConstraints.category.enum)
             .optional()
             .describe(
-                'Optional single problem category. When explicitly provided, REPLACES any Review Profile category. Combine with area/setId.',
+                'Legacy single category alias. Prefer categories[]; do not supply both.',
             ),
         area: z
             .enum(signalConstraints.areas.items.enum)
             .optional()
             .describe(
-                'Optional scalar review area. Explicit value REPLACES Review Profile area; combines with category and setId.',
+                'Legacy single area alias. Prefer areas[]; do not supply both.',
             ),
         signalId: z
             .uuid()
@@ -239,7 +245,7 @@ export const McpSignalQuery_Schema = z
             .uuid()
             .optional()
             .describe(
-                'Optional stable set ID, explicitly REPLACING the Review Profile setId. Get IDs from get_sets. Selects signals across categories and areas; neither category nor area is needed with setId.',
+                'Legacy single set ID alias. Prefer setIds[]; do not supply both.',
             ),
         cursor: z
             .string()
@@ -248,7 +254,7 @@ export const McpSignalQuery_Schema = z
             .max(512)
             .optional()
             .describe(
-                'Opaque nextCursor from the previous get_signals result. Use it with the SAME signalId, category, area, setId, architectureStyles and projectContext; omit for the first page. Do not construct or change cursor values.',
+                'Opaque nextCursor. Preserve the same signalId, category/area/set selection, architectureStyles and projectContext; omit for the first page.',
             ),
         projectContext: McpProjectContext_Schema.optional().describe(
             'Project stack facets XOR-toggle the matching saved Review Profile facet (values in both are removed); omitted facets inherit, [] is no-op, and withheld explicitly overrides. Supplying projectContext plus reviewProfileId is the ONLY case that returns effectiveFilters.',
