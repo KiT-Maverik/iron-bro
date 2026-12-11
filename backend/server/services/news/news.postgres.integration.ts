@@ -59,21 +59,21 @@ test('real PostgreSQL: independent human/agent cursors, durable batches, paginat
 
     assert.deepEqual(await ownerNewsStatus(a.ownerId), { hasUnread: true });
     assert.deepEqual(await ownerNewsStatus(b.ownerId), { hasUnread: true });
-    const firstPage = await listOwnerNews(a.ownerId);
+    const firstPage = await listOwnerNews(a.ownerId, undefined, { q: 'News item' });
     assert.equal(firstPage.news.length, newsConstraints.pageSize);
     assert.equal(firstPage.news[0]!.id, ids[25]);
     assert.equal(firstPage.news[0]!.category, 'mcp');
     assert.equal(firstPage.nextCursor, null, 'Archive does not expose a continuation cursor');
     assert.equal(firstPage.totalCount, 26);
     assert.equal(firstPage.page, 1);
-    const secondPage = await listOwnerNews(a.ownerId, undefined, { view: 'archive', page: 2 });
+    const secondPage = await listOwnerNews(a.ownerId, undefined, { view: 'archive', page: 2, q: 'News item' });
     assert.deepEqual(secondPage.news.map((row) => row.id), [...ids.slice(6, 16)].reverse());
     assert.equal(secondPage.totalCount, 26);
     assert.equal(secondPage.page, 2);
-    const thirdPage = await listOwnerNews(a.ownerId, undefined, { view: 'archive', page: 3 });
+    const thirdPage = await listOwnerNews(a.ownerId, undefined, { view: 'archive', page: 3, q: 'News item' });
     assert.deepEqual(thirdPage.news.map((row) => row.id), [...ids.slice(0, 6)].reverse());
     assert.equal(thirdPage.page, 3);
-    const beyondLast = await listOwnerNews(a.ownerId, undefined, { view: 'archive', page: 4 });
+    const beyondLast = await listOwnerNews(a.ownerId, undefined, { view: 'archive', page: 4, q: 'News item' });
     assert.deepEqual(beyondLast.news, []);
     assert.equal(beyondLast.totalCount, 26);
 
@@ -96,9 +96,9 @@ test('real PostgreSQL: independent human/agent cursors, durable batches, paginat
         ids.slice(0, 10), 'other human remains unread');
     const newestFirst = await listOwnerNews(b.ownerId, undefined, { view: 'new', sort: 'desc' });
     assert.deepEqual(newestFirst.news.map((row) => row.id), [...ids.slice(16, 26)].reverse());
-    const oldestPublished = await listOwnerNews(a.ownerId, undefined, { view: 'archive', sort: 'asc' });
+    const oldestPublished = await listOwnerNews(a.ownerId, undefined, { view: 'archive', sort: 'asc', q: 'News item' });
     assert.deepEqual(oldestPublished.news.map((row) => row.id), ids.slice(0, 10));
-    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { view: 'archive', sort: 'asc', page: 2 }))
+    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { view: 'archive', sort: 'asc', page: 2, q: 'News item' }))
         .news.map((row) => row.id), ids.slice(10, 20));
 
     const mcpOnly = await listOwnerNews(a.ownerId, undefined, { category: 'mcp', q: 'NEWS', sort: 'desc' });

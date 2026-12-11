@@ -8,9 +8,7 @@ import styles from '../account.module.css';
 export const superuserScopeLabels: Record<OwnerSuperuserScope, string> = {
     'password:change': 'Change password',
     'email:change': 'Change account email',
-    'api-key:generate': 'Generate API keys',
-    'api-key:rotate': 'Rotate API keys',
-    'api-key:revoke': 'Revoke API keys',
+    'api-key:manage': 'Manage API keys',
     'reviews:anonymization': 'Change review anonymization settings',
     'reviews:delete': 'Delete reviews',
     'reviews:safeguards': 'Change submission safeguards',
@@ -41,9 +39,11 @@ export function SuperuserPermissions({
             {(!readOnly || allSelected) && (
                 <SuperuserPermissionSwitch
                     label="All operations"
-                    description={readOnly
-                        ? 'Dangerous · act fast and hit "Revoke"'
-                        : 'Dangerous · grants every available sensitive operation'}
+                    description={
+                        readOnly
+                            ? 'Dangerous · act fast and hit "Revoke"'
+                            : 'Dangerous · grants every available sensitive operation'
+                    }
                     danger
                     checked={allSelected}
                     disabled={locked}
@@ -59,9 +59,12 @@ export function SuperuserPermissions({
                     checked={scopes.includes(scope)}
                     disabled={locked}
                     onChange={(checked) => {
-                        if (!locked) onChange?.(checked
-                            ? [...scopes.filter((item) => item !== scope), scope]
-                            : scopes.filter((item) => item !== scope));
+                        if (!locked)
+                            onChange?.(
+                                checked
+                                    ? [...scopes.filter((item) => item !== scope), scope]
+                                    : scopes.filter((item) => item !== scope),
+                            );
                     }}
                 />
             ))}

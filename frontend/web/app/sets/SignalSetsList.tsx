@@ -45,24 +45,15 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
     } = useListSignalSets({ placeholderData: keepPreviousData }, { limit: pageSize, page, ...filters });
 
     const totalPages = totalCount === null ? null : Math.ceil(totalCount / pageSize);
-    const { type, category, area, languages, frameworks, sortBy, sortOrder } = filters;
     const pageUrl = useCallback(
         (nextPage: number, nextPageSize: PaginationPageSize = pageSize) => {
             const params = new URLSearchParams({ page: String(nextPage), pageSize: String(nextPageSize) });
-            for (const [key, value] of Object.entries({
-                type,
-                category,
-                area,
-                languages,
-                frameworks,
-                sortBy,
-                sortOrder,
-            })) {
+            for (const [key, value] of Object.entries(filters)) {
                 if (value !== undefined) params.set(key, value);
             }
             return '/sets?' + params;
         },
-        [pageSize, type, category, area, languages, frameworks, sortBy, sortOrder],
+        [pageSize, filters],
     );
 
     useEffect(() => {
@@ -87,7 +78,9 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
                 </button>
             </div>
         );
-    const hasActiveFilters = [type, category, area, languages, frameworks].some((value) => value !== undefined);
+    const hasActiveFilters = Object.entries(filters).some(
+        ([key, value]) => key !== 'sortBy' && key !== 'sortOrder' && value !== undefined,
+    );
     if (!sets.length)
         return (
             <EmptyState
@@ -105,22 +98,26 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
         <section aria-label="Published signal sets" aria-busy={query.isFetching}>
             <div className={styles.signalList}>
                 {sets.map((set) => (
-                    <Link
-                        className={[styles.signalCard, setStyles.card].join(' ')}
-                        key={set.id}
-                        href={'/sets/' + encodeURIComponent(set.slug)}
-                        aria-label={'Explore signal set: ' + set.name}
-                    >
+                    <article className={[styles.signalCard, setStyles.card].join(' ')} key={set.id}>
+                        <Link
+                            className={styles.cardPrimaryLink}
+                            href={'/sets/' + encodeURIComponent(set.slug)}
+                            aria-label={'Explore signal set: ' + set.name}
+                        />
                         <div className={setStyles.cardHeader}>
                             <h3>{set.name}</h3>
-                            <CardMetrics performance={set.performance} signalCount={set.signalCount} />
+                            <CardMetrics
+                                performance={set.performance}
+                                signalCount={set.signalCount}
+                                signalCountHref={'/sets/' + encodeURIComponent(set.slug)}
+                            />
                         </div>
                         <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
                         <div className={setStyles.coverage}>
                             <CoverageFacet label="Categories" values={set.categories.map(categoryLabel)} />
                             <CoverageFacet label="Review areas" values={set.areas.map(areaLabel)} />
                         </div>
-                    </Link>
+                    </article>
                 ))}
             </div>
             {totalPages !== null && totalCount !== null && totalCount > 0 && (

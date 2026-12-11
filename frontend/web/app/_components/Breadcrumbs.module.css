@@ -54,6 +54,13 @@
 .current {
     color: #cddacb;
 }
+.copy {
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
 @media (prefers-reduced-motion: reduce) {
     .link {
         transition: none;

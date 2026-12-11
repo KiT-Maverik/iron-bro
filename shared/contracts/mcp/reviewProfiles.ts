@@ -3,8 +3,30 @@ import { signalConstraints, safeDisplayNamePattern, reviewProfileConstraints } f
 import { McpProjectContext_Schema } from './common';
 import { ReviewBatchSize_Schema } from './reviewBatchSize';
 
-/** Set selection cap shared across web and MCP authoring flows. */
-export const MAX_REVIEW_PROFILE_SETS = 50;
+/** Maximum choices per multi-select filter in a newly saved Review Profile.
+ * It is a product/UI policy, not a PostgreSQL query limit.
+ */
+export const MULTI_SELECT_FILTER_THRESHOLD = 5;
+
+// Existing profiles may contain larger lists; accept their stored configuration
+// on read without silently truncating it. All newly saved revisions use the
+// strict five-item schema below.
+const LEGACY_PROFILE_SET_LIMIT = 50;
+const LEGACY_PROFILE_TECHNOLOGY_LIMIT = 32;
+
+const ProfileTechnologyValue_Schema = z.string().trim().min(1).max(128).regex(safeDisplayNamePattern);
+const ProfileTechnologyFacet_Schema = z.union([
+    z.array(ProfileTechnologyValue_Schema).max(MULTI_SELECT_FILTER_THRESHOLD),
+    z.literal('withheld'),
+]).optional();
+const ReviewProfileProjectContext_Schema = McpProjectContext_Schema.safeExtend({
+    languages: ProfileTechnologyFacet_Schema,
+    frameworks: ProfileTechnologyFacet_Schema,
+    runtimes: ProfileTechnologyFacet_Schema,
+    ecosystems: ProfileTechnologyFacet_Schema,
+    tools: ProfileTechnologyFacet_Schema,
+    agentEnvironments: ProfileTechnologyFacet_Schema,
+});
 
 const ReviewProfileName_Schema = z.string().trim()
     .min(reviewProfileConstraints.name.minLength)
@@ -17,20 +39,33 @@ const ReviewProfileDescription_Schema = z.string().trim()
 
 export const SamplingMode_Schema = z.enum(['random', 'balanced', 'unexplored', 'regression']);
 
+const LegacyProfileTechnologyFacet_Schema = z.union([
+    z.array(ProfileTechnologyValue_Schema).max(LEGACY_PROFILE_TECHNOLOGY_LIMIT),
+    z.literal('withheld'),
+]).optional();
+const ReadReviewProfileProjectContext_Schema = McpProjectContext_Schema.safeExtend({
+    languages: LegacyProfileTechnologyFacet_Schema,
+    frameworks: LegacyProfileTechnologyFacet_Schema,
+    runtimes: LegacyProfileTechnologyFacet_Schema,
+    ecosystems: LegacyProfileTechnologyFacet_Schema,
+    tools: LegacyProfileTechnologyFacet_Schema,
+    agentEnvironments: LegacyProfileTechnologyFacet_Schema,
+});
+
 export const ReviewProfileConfig_Schema = z
     .object({
-        categories: z.array(z.enum(signalConstraints.category.enum)).max(signalConstraints.category.enum.length).optional()
+        categories: z.array(z.enum(signalConstraints.category.enum)).max(MULTI_SELECT_FILTER_THRESHOLD).optional()
             .describe('Problem categories (OR). Empty or omitted means any category.'),
-        areas: z.array(z.enum(signalConstraints.areas.items.enum)).max(signalConstraints.areas.items.enum.length).optional()
+        areas: z.array(z.enum(signalConstraints.areas.items.enum)).max(MULTI_SELECT_FILTER_THRESHOLD).optional()
             .describe('Review areas (OR). Empty or omitted means any area.'),
-        setIds: z.array(z.uuid()).max(MAX_REVIEW_PROFILE_SETS).optional()
+        setIds: z.array(z.uuid()).max(MULTI_SELECT_FILTER_THRESHOLD).optional()
             .describe('Public curated or owned private signal set UUIDs (OR). Empty or omitted means any set.'),
         architectureStyles: z
             .array(z.string().trim().min(1).max(128))
-            .max(16)
+            .max(MULTI_SELECT_FILTER_THRESHOLD)
             .optional()
             .describe('Default architecture styles; inline arrays XOR-toggle values.'),
-        projectContext: McpProjectContext_Schema.optional().describe(
+        projectContext: ReviewProfileProjectContext_Schema.optional().describe(
             'Partial defaults for six independent technology facets. Inline facet arrays XOR-toggle stored values; withheld is a scalar override.',
         ),
         defaultMode: SamplingMode_Schema.optional().describe(
@@ -43,13 +78,24 @@ export const ReviewProfileConfig_Schema = z
     .strict()
     .describe('Private, partial reusable Review Profile filter defaults. No repository or source content.');
 
+/** Read-only compatibility for older profiles containing up to the previous
+ * thresholds. Editing such profiles requires reducing each list to five.
+ */
+export const ReadReviewProfileConfig_Schema = ReviewProfileConfig_Schema.safeExtend({
+    categories: z.array(z.enum(signalConstraints.category.enum)).max(signalConstraints.category.enum.length).optional(),
+    areas: z.array(z.enum(signalConstraints.areas.items.enum)).max(signalConstraints.areas.items.enum.length).optional(),
+    setIds: z.array(z.uuid()).max(LEGACY_PROFILE_SET_LIMIT).optional(),
+    architectureStyles: z.array(z.string().trim().min(1).max(128)).max(16).optional(),
+    projectContext: ReadReviewProfileProjectContext_Schema.optional(),
+});
+
 export const ReviewProfile_Schema = z
     .object({
         id: z.uuid().describe('Owner-scoped UUID of this saved Review Profile.'),
         name: ReviewProfileName_Schema.describe('Private display name.'),
         description: ReviewProfileDescription_Schema.nullable().describe('Private optional description.'),
         revision: z.number().int().positive().describe('Revision for optimistic concurrency control.'),
-        config: ReviewProfileConfig_Schema.optional().describe(
+        config: ReadReviewProfileConfig_Schema.optional().describe(
             'Full defaults only when a specific profile is requested or saved.',
         ),
         createdAt: z.iso.datetime().describe('Creation timestamp.'),

@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { catalogFacetOptions } from '@iron-bro/contracts/api';
+import { catalogFacetOptions, splitCatalogFilter } from '@iron-bro/contracts/api';
 import type { CatalogFacetKey, CatalogSortBy } from '@iron-bro/contracts/api';
 import { signalAreas } from '../_utils/categories';
 import type { SignalCategory } from '../_utils/categories';
@@ -76,8 +76,7 @@ export function SignalFilters({
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
     const [isSortApplying, startSortTransition] = useTransition();
     const [isFacetApplying, startFacetTransition] = useTransition();
-    const [isClearing, startClearTransition] = useTransition();
-    const isApplying = isSortApplying || isFacetApplying || isClearing;
+    const isApplying = isSortApplying || isFacetApplying;
     const hasFacetDraftChanges = !areCatalogFiltersEqual(
         catalogFacetSelection(draftFilters),
         catalogFacetSelection(filters),
@@ -87,9 +86,7 @@ export function SignalFilters({
         (draftFilters.sortOrder ?? DEFAULT_SORT_ORDER) !== (filters.sortOrder ?? DEFAULT_SORT_ORDER);
     // The set identity is not clearable, and Clear must preserve the applied sorting.
     const baseFacets: CatalogFilters = fixedSetId ? { setId: fixedSetId } : {};
-    const canClearFilters =
-        !areCatalogFiltersEqual(catalogFacetSelection(draftFilters), baseFacets) ||
-        !areCatalogFiltersEqual(catalogFacetSelection(filters), baseFacets);
+    const canClearFilters = !areCatalogFiltersEqual(catalogFacetSelection(draftFilters), baseFacets);
 
     // SortCard only supplies valid catalog fields. Keep the chosen value immediately
     // rather than round-tripping the selection through API query validation.
@@ -114,12 +111,8 @@ export function SignalFilters({
 
     function clearFilters() {
         if (!canClearFilters || isApplying) return;
-        const cleared = applyCatalogFacetDraft(baseFacets, filters);
-        setDraftFilters((previous) => applyCatalogSortDraft(previous, cleared));
-        if (areCatalogFiltersEqual(filters, cleared)) return;
-        startClearTransition(() => {
-            router.push(appliedCatalogUrl(cleared, pageSize, basePath));
-        });
+        // Clear only edits the draft; Apply performs the sole navigation.
+        setDraftFilters((previous) => ({ ...baseFacets, sortBy: previous.sortBy, sortOrder: previous.sortOrder }));
     }
 
     function applySort() {
@@ -131,29 +124,15 @@ export function SignalFilters({
 
     function facetField(key: CatalogFacetKey, label: string): FilterFieldConfig<SignalFilterKey> {
         const options: FilterOption[] = [
-            {
-                value: 'all',
-                label:
-                    key === 'languages'
-                        ? 'All languages'
-                        : key === 'frameworks'
-                          ? 'All frameworks'
-                          : key === 'architectureStyles'
-                            ? 'All architecture styles'
-                            : key === 'runtimes'
-                              ? 'All runtimes'
-                              : key === 'ecosystems'
-                                ? 'All ecosystems'
-                                : key === 'tools'
-                                  ? 'All tools'
-                                  : 'All agent environments',
-            },
+            { value: 'all', label: 'All' },
             ...catalogFacetOptions[key].map((value) => ({ value, label: facetLabel(value) })),
         ];
         const selected = draftFilters[key];
         // Keep URL-provided valid values even when absent from suggested options.
-        if (selected && !options.some((option) => option.value === selected)) {
-            options.push({ value: selected, label: facetLabel(selected) });
+        for (const value of splitCatalogFilter(selected)) {
+            if (!options.some((option) => option.value === value)) {
+                options.push({ value, label: facetLabel(value) });
+            }
         }
         return { queryKey: key, label, value: selected ?? 'all', options };
     }
@@ -164,7 +143,7 @@ export function SignalFilters({
             label: 'Category',
             value: draftFilters.category ?? 'all',
             options: [
-                { value: 'all', label: 'All categories' },
+                { value: 'all', label: 'All' },
                 ...categories.map((item) => ({ value: item, label: categoryLabel(item) })),
             ],
         },
@@ -173,7 +152,7 @@ export function SignalFilters({
             label: 'Review area',
             value: draftFilters.area ?? 'all',
             options: [
-                { value: 'all', label: 'All areas' },
+                { value: 'all', label: 'All' },
                 ...signalAreas.map((item) => ({ value: item, label: areaLabel(item) })),
             ],
         },
@@ -204,7 +183,6 @@ export function SignalFilters({
                 applyDisabled={!hasFacetDraftChanges || isApplying}
                 clearDisabled={!canClearFilters || isApplying}
                 applyLoading={isFacetApplying}
-                clearLoading={isClearing}
             />
         </aside>
     );
