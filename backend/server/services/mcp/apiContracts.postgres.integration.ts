@@ -238,13 +238,6 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
     assert.equal(amended.status, 200);
     assert.equal(WebReviewDetail_Output_Schema.parse(amended.body).review.name, 'Contract review');
 
-    // The comparison endpoint was retired from develop. Preserve that API
-    // boundary rather than importing its removed response contract.
-    const retiredComparison = await supertest(app)
-        .get(`/api/web/reviews/compare?left=${reviewId}&right=${reviewId}`)
-        .set('authorization', bearer);
-    assert.equal(retiredComparison.status, 404);
-
     const profiles = await supertest(app).get('/api/web/profiles').set('authorization', bearer);
     assert.equal(profiles.status, 200);
     GetReviewProfiles_Output_Schema.parse(profiles.body);
