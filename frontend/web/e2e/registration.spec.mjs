@@ -67,7 +67,7 @@ test('registration service 503 displays retryable error and preserves create ide
     expect(sentKeys[0]).toBe(sentKeys[1]);
 });
 
-test('web signup, OTP, X link stripping, password manager DOM and one-time key delivery', async ({ page, request }) => {
+test('web signup, OTP, X link stripping, password manager DOM and one-time key delivery', { tag: '@smoke' }, async ({ page, request }) => {
     await page.goto('/register');
     await dismissGreeting(page);
     await expect(page.getByRole('heading', { name: 'Register your Iron Bro' })).toBeVisible();
