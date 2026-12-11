@@ -143,10 +143,11 @@
 
 .navNotification {
     position: absolute;
-    top: 8px;
+    top: 50%;
     right: 10px;
     display: flex;
     align-items: center;
+    transform: translateY(-50%);
 }
 
 /* Make the unread state available to assistive technology, not only the glowing dot. */
