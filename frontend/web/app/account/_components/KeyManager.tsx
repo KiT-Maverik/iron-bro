@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import type { z } from 'zod';
 import type { agentSchema, keySchema } from '../_lib/server';
 import { SuperuserTrigger } from './SuperuserTrigger';
@@ -14,6 +14,11 @@ type Mutation = 'generate' | 'rotate' | 'revoke';
 type Pending = { action: Mutation; ironbroId: string; credentialId?: string; idempotencyKey: string };
 type Secret = { apiKey: string; credentialId: string; idempotencyKey: string; action: 'generate' | 'rotate' };
 const keyPattern = /^ibak_[A-Za-z0-9_-]{43}$/;
+
+// An SSR-visible button must not appear actionable until its React handler is attached.
+const subscribeHydration = () => () => {};
+const getHydrated = () => true;
+const getServerHydrated = () => false;
 
 async function callAccount(action: string, params: Record<string, string>) {
     const response = await fetch('/api/account/keys/' + action, {
@@ -29,6 +34,7 @@ async function callAccount(action: string, params: Record<string, string>) {
 export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const router = useRouter();
     const { isAllowed } = useSuperuserAccess();
+    const hydrated = useSyncExternalStore(subscribeHydration, getHydrated, getServerHydrated);
     const selected = agent?.ironbroId ?? '';
     const [pending, setPending] = useState<Pending | null>(null);
     // State updates are asynchronous; this ref serializes same-tick DOM activations.
@@ -145,7 +151,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                         />
                         <Button
                             type="button"
-                            disabled={busy || Boolean(secret) || !isAllowed('api-key:generate')}
+                            disabled={!hydrated || busy || Boolean(secret) || !isAllowed('api-key:generate')}
                             onClick={() => perform('generate')}
                         >
                             Create
@@ -179,7 +185,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                             <Button
                                                 variant="secondary"
                                                 type="button"
-                                                disabled={busy || Boolean(secret) || !isAllowed('api-key:rotate')}
+                                                disabled={!hydrated || busy || Boolean(secret) || !isAllowed('api-key:rotate')}
                                                 onClick={() => perform('rotate', key.id)}
                                             >
                                                 Rotate
@@ -187,7 +193,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                             <Button
                                                 variant="danger"
                                                 type="button"
-                                                disabled={busy || Boolean(secret) || !isAllowed('api-key:revoke')}
+                                                disabled={!hydrated || busy || Boolean(secret) || !isAllowed('api-key:revoke')}
                                                 onClick={() => perform('revoke', key.id)}
                                             >
                                                 Revoke

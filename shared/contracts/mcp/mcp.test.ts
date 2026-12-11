@@ -55,6 +55,7 @@ describe('MCP contract tools', () => {
             'delete_private_set',
             'delete_signal_comment',
             'get_current_review_session',
+            'get_news',
             'get_pending_signals',
             'get_private_sets',
             'get_review_profiles',

@@ -49,6 +49,8 @@ async function ack(page) {
 async function duplicateClick(page, name, first = true) {
     const locator = page.getByRole('button', { name, exact: true });
     const button = first ? locator.first() : locator.last();
+    // Server-rendered controls may exist before their React handlers hydrate.
+    await expect(button).toBeEnabled();
     await button.evaluate((element) => {
         element.click();
         element.click();
@@ -557,8 +559,8 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(accountNav.getByRole('link', { name: 'API Keys' })).toHaveCount(0);
     const reviewLinks = [
         ['My Reviews', '/account/reviews'],
-        ['Review Profiles', '/reviews/profiles'],
-        ['Compare reviews', '/reviews/compare'],
+        ['Profiles', '/reviews/profiles'],
+        ['Compare', '/reviews/compare'],
         ['Offline viewer', '/reviews/viewer'],
         ['Privacy and Security', '/reviews/security'],
     ];
@@ -586,7 +588,7 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toHaveCount(0);
     await expect(page.getByText('IRON BRO / CODE REVIEW')).toHaveCount(0);
     await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Compare reviews' })).toHaveAttribute('aria-current', 'page');
+        .getByRole('link', { name: 'Compare' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
 });
@@ -941,5 +943,5 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
     await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
     await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Review Profiles' })).toHaveAttribute('aria-current', 'page');
+        .getByRole('link', { name: 'Profiles' })).toHaveAttribute('aria-current', 'page');
 });
