@@ -27,7 +27,7 @@ function rememberChoice(id: string) {
     }
 }
 
-export function AddSignalToSet({ signalId }: { signalId: string }) {
+export function AddSignalToSet({ signalId, signalCode }: { signalId: string; signalCode: string }) {
     const menuId = useId();
     const root = useRef<HTMLDivElement>(null);
     const toggle = useRef<HTMLButtonElement>(null);
@@ -38,7 +38,13 @@ export function AddSignalToSet({ signalId }: { signalId: string }) {
     const [canEditPrivate, setCanEditPrivate] = useState(false);
     const [choices, setChoices] = useState<Choices>([]);
     const [error, setError] = useState<string>();
-    const [notice, setNotice] = useState<{ key: number; message: string; variant: 'success' | 'error' }>();
+    const [notice, setNotice] = useState<{
+        key: number;
+        message: string;
+        variant: 'success' | 'error';
+        title?: string;
+        action?: { label: string; href: string };
+    }>();
 
     useEffect(() => {
         if (!open) return;
@@ -63,6 +69,18 @@ export function AddSignalToSet({ signalId }: { signalId: string }) {
         setNotice((previous) => ({ key: (previous?.key ?? 0) + 1, message, variant }));
     }
 
+    function notifyAdded(setId: string, name: string, alreadyAdded = false) {
+        setNotice((previous) => ({
+            key: (previous?.key ?? 0) + 1,
+            title: alreadyAdded ? 'Signal already in set' : 'Test set updated',
+            message: alreadyAdded
+                ? `Signal ${signalCode} is already in ${name}.`
+                : `Signal ${signalCode} was added to ${name}.`,
+            variant: 'success',
+            action: { label: 'View', href: `/reviews/sets/${encodeURIComponent(setId)}` },
+        }));
+    }
+
     async function add(id: string) {
         setOpen(false);
         const result = await addSignalToOwnedSet(id, signalId);
@@ -71,10 +89,7 @@ export function AddSignalToSet({ signalId }: { signalId: string }) {
             return;
         }
         rememberChoice(id);
-        notify(
-            result.alreadyAdded ? `Signal is already in ${result.name}.` : `Signal added to ${result.name}.`,
-            'success',
-        );
+        notifyAdded(id, result.name, result.alreadyAdded);
     }
 
     async function run(operation: () => Promise<void>) {
@@ -171,14 +186,20 @@ export function AddSignalToSet({ signalId }: { signalId: string }) {
                         onCreated={(set) => {
                             rememberChoice(set.id);
                             setCreating(false);
-                            notify(`Signal added to ${set.name}.`, 'success');
+                            notifyAdded(set.id, set.name);
                             toggle.current?.focus();
                         }}
                     />,
                     document.body,
                 )}
             {notice && createPortal(
-                <Toast key={notice.key} message={notice.message} variant={notice.variant} />,
+                <Toast
+                    key={notice.key}
+                    title={notice.title}
+                    message={notice.message}
+                    variant={notice.variant}
+                    action={notice.action}
+                />,
                 document.body,
             )}
         </div>
