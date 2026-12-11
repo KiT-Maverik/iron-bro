@@ -185,6 +185,10 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
         draft.category !== applied.category ||
         normalizeSearch(draft.search) !== applied.search ||
         draft.sort !== applied.sort;
+    const canClearDraft =
+        draft.category !== defaults[view].category ||
+        draft.search !== defaults[view].search ||
+        draft.sort !== defaults[view].sort;
 
     const updateDraft = (change: Partial<Criteria>) => {
         setDraftByView((previous) => ({
@@ -399,15 +403,25 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                     </form>
                 }
                 right={
-                    <Button
-                        type="submit"
-                        form="account-news-search-form"
-                        variant="primary"
-                        loading={applying}
-                        disabled={!canApply || applying || pagePending}
-                    >
-                        Search
-                    </Button>
+                    <>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            disabled={!canClearDraft || applying || pagePending}
+                            onClick={() => updateDraft({ ...defaults[view] })}
+                        >
+                            Clear filters
+                        </Button>
+                        <Button
+                            type="submit"
+                            form="account-news-search-form"
+                            variant="primary"
+                            loading={applying}
+                            disabled={!canApply || applying || pagePending}
+                        >
+                            Search
+                        </Button>
+                    </>
                 }
             />
             {notification && (
