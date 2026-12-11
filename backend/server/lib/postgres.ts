@@ -221,6 +221,9 @@ export async function verifyDatabaseConnection() {
         );
     }
 
+    const rewards = await postgres.pool.query<{ ready: boolean }>(`SELECT (to_regclass('reward_tasks') IS NOT NULL AND to_regclass('task_completions') IS NOT NULL AND to_regclass('reward_coupons') IS NOT NULL AND to_regclass('reward_coupon_codes') IS NOT NULL AND to_regclass('reward_coupon_code_redemptions') IS NOT NULL AND EXISTS (SELECT 1 FROM pg_enum WHERE enumlabel = 'rewards:manage' AND enumtypid = to_regtype('owner_superuser_scope'))) AS ready`);
+    if (!rewards.rows[0]?.ready) throw new Error('Rewards schema missing: apply shared/db/scripts/migrateRewards.sql before deployment');
+
     // The check-level DATE migration and its anonymous fact view must be fully
     // installed before any new reporting or live-storage anonymization is served.
     const privacy = await postgres.pool.query<{ ready: boolean }>(`

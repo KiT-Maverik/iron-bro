@@ -45,7 +45,10 @@ export function IronBroModeCard({
                 <div className={styles.ironBroModeCopy}>
                     <p className={styles.ironBroModeQuote}>Ah, little one, you overestimated your power.</p>
                     <p className={styles.muted}>
-                        Your connection with <Link className={styles.link} href="/use-cases">Iron Pro Force</Link> is disrupted.
+                        Your connection with <Link className={styles.link} href="/use-cases">Iron Bro Force</Link> is disrupted.
+                    </p>
+                    <p className={styles.muted}>
+                        <Link className={styles.link} href="/qa?category=access#free-and-premium">Learn what this means and how to fix it.</Link>
                     </p>
                     {restrictionExpiresAt && (
                         <p className={styles.ironBroRestrictionTimer} role="timer" aria-label="Restriction time remaining">

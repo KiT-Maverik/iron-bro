@@ -8,6 +8,7 @@ import { useSuperuserAccess, secondsRemaining, compactCountdownLabel } from './u
 import { useSuperuserStepUp } from './useSuperuserStepUp';
 import { SuperuserPermissions } from './SuperuserPermissions';
 import styles from '../account.module.css';
+import { RewardsCards } from './RewardsCards';
 
 export function AccountOverview() {
     const { access, now, elevated, error } = useSuperuserAccess();
@@ -15,6 +16,7 @@ export function AccountOverview() {
     const superuserRemaining = secondsRemaining(access?.superuserExpiresAt ?? null, now);
 
     return (
+        <>
         <div className={styles.overviewGrid}>
             <IronBroModeCard tier={access?.tier ?? null} restrictionExpiresAt={access?.restrictionExpiresAt ?? null} now={now} />
             <section className={styles.overviewCard} aria-label="Superuser mode">
@@ -78,5 +80,7 @@ export function AccountOverview() {
                 {(error || revoke.error) && <p role="alert" className={styles.error}>Could not update Superuser status. Try again.</p>}
             </section>
         </div>
+        <RewardsCards />
+        </>
     );
 }
