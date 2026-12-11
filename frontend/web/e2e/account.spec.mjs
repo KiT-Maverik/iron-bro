@@ -972,3 +972,24 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(page.getByRole('navigation', { name: 'Reviews' })
         .getByRole('link', { name: 'Review Profiles' })).toHaveAttribute('aria-current', 'page');
 });
+
+
+test('compare and offline review forms stretch inputs and buttons to card width', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/reviews/compare');
+    const compareForm = page.locator('form.fullWidthForm');
+    await expect(compareForm).toBeVisible();
+    expect(await compareForm.evaluate((form) => {
+        const width = form.getBoundingClientRect().width;
+        return [...form.querySelectorAll('input,button')].every((item) =>
+            Math.abs(item.getBoundingClientRect().width - width) < 2);
+    })).toBe(true);
+    await page.goto('/reviews/viewer');
+    const offlineForm = page.locator('div.fullWidthForm');
+    await expect(offlineForm).toBeVisible();
+    expect(await offlineForm.evaluate((form) => {
+        const width = form.getBoundingClientRect().width;
+        return [...form.querySelectorAll('textarea,button')].every((item) =>
+            Math.abs(item.getBoundingClientRect().width - width) < 2);
+    })).toBe(true);
+});

@@ -156,7 +156,7 @@ test('account email change is bound to owner step-up, destination and a single-u
     assert.equal(await dispatchPendingAuthMail(), 1);
     const code = emails.at(-1)!;
     await assert.rejects(completeAccountEmailChange(elevated.token, oldEmail, requested.challengeId, code));
-    await assert.rejects(completeAccountEmailChange(elevated.token, newEmail, requested.challengeId, '99999999'));
+    await assert.rejects(completeAccountEmailChange(elevated.token, newEmail, requested.challengeId, code === '99999999' ? '00000000' : '99999999'));
     const complete = await completeAccountEmailChange(elevated.token, newEmail, requested.challengeId, code);
     assert.equal((await ownerSnapshot(owner.meatbagId)).email, newEmail);
     await assert.rejects(authenticateHuman(elevated.token), 'Rotated token must be revoked');
