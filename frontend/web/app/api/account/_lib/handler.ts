@@ -18,8 +18,10 @@ import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib
 export type AccountBackend = (path: string, body?: unknown, token?: string) => Promise<Response>;
 export type AccountDependencies = { ownerCookie: string; backend: AccountBackend };
 const uuid = z.uuid();
-const generate = z.object({ ironbroId: uuid, idempotencyKey: uuid }).strict();
-const withCredential = generate.extend({ credentialId: uuid }).strict();
+const keyLabel = z.string().trim().min(1).max(80);
+const generate = z.object({ ironbroId: uuid, idempotencyKey: uuid, label: keyLabel }).strict();
+const withCredential = generate.omit({ label: true }).extend({ credentialId: uuid }).strict();
+const renameKey = z.object({ ironbroId: uuid, credentialId: uuid, label: keyLabel }).strict();
 const ack = z.object({ credentialId: uuid, idempotencyKey: uuid }).strict();
 const privateHeaders = {
     'Cache-Control': 'private, no-store',
@@ -36,8 +38,7 @@ const metadata = z.object({
         z.object({
             id: uuid,
             ironbroId: uuid,
-            keyPrefix: z.string().max(24),
-            scopes: z.array(z.string()),
+            label: z.string().min(1).max(80),
             createdAt: z.iso.datetime(),
             expiresAt: z.iso.datetime().nullable(),
             revokedAt: z.iso.datetime().nullable(),
@@ -163,14 +164,14 @@ export async function handleAccountMutation(
     deps: AccountDependencies,
 ): Promise<NextResponse> {
     const { action } = await context.params;
-    if (!['generate', 'rotate', 'revoke', 'ack'].includes(action)) return json({ code: 'NOT_FOUND' }, 404);
+    if (!['generate', 'rotate', 'revoke', 'rename', 'ack'].includes(action)) return json({ code: 'NOT_FOUND' }, 404);
     if (!sameOriginForm(request)) return json({ code: 'FORBIDDEN' }, 403);
     const token = request.cookies.get(deps.ownerCookie)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
     let payload: unknown;
     try {
         const form = await parseBoundedForm(request);
-        payload = (action === 'ack' ? ack : action === 'generate' ? generate : withCredential).parse(
+        payload = (action === 'ack' ? ack : action === 'generate' ? generate : action === 'rename' ? renameKey : withCredential).parse(
             Object.fromEntries(form),
         );
     } catch (error) {
@@ -197,6 +198,8 @@ export async function handleAccountMutation(
                 ? z.object({ revoked: z.literal(true) })
                 : action === 'ack'
                   ? z.object({ acknowledged: z.literal(true) })
+                  : action === 'rename'
+                    ? z.object({ renamed: z.literal(true) })
                   : z.object({ credentialId: uuid, apiKey: z.string().regex(/^ibak_[A-Za-z0-9_-]{43}$/) });
         return json(result.parse(value));
     } catch {
