@@ -1,4 +1,4 @@
-import { ListSignals_Input_Schema, VisitorListSignals_Output_Schema, catalogFacetKeys } from '@iron-bro/contracts/api';
+import { ListSignals_Input_Schema, VisitorListSignals_Output_Schema, catalogFacetKeys, withPublicCatalogSortDefaults } from '@iron-bro/contracts/api';
 import type { ListSignals_Input } from '@iron-bro/contracts/api';
 import { apiModule } from '../../constants/modules';
 import { visitorRoute } from '../../routes/visitor.routes';
@@ -6,7 +6,7 @@ import { publicGet } from '../client';
 import type { PublicApiOptions } from '../client';
 
 export const listSignals = (input: ListSignals_Input, options?: PublicApiOptions) => {
-    const params = ListSignals_Input_Schema.parse(input);
+    const params = ListSignals_Input_Schema.parse(withPublicCatalogSortDefaults(input));
     const query = new URLSearchParams();
     if (params.category) query.set('category', params.category);
     if (params.area) query.set('area', params.area);

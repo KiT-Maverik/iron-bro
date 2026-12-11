@@ -5,6 +5,7 @@ import {
     PAGINATION_PAGE_SIZES,
     DEFAULT_PAGE_SIZE,
     catalogFacetKeys,
+    defaultPublicCatalogSort,
 } from '@iron-bro/contracts/api';
 import type {
     CatalogFacetKey,
@@ -28,8 +29,8 @@ export type CatalogSearchParams = Record<string, string | string[] | undefined>;
 
 export type CatalogPagination = { page: number; pageSize: CatalogPageSize };
 
-export const DEFAULT_SORT_BY: CatalogSortBy = 'weight';
-export const DEFAULT_SORT_ORDER: CatalogSortOrder = 'desc';
+export const DEFAULT_SORT_BY: CatalogSortBy = defaultPublicCatalogSort.sortBy;
+export const DEFAULT_SORT_ORDER: CatalogSortOrder = defaultPublicCatalogSort.sortOrder;
 
 /** Strictly resolve shareable pagination parameters, ignoring malformed URLs. */
 export function resolveCatalogPagination(params: CatalogSearchParams): CatalogPagination {

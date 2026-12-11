@@ -24,8 +24,8 @@ const groups = [
         heading: 'Reviews',
         links: [
             ['/account/reviews', 'My Reviews'],
-            ['/reviews/profiles', 'Review Profiles'],
-            ['/reviews/compare', 'Compare reviews'],
+            ['/reviews/profiles', 'Profiles'],
+            ['/reviews/compare', 'Compare'],
             ['/reviews/viewer', 'Offline viewer'],
             ['/reviews/security', 'Privacy and Security'],
         ],

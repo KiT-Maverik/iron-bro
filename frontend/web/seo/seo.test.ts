@@ -79,7 +79,7 @@ test('sitemap includes stable human routes and only deduplicated published slugs
     assert.equal(buildSitemap(new URL('https://ironbro.example')).length, 7);
 });
 
-test('published slugs are fetched across category cursor pages', async () => {
+test('published slugs are fetched across newest-first cursor pages when publication times tie', async () => {
     const calls: string[] = [];
     const architecture = Array.from({ length: 51 }, (_, i) => signalUuid(i + 1));
     const security = [signalUuid(1), signalUuid(52)];
@@ -93,11 +93,14 @@ test('published slugs are fetched across category cursor pages', async () => {
         if (!categoryResult.success) throw new Error('Expected canonical category query');
         const category = categoryResult.data;
         const cursor = url.searchParams.get('cursor');
+        const sort = { category, sortBy: 'publishedAt' as const, sortOrder: 'desc' as const };
+        assert.equal(url.searchParams.get('sortBy'), sort.sortBy);
+        assert.equal(url.searchParams.get('sortOrder'), sort.sortOrder);
         const limit = Number(url.searchParams.get('limit'));
         assert.equal(limit, PAGE_LIMIT);
         calls.push(category);
         const all = category === 'ARC' ? architecture : category === 'SEC' ? security : [];
-        const after = cursor ? parseListCursor(cursor, { category }) : null;
+        const after = cursor ? parseListCursor(cursor, sort) : null;
         const rows = all
             .map((id, i) => ({
                 id,
@@ -113,12 +116,18 @@ test('published slugs are fetched across category cursor pages', async () => {
                 languages: [],
                 frameworks: [],
             }))
-            .filter((row) => !after || row.index > after.index);
+            // The mock assigns one published timestamp to all seeded signals.
+            // With the newest-first default, the largest category index is first.
+            .reverse()
+            .filter((row) => !after || row.index < after.index);
         const page = rows.slice(0, limit);
         return Response.json({
             signals: page,
             totalCount: all.length,
-            nextCursor: rows.length > limit ? makeListCursor(page[page.length - 1]!, { category }) : null,
+            nextCursor:
+                rows.length > limit
+                    ? makeListCursor({ ...page[page.length - 1]!, sortRank: 0, sortScore: 1800000000000000 }, sort)
+                    : null,
         });
     };
     const slugs = await loadPublishedSignalSlugs('https://api.ironbro.example', mockFetch);

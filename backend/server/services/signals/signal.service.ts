@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, sql, type SQL } from 'drizzle-orm';
-import { catalogFacetKeys } from '@iron-bro/contracts/api';
+import { catalogFacetKeys, withPublicCatalogSortDefaults } from '@iron-bro/contracts/api';
 import { parseSignalCode } from '@iron-bro/db/safe';
 import {
     type SignalDatabase,
@@ -37,7 +37,7 @@ export async function listPublishedSignals(
     raw: ListSignals_Input,
     database: SignalDatabase = db,
 ): Promise<PublicCatalogListSignals_Output> {
-    const input = ListSignals_Input_Schema.parse(raw);
+    const input = ListSignals_Input_Schema.parse(withPublicCatalogSortDefaults(raw));
     const predicates: SQL[] = [];
     if (input.category) predicates.push(eq(Signals_Table.category, input.category));
     if (input.area) predicates.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
@@ -59,6 +59,12 @@ export async function listPublishedSignals(
     AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
   )`);
 
+    // Signals enter the public catalog on insertion. Initial revision backfills
+    // use migration time, so createdAt is the original catalog publication date.
+    const byPublicationDate = input.sortBy === 'publishedAt';
+    // Use the same numeric sort key for SQL ordering and cursor comparisons.
+    // Epoch microseconds preserve PostgreSQL precision for contemporary dates.
+    const publicationKey = sql<number>`(extract(epoch from ${Signals_Table.createdAt}) * 1000000)::double precision`;
     const scoreColumn =
         input.sortBy === 'weight'
             ? Signals_Table.weight
@@ -89,13 +95,20 @@ export async function listPublishedSignals(
     // NULL Consensus is unavailable evidence, not 0% agreement. Rank it after
     // observed values, like privacy-suppressed scores, in both sort directions.
     const scored = input.sortBy ? sql`(${published} AND ${scoreColumn} IS NOT NULL)` : sql`FALSE`;
-    const rank = input.sortBy ? sql<number>`CASE WHEN ${scored} THEN 0 ELSE 1 END` : sql<number>`0`;
-    const score = input.sortBy
-        ? sql<number | null>`CASE WHEN ${scored} THEN ${scoreColumn} ELSE NULL END`
-        : sql<number | null>`NULL::double precision`;
+    const rank = input.sortBy && !byPublicationDate ? sql<number>`CASE WHEN ${scored} THEN 0 ELSE 1 END` : sql<number>`0`;
+    const score = byPublicationDate
+        ? publicationKey
+        : input.sortBy
+          ? sql<number | null>`CASE WHEN ${scored} THEN ${scoreColumn} ELSE NULL END`
+          : sql<number | null>`NULL::double precision`;
     const tieAfter = (after: { category: string; index: number; id: string }) =>
-        sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
-            > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`;
+        // If all seeded signals share a timestamp, use the highest allocated
+        // category index first for newest-first, rather than showing old signals.
+        byPublicationDate && input.sortOrder === 'desc'
+            ? sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+                < (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`
+            : sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+                > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`;
 
     const cursorPredicates: SQL[] = [];
     if (input.cursor) {
@@ -117,15 +130,15 @@ export async function listPublishedSignals(
         }
     }
 
-    const ordering: SQL[] = input.sortBy
-        ? [
-              asc(rank),
-              input.sortOrder === 'desc' ? desc(score) : asc(score),
-              asc(Signals_Table.category),
-              asc(Signals_Table.index),
-              asc(Signals_Table.id),
-          ]
-        : [asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id)];
+    // Publication dates are available to everyone, so they need no disclosure
+    // rank. PostgreSQL interprets ORDER BY 0 as a column position, not a constant.
+    const ordering: SQL[] = [
+        ...(input.sortBy && !byPublicationDate ? [asc(rank)] : []),
+        ...(input.sortBy ? [input.sortOrder === 'desc' ? desc(score) : asc(score)] : []),
+        ...(byPublicationDate && input.sortOrder === 'desc'
+            ? [desc(Signals_Table.category), desc(Signals_Table.index), desc(Signals_Table.id)]
+            : [asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id)]),
+    ];
 
     // Count and page use one repeatable-read snapshot; future HTTP requests may
     // observe changed scores as feedback is ingested (live pagination limitation).
@@ -139,7 +152,9 @@ export async function listPublishedSignals(
                 .select({
                     ...signalSummaryProjection,
                     sortRank: rank,
-                    sortScore: score,
+                    sortScore: score.mapWith({
+                        mapFromDriverValue: (value: unknown) => (value === null ? null : Number(value)),
+                    }),
                     publicServed,
                     scoreWeight: Signals_Table.weight,
                     scoreRating: Signals_Table.rating,
