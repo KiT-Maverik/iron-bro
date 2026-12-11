@@ -40,6 +40,17 @@ export function ReviewHistoryControls(filters: ReviewHistoryFilters) {
         });
     }
 
+    return <ReviewHistoryControlsView selected={selected} onChange={change} />;
+}
+
+/** Pure view keeps native option labels untouched and supports focused rendering tests. */
+export function ReviewHistoryControlsView({
+    selected,
+    onChange,
+}: {
+    selected: ReviewHistoryFilters;
+    onChange: (next: Partial<ReviewHistoryFilters>) => void;
+}) {
     return (
         <div className={styles.controls} aria-label="Review history controls">
             <label className={styles.selectShell}>
@@ -48,7 +59,7 @@ export function ReviewHistoryControls(filters: ReviewHistoryFilters) {
                     id="review-history-status"
                     className={[styles.select, styles.statusSelect].join(' ')}
                     value={selected.status}
-                    onChange={(event) => change({ status: event.currentTarget.value as ReviewHistoryFilters['status'] })}
+                    onChange={(event) => onChange({ status: event.currentTarget.value as ReviewHistoryFilters['status'] })}
                 >
                     <option value="all">All</option>
                     <option value="completed">Completed</option>
@@ -63,7 +74,7 @@ export function ReviewHistoryControls(filters: ReviewHistoryFilters) {
                         id="review-history-sort"
                         className={[styles.select, styles.sortSelect].join(' ')}
                         value={selected.sortBy}
-                        onChange={(event) => change({ sortBy: event.currentTarget.value as ReviewHistoryFilters['sortBy'] })}
+                        onChange={(event) => onChange({ sortBy: event.currentTarget.value as ReviewHistoryFilters['sortBy'] })}
                     >
                         <option value="created">Created</option>
                         <option value="name">Name</option>
@@ -71,7 +82,7 @@ export function ReviewHistoryControls(filters: ReviewHistoryFilters) {
                 </label>
                 <SortDirectionButton
                     order={selected.order}
-                    onChange={(order) => change({ order })}
+                    onChange={(order) => onChange({ order })}
                     classes={{
                         button: styles.direction,
                         label: styles.directionLabel,
