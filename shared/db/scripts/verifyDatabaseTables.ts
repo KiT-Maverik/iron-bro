@@ -55,6 +55,14 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
               AND c.is_nullable = 'NO'
         )
         UNION ALL
+        SELECT 'constraint:meatbag_news_reads_pkey'
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_constraint c
+            WHERE c.conrelid = to_regclass('meatbag_news_reads')
+              AND c.conname = 'meatbag_news_reads_pkey'
+              AND c.contype = 'p'
+        )
+        UNION ALL
         SELECT 'constraint:' || required.name FROM (VALUES
             ('news', 'news_title_length'),
             ('news', 'news_description_length'),
