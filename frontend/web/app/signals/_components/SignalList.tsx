@@ -16,6 +16,7 @@ type SignalListProps = {
     onRetry: () => void;
     pagination: ReactNode;
     showPagination: boolean;
+    canAddToSet?: boolean;
 };
 
 /** Presents loading/error/empty states, signal cards and optional paging controls. */
@@ -30,6 +31,7 @@ export function SignalList({
     onRetry,
     pagination,
     showPagination,
+    canAddToSet = false,
 }: SignalListProps) {
     return (
         <section className={styles.results} aria-label={selectionName + ' signals'}>
@@ -52,7 +54,12 @@ export function SignalList({
                 <>
                     <div className={styles.signalList}>
                         {signals.map((signal) => (
-                            <SignalCard key={signal.id} signal={signal} backQuery={backQuery} />
+                            <SignalCard
+                                key={signal.id}
+                                signal={signal}
+                                backQuery={backQuery}
+                                canAddToSet={canAddToSet}
+                            />
                         ))}
                     </div>
                 </>

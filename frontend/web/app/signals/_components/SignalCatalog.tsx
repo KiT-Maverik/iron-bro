@@ -25,6 +25,7 @@ type Props = {
     /** Optional embedded catalog route, preserving navigation inside a set. */
     basePath?: string;
     selectionName?: string;
+    canAddToSet?: boolean;
 };
 
 /** The URL owns catalog pagination; API page numbers allow direct links without cursor history. */
@@ -36,6 +37,7 @@ export function SignalCatalog({
     categories,
     basePath = '/signals',
     selectionName: explicitSelectionName,
+    canAddToSet = false,
 }: Props) {
     const router = useRouter();
     const { page, pageSize } = pagination;
@@ -98,6 +100,7 @@ export function SignalCatalog({
                 selectionName={selectionName}
                 signals={signals}
                 backQuery={backQuery}
+                canAddToSet={canAddToSet}
                 isPending={query.isPending}
                 isError={query.isError}
                 isSuccess={query.isSuccess}

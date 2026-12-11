@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { PublicCatalogListSignals_Output } from '@iron-bro/contracts/api';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import { CardMetrics } from './CardMetrics';
+import { AddSignalToSet } from './AddSignalToSet';
 import { signalsPageContent as copy } from '../../../content/signals.content';
 import styles from '../signals.module.css';
 
@@ -11,10 +12,11 @@ export type CatalogSignal = PublicCatalogListSignals_Output['signals'][number];
 type SignalCardProps = {
     signal: CatalogSignal;
     backQuery: string;
+    canAddToSet?: boolean;
 };
 
 /** One clickable public signal summary; details stay on the signal page. */
-export function SignalCard({ signal, backQuery }: SignalCardProps) {
+export function SignalCard({ signal, backQuery, canAddToSet = false }: SignalCardProps) {
     const href = '/signals/' + encodeURIComponent(signal.slug) + '?' + backQuery;
     return (
         <article className={styles.signalCard}>
@@ -38,9 +40,12 @@ export function SignalCard({ signal, backQuery }: SignalCardProps) {
                         <span key={item}>{areaLabel(item)}</span>
                     ))}
                 </div>
-                <Link className={styles.readSignal} href={href}>
-                    {copy.catalog.openSignal}
-                </Link>
+                <div className={styles.cardActions}>
+                    <Link className={styles.readSignal} href={href}>
+                        {copy.catalog.openSignal}
+                    </Link>
+                    {canAddToSet && <AddSignalToSet signalId={signal.id} />}
+                </div>
             </div>
         </article>
     );

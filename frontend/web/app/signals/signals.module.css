@@ -1084,3 +1084,16 @@ a.publicationItem:focus-visible {
 .extraFilters[data-expanded='true'] .extraFiltersInner {
     overflow: visible;
 }
+
+.cardActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.signalCard:has([data-set-menu-open='true']) {
+    z-index: 5;
+}

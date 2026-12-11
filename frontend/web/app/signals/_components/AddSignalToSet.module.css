@@ -1,0 +1,79 @@
+.root {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+}
+.split {
+    display: inline-flex;
+    border: 1px solid #58745b;
+    border-radius: 5px;
+    background: #16221e;
+    color: #c2fa89;
+}
+.split button,
+.menu button {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+.split button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 10px;
+    white-space: nowrap;
+}
+.split button + button {
+    border-left: 1px solid #58745b;
+    padding-inline: 8px;
+}
+.split button:hover:not(:disabled),
+.menu button:hover:not(:disabled) {
+    background: #26382b;
+}
+.split button:focus-visible,
+.menu button:focus-visible,
+.menu a:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: -2px;
+}
+.split button:disabled,
+.menu button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    width: min(260px, calc(100vw - 48px));
+    max-height: 280px;
+    overflow-y: auto;
+    display: grid;
+    padding: 5px;
+    color: #edf3ec;
+    background: #11191e;
+    border: 1px solid #58745b;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px #0009;
+    cursor: default;
+}
+.menu button {
+    padding: 10px;
+    text-align: left;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+.menu p {
+    margin: 0;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.menu a {
+    color: #c2fa89;
+}

@@ -232,27 +232,29 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                             aria-describedby={touched && descriptionError ? 'owned-set-description-error' : undefined}
                         />
                     </label>
-                    <label className={styles.field}>
-                        <FieldLabelHeader
-                            label="Published signal IDs (optional, one per line)"
-                            invalid={touched && Boolean(signalIdsError)}
-                            error={touched ? signalIdsError : null}
-                            errorId="owned-set-signal-ids-error"
-                        />
-                        <textarea
-                            name="signalIds"
-                            rows={8}
-                            value={signalIds}
-                            onChange={(e) => {
-                                setSignalIds(e.target.value);
-                                setTouched(true);
-                                setShowSaveError(false);
-                            }}
-                            aria-invalid={touched && Boolean(signalIdsError)}
-                            aria-describedby={touched && signalIdsError ? 'owned-set-signal-ids-error' : undefined}
-                        />
-                        <span className={dialogStyles.helpText}>Leave empty to create a set and add signals later.</span>
-                    </label>
+                    {editing && (
+                        <label className={styles.field}>
+                            <FieldLabelHeader
+                                label="Published signal IDs (one per line)"
+                                invalid={touched && Boolean(signalIdsError)}
+                                error={touched ? signalIdsError : null}
+                                errorId="owned-set-signal-ids-error"
+                            />
+                            <textarea
+                                name="signalIds"
+                                rows={8}
+                                value={signalIds}
+                                onChange={(e) => {
+                                    setSignalIds(e.target.value);
+                                    setTouched(true);
+                                    setShowSaveError(false);
+                                }}
+                                aria-invalid={touched && Boolean(signalIdsError)}
+                                aria-describedby={touched && signalIdsError ? 'owned-set-signal-ids-error' : undefined}
+                            />
+                            <span className={dialogStyles.helpText}>Leave empty to remove all signals from this set.</span>
+                        </label>
+                    )}
                     <input type="hidden" name="visibility" value={visibility} />
                     <SuperuserPermissionSwitch
                         label="Public visibility"
