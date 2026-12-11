@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { config } from './config.js';
 import { closeDatabaseConnection, verifyDatabaseConnection } from './lib/postgres.js';
 import { dispatchPendingAuthMail } from './services/auth/mailOutbox.js';
+import { purgeAccountKeyReceipts } from './services/auth/accountKeys.service.js';
 import { cleanupRegistrationDrafts } from './services/agentIdentity/registrationCore.service.js';
 import {
     anonymizeDueClosedReviews,
@@ -74,10 +75,28 @@ const cleanupTimer = setInterval(cleanDrafts, 5 * 60_000);
 cleanupTimer.unref();
 cleanDrafts();
 
+// Expiry is enforced at read time; this periodically erases encrypted secrets
+// that were not explicitly acknowledged (including after process restarts).
+// Safe to run on multiple replicas: only rows retaining sealed material are updated.
+let purgingKeyReceipts = false;
+const cleanKeyReceipts = () => {
+    if (purgingKeyReceipts) return;
+    purgingKeyReceipts = true;
+    void purgeAccountKeyReceipts()
+        .catch(() => console.error('Expired API key receipt cleanup failed'))
+        .finally(() => {
+            purgingKeyReceipts = false;
+        });
+};
+const keyReceiptCleanupTimer = setInterval(cleanKeyReceipts, 60_000);
+keyReceiptCleanupTimer.unref();
+cleanKeyReceipts();
+
 const shutdown = async (signal: 'SIGINT' | 'SIGTERM') => {
     console.log(`${signal} received, shutting down Iron Bro backend...`);
     clearInterval(retentionTimer);
     clearInterval(cleanupTimer);
+    clearInterval(keyReceiptCleanupTimer);
     clearInterval(authMailTimer);
     await closeAnonymizationLedgerConnection();
     await closeDatabaseConnection();
