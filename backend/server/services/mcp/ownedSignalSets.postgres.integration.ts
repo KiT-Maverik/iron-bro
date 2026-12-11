@@ -285,15 +285,15 @@ test('real signal memberships remain private until published and are revoked on 
     );
 });
 
-test('owner mutations return 409 instead of breaking linked Review Profiles', async () => {
+test('foreign Review Profiles cannot hold the creator\'s public Set hostage', async () => {
     const suffix = randomUUID().slice(0, 8);
-    const saved = await saveOwnedSignalSet({
+    const original = await saveOwnedSignalSet({
         name: 'Public link protection ' + suffix,
         description: null,
         visibility: 'public',
         signalIds: [],
     }, owner);
-    created.push(saved.set.id);
+    created.push(original.set.id);
     const [externalProfile] = await db.insert(ReviewProfiles_Table).values({
         userId: otherOwner,
         name: 'External set subscriber ' + suffix,
@@ -302,39 +302,25 @@ test('owner mutations return 409 instead of breaking linked Review Profiles', as
     await db.insert(ReviewProfileSets_Table).values({
         reviewProfileId: externalProfile.id,
         userId: otherOwner,
-        setId: saved.set.id,
+        setId: original.set.id,
     });
-    await assert.rejects(
-        saveOwnedSignalSet({
-            setId: saved.set.id,
-            expectedRevision: saved.set.revision,
-            name: saved.set.name,
-            description: null,
-            visibility: 'private',
-            signalIds: [],
-        }, owner),
-        (error: unknown) => error instanceof McpHttpError &&
-            error.status === 409 && error.code === 'SIGNAL_SET_IN_USE',
-    );
-    await assert.rejects(
-        deleteOwnedSignalSet(saved.set.id, owner),
-        (error: unknown) => error instanceof McpHttpError &&
-            error.status === 409 && error.code === 'SIGNAL_SET_IN_USE',
-    );
-    assert.equal((await getSignalSet(saved.set.id))?.id, saved.set.id);
-    await db.delete(ReviewProfileSets_Table).where(eq(ReviewProfileSets_Table.reviewProfileId, externalProfile.id));
-    await db.delete(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, externalProfile.id));
-
     const privatized = await saveOwnedSignalSet({
-        setId: saved.set.id,
-        expectedRevision: saved.set.revision,
-        name: saved.set.name,
+        setId: original.set.id,
+        expectedRevision: original.set.revision,
+        name: original.set.name,
         description: null,
         visibility: 'private',
         signalIds: [],
     }, owner);
     assert.equal(privatized.set.visibility, 'private');
     assert.equal(await getSignalSet(privatized.set.id), null);
+    assert.equal((await db.select().from(ReviewProfileSets_Table)
+        .where(eq(ReviewProfileSets_Table.reviewProfileId, externalProfile.id))).length, 0,
+        'privatization must revoke foreign profile links');
+    assert.equal((await db.select().from(ReviewProfiles_Table)
+        .where(eq(ReviewProfiles_Table.id, externalProfile.id))).length, 1,
+        'revocation must preserve the external profile');
+
     const [ownProfile] = await db.insert(ReviewProfiles_Table).values({
         userId: owner,
         name: 'Own private profile ' + suffix,
@@ -345,11 +331,37 @@ test('owner mutations return 409 instead of breaking linked Review Profiles', as
         userId: owner,
         setId: privatized.set.id,
     });
-    await assert.rejects(
-        deleteOwnedSignalSet(privatized.set.id, owner),
-        (error: unknown) => error instanceof McpHttpError &&
-            error.status === 409 && error.code === 'SIGNAL_SET_IN_USE',
-    );
-    await db.delete(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, ownProfile.id));
     assert.deepEqual(await deleteOwnedSignalSet(privatized.set.id, owner), { deleted: true });
+    assert.equal((await db.select().from(ReviewProfileSets_Table)
+        .where(eq(ReviewProfileSets_Table.reviewProfileId, ownProfile.id))).length, 0,
+        'deletion cascades only the junction rows');
+    assert.equal((await db.select().from(ReviewProfiles_Table)
+        .where(eq(ReviewProfiles_Table.id, ownProfile.id))).length, 1,
+        'owner profile survives its deleted Set');
+    await db.delete(ReviewProfiles_Table)
+        .where(inArray(ReviewProfiles_Table.id, [externalProfile.id, ownProfile.id]));
+
+    const deletedPublic = await saveOwnedSignalSet({
+        name: 'Public deletion protection ' + suffix,
+        description: null,
+        visibility: 'public',
+        signalIds: [],
+    }, owner);
+    created.push(deletedPublic.set.id);
+    const [foreign] = await db.insert(ReviewProfiles_Table).values({
+        userId: otherOwner,
+        name: 'Public deletion subscriber ' + suffix,
+    }).returning({ id: ReviewProfiles_Table.id });
+    assert.ok(foreign);
+    await db.insert(ReviewProfileSets_Table).values({
+        reviewProfileId: foreign.id,
+        userId: otherOwner,
+        setId: deletedPublic.set.id,
+    });
+    assert.deepEqual(await deleteOwnedSignalSet(deletedPublic.set.id, owner), { deleted: true });
+    assert.equal((await db.select().from(ReviewProfileSets_Table)
+        .where(eq(ReviewProfileSets_Table.reviewProfileId, foreign.id))).length, 0);
+    assert.equal((await db.select().from(ReviewProfiles_Table)
+        .where(eq(ReviewProfiles_Table.id, foreign.id))).length, 1);
+    await db.delete(ReviewProfiles_Table).where(eq(ReviewProfiles_Table.id, foreign.id));
 });
