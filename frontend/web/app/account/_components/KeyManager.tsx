@@ -5,6 +5,7 @@ import type { z } from 'zod';
 import type { agentSchema, keySchema } from '../_lib/server';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import { useSuperuserAccess } from './useSuperuserAccess';
+import { useSuperuserStepUp } from './useSuperuserStepUp';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 
@@ -34,6 +35,7 @@ async function callAccount(action: string, params: Record<string, string>) {
 export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const router = useRouter();
     const { isAllowed } = useSuperuserAccess();
+    const { refreshAccess } = useSuperuserStepUp();
     const hydrated = useSyncExternalStore(subscribeHydration, getHydrated, getServerHydrated);
     const selected = agent?.ironbroId ?? '';
     const [pending, setPending] = useState<Pending | null>(null);
@@ -102,6 +104,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                 pendingRef.current = null;
                 setPending(null);
             }
+            await refreshAccess().catch(() => undefined);
             router.refresh();
         } catch {
             setError('Network response lost. Retry this same action to recover its result (up to 15 minutes).');
@@ -244,17 +247,11 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                 <Button
                                     variant="secondary"
                                     type="button"
-                                    disabled={busy || !isAllowed(secret.action === 'generate' ? 'api-key:generate' : 'api-key:rotate')}
+                                    disabled={busy}
                                     onClick={acknowledge}
                                 >
                                     I saved the key
                                 </Button>
-                                <SuperuserTrigger
-                                    scopes={[secret.action === 'generate' ? 'api-key:generate' : 'api-key:rotate']}
-                                    ariaLabel="Unlock API key acknowledgement"
-                                    disabled={busy}
-                                    hideWhenAuthorized
-                                />
                             </div>
                         </div>
                     )}
