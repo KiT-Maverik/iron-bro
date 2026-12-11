@@ -11,11 +11,6 @@ import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import styles from '../account.module.css';
 
 export function AccountEmailSettings({ email }: { email: string }) {
-    // TEMPORARY UI PREVIEW: development only, never grants real superuser access.
-    const preview = process.env.NODE_ENV === 'development';
-    const [previewUnlocked, setPreviewUnlocked] = useState(false);
-    const [previewEmail, setPreviewEmail] = useState(email);
-    const currentEmail = preview ? previewEmail : email;
     const router = useRouter();
     const { isAllowed } = useSuperuserAccess();
     const { refreshAccess } = useSuperuserStepUp();
@@ -27,25 +22,25 @@ export function AccountEmailSettings({ email }: { email: string }) {
     const [successToast, setSuccessToast] = useState(0);
     const [error, setError] = useState<string | null>(null);
     useEffect(() => {
-        setNextEmail(currentEmail);
+        setNextEmail(email);
         setChallenge(null);
         setCode('');
-    }, [currentEmail]);
+    }, [email]);
 
     const normalized = nextEmail.trim().toLowerCase();
-    const emailValid = normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) && normalized !== currentEmail;
-    const unlocked = preview ? previewUnlocked : isAllowed('email:change');
+    const emailValid = normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) && normalized !== email;
+    const unlocked = isAllowed('email:change');
     const showOtp = unlocked && Boolean(challenge);
     const canSave = unlocked && emailValid &&
         (!challenge || (normalized === challenge.email && /^[0-9]{8}$/.test(code)));
 
     useEffect(() => {
         if (!unlocked) {
-            setNextEmail(currentEmail);
+            setNextEmail(email);
             setChallenge(null);
             setCode('');
         }
-    }, [unlocked, currentEmail]);
+    }, [unlocked, email]);
 
     function resetVerification() {
         if (inFlight.current || !unlocked) return;
@@ -60,19 +55,6 @@ export function AccountEmailSettings({ email }: { email: string }) {
         setBusy(true);
         setError(null);
         try {
-            if (preview) {
-                await new Promise<void>((resolve) => setTimeout(resolve, 350));
-                if (challenge) {
-                    setPreviewEmail(normalized);
-                    setPreviewUnlocked(false);
-                    setChallenge(null);
-                    setCode('');
-                    setSuccessToast((key) => key + 1);
-                } else {
-                    setChallenge({ id: 'ui-preview', email: normalized });
-                }
-                return;
-            }
             const response = await fetch('/api/auth/owner/' + (challenge ? 'email-complete' : 'email-start'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -122,22 +104,12 @@ export function AccountEmailSettings({ email }: { email: string }) {
                 <div className={styles.securityCardHeader}>
                     <h2>Account email</h2>
                     <div className={styles.securityCardActions}>
-                        {preview ? (
-                            !unlocked && (
-                                <Button variant="secondary" type="button" disabled={busy}
-                                    aria-label="Unlock change account email"
-                                    onClick={() => { setPreviewUnlocked(true); setError(null); }}>
-                                    Unlock
-                                </Button>
-                            )
-                        ) : (
-                            <SuperuserTrigger
-                                scopes={['email:change']}
-                                ariaLabel="Unlock change account email"
-                                disabled={busy}
-                                hideWhenAuthorized
-                            />
-                        )}
+                        <SuperuserTrigger
+                            scopes={['email:change']}
+                            ariaLabel="Unlock change account email"
+                            disabled={busy}
+                            hideWhenAuthorized
+                        />
                         <div
                             className={`${styles.emailResetReveal} ${showOtp ? styles.emailResetRevealOpen : ''}`}
                             aria-hidden={!showOtp}
@@ -183,7 +155,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
                         name="email"
                         autoComplete="email"
                         aria-label={unlocked ? 'Your new email address' : 'Account email'}
-                        value={unlocked ? nextEmail : currentEmail}
+                        value={unlocked ? nextEmail : email}
                         disabled={!unlocked || busy || Boolean(challenge)}
                         required
                         maxLength={254}
