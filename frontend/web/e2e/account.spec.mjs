@@ -233,7 +233,7 @@ test('Rewards Overview submits a task, redeems a coupon code and restores High G
 
     await page.getByPlaceholder('IB-…').fill('IB-E2E-TEST');
     await page.getByRole('button', { name: 'Redeem', exact: true }).click();
-    await expect(coupons.getByText('Restore High Ground')).toBeVisible();
+    await expect(coupons.getByText('Restore High Ground', { exact: true })).toBeVisible();
     await expect(coupons.getByRole('button', { name: 'Claim' })).toBeDisabled();
     await request.get(authOrigin + '/_set_restricted_mode');
     await page.reload();
