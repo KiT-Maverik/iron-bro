@@ -49,3 +49,17 @@
     border-top: 1px solid #37463e;
     padding-top: 16px;
 }
+
+.deleteForm p {
+    margin: 0 0 12px;
+    color: #f2c3ad;
+}
+.deleteActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.dialog .deleteActions form {
+    margin: 0;
+}
