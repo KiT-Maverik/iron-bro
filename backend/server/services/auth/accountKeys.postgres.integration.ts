@@ -46,7 +46,7 @@ async function makeIdentity() {
     created.push({ ownerId: owner.id, userId: user.id });
     return { ownerId: owner.id, userId: user.id };
 }
-async function makeSession(ownerId: string, recentlyVerified: boolean, scopes: string[] = ['api-key:generate']) {
+async function makeSession(ownerId: string, recentlyVerified: boolean, scopes: string[] = ['api-key:generate'], singleUse = false) {
     const token = 'ibh_' + randomBytes(32).toString('base64url');
     await db.insert(MeatbagSessions_Table).values({
         meatbagId: ownerId,
@@ -54,6 +54,7 @@ async function makeSession(ownerId: string, recentlyVerified: boolean, scopes: s
         expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
         stepupAt: recentlyVerified ? new Date() : null,
         stepupScopes: recentlyVerified ? scopes : [],
+        singleUse,
     });
     return token;
 }
@@ -315,4 +316,68 @@ test('only a verified owner can edit Iron Bro display name, alias and bio', asyn
     assert.equal(unicode.status, 200, 'Valid Unicode code-point limits should not count surrogate pairs twice');
     assert.equal((await listOwnedIronbros(owner.ownerId)).ironbros[0].bio, '🤖'.repeat(500));
     assert.equal((await listOwnedIronbros(other.ownerId)).ironbros[0].alias, otherAgent.alias);
+});
+
+test('one-time key permissions preserve idempotent recovery, acknowledgement and session access', async () => {
+    const owner = await makeIdentity();
+    const token = await makeSession(owner.ownerId, true, ['api-key:generate', 'api-key:revoke'], true);
+    const server = express().use(express.json()).use(ownerAccountRouter);
+    const payload = { ironbroId: owner.userId, idempotencyKey: randomUUID() };
+    const call = (action: string, body: Record<string, string>) =>
+        supertest(server).post('/api/web/owner/keys/' + action)
+            .set('authorization', 'Bearer ' + token).send(body);
+
+    const first = await call('generate', payload);
+    assert.equal(first.status, 200);
+    assert.match(first.body.apiKey, /^ibak_[A-Za-z0-9_-]{43}$/);
+    const [session] = await db.select({
+        scopes: MeatbagSessions_Table.stepupScopes,
+        singleUse: MeatbagSessions_Table.singleUse,
+    }).from(MeatbagSessions_Table).where(eq(MeatbagSessions_Table.tokenHash, sha(token)));
+    assert.equal(session?.singleUse, true);
+    assert.deepEqual(session?.scopes, ['api-key:revoke']);
+
+    const recovered = await call('generate', payload);
+    assert.equal(recovered.status, 200, 'The same session must recover an already-committed secret');
+    assert.equal(recovered.body.apiKey, first.body.apiKey);
+    const denied = await call('generate', { ironbroId: owner.userId, idempotencyKey: randomUUID() });
+    assert.equal(denied.status, 403, 'No second key may be generated with a consumed scope');
+    assert.equal((await listOwnedKeys(owner.ownerId)).keys.length, 1);
+
+    const acknowledged = await call('ack', {
+        credentialId: first.body.credentialId,
+        idempotencyKey: payload.idempotencyKey,
+    });
+    assert.equal(acknowledged.status, 200, 'Deleting a sealed key must not require the already-consumed scope');
+
+    const revokePayload = {
+        ironbroId: owner.userId,
+        credentialId: first.body.credentialId,
+        idempotencyKey: randomUUID(),
+    };
+    const revoked = await call('revoke', revokePayload);
+    assert.equal(revoked.status, 200);
+    const empty = await db.select({ scopes: MeatbagSessions_Table.stepupScopes })
+        .from(MeatbagSessions_Table).where(eq(MeatbagSessions_Table.tokenHash, sha(token)));
+    assert.deepEqual(empty[0]?.scopes, []);
+    const ordinary = await supertest(server).get('/api/web/owner/ironbros')
+        .set('authorization', 'Bearer ' + token);
+    assert.equal(ordinary.status, 200, 'Only superuser elevation must be revoked');
+    const replay = await call('revoke', revokePayload);
+    assert.equal(replay.status, 200, 'A consumed revoke must remain idempotently recoverable');
+});
+
+test('competing key generation requests cannot both spend the same one-time permission', async () => {
+    const owner = await makeIdentity();
+    const token = await makeSession(owner.ownerId, true, ['api-key:generate'], true);
+    const server = express().use(express.json()).use(ownerAccountRouter);
+    const requests = [randomUUID(), randomUUID()].map((idempotencyKey) =>
+        supertest(server).post('/api/web/owner/keys/generate')
+            .set('authorization', 'Bearer ' + token)
+            .send({ ironbroId: owner.userId, idempotencyKey }),
+    );
+    const results = await Promise.all(requests);
+    assert.equal(results.filter((r) => r.status === 200).length, 1);
+    assert.equal(results.filter((r) => r.status === 403).length, 1);
+    assert.equal((await listOwnedKeys(owner.ownerId)).keys.length, 1);
 });
