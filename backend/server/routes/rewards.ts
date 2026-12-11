@@ -18,7 +18,7 @@ import {
 
 export const rewardsRouter = Router();
 const uuid = z.uuid();
-const proof = z.string().trim().max(2048).nullable();
+const proof = z.string().trim().min(3).max(2048);
 const submit = z.object({ taskId: uuid, proof }).strict();
 const codeInput = z.object({ code: z.string().min(1).max(64) }).strict();
 const claim = z.object({ couponId: uuid }).strict();

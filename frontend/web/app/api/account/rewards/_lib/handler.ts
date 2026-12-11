@@ -66,10 +66,7 @@ const adminSchema = z
 const submit = z
     .object({
         taskId: uuid,
-        proof: z
-            .string()
-            .max(2048)
-            .transform((v) => v.trim() || null),
+        proof: z.string().trim().min(3).max(2048),
     })
     .strict();
 const redeem = z.object({ code: z.string().min(1).max(64) }).strict();

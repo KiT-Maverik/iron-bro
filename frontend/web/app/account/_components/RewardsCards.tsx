@@ -217,10 +217,12 @@ export function RewardsCards() {
                             ) : (
                                 <div className={styles.rewardForm}>
                                     <label className={styles.rewardField}>
-                                        <span>Proof (optional)</span>
+                                        <span>Evidence for verification (required)</span>
                                         <input
                                             maxLength={2048}
-                                            placeholder="Link or a short explanation"
+                                            required
+                                            minLength={3}
+                                            placeholder="Post URL, profile URL or social handle"
                                             value={proofs[task.id] ?? ''}
                                             onChange={(event) =>
                                                 setProofs((old) => ({ ...old, [task.id]: event.target.value }))
@@ -230,7 +232,7 @@ export function RewardsCards() {
                                     <Button
                                         size="sm"
                                         variant="secondary"
-                                        disabled={saving}
+                                        disabled={saving || (proofs[task.id] ?? '').trim().length < 3}
                                         onClick={() =>
                                             run(
                                                 'submit',

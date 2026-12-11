@@ -95,6 +95,13 @@ after(async () => {
     await closeDatabaseConnection();
 });
 
+test('submissions without verification evidence cannot create pending rewards', async () => {
+    await assert.rejects(submitRewardTask(other, taskId, ' '), fails('PROOF_REQUIRED'));
+    const history = await db.select().from(TaskCompletions_Table)
+        .where(eq(TaskCompletions_Table.meatbagId, other));
+    assert.equal(history.length, 0);
+});
+
 test('concurrent owner task submissions serialize, and only one approval creates one coupon', async () => {
     const results = await Promise.allSettled([
         submitRewardTask(other, taskId, 'https://example.test/share'),

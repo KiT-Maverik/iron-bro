@@ -90,7 +90,10 @@ export async function getRewardDashboard(owner: string) {
     };
 }
 
-export async function submitRewardTask(owner: string, taskId: string, proof: string | null) {
+export async function submitRewardTask(owner: string, taskId: string, proof: string) {
+    // Social tasks cannot be manually verified from an anonymous account UUID alone.
+    if (proof.trim().length < 3 || proof.length > 2048)
+        throw invalid('PROOF_REQUIRED', 'Provide a post URL, profile URL or account handle', 400);
     return db.transaction(async (tx) => {
         await lockMeatbag(tx, owner);
         const [task] = await tx
