@@ -71,7 +71,7 @@ test('server guidance agrees with strict new review, reporting and recovery prot
     ]) {
         assert.ok(text.toLowerCase().includes(required.toLowerCase()), required);
     }
-    assert.match(text, /For a single signal pass \`signalIds: \\[UUID\\]\`/);
-    assert.doesNotMatch(text, /for exactly one signal use \`signalId\`/);
+    assert.ok(text.includes('For a single signal pass `signalIds: [UUID]`'));
+    assert.ok(!text.includes('for exactly one signal use `signalId`'));
     assert.ok(text.length > 2000);
 });
