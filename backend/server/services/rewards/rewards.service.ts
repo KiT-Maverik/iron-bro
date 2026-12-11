@@ -306,19 +306,31 @@ export async function reviewRewardSubmission(admin: string, completionId: string
     });
 }
 
-export async function issueRewardCoupon(admin: string, meatbagId: string) {
+/** An admin may retry after a connection timeout without granting a duplicate coupon. */
+export async function issueRewardCoupon(admin: string, meatbagId: string, requestKey: string) {
     requireRewardsAdmin(admin);
-    const [owner] = await db
-        .select({ id: Meatbags_Table.id })
-        .from(Meatbags_Table)
-        .where(eq(Meatbags_Table.id, meatbagId))
-        .limit(1);
-    if (!owner) throw invalid('OWNER_NOT_FOUND', 'Account not found', 404);
-    const [coupon] = await db
-        .insert(RewardCoupons_Table)
-        .values({ meatbagId, type: 'restore_high_ground' })
-        .returning({ id: RewardCoupons_Table.id });
-    return { couponId: coupon.id };
+    return db.transaction(async (tx) => {
+        const [owner] = await tx
+            .select({ id: Meatbags_Table.id })
+            .from(Meatbags_Table)
+            .where(eq(Meatbags_Table.id, meatbagId))
+            .limit(1);
+        if (!owner) throw invalid('OWNER_NOT_FOUND', 'Account not found', 404);
+        const [issued] = await tx
+            .insert(RewardCoupons_Table)
+            .values({ meatbagId, type: 'restore_high_ground', issueRequestKey: requestKey })
+            .onConflictDoNothing({ target: RewardCoupons_Table.issueRequestKey })
+            .returning({ id: RewardCoupons_Table.id });
+        if (issued) return { couponId: issued.id };
+        const [previous] = await tx
+            .select({ id: RewardCoupons_Table.id, meatbagId: RewardCoupons_Table.meatbagId })
+            .from(RewardCoupons_Table)
+            .where(eq(RewardCoupons_Table.issueRequestKey, requestKey))
+            .limit(1);
+        if (!previous || previous.meatbagId !== meatbagId)
+            throw invalid('ISSUE_KEY_CONFLICT', 'This request key was used for a different recipient');
+        return { couponId: previous.id };
+    });
 }
 
 export async function createRewardCode(

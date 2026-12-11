@@ -55,6 +55,7 @@ export default function RewardsAdminPage() {
     const [maxPerUser, setMaxPerUser] = useState('1');
     const [expiry, setExpiry] = useState('');
     const [recipient, setRecipient] = useState('');
+    const issueAttempt = useRef<{ recipient: string; requestKey: string } | null>(null);
     const inFlight = useRef(false);
     const [saving, setSaving] = useState(false);
 
@@ -68,6 +69,7 @@ export default function RewardsAdminPage() {
         try {
             const result = await rewardRequest(action, fields, true);
             if (action === 'create-code') setGenerated(result.code);
+            if (action === 'issue') issueAttempt.current = null;
             setSuccess(onSuccess);
             await Promise.all([
                 cache.invalidateQueries({ queryKey: ['account', 'rewards-admin'] }),
@@ -282,7 +284,12 @@ export default function RewardsAdminPage() {
                             className={styles.rewardForm}
                             onSubmit={(event) => {
                                 event.preventDefault();
-                                void perform('issue', { meatbagId: recipient }, 'Coupon issued.');
+                                // Reuse this key after an ambiguous network error, avoiding duplicate grants.
+                                const requestKey = issueAttempt.current?.recipient === recipient
+                                    ? issueAttempt.current.requestKey
+                                    : crypto.randomUUID();
+                                issueAttempt.current = { recipient, requestKey };
+                                void perform('issue', { meatbagId: recipient, requestKey }, 'Coupon issued.');
                             }}
                         >
                             <label className={styles.rewardField}>

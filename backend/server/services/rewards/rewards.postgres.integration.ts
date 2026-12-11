@@ -15,7 +15,7 @@ import { getContributionEntitlement, imposeAcceptedContributionRestriction } fro
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import {
     getRewardDashboard, submitRewardTask, claimHighGroundCoupon, reviewRewardSubmission,
-    createRewardCode, redeemRewardCode, listRewardsForAdmin,
+    createRewardCode, redeemRewardCode, listRewardsForAdmin, issueRewardCoupon,
 } from './rewards.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Rewards integration requires a disposable DATABASE_URL');
@@ -135,6 +135,22 @@ test('single-use code limits withstand parallel redemptions and never leak code 
     await assert.rejects(redeemRewardCode(other, code), fails('CODE_EXHAUSTED'));
     const afterPrivacyErase = await listRewardsForAdmin(admin);
     assert.equal(afterPrivacyErase.codes.find((row) => row.id === usedCampaign.id)?.uses, 2);
+});
+
+test('manually issued coupons are idempotent across retry and reject key reuse for another owner', async () => {
+    const key = randomBytes(16).toString('hex');
+    // A UUID is part of the HTTP contract; use a test-valid random UUID.
+    const requestKey = [
+        key.slice(0, 8), key.slice(8, 12), '4' + key.slice(13, 16),
+        '8' + key.slice(17, 20), key.slice(20, 32),
+    ].join('-');
+    const first = await issueRewardCoupon(admin, other, requestKey);
+    const duplicate = await issueRewardCoupon(admin, other, requestKey);
+    assert.equal(first.couponId, duplicate.couponId);
+    await assert.rejects(issueRewardCoupon(admin, admin, requestKey), fails('ISSUE_KEY_CONFLICT'));
+    const [record] = await db.select().from(RewardCoupons_Table)
+        .where(eq(RewardCoupons_Table.id, first.couponId));
+    assert.equal(record.issueRequestKey, requestKey);
 });
 
 test('claims remove only the actual current restriction and consume exactly one owned coupon', async () => {

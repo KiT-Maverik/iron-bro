@@ -23,7 +23,7 @@ const submit = z.object({ taskId: uuid, proof }).strict();
 const codeInput = z.object({ code: z.string().min(1).max(64) }).strict();
 const claim = z.object({ couponId: uuid }).strict();
 const review = z.object({ completionId: uuid, decision: z.enum(['approved', 'rejected']) }).strict();
-const issue = z.object({ meatbagId: uuid }).strict();
+const issue = z.object({ meatbagId: uuid, requestKey: uuid }).strict();
 const makeCode = z
     .object({
         description: z.string().trim().min(1).max(140),
@@ -99,7 +99,8 @@ rewardsRouter.post(
     '/api/web/owner/rewards/admin/issue',
     endpoint((req) => {
         elevatedAdmin(req);
-        return issueRewardCoupon(owner(req), issue.parse(req.body).meatbagId);
+        const { meatbagId, requestKey } = issue.parse(req.body);
+        return issueRewardCoupon(owner(req), meatbagId, requestKey);
     }),
 );
 rewardsRouter.post(

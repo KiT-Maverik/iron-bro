@@ -72,7 +72,7 @@ const submit = z
 const redeem = z.object({ code: z.string().min(1).max(64) }).strict();
 const claim = z.object({ couponId: uuid }).strict();
 const review = z.object({ completionId: uuid, decision: z.enum(['approved', 'rejected']) }).strict();
-const issue = z.object({ meatbagId: uuid }).strict();
+const issue = z.object({ meatbagId: uuid, requestKey: uuid }).strict();
 const disable = z.object({ codeId: uuid }).strict();
 const count = z
     .string()

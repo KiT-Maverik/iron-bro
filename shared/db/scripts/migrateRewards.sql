@@ -27,11 +27,15 @@ CREATE TABLE IF NOT EXISTS reward_coupons (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     meatbag_id uuid NOT NULL REFERENCES meatbags(id) ON DELETE CASCADE,
     type text NOT NULL, task_completion_id uuid REFERENCES task_completions(id) ON DELETE SET NULL,
+    issue_request_key uuid,
     created_at timestamptz NOT NULL DEFAULT now(), redeemed_at timestamptz,
     CONSTRAINT reward_coupons_type_valid CHECK (type = 'restore_high_ground')
 );
 CREATE INDEX IF NOT EXISTS reward_coupons_owner_idx ON reward_coupons(meatbag_id,created_at);
 CREATE UNIQUE INDEX IF NOT EXISTS reward_coupons_completion_uq ON reward_coupons(task_completion_id);
+-- Reapply safely when upgrading installations that already ran this migration.
+ALTER TABLE reward_coupons ADD COLUMN IF NOT EXISTS issue_request_key uuid;
+CREATE UNIQUE INDEX IF NOT EXISTS reward_coupons_issue_request_key_uq ON reward_coupons(issue_request_key);
 CREATE TABLE IF NOT EXISTS reward_coupon_codes (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code_hash text NOT NULL,
     description text NOT NULL, reward_type text NOT NULL,

@@ -237,11 +237,12 @@ export async function verifyDatabaseConnection() {
                     AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
                     AND a.atttypid = 'integer'::regtype
             )
-            AND (SELECT count(*) = 3 FROM pg_index i
+            AND (SELECT count(*) = 4 FROM pg_index i
                 WHERE i.indexrelid IN (
                     to_regclass('task_completions_pending_uq'),
                     to_regclass('reward_coupons_completion_uq'),
-                    to_regclass('reward_coupon_codes_hash_uq')
+                    to_regclass('reward_coupon_codes_hash_uq'),
+                    to_regclass('reward_coupons_issue_request_key_uq')
                 )
                 AND i.indisunique AND i.indisvalid AND i.indisready
             )

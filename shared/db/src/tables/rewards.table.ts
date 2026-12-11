@@ -58,6 +58,8 @@ export const RewardCoupons_Table = pgTable(
             .notNull()
             .references(() => Meatbags_Table.id, { onDelete: 'cascade' }),
         type: text('type', { enum: ['restore_high_ground'] }).notNull(),
+        /** Idempotency key for a manually issued coupon; absent for task/code rewards. */
+        issueRequestKey: uuid('issue_request_key'),
         taskCompletionId: uuid('task_completion_id').references(() => TaskCompletions_Table.id, {
             onDelete: 'set null',
         }),
@@ -67,6 +69,7 @@ export const RewardCoupons_Table = pgTable(
     (t) => [
         index('reward_coupons_owner_idx').on(t.meatbagId, t.createdAt),
         uniqueIndex('reward_coupons_completion_uq').on(t.taskCompletionId),
+        uniqueIndex('reward_coupons_issue_request_key_uq').on(t.issueRequestKey),
         check('reward_coupons_type_valid', sql`${t.type} = 'restore_high_ground'`),
     ],
 );
