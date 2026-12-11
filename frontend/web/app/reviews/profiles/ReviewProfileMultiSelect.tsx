@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
-import { safeDisplayNamePattern, type TechnologyFacetKey } from '@iron-bro/db/safe';
+import { safeDisplayNamePattern, signalConstraints, type TechnologyFacetKey } from '@iron-bro/db/safe';
 import { ReviewProfileTechnologyOptions_Output_Schema } from '@iron-bro/contracts/api';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import styles from '../reviews.module.css';
@@ -72,7 +72,14 @@ export function ReviewProfileMultiSelect({
     );
     const validText = Boolean(search.trim()) && search.trim().length <= 128 &&
         safeDisplayNamePattern.test(search.trim());
-    const knownMatch = uniqueOptions.find((option) => normalized(option.value) === needle);
+    // Use the latest received options and the DB's existing suggested spellings
+    // for exact canonicalization even if Enter precedes the next HTTP response.
+    const canonical = creatable && facet
+        ? signalConstraints[facet].items.suggestedValues.find((value) => normalized(value) === needle)
+        : undefined;
+    const knownMatch = uniqueOptions.find((option) => normalized(option.value) === needle) ??
+        (creatable ? lookup.options.find((option) => normalized(option.value) === needle) : undefined) ??
+        (canonical ? { value: canonical, label: canonical } : undefined);
     const existingMatch = selected.find((value) => normalized(value) === needle);
     const canCreate = creatable && validText && !knownMatch && !existingMatch && !atLimit;
 
