@@ -350,7 +350,7 @@ test('architecture styles use the same inline chip picker, enforce five and pers
     await input.fill('event-driven');
     await input.press('Enter');
     await expect(form.locator('input[type="hidden"][name="architectureStyles"][value="event-driven"]')).toHaveCount(1);
-    await form.getByRole('button', { name: 'Create profile' }).click();
+    await page.getByRole('button', { name: 'Create profile' }).click();
     await expect(page).toHaveURL(/\/reviews\/profiles$/);
     const [saved] = (await state(request)).saveCalls;
     expect(saved.config.architectureStyles).toEqual(['event-driven']);
@@ -375,7 +375,7 @@ test('sampling defaults use the shared single-choice radio dropdown and persist 
     await sampling.getByTestId('review-profile-option-defaultBatchSize-30').click();
     await expect(batch).toHaveAttribute('aria-expanded', 'false');
     await expect(sampling.locator('input[type="hidden"][name="defaultBatchSize"]')).toHaveValue('30');
-    await form.getByRole('button', { name: 'Create profile' }).click();
+    await page.getByRole('button', { name: 'Create profile' }).click();
     await expect(page).toHaveURL(/\/reviews\/profiles$/);
     const [saved] = (await state(request)).saveCalls;
     expect(saved.config.defaultMode).toBe('regression');
@@ -630,7 +630,7 @@ test('Review Profile filter, technology, and sampling dropdowns use responsive t
     }
 });
 
-test('both sampling dropdowns open above the trigger from their first painted frame', { tag: '@smoke' }, async ({ page }) => {
+test('both sampling dropdowns choose their side before first paint without jumping', { tag: '@smoke' }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 650 });
     await page.goto('/reviews/profiles/create');
     const sampling = page.getByRole('region', { name: 'Signal sampling' });
@@ -642,8 +642,12 @@ test('both sampling dropdowns open above the trigger from their first painted fr
         ['defaultBatchSize', 'Default batch size'],
     ]) {
         const toggle = sampling.getByRole('button', { name: label, exact: true });
-        const frames = await toggle.evaluate(async (button) => {
+        const { expectedSide, frames } = await toggle.evaluate(async (button) => {
             const root = button.parentElement.parentElement;
+            const bounds = root.getBoundingClientRect();
+            const below = Math.max(0, window.innerHeight - bounds.bottom - 12);
+            const above = Math.max(0, bounds.top - 12);
+            const expectedSide = below < 320 && above > below ? 'top' : 'bottom';
             button.click();
             const frames = [];
             await new Promise((resolve) => {
@@ -651,18 +655,25 @@ test('both sampling dropdowns open above the trigger from their first painted fr
                     const menu = root.querySelector('[data-side]');
                     const field = root.getBoundingClientRect();
                     const rect = menu?.getBoundingClientRect();
-                    frames.push({ side: menu?.getAttribute('data-side'), bottom: rect?.bottom, top: field.top });
+                    frames.push({
+                        side: menu?.getAttribute('data-side'),
+                        menuTop: rect?.top, menuBottom: rect?.bottom,
+                        fieldTop: field.top, fieldBottom: field.bottom,
+                    });
                     if (frames.length < 3) requestAnimationFrame(capture);
                     else resolve();
                 };
                 requestAnimationFrame(capture);
             });
-            return frames;
+            return { expectedSide, frames };
         });
         expect(frames).toHaveLength(3);
         for (const frame of frames) {
-            expect(frame.side, name + ' should open upward without repositioning').toBe('top');
-            expect(frame.bottom, name + ' menu must stay above its trigger').toBeLessThanOrEqual(frame.top + 1);
+            expect(frame.side, name + ' must be positioned before first paint').toBe(expectedSide);
+            if (expectedSide === 'top')
+                expect(frame.menuBottom, name + ' must stay above its trigger').toBeLessThanOrEqual(frame.fieldTop + 1);
+            else
+                expect(frame.menuTop, name + ' must stay below its trigger').toBeGreaterThanOrEqual(frame.fieldBottom - 1);
         }
         await page.keyboard.press('Escape');
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');

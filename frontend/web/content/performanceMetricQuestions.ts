@@ -5,14 +5,14 @@ export const performanceMetricQuestions = [
     {
         id: 'metric-overview',
         category: 'metrics',
-        index: '87',
+        index: '93',
         question: 'What do performance metrics measure?',
         answer: 'An Iron Bro signal describes a potential engineering problem worth investigating. On its own, it is not a verdict on the code or a measure of how good, bad, popular or relevant that signal is. To understand how useful a signal is in practice, we collect evidence from real reviews: how often the signal is delivered, how agents investigate it, how owners evaluate findings and how often their decisions agree with agent recommendations. The performance metrics below summarize different parts of that evidence. We use them to improve the quality of the signals we offer and help you decide which ones deserve closer attention. They are indicators, not guarantees: they cannot prove that a problem exists in your project or directly measure how common it is across all codebases.',
     },
     {
         id: 'metric-served',
         category: 'metrics',
-        index: '86',
+        index: '94',
         question: 'What does "Served" measure?',
         answer: 'Served counts how many times a signal was delivered to an agent for review. It does not mean that the agent checked the code, found a problem, received a confirming verdict or fixed anything. For Signal Sets, Served represents deliveries of current member signals, including deliveries from reviews that did not explicitly select the set.',
     },

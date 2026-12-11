@@ -90,9 +90,9 @@ export function ReviewProfileStaticMultiSelect({
         window.addEventListener('scroll', positionMenu, true);
         if (singleSelect) {
             const radios = root.current?.querySelectorAll<HTMLInputElement>('[role="radiogroup"] input[type="radio"]');
-            (Array.from(radios ?? []).find((radio) => radio.checked) ?? radios?.[0])?.focus();
+            (Array.from(radios ?? []).find((radio) => radio.checked) ?? radios?.[0])?.focus({ preventScroll: true });
         } else {
-            searchRef.current?.focus();
+            searchRef.current?.focus({ preventScroll: true });
         }
         return () => {
             document.removeEventListener('pointerdown', closeOutside);
