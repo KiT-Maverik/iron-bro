@@ -104,15 +104,20 @@ export function ReviewProfileForm({
                         <section className={styles.reviewProfileSection} aria-labelledby="technology-context-heading">
                             <h2 id="technology-context-heading">Technology context</h2>
                             <p className={styles.hint}>
-                                Comma-separated values or exactly <code>withheld</code>. Empty facet means no saved
-                                default.
+                                Search existing technologies or enter your own. Press Enter or move focus away to add a chip.
+                                Use <code>withheld</code> alone to omit a facet; an empty facet means no saved default.
                             </p>
                             <div className={styles.reviewProfileFields}>
                                 {facets.map(({ key, label }) => (
-                                    <label className={styles.field} key={key}>
-                                        <FieldLabelHeader label={label} />
-                                        <input name={key} defaultValue={arrayText(config?.projectContext?.[key])} />
-                                    </label>
+                                    <ReviewProfileMultiSelect
+                                        key={key + '-' + (selected?.id ?? 'new')}
+                                        name={key}
+                                        facet={key}
+                                        label={label}
+                                        mode="async-creatable"
+                                        placeholder="Any technology"
+                                        initialValues={config?.projectContext?.[key]}
+                                    />
                                 ))}
                             </div>
                         </section>
