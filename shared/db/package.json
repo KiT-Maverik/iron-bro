@@ -24,6 +24,7 @@
         "test": "tsx --test",
         "test:migration:books": "node --test scripts/testBookMinimalMigration.mjs",
         "test:migration:sources": "node --test scripts/testSourcesMigration.mjs",
+        "test:migration:rewards": "node --test scripts/testRewardsMigration.mjs",
         "test:migration:reporter-identity": "node --test scripts/testRemoveReporterProfilesMigration.mjs"
     },
     "dependencies": {
