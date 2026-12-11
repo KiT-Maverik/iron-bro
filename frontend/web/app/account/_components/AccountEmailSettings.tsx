@@ -58,7 +58,8 @@ export function AccountEmailSettings({ email }: { email: string }) {
                 setChallenge(null);
                 setCode('');
                 setMessage('Account email updated. Other owner sessions were revoked.');
-                await refreshAccess();
+                // The update has committed; a failed access refresh must not report failure.
+                await refreshAccess().catch(() => undefined);
                 router.refresh();
             } else {
                 const result: unknown = await response.json();

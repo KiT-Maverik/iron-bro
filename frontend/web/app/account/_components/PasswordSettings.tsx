@@ -53,7 +53,8 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
             setPassword('');
             setConfirmation('');
             setPasswordEnabled(true);
-            await refreshAccess();
+            // The update has committed; a failed access refresh must not report failure.
+            await refreshAccess().catch(() => undefined);
             router.refresh();
             setMessage('Password saved. Other owner sessions were revoked.');
         } catch {
