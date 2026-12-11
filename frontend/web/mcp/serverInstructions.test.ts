@@ -16,6 +16,7 @@ test('only the unified review-first tools are publicly registered', () => {
         'registerReport',
         'registerGetReviewSession',
         'registerGetSets',
+        'registerGetSignal',
         'registerSubmitFeedback',
     ])
         assert.ok(names.includes(tool), tool);
@@ -34,6 +35,7 @@ test('server guidance agrees with strict new review, reporting and recovery prot
     const markdown = readFileSync(join(process.cwd(), 'mcp', 'serverInstructions.md'), 'utf8');
     assert.equal(text, markdown.trim());
     for (const required of [
+        'get_signal',
         'start_review',
         'next_batch',
         'get_current_review_session',
@@ -69,5 +71,7 @@ test('server guidance agrees with strict new review, reporting and recovery prot
     ]) {
         assert.ok(text.toLowerCase().includes(required.toLowerCase()), required);
     }
+    assert.match(text, /For a single signal pass \`signalIds: \\[UUID\\]\`/);
+    assert.doesNotMatch(text, /for exactly one signal use \`signalId\`/);
     assert.ok(text.length > 2000);
 });
