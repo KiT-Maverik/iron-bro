@@ -13,7 +13,7 @@ import { OWNER_COOKIE } from '../../api/auth/_lib/session';
 import { reviewWebFetch, parseReviewWebResponse } from '../../reviews/_lib/api';
 
 type SetChoice = { id: string; name: string; editable: boolean };
-type ListResult = { sets: SetChoice[]; error?: string };
+type ListResult = { sets: SetChoice[]; canEditPrivate?: boolean; error?: string };
 type AddResult = { name: string; alreadyAdded: boolean } | { error: string };
 
 async function hasOwnerSession() {
@@ -41,7 +41,10 @@ export async function listSignalSetChoices(): Promise<ListResult> {
                 });
             }
             if (page * limit >= totalCount || !sets.length)
-                return { sets: [...choices.values()].sort((a, b) => a.name.localeCompare(b.name)) };
+                return {
+                    sets: [...choices.values()].sort((a, b) => a.name.localeCompare(b.name)),
+                    canEditPrivate: access.capabilities['private-set:write'] === true,
+                };
         }
         return { sets: [], error: 'Could not load all your signal sets.' };
     } catch {
@@ -94,5 +97,40 @@ export async function addSignalToOwnedSet(setId: string, signalId: string): Prom
         return { error: 'This set changed concurrently. Please try again.' };
     } catch {
         return { error: 'Could not add the signal to this set.' };
+    }
+}
+
+/** Create the set and its optional first member in the same backend transaction. */
+export async function createSignalSet(
+    form: FormData,
+    signalId?: string,
+): Promise<{ id: string; name: string } | { error: string }> {
+    if (!(await hasOwnerSession())) return { error: 'Sign in to manage your signal sets.' };
+    const body = SaveOwnedSignalSet_Input_Schema.safeParse({
+        name: form.get('name'),
+        description: String(form.get('description') ?? '').trim() || null,
+        visibility: form.get('visibility'),
+        signalIds: signalId === undefined ? [] : [signalId],
+    });
+    if (!body.success) return { error: 'Check the name and description before saving.' };
+    try {
+        const response = await reviewWebFetch('/api/web/owned-sets', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(body.data),
+        });
+        if (response.status === 403) return { error: 'Private sets require The High Ground.' };
+        if (response.status === 409) {
+            const payload: unknown = await response.json().catch(() => null);
+            if (z.object({ code: z.literal('SIGNAL_SET_NAME_CONFLICT') }).safeParse(payload).success)
+                return { error: 'You already have a signal set with this name.' };
+        }
+        if (!response.ok) return { error: 'Could not create the signal set.' };
+        const { set } = await parseReviewWebResponse(response, SaveOwnedSignalSet_Output_Schema);
+        revalidatePath('/reviews/sets');
+        revalidatePath('/sets');
+        return { id: set.id, name: set.name };
+    } catch {
+        return { error: 'Could not create the signal set.' };
     }
 }
