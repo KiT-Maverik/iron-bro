@@ -680,3 +680,21 @@
     margin-top: 2px;
     color: #a8bbaa;
 }
+
+.reviewProfileMultiCreate {
+    width: 100%;
+    padding: 9px;
+    border: 0;
+    border-radius: 5px;
+    background: #213528;
+    color: #c2fa89;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.reviewProfileMultiCreate:hover,
+.reviewProfileMultiCreate:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: -2px;
+}
