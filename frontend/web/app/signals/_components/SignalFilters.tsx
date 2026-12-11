@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { catalogFacetOptions } from '@iron-bro/contracts/api';
-import type { CatalogFacetKey } from '@iron-bro/contracts/api';
+import type { CatalogFacetKey, CatalogSortBy } from '@iron-bro/contracts/api';
 import { signalAreas } from '../_utils/categories';
 import type { SignalCategory } from '../_utils/categories';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
@@ -29,6 +29,8 @@ type SignalFiltersProps = {
     /** Keep the same filter sidebar within a signal-set detail route. */
     basePath?: string;
     fixedSetId?: string;
+    /** Live status of the catalog API request for the applied URL. */
+    catalogFetching?: boolean;
 };
 
 type SignalFilterKey = 'category' | 'area' | CatalogFacetKey;
@@ -69,6 +71,7 @@ export function SignalFilters({
     pageSize,
     basePath = '/signals',
     fixedSetId,
+    catalogFetching = false,
 }: SignalFiltersProps) {
     const router = useRouter();
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
@@ -86,7 +89,13 @@ export function SignalFilters({
         !areCatalogFiltersEqual(catalogFacetSelection(draftFilters), baseFacets) ||
         !areCatalogFiltersEqual(catalogFacetSelection(filters), baseFacets);
 
-    function selectFilter(key: SignalFilterKey | 'sortBy' | 'sortOrder', value: string) {
+    // SortCard only supplies valid catalog fields. Keep the chosen value immediately
+    // rather than round-tripping the selection through API query validation.
+    function selectSortBy(value: CatalogSortBy) {
+        setDraftFilters((previous) => ({ ...previous, sortBy: value }));
+    }
+
+    function selectFilter(key: SignalFilterKey | 'sortOrder', value: string) {
         setDraftFilters((previous) => updateCatalogDraftFilter(previous, key, value));
     }
 
@@ -177,10 +186,11 @@ export function SignalFilters({
                 includePublishedAt
                 sortBy={draftFilters.sortBy ?? 'weight'}
                 sortOrder={draftFilters.sortOrder ?? 'desc'}
-                onSortByChange={(value) => selectFilter('sortBy', value)}
+                onSortByChange={selectSortBy}
                 onSortOrderChange={(value) => selectFilter('sortOrder', value)}
                 onApply={applySort}
                 applyDisabled={!hasSortDraftChanges || isApplying}
+                loading={isApplying || (catalogFetching && !hasSortDraftChanges)}
             />
             <FiltersCard
                 fields={fields}

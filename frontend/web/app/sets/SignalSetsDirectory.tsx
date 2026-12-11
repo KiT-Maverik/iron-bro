@@ -177,6 +177,7 @@ export function SignalSetsDirectory({
                         )
                     }
                     applyDisabled={!hasSortChanges || isSortApplying}
+                    loading={isSortApplying}
                 />
                 <FiltersCard
                     fields={fields}

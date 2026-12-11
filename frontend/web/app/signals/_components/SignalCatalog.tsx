@@ -92,6 +92,7 @@ export function SignalCatalog({
                 pageSize={pageSize}
                 basePath={basePath}
                 fixedSetId={basePath === '/signals' ? undefined : setId}
+                catalogFetching={query.isFetching}
             />
             <SignalList
                 selectionName={selectionName}

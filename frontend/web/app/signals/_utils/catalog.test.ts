@@ -315,6 +315,15 @@ test("Filters Apply and Sort Apply never commit each other's pending edits", () 
     assert.equal(areCatalogFiltersEqual(catalogFacetSelection(clearedFacets), { setId }), true);
 });
 
+test('publication date selection survives an unapplied draft and resolves through a URL', () => {
+    const applied = resolveCatalogFilters({ category: 'all' });
+    const draft = updateCatalogDraftFilter(applied, 'sortBy', 'publishedAt');
+    assert.equal(draft.sortBy, 'publishedAt');
+    assert.equal(applied.sortBy, 'weight');
+    assert.equal(appliedCatalogUrl(applyCatalogSortDraft(draft, applied), 8), '/signals?category=all&sortBy=publishedAt&page=1&pageSize=8');
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: 'publishedAt' }), { sortBy: 'publishedAt', sortOrder: 'desc' });
+});
+
 test('publication date sorting round-trips through catalog URLs and resets pagination', () => {
     const selected = resolveCatalogFilters({ category: 'all', sortBy: 'publishedAt', sortOrder: 'asc' });
     assert.deepEqual(selected, { sortBy: 'publishedAt', sortOrder: 'asc' });
