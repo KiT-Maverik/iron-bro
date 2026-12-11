@@ -106,6 +106,23 @@ test('actual Next BFF enforces bounded form, type, strict UUIDs and no duplicate
     assert.equal((await handleAccountMutation(mutation('other'), context('other'), deps(never))).status, 404);
 });
 
+test('BFF rejects malformed key names before calling the backend', async () => {
+    for (const action of ['generate', 'rename']) {
+        for (const label of ['  ', 'First\\nSecond', 'x'.repeat(81)]) {
+            const input =
+                action === 'generate'
+                    ? { ironbroId, idempotencyKey, label }
+                    : { ironbroId, credentialId, label };
+            const result = await handleAccountMutation(
+                mutation(action, input),
+                context(action),
+                deps(never),
+            );
+            assert.equal(result.status, 400, 'Untrusted credential label must not reach backend');
+        }
+    }
+});
+
 test('BFF produces no-store secret delivery only on generate/rotate and strips backend extra fields', async () => {
     const calls: Array<{ path: string; body: unknown; bearer: string | undefined }> = [];
     const backend: AccountBackend = async (path, body, bearer) => {
