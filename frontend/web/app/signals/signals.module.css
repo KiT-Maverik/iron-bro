@@ -276,7 +276,7 @@
     outline: 2px solid #e9f7de;
     outline-offset: 2px;
 }
-.applyFilters:disabled {
+.applyFilters:disabled:not([data-loading='true']) {
     opacity: 0.42;
     cursor: not-allowed;
 }
@@ -305,7 +305,7 @@
     outline: 2px solid #c2fa89;
     outline-offset: 2px;
 }
-.clearFilters:disabled {
+.clearFilters:disabled:not([data-loading='true']) {
     opacity: 0.4;
     cursor: not-allowed;
 }

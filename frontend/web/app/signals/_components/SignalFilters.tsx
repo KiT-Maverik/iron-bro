@@ -77,7 +77,10 @@ export function SignalFilters({
 }: SignalFiltersProps) {
     const router = useRouter();
     const [draftFilters, setDraftFilters] = useState<CatalogFilters>(filters);
-    const [isApplying, startApplyTransition] = useTransition();
+    const [isSortApplying, startSortTransition] = useTransition();
+    const [isFacetApplying, startFacetTransition] = useTransition();
+    const [isClearing, startClearTransition] = useTransition();
+    const isApplying = isSortApplying || isFacetApplying || isClearing;
     const hasFacetDraftChanges = !areCatalogFiltersEqual(
         catalogFacetSelection(draftFilters),
         catalogFacetSelection(filters),
@@ -103,7 +106,7 @@ export function SignalFilters({
 
     function applyFilters() {
         if (!hasFacetDraftChanges || isApplying) return;
-        startApplyTransition(() => {
+        startFacetTransition(() => {
             const nextFilters = applyCatalogFacetDraft(
                 fixedSetId ? { ...draftFilters, setId: fixedSetId } : draftFilters,
                 filters,
@@ -117,14 +120,14 @@ export function SignalFilters({
         const cleared = applyCatalogFacetDraft(baseFacets, filters);
         setDraftFilters((previous) => applyCatalogSortDraft(previous, cleared));
         if (areCatalogFiltersEqual(filters, cleared)) return;
-        startApplyTransition(() => {
+        startClearTransition(() => {
             router.push(appliedCatalogUrl(cleared, pageSize, basePath));
         });
     }
 
     function applySort() {
         if (!hasSortDraftChanges || isApplying) return;
-        startApplyTransition(() => {
+        startSortTransition(() => {
             router.push(appliedCatalogUrl(applyCatalogSortDraft(draftFilters, filters), pageSize, basePath));
         });
     }
@@ -192,7 +195,7 @@ export function SignalFilters({
                 onSortOrderChange={(value) => selectFilter('sortOrder', value)}
                 onApply={applySort}
                 applyDisabled={!hasSortDraftChanges || isApplying}
-                loading={isApplying || (catalogFetching && !hasSortDraftChanges)}
+                loading={isSortApplying || (catalogFetching && !hasSortDraftChanges && !isFacetApplying && !isClearing)}
             />
             <FiltersCard
                 fields={fields}
@@ -203,6 +206,8 @@ export function SignalFilters({
                 onClear={clearFilters}
                 applyDisabled={!hasFacetDraftChanges || isApplying}
                 clearDisabled={!canClearFilters || isApplying}
+                applyLoading={isFacetApplying}
+                clearLoading={isClearing}
             />
         </aside>
     );

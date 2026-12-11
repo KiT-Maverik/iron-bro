@@ -64,6 +64,9 @@ export function SignalSetsDirectory({
 }) {
     const router = useRouter();
     const [isSortApplying, startSortTransition] = useTransition();
+    const [isFacetApplying, startFacetTransition] = useTransition();
+    const [isClearing, startClearTransition] = useTransition();
+    const isApplying = isSortApplying || isFacetApplying || isClearing;
     const selectedType = filters.type ?? null;
     const [selectedSortBy, setSelectedSortBy] = useState<SignalSetSortBy>(filters.sortBy ?? 'weight');
     const [selectedSortOrder, setSelectedSortOrder] = useState<SignalSetSortOrder>(filters.sortOrder ?? 'desc');
@@ -176,19 +179,25 @@ export function SignalSetsDirectory({
                             navigate(selectedType, appliedFacets, selectedSortBy, selectedSortOrder),
                         )
                     }
-                    applyDisabled={!hasSortChanges || isSortApplying}
+                    applyDisabled={!hasSortChanges || isApplying}
                     loading={isSortApplying}
                 />
                 <FiltersCard
                     fields={fields}
                     onFieldChange={selectFacet}
-                    onApply={() => navigate(selectedType, draft)}
-                    onClear={() => {
-                        setDraft({});
-                        navigate(selectedType, {});
+                    onApply={() => {
+                        if (!isDirty || isApplying) return;
+                        startFacetTransition(() => navigate(selectedType, draft));
                     }}
-                    applyDisabled={!isDirty}
-                    clearDisabled={!hasActiveFilters && !isDirty}
+                    onClear={() => {
+                        if ((!hasActiveFilters && !isDirty) || isApplying) return;
+                        setDraft({});
+                        if (hasActiveFilters) startClearTransition(() => navigate(selectedType, {}));
+                    }}
+                    applyDisabled={!isDirty || isApplying}
+                    clearDisabled={(!hasActiveFilters && !isDirty) || isApplying}
+                    applyLoading={isFacetApplying}
+                    clearLoading={isClearing}
                 />
             </aside>
             <div className={styles.results}>{children}</div>

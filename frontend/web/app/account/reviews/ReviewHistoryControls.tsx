@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import type { ReviewHistoryFilters } from './reviewHistoryQuery';
 import { reviewHistoryHref } from './reviewHistoryQuery';
+import { SortDirectionButton } from '../../_components/SortDirectionButton';
 import styles from './ReviewHistory.module.css';
 
 export function ReviewHistoryControls(filters: ReviewHistoryFilters) {
@@ -45,19 +46,16 @@ export function ReviewHistoryControls(filters: ReviewHistoryFilters) {
                     <option value="created">Created</option>
                     <option value="name">Name</option>
                 </select>
-                <button
-                    type="button"
-                    className={styles.direction}
+                <SortDirectionButton
+                    order={filters.order}
+                    onChange={(order) => change({ order })}
                     disabled={pending}
-                    onClick={() => change({ order: filters.order === 'asc' ? 'desc' : 'asc' })}
-                    aria-label={filters.order === 'asc' ? 'Sort descending' : 'Sort ascending'}
-                    title={filters.order === 'asc' ? 'Change to descending' : 'Change to ascending'}
-                >
-                    <span className={styles.directionLabel} aria-hidden="true">
-                        <span className={filters.order === 'asc' ? styles.directionActive : styles.directionHidden}>ASC</span>
-                        <span className={filters.order === 'desc' ? styles.directionActive : styles.directionHidden}>DESC</span>
-                    </span>
-                </button>
+                    classes={{
+                        button: styles.direction,
+                        label: styles.directionLabel,
+                        hidden: styles.directionHidden,
+                    }}
+                />
             </div>
         </div>
     );

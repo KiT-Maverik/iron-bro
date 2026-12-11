@@ -3,6 +3,7 @@ import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_comp
 import { FilterSelect } from './FilterSelect';
 import styles from '../signals.module.css';
 import { Button } from '../../_components/Button';
+import { SortDirectionButton } from '../../_components/SortDirectionButton';
 
 type ScoreSortBy = Exclude<CatalogSortBy, 'publishedAt'>;
 
@@ -38,9 +39,6 @@ const publishedFields = catalogSortFields
 export function SortCard(props: Props) {
     const { sortBy, sortOrder, onSortOrderChange, onApply, applyDisabled, loading = false } = props;
     const includePublishedAt = props.includePublishedAt ?? false;
-    const nextDirection = sortOrder === 'asc' ? 'desc' : 'asc';
-    const directionLabel = sortOrder === 'asc' ? 'ascending' : 'descending';
-    const nextDirectionLabel = nextDirection === 'asc' ? 'ascending' : 'descending';
 
     return (
         <SidebarCard>
@@ -62,17 +60,15 @@ export function SortCard(props: Props) {
                         }}
                     />
                 </div>
-                <button
-                    type="button"
-                    className={styles.sortDirectionButton}
-                    aria-label={`Sort direction: ${directionLabel}. Switch to ${nextDirectionLabel}`}
-                    onClick={() => onSortOrderChange(nextDirection)}
-                >
-                    <span className={styles.sortDirectionLabel} aria-hidden="true">
-                        <span className={sortOrder === 'asc' ? styles.sortDirectionHidden : undefined}>DESC</span>
-                        {sortOrder === 'asc' && <span>ASC</span>}
-                    </span>
-                </button>
+                <SortDirectionButton
+                    order={sortOrder}
+                    onChange={onSortOrderChange}
+                    classes={{
+                        button: styles.sortDirectionButton,
+                        label: styles.sortDirectionLabel,
+                        hidden: styles.sortDirectionHidden,
+                    }}
+                />
             </div>
             <div className={styles.sortActions}>
                 <Button

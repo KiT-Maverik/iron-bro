@@ -50,8 +50,7 @@
     grid-template-areas: "label";
     place-items: center;
 }
-.directionActive,
-.directionHidden {
+.directionLabel > span {
     grid-area: label;
 }
 .directionHidden {
