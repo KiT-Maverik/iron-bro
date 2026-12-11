@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
-import { and, asc, count, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import {
     AccountKeyActions_Table,
     AgentCredentials_Table,
@@ -447,7 +447,13 @@ export async function purgeAccountKeyReceipts() {
     await db
         .update(AccountKeyActions_Table)
         .set({ sealedKey: null })
-        .where(and(lt(AccountKeyActions_Table.expiresAt, new Date()), isNull(AccountKeyActions_Table.acknowledgedAt)));
+        .where(
+            and(
+                lt(AccountKeyActions_Table.expiresAt, new Date()),
+                isNull(AccountKeyActions_Table.acknowledgedAt),
+                isNotNull(AccountKeyActions_Table.sealedKey),
+            ),
+        );
 }
 
 /** Reuse the canonical detailed review projection after verifying owned agent membership. */
