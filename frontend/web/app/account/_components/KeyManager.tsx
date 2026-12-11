@@ -271,6 +271,8 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                                 day: 'numeric',
                                                 month: 'short',
                                                 year: 'numeric',
+                                                // Keep SSR and browser hydration deterministic across local time zones.
+                                                timeZone: 'UTC',
                                             })}
                                         </time>
                                         <div className={styles.keyIdentity}>
