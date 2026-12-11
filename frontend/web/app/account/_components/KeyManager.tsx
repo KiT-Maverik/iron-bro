@@ -10,10 +10,12 @@ import { useSuperuserAccess } from './useSuperuserAccess';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 import { UnlockButton } from '../../_components/UnlockButton';
+import { ModalActions, ModalDialog } from '../../_components/ModalDialog';
 
 type Agent = z.infer<typeof agentSchema>;
 type Key = z.infer<typeof keySchema>;
 type Mutation = 'generate' | 'rotate' | 'revoke';
+type KeyDialogAction = { action: Mutation; credentialId?: string };
 type Pending = { action: Mutation; ironbroId: string; credentialId?: string; label?: string; idempotencyKey: string };
 type Secret = { apiKey: string; credentialId: string; idempotencyKey: string; action: 'generate' | 'rotate' };
 const keyPattern = /^ibak_[A-Za-z0-9_-]{43}$/;
@@ -35,28 +37,28 @@ async function callAccount(action: string, params: Record<string, string>) {
     return { ok: response.ok, status: response.status, data: (await response.json()) as Record<string, unknown> };
 }
 
-/** Authenticated account card. The backend remains authoritative for permissions and key operations. */
-export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
+/**
+ * Development renders the real account card with local-only interactions.
+ * Production keeps its server-authorized permissions and credential mutations.
+ */
+export function KeyManager(props: { agent?: Agent; keys: Key[] }) {
+    return process.env.NODE_ENV === 'development'
+        ? <LocalKeyManager {...props} />
+        : <AuthorizedKeyManager {...props} />;
+}
+
+function AuthorizedKeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const { isAllowed } = useSuperuserAccess();
     const hydrated = useSyncExternalStore(subscribeHydration, getHydrated, getServerHydrated);
     return <KeyManagerCard agent={agent} keys={keys} canManage={hydrated && isAllowed('api-key:manage')} />;
 }
 
-/**
- * Client-only key workflow for local UI inspection.
- * It intentionally does not mount the account access query or call any account API.
- */
-export function KeyManagerPreview({ agent, keys }: { agent: Agent; keys: Key[] }) {
+function LocalKeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const hydrated = useSyncExternalStore(subscribeHydration, getHydrated, getServerHydrated);
     const [unlocked, setUnlocked] = useState(false);
     return (
-        <KeyManagerCard
-            agent={agent}
-            keys={keys}
-            canManage={hydrated && unlocked}
-            localOnly
-            onLocalUnlock={() => setUnlocked(true)}
-        />
+        <KeyManagerCard agent={agent} keys={keys} canManage={hydrated && unlocked}
+            localOnly onLocalUnlock={() => setUnlocked(true)} />
     );
 }
 
@@ -88,7 +90,8 @@ function KeyManagerCard({
     const secretRef = useRef<Secret | null>(null);
     const [secret, setSecret] = useState<Secret | null>(null);
     const [busy, setBusy] = useState(false);
-    const [creating, setCreating] = useState(false);
+    const [dialogAction, setDialogAction] = useState<KeyDialogAction | null>(null);
+    const dialogRef = useRef<HTMLDialogElement>(null);
     const [createLabel, setCreateLabel] = useState('');
     const [renameId, setRenameId] = useState<string | null>(null);
     const [renameLabel, setRenameLabel] = useState('');
@@ -100,8 +103,21 @@ function KeyManagerCard({
     const credentials = (localOnly ? localKeys : keys).filter((key) => key.ironbroId === selected);
     useEffect(() => {
         if (renameId !== null) renameInputRef.current?.focus();
-        else if (creating) createInputRef.current?.focus();
-    }, [renameId, creating]);
+    }, [renameId]);
+    useEffect(() => {
+        if (!dialogAction || dialogRef.current?.open) return;
+        dialogRef.current?.showModal();
+        if (dialogAction.action === 'generate') createInputRef.current?.focus();
+    }, [dialogAction]);
+    function openDialog(action: Mutation, credentialId?: string) {
+        if (!selected || !canManage || busy || inFlight.current || secretRef.current) return;
+        if (action !== 'generate' && !credentials.some((key) => key.id === credentialId && !key.revokedAt)) return;
+        if (action === 'generate') setCreateLabel('');
+        setError(null);
+        setMessage(null);
+        setRenameId(null);
+        setDialogAction({ action, credentialId });
+    }
     async function perform(action: Mutation, credentialId?: string) {
         if (!selected || inFlight.current || secretRef.current || !canManage) return;
         const label = action === 'generate' ? createLabel.trim() : undefined;
@@ -110,25 +126,8 @@ function KeyManagerCard({
             setError('Enter a key name (1–80 characters).');
             return;
         }
-        if (
-            action === 'rotate' &&
-            !window.confirm(
-                'Rotate "' + targetLabel + '"? The previous key and sessions will stop working immediately.',
-            )
-        )
-            return;
+        if (action !== 'generate' && !credentials.some((key) => key.id === credentialId && !key.revokedAt)) return;
         inFlight.current = true;
-        if (
-            action === 'revoke' &&
-            !window.confirm(
-                'Revoke "' +
-                    targetLabel +
-                    '"? Existing MCP connections and sessions using this key will stop working immediately.',
-            )
-        ) {
-            inFlight.current = false;
-            return;
-        }
         const idempotencyKey =
             pendingRef.current?.action === action &&
             pendingRef.current.ironbroId === selected &&
@@ -203,13 +202,13 @@ function KeyManagerCard({
                 };
                 secretRef.current = delivered;
                 setSecret(delivered);
-                setCreating(false);
                 setMessage('Copy and store this key now. It will never appear in your key list.');
             } else {
                 setMessage('Credential revoked. Existing clients must be reconfigured.');
                 pendingRef.current = null;
                 setPending(null);
             }
+            dialogRef.current?.close();
             if (!localOnly) router.refresh();
         } catch {
             setError('Network response lost. Retry this same action to recover its result (up to 15 minutes).');
@@ -324,11 +323,7 @@ function KeyManagerCard({
                         <Button
                             type="button"
                             disabled={!canManage || busy || Boolean(secret)}
-                            onClick={() => {
-                                setCreating((value) => !value);
-                                setRenameId(null);
-                                setError(null);
-                            }}
+                            onClick={() => openDialog('generate')}
                         >
                             Create
                         </Button>
@@ -339,48 +334,6 @@ function KeyManagerCard({
                 <p role="status">No Iron Bro account yet. Register an account before creating keys.</p>
             ) : (
                 <>
-                    {creating && (
-                        <form
-                            className={styles.keyCreateForm}
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                void perform('generate');
-                            }}
-                        >
-                            <label className={styles.field}>
-                                Key name
-                                <input
-                                    ref={createInputRef}
-                                    value={createLabel}
-                                    onChange={(event) => {
-                                        setCreateLabel(event.target.value);
-                                        if (pendingRef.current?.action === 'generate') pendingRef.current = null;
-                                    }}
-                                    maxLength={80}
-                                    placeholder="e.g. Claude Code"
-                                    autoComplete="off"
-                                    required
-                                    disabled={busy || Boolean(secret)}
-                                />
-                            </label>
-                            <div className={styles.keyRowActions}>
-                                <Button
-                                    type="submit"
-                                    disabled={!canManage || busy || Boolean(secret) || !validLabel(createLabel)}
-                                >
-                                    Create key
-                                </Button>
-                                <Button
-                                    variant="secondary"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => setCreating(false)}
-                                >
-                                    Cancel
-                                </Button>
-                            </div>
-                        </form>
-                    )}
                     {credentials.length ? (
                         <ul className={styles.list}>
                             {credentials.map((key) => (
@@ -447,7 +400,6 @@ function KeyManagerCard({
                                                             onClick={() => {
                                                                 setRenameId(key.id);
                                                                 setRenameLabel(key.label);
-                                                                setCreating(false);
                                                             }}
                                                         >
                                                             ✎
@@ -463,7 +415,7 @@ function KeyManagerCard({
                                                     type="button"
                                                     variant="secondary"
                                                     disabled={!canManage || busy || Boolean(secret)}
-                                                    onClick={() => void perform('rotate', key.id)}
+                                                    onClick={() => openDialog('rotate', key.id)
                                                 >
                                                     Rotate
                                                 </Button>
@@ -471,7 +423,7 @@ function KeyManagerCard({
                                                     type="button"
                                                     variant="danger"
                                                     disabled={!canManage || busy || Boolean(secret)}
-                                                    onClick={() => void perform('revoke', key.id)}
+                                                    onClick={() => openDialog('revoke', key.id)
                                                 >
                                                     Revoke
                                                 </Button>
@@ -519,12 +471,85 @@ function KeyManagerCard({
                     {message}
                 </p>
             )}
-            {error && (
+            {error && !dialogAction && (
                 <p role="alert" className={styles.error}>
                     {error}
                 </p>
             )}
-            {pending && !secret && error && (
+            <ModalDialog
+                dialogRef={dialogRef}
+                className={styles.profileDialog}
+                labelledBy="api-key-operation-title"
+                title={
+                    dialogAction?.action === 'generate'
+                        ? 'Create API key'
+                        : dialogAction?.action === 'rotate' ? 'Rotate API key' : 'Revoke API key'
+                }
+                closeLabel="Close API key dialog"
+                dismissDisabled={busy}
+                onClose={() => {
+                    setDialogAction(null);
+                    setError(null);
+                }}
+            >
+                {dialogAction?.action === 'generate' ? (
+                    <form
+                        className={styles.keyCreateForm}
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void perform('generate');
+                        }}
+                    >
+                        <label className={styles.field}>
+                            Key name
+                            <input
+                                ref={createInputRef}
+                                value={createLabel}
+                                onChange={(event) => {
+                                    setCreateLabel(event.target.value);
+                                    if (pendingRef.current?.action === 'generate') pendingRef.current = null;
+                                }}
+                                maxLength={80}
+                                placeholder="e.g. Claude Code"
+                                autoComplete="off"
+                                required
+                                disabled={busy || Boolean(secret)}
+                            />
+                        </label>
+                        {error && <p role="alert" className={styles.error}>{error}</p>}
+                        <ModalActions>
+                            <Button type="button" variant="secondary" disabled={busy}
+                                onClick={() => dialogRef.current?.close()}>Cancel</Button>
+                            <Button type="submit" disabled={!canManage || busy || Boolean(secret) || !validLabel(createLabel)}>
+                                Create key
+                            </Button>
+                        </ModalActions>
+                    </form>
+                ) : dialogAction ? (
+                    <div className={styles.keyCreateForm}>
+                        <p className={styles.muted}>
+                            {dialogAction.action === 'rotate'
+                                ? 'Rotate "' +
+                                  (credentials.find((key) => key.id === dialogAction.credentialId)?.label ?? 'this API key') +
+                                  '"? The previous key and sessions will stop working immediately.'
+                                : 'Revoke "' +
+                                  (credentials.find((key) => key.id === dialogAction.credentialId)?.label ?? 'this API key') +
+                                  '"? Existing MCP connections and sessions using this key will stop working immediately.'}
+                        </p>
+                        {error && <p role="alert" className={styles.error}>{error}</p>}
+                        <ModalActions>
+                            <Button type="button" variant="secondary" disabled={busy}
+                                onClick={() => dialogRef.current?.close()}>Cancel</Button>
+                            <Button type="button" variant={dialogAction.action === 'revoke' ? 'danger' : 'primary'}
+                                disabled={!canManage || busy || Boolean(secret)}
+                                onClick={() => void perform(dialogAction.action, dialogAction.credentialId)}>
+                                {dialogAction.action === 'rotate' ? 'Rotate key' : 'Revoke key'}
+                            </Button>
+                        </ModalActions>
+                    </div>
+                ) : null}
+            </ModalDialog>
+            {pending && !secret && error && !dialogAction && (
                 <p className={styles.muted}>
                     Repeating the same action uses the same idempotency key and cannot create a second credential.
                 </p>

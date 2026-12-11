@@ -98,7 +98,9 @@ test(
         await confirmEmail(page);
         await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: siteOrigin });
         await page.getByRole('button', { name: 'Create', exact: true }).click();
-        await expect(page.getByRole('textbox', { name: 'Key name' })).toBeFocused();
+        const createDialog = page.getByRole('dialog', { name: 'Create API key' });
+        await expect(createDialog).toBeVisible();
+        await expect(createDialog.getByRole('textbox', { name: 'Key name' })).toBeFocused();
         await page.getByRole('textbox', { name: 'Key name' }).fill('Claude Code');
         await duplicateClick(page, 'Create key');
         await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
@@ -130,53 +132,19 @@ test(
     },
 );
 
-test('API key card transitions locally without authentication or account API calls', { tag: '@smoke' }, async ({ page }) => {
-    const accountRequests = [];
-    await page.route('**/api/account/**', async (route) => {
-        accountRequests.push(route.request().url());
-        await route.abort('blockedbyclient');
-    });
-
-    await page.goto('/api-key-preview?empty=1');
-    const card = page.getByRole('heading', { name: 'API Keys', exact: true }).locator('xpath=../..');
-    await expect(card.getByText('No credentials for this Iron Bro.')).toBeVisible();
-    await expect(card.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
-    await card.getByRole('button', { name: 'Unlock API key management' }).click();
-    await expect(card.getByRole('button', { name: 'Create', exact: true })).toBeEnabled();
-
-    await card.getByRole('button', { name: 'Create', exact: true }).click();
-    await expect(card.getByRole('textbox', { name: 'Key name' })).toBeFocused();
-    await card.getByRole('textbox', { name: 'Key name' }).fill('Local workstation');
-    await card.getByRole('button', { name: 'Create key' }).click();
-    await expect(card.getByRole('heading', { name: /New API key/ })).toBeVisible();
-    await expect(card.locator('code').filter({ hasText: /^ibak_[A-Za-z0-9_-]{43}$/ })).toHaveCount(1);
-    await expect(card.getByRole('button', { name: 'Create', exact: true })).toBeDisabled();
-    await card.getByRole('button', { name: 'I saved the key' }).click();
-    await expect(card.getByRole('heading', { name: /New API key/ })).toHaveCount(0);
-    await expect(card.getByText('Local workstation', { exact: true })).toBeVisible();
-
-    await card.getByRole('button', { name: 'Rename Local workstation' }).click();
-    await card.getByRole('textbox', { name: 'Key name' }).fill('Updated workstation');
-    await card.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(card.getByText('Updated workstation', { exact: true })).toBeVisible();
-
-    page.on('dialog', (dialog) => dialog.accept());
-    await card.getByRole('button', { name: 'Rotate', exact: true }).click();
-    await expect(card.getByRole('heading', { name: /New API key/ })).toBeVisible();
-    await expect(card.getByText('Revoked', { exact: true })).toHaveCount(1);
-    await card.getByRole('button', { name: 'I saved the key' }).click();
-    await expect(card.getByText('Updated workstation', { exact: true })).toHaveCount(2);
-    await card.getByRole('button', { name: 'Revoke', exact: true }).click();
-    await expect(card.getByText('Revoked', { exact: true })).toHaveCount(2);
-    expect(accountRequests).toEqual([]);
-});
-
 test('double Rotate and Revoke are serialized, old credential is deactivated once', async ({ page, request }) => {
     await ownerSession(page);
     await page.goto('/account/my-iron-bro');
     await confirmEmail(page);
-    page.on('dialog', (dialog) => dialog.accept());
-    await duplicateClick(page, 'Rotate');
+    await page.getByRole('button', { name: 'Rotate', exact: true }).click();
+    const rotateDialog = page.getByRole('dialog', { name: 'Rotate API key' });
+    await expect(rotateDialog).toBeVisible();
+    await expect(rotateDialog.getByText('Original key', { exact: false })).toBeVisible();
+    await rotateDialog.getByRole('button', { name: 'Cancel' }).click();
+    expect((await stats(request)).keyRequests).toHaveLength(0);
+    await page.getByRole('button', { name: 'Rotate', exact: true }).click();
+    await duplicateClick(page, 'Rotate key');
+    await expect(rotateDialog).not.toBeVisible();
     await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
     let snapshot = await stats(request);
     expect(snapshot.keyCreates).toBe(1);
@@ -185,7 +153,11 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
     expect(snapshot.keyRequests[0].action).toBe('rotate');
     await ack(page);
     await expect(page.getByRole('button', { name: 'Revoke' })).toHaveCount(1);
-    await duplicateClick(page, 'Revoke');
+    await page.getByRole('button', { name: 'Revoke', exact: true }).click();
+    const revokeDialog = page.getByRole('dialog', { name: 'Revoke API key' });
+    await expect(revokeDialog).toBeVisible();
+    await duplicateClick(page, 'Revoke key');
+    await expect(revokeDialog).not.toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'Credential revoked' })).toBeVisible();
     snapshot = await stats(request);
     expect(snapshot.revoked).toBe(2);
