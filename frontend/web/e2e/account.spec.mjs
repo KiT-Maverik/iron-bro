@@ -259,7 +259,12 @@ test('account email requires a separate superuser scope and verification at the 
     await expect(verify).toBeDisabled();
     await otp.fill('12345678');
     await verify.click();
-    await expect(page.getByRole('status').filter({ hasText: 'Account email updated' })).toBeVisible();
+    const toast = page.getByRole('status').filter({ hasText: 'Account email updated' });
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveAttribute('data-variant', 'success');
+    await expect(toast.locator('span')).toHaveText('Account email updated. Other owner sessions were revoked.');
+    await expect(toast.locator('span')).toHaveCSS('white-space', 'pre-line');
+    await expect(page.locator('section').filter({ has: email }).getByText('Account email updated.', { exact: false })).toHaveCount(0);
     await expect(email).toHaveValue('new-owner@example.com');
     await expect(email).toBeDisabled();
 });

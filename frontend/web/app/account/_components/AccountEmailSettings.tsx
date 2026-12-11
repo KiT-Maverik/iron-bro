@@ -6,6 +6,7 @@ import { useSuperuserAccess } from './useSuperuserAccess';
 import { useSuperuserStepUp } from './useSuperuserStepUp';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import { Button } from '../../_components/Button';
+import { Toast } from '../../_components/Toast';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import styles from '../account.module.css';
 
@@ -23,7 +24,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
     const [challenge, setChallenge] = useState<{ id: string; email: string } | null>(null);
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
+    const [successToast, setSuccessToast] = useState(0);
     const [error, setError] = useState<string | null>(null);
     useEffect(() => {
         setNextEmail(currentEmail);
@@ -52,7 +53,6 @@ export function AccountEmailSettings({ email }: { email: string }) {
         if (inFlight.current || !unlocked) return;
         setChallenge(null);
         setCode('');
-        setMessage(null);
         setError(null);
     }
 
@@ -61,7 +61,6 @@ export function AccountEmailSettings({ email }: { email: string }) {
         inFlight.current = true;
         setBusy(true);
         setError(null);
-        setMessage(null);
         try {
             if (preview) {
                 await new Promise<void>((resolve) => setTimeout(resolve, 350));
@@ -70,7 +69,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
                     setPreviewUnlocked(false);
                     setChallenge(null);
                     setCode('');
-                    setMessage('Account email updated. Other owner sessions were revoked.');
+                    setSuccessToast((key) => key + 1);
                 } else {
                     setChallenge({ id: 'ui-preview', email: normalized });
                 }
@@ -97,7 +96,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
             if (challenge) {
                 setChallenge(null);
                 setCode('');
-                setMessage('Account email updated. Other owner sessions were revoked.');
+                setSuccessToast((key) => key + 1);
                 // The update has committed; a failed access refresh must not report failure.
                 await refreshAccess().catch(() => undefined);
                 router.refresh();
@@ -116,6 +115,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
     }
 
     return (
+        <>
         <section className={styles.panel}>
             <form className={styles.securityForm} onSubmit={(event) => {
                 event.preventDefault();
@@ -128,7 +128,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
                             !unlocked && (
                                 <Button variant="secondary" type="button" disabled={busy}
                                     aria-label="Unlock change account email"
-                                    onClick={() => { setPreviewUnlocked(true); setMessage(null); setError(null); }}>
+                                    onClick={() => { setPreviewUnlocked(true); setError(null); }}>
                                     Unlock
                                 </Button>
                             )
@@ -192,8 +192,14 @@ export function AccountEmailSettings({ email }: { email: string }) {
                     </div>
                 </div>
             </form>
-            {message && <p role="status" className={styles.success}>{message}</p>}
             {error && <p role="alert" className={styles.error}>{error}</p>}
         </section>
+        {successToast > 0 && (
+            <Toast
+                key={successToast}
+                message={'Account email updated.\nOther owner sessions were revoked.'}
+            />
+        )}
+        </>
     );
 }
