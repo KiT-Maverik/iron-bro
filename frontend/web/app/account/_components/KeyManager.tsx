@@ -452,7 +452,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                         <ModalActions>
                             <Button type="button" variant="secondary" disabled={busy}
                                 onClick={() => dialogRef.current?.close()}>Cancel</Button>
-                            <Button type="submit" loading={busy} disabled={(!canManage && pendingRef.current?.action !== 'generate') || busy ||
+                            <Button type="submit" loading={busy} disabled={(!canManage && pending?.action !== 'generate') || busy ||
                                     Boolean(secret) || !validLabel(createLabel)}>
                                 Create
                             </Button>
@@ -471,8 +471,8 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                 onClick={() => dialogRef.current?.close()}>Cancel</Button>
                             <Button type="button" variant={dialogAction.action === 'revoke' ? 'danger' : 'primary'}
                                 loading={busy}
-                                disabled={(!canManage && (pendingRef.current?.action !== dialogAction.action ||
-                                    pendingRef.current?.credentialId !== dialogAction.credentialId)) || busy || Boolean(secret)}
+                                disabled={(!canManage && (pending?.action !== dialogAction.action ||
+                                    pending?.credentialId !== dialogAction.credentialId)) || busy || Boolean(secret)}
                                 onClick={() => void perform(dialogAction.action, dialogAction.credentialId)}>
                                 {dialogAction.action === 'rotate' ? 'Rotate' : 'Revoke'}
                             </Button>
