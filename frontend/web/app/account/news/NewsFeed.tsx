@@ -182,8 +182,8 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
 
     // A tab's applied query is lazy-loaded only once. Toggling draft controls does not fetch.
     useEffect(() => {
-        if (current === undefined) void loadBatch(selection, null, false);
-    }, [key, current, loadBatch]);
+        if (current === undefined) void loadBatch({ view, ...appliedByView[view] }, null, false);
+    }, [key, current, view, appliedByView, loadBatch]);
 
     const acknowledge = useCallback(async (lastSeenNewsId: number) => {
         if (lastSeenNewsId <= acknowledgedId.current || lastSeenNewsId <= 0) return;
