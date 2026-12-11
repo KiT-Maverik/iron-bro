@@ -18,7 +18,8 @@ test('get_news requires trusted service authentication', async () => {
 });
 test('get_news rejects caller-controlled identity and arbitrary options before touching DB', async () => {
     for (const input of [{ userId }, { afterNewsId: 25 }, { limit: 200 }]) {
-        const response = await supertest(createApp()).post(mcpApiRoutes.getNews)
+        const response = await supertest(createApp())
+            .post(mcpApiRoutes.getNews)
             .set('x-ironbro-internal-key', key)
             .set('x-ironbro-user-id', userId)
             .send(input);

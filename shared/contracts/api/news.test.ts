@@ -8,15 +8,23 @@ const item = { id: 1, title: 'Hello Iron Bro', description: 'A brief update', cr
 
 test('news is concise and strictly validated across human and MCP boundaries', () => {
     assert.ok(NewsItem_Schema.safeParse(item).success);
-    assert.ok(NewsItem_Schema.safeParse({ ...item, title: 't'.repeat(newsConstraints.title.maxLength + 1) }).success === false);
-    assert.ok(NewsItem_Schema.safeParse({ ...item, description: 'd'.repeat(newsConstraints.description.maxLength + 1) }).success === false);
+    assert.ok(
+        NewsItem_Schema.safeParse({ ...item, title: 't'.repeat(newsConstraints.title.maxLength + 1) }).success ===
+            false,
+    );
+    assert.ok(
+        NewsItem_Schema.safeParse({ ...item, description: 'd'.repeat(newsConstraints.description.maxLength + 1) })
+            .success === false,
+    );
     assert.ok(NewsItem_Schema.safeParse({ ...item, title: '' }).success === false);
     assert.ok(NewsItem_Schema.safeParse({ ...item, id: Number.MAX_SAFE_INTEGER + 2 }).success === false);
     assert.ok(NewsItem_Schema.safeParse({ ...item, credential: 'must never leak' }).success === false);
 });
 test('human news pages and status have strict bounded envelopes', () => {
     assert.ok(NewsList_Schema.safeParse({ news: [item], nextCursor: null, latestNewsId: 1 }).success);
-    assert.ok(NewsList_Schema.safeParse({ news: Array(21).fill(item), nextCursor: null, latestNewsId: 1 }).success === false);
+    assert.ok(
+        NewsList_Schema.safeParse({ news: Array(21).fill(item), nextCursor: null, latestNewsId: 1 }).success === false,
+    );
     assert.ok(NewsStatus_Schema.safeParse({ hasUnread: false }).success);
     assert.ok(NewsStatus_Schema.safeParse({ hasUnread: false, email: 'private' }).success === false);
     assert.ok(NewsSeen_Request_Schema.safeParse({ lastSeenNewsId: -1 }).success === false);

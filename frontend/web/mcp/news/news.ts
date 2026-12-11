@@ -13,11 +13,15 @@ export async function handleGetNews(_input: Record<string, never> = {}, ctx?: Mc
 
 export function registerGetNews(server: McpServer): void {
     const tool = MCP_TOOL_DEFINITIONS.get_news;
-    server.registerTool(tool.name, {
-        title: tool.title,
-        description: tool.description,
-        inputSchema: tool.inputSchema,
-        outputSchema: tool.outputSchema,
-        annotations: tool.annotations,
-    }, (input, ctx) => handleGetNews(input, ctx));
+    server.registerTool(
+        tool.name,
+        {
+            title: tool.title,
+            description: tool.description,
+            inputSchema: tool.inputSchema,
+            outputSchema: tool.outputSchema,
+            annotations: tool.annotations,
+        },
+        (input, ctx) => handleGetNews(input, ctx),
+    );
 }

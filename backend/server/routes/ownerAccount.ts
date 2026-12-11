@@ -103,7 +103,10 @@ ownerAccountRouter.get(
 ownerAccountRouter.get(
     '/api/web/owner/news',
     endpoint(async (req) => {
-        const params = z.object({ cursor: z.coerce.number().int().positive().safe().optional() }).strict().parse(req.query);
+        const params = z
+            .object({ cursor: z.coerce.number().int().positive().safe().optional() })
+            .strict()
+            .parse(req.query);
         return listOwnerNews(owner(req), params.cursor);
     }),
 );

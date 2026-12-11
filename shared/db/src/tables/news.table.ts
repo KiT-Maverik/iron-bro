@@ -12,8 +12,14 @@ export const News_Table = pgTable(
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (table) => [
-        check('news_title_length', sql`length(btrim(${table.title})) BETWEEN ${sql.raw(String(newsConstraints.title.minLength))} AND ${sql.raw(String(newsConstraints.title.maxLength))}`),
-        check('news_description_length', sql`length(btrim(${table.description})) BETWEEN ${sql.raw(String(newsConstraints.description.minLength))} AND ${sql.raw(String(newsConstraints.description.maxLength))}`),
+        check(
+            'news_title_length',
+            sql`length(btrim(${table.title})) BETWEEN ${sql.raw(String(newsConstraints.title.minLength))} AND ${sql.raw(String(newsConstraints.title.maxLength))}`,
+        ),
+        check(
+            'news_description_length',
+            sql`length(btrim(${table.description})) BETWEEN ${sql.raw(String(newsConstraints.description.minLength))} AND ${sql.raw(String(newsConstraints.description.maxLength))}`,
+        ),
     ],
 );
 export type News_Select = typeof News_Table.$inferSelect;

@@ -34,7 +34,11 @@ export function SidebarCardLink({
     return (
         <Link href={href} className={styles.navLink} aria-current={active ? 'page' : undefined}>
             {children}
-            {notification && <span className={styles.navNotification}><GreenDot /></span>}
+            {notification && (
+                <span className={styles.navNotification}>
+                    <GreenDot />
+                </span>
+            )}
         </Link>
     );
 }

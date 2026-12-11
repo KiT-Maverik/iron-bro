@@ -16,10 +16,16 @@ export function NewsSeen({ latestNewsId }: { latestNewsId: number }) {
             headers: { 'content-type': 'application/x-www-form-urlencoded' },
             body: form.toString(),
             cache: 'no-store',
-        }).then(async (response) => {
-            if (response.ok && active) await queryClient.invalidateQueries({ queryKey: newsStatusQueryKey });
-        }).catch(() => { /* Retain the unread indicator if acknowledgement failed. */ });
-        return () => { active = false; };
+        })
+            .then(async (response) => {
+                if (response.ok && active) await queryClient.invalidateQueries({ queryKey: newsStatusQueryKey });
+            })
+            .catch(() => {
+                /* Retain the unread indicator if acknowledgement failed. */
+            });
+        return () => {
+            active = false;
+        };
     }, [latestNewsId, queryClient]);
     return null;
 }

@@ -63,12 +63,19 @@ export function AccountNav() {
                                 My Account
                                 <GreenDot visible={elevated} />
                             </span>
-                        ) : group.heading}
+                        ) : (
+                            group.heading
+                        )}
                     </SidebarCardHeading>
                     <SidebarCardDivider />
                     <nav className={styles.links} aria-label={group.heading}>
                         {group.links.map(([href, label]) => (
-                            <SidebarCardLink key={href} href={href} active={isActive(path, href)} notification={href === '/account/news' && Boolean(newsStatus?.hasUnread)}>
+                            <SidebarCardLink
+                                key={href}
+                                href={href}
+                                active={isActive(path, href)}
+                                notification={href === '/account/news' && Boolean(newsStatus?.hasUnread)}
+                            >
                                 {label}
                             </SidebarCardLink>
                         ))}
