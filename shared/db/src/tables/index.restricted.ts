@@ -58,6 +58,7 @@ export {
     RegistrationActions_Table,
 } from './registrationDraft.table';
 export {
+    OwnerSuperuserScope_Enum,
     MeatbagPasswords_Table,
     MeatbagSessions_Table,
     MeatbagLoginOtps_Table,
