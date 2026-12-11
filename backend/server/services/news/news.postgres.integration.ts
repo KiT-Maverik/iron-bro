@@ -63,17 +63,25 @@ test('real PostgreSQL: independent human/agent cursors, durable batches, paginat
     assert.equal(firstPage.news.length, newsConstraints.pageSize);
     assert.equal(firstPage.news[0]!.id, ids[25]);
     assert.equal(firstPage.news[0]!.category, 'mcp');
-    assert.equal(firstPage.nextCursor, ids[16], 'archive uses a descending keyset');
-    const secondPage = await listOwnerNews(a.ownerId, firstPage.nextCursor!);
+    assert.equal(firstPage.nextCursor, null, 'Archive does not expose a continuation cursor');
+    assert.equal(firstPage.totalCount, 26);
+    assert.equal(firstPage.page, 1);
+    const secondPage = await listOwnerNews(a.ownerId, undefined, { view: 'archive', page: 2 });
     assert.deepEqual(secondPage.news.map((row) => row.id), [...ids.slice(6, 16)].reverse());
-    assert.equal(secondPage.nextCursor, ids[6]);
-    const thirdPage = await listOwnerNews(a.ownerId, secondPage.nextCursor!);
+    assert.equal(secondPage.totalCount, 26);
+    assert.equal(secondPage.page, 2);
+    const thirdPage = await listOwnerNews(a.ownerId, undefined, { view: 'archive', page: 3 });
     assert.deepEqual(thirdPage.news.map((row) => row.id), [...ids.slice(0, 6)].reverse());
-    assert.equal(thirdPage.nextCursor, null);
+    assert.equal(thirdPage.page, 3);
+    const beyondLast = await listOwnerNews(a.ownerId, undefined, { view: 'archive', page: 4 });
+    assert.deepEqual(beyondLast.news, []);
+    assert.equal(beyondLast.totalCount, 26);
 
     const newFirst = await listOwnerNews(a.ownerId, undefined, { view: 'new' });
     assert.deepEqual(newFirst.news.map((row) => row.id), ids.slice(0, 10));
     assert.equal(newFirst.nextCursor, ids[9], 'New loads oldest unread first to preserve the watermark');
+    assert.equal(newFirst.totalCount, null);
+    assert.equal(newFirst.page, null);
     const newSecond = await listOwnerNews(a.ownerId, newFirst.nextCursor!, { view: 'new' });
     assert.deepEqual(newSecond.news.map((row) => row.id), ids.slice(10, 20));
     assert.equal(newSecond.nextCursor, ids[19]);
@@ -90,13 +98,19 @@ test('real PostgreSQL: independent human/agent cursors, durable batches, paginat
     assert.deepEqual(newestFirst.news.map((row) => row.id), [...ids.slice(16, 26)].reverse());
     const oldestPublished = await listOwnerNews(a.ownerId, undefined, { view: 'archive', sort: 'asc' });
     assert.deepEqual(oldestPublished.news.map((row) => row.id), ids.slice(0, 10));
-    assert.deepEqual((await listOwnerNews(a.ownerId, oldestPublished.nextCursor!, { view: 'archive', sort: 'asc' }))
+    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { view: 'archive', sort: 'asc', page: 2 }))
         .news.map((row) => row.id), ids.slice(10, 20));
 
     const mcpOnly = await listOwnerNews(a.ownerId, undefined, { category: 'mcp', q: 'NEWS', sort: 'desc' });
     assert.deepEqual(mcpOnly.news.map((row) => row.id), [...ids.slice(16, 26)].reverse(),
-        'category and title search are combined with cursor-safe ordering');
-    assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { category: 'updates' })).news, []);
+        'category and title search are combined with Archive pagination');
+    assert.equal(mcpOnly.totalCount, 26);
+    const filteredSecond = await listOwnerNews(a.ownerId, undefined, { category: 'mcp', q: 'NEWS', sort: 'desc', page: 2 });
+    assert.deepEqual(filteredSecond.news.map((row) => row.id), [...ids.slice(6, 16)].reverse());
+    assert.equal(filteredSecond.totalCount, 26);
+    const emptyCategory = await listOwnerNews(a.ownerId, undefined, { category: 'updates' });
+    assert.deepEqual(emptyCategory.news, []);
+    assert.equal(emptyCategory.totalCount, 0);
     assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { q: 'Bounded' })).news, [],
         'search is intentionally title-only, not description');
     assert.deepEqual((await listOwnerNews(a.ownerId, undefined, { q: 'missing' })).news, []);

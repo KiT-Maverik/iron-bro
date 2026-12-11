@@ -41,8 +41,10 @@ Run `npm run -w @iron-bro/db db:verify` after migrating.
 News is fetched in chronological batches of up to ten by MCP. In the browser, the **New** tab
 returns up to ten unread items oldest-first; as each batch is displayed its highest ID is
 acknowledged, and the items remain visible in browser memory until refresh. **See next**
-appends the next batch. **Archive** returns all articles newest-first, up to ten at a time,
-and also uses See next. Both use cursor keysets without offset scans, and require no
+appends the next batch. **Archive** is a numbered, counted paginated list: it
+fetches 10 filtered entries per page, reports the total matching count, and offers
+Previous / numbered pages / Next when there are multiple pages. New uses a keyset
+cursor, while Archive uses validated bounded page offsets. Neither requires
 per-item read receipts.
 
 Re-run `migrateNews.sql` after updating from the first News version: it is additive and
@@ -55,12 +57,13 @@ at-most-once delivery cursors, not per-message acknowledgements.
 The page controls are Category (all or one editorial category), publish-date order
 (Oldest first / Newest first) and a title-only search (up to 80 letters/combining marks
 and spaces). Choosing controls does not send requests. **Search** applies the draft
-selection, resets its keyset cursor and replaces the visible results only after the
-response succeeds; the previous cards remain visible during loading or failure.
+selection, resets the New cursor or Archive page to 1, and replaces the visible
+results only after the response succeeds; the previous cards remain visible during
+loading or failure.
 Previously fetched selections are cached for the lifetime of the page.
 
 The button is disabled when there are no unapplied changes. On New, automatic
 acknowledgements only occur for an unfiltered Oldest first sequence, since the
 single human watermark cannot represent gaps introduced by search or categories.
-Archive never changes the human watermark. A tab with fewer than 11 matching
-rows has no **See next** button: it is shown only when more than 10 rows match.
+Archive never changes the human watermark. **See next** only applies to New.
+Archive's numbered pagination is hidden when the filtered result count is 10 or fewer.

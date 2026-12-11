@@ -34,10 +34,12 @@ test('news is concise and strictly validated across human and MCP boundaries', (
     assert.ok(NewsItem_Schema.safeParse({ ...item, credential: 'must never leak' }).success === false);
 });
 test('human news pages and status have strict bounded envelopes', () => {
-    assert.ok(NewsList_Schema.safeParse({ news: [item], nextCursor: null, latestNewsId: 1 }).success);
+    assert.ok(NewsList_Schema.safeParse({ news: [item], nextCursor: null, latestNewsId: 1, totalCount: 1, page: 1 }).success);
     assert.ok(
-        NewsList_Schema.safeParse({ news: Array(newsConstraints.pageSize + 1).fill(item), nextCursor: null, latestNewsId: 1 }).success === false,
+        NewsList_Schema.safeParse({ news: Array(newsConstraints.pageSize + 1).fill(item), nextCursor: null, latestNewsId: 1, totalCount: 12, page: 1 }).success === false,
     );
+    assert.ok(NewsList_Schema.safeParse({ news: [item], nextCursor: null, latestNewsId: 1, totalCount: null, page: null }).success);
+    assert.ok(!NewsList_Schema.safeParse({ news: [item], nextCursor: null, latestNewsId: 1 }).success);
     assert.ok(NewsStatus_Schema.safeParse({ hasUnread: false }).success);
     assert.ok(NewsStatus_Schema.safeParse({ hasUnread: false, email: 'private' }).success === false);
     assert.ok(NewsSeen_Request_Schema.safeParse({ lastSeenNewsId: -1 }).success === false);
@@ -60,4 +62,7 @@ test('search input rejects SQL metacharacters and allows real language titles', 
     assert.ok(NewsListQuery_Schema.safeParse({ view: 'new', category: 'mcp', q: 'Updates', sort: 'desc' }).success);
     assert.ok(!NewsListQuery_Schema.safeParse({ sort: 'random' }).success);
     assert.ok(!NewsListQuery_Schema.safeParse({ q: '%News%' }).success);
+    assert.ok(NewsListQuery_Schema.safeParse({ view: 'archive', page: 2, sort: 'desc' }).success);
+    assert.ok(!NewsListQuery_Schema.safeParse({ view: 'archive', page: 0 }).success);
+    assert.ok(!NewsListQuery_Schema.safeParse({ view: 'archive', page: 100001 }).success);
 });

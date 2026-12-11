@@ -28,7 +28,7 @@ const seen = (value: string, headers: Record<string, string> = {}) =>
 
 test('human news BFF rejects anonymous/agent-only and malformed cursor without reaching backend', async () => {
     assert.equal((await handleAccountRead(read('news', '', ''), context('news'), deps(never))).status, 401);
-    for (const suffix of ['?cursor=abc', '?cursor=-4', '?cursor=1%5C%5Cd', '?foo=bar', '?cursor=9007199254740993', '?view=other', '?cursor=5&view=other', '?q=%27%20OR%201%3D1%20--', '?q=%25', '?q=%F0%9F%A4%96', '?sort=random', '?category=admin']) {
+    for (const suffix of ['?cursor=abc', '?cursor=-4', '?cursor=1%5C%5Cd', '?foo=bar', '?cursor=9007199254740993', '?view=other', '?cursor=5', '?view=new&page=2', '?page=0', '?page=-1', '?page=100001', '?page=foo', '?cursor=5&view=archive', '?q=%27%20OR%201%3D1%20--', '?q=%25', '?q=%F0%9F%A4%96', '?sort=random', '?category=admin']) {
         assert.equal((await handleAccountRead(read('news', suffix), context('news'), deps(never))).status, 400);
     }
     assert.equal(
@@ -42,18 +42,18 @@ test('human news BFF forwards only scoped requests and validates output', async 
         assert.equal(token, owner);
         calls.push(path);
         return Response.json(
-            path.endsWith('news-status') ? { hasUnread: true } : { news: [item], nextCursor: null, latestNewsId: 8 },
+            path.endsWith('news-status') ? { hasUnread: true } : { news: [item], nextCursor: null, latestNewsId: 8, totalCount: 1, page: 1 },
         );
     };
     const latest = await handleAccountRead(read('news'), context('news'), deps(backend));
     assert.equal(latest.status, 200);
     assert.equal(latest.headers.get('cache-control'), 'private, no-store');
     assert.deepEqual((await latest.json()).news, [item]);
-    assert.equal((await handleAccountRead(read('news', '?cursor=17'), context('news'), deps(backend))).status, 200);
+    assert.equal((await handleAccountRead(read('news', '?page=2'), context('news'), deps(backend))).status, 200);
     assert.equal((await handleAccountRead(read('news', '?view=new&cursor=8'), context('news'), deps(backend))).status, 200);
-    assert.equal((await handleAccountRead(read('news', '?view=archive&category=mcp&q=Updates&sort=asc&cursor=8'), context('news'), deps(backend))).status, 200);
+    assert.equal((await handleAccountRead(read('news', '?view=archive&category=mcp&q=Updates&sort=asc&page=2'), context('news'), deps(backend))).status, 200);
     assert.equal((await handleAccountRead(read('news-status'), context('news-status'), deps(backend))).status, 200);
-    assert.deepEqual(calls, ['/api/web/owner/news', '/api/web/owner/news?cursor=17', '/api/web/owner/news?view=new&cursor=8', '/api/web/owner/news?view=archive&category=mcp&q=Updates&sort=asc&cursor=8', '/api/web/owner/news-status']);
+    assert.deepEqual(calls, ['/api/web/owner/news', '/api/web/owner/news?page=2', '/api/web/owner/news?view=new&cursor=8', '/api/web/owner/news?view=archive&category=mcp&q=Updates&sort=asc&page=2', '/api/web/owner/news-status']);
 });
 test('human acknowledgement requires same Origin and monotonically bounded numeric input', async () => {
     assert.equal((await handleNewsSeen(seen('8', { origin: 'https://evil.example' }), deps(never))).status, 403);
