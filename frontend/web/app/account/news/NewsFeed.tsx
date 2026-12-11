@@ -234,11 +234,6 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
         }
     }, []);
 
-    // A tab's applied query is lazy-loaded only once. Toggling draft controls does not fetch.
-    useEffect(() => {
-        if (current === undefined) void loadBatch({ view, ...appliedByView[view], ...(view === 'archive' ? { page: archivePage } : {}) }, null, false);
-    }, [key, current, view, archivePage, appliedByView, loadBatch]);
-
     const acknowledge = useCallback(async (lastSeenNewsId: number) => {
         if (lastSeenNewsId <= acknowledgedId.current || lastSeenNewsId <= 0) return;
         latestAcknowledgement.current = Math.max(latestAcknowledgement.current, lastSeenNewsId);
@@ -306,7 +301,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
     }
 
     async function changeArchivePage(nextPage: number) {
-        if (pagePending || view !== 'archive' || nextPage === archivePage || nextPage < 1) return;
+        if (pagePending || applying || view !== 'archive' || nextPage === archivePage || nextPage < 1) return;
         const target: Selection = { view: 'archive', ...appliedByView.archive, page: nextPage };
         const targetKey = selectionKey(target);
         setSearchError(false);
@@ -334,6 +329,17 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
         } finally {
             setPagePending(false);
         }
+    }
+
+    function changeView(nextView: View) {
+        setView(nextView);
+        setSearchError(false);
+        const target: Selection = {
+            view: nextView,
+            ...appliedByView[nextView],
+            ...(nextView === 'archive' ? { page: archivePage } : {}),
+        };
+        if (!feeds[selectionKey(target)]) void loadBatch(target, null, false);
     }
 
     const waitingForFirstBatch = current === undefined || (current.loading && current.items.length === 0);
@@ -401,7 +407,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
             )}
             <TabPanel<View>
                 value={view}
-                onChange={(next) => { setView(next); setSearchError(false); }}
+                onChange={changeView}
                 ariaLabel="News sections"
                 id="account-news-tabs"
                 panelId="account-news-tab-content"
@@ -472,7 +478,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                     <NewsPagination
                         page={archivePage}
                         totalCount={current.totalCount}
-                        pending={pagePending}
+                        pending={pagePending || applying}
                         onPageChange={(number) => { void changeArchivePage(number); }}
                     />
                 )}
