@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import express from 'express';
 import supertest from 'supertest';
-import { eq } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 import {
     ContributionRestrictions_Table, Ironbros_Table, Meatbags_Table, MeatbagSessions_Table, Users_Table,
     MeatbagAuthRates_Table, RewardTasks_Table, TaskCompletions_Table, RewardCoupons_Table,
@@ -121,6 +121,23 @@ test('concurrent owner task submissions serialize, and only one approval creates
     await assert.rejects(reviewRewardSubmission(admin, submission.id, 'approved'), fails('SUBMISSION_UNAVAILABLE'));
     assert.equal((await getRewardDashboard(other)).tasks.find((v) => v.id === taskId), undefined);
     assert.equal((await getRewardDashboard(other)).coupons.length, 1);
+});
+
+test('rejected task submissions are limited to ten per rolling 24 hours, without granting coupons', async () => {
+    const spamOwner = await makeOwner();
+    for (let i = 0; i < 10; i += 1) {
+        const submitted = await submitRewardTask(spamOwner.owner, taskId, 'https://example.test/post-' + i);
+        const rejected = await reviewRewardSubmission(admin, submitted.submissionId, 'rejected');
+        assert.equal(rejected.couponId, null);
+    }
+    await assert.rejects(
+        submitRewardTask(spamOwner.owner, taskId, 'https://example.test/again'),
+        fails('TASK_RATE_LIMITED'),
+    );
+    const [entries] = await db.select({ total: count() }).from(TaskCompletions_Table)
+        .where(eq(TaskCompletions_Table.meatbagId, spamOwner.owner));
+    assert.equal(entries.total, 10);
+    assert.equal((await getRewardDashboard(spamOwner.owner)).coupons.length, 0);
 });
 
 test('single-use code limits withstand parallel redemptions and never leak code from administrative reads', async () => {

@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, asc, count, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, isNotNull, isNull, sql } from 'drizzle-orm';
 import {
     ContributionRestrictions_Table,
     Ironbros_Table,
@@ -18,6 +18,8 @@ import { McpHttpError } from '../mcp/mcp.errors.js';
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type RewardType = 'restore_high_ground';
+/** Abuse boundary for manual task verification, independent of task cooldowns. */
+export const MAX_TASK_SUBMISSIONS_PER_DAY = 10;
 const invalid = (code: string, message: string, status = 409) => new McpHttpError(status, code, message);
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 const iso = (v: Date | null | undefined) => v?.toISOString() ?? null;
@@ -96,6 +98,18 @@ export async function submitRewardTask(owner: string, taskId: string, proof: str
         throw invalid('PROOF_REQUIRED', 'Provide a post URL, profile URL or account handle', 400);
     return db.transaction(async (tx) => {
         await lockMeatbag(tx, owner);
+        // The Meatbag row serializes requests across backend replicas. Count even
+        // rejected submissions so repeatedly re-submitting cannot flood moderation.
+        const now = new Date();
+        const [daily] = await tx
+            .select({ total: count() })
+            .from(TaskCompletions_Table)
+            .where(and(
+                eq(TaskCompletions_Table.meatbagId, owner),
+                gte(TaskCompletions_Table.submittedAt, new Date(now.getTime() - 86_400_000)),
+            ));
+        if (daily.total >= MAX_TASK_SUBMISSIONS_PER_DAY)
+            throw invalid('TASK_RATE_LIMITED', 'Maximum 10 task submissions per rolling 24 hours', 429);
         const [task] = await tx
             .select()
             .from(RewardTasks_Table)
