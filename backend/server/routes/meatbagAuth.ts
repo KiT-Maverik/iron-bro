@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
 import { ownerSuperuserScopes } from '@iron-bro/db/safe';
 import {
     beginEmailLogin,
@@ -30,8 +31,8 @@ const email = z
     .transform((s) => s.trim().toLowerCase());
 const bodyEmail = z.object({ email }).strict();
 const bodyOtp = z.object({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
-const bodyPassword = z.object({ email, password: z.string().min(1).max(256) }).strict();
-const newPassword = z.object({ oldPassword: z.string().max(256), password: z.string().min(12).max(256) }).strict();
+const bodyPassword = z.object({ email, password: z.string().min(1).max(password_Constraints.maxLength) }).strict();
+const newPassword = z.object({ oldPassword: z.string().max(password_Constraints.maxLength), password: z.string().max(password_Constraints.maxLength).refine(isValidNewPassword) }).strict();
 const accountEmail = z.email().max(254).transform((value) => value.trim().toLowerCase());
 const emailChangeStart = z.object({ email: accountEmail }).strict();
 const emailChangeComplete = emailChangeStart.extend({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();

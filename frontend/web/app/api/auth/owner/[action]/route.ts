@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
 import { ownerSuperuserScopes } from '@iron-bro/db/safe';
 import {
     OWNER_COOKIE,
@@ -14,7 +15,7 @@ import {
 
 export const runtime = 'nodejs';
 const challenge = z.object({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
-const passwordChange = z.object({ oldPassword: z.string().max(256), password: z.string().min(12).max(256) }).strict();
+const passwordChange = z.object({ oldPassword: z.string().max(password_Constraints.maxLength), password: z.string().max(password_Constraints.maxLength).refine(isValidNewPassword) }).strict();
 const emailAddress = z.email().max(254).transform((value) => value.trim().toLowerCase());
 const emailStart = z.object({ email: emailAddress }).strict();
 const emailComplete = emailStart.extend({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();

@@ -127,7 +127,13 @@ test('web signup, OTP, X link stripping, password manager DOM and one-time key d
     await expect(password).toHaveAttribute('autocomplete', 'new-password');
     // Both elements reside in the SAME actual HTML form for Chromium password managers.
     expect(await verifiedEmail.evaluate((el) => el.form === document.querySelector('#new-password')?.form)).toBe(true);
+    const checklist = page.getByRole('list', { name: 'Password requirements' });
+    await expect(checklist.getByRole('listitem')).toHaveCount(6);
+    await password.fill('lowercase1234!');
+    await page.locator('input#confirm-password').fill('lowercase1234!');
+    await expect(page.getByRole('button', { name: 'Activate and reveal API key' })).toBeDisabled();
     await password.fill('CorrectLongPassword$12345');
+    await expect(checklist.locator('[data-valid="true"]')).toHaveCount(6);
     await page.locator('input#confirm-password').fill('CorrectLongPassword$12345');
     const continuationUrl = page.url();
     const activationResponse = page.waitForResponse(

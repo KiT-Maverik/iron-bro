@@ -177,7 +177,10 @@ test('password can be set and changed using the old password, but never removed'
     await expect(page.getByRole('button', { name: 'Remove password' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
     await confirmEmail(page, ['password:change']);
+    const checklist = page.getByRole('list', { name: 'Password requirements' });
+    await expect(checklist.getByRole('listitem')).toHaveCount(6);
     await page.getByLabel('New password', { exact: true }).fill('A sufficiently long password 2026!');
+    await expect(checklist.locator('[data-valid="true"]')).toHaveCount(6);
     await page.getByLabel('Confirm new password').fill('A different password 2026!');
     await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
     await expect(page.getByText('Passwords do not match.')).toBeVisible();
@@ -467,7 +470,7 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await modal.getByRole('button', { name: 'Cancel' }).click();
 
     await page.goto('/account/security');
-    await expect(page.getByRole('button', { name: 'Save password' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
     await page.getByRole('button', { name: 'Unlock password changes' }).click();
     await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
@@ -475,7 +478,7 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
     await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
-    await expect(page.getByRole('button', { name: 'Save password' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Unlock password changes' })).toHaveCount(0);
 });
 
