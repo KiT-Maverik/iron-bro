@@ -184,8 +184,8 @@ if psql "$database_url" -X -v ON_ERROR_STOP=1 -c "UPDATE signal_sets SET type='b
     exit 1
 fi
 
-# Confirm the DB guard protects private ownership and prevents silent revocation of
-# public Community sets referenced by a different owner's Review Profile.
+# Database ownership checks prevent cross-owner private links. A public
+# subscription must NOT prevent the creator from privatizing or deleting a Set.
 if psql "$database_url" -X -v ON_ERROR_STOP=1 -c "
 INSERT INTO review_profile_sets(review_profile_id,user_id,set_id)
 VALUES ('14141414-1414-4414-8414-141414141414',
@@ -194,23 +194,39 @@ VALUES ('14141414-1414-4414-8414-141414141414',
     echo "FAIL: cross-owner private profile link was accepted" >&2
     exit 1
 fi
+
 psql "$database_url" -X -v ON_ERROR_STOP=1 <<'SQL'
-INSERT INTO signal_sets (id,slug,owner_user_id,type,visibility,name)
-VALUES ('15151515-1515-4515-8515-151515151515','owned-public-review-bridge',
-        '11111111-1111-4111-8111-111111111111','community','public','Cross-owner saved public set');
-INSERT INTO review_profile_sets (review_profile_id,user_id,set_id)
-VALUES ('14141414-1414-4414-8414-141414141414',
-        '22222222-2222-4222-8222-222222222222',
-        '15151515-1515-4515-8515-151515151515');
-SQL
-if psql "$database_url" -X -v ON_ERROR_STOP=1 -c "
+INSERT INTO signal_sets (id,slug,owner_user_id,type,visibility,name) VALUES
+ ('15151515-1515-4515-8515-151515151515','owned-public-review-bridge',
+  '11111111-1111-4111-8111-111111111111','community','public','Cross-owner saved public set'),
+ ('16161616-1616-4616-8616-161616161616','owned-public-delete-bridge',
+  '11111111-1111-4111-8111-111111111111','community','public','Public set to delete');
+INSERT INTO review_profile_sets (review_profile_id,user_id,set_id) VALUES
+ ('14141414-1414-4414-8414-141414141414', '22222222-2222-4222-8222-222222222222',
+  '15151515-1515-4515-8515-151515151515'),
+ ('14141414-1414-4414-8414-141414141414', '22222222-2222-4222-8222-222222222222',
+  '16161616-1616-4616-8616-161616161616');
+
+-- A third-party subscription must never hold a creator's Set hostage.
 UPDATE signal_sets SET visibility='private'
-WHERE id='15151515-1515-4515-8515-151515151515'" > /dev/null 2>&1; then
-    echo "FAIL: public-to-private transition broke another owner's linked profile" >&2
-    exit 1
-fi
-psql "$database_url" -X -v ON_ERROR_STOP=1 <<'SQL'
-DELETE FROM review_profile_sets WHERE set_id='15151515-1515-4515-8515-151515151515';
-UPDATE signal_sets SET visibility='private' WHERE id='15151515-1515-4515-8515-151515151515';
+WHERE id='15151515-1515-4515-8515-151515151515';
+DELETE FROM signal_sets WHERE id='16161616-1616-4616-8616-161616161616';
+DO $$
+BEGIN
+ IF EXISTS (SELECT 1 FROM review_profile_sets
+            WHERE set_id IN ('15151515-1515-4515-8515-151515151515',
+                             '16161616-1616-4616-8616-161616161616')) THEN
+    RAISE EXCEPTION 'Revoked or deleted public set still has an external profile link';
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM review_profiles
+                WHERE id='14141414-1414-4414-8414-141414141414') THEN
+    RAISE EXCEPTION 'Owner operation deleted another user''s entire profile';
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM signal_sets
+                WHERE id='15151515-1515-4515-8515-151515151515'
+                  AND visibility='private') THEN
+    RAISE EXCEPTION 'Owner cannot privatize previously shared set';
+ END IF;
+END $$;
 SQL
-echo "PASS: populated migration, rollback, idempotency, ownership, memberships, profile links, privacy constraints"
+echo "PASS: populated migration, rollback, idempotency, membership, owner-controlled revocation and profile-link safety"
