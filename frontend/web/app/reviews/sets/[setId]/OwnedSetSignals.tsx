@@ -12,6 +12,7 @@ export function OwnedSetSignals({
     totalCount,
     page,
     pageSize,
+    canAddToSet = false,
 }: {
     name: string;
     setId: string;
@@ -19,6 +20,7 @@ export function OwnedSetSignals({
     totalCount: number;
     page: number;
     pageSize: PaginationPageSize;
+    canAddToSet?: boolean;
 }) {
     const router = useRouter();
     const totalPages = Math.ceil(totalCount / pageSize);
@@ -29,6 +31,7 @@ export function OwnedSetSignals({
             selectionName={name}
             signals={signals}
             backQuery=""
+            canAddToSet={canAddToSet}
             isPending={false}
             isError={false}
             isSuccess
