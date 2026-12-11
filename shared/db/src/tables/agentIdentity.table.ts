@@ -86,7 +86,8 @@ export const AgentCredentials_Table = pgTable(
     (t) => [
         uniqueIndex('agent_credentials_hash_uq').on(t.keyHash),
         index('agent_credentials_user_idx').on(t.userId),
-        check('agent_credentials_hash_valid', sql`${t.keyHash} ~ '^[a-f0-9]{64}
+        check('agent_credentials_hash_valid', sql`${t.keyHash} ~ '^[a-f0-9]{64}$'`),
+        check('agent_credentials_label_valid', sql`char_length(${t.label}) BETWEEN 1 AND 80 AND ${t.label} = btrim(${t.label})`),
         check(
             'agent_credentials_scopes_valid',
             sql`cardinality(${t.scopes}) >= 1 AND ${t.scopes} <@ ARRAY['ironbro:mcp']::text[]`,
