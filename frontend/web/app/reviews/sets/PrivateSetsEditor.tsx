@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { privateSignalSetConstraints, ironbroProfileTextLength, safeDisplayNamePattern } from '@iron-bro/db/safe';
@@ -56,6 +56,18 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
         !descriptionError &&
         (visibility === 'public' || canEditPrivate) &&
         (!editing || editing.visibility === 'public' || canEditPrivate);
+
+    // An Edit link from the owned Signal Set detail opens the same canonical modal.
+    useEffect(() => {
+        if (!selected || dialogRef.current?.open) return;
+        setEditing(selected);
+        setName(selected.name);
+        setDescription(selected.description ?? '');
+        setSignalIds(selected.signalIds?.join('\n') ?? '');
+        setVisibility(selected.visibility);
+        setTouched(false);
+        dialogRef.current?.showModal();
+    }, [selected]);
 
     const totalPages = Math.ceil(totalCount / pageSize);
     const pageUrl = (page: number, size: number = pageSize) => `/reviews/sets?page=${page}&pageSize=${size}`;
