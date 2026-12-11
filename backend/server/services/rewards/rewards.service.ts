@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, asc, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNull, sql } from 'drizzle-orm';
 import {
     ContributionRestrictions_Table,
     Ironbros_Table,
@@ -161,16 +161,20 @@ export async function redeemRewardCode(owner: string, rawCode: string) {
             (record.expiresAt && record.expiresAt <= now)
         )
             throw invalid('INVALID_CODE', 'Invalid or expired coupon code', 400);
-        const redemptions = await tx
-            .select({ meatbagId: RewardCouponCodeRedemptions_Table.meatbagId })
+        const [totals] = await tx
+            .select({ count: count() })
             .from(RewardCouponCodeRedemptions_Table)
             .where(eq(RewardCouponCodeRedemptions_Table.couponCodeId, record.id));
-        if (record.maxRedemptions !== null && redemptions.length >= record.maxRedemptions)
+        if (record.maxRedemptions !== null && totals.count >= record.maxRedemptions)
             throw invalid('CODE_EXHAUSTED', 'Coupon code has reached its redemption limit');
-        if (
-            record.maxPerOwner !== null &&
-            redemptions.filter((r) => r.meatbagId === owner).length >= record.maxPerOwner
-        )
+        const [personal] = await tx
+            .select({ count: count() })
+            .from(RewardCouponCodeRedemptions_Table)
+            .where(and(
+                eq(RewardCouponCodeRedemptions_Table.couponCodeId, record.id),
+                eq(RewardCouponCodeRedemptions_Table.meatbagId, owner),
+            ));
+        if (record.maxPerOwner !== null && personal.count >= record.maxPerOwner)
             throw invalid('CODE_ALREADY_USED', 'You have reached the limit for this coupon code');
         const [coupon] = await tx
             .insert(RewardCoupons_Table)
@@ -260,10 +264,13 @@ export async function listRewardsForAdmin(admin: string) {
             .from(RewardCouponCodes_Table)
             .orderBy(desc(RewardCouponCodes_Table.createdAt))
             .limit(100),
-        db.select({ codeId: RewardCouponCodeRedemptions_Table.couponCodeId }).from(RewardCouponCodeRedemptions_Table),
+        db.select({
+            codeId: RewardCouponCodeRedemptions_Table.couponCodeId,
+            uses: count(),
+        }).from(RewardCouponCodeRedemptions_Table).groupBy(RewardCouponCodeRedemptions_Table.couponCodeId),
     ]);
     const counts = new Map<string, number>();
-    redemptions.forEach((r) => counts.set(r.codeId, (counts.get(r.codeId) ?? 0) + 1));
+    redemptions.forEach((r) => counts.set(r.codeId, r.uses));
     return {
         submissions: submissions.map((s) => ({ ...s, submittedAt: s.submittedAt.toISOString() })),
         codes: codeRows.map((c) => ({ ...c, expiresAt: iso(c.expiresAt), uses: counts.get(c.id) ?? 0 })),

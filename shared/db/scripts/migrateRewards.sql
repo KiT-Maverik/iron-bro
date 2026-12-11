@@ -3,7 +3,7 @@
 BEGIN;
 CREATE TABLE IF NOT EXISTS reward_tasks (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    slug text NOT NULL UNIQUE, title text NOT NULL, description text NOT NULL,
+    slug text NOT NULL, title text NOT NULL, description text NOT NULL,
     action_url text, cooldown_seconds integer, active boolean NOT NULL DEFAULT true,
     created_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT reward_tasks_cooldown_valid CHECK (cooldown_seconds IS NULL OR cooldown_seconds >= 3600)

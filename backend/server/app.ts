@@ -39,8 +39,9 @@ export const createApp = () => {
     );
     app.use(shareReviewRouter);
     app.use(meatbagAuthRouter);
-    app.use(ownerAccountRouter);
+    // Match reward endpoints before the broad owner authentication middleware.
     app.use(rewardsRouter);
+    app.use(ownerAccountRouter);
     app.use(webRegistrationRouter);
     app.use(agentWebRouter);
     app.use(webReviewsRouter);
