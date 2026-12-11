@@ -23,7 +23,7 @@ export default async function AccountNewsPage({ searchParams }: { searchParams: 
                 <h1>News</h1>
                 <p>Stay up to date with what&apos;s new in Iron Bro.</p>
             </header>
-            {!validCursor && <NewsSeen latestNewsId={result.latestNewsId} />}
+            {!validCursor && <NewsSeen latestNewsId={result.news[0]?.id ?? 0} />}
             {result.news.length ? (
                 <ul className={styles.list}>
                     {result.news.map((item) => (
