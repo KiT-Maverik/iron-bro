@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { WebReviewSharing_Output_Schema } from '@iron-bro/contracts/api';
+import { WebReviewSharing_Output_Schema, SaveOwnedSignalSet_Input_Schema } from '@iron-bro/contracts/api';
 import { reviewWebFetch, parseReviewWebResponse } from './_lib/api';
 
 const idSchema = z.uuid();
@@ -164,27 +164,41 @@ export async function deletePrivateSet(form: FormData): Promise<void> {
     redirect('/reviews/sets');
 }
 
-/** One authenticated owner action handles private and public (Community) sets. */
-export async function saveOwnedSignalSet(form: FormData): Promise<void> {
+/** Errors remain in the open editor: a failed save must never discard the owner's draft. */
+export type SaveOwnedSignalSetState = { error: string | null };
+export async function saveOwnedSignalSet(
+    _previous: SaveOwnedSignalSetState,
+    form: FormData,
+): Promise<SaveOwnedSignalSetState> {
     const setId = optional(text(form, 'setId'));
-    const visibility = text(form, 'visibility');
-    if (visibility !== 'private' && visibility !== 'public') redirect('/reviews/sets?error=visibility');
-    const signalIds = text(form, 'signalIds')
-        .split(/\r?\n/)
-        .map((id) => id.trim())
-        .filter(Boolean);
-    const response = await callMutation('/api/web/owned-sets', 'POST', {
+    const body = {
         ...(setId ? { setId, expectedRevision: Number(text(form, 'revision')) } : {}),
-        visibility,
+        visibility: text(form, 'visibility'),
         name: text(form, 'name'),
         description: optional(text(form, 'description')) ?? null,
-        signalIds,
-    });
-    if (!response.ok) redirect('/reviews/sets?error=save');
+        signalIds: text(form, 'signalIds').split(/\r?\n/).map((id) => id.trim()).filter(Boolean),
+    };
+    const validation = SaveOwnedSignalSet_Input_Schema.safeParse(body);
+    if (!validation.success) return { error: 'Check the name, description and signal IDs before saving.' };
+    const response = await callMutation('/api/web/owned-sets', 'POST', validation.data);
+    if (response.status === 401) redirect('/?openLoginModal=true');
+    if (!response.ok) {
+        const code = await reviewFailureCode(response);
+        const message: Record<string, string> = {
+            SIGNAL_SET_NAME_CONFLICT: 'You already have a signal set with this name.',
+            STALE_SET_REVISION: 'This set was modified elsewhere. Reload and try again.',
+            SIGNAL_SET_NOT_FOUND: 'This set is no longer available to edit.',
+            UNKNOWN_SIGNAL: 'One or more signal IDs are not published or no longer exist.',
+            CONTRIBUTION_RESTRICTED: 'Private set editing requires an active High Ground entitlement.',
+            INVALID_ARGUMENTS: 'Check the name, description and signal IDs before saving.',
+        };
+        return { error: (code && message[code]) || 'Could not save the signal set. Please try again.' };
+    }
     revalidatePath('/reviews/sets');
     revalidatePath('/sets');
     redirect('/reviews/sets');
 }
+
 export async function deleteOwnedSignalSet(form: FormData): Promise<void> {
     const setId = requireOrigin(getId(form, 'setId'), '/reviews/sets');
     const response = await callMutation(`/api/web/owned-sets/${setId}`, 'DELETE');
