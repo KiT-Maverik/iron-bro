@@ -70,13 +70,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS signal_sets_owned_name_uq
 -- The new multi-set Review Profiles relation historically referenced the private
 -- table with a composite FK. Remove ONLY that FK inside this same transaction
 -- before migrating the private targets; keep existing link rows intact.
-DO $
+DO $$
 BEGIN
   IF to_regclass('review_profile_sets') IS NULL THEN
     RAISE EXCEPTION 'Missing review_profile_sets: apply migrateReviewProfileRelationalFilters.sql first';
   END IF;
   ALTER TABLE review_profile_sets DROP CONSTRAINT IF EXISTS review_profile_sets_owner_private_fk;
-END $;
+END $$;
 
 -- Fail instead of silently losing private data when the legacy table relationship is unexpected.
 DO $$
@@ -124,7 +124,7 @@ END $$;
 -- Preserve the Review Profile-to-Set relationships from the legacy XOR columns.
 -- Do not cascade-delete or silently discard links to private sets. Both their
 -- owner and UUID have already been migrated to signal_sets above.
-DO $
+DO $$
 BEGIN
   IF EXISTS (
     SELECT 1 FROM pg_attribute
@@ -148,7 +148,7 @@ BEGIN
     ALTER TABLE review_profile_sets ADD CONSTRAINT review_profile_sets_set_id_signal_sets_id_fk
       FOREIGN KEY (set_id) REFERENCES signal_sets(id) ON DELETE RESTRICT;
   END IF;
-END $;
+END $$;
 
 CREATE UNIQUE INDEX IF NOT EXISTS review_profile_sets_profile_set_uq
   ON review_profile_sets (review_profile_id, set_id);
