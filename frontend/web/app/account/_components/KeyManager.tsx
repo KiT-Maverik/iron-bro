@@ -42,7 +42,7 @@ async function callAccount(action: string, params: Record<string, string>) {
  * Production keeps its server-authorized permissions and credential mutations.
  */
 export function KeyManager(props: { agent?: Agent; keys: Key[] }) {
-    return process.env.NODE_ENV === 'development'
+    return process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_IRON_BRO_E2E !== 'true'
         ? <LocalKeyManager {...props} />
         : <AuthorizedKeyManager {...props} />;
 }
