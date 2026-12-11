@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, asc, count, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import {
     ContributionRestrictions_Table,
     Ironbros_Table,
@@ -242,7 +242,7 @@ export async function claimHighGroundCoupon(owner: string, couponId: string) {
 
 export async function listRewardsForAdmin(admin: string) {
     requireRewardsAdmin(admin);
-    const [submissions, codeRows, redemptions] = await Promise.all([
+    const [submissions, codeRows, redemptions, claims] = await Promise.all([
         db
             .select({
                 id: TaskCompletions_Table.id,
@@ -280,11 +280,23 @@ export async function listRewardsForAdmin(admin: string) {
             .from(RewardCouponCodeRedemptions_Table)
             .orderBy(desc(RewardCouponCodeRedemptions_Table.redeemedAt))
             .limit(100),
+        db
+            .select({
+                id: RewardCoupons_Table.id,
+                meatbagId: RewardCoupons_Table.meatbagId,
+                type: RewardCoupons_Table.type,
+                claimedAt: RewardCoupons_Table.redeemedAt,
+            })
+            .from(RewardCoupons_Table)
+            .where(isNotNull(RewardCoupons_Table.redeemedAt))
+            .orderBy(desc(RewardCoupons_Table.redeemedAt))
+            .limit(100),
     ]);
     return {
         submissions: submissions.map((s) => ({ ...s, submittedAt: s.submittedAt.toISOString() })),
         codes: codeRows.map((c) => ({ ...c, expiresAt: iso(c.expiresAt) })),
         redemptions: redemptions.map((r) => ({ ...r, redeemedAt: r.redeemedAt.toISOString() })),
+        claims: claims.map((c) => ({ ...c, claimedAt: c.claimedAt!.toISOString() })),
     };
 }
 

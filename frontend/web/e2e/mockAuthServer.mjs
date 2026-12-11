@@ -290,6 +290,7 @@ const server = createServer(async (req, res) => {
             }],
             codes: rewardCodes,
             redemptions: [],
+            claims: [],
         });
     }
     if (req.url === '/api/web/owner/me') {

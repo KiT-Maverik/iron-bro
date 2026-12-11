@@ -91,11 +91,11 @@ test('admin grant needs its idempotency key; backend denial stays denied', async
 
 test('admin audit is private and backend output schemas strip unexpected personal fields', async () => {
     const backend = async (): Promise<Response> => Response.json({
-        submissions: [], codes: [], redemptions: [],
+        submissions: [], codes: [], redemptions: [], claims: [],
     });
     const resp = await readRewards(read(true), true, backend);
     assert.equal(resp.status, 200);
-    assert.deepEqual(await resp.json(), { submissions: [], codes: [], redemptions: [] });
+    assert.deepEqual(await resp.json(), { submissions: [], codes: [], redemptions: [], claims: [] });
     assert.equal(resp.headers.get('cache-control'), 'private, no-store');
     const invalid = async (): Promise<Response> => Response.json({
         submissions: [], codes: [], redemptions: [], rawCodes: ['IB-SECRET'],

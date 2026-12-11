@@ -28,7 +28,8 @@ type Code = {
     uses: number;
 };
 type Redemption = { couponCodeId: string; meatbagId: string; redeemedAt: string };
-type AdminData = { submissions: Pending[]; codes: Code[]; redemptions: Redemption[] };
+type Claim = { id: string; meatbagId: string; type: 'restore_high_ground'; claimedAt: string };
+type AdminData = { submissions: Pending[]; codes: Code[]; redemptions: Redemption[]; claims: Claim[] };
 async function fetchAdmin(): Promise<AdminData> {
     const res = await fetch('/api/account/rewards/admin', { cache: 'no-store', credentials: 'same-origin' });
     if (!res.ok)
@@ -299,6 +300,22 @@ export default function RewardsAdminPage() {
                                     <p className={styles.small}>Account: {redemption.meatbagId}</p>
                                     <p className={styles.small}>
                                         Redeemed: {new Date(redemption.redeemedAt).toLocaleString()}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                    <section className={styles.overviewCard}>
+                        <h2>Recent High Ground Restorations</h2>
+                        <p className={styles.muted}>Latest 100 redeemed coupons.</p>
+                        {query.data.claims.length === 0 && <p className={styles.muted}>No coupons claimed yet.</p>}
+                        <ul className={styles.rewardList}>
+                            {query.data.claims.map((claim) => (
+                                <li key={claim.id} className={styles.rewardItem}>
+                                    <strong>Restore High Ground</strong>
+                                    <p className={styles.small}>Account: {claim.meatbagId}</p>
+                                    <p className={styles.small}>
+                                        Claimed: {new Date(claim.claimedAt).toLocaleString()}
                                     </p>
                                 </li>
                             ))}

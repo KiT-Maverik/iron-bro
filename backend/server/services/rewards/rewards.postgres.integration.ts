@@ -181,6 +181,8 @@ test('claims remove only the actual current restriction and consume exactly one 
     const [coupon] = await db.select().from(RewardCoupons_Table)
         .where(eq(RewardCoupons_Table.id, ownCoupon.id));
     assert.ok(coupon.redeemedAt);
+    const founderAudit = await listRewardsForAdmin(admin);
+    assert.ok(founderAudit.claims.some((entry) => entry.id === ownCoupon.id && entry.meatbagId === admin));
 });
 
 test('backend HTTP rejects anonymous, agent, non-admin and non-step-up reward administration', async () => {

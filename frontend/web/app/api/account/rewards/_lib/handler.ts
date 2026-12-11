@@ -61,6 +61,11 @@ const adminSchema = z
         redemptions: z.array(
             z.object({ couponCodeId: uuid, meatbagId: uuid, redeemedAt: date }).strict(),
         ),
+        claims: z.array(
+            z.object({
+                id: uuid, meatbagId: uuid, type: z.literal('restore_high_ground'), claimedAt: date,
+            }).strict(),
+        ),
     })
     .strict();
 const submit = z
