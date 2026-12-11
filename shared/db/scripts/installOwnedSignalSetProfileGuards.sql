@@ -25,21 +25,18 @@ CREATE TRIGGER review_profile_sets_owner_guard
     BEFORE INSERT OR UPDATE OF set_id, user_id ON review_profile_sets
     FOR EACH ROW EXECUTE FUNCTION ironbro_review_profile_set_owner_guard();
 
--- A currently public set may be linked from unrelated owners' Review Profiles.
--- Refuse privatization while such links exist; don't silently break their profiles.
+-- Public Community Sets remain under their creator's control. On privatization,
+-- automatically revoke OTHER owners' saved profile links. Never allow a third party
+-- to hold an owner's public Set hostage, and never expose private membership.
+-- The profile rows themselves are retained; only the now-inaccessible filter is removed.
 CREATE OR REPLACE FUNCTION ironbro_signal_set_privacy_links_guard()
 RETURNS trigger LANGUAGE plpgsql AS $guard$
 BEGIN
     IF NEW.visibility = 'private' AND
        (OLD.visibility IS DISTINCT FROM NEW.visibility OR
-        OLD.owner_user_id IS DISTINCT FROM NEW.owner_user_id) AND
-       EXISTS (
-           SELECT 1 FROM review_profile_sets
-           WHERE set_id = NEW.id
-             AND user_id IS DISTINCT FROM NEW.owner_user_id
-       ) THEN
-        RAISE EXCEPTION 'Public Signal Set is still used by another owner''s Review Profile'
-            USING ERRCODE = '23514', CONSTRAINT = 'signal_sets_private_profile_links_guard';
+        OLD.owner_user_id IS DISTINCT FROM NEW.owner_user_id) THEN
+        DELETE FROM review_profile_sets
+        WHERE set_id = NEW.id AND user_id IS DISTINCT FROM NEW.owner_user_id;
     END IF;
     RETURN NEW;
 END;
