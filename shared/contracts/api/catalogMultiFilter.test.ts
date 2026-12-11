@@ -31,7 +31,7 @@ test('strict validation rejects malformed and excess filters on both catalogs', 
         ',python',
         'typescript,,python',
         'x'.repeat(129),
-        'typescript,py\\nthon',
+        'typescript,py\nthon',
         Array.from({ length: 17 }, (_, index) => 'f' + index).join(','),
     ];
     for (const value of invalid) {
