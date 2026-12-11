@@ -15,6 +15,7 @@ import { SignalPagination } from '../../signals/_components/SignalPagination';
 import { saveOwnedSignalSet, deleteOwnedSignalSet } from '../actions';
 import { SignalSetCard } from '../../sets/SignalSetCard';
 import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPermissionSwitch';
+import { CreateSignalSetModal } from './CreateSignalSetModal';
 import styles from '../reviews.module.css';
 import dialogStyles from './PrivateSetsEditor.module.css';
 
@@ -42,6 +43,7 @@ function fieldError(value: string, field: 'name' | 'description'): string | null
 /** One owner dashboard; visibility and type remain independent in the API and DB. */
 export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pageSize, canEditPrivate, error }: Props) {
     const router = useRouter();
+    const [creating, setCreating] = useState(false);
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [editing, setEditing] = useState<OwnedSignalSet | undefined>(selected);
     const [name, setName] = useState(selected?.name ?? '');
@@ -105,7 +107,7 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
         <>
             <PageControls
                 right={
-                    <Button size="sm" onClick={() => openEditor()}>
+                    <Button size="sm" onClick={() => setCreating(true)}>
                         Create set
                     </Button>
                 }
@@ -170,6 +172,16 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                         </Button>
                     )}
                 </div>
+            )}
+            {creating && (
+                <CreateSignalSetModal
+                    canEditPrivate={canEditPrivate}
+                    onClose={() => setCreating(false)}
+                    onCreated={() => {
+                        setCreating(false);
+                        router.refresh();
+                    }}
+                />
             )}
             <ModalDialog
                 dialogRef={dialogRef}
