@@ -448,8 +448,8 @@ function KeyManagerCard({
                     {secret && (
                         <div aria-live="polite">
                             <Note
-                                title="Save your new API key"
-                                text="Copy and store this key now. You will never see it again."
+                                title="Save your API key now"
+                                text="You will never see it again."
                                 className={styles.keySecretNote}
                             >
                                 <button
@@ -469,7 +469,7 @@ function KeyManagerCard({
                                 >
                                     <code>{secret.apiKey}</code>
                                 </button>
-                                <div className={styles.actions}>
+                                <div className={[styles.actions, styles.keySecretActions].join(' ')}>
                                     <Button variant="secondary" type="button" disabled={busy} onClick={acknowledge}>
                                         I saved the key
                                     </Button>
@@ -515,7 +515,7 @@ function KeyManagerCard({
                         }}
                     >
                         <label className={styles.field}>
-                            Key name
+                            Name
                             <input
                                 ref={createInputRef}
                                 value={createLabel}
@@ -524,7 +524,7 @@ function KeyManagerCard({
                                     if (pendingRef.current?.action === 'generate') pendingRef.current = null;
                                 }}
                                 maxLength={80}
-                                placeholder="e.g. Claude Code"
+                                placeholder="Kill all meatbags!"
                                 autoComplete="off"
                                 required
                                 disabled={busy || Boolean(secret)}
@@ -535,7 +535,7 @@ function KeyManagerCard({
                             <Button type="button" variant="secondary" disabled={busy}
                                 onClick={() => dialogRef.current?.close()}>Cancel</Button>
                             <Button type="submit" loading={busy} disabled={!canManage || busy || Boolean(secret) || !validLabel(createLabel)}>
-                                Create key
+                                Create
                             </Button>
                         </ModalActions>
                     </form>
@@ -554,7 +554,7 @@ function KeyManagerCard({
                                 loading={busy}
                                 disabled={!canManage || busy || Boolean(secret)}
                                 onClick={() => void perform(dialogAction.action, dialogAction.credentialId)}>
-                                {dialogAction.action === 'rotate' ? 'Rotate key' : 'Revoke'}
+                                {dialogAction.action === 'rotate' ? 'Rotate' : 'Revoke'}
                             </Button>
                         </ModalActions>
                     </div>
