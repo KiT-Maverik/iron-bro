@@ -1,6 +1,8 @@
 /**
  * Canonical performance-score explanations shared by public and agent Q&A.
  */
+// IDs are stable Q&A anchors; indexes must remain globally unique across all categories.
+// Privacy Q&A already owns 86/87, so these new metric entries use 93/94.
 export const performanceMetricQuestions = [
     {
         id: 'metric-overview',

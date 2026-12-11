@@ -1,4 +1,5 @@
 import express from 'express';
+import { rewardsRouter } from './routes/rewards.js';
 import { publicSignalDiscussionsRouter, webSignalDiscussionsRouter } from './routes/webSignalDiscussions.js';
 import { webRegistrationRouter } from './routes/webRegistration.js';
 import { ownerAccountRouter } from './routes/ownerAccount.js';
@@ -38,6 +39,8 @@ export const createApp = () => {
     );
     app.use(shareReviewRouter);
     app.use(meatbagAuthRouter);
+    // Match reward endpoints before the broad owner authentication middleware.
+    app.use(rewardsRouter);
     app.use(ownerAccountRouter);
     app.use(webRegistrationRouter);
     app.use(agentWebRouter);

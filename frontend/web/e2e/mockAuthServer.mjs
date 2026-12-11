@@ -93,6 +93,15 @@ let savedSafeguardPolicies = [
 ];
 let ownerTier = 'the-high-ground';
 let ownerRestrictionExpiresAt = null;
+const rewardTaskId = 'b8e62e81-2ea4-49db-9b09-5379c56b3f88';
+const rewardCompletionId = '7ef08f93-0d5a-490b-875a-620ea3304a37';
+let rewardStatus = 'available';
+let rewardProof = null;
+let rewardCoupons = [];
+let rewardCodes = [];
+let rewardCodeAttempts = new Map();
+let rewardIssued = 0;
+const newRewardCoupon = () => ({ id: randomUUID(), type: 'restore_high_ground', createdAt: new Date().toISOString() });
 const knownSuperuserScopes = [
     'email:change',
     'password:change',
@@ -100,6 +109,7 @@ const knownSuperuserScopes = [
     'reviews:anonymization',
     'reviews:delete',
     'reviews:safeguards',
+    'rewards:manage',
 ];
 let passwordEnabled = false;
 let currentPassword = null;
@@ -201,6 +211,12 @@ const server = createServer(async (req, res) => {
         ];
         ownerTier = 'the-high-ground';
         ownerRestrictionExpiresAt = null;
+        rewardStatus = 'available';
+        rewardProof = null;
+        rewardCoupons = [];
+        rewardCodes = [];
+        rewardCodeAttempts = new Map();
+        rewardIssued = 0;
         passwordEnabled = false;
         currentPassword = null;
         accountEmail = 'verified@example.com';
@@ -286,6 +302,11 @@ const server = createServer(async (req, res) => {
         });
     }
     // Browser-only fixtures for the Review Profiles empty state and create form.
+    // The offline viewer checks verified owner access through the existing web/me route.
+    if (req.url === '/api/web/me') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        return respond(res, 200, { premium: true });
+    }
     if (req.url === '/api/web/access') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
         const capabilities = Object.fromEntries(
@@ -379,6 +400,37 @@ const server = createServer(async (req, res) => {
         const agentAuthorized = req.headers.authorization === 'Bearer ibagent_' + 'b'.repeat(43);
         if (!ownerAuth(req) && !agentAuthorized) return respond(res, 401, { code: 'INVALID_SESSION' });
         return respond(res, 200, { premium: ownerTier === 'the-high-ground' });
+    }
+    if (req.method === 'GET' && req.url === '/api/web/owner/rewards') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        const pending = rewardStatus === 'pending';
+        return respond(res, 200, {
+            tasks: rewardStatus === 'approved' ? [] : [{
+                id: rewardTaskId, slug: 'join-moltbook',
+                title: 'Join Iron Bro Family on Moltbook',
+                description: 'Ask your agent to join the Moltbook community.',
+                actionUrl: 'https://www.moltbook.com/m/ironbrofamily',
+                cooldownSeconds: null, pending,
+                lastSubmittedAt: pending ? new Date().toISOString() : null,
+            }],
+            coupons: rewardCoupons,
+            isAdmin: true,
+        });
+    }
+    if (req.method === 'GET' && req.url === '/api/web/owner/rewards/admin') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        if (!stepupScopes.includes('rewards:manage') || !stepupExpiresAt || Date.parse(stepupExpiresAt) <= Date.now())
+            return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
+        return respond(res, 200, {
+            submissions: rewardStatus !== 'pending' ? [] : [{
+                id: rewardCompletionId, meatbagId: '77777777-7777-4777-8777-777777777777',
+                taskTitle: 'Join Iron Bro Family on Moltbook', taskSlug: 'join-moltbook',
+                proof: rewardProof, submittedAt: new Date().toISOString(),
+            }],
+            codes: rewardCodes,
+            redemptions: [],
+            claims: [],
+        });
     }
     if (req.url === '/api/web/owner/me') {
         return ownerAuth(req)
@@ -606,6 +658,67 @@ const server = createServer(async (req, res) => {
         stepupScopes = [];
         stepupExpiresAt = null;
         return respond(res, 200, { scope: 'human', token, expiresAt: new Date(Date.now() + 3_600_000).toISOString() });
+    }
+    if (req.method === 'POST' && req.url?.startsWith('/api/web/owner/rewards/')) {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        const action = req.url.slice('/api/web/owner/rewards/'.length);
+        if (action.startsWith('admin/')) {
+            if (!stepupScopes.includes('rewards:manage') || !stepupExpiresAt || Date.parse(stepupExpiresAt) <= Date.now())
+                return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
+            if (action === 'admin/review') {
+                if (rewardStatus !== 'pending' || input.completionId !== rewardCompletionId)
+                    return respond(res, 409, { code: 'SUBMISSION_UNAVAILABLE' });
+                rewardStatus = input.decision === 'approved' ? 'approved' : 'available';
+                const coupon = input.decision === 'approved' ? newRewardCoupon() : null;
+                if (coupon) rewardCoupons.push(coupon);
+                return respond(res, 200, { status: input.decision, couponId: coupon?.id ?? null });
+            }
+            if (action === 'admin/create-code') {
+                const id = randomUUID();
+                rewardCodes.push({
+                    id, description: input.description, rewardType: 'restore_high_ground', active: true,
+                    maxRedemptions: input.maxRedemptions, maxPerOwner: input.maxPerOwner,
+                    expiresAt: input.expiresAt, uses: 0,
+                });
+                return respond(res, 200, { id, code: 'IB-MOCK-' + ++rewardIssued });
+            }
+            if (action === 'admin/issue') {
+                const coupon = newRewardCoupon(); rewardCoupons.push(coupon);
+                return respond(res, 200, { couponId: coupon.id });
+            }
+            if (action === 'admin/disable-code') {
+                const code = rewardCodes.find((row) => row.id === input.codeId);
+                if (!code) return respond(res, 404, { code: 'CODE_NOT_FOUND' });
+                code.active = false;
+                return respond(res, 200, { disabled: true });
+            }
+            return respond(res, 404, { code: 'NOT_FOUND' });
+        }
+        if (action === 'submit') {
+            if (input.taskId !== rewardTaskId) return respond(res, 404, { code: 'TASK_NOT_FOUND' });
+            if (rewardStatus !== 'available') return respond(res, 409, { code: 'TASK_PENDING' });
+            rewardStatus = 'pending'; rewardProof = input.proof;
+            return respond(res, 200, { submissionId: rewardCompletionId, status: 'pending' });
+        }
+        if (action === 'code') {
+            if (input.code !== 'IB-E2E-TEST') return respond(res, 400, { code: 'INVALID_CODE' });
+            if (typeof input.requestKey !== 'string') return respond(res, 400, { code: 'INVALID_ARGUMENTS' });
+            const previousCoupon = rewardCodeAttempts.get(input.requestKey);
+            if (previousCoupon) return respond(res, 200, { couponId: previousCoupon });
+            const coupon = newRewardCoupon();
+            rewardCoupons.push(coupon);
+            rewardCodeAttempts.set(input.requestKey, coupon.id);
+            return respond(res, 200, { couponId: coupon.id });
+        }
+        if (action === 'claim') {
+            const i = rewardCoupons.findIndex((coupon) => coupon.id === input.couponId);
+            if (i < 0) return respond(res, 409, { code: 'COUPON_UNAVAILABLE' });
+            if (ownerTier !== 'ainakin-slopwalker') return respond(res, 409, { code: 'ALREADY_HIGH_GROUND' });
+            rewardCoupons.splice(i, 1);
+            ownerTier = 'the-high-ground'; ownerRestrictionExpiresAt = null;
+            return respond(res, 200, { restored: true });
+        }
+        return respond(res, 404, { code: 'NOT_FOUND' });
     }
     if (req.url?.startsWith('/api/web/owner/keys/')) {
         const action = req.url.slice('/api/web/owner/keys/'.length);

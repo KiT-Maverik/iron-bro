@@ -157,6 +157,14 @@ jobs:
                   CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
                   test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
                   CHROME_EXECUTABLE="$CHROME_EXECUTABLE" npx playwright test --config frontend/web/e2e/playwright.config.mjs frontend/web/e2e/account.spec.mjs
+            - name: Run explicit full PR browser suite
+              if: github.event_name == 'pull_request' && github.base_ref != 'master' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+                  test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
+                  CHROME_EXECUTABLE="$CHROME_EXECUTABLE" npx playwright test --config frontend/web/e2e/playwright.config.mjs
             - name: Run required full release browser suite
               if: github.base_ref == 'master' || github.ref_name == 'master'
               run: npx playwright test --config frontend/web/e2e/playwright.config.mjs
@@ -267,6 +275,8 @@ jobs:
               run: BOOK_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:books
             - name: Regression-test populated Sources migration
               run: SOURCES_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:sources
+            - name: Regression-test additive Rewards migration against an existing owner schema
+              run: REWARDS_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" npm run -w @iron-bro/db test:migration:rewards
             - name: Regression-test populated Consensus migration
               run: CONSENSUS_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" node --test shared/db/scripts/testAgentVerdictConsensusMigration.mjs
             - name: Verify prelaunch cleanup refuses historical data and preserves catalog on disposable PostgreSQL

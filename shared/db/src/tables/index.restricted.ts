@@ -71,3 +71,11 @@ export {
 export { AccountKeyActions_Table } from './accountKeys.table';
 
 export { News_Table } from './news.table';
+
+export {
+    RewardTasks_Table,
+    TaskCompletions_Table,
+    RewardCoupons_Table,
+    RewardCouponCodes_Table,
+    RewardCouponCodeRedemptions_Table,
+} from './rewards.table.js';

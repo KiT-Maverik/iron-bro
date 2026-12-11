@@ -110,11 +110,15 @@ test('wrapped chip keeps the remove button full height and separates hover feedb
     expect(bounds.labelHeight).toBeGreaterThan(40);
     expect(Math.abs(bounds.chipHeight - bounds.buttonHeight)).toBeLessThanOrEqual(2);
 
-    await chip.hover();
+    // Hover the chip label rather than its center: a wrapped label shifts the
+    // center onto the remove button, which correctly has a different hover color.
+    await chipLabel.hover();
     await expect(chip).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(chipLabel).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(control).toHaveCSS('background-color', 'rgb(10, 18, 21)');
     await expect(remove).toHaveCSS('background-color', 'rgb(60, 93, 67)');
+    await remove.hover();
+    await expect(remove).toHaveCSS('background-color', 'rgb(82, 119, 77)');
 
     const arrow = form.getByRole('button', { name: 'Problem categories', exact: true });
     await expect(arrow).toHaveCSS('padding-left', '4px');

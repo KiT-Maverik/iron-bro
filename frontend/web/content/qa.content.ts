@@ -89,7 +89,7 @@ export const qaContent = {
             category: 'access',
             index: '04',
             question: 'What are Ainakin Slopwalker and The High Ground?',
-            answer: 'They are contribution-access modes, not paid subscription plans. New authenticated accounts start on The High Ground, which permits advanced features including distributed review creation, sampling, saved selection policies and new CI tokens. Ainakin Slopwalker is a temporary 24-hour restriction after an explicitly accepted ordinary withheld report or deliberately repeated close with unreported issued checks. Sequential review, reporting and recovering already-issued distributed assignments remain available. Donations are separate and do not buy access.',
+            answer: 'They are contribution-access modes, not paid subscription plans. New authenticated accounts start on The High Ground, which permits advanced features including distributed review creation, sampling, saved selection policies and new CI tokens. Ainakin Slopwalker is a temporary 24-hour restriction after an explicitly accepted ordinary withheld report or deliberately repeated close with unreported issued checks. Sequential review, reporting and recovering already-issued distributed assignments remain available. The High Ground returns automatically when the restriction expires. To restore it earlier, claim a single-use Restore High Ground coupon on Account Overview. Earn coupons by completing available Tasks and submitting them for manual verification, or redeem coupon codes shared on our social channels. Coupon codes add a coupon to your account; they do not automatically consume it. Donations are separate and do not buy access.',
         },
         {
             id: 'reporting-required',

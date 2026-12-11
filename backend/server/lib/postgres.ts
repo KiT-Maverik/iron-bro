@@ -212,14 +212,49 @@ export async function verifyDatabaseConnection() {
         );
     }
     if (!state.reviewProfileSchemaReady) {
-        throw new Error('Review Profile schema is incomplete: apply ' +
-            'shared/db/scripts/migrateReviewProfileRelationalFilters.sql before starting the backend.');
+        throw new Error(
+            'Review Profile schema is incomplete: apply ' +
+                'shared/db/scripts/migrateReviewProfileRelationalFilters.sql before starting the backend.',
+        );
     }
     if (!state.thresholdPolicies || !state.thresholdRules) {
         throw new Error(
             'Incomplete signal threshold schema: apply the additive threshold policy migration before deployment.',
         );
     }
+
+    const rewards = await postgres.pool.query<{ ready: boolean }>(`
+        SELECT
+            to_regclass('reward_tasks') IS NOT NULL
+            AND to_regclass('task_completions') IS NOT NULL
+            AND to_regclass('reward_coupons') IS NOT NULL
+            AND to_regclass('reward_coupon_codes') IS NOT NULL
+            AND to_regclass('reward_coupon_code_redemptions') IS NOT NULL
+            AND EXISTS (
+                SELECT 1 FROM pg_attribute a
+                WHERE a.attrelid = to_regclass('reward_coupon_codes')
+                    AND a.attname = 'redemptions_count'
+                    AND a.attnotnull AND a.attnum > 0 AND NOT a.attisdropped
+                    AND a.atttypid = 'integer'::regtype
+            )
+            AND (SELECT count(*) = 5 FROM pg_index i
+                WHERE i.indexrelid IN (
+                    to_regclass('task_completions_pending_uq'),
+                    to_regclass('reward_coupons_completion_uq'),
+                    to_regclass('reward_coupon_codes_hash_uq'),
+                    to_regclass('reward_coupons_issue_request_key_uq'),
+                    to_regclass('reward_coupon_code_redemptions_request_key_uq')
+                )
+                AND i.indisunique AND i.indisvalid AND i.indisready
+            )
+            AND EXISTS (
+                SELECT 1 FROM pg_enum
+                WHERE enumlabel = 'rewards:manage'
+                  AND enumtypid = to_regtype('owner_superuser_scope')
+            ) AS ready
+    `);
+    if (!rewards.rows[0]?.ready)
+        throw new Error('Rewards schema missing or incomplete: apply shared/db/scripts/migrateRewards.sql before deployment');
 
     // The check-level DATE migration and its anonymous fact view must be fully
     // installed before any new reporting or live-storage anonymization is served.
