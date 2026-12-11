@@ -37,6 +37,7 @@ import {
     WebReviewSharing_Output_Schema,
     type WebMe_Output,
     WebAccess_Output_Schema,
+    ReviewProfileSetOptions_Output_Schema,
     WebReviewProgress_Output_Schema,
     WebCurrentReviewProgress_Output_Schema,
     ListOwnedSignalSets_Input_Schema,
@@ -47,7 +48,7 @@ import {
     OwnedSignalSetSignals_Input_Schema,
     OwnedSignalSetSignals_Output_Schema,
 } from '@iron-bro/contracts/api';
-import { getReviewProfiles, saveReviewProfile } from '../services/mcp/reviewProfile.service.js';
+import { getReviewProfiles, saveReviewProfile, listReviewProfileSetOptions } from '../services/mcp/reviewProfile.service.js';
 import {
     getPrivateSets,
     savePrivateSet,
@@ -219,6 +220,11 @@ webReviewsRouter.get(
     endpoint(GetReviewProfiles_Output_Schema, async (req) =>
         getReviewProfiles(GetReviewProfiles_Input_Schema.parse(req.query), auth(req)),
     ),
+);
+webReviewsRouter.get(
+    '/api/web/profile-set-options',
+    requireHumanReviewOwner,
+    endpoint(ReviewProfileSetOptions_Output_Schema, async (req) => listReviewProfileSetOptions(auth(req))),
 );
 webReviewsRouter.post(
     '/api/web/profiles',
