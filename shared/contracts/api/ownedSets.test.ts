@@ -39,6 +39,8 @@ test('owner listing enforces bounded pagination and rejects unknown query parame
 test('save validates visibility and owner-agnostic member IDs', () => {
     const valid = { name: 'Project checks', description: null, visibility: 'public', signalIds: [id] };
     assert.equal(SaveOwnedSignalSet_Input_Schema.safeParse(valid).success, true);
+    // The API requires a membership field, but creating an empty set is valid.
+    assert.equal(SaveOwnedSignalSet_Input_Schema.safeParse({ ...valid, signalIds: [] }).success, true);
     assert.equal(SaveOwnedSignalSet_Input_Schema.safeParse({ ...valid, visibility: 'community' }).success, false);
     assert.equal(SaveOwnedSignalSet_Input_Schema.safeParse({ ...valid, signalIds: ['not-a-uuid'] }).success, false);
     assert.equal(SaveOwnedSignalSet_Input_Schema.safeParse({ ...valid, name: '' }).success, false);
