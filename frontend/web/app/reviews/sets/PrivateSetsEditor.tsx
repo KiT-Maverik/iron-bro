@@ -104,7 +104,11 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
             />
             {error && (
                 <p className={styles.error} role="alert">
-                    Operation failed. Check signal IDs, duplicates, revision and your current access.
+                    {error === 'in-use' ? (
+                        <>This Signal Set is used by a Review Profile. Remove the link from <Link href="/reviews/profiles">Review Profiles</Link> before deleting it.</>
+                    ) : (
+                        'Operation failed. Check signal IDs, duplicates, revision and your current access.'
+                    )}
                 </p>
             )}
             {totalCount === 0 ? (
