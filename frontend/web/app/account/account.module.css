@@ -490,3 +490,49 @@
     margin-left: auto;
     min-width: 0;
 }
+
+/* Security cards: actions stay in the top-right and forms fill the card. */
+.securityForm {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+.securityCardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+}
+.securityCardHeader h2 {
+    margin: 0;
+}
+.securityCardActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: auto;
+}
+.securityCopy {
+    display: grid;
+    gap: 4px;
+    color: #b5c8b8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.securityCopy p {
+    margin: 0;
+}
+.securityForm .field {
+    min-width: 0;
+}
+.securityForm .field input {
+    min-width: 0;
+    max-width: none;
+}
+.securityForm .field input:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+}

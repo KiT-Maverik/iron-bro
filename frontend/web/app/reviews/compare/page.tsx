@@ -38,7 +38,7 @@ export default async function CompareReviewsPage({
         <ReviewShell>
             <section className={styles.panel}>
                 <h2>Choose two owned reviews</h2>
-                <form method="GET" className={styles.form}>
+                <form method="GET" className={styles.form + ' ' + styles.fullWidthForm}>
                     <label className={styles.field}>
                         Earlier review UUID
                         <input name="left" required defaultValue={left} />
