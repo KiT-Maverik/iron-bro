@@ -85,16 +85,22 @@ export async function updateSafeguardPolicies(
         // No writes before all CAS checks: an outdated category cannot partially apply a batch.
         for (const update of input.updates) {
             if (effectiveRequiresHumanApproval(update.category, overrides) !== update.expectedRequireHumanApproval)
-                throw new McpHttpError(409, 'POLICY_CONFLICT', 'Safeguard settings changed; refresh them and reconfirm');
+                throw new McpHttpError(
+                    409,
+                    'POLICY_CONFLICT',
+                    'Safeguard settings changed; refresh them and reconfirm',
+                );
         }
         for (const update of input.updates) {
             if (update.requireHumanApproval === defaultRequiresHumanApproval(update.category)) {
                 await tx
                     .delete(IronbroSafeguardPolicies_Table)
-                    .where(and(
-                        eq(IronbroSafeguardPolicies_Table.ironbroId, userId),
-                        eq(IronbroSafeguardPolicies_Table.category, update.category),
-                    ));
+                    .where(
+                        and(
+                            eq(IronbroSafeguardPolicies_Table.ironbroId, userId),
+                            eq(IronbroSafeguardPolicies_Table.category, update.category),
+                        ),
+                    );
                 overrides.delete(update.category);
             } else {
                 await tx

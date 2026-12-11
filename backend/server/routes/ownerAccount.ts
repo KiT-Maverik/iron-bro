@@ -15,11 +15,7 @@ import {
     acknowledgeOwnedKey,
     updateOwnedIronbroProfile,
 } from '../services/auth/accountKeys.service.js';
-import {
-    requireHumanOwner,
-    getSessionBearer,
-    type HumanAuthenticatedRequest,
-} from './requireOwnerAuth.js';
+import { requireHumanOwner, getSessionBearer, type HumanAuthenticatedRequest } from './requireOwnerAuth.js';
 
 export const ownerAccountRouter = Router();
 const uuid = z.uuid();
@@ -106,10 +102,14 @@ ownerAccountRouter.get(
         const params = NewsListQuery_Schema.extend({
             cursor: z.coerce.number().int().positive().safe().optional(),
             page: z.coerce.number().int().min(1).max(100_000).optional(),
-        }).strict().refine(
-            (value) => (value.view ?? 'archive') === 'new' ? value.page === undefined : value.cursor === undefined,
-            { message: 'Use cursor for New or page for Archive' },
-        ).parse(req.query);
+        })
+            .strict()
+            .refine(
+                (value) =>
+                    (value.view ?? 'archive') === 'new' ? value.page === undefined : value.cursor === undefined,
+                { message: 'Use cursor for New or page for Archive' },
+            )
+            .parse(req.query);
         const { cursor, ...options } = params;
         return listOwnerNews(owner(req), cursor, options);
     }),
@@ -168,7 +168,9 @@ async function scopedKeyOperation(
                 tx,
                 authorizedSessionId: sessionId,
                 recoveryOnly: !authorized,
-                onReplay: () => { replayed = true; },
+                onReplay: () => {
+                    replayed = true;
+                },
             });
             return { result, consume: !replayed };
         },

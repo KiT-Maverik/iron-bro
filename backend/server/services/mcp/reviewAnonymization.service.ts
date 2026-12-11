@@ -372,36 +372,51 @@ export async function updateAnonymizationPreference(
 ): Promise<WebAnonymizationPreference_Response> {
     requireOperationalAnonymization();
     const execute = async (tx: Transaction): Promise<WebAnonymizationPreference_Response> => {
-        const [owner] = await tx.select({
-            ownerMeatbagId: Ironbros_Table.ownerMeatbagId,
-            anonymizationDelay: Ironbros_Table.anonymizationDelay,
-        }).from(Ironbros_Table).where(eq(Ironbros_Table.userId, userId)).for('update').limit(1);
+        const [owner] = await tx
+            .select({
+                ownerMeatbagId: Ironbros_Table.ownerMeatbagId,
+                anonymizationDelay: Ironbros_Table.anonymizationDelay,
+            })
+            .from(Ironbros_Table)
+            .where(eq(Ironbros_Table.userId, userId))
+            .for('update')
+            .limit(1);
         if (!owner?.ownerMeatbagId || owner.ownerMeatbagId !== verifiedHumanOwnerId)
             throw new McpHttpError(
-                403, 'HUMAN_OWNER_CHANGED',
+                403,
+                'HUMAN_OWNER_CHANGED',
                 'Human owner changed or claim unavailable; authenticate and request fresh verification.',
             );
         if (asHours(owner.anonymizationDelay) !== input.expectedAutoAnonymizeAfterHours)
             throw new McpHttpError(
-                409, 'ANONYMIZATION_POLICY_CONFLICT',
+                409,
+                'ANONYMIZATION_POLICY_CONFLICT',
                 'Preference changed; reload Privacy settings before requesting a new confirmation.',
             );
-        await tx.update(Ironbros_Table)
-            .set({ anonymizationDelay: asStored(input.autoAnonymizeAfterHours) as typeof Ironbros_Table.$inferSelect.anonymizationDelay })
+        await tx
+            .update(Ironbros_Table)
+            .set({
+                anonymizationDelay: asStored(
+                    input.autoAnonymizeAfterHours,
+                ) as typeof Ironbros_Table.$inferSelect.anonymizationDelay,
+            })
             .where(and(eq(Ironbros_Table.userId, userId), eq(Ironbros_Table.ownerMeatbagId, verifiedHumanOwnerId)));
-        const upcoming = await tx.select({
-            id: ReviewSessions_Table.id,
-            name: ReviewSessions_Table.name,
-            status: ReviewSessions_Table.status,
-            anonymizeAt: ReviewSessions_Table.anonymizeAt,
-        })
+        const upcoming = await tx
+            .select({
+                id: ReviewSessions_Table.id,
+                name: ReviewSessions_Table.name,
+                status: ReviewSessions_Table.status,
+                anonymizeAt: ReviewSessions_Table.anonymizeAt,
+            })
             .from(ReviewSessions_Table)
-            .where(and(
-                eq(ReviewSessions_Table.userId, userId),
-                inArray(ReviewSessions_Table.status, ['completed', 'cancelled']),
-                isNotNull(ReviewSessions_Table.anonymizeAt),
-                gt(ReviewSessions_Table.anonymizeAt, new Date()),
-            ))
+            .where(
+                and(
+                    eq(ReviewSessions_Table.userId, userId),
+                    inArray(ReviewSessions_Table.status, ['completed', 'cancelled']),
+                    isNotNull(ReviewSessions_Table.anonymizeAt),
+                    gt(ReviewSessions_Table.anonymizeAt, new Date()),
+                ),
+            )
             .orderBy(asc(ReviewSessions_Table.anonymizeAt), asc(ReviewSessions_Table.id))
             .limit(50);
         return {

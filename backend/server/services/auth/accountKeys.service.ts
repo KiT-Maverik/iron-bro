@@ -201,8 +201,12 @@ export async function listOwnedReviews(
         )
         .orderBy(
             sortBy === 'name'
-                ? direction === 'asc' ? asc(nameKey) : desc(nameKey)
-                : direction === 'asc' ? asc(ReviewSessions_Table.createdAt) : desc(ReviewSessions_Table.createdAt),
+                ? direction === 'asc'
+                    ? asc(nameKey)
+                    : desc(nameKey)
+                : direction === 'asc'
+                  ? asc(ReviewSessions_Table.createdAt)
+                  : desc(ReviewSessions_Table.createdAt),
             direction === 'asc' ? asc(ReviewSessions_Table.id) : desc(ReviewSessions_Table.id),
         )
         .limit(51);
@@ -248,7 +252,12 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
  * Every mutation locks the owner row first, serializing concurrent rotate/revoke
  * and same-key retries across API instances. Receipt uniqueness is database-enforced.
  */
-export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: KeyOperation, options: KeyMutationOptions = {}) {
+export async function mutateOwnedKey(
+    ownerId: string,
+    action: KeyAction,
+    input: KeyOperation,
+    options: KeyMutationOptions = {},
+) {
     const fingerprint = digest(JSON.stringify([action, input.ironbroId, input.credentialId ?? null]));
     const execute = async (tx: Transaction) => {
         const [owner] = await tx
@@ -275,7 +284,10 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
             )
             .limit(1);
         if (receipt) {
-            if (options.recoveryOnly && (!options.authorizedSessionId || receipt.authorizedSessionId !== options.authorizedSessionId))
+            if (
+                options.recoveryOnly &&
+                (!options.authorizedSessionId || receipt.authorizedSessionId !== options.authorizedSessionId)
+            )
                 throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'One-time permission already consumed');
             if (receipt.action !== action || receipt.payloadHash !== fingerprint)
                 throw conflict('IDEMPOTENCY_CONFLICT', 'Operation key already used for another request');

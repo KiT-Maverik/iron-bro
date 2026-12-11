@@ -4,7 +4,11 @@ import { requireHumanReviewOwner, type WebAuthenticatedRequest } from './require
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { runOwnerSuperuserOperation } from '../services/auth/meatbagAuth.service.js';
 import { createSecurityGrant, getEligibleSecurityGrantSignals } from '../services/security/securityGrant.service.js';
-import { listSafeguardPolicies, updateSafeguardPolicy, updateSafeguardPolicies } from '../services/security/safeguardPolicy.service.js';
+import {
+    listSafeguardPolicies,
+    updateSafeguardPolicy,
+    updateSafeguardPolicies,
+} from '../services/security/safeguardPolicy.service.js';
 import { getReviewSession } from '../services/mcp/reviewSession.service.js';
 import {
     issueReviewAnonymizationConsent,
@@ -209,9 +213,10 @@ webSecurityGrantRouter.get(
 webSecurityGrantRouter.put(
     '/api/web/security/safeguards',
     endpoint(async (req) => {
-        const batchPayload = req.body && typeof req.body === 'object' && 'updates' in req.body
-            ? WebSafeguardPolicies_BatchUpdateRequest_Schema.parse(req.body)
-            : null;
+        const batchPayload =
+            req.body && typeof req.body === 'object' && 'updates' in req.body
+                ? WebSafeguardPolicies_BatchUpdateRequest_Schema.parse(req.body)
+                : null;
         const singlePayload = batchPayload ? null : WebSafeguardPolicy_UpdateRequest_Schema.parse(req.body);
         return runOwnerSuperuserOperation(webSessionBearer(req), 'reviews:safeguards', async ({ tx }) => {
             const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
@@ -237,9 +242,11 @@ webSecurityGrantRouter.put(
         const payload = WebAnonymizationPreference_UpdateRequest_Schema.parse(req.body);
         return runOwnerSuperuserOperation(webSessionBearer(req), 'reviews:anonymization', async ({ tx }) => {
             const humanOwnerId = await currentVerifiedHumanOwnerId(req.webUserId!);
-            return { result: WebAnonymizationPreference_Response_Schema.parse(
-                await updateAnonymizationPreference(req.webUserId!, payload, humanOwnerId, tx),
-            ) };
+            return {
+                result: WebAnonymizationPreference_Response_Schema.parse(
+                    await updateAnonymizationPreference(req.webUserId!, payload, humanOwnerId, tx),
+                ),
+            };
         });
     }),
 );

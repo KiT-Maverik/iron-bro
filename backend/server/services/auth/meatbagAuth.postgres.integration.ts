@@ -128,7 +128,15 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     assert.doesNotThrow(() => requireRecentOwnerStepup(elevated, 'password:change'));
     assert.throws(() => requireRecentOwnerStepup(elevated, 'api-key:generate'), /Confirm control/);
     assert.ok(elevated.stepupAt);
-    assert.equal((await db.select({ scopes: MeatbagSessions_Table.stepupScopes }).from(MeatbagSessions_Table).where(eq(MeatbagSessions_Table.id, elevated.sessionId)))[0]?.scopes[0], 'password:change');
+    assert.equal(
+        (
+            await db
+                .select({ scopes: MeatbagSessions_Table.stepupScopes })
+                .from(MeatbagSessions_Table)
+                .where(eq(MeatbagSessions_Table.id, elevated.sessionId))
+        )[0]?.scopes[0],
+        'password:change',
+    );
     await assert.rejects(authenticateHuman(success.token), 'Rotated token must be revoked');
     await assert.rejects(finishEmailOtp(stepup.challengeId, emails.at(-1)!, 'stepup', success.token));
 
@@ -141,7 +149,6 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     await assert.rejects(authenticateHuman(passwordSession.token), 'Logout is server-side');
     await revokeSession(changed.token);
 });
-
 
 test('account email change is bound to owner step-up, destination and a single-use OTP', async () => {
     const oldEmail = 'old-' + randomBytes(5).toString('hex') + '@example.test';
@@ -158,7 +165,14 @@ test('account email change is bound to owner step-up, destination and a single-u
     assert.equal(await dispatchPendingAuthMail(), 1);
     const code = emails.at(-1)!;
     await assert.rejects(completeAccountEmailChange(elevated.token, oldEmail, requested.challengeId, code));
-    await assert.rejects(completeAccountEmailChange(elevated.token, newEmail, requested.challengeId, code === '99999999' ? '00000000' : '99999999'));
+    await assert.rejects(
+        completeAccountEmailChange(
+            elevated.token,
+            newEmail,
+            requested.challengeId,
+            code === '99999999' ? '00000000' : '99999999',
+        ),
+    );
     const complete = await completeAccountEmailChange(elevated.token, newEmail, requested.challengeId, code);
     assert.equal((await ownerSnapshot(owner.meatbagId)).email, newEmail);
     await assert.rejects(authenticateHuman(elevated.token), 'Rotated token must be revoked');
@@ -312,16 +326,20 @@ test('one-time step-up stores OTP preference, consumes each scope once and prese
     const ordinary = await finishEmailOtp(login.challengeId, emails.at(-1)!, 'login');
     const principal = await authenticateHuman(ordinary.token);
     const requested = await startEmailOtp(email, 'stepup', principal, ['api-key:generate', 'api-key:revoke'], true);
-    const [otp] = await db.select({ singleUse: MeatbagLoginOtps_Table.singleUse })
-        .from(MeatbagLoginOtps_Table).where(eq(MeatbagLoginOtps_Table.id, requested.challengeId));
+    const [otp] = await db
+        .select({ singleUse: MeatbagLoginOtps_Table.singleUse })
+        .from(MeatbagLoginOtps_Table)
+        .where(eq(MeatbagLoginOtps_Table.id, requested.challengeId));
     assert.equal(otp?.singleUse, true, 'The selected mode must be bound to the OTP challenge');
     assert.equal(await dispatchPendingAuthMail(), 1);
     const elevated = await finishEmailOtp(requested.challengeId, emails.at(-1)!, 'stepup', ordinary.token);
     const first = await authenticateHuman(elevated.token);
     assert.equal(first.meatbagId, identity.meatbagId);
     assert.deepEqual(first.stepupScopes, ['api-key:generate', 'api-key:revoke']);
-    const [session] = await db.select({ singleUse: MeatbagSessions_Table.singleUse })
-        .from(MeatbagSessions_Table).where(eq(MeatbagSessions_Table.id, first.sessionId));
+    const [session] = await db
+        .select({ singleUse: MeatbagSessions_Table.singleUse })
+        .from(MeatbagSessions_Table)
+        .where(eq(MeatbagSessions_Table.id, first.sessionId));
     assert.equal(session?.singleUse, true);
 
     await assert.rejects(
@@ -336,7 +354,11 @@ test('one-time step-up stores OTP preference, consumes each scope once and prese
         runOwnerSuperuserOperation(elevated.token, 'api-key:generate', async () => ({ result: 'first' })),
         runOwnerSuperuserOperation(elevated.token, 'api-key:generate', async () => ({ result: 'second' })),
     ]);
-    assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1, 'Concurrent attempts cannot reuse one permission');
+    assert.equal(
+        results.filter((r) => r.status === 'fulfilled').length,
+        1,
+        'Concurrent attempts cannot reuse one permission',
+    );
     const remaining = await authenticateHuman(elevated.token);
     assert.deepEqual(remaining.stepupScopes, ['api-key:revoke']);
     assert.ok(activeSuperuserExpiry(remaining));
@@ -346,7 +368,5 @@ test('one-time step-up stores OTP preference, consumes each scope once and prese
     assert.deepEqual(consumed.stepupScopes, []);
     assert.equal(activeSuperuserExpiry(consumed), null, 'An empty scope array revokes elevation without signing out');
     assert.throws(() => requireRecentOwnerStepup(consumed, 'api-key:revoke'));
-    await assert.rejects(
-        runOwnerSuperuserOperation(elevated.token, 'api-key:revoke', async () => ({ result: true })),
-    );
+    await assert.rejects(runOwnerSuperuserOperation(elevated.token, 'api-key:revoke', async () => ({ result: true })));
 });

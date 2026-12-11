@@ -27,7 +27,10 @@ export function useSuperuserStepUp() {
     const start = useMutation({
         mutationKey: ['account', 'superuser-stepup'],
         mutationFn: async ({ scopes, singleUse }: { scopes: readonly OwnerSuperuserScope[]; singleUse: boolean }) => {
-            const result = await ownerAction('stepup-start', { scopes: JSON.stringify(scopes), singleUse: String(singleUse) });
+            const result = await ownerAction('stepup-start', {
+                scopes: JSON.stringify(scopes),
+                singleUse: String(singleUse),
+            });
             if (typeof result.challengeId !== 'string') throw new Error('Invalid challenge');
             return result.challengeId;
         },

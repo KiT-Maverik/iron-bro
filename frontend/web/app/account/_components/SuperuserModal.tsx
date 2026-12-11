@@ -87,83 +87,90 @@ export function SuperuserModal() {
 
     return (
         <>
-        <ModalDialog
-            dialogRef={dialogRef}
-            labelledBy="enable-superuser-title"
-            title="Enable Superuser Mode"
-            closeLabel="Close superuser verification"
-            className={styles.superuserDialog}
-            dismissDisabled={busy}
-            onClose={() => {
-                setChallenge(null);
-                setCode('');
-                setSelectedScopes([]);
-                setError('');
-                setErrorClosing(false);
-            }}
-        >
-            <SuperuserPermissions
-                scopes={selectedScopes}
-                disabled={Boolean(challenge) || busy}
-                onChange={setSelectedScopes}
-            />
-            <SuperuserPermissionSwitch
-                label="Auto-revoke"
-                description="Each selected operation can run once. Superuser access ends when all permissions are used."
-                checked={singleUse}
-                disabled={Boolean(challenge) || busy}
-                onChange={setSingleUse}
-            />
-            <form
-                className={styles.form}
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    if (challenge) void confirm();
+            <ModalDialog
+                dialogRef={dialogRef}
+                labelledBy="enable-superuser-title"
+                title="Enable Superuser Mode"
+                closeLabel="Close superuser verification"
+                className={styles.superuserDialog}
+                dismissDisabled={busy}
+                onClose={() => {
+                    setChallenge(null);
+                    setCode('');
+                    setSelectedScopes([]);
+                    setError('');
+                    setErrorClosing(false);
                 }}
             >
-                <div
-                    className={styles.superuserCodeReveal + (challenge ? ' ' + styles.superuserCodeRevealOpen : '')}
-                    inert={!challenge}
-                    aria-hidden={!challenge}
+                <SuperuserPermissions
+                    scopes={selectedScopes}
+                    disabled={Boolean(challenge) || busy}
+                    onChange={setSelectedScopes}
+                />
+                <SuperuserPermissionSwitch
+                    label="Auto-revoke"
+                    description="Each selected operation can run once. Superuser access ends when all permissions are used."
+                    checked={singleUse}
+                    disabled={Boolean(challenge) || busy}
+                    onChange={setSingleUse}
+                />
+                <form
+                    className={styles.form}
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        if (challenge) void confirm();
+                    }}
                 >
-                    <div className={styles.superuserCodeRevealInner}>
-                        <label className={styles.field}>
-                            Enter confirmation code sent to your email
-                            <input
-                                name="code"
-                                value={code}
-                                aria-invalid={Boolean(error)}
-                                aria-describedby={error ? 'superuser-dialog-error' : undefined}
-                                onChange={(event) => setCode(event.target.value)}
-                                inputMode="numeric"
-                                autoComplete="one-time-code"
-                                pattern="[0-9]{8}"
-                                minLength={8}
-                                maxLength={8}
-                                required={Boolean(challenge)}
-                            />
-                        </label>
-                    </div>
-                </div>
-                <ModalError id="superuser-dialog-error" message={error} closing={errorClosing} />
-                <ModalActions>
-                    <Button type="button" variant="secondary" disabled={busy} onClick={() => dialogRef.current?.close()}>
-                        Cancel
-                    </Button>
-                    <Button
-                        type="button"
-                        loading={busy}
-                        disabled={busy || errorLocked || (challenge ? !/^[0-9]{8}$/.test(code) : selectedScopes.length === 0)}
-                        onClick={() => (challenge ? confirm() : sendCode())}
+                    <div
+                        className={styles.superuserCodeReveal + (challenge ? ' ' + styles.superuserCodeRevealOpen : '')}
+                        inert={!challenge}
+                        aria-hidden={!challenge}
                     >
-                        {challenge ? 'Enable for 5 minutes' : 'Send Confirmation Code'}
-                    </Button>
-                </ModalActions>
-            </form>
-        </ModalDialog>
-        {activatedToast > 0 && (
-            <Toast key={activatedToast} message="Super user mode activated" variant="warning" />
-        )}
+                        <div className={styles.superuserCodeRevealInner}>
+                            <label className={styles.field}>
+                                Enter confirmation code sent to your email
+                                <input
+                                    name="code"
+                                    value={code}
+                                    aria-invalid={Boolean(error)}
+                                    aria-describedby={error ? 'superuser-dialog-error' : undefined}
+                                    onChange={(event) => setCode(event.target.value)}
+                                    inputMode="numeric"
+                                    autoComplete="one-time-code"
+                                    pattern="[0-9]{8}"
+                                    minLength={8}
+                                    maxLength={8}
+                                    required={Boolean(challenge)}
+                                />
+                            </label>
+                        </div>
+                    </div>
+                    <ModalError id="superuser-dialog-error" message={error} closing={errorClosing} />
+                    <ModalActions>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            disabled={busy}
+                            onClick={() => dialogRef.current?.close()}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="button"
+                            loading={busy}
+                            disabled={
+                                busy ||
+                                errorLocked ||
+                                (challenge ? !/^[0-9]{8}$/.test(code) : selectedScopes.length === 0)
+                            }
+                            onClick={() => (challenge ? confirm() : sendCode())}
+                        >
+                            {challenge ? 'Enable for 5 minutes' : 'Send Confirmation Code'}
+                        </Button>
+                    </ModalActions>
+                </form>
+            </ModalDialog>
+            {activatedToast > 0 && <Toast key={activatedToast} message="Super user mode activated" variant="warning" />}
         </>
     );
 }

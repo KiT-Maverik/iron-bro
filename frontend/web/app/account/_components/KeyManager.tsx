@@ -95,7 +95,12 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                     typeof data.data.credentialId !== 'string'
                 )
                     throw new Error('Invalid key response');
-                const delivered = { apiKey: data.data.apiKey, credentialId: data.data.credentialId, idempotencyKey, action };
+                const delivered = {
+                    apiKey: data.data.apiKey,
+                    credentialId: data.data.credentialId,
+                    idempotencyKey,
+                    action,
+                };
                 secretRef.current = delivered;
                 setSecret(delivered);
                 setMessage('Copy and store this key now. It will never appear in your key list.');
@@ -188,7 +193,9 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                             <Button
                                                 variant="secondary"
                                                 type="button"
-                                                disabled={!hydrated || busy || Boolean(secret) || !isAllowed('api-key:rotate')}
+                                                disabled={
+                                                    !hydrated || busy || Boolean(secret) || !isAllowed('api-key:rotate')
+                                                }
                                                 onClick={() => perform('rotate', key.id)}
                                             >
                                                 Rotate
@@ -196,7 +203,9 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                             <Button
                                                 variant="danger"
                                                 type="button"
-                                                disabled={!hydrated || busy || Boolean(secret) || !isAllowed('api-key:revoke')}
+                                                disabled={
+                                                    !hydrated || busy || Boolean(secret) || !isAllowed('api-key:revoke')
+                                                }
                                                 onClick={() => perform('revoke', key.id)}
                                             >
                                                 Revoke
@@ -230,7 +239,6 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                             <code className={styles.secret}>{secret.apiKey}</code>
                             <div className={styles.actions}>
                                 <Button
-
                                     type="button"
                                     disabled={busy}
                                     onClick={async () => {
@@ -244,12 +252,7 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                                 >
                                     Copy key
                                 </Button>
-                                <Button
-                                    variant="secondary"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={acknowledge}
-                                >
+                                <Button variant="secondary" type="button" disabled={busy} onClick={acknowledge}>
                                     I saved the key
                                 </Button>
                             </div>
