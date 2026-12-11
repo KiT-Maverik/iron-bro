@@ -578,7 +578,7 @@
 .reviewProfileMultiControl:has(.reviewProfileMultiInlineInput) .reviewProfileChips {
     flex: 0 1 auto;
 }
-.reviewProfileMultiInlineInput {
+.reviewProfileMultiField .reviewProfileMultiControl .reviewProfileMultiInlineInput {
     box-sizing: border-box;
     flex: 1 1 130px;
     min-width: 110px;
