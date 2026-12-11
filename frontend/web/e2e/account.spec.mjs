@@ -424,7 +424,14 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await page.goto('/account/my-iron-bro');
 
     await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
-    await page.getByRole('button', { name: 'Unlock generate API keys' }).click();
+    const unlockGenerate = page.getByRole('button', { name: 'Unlock generate API keys' });
+    await expect(unlockGenerate).toHaveAttribute('title', 'Unlock generate API keys');
+    await expect(unlockGenerate.locator('[data-icon-state="default"]')).toHaveCSS('opacity', '1');
+    await expect(unlockGenerate.locator('[data-icon-state="hover"]')).toHaveCSS('opacity', '0');
+    await unlockGenerate.hover();
+    await expect(unlockGenerate.locator('[data-icon-state="default"]')).toHaveCSS('opacity', '0');
+    await expect(unlockGenerate.locator('[data-icon-state="hover"]')).toHaveCSS('opacity', '1');
+    await unlockGenerate.click();
     const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
     await expect(modal).toBeVisible();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).toBeChecked();
