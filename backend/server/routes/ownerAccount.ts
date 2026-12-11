@@ -13,9 +13,14 @@ import {
     listOwnedKeys,
     mutateOwnedKey,
     acknowledgeOwnedKey,
+    renameOwnedKey,
     updateOwnedIronbroProfile,
 } from '../services/auth/accountKeys.service.js';
-import { requireHumanOwner, getSessionBearer, type HumanAuthenticatedRequest } from './requireOwnerAuth.js';
+import {
+    requireHumanOwner,
+    getSessionBearer,
+    type HumanAuthenticatedRequest,
+} from './requireOwnerAuth.js';
 
 export const ownerAccountRouter = Router();
 const uuid = z.uuid();
@@ -28,8 +33,15 @@ const historyQuery = query
         order: z.enum(['asc', 'desc']).optional(),
     })
     .strict();
-const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid }).strict();
-const mutation = creation.extend({ credentialId: uuid }).strict();
+const keyLabel = z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[^\u0000-\u001f\u007f]*$/u);
+const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid, label: keyLabel }).strict();
+const mutation = creation.omit({ label: true }).extend({ credentialId: uuid }).strict();
+const rename = z.object({ ironbroId: uuid, credentialId: uuid, label: keyLabel }).strict();
 const acknowledge = z.object({ credentialId: uuid, idempotencyKey: uuid }).strict();
 
 const profileUpdate = z
@@ -151,26 +163,22 @@ ownerAccountRouter.get(
         return listOwnedKeys(owner(req), query.parse(req.query).ironbroId);
     }),
 );
-/** The session scope and protected key mutation commit in the same transaction.
- * Only the issuing session can replay its already-committed idempotency receipt.
- */
+/** Execute each privileged key mutation and scope consumption as one transaction. */
 async function scopedKeyOperation(
     req: HumanAuthenticatedRequest,
     action: 'generate' | 'rotate' | 'revoke',
-    input: { ironbroId: string; idempotencyKey: string; credentialId?: string },
+    input: { ironbroId: string; credentialId?: string; idempotencyKey: string; label?: string },
 ) {
     return runOwnerSuperuserOperation(
         getSessionBearer(req),
-        ('api-key:' + action) as 'api-key:generate' | 'api-key:rotate' | 'api-key:revoke',
+        'api-key:manage',
         async ({ tx, meatbagId, sessionId, authorized }) => {
             let replayed = false;
             const result = await mutateOwnedKey(meatbagId, action, input, {
                 tx,
                 authorizedSessionId: sessionId,
                 recoveryOnly: !authorized,
-                onReplay: () => {
-                    replayed = true;
-                },
+                onReplay: () => { replayed = true; },
             });
             return { result, consume: !replayed };
         },
@@ -190,8 +198,17 @@ ownerAccountRouter.post(
     endpoint(async (req) => scopedKeyOperation(req, 'revoke', mutation.parse(req.body))),
 );
 ownerAccountRouter.post(
+    '/api/web/owner/keys/rename',
+    endpoint(async (req) => {
+        const input = rename.parse(req.body);
+        return runOwnerSuperuserOperation(getSessionBearer(req), 'api-key:manage', async ({ tx, meatbagId }) => ({
+            result: await renameOwnedKey(meatbagId, input.ironbroId, input.credentialId, input.label, tx),
+        }));
+    }),
+);
+ownerAccountRouter.post(
     '/api/web/owner/keys/ack',
-    // Only deletes the temporary sealed copy; does not require a consumed scope.
+    // Acknowledgement only erases a sealed receipt; it must work after scope consumption.
     endpoint(async (req) => {
         const input = acknowledge.parse(req.body);
         return acknowledgeOwnedKey(owner(req), input.credentialId, input.idempotencyKey);
