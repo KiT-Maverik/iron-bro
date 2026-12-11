@@ -691,3 +691,89 @@
     color: #ffbca8;
     font-size: 13px;
 }
+
+/* News filters reuse the site's shared PageControls row. */
+.newsSearchForm {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.newsSearchInput,
+.newsCategoryFilter select {
+    min-height: 36px;
+    box-sizing: border-box;
+    border: 1px solid #4c6252;
+    border-radius: 6px;
+    background: #0a1215;
+    color: #edf3ec;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 13px;
+}
+
+.newsSearchInput {
+    width: clamp(150px, 19vw, 260px);
+    min-width: 100px;
+}
+.newsSearchInput::placeholder { color: #9aaca0; }
+
+.newsCategoryFilter,
+.newsSortGroup {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #b5c8b8;
+    font-size: 13px;
+}
+
+.newsCategoryFilter select { min-width: 140px; }
+
+.newsSortButton {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    padding: 8px 12px;
+    min-height: 36px;
+    border: 1px solid #4c6252;
+    border-radius: 6px;
+    background: #101a1c;
+    color: #c2fa89;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+}
+.newsSortButton:hover { background: #1b3020; }
+.newsSortButton:focus-visible,
+.newsSearchInput:focus-visible,
+.newsCategoryFilter select:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+
+/* Both labels always occupy the same grid cell: width never jumps on toggle. */
+.newsSortLabel {
+    display: grid;
+    grid-template-columns: max-content;
+}
+.newsSortLabel > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transition: opacity 130ms ease;
+}
+.newsSortLabelHidden {
+    opacity: 0;
+    visibility: hidden;
+}
+.newsReadNotice {
+    margin: 14px 0 0;
+    color: #b5c8b8;
+    font-size: 12px;
+    line-height: 1.6;
+}
+@media (prefers-reduced-motion: reduce) {
+    .newsSortLabel > span { transition: none; }
+}
