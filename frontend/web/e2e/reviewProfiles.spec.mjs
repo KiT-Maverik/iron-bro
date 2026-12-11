@@ -595,3 +595,76 @@ test('withheld replaces a full technology selection without exceeding the limit'
     const [saved] = (await state(request)).saveCalls;
     expect(saved.config.projectContext.frameworks).toBe('withheld');
 });
+
+test('Review Profile filter, technology, and sampling dropdowns use responsive two-column grids', { tag: '@smoke' }, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    const control = (name) => form.getByTestId('review-profile-control-' + name);
+    const position = async (name) => {
+        const box = await control(name).boundingBox();
+        expect(box, 'Missing dropdown: ' + name).not.toBeNull();
+        return box;
+    };
+    const desktopPairs = [
+        ['categories', 'areas'],
+        ['setIds', 'architectureStyles'],
+        ['languages', 'frameworks'],
+        ['runtimes', 'ecosystems'],
+        ['tools', 'agentEnvironments'],
+        ['defaultMode', 'defaultBatchSize'],
+    ];
+    for (const [left, right] of desktopPairs) {
+        const a = await position(left);
+        const b = await position(right);
+        expect(b.x, right + ' should be in the right column').toBeGreaterThan(a.x + 40);
+        expect(Math.abs(a.y - b.y), left + ' / ' + right + ' should share a row').toBeLessThan(2);
+    }
+
+    await page.setViewportSize({ width: 540, height: 820 });
+    for (const [first, second] of desktopPairs) {
+        const a = await position(first);
+        const b = await position(second);
+        expect(Math.abs(a.x - b.x), first + ' / ' + second + ' should stack').toBeLessThan(2);
+        expect(b.y, second + ' should be below ' + first).toBeGreaterThan(a.y);
+    }
+});
+
+test('both sampling dropdowns open above the trigger from their first painted frame', { tag: '@smoke' }, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 650 });
+    await page.goto('/reviews/profiles/create');
+    const sampling = page.getByRole('region', { name: 'Signal sampling' });
+    await sampling.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+    for (const [name, label] of [
+        ['defaultMode', 'Default sampling strategy'],
+        ['defaultBatchSize', 'Default batch size'],
+    ]) {
+        const toggle = sampling.getByRole('button', { name: label, exact: true });
+        const frames = await toggle.evaluate(async (button) => {
+            const root = button.parentElement.parentElement;
+            button.click();
+            const frames = [];
+            await new Promise((resolve) => {
+                const capture = () => {
+                    const menu = root.querySelector('[data-side]');
+                    const field = root.getBoundingClientRect();
+                    const rect = menu?.getBoundingClientRect();
+                    frames.push({ side: menu?.getAttribute('data-side'), bottom: rect?.bottom, top: field.top });
+                    if (frames.length < 3) requestAnimationFrame(capture);
+                    else resolve();
+                };
+                requestAnimationFrame(capture);
+            });
+            return frames;
+        });
+        expect(frames).toHaveLength(3);
+        for (const frame of frames) {
+            expect(frame.side, name + ' should open upward without repositioning').toBe('top');
+            expect(frame.bottom, name + ' menu must stay above its trigger').toBeLessThanOrEqual(frame.top + 1);
+        }
+        await page.keyboard.press('Escape');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    }
+});

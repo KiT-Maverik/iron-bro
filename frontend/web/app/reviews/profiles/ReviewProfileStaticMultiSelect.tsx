@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import { nextMultiSelectValues } from './multiSelectSelection';
 import styles from '../reviews.module.css';
@@ -58,7 +58,9 @@ export function ReviewProfileStaticMultiSelect({
     const singleSelect = selectionMode === 'single';
     const atLimit = !singleSelect && maxSelected !== undefined && selected.length >= maxSelected;
 
-    useEffect(() => {
+    // The menu must be positioned before its first painted frame. A passive
+    // effect briefly renders it underneath the trigger before flipping above.
+    useLayoutEffect(() => {
         if (!open || disabled) return;
         const closeOutside = (event: PointerEvent) => {
             if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);

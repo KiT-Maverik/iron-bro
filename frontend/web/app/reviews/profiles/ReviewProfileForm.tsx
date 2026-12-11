@@ -64,51 +64,53 @@ export function ReviewProfileForm({
                             initialValue={selected?.description}
                             onValidityChange={onTextValidityChange}
                         />
-                        <ReviewProfileMultiSelect
-                            key={`categories-${selected?.id ?? 'new'}`}
-                            name="categories"
-                            maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
-                            label="Problem categories"
-                            placeholder="Any category"
-                            initialValues={config?.categories}
-                            options={signalConstraints.category.enum.map((cat) => ({ value: cat, label: categoryLabel(cat) }))}
-                        />
-                        <ReviewProfileMultiSelect
-                            key={`areas-${selected?.id ?? 'new'}`}
-                            name="areas"
-                            maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
-                            label="Review areas"
-                            placeholder="Any area"
-                            initialValues={config?.areas}
-                            options={signalConstraints.areas.items.enum.map((area) => ({ value: area, label: areaLabel(area) }))}
-                        />
-                        <ReviewProfileMultiSelect
-                            key={`setIds-${selected?.id ?? 'new'}`}
-                            name="setIds"
-                            disabled={!setOptionsAvailable}
-                            maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
-                            label="Signal Sets"
-                            placeholder="Any Signal Set"
-                            initialValues={config?.setIds}
-                            options={setOptions.map((set) => ({
-                                value: set.id,
-                                label: set.name,
-                                description: set.source === 'private' ? 'Your private set' : 'Curated public set',
-                            }))}
-                        />
-                        <ReviewProfileMultiSelect
-                            key={`architectureStyles-${selected?.id ?? 'new'}`}
-                            name="architectureStyles"
-                            label="Architecture styles"
-                            mode="async-creatable"
-                            options={signalConstraints.architectureStyles.items.suggestedValues.map((style) => ({
-                                value: style,
-                                label: style,
-                            }))}
-                            maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
-                            initialValues={config?.architectureStyles}
-                            placeholder="Any architecture style"
-                        />
+                        <div className={styles.reviewProfileFields}>
+                            <ReviewProfileMultiSelect
+                                key={`categories-${selected?.id ?? 'new'}`}
+                                name="categories"
+                                maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
+                                label="Problem categories"
+                                placeholder="Any category"
+                                initialValues={config?.categories}
+                                options={signalConstraints.category.enum.map((cat) => ({ value: cat, label: categoryLabel(cat) }))}
+                            />
+                            <ReviewProfileMultiSelect
+                                key={`areas-${selected?.id ?? 'new'}`}
+                                name="areas"
+                                maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
+                                label="Review areas"
+                                placeholder="Any area"
+                                initialValues={config?.areas}
+                                options={signalConstraints.areas.items.enum.map((area) => ({ value: area, label: areaLabel(area) }))}
+                            />
+                            <ReviewProfileMultiSelect
+                                key={`setIds-${selected?.id ?? 'new'}`}
+                                name="setIds"
+                                disabled={!setOptionsAvailable}
+                                maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
+                                label="Signal Sets"
+                                placeholder="Any Signal Set"
+                                initialValues={config?.setIds}
+                                options={setOptions.map((set) => ({
+                                    value: set.id,
+                                    label: set.name,
+                                    description: set.source === 'private' ? 'Your private set' : 'Curated public set',
+                                }))}
+                            />
+                            <ReviewProfileMultiSelect
+                                key={`architectureStyles-${selected?.id ?? 'new'}`}
+                                name="architectureStyles"
+                                label="Architecture styles"
+                                mode="async-creatable"
+                                options={signalConstraints.architectureStyles.items.suggestedValues.map((style) => ({
+                                    value: style,
+                                    label: style,
+                                }))}
+                                maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
+                                initialValues={config?.architectureStyles}
+                                placeholder="Any architecture style"
+                            />
+                        </div>
                         <section className={styles.reviewProfileSection} aria-labelledby="technology-context-heading">
                             <h2 id="technology-context-heading">Technology context</h2>
                             <div className={styles.reviewProfileFields}>
@@ -128,7 +130,7 @@ export function ReviewProfileForm({
                         </section>
                         <section className={styles.reviewProfileSection} aria-labelledby="signal-sampling-heading">
                             <h2 id="signal-sampling-heading">Signal sampling</h2>
-                            <div className={`${styles.reviewProfileFields} ${styles.reviewProfileSamplingFields}`}>
+                            <div className={styles.reviewProfileFields}>
                                 <ReviewProfileMultiSelect
                                     key={`defaultMode-${selected?.id ?? 'new'}`}
                                     name="defaultMode"
