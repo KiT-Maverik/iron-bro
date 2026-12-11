@@ -151,7 +151,7 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }
                         text: categoryLabel(signal.category),
                         href: '/signals?category=' + encodeURIComponent(signal.category),
                     },
-                    { text: signal.code },
+                    { text: signal.code, copyText: signal.code },
                 ]}
                 title={signal.name}
                 description={signal.summary}
@@ -213,7 +213,13 @@ export function SignalDetail({ signalSlug, backQuery, initialDiscussion = null }
                                     <section className={styles.attribute}>
                                         <h3>{copy.detail.areas}</h3>
                                         <div className={styles.tags}>
-                                            {signal.areas.map((area) => (
+                                            {[...signal.areas]
+                                                .sort((left, right) =>
+                                                    areaLabel(left).localeCompare(areaLabel(right), 'en', {
+                                                        sensitivity: 'base',
+                                                    }),
+                                                )
+                                                .map((area) => (
                                                 <Link key={area} href={'/signals?area=' + encodeURIComponent(area)}>
                                                     {areaLabel(area)}
                                                 </Link>

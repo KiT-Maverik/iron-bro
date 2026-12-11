@@ -973,9 +973,25 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(profileForm).toBeVisible();
     await expect(profileForm.locator('xpath=ancestor::section')).toHaveCount(0);
     const category = profileForm.getByRole('button', { name: 'Problem categories' });
-    await category.click();
+    const categoryControl = profileForm.getByTestId('review-profile-control-categories');
+    await expect(categoryControl.getByText('Add more')).toHaveCount(0);
+    await expect(category.locator('svg')).toBeVisible();
+    await expect(category).toHaveAttribute('aria-expanded', 'false');
+    await categoryControl.getByText('Any category', { exact: true }).click();
+    await expect(category).toHaveAttribute('aria-expanded', 'true');
     await profileForm.getByRole('checkbox', { name: 'Security' }).check();
     await expect(profileForm.locator('input[type="hidden"][name="categories"]')).toHaveValue('SEC');
+    await page.keyboard.press('Escape');
+    const chip = categoryControl.getByText('Security', { exact: true }).locator('..');
+    await chip.hover();
+    await expect(categoryControl).toHaveCSS('background-color', 'rgb(10, 18, 21)');
+    await expect(chip.getByRole('button', { name: 'Remove Security from Problem categories' })).toHaveCSS(
+        'background-color',
+        'rgb(60, 93, 67)',
+    );
+    await category.hover();
+    await expect(categoryControl).toHaveCSS('background-color', 'rgb(18, 32, 27)');
+    await expect(categoryControl.getByText('Add more')).toHaveCount(0);
     await page.keyboard.press('Escape');
     const area = profileForm.getByRole('button', { name: 'Review areas' });
     await area.click();
