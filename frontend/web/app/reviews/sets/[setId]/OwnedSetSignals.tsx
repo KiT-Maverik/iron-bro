@@ -13,6 +13,7 @@ export function OwnedSetSignals({
     page,
     pageSize,
     canAddToSet = false,
+    basePath,
 }: {
     name: string;
     setId: string;
@@ -21,11 +22,12 @@ export function OwnedSetSignals({
     page: number;
     pageSize: PaginationPageSize;
     canAddToSet?: boolean;
+    basePath?: string;
 }) {
     const router = useRouter();
     const totalPages = Math.ceil(totalCount / pageSize);
     const url = (nextPage: number, nextSize: number = pageSize) =>
-        `/reviews/sets/${encodeURIComponent(setId)}?page=${nextPage}&pageSize=${nextSize}`;
+        `${basePath ?? `/reviews/sets/${encodeURIComponent(setId)}`}?page=${nextPage}&pageSize=${nextSize}`;
     return (
         <SignalList
             selectionName={name}
