@@ -114,3 +114,33 @@ test('public query cache and SSR hydration separate score metric and direction',
     server.clear();
     browser.clear();
 });
+
+test('multi-select cache keys normalize order and differentiate every selected facet', () => {
+    const signals = { category: 'ARC,AIE', languages: 'typescript,python', tools: 'eslint,prettier', page: 2 };
+    const key = publicQueryOptions.signals(signals).queryKey;
+    assert.deepEqual(
+        key,
+        publicQueryOptions.signals({
+            ...signals,
+            category: 'AIE,ARC',
+            languages: 'python,typescript',
+            tools: 'prettier,eslint',
+        }).queryKey,
+    );
+    assert.notDeepEqual(key, publicQueryOptions.signals({ ...signals, languages: 'typescript' }).queryKey);
+    assert.notDeepEqual(key, publicQueryOptions.signals({ ...signals, tools: 'eslint' }).queryKey);
+
+    const sets = { category: 'ARC,AIE', languages: 'typescript,python', agentEnvironments: 'cursor,claude-code' };
+    const setKey = publicQueryOptions.sets(undefined, sets).queryKey;
+    assert.deepEqual(
+        setKey,
+        publicQueryOptions.sets(undefined, {
+            ...sets,
+            category: 'AIE,ARC',
+            languages: 'python,typescript',
+            agentEnvironments: 'claude-code,cursor',
+        }).queryKey,
+    );
+    assert.notDeepEqual(setKey, publicQueryOptions.sets(undefined, { ...sets, category: 'AIE' }).queryKey);
+    assert.notDeepEqual(setKey, publicQueryOptions.sets(undefined, { ...sets, agentEnvironments: 'cursor' }).queryKey);
+});

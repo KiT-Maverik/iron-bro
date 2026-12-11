@@ -3,8 +3,8 @@ import { connection } from 'next/server';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
-import { ListSignalSets_Input_Schema, PaginationPage_Schema, PaginationPageSize_Schema } from '@iron-bro/contracts/api';
-import type { SignalSetDirectoryFilters } from './setTypes';
+import { PaginationPage_Schema, PaginationPageSize_Schema } from '@iron-bro/contracts/api';
+import { resolveSetDirectoryFilters } from './setFilters';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import { PageHeader } from '../_components/PageHeader';
 import { serverCatalogListOptions } from '../../seo/serverCatalog';
@@ -33,27 +33,7 @@ export default async function SetsPage({ searchParams }: Props) {
             : null;
     const page = parsedPage?.success ? parsedPage.data : 1;
 
-    const selected = ListSignalSets_Input_Schema.safeParse({
-        limit: pageSize,
-        page,
-        type: typeof params.type === 'string' ? params.type : undefined,
-        category: typeof params.category === 'string' ? params.category : undefined,
-        area: typeof params.area === 'string' ? params.area : undefined,
-        languages: typeof params.languages === 'string' ? params.languages : undefined,
-        frameworks: typeof params.frameworks === 'string' ? params.frameworks : undefined,
-        sortBy: typeof params.sortBy === 'string' ? params.sortBy : undefined,
-        sortOrder: typeof params.sortOrder === 'string' ? params.sortOrder : undefined,
-    });
-    const parsed = selected.success ? selected.data : ListSignalSets_Input_Schema.parse({ limit: pageSize, page });
-    const filters: SignalSetDirectoryFilters = {
-        type: parsed.type,
-        category: parsed.category,
-        area: parsed.area,
-        languages: parsed.languages,
-        frameworks: parsed.frameworks,
-        sortBy: parsed.sortBy ?? 'weight',
-        sortOrder: parsed.sortOrder ?? 'desc',
-    };
+    const filters = resolveSetDirectoryFilters(params);
 
     const queryClient = createApiQueryClient();
     await queryClient.fetchQuery({

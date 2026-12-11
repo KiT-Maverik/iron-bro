@@ -87,11 +87,9 @@ test('published slugs are fetched across newest-first cursor pages when publicat
         const url = new URL(input instanceof Request ? input.url : input.toString());
         assert.equal(url.origin, 'https://api.ironbro.example');
         assert.equal(url.pathname, '/api/visitor/signals');
-        const categoryResult = ListSignals_Input_Schema.shape.category
-            .unwrap()
-            .safeParse(url.searchParams.get('category'));
+        const categoryResult = ListSignals_Input_Schema.shape.category.safeParse(url.searchParams.get('category'));
         if (!categoryResult.success) throw new Error('Expected canonical category query');
-        const category = categoryResult.data;
+        const category = categoryResult.data as (typeof import('@iron-bro/db/safe').signalCategoryCodeValues)[number];
         const cursor = url.searchParams.get('cursor');
         const sort = { category, sortBy: 'publishedAt' as const, sortOrder: 'desc' as const };
         assert.equal(url.searchParams.get('sortBy'), sort.sortBy);

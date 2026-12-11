@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { MouseEvent } from 'react';
 import { CATALOG_PAGE_SIZES } from '../_utils/catalog';
+import { FilterSelect } from './FilterSelect';
 import styles from '../signals.module.css';
 
 type SignalPaginationProps<PageSize extends number> = {
@@ -107,29 +108,16 @@ export function SignalPagination<PageSize extends number>({
                 )}
             </div>
             <div className={styles.paginationTrailing}>
-                <label className={styles.paginationLimit}>
-                    <select
-                        aria-label={pageSizeLabel}
-                        value={pageSize}
-                        onChange={(event) => onPageSizeChange(Number(event.target.value) as PageSize)}
-                    >
-                        {pageSizeOptions.map((value) => (
-                            <option value={value} key={value}>
-                                {value}
-                            </option>
-                        ))}
-                    </select>
-                    <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                        <path
-                            d="m6 9 6 6 6-6"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            fill="none"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </svg>
-                </label>
+                <div className={styles.paginationLimit}>
+                    <FilterSelect
+                        label={pageSizeLabel}
+                        hideLabel
+                        compact
+                        value={String(pageSize)}
+                        options={pageSizeOptions.map((option) => ({ value: String(option), label: String(option) }))}
+                        onChange={(value) => onPageSizeChange(Number(value) as PageSize)}
+                    />
+                </div>
                 <button
                     type="button"
                     className={styles.paginationIconButton}
