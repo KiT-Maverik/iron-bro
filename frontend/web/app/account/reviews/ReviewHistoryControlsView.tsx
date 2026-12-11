@@ -3,18 +3,8 @@
 import type { ReviewHistoryFilters } from './reviewHistoryQuery';
 import { SortDirectionButton } from '../../_components/SortDirectionButton';
 
-type ReviewControlsStyles = {
-    controls: string;
-    selectShell: string;
-    selectPrefix: string;
-    select: string;
-    statusSelect: string;
-    sortControls: string;
-    sortSelect: string;
-    direction: string;
-    directionLabel: string;
-    directionHidden: string;
-};
+/** CSS module typings expose an index signature rather than named class keys. */
+type ReviewControlsStyles = { readonly [key: string]: string };
 
 /** Pure view keeps native option labels untouched and supports focused rendering tests. */
 export function ReviewHistoryControlsView({
