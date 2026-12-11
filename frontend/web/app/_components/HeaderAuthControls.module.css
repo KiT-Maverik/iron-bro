@@ -163,37 +163,6 @@
     color: #edf3ec;
     font-size: 15px;
 }
-.secretInput {
-    position: relative;
-    min-width: 0;
-}
-.secretInput input {
-    padding-right: 50px;
-}
-.visibilityToggle {
-    position: absolute;
-    top: 50%;
-    right: 5px;
-    transform: translateY(-50%);
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 34px;
-    padding: 6px;
-    border: 0;
-    border-radius: 5px;
-    background: transparent;
-    color: #b4c4b7;
-    cursor: pointer;
-}
-.visibilityToggle svg {
-    width: 20px;
-    height: 20px;
-}
-.visibilityToggle:hover,
-.visibilityToggle[aria-pressed='true'] {
-    color: #c2fa89;
-}
 .help {
     margin: 0;
     font-size: 12px;
@@ -272,8 +241,7 @@
     opacity: 0.55;
 }
 .field input:focus-visible,
-.close:focus-visible,
-.visibilityToggle:focus-visible {
+.close:focus-visible {
     outline: 2px solid #c2fa89;
     outline-offset: 3px;
 }

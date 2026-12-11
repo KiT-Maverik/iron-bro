@@ -1,147 +1,151 @@
 'use client';
-import { useState } from 'react';
+
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSuperuserAccess } from './useSuperuserAccess';
 import { useSuperuserStepUp } from './useSuperuserStepUp';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
+import { Toast } from '../../_components/Toast';
+import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
+import { ProtectedInput } from '../../_components/ProtectedInput';
+import { PasswordValidator } from '../../_components/PasswordValidator';
+import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
 
-export function PasswordSettings({ email, hasPassword }: { email: string; hasPassword: boolean }) {
+export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
     const router = useRouter();
     const { isAllowed } = useSuperuserAccess();
     const { refreshAccess } = useSuperuserStepUp();
+    const inFlight = useRef(false);
     const [passwordEnabled, setPasswordEnabled] = useState(hasPassword);
+    const [oldPassword, setOldPassword] = useState('');
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
     const [busy, setBusy] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
+    const [successToast, setSuccessToast] = useState(0);
     const [error, setError] = useState<string | null>(null);
-    async function updatePassword(remove = false) {
-        if (!remove && password !== confirmation) {
-            setError('Passwords do not match.');
-            return;
-        }
+
+    const [previousHasPassword, setPreviousHasPassword] = useState(hasPassword);
+    if (previousHasPassword !== hasPassword) {
+        setPreviousHasPassword(hasPassword);
+        setPasswordEnabled(hasPassword);
+    }
+    const unlocked = isAllowed('password:change');
+    const matches = password === confirmation;
+    const confirmationInvalid = confirmation.length > 0 && !matches;
+    const fieldsDisabled = !unlocked || busy;
+    const maximum = password_Constraints.maxLength;
+    const valid = (!passwordEnabled || oldPassword.length > 0) &&
+        isValidNewPassword(password) &&
+        confirmation.length > 0 && matches;
+
+    async function updatePassword() {
+        if (inFlight.current || !unlocked || !valid) return;
+        inFlight.current = true;
         setBusy(true);
         setError(null);
-        setMessage(null);
         try {
-            const result = await fetch('/api/auth/owner/password', {
+            const response = await fetch('/api/auth/owner/password', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 credentials: 'same-origin',
                 cache: 'no-store',
-                body: new URLSearchParams(remove ? { removePassword: 'true' } : { password }),
+                body: new URLSearchParams({ oldPassword, password }),
             });
-            if (!result.ok) {
-                setError(result.status === 403 ? 'Unlock password changes and retry.' : 'Password update rejected.');
+            if (!response.ok) {
+                setError(response.status === 403
+                    ? 'Unlock password changes and retry.'
+                    : response.status === 400
+                      ? 'Check your current password and new password requirements.'
+                      : 'Password update rejected. Try again.');
                 return;
             }
+            setOldPassword('');
             setPassword('');
             setConfirmation('');
-            setPasswordEnabled(!remove);
-            await refreshAccess();
+            setPasswordEnabled(true);
+            // The update has committed; a failed access refresh must not report failure.
+            await refreshAccess().catch(() => undefined);
             router.refresh();
-            setMessage(
-                remove
-                    ? 'Password removed. Email OTP remains available.'
-                    : 'Password saved. Other owner sessions were revoked.',
-            );
+            setSuccessToast((key) => key + 1);
         } catch {
             setError('Authentication service unavailable. Try again.');
         } finally {
+            inFlight.current = false;
             setBusy(false);
         }
     }
+
     return (
+        <>
         <section className={styles.panel}>
-            <h2>{passwordEnabled ? 'Change password' : 'Set optional password'}</h2>
-            <p className={styles.muted}>
-                Email-code login always remains available. Changing a password invalidates all other Meatbag sessions.
-                This account email is verified and cannot be edited here.
-            </p>
-            <form
-                className={styles.form}
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    void updatePassword();
-                }}
-                autoComplete="on"
-            >
-                <label className={styles.field}>
-                    Verified email
-                    <input type="email" name="email" value={email} readOnly autoComplete="username" />
-                </label>
-                <label className={styles.field}>
-                    New password
-                    <input
-                        type="password"
-                        name="password"
-                        autoComplete="new-password"
-                        value={password}
-                        minLength={12}
-                        maxLength={256}
-                        required
-                        onChange={(event) => setPassword(event.target.value)}
-                    />
-                </label>
-                <label className={styles.field}>
-                    Confirm new password
-                    <input
-                        type="password"
-                        name="confirm-password"
-                        autoComplete="new-password"
-                        value={confirmation}
-                        minLength={12}
-                        maxLength={256}
-                        required
-                        onChange={(event) => setConfirmation(event.target.value)}
-                    />
-                </label>
-                <div className={styles.actions}>
-                    <Button type="submit" disabled={busy || !isAllowed('password:change')}>
-                        Save password
-                    </Button>
-                    <SuperuserTrigger
-                        scopes={['password:change']}
-                        ariaLabel="Unlock password changes"
-                        disabled={busy}
-                        hideWhenAuthorized
-                    />
+            <form className={styles.securityForm} onSubmit={(event) => {
+                event.preventDefault();
+                void updatePassword();
+            }}>
+                <div className={styles.securityCardHeader}>
+                    <h2>Password management</h2>
+                    <div className={styles.securityCardActions}>
+                        <SuperuserTrigger
+                            scopes={['password:change']}
+                            ariaLabel="Unlock password changes"
+                            disabled={busy}
+                            hideWhenAuthorized
+                        />
+                        <Button type="submit" loading={busy} disabled={!unlocked || !valid || busy}>
+                            Update password
+                        </Button>
+                    </div>
+                </div>
+                {passwordEnabled && (
+                    <div className={styles.field}>
+                        <label htmlFor="account-old-password">
+                            <FieldLabelHeader label="Old password" showCounter current={oldPassword.length} maximum={maximum} />
+                        </label>
+                        <ProtectedInput id="account-old-password" label="Old password" aria-label="Old password" name="old-password" autoComplete="current-password"
+                            value={oldPassword} maxLength={maximum} required disabled={fieldsDisabled}
+                            onChange={(event) => setOldPassword(event.target.value)} />
+                    </div>
+                )}
+                <div className={styles.field}>
+                    <label htmlFor="account-new-password">
+                        <FieldLabelHeader label="New password" showCounter current={password.length} maximum={maximum} />
+                    </label>
+                    <ProtectedInput id="account-new-password" label="New password" aria-label="New password" name="password" autoComplete="new-password" value={password}
+                        maxLength={maximum} required disabled={fieldsDisabled}
+                        aria-describedby="new-password-constraints"
+                        onChange={(event) => setPassword(event.target.value)} />
+                </div>
+                <PasswordValidator id="new-password-constraints" password={password} />
+                <div className={styles.field}>
+                    <label htmlFor="account-confirm-password">
+                        <FieldLabelHeader
+                            label="New password confirmation"
+                            showCounter
+                            current={confirmation.length}
+                            maximum={maximum}
+                            invalid={confirmationInvalid}
+                            error={confirmationInvalid ? 'invalid' : null}
+                            errorId="password-confirmation-error"
+                        />
+                    </label>
+                    <ProtectedInput id="account-confirm-password" label="New password confirmation" name="confirm-password" autoComplete="new-password" value={confirmation}
+                        maxLength={maximum} required disabled={fieldsDisabled}
+                        aria-label="New password confirmation"
+                        aria-invalid={confirmationInvalid}
+                        aria-describedby={confirmationInvalid ? "password-confirmation-error" : undefined}
+                        onChange={(event) => setConfirmation(event.target.value)} />
                 </div>
             </form>
-            {passwordEnabled && (
-                <div className={styles.actions}>
-                    <Button
-                        type="button"
-                        variant="danger"
-                        disabled={busy || !isAllowed('password:change')}
-                        onClick={() => {
-                            if (window.confirm('Remove your password? Email OTP sign-in will remain available.')) {
-                                void updatePassword(true);
-                            }
-                        }}
-                    >
-                        Remove password
-                    </Button>
-                    <SuperuserTrigger
-                        scopes={['password:change']}
-                        ariaLabel="Unlock password removal"
-                        disabled={busy}
-                        hideWhenAuthorized
-                    />
-                </div>
-            )}
-            {message && (
-                <p role="status" className={styles.success}>
-                    {message}
-                </p>
-            )}
-            {error && (
-                <p role="alert" className={styles.error}>
-                    {error}
-                </p>
-            )}
+            {error && <p role="alert" className={styles.error}>{error}</p>}
         </section>
+        {successToast > 0 && (
+            <Toast
+                key={successToast}
+                message={'Password changed.\nOther owner sessions were revoked.'}
+            />
+        )}
+        </>
     );
 }

@@ -843,3 +843,141 @@
 @media (prefers-reduced-motion: reduce) {
     .newsResultContent { animation: none; }
 }
+
+
+/* Security cards: actions stay in the top-right and forms fill the card. */
+.securityForm {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+.securityCardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+}
+.securityCardHeader h2 {
+    margin: 0;
+}
+.securityCardActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: auto;
+}
+.securityCopy {
+    display: grid;
+    gap: 4px;
+    color: #b5c8b8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.securityCopy p {
+    margin: 0;
+}
+.securityForm .field {
+    min-width: 0;
+}
+.securityForm .field input {
+    min-width: 0;
+    max-width: none;
+}
+.securityForm .field input:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+/* Reveal the email field label only while editing or verifying a new address. */
+.emailLabelReveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-bottom: -8px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        visibility 0s 280ms;
+}
+.emailLabelRevealOpen {
+    grid-template-rows: 1fr;
+    margin-bottom: 0;
+    opacity: 1;
+    visibility: visible;
+    transition:
+        grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+    .emailLabelReveal,
+    .emailLabelRevealOpen {
+        transition: none;
+    }
+}
+
+/* Both primary action labels occupy the same grid cell, preserving intrinsic width. */
+.emailActionLabel {
+    display: inline-grid;
+    grid-template-columns: max-content;
+    white-space: nowrap;
+}
+.emailActionLabel > span {
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: center;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 180ms ease, visibility 0s;
+}
+.emailActionLabel > .emailActionLabelHidden {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 180ms ease, visibility 0s 180ms;
+}
+
+/* Collapse Reset's width and the flex gap together, without unmounting the control. */
+.emailResetReveal {
+    display: grid;
+    grid-template-columns: 0fr;
+    margin-right: -10px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-right 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        visibility 0s 280ms;
+}
+.emailResetRevealOpen {
+    grid-template-columns: 1fr;
+    margin-right: 0;
+    opacity: 1;
+    visibility: visible;
+    transition:
+        grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-right 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        visibility 0s;
+}
+.emailResetRevealInner {
+    min-width: 0;
+    overflow: clip;
+    white-space: nowrap;
+    padding-block: 3px;
+    margin-block: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .emailActionLabel > span,
+    .emailActionLabel > .emailActionLabelHidden,
+    .emailResetReveal,
+    .emailResetRevealOpen {
+        transition: none;
+    }
+}

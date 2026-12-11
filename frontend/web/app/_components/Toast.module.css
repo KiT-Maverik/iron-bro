@@ -15,6 +15,10 @@
     box-shadow: 0 12px 40px #0008;
     font-size: 14px;
 }
+.toast > span {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
 .toast button {
     flex: 0 0 auto;
     padding: 0 3px;

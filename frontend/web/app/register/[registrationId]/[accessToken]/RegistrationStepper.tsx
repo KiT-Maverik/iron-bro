@@ -4,6 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from '../../registration.module.css';
+import { isValidNewPassword, password_Constraints } from '@iron-bro/contracts/constraints';
+import { ProtectedInput } from '../../../_components/ProtectedInput';
+import { PasswordValidator } from '../../../_components/PasswordValidator';
 import { Button } from '../../../_components/Button';
 import { ButtonLink } from '../../../_components/ButtonLink';
 import { parseXPostId } from '../../_utils/xPostUrl';
@@ -42,7 +45,7 @@ const errors: Record<string, string> = {
     ALIAS_TAKEN: 'That alias was taken before activation. Start again with another alias.',
     ACCOUNT_ALREADY_EXISTS:
         'This verified Meatbag already owns an Iron Bro account. Sign in to manage its credentials.',
-    PASSWORD_WEAK: 'Use a stronger password: 12–256 bytes, with letters and other characters.',
+    PASSWORD_WEAK: 'Password must meet all six password requirements.',
     REGISTRATION_UNAVAILABLE: 'The registration service is temporarily unavailable. Try again.',
 };
 async function request(action: string, data: Record<string, unknown>) {
@@ -158,6 +161,10 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
         event.preventDefault();
         if (password !== confirm) {
             setError('Password confirmation does not match.');
+            return;
+        }
+        if (password && !isValidNewPassword(password)) {
+            setError(errors.PASSWORD_WEAK);
             return;
         }
         await act(async () => {
@@ -475,24 +482,24 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             identity.
                         </p>
                         <label htmlFor="new-password">Optional password</label>
-                        <input
+                        <ProtectedInput
                             id="new-password"
+                            label="Optional password"
                             name="newPassword"
-                            type="password"
                             autoComplete="new-password"
-                            minLength={12}
-                            maxLength={256}
+                            maxLength={password_Constraints.maxLength}
+                            aria-describedby="registration-password-constraints"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                         />
+                        <PasswordValidator id="registration-password-constraints" password={password} />
                         <label htmlFor="confirm-password">Confirm password</label>
-                        <input
+                        <ProtectedInput
                             id="confirm-password"
+                            label="Confirm password"
                             name="confirmPassword"
-                            type="password"
                             autoComplete="new-password"
-                            minLength={12}
-                            maxLength={256}
+                            maxLength={password_Constraints.maxLength}
                             value={confirm}
                             onChange={(e) => setConfirm(e.target.value)}
                         />
@@ -500,7 +507,7 @@ export function RegistrationStepper({ access, initialStatus }: { access: Access;
                             Leave both password fields blank to use email OTP login. Your account password is never
                             overwritten by registration.
                         </p>
-                        <Button variant="primary" size="lg" type="submit" loading={busy} disabled={busy}>
+                        <Button variant="primary" size="lg" type="submit" loading={busy} disabled={busy || password !== confirm || (password !== '' && !isValidNewPassword(password))}>
                             {status.recovery ? 'Recover and reveal API key' : 'Activate and reveal API key'}
                         </Button>
                     </form>
