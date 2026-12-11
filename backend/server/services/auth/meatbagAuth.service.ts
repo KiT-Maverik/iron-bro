@@ -20,7 +20,13 @@ import { z } from 'zod';
 import { ownerSuperuserScopes, type OwnerSuperuserScope } from '@iron-bro/db/safe';
 
 /** Distinct, non-interchangeable principals: human ownership is not an agent scope. */
-export type HumanPrincipal = { type: 'human'; meatbagId: string; sessionId: string; stepupAt: Date | null; stepupScopes: OwnerSuperuserScope[] };
+export type HumanPrincipal = {
+    type: 'human';
+    meatbagId: string;
+    sessionId: string;
+    stepupAt: Date | null;
+    stepupScopes: OwnerSuperuserScope[];
+};
 export type AgentPrincipal = { type: 'agent'; ironbroId: string; sessionId: string };
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Purpose = 'login' | 'stepup';
@@ -96,10 +102,17 @@ async function verifiedMeatbag(email: string) {
     return owner ?? null;
 }
 
-async function insertHumanSession(tx: Transaction, meatbagId: string, stepupAt: Date | null, stepupScopes: readonly OwnerSuperuserScope[] = []) {
+async function insertHumanSession(
+    tx: Transaction,
+    meatbagId: string,
+    stepupAt: Date | null,
+    stepupScopes: readonly OwnerSuperuserScope[] = [],
+) {
     const token = randomToken('ibh_');
     const expiresAt = new Date(Date.now() + SESSION_MS);
-    await tx.insert(MeatbagSessions_Table).values({ meatbagId, tokenHash: digest(token), expiresAt, stepupAt, stepupScopes: [...stepupScopes] });
+    await tx
+        .insert(MeatbagSessions_Table)
+        .values({ meatbagId, tokenHash: digest(token), expiresAt, stepupAt, stepupScopes: [...stepupScopes] });
     return { token, expiresAt: expiresAt.toISOString(), scope: 'human' as const };
 }
 async function insertAgentSession(ironbroId: string, credentialId: string) {
@@ -130,7 +143,13 @@ export async function authenticateHuman(raw: string): Promise<HumanPrincipal> {
         )
         .limit(1);
     if (!session) throw forbidden();
-    return { type: 'human', ...session, stepupScopes: session.stepupScopes.filter((scope): scope is OwnerSuperuserScope => (ownerSuperuserScopes as readonly string[]).includes(scope)) };
+    return {
+        type: 'human',
+        ...session,
+        stepupScopes: session.stepupScopes.filter((scope): scope is OwnerSuperuserScope =>
+            (ownerSuperuserScopes as readonly string[]).includes(scope),
+        ),
+    };
 }
 
 export async function authenticateAgentWeb(raw: string): Promise<AgentPrincipal> {
@@ -161,14 +180,24 @@ export async function authenticateAgentWeb(raw: string): Promise<AgentPrincipal>
 }
 
 /** Start both known and unknown-address requests identically; no unverified account is created. */
-export async function startEmailOtp(emailRaw: string, purpose: Purpose, current?: HumanPrincipal, scopes: readonly OwnerSuperuserScope[] = []) {
+export async function startEmailOtp(
+    emailRaw: string,
+    purpose: Purpose,
+    current?: HumanPrincipal,
+    scopes: readonly OwnerSuperuserScope[] = [],
+) {
     const email = normalizedEmail(emailRaw);
     const providerKey = process.env.IRON_BRO_RESEND_API_KEY;
     const sender = process.env.IRON_BRO_EMAIL_FROM;
     if (!providerKey || !sender) throw new McpHttpError(503, 'AUTH_NOT_CONFIGURED', 'Email sign-in unavailable');
     pepper();
     if (purpose === 'stepup' && !current) throw forbidden();
-    if (purpose === 'stepup' && (!scopes.length || scopes.length !== new Set(scopes).size || scopes.some((s) => !(ownerSuperuserScopes as readonly string[]).includes(s))))
+    if (
+        purpose === 'stepup' &&
+        (!scopes.length ||
+            scopes.length !== new Set(scopes).size ||
+            scopes.some((s) => !(ownerSuperuserScopes as readonly string[]).includes(s)))
+    )
         throw new McpHttpError(400, 'INVALID_SUPERUSER_SCOPES', 'Select one or more permitted operations');
     if (purpose === 'login' && scopes.length) throw forbidden();
     await rateLimit('otp:' + email, 3);
@@ -234,7 +263,14 @@ export async function finishEmailOtp(id: string, code: string, purpose: Purpose,
             if (!owner) throw invalid();
             let previousSessionId: string | null = null;
             if (purpose === 'stepup') {
-                if (!rawSession || !humanPattern.test(rawSession) || !row.sessionId || !row.scopes.length || row.scopes.some((scope) => !(ownerSuperuserScopes as readonly string[]).includes(scope))) throw invalid();
+                if (
+                    !rawSession ||
+                    !humanPattern.test(rawSession) ||
+                    !row.sessionId ||
+                    !row.scopes.length ||
+                    row.scopes.some((scope) => !(ownerSuperuserScopes as readonly string[]).includes(scope))
+                )
+                    throw invalid();
                 const [active] = await tx
                     .select({ id: MeatbagSessions_Table.id })
                     .from(MeatbagSessions_Table)
@@ -258,7 +294,12 @@ export async function finishEmailOtp(id: string, code: string, purpose: Purpose,
                     .update(MeatbagSessions_Table)
                     .set({ revokedAt: now })
                     .where(eq(MeatbagSessions_Table.id, previousSessionId));
-            return insertHumanSession(tx, owner.id, purpose === 'stepup' ? now : null, purpose === 'stepup' ? row.scopes as OwnerSuperuserScope[] : []);
+            return insertHumanSession(
+                tx,
+                owner.id,
+                purpose === 'stepup' ? now : null,
+                purpose === 'stepup' ? (row.scopes as OwnerSuperuserScope[]) : [],
+            );
         })
         .then((result) => {
             if (!result) throw invalid();
@@ -318,11 +359,8 @@ export async function revokeOwnerSuperuser(raw: string) {
     });
 }
 
-export function requireRecentOwnerStepup(principal: HumanPrincipal, scope: OwnerSuperuserScope | 'api-key:ack') {
-    const permitted = scope === 'api-key:ack'
-        ? principal.stepupScopes.includes('api-key:generate') || principal.stepupScopes.includes('api-key:rotate')
-        : principal.stepupScopes.includes(scope);
-    if (!activeSuperuserExpiry(principal) || !permitted)
+export function requireRecentOwnerStepup(principal: HumanPrincipal, scope: OwnerSuperuserScope) {
+    if (!activeSuperuserExpiry(principal) || !principal.stepupScopes.includes(scope))
         throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Confirm control of your verified email to continue');
 }
 
@@ -335,7 +373,11 @@ export async function changePassword(rawToken: string, oldPassword: string, newP
     return db.transaction(async (tx) => {
         const now = new Date();
         const [active] = await tx
-            .select({ id: MeatbagSessions_Table.id, stepupAt: MeatbagSessions_Table.stepupAt, stepupScopes: MeatbagSessions_Table.stepupScopes })
+            .select({
+                id: MeatbagSessions_Table.id,
+                stepupAt: MeatbagSessions_Table.stepupAt,
+                stepupScopes: MeatbagSessions_Table.stepupScopes,
+            })
             .from(MeatbagSessions_Table)
             .where(
                 and(
@@ -347,7 +389,13 @@ export async function changePassword(rawToken: string, oldPassword: string, newP
             )
             .for('update')
             .limit(1);
-        if (!active || !active.stepupAt || now.getTime() - active.stepupAt.getTime() > RECENT_STEPUP_MS || now.getTime() < active.stepupAt.getTime() || !active.stepupScopes.includes('password:change'))
+        if (
+            !active ||
+            !active.stepupAt ||
+            now.getTime() - active.stepupAt.getTime() > RECENT_STEPUP_MS ||
+            now.getTime() < active.stepupAt.getTime() ||
+            !active.stepupScopes.includes('password:change')
+        )
             throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Fresh email confirmation required');
         const [existing] = await tx
             .select({ passwordHash: MeatbagPasswords_Table.passwordHash })
@@ -374,7 +422,6 @@ export async function changePassword(rawToken: string, oldPassword: string, newP
     });
 }
 
-
 /** A fresh owner step-up initiates a one-use challenge sent to the *new* email. */
 export async function beginAccountEmailChange(rawToken: string, newEmailRaw: string) {
     const principal = await authenticateHuman(rawToken);
@@ -385,7 +432,7 @@ export async function beginAccountEmailChange(rawToken: string, newEmailRaw: str
         .from(Meatbags_Table)
         .where(eq(Meatbags_Table.id, principal.meatbagId))
         .limit(1);
-    if (!current || current.email === newEmail || await verifiedMeatbag(newEmail))
+    if (!current || current.email === newEmail || (await verifiedMeatbag(newEmail)))
         throw new McpHttpError(409, 'EMAIL_UNAVAILABLE', 'Choose a different account email');
     if (!process.env.IRON_BRO_RESEND_API_KEY || !process.env.IRON_BRO_EMAIL_FROM)
         throw new McpHttpError(503, 'AUTH_NOT_CONFIGURED', 'Email verification unavailable');
@@ -424,40 +471,65 @@ export async function completeAccountEmailChange(rawToken: string, newEmailRaw: 
                 .for('update')
                 .limit(1);
             const now = new Date();
-            if (!challenge || challenge.purpose !== 'email-change' ||
-                challenge.meatbagId !== principal.meatbagId || challenge.sessionId !== principal.sessionId ||
-                challenge.consumedAt || challenge.expiresAt <= now || challenge.attempts >= 5 ||
-                !equalDigest(challenge.emailHash, emailDigest(newEmail)))
+            if (
+                !challenge ||
+                challenge.purpose !== 'email-change' ||
+                challenge.meatbagId !== principal.meatbagId ||
+                challenge.sessionId !== principal.sessionId ||
+                challenge.consumedAt ||
+                challenge.expiresAt <= now ||
+                challenge.attempts >= 5 ||
+                !equalDigest(challenge.emailHash, emailDigest(newEmail))
+            )
                 throw invalid();
             if (!equalDigest(challenge.otpHash, otpDigest(id, code))) {
-                await tx.update(MeatbagLoginOtps_Table)
+                await tx
+                    .update(MeatbagLoginOtps_Table)
                     .set({ attempts: challenge.attempts + 1 })
                     .where(eq(MeatbagLoginOtps_Table.id, id));
                 return null; // Commit failed attempt counter, then reject.
             }
             const [active] = await tx
-                .select({ id: MeatbagSessions_Table.id, stepupAt: MeatbagSessions_Table.stepupAt, scopes: MeatbagSessions_Table.stepupScopes })
+                .select({
+                    id: MeatbagSessions_Table.id,
+                    stepupAt: MeatbagSessions_Table.stepupAt,
+                    scopes: MeatbagSessions_Table.stepupScopes,
+                })
                 .from(MeatbagSessions_Table)
-                .where(and(
-                    eq(MeatbagSessions_Table.id, principal.sessionId),
-                    eq(MeatbagSessions_Table.tokenHash, digest(rawToken)),
-                    eq(MeatbagSessions_Table.meatbagId, principal.meatbagId),
-                    isNull(MeatbagSessions_Table.revokedAt),
-                    gt(MeatbagSessions_Table.expiresAt, now),
-                ))
-                .for('update').limit(1);
-            if (!active?.stepupAt || !active.scopes.includes('email:change') ||
-                active.stepupAt > now || now.getTime() - active.stepupAt.getTime() > RECENT_STEPUP_MS)
+                .where(
+                    and(
+                        eq(MeatbagSessions_Table.id, principal.sessionId),
+                        eq(MeatbagSessions_Table.tokenHash, digest(rawToken)),
+                        eq(MeatbagSessions_Table.meatbagId, principal.meatbagId),
+                        isNull(MeatbagSessions_Table.revokedAt),
+                        gt(MeatbagSessions_Table.expiresAt, now),
+                    ),
+                )
+                .for('update')
+                .limit(1);
+            if (
+                !active?.stepupAt ||
+                !active.scopes.includes('email:change') ||
+                active.stepupAt > now ||
+                now.getTime() - active.stepupAt.getTime() > RECENT_STEPUP_MS
+            )
                 throw forbidden();
-            const [owner] = await tx.update(Meatbags_Table)
+            const [owner] = await tx
+                .update(Meatbags_Table)
                 .set({ email: newEmail, verifiedAt: now })
                 .where(eq(Meatbags_Table.id, principal.meatbagId))
                 .returning({ id: Meatbags_Table.id });
             if (!owner) throw forbidden();
-            await tx.update(MeatbagLoginOtps_Table).set({ consumedAt: now })
-                .where(eq(MeatbagLoginOtps_Table.id, id));
-            await tx.update(MeatbagSessions_Table).set({ revokedAt: now })
-                .where(and(eq(MeatbagSessions_Table.meatbagId, principal.meatbagId), isNull(MeatbagSessions_Table.revokedAt)));
+            await tx.update(MeatbagLoginOtps_Table).set({ consumedAt: now }).where(eq(MeatbagLoginOtps_Table.id, id));
+            await tx
+                .update(MeatbagSessions_Table)
+                .set({ revokedAt: now })
+                .where(
+                    and(
+                        eq(MeatbagSessions_Table.meatbagId, principal.meatbagId),
+                        isNull(MeatbagSessions_Table.revokedAt),
+                    ),
+                );
             return insertHumanSession(tx, principal.meatbagId, null);
         });
         if (!result) throw invalid();

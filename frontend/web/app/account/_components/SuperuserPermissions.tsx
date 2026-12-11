@@ -8,12 +8,11 @@ import styles from '../account.module.css';
 export const superuserScopeLabels: Record<OwnerSuperuserScope, string> = {
     'password:change': 'Change password',
     'email:change': 'Change account email',
-    'api-key:generate': 'Generate API keys',
-    'api-key:rotate': 'Rotate API keys',
-    'api-key:revoke': 'Revoke API keys',
+    'api-key:manage': 'Manage API keys',
     'reviews:anonymization': 'Change review anonymization settings',
     'reviews:delete': 'Delete reviews',
     'reviews:safeguards': 'Change submission safeguards',
+    'rewards:manage': 'Review tasks and manage coupons',
     'rewards:manage': 'Review tasks and manage coupons',
 };
 

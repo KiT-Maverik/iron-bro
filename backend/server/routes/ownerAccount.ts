@@ -13,6 +13,7 @@ import {
     listOwnedKeys,
     mutateOwnedKey,
     acknowledgeOwnedKey,
+    renameOwnedKey,
     updateOwnedIronbroProfile,
 } from '../services/auth/accountKeys.service.js';
 import {
@@ -32,8 +33,15 @@ const historyQuery = query
         order: z.enum(['asc', 'desc']).optional(),
     })
     .strict();
-const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid }).strict();
-const mutation = creation.extend({ credentialId: uuid }).strict();
+const keyLabel = z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[^\u0000-\u001f\u007f]*$/u);
+const creation = z.object({ ironbroId: uuid, idempotencyKey: uuid, label: keyLabel }).strict();
+const mutation = creation.omit({ label: true }).extend({ credentialId: uuid }).strict();
+const rename = z.object({ ironbroId: uuid, credentialId: uuid, label: keyLabel }).strict();
 const acknowledge = z.object({ credentialId: uuid, idempotencyKey: uuid }).strict();
 
 const profileUpdate = z
@@ -106,10 +114,14 @@ ownerAccountRouter.get(
         const params = NewsListQuery_Schema.extend({
             cursor: z.coerce.number().int().positive().safe().optional(),
             page: z.coerce.number().int().min(1).max(100_000).optional(),
-        }).strict().refine(
-            (value) => (value.view ?? 'archive') === 'new' ? value.page === undefined : value.cursor === undefined,
-            { message: 'Use cursor for New or page for Archive' },
-        ).parse(req.query);
+        })
+            .strict()
+            .refine(
+                (value) =>
+                    (value.view ?? 'archive') === 'new' ? value.page === undefined : value.cursor === undefined,
+                { message: 'Use cursor for New or page for Archive' },
+            )
+            .parse(req.query);
         const { cursor, ...options } = params;
         return listOwnerNews(owner(req), cursor, options);
     }),
@@ -153,22 +165,29 @@ ownerAccountRouter.get(
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/generate',
-    requireOwnerSuperuserScopeMiddleware('api-key:generate'),
+    requireOwnerSuperuserScopeMiddleware('api-key:manage'),
     endpoint(async (req) => mutateOwnedKey(owner(req), 'generate', creation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/rotate',
-    requireOwnerSuperuserScopeMiddleware('api-key:rotate'),
+    requireOwnerSuperuserScopeMiddleware('api-key:manage'),
     endpoint(async (req) => mutateOwnedKey(owner(req), 'rotate', mutation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/revoke',
-    requireOwnerSuperuserScopeMiddleware('api-key:revoke'),
+    requireOwnerSuperuserScopeMiddleware('api-key:manage'),
     endpoint(async (req) => mutateOwnedKey(owner(req), 'revoke', mutation.parse(req.body))),
 );
 ownerAccountRouter.post(
+    '/api/web/owner/keys/rename',
+    requireOwnerSuperuserScopeMiddleware('api-key:manage'),
+    endpoint(async (req) => {
+        const input = rename.parse(req.body);
+        return renameOwnedKey(owner(req), input.ironbroId, input.credentialId, input.label);
+    }),
+);
+ownerAccountRouter.post(
     '/api/web/owner/keys/ack',
-    requireOwnerSuperuserScopeMiddleware('api-key:ack'),
     endpoint(async (req) => {
         const input = acknowledge.parse(req.body);
         return acknowledgeOwnedKey(owner(req), input.credentialId, input.idempotencyKey);

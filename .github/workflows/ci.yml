@@ -149,6 +149,14 @@ jobs:
                   CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
                   test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
                   CHROME_EXECUTABLE="$CHROME_EXECUTABLE" npx playwright test --config frontend/web/e2e/playwright.config.mjs --grep @smoke
+            - name: Run full account browser regression on reviewed develop PRs
+              if: github.event_name == 'pull_request' && github.base_ref == 'develop' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+                  test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
+                  CHROME_EXECUTABLE="$CHROME_EXECUTABLE" npx playwright test --config frontend/web/e2e/playwright.config.mjs frontend/web/e2e/account.spec.mjs
             - name: Run explicit full PR browser suite
               if: github.event_name == 'pull_request' && github.base_ref != 'master' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')
               shell: bash
@@ -253,6 +261,9 @@ jobs:
             - name: Smoke-test additive News migration on populated disposable PostgreSQL
               if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')
               run: bash scripts/ci/test-news-upgrade.sh
+
+            - name: Regression-test populated API key label and Superuser scope migration
+              run: bash scripts/ci/test-api-key-labels-upgrade.sh
 
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify

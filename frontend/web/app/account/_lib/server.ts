@@ -33,7 +33,7 @@ export const accountAccessSchema = z
         tier: z.enum(['the-high-ground', 'ainakin-slopwalker']).nullable(),
         restrictionExpiresAt: z.iso.datetime().nullable(),
         superuserExpiresAt: z.iso.datetime().nullable(),
-    superuserScopes: z.array(z.enum(ownerSuperuserScopes)),
+        superuserScopes: z.array(z.enum(ownerSuperuserScopes)),
     })
     .strict();
 export const reviewSchema = z.object({
@@ -48,8 +48,7 @@ export const ownedReviewsSchema = z.object({ reviews: z.array(reviewSchema), nex
 export const keySchema = z.object({
     id: z.uuid(),
     ironbroId: z.uuid(),
-    keyPrefix: z.string(),
-    scopes: z.array(z.string()),
+    label: z.string(),
     createdAt: z.iso.datetime(),
     expiresAt: z.iso.datetime().nullable(),
     revokedAt: z.iso.datetime().nullable(),
