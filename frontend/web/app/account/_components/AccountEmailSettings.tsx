@@ -27,7 +27,16 @@ export function AccountEmailSettings({ email }: { email: string }) {
 
     const normalized = nextEmail.trim().toLowerCase();
     const emailValid = normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) && normalized !== email;
-    const canSave = isAllowed('email:change') && emailValid && (!challenge || /^[0-9]{8}$/.test(code));
+    const unlocked = isAllowed('email:change');
+    const showOtp = unlocked && Boolean(challenge);
+    const canSave = unlocked && emailValid && (!challenge || /^[0-9]{8}$/.test(code));
+
+    useEffect(() => {
+        if (!unlocked) {
+            setChallenge(null);
+            setCode('');
+        }
+    }, [unlocked]);
 
     async function saveEmail() {
         if (inFlight.current || !canSave) return;
@@ -66,7 +75,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
                 if (!result || typeof result !== 'object' || !('challengeId' in result) ||
                     typeof result.challengeId !== 'string') throw new Error('Invalid email challenge');
                 setChallenge(result.challengeId);
-                setMessage('Verification code sent to the new address. Enter it and click Save new email again.');
+                setMessage('Verification code sent to your new email.');
             }
         } catch {
             setError('Email service unavailable. Try again.');
@@ -92,16 +101,16 @@ export function AccountEmailSettings({ email }: { email: string }) {
                             hideWhenAuthorized
                         />
                         <Button type="submit" loading={busy} disabled={!canSave || busy}>
-                            Save new email
+                            {showOtp ? 'Verify new email' : 'Request email change'}
                         </Button>
                     </div>
                 </div>
                 <div className={styles.securityCopy}>
-                    <p>Confirm your current email to unlock this operation.</p>
+                    {!unlocked && <p>Confirm your current email to unlock this operation.</p>}
                     <p>A verification code will be sent to your new email.</p>
                 </div>
                 <label className={styles.field}>
-                    Account email
+                    <span>Account email{unlocked && ' - you can change it now'}</span>
                     <input type="email" name="email" autoComplete="email" value={nextEmail}
                         disabled={!isAllowed('email:change') || busy}
                         required maxLength={254}
@@ -112,15 +121,30 @@ export function AccountEmailSettings({ email }: { email: string }) {
                             setMessage(null);
                         }} />
                 </label>
-                {challenge && (
-                    <label className={styles.field}>
-                        Verification code sent to new email
-                        <input type="text" name="code" inputMode="numeric" autoComplete="one-time-code"
-                            pattern="[0-9]{8}" minLength={8} maxLength={8} required
-                            value={code} disabled={!isAllowed('email:change') || busy}
-                            onChange={(event) => setCode(event.target.value)} />
-                    </label>
-                )}
+                <div
+                    className={`${styles.superuserCodeReveal} ${showOtp ? styles.superuserCodeRevealOpen : ''}`}
+                    aria-hidden={!showOtp}
+                    inert={!showOtp}
+                >
+                    <div className={styles.superuserCodeRevealInner}>
+                        <label className={styles.field}>
+                            Enter OTP code
+                            <input
+                                type="text"
+                                name="code"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                pattern="[0-9]{8}"
+                                minLength={8}
+                                maxLength={8}
+                                required={showOtp}
+                                value={code}
+                                disabled={!showOtp || busy}
+                                onChange={(event) => setCode(event.target.value)}
+                            />
+                        </label>
+                    </div>
+                </div>
             </form>
             {message && <p role="status" className={styles.success}>{message}</p>}
             {error && <p role="alert" className={styles.error}>{error}</p>}

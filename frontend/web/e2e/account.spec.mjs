@@ -218,19 +218,21 @@ test('password can be set and changed using the old password, but never removed'
 test('account email requires a separate superuser scope and verification at the new address', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/security');
-    const email = page.getByRole('textbox', { name: 'Account email' });
+    const email = page.getByRole('textbox', { name: /^Account email/ });
     await expect(email).toHaveValue('verified@example.com');
     await expect(email).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Save new email' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Request email change' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Unlock change account email' })).toBeVisible();
     await confirmEmail(page, ['email:change']);
     await expect(email).toBeEnabled();
+    await expect(page.getByText('Account email - you can change it now', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Enter OTP code')).toBeHidden();
     await email.fill('new-owner@example.com');
-    await page.getByRole('button', { name: 'Save new email' }).click();
-    await expect(page.getByLabel('Verification code sent to new email')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Save new email' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Request email change' }).click();
+    await expect(page.getByLabel('Enter OTP code')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Verify new email' })).toBeDisabled();
     await page.getByLabel('Verification code sent to new email').fill('12345678');
-    await page.getByRole('button', { name: 'Save new email' }).click();
+    await page.getByRole('button', { name: 'Verify new email' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Account email updated' })).toBeVisible();
     await expect(email).toHaveValue('new-owner@example.com');
     await expect(email).toBeDisabled();
