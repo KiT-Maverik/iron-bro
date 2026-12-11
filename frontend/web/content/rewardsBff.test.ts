@@ -47,11 +47,12 @@ test('reward BFF forbids agent/anonymous reads, invalid actions and cross-origin
 
 test('task submissions require meaningful social evidence and reject unknown or duplicate fields', async () => {
     const good: Record<string, string> = { taskId: id, proof: '  https://example.test/post  ' };
-    for (const invalid of [
+    const invalidSubmissions: Record<string, string>[] = [
         { taskId: id, proof: '' }, { taskId: id, proof: '  ' },
         { taskId: id, proof: 'x' }, { taskId: 'not-a-uuid', proof: 'valid post' },
         { taskId: id, proof: 'valid', extra: 'unknown' },
-    ]) {
+    ];
+    for (const invalid of invalidSubmissions) {
         assert.equal((await mutateRewards(form('submit', invalid), 'submit', false, never)).status, 400);
     }
     const calls: unknown[] = [];
