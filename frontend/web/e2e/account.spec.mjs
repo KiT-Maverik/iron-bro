@@ -586,7 +586,7 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toHaveCount(0);
     await expect(page.getByText('IRON BRO / CODE REVIEW')).toHaveCount(0);
     await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Compare reviews' })).toHaveAttribute('aria-current', 'page');
+        .getByRole('link', { name: 'Compare' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
 });

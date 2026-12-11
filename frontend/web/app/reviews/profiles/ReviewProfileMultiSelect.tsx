@@ -103,11 +103,15 @@ export function ReviewProfileMultiSelect({
     const visible = options.filter((option) =>
         (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(search.trim().toLowerCase()),
     );
+    const canToggle = (item: string) =>
+        !atLimit || selected.includes(item) || item === exclusiveValue || selected.includes(exclusiveValue ?? '');
     const selectFromSearch = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key !== 'Enter') return;
         // An unhandled Enter inside an input implicitly submits the parent form.
         event.preventDefault();
-        const first = visible.find((option) => selected.includes(option.value) || !atLimit);
+        const first =
+            visible.find((option) => !selected.includes(option.value) && canToggle(option.value)) ??
+            visible.find((option) => canToggle(option.value));
         if (first) toggle(first.value);
     };
     const closeOnBlur = (event: FocusEvent<HTMLDivElement>) => {
@@ -205,12 +209,7 @@ export function ReviewProfileMultiSelect({
                                 <input
                                     type="checkbox"
                                     checked={selected.includes(option.value)}
-                                    disabled={
-                                        atLimit &&
-                                        !selected.includes(option.value) &&
-                                        option.value !== exclusiveValue &&
-                                        !selected.includes(exclusiveValue ?? '')
-                                    }
+                                    disabled={!canToggle(option.value)}
                                     onChange={() => toggle(option.value)}
                                 />
                                 <span>
