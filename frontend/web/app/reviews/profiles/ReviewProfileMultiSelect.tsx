@@ -1,53 +1,152 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { safeDisplayNamePattern, type TechnologyFacetKey } from '@iron-bro/db/safe';
+import { ReviewProfileTechnologyOptions_Output_Schema } from '@iron-bro/contracts/api';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import styles from '../reviews.module.css';
 
 export type MultiSelectOption = { value: string; label: string; description?: string };
+type Lookup = { query: string; options: MultiSelectOption[]; error: boolean };
+
+const normalized = (value: string) => value.trim().toLowerCase();
+const exclusive = (value: string) => ['withheld', 'agnostic'].includes(normalized(value));
 
 /**
- * Searchable checkbox multiselect. Hidden values are always submitted, including
- * while the auxiliary Signal Set directory is unavailable.
+ * Reusable searchable multiselect. The default static mode retains existing
+ * enum/set selection. Async-creatable mode adds server suggestions and free text.
+ * Hidden values are always submitted, even when the directory is unavailable.
  */
 export function ReviewProfileMultiSelect({
     name,
     label,
-    options,
+    options = [],
     initialValues = [],
     placeholder = 'Any',
     disabled = false,
     maxSelected,
+    mode = 'static',
+    facet,
 }: {
     name: string;
     label: string;
-    options: readonly MultiSelectOption[];
-    initialValues?: readonly string[];
+    options?: readonly MultiSelectOption[];
+    initialValues?: readonly string[] | 'withheld';
     placeholder?: string;
     disabled?: boolean;
     maxSelected?: number;
+    mode?: 'static' | 'async-creatable';
+    facet?: TechnologyFacetKey;
 }) {
-    const [selected, setSelected] = useState<string[]>(() => [...new Set(initialValues)]);
+    const creatable = mode === 'async-creatable';
+    const [selected, setSelected] = useState<string[]>(() => {
+        const values = initialValues === 'withheld' ? ['withheld'] : initialValues;
+        return values.filter((value, index) =>
+            values.findIndex((other) => normalized(other) === normalized(value)) === index,
+        );
+    });
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
+    const [lookup, setLookup] = useState<Lookup>({ query: '', options: [], error: false });
+    const cache = useRef(new Map<string, MultiSelectOption[]>());
     const root = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const menuId = useId();
     const labelId = useId();
     const hintId = useId();
     const atLimit = maxSelected !== undefined && selected.length >= maxSelected;
+    const needle = normalized(search);
+    const currentLookup = lookup.query === needle;
+    const remote = creatable && needle.length >= 3 && currentLookup ? lookup.options : [];
+    const reserved: MultiSelectOption[] = creatable
+        ? [{ value: 'withheld', label: 'Withheld (do not disclose)' },
+            ...(facet === 'languages' || facet === 'frameworks'
+                ? [{ value: 'agnostic', label: 'Agnostic' }] : [])]
+        : [];
+    const available = creatable ? [...reserved, ...remote] : [...options];
+    const uniqueOptions = available.filter((option, index, all) =>
+        all.findIndex((item) => normalized(item.value) === normalized(option.value)) === index,
+    );
+    const visible = uniqueOptions.filter((option) =>
+        (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(needle),
+    );
+    const validText = Boolean(search.trim()) && search.trim().length <= 128 &&
+        safeDisplayNamePattern.test(search.trim());
+    const knownMatch = uniqueOptions.find((option) => normalized(option.value) === needle);
+    const existingMatch = selected.find((value) => normalized(value) === needle);
+    const canCreate = creatable && validText && !knownMatch && !existingMatch && !atLimit;
+
+    // Per-component bounded query cache, 300ms debounce and cancellation on
+    // query changes, dropdown close or unmount. Old responses cannot replace new.
+    useEffect(() => {
+        if (!open || !creatable || !facet || needle.length < 3) return;
+        const controller = new AbortController();
+        const cached = cache.current.get(needle);
+        const timer = setTimeout(async () => {
+            if (cached) {
+                setLookup({ query: needle, options: cached, error: false });
+                return;
+            }
+            try {
+                const params = new URLSearchParams({ facet, query: search.trim() });
+                const response = await fetch('/api/reviews/technology-options?' + params, {
+                    signal: controller.signal,
+                    cache: 'no-store',
+                });
+                if (!response.ok) throw new Error('Suggestion request failed');
+                const parsed = ReviewProfileTechnologyOptions_Output_Schema.parse(await response.json());
+                if (controller.signal.aborted) return;
+                const next = parsed.options.map((value) => ({ value, label: value }));
+                if (cache.current.size >= 50) cache.current.delete(cache.current.keys().next().value!);
+                cache.current.set(needle, next);
+                setLookup({ query: needle, options: next, error: false });
+            } catch {
+                if (!controller.signal.aborted) setLookup({ query: needle, options: [], error: true });
+            }
+        }, cached ? 0 : 300);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [open, creatable, facet, needle, search]);
+
+    const toggle = (value: string) => setSelected((previous) => {
+        if (previous.includes(value)) return previous.filter((item) => item !== value);
+        if (maxSelected !== undefined && previous.length >= maxSelected) return previous;
+        if (!creatable) return [...previous, value];
+        if (exclusive(value)) return [value];
+        return [...previous.filter((item) => !exclusive(item)), value];
+    });
+    const add = (input: string) => {
+        const value = input.trim();
+        if (!value || value.length > 128 || !safeDisplayNamePattern.test(value)) return;
+        setSelected((previous) => {
+            const duplicate = previous.find((item) => normalized(item) === normalized(value));
+            if (duplicate || (maxSelected !== undefined && previous.length >= maxSelected)) return previous;
+            if (exclusive(value)) return [normalized(value)];
+            return [...previous.filter((item) => !exclusive(item)), value];
+        });
+        setSearch('');
+    };
+    const commitSearch = () => {
+        if (!creatable || !search.trim()) return;
+        add(knownMatch?.value ?? existingMatch ?? search);
+    };
 
     useEffect(() => {
         if (!open || disabled) return;
         const closeOutside = (event: PointerEvent) => {
-            if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+            if (event.target instanceof Node && !root.current?.contains(event.target)) {
+                commitSearch();
+                setOpen(false);
+            }
         };
         const closeEscape = (event: globalThis.KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                setOpen(false);
-                root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
-            }
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            setSearch('');
+            setOpen(false);
+            root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
         };
         document.addEventListener('pointerdown', closeOutside);
         document.addEventListener('keydown', closeEscape);
@@ -56,49 +155,44 @@ export function ReviewProfileMultiSelect({
             document.removeEventListener('pointerdown', closeOutside);
             document.removeEventListener('keydown', closeEscape);
         };
-    }, [open, disabled]);
+        // Re-register for the latest uncommitted input before an outside click.
+    }, [open, disabled, search, creatable, knownMatch?.value, existingMatch]);
 
-    const toggle = (value: string) => setSelected((prev) => {
-        if (prev.includes(value)) return prev.filter((item) => item !== value);
-        if (maxSelected !== undefined && prev.length >= maxSelected) return prev;
-        return [...prev, value];
-    });
-    const labels = new Map(options.map((option) => [option.value, option.label]));
-    const visible = options.filter((option) =>
-        (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(search.trim().toLowerCase()),
-    );
     const selectFromSearch = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key !== 'Enter') return;
-        // An unhandled Enter inside an input implicitly submits the parent form.
-        event.preventDefault();
+        event.preventDefault(); // Do not submit the Review Profile form.
+        if (creatable) {
+            commitSearch(); // Enter creates free text unless an exact suggestion exists.
+            return;
+        }
         const first = visible.find((option) => selected.includes(option.value) || !atLimit);
         if (first) toggle(first.value);
     };
     const closeOnBlur = (event: FocusEvent<HTMLDivElement>) => {
-        // Clicking a label's non-focusable text can blur search with relatedTarget=null.
-        // The outside pointerdown listener handles that case; don't unmount the
-        // option before the label's default checkbox click can be dispatched.
+        // relatedTarget=null also occurs when clicking a non-focusable option
+        // label. Outside pointerdown covers that case without swallowing clicks.
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) {
+            commitSearch();
             setOpen(false);
         }
     };
     const toggleMenu = () => {
         if (disabled) return;
+        if (open) commitSearch();
         setOpen((previous) => !previous);
         setSearch('');
     };
+    const labels = new Map([...options, ...remote, ...reserved].map((option) => [option.value, option.label]));
 
     return (
-        <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root} onBlur={closeOnBlur}>
+        <div className={styles.field + ' ' + styles.reviewProfileMultiField} ref={root} onBlur={closeOnBlur}>
             <span id={labelId}><FieldLabelHeader label={label} /></span>
             <div className={styles.reviewProfileMultiControl}
-                data-testid={`review-profile-control-${name}`}
+                data-testid={'review-profile-control-' + name}
                 onClick={(event) => {
-                    // Make the entire control hit area clickable, including blank
-                    // space and selected chip text. Buttons handle their own clicks.
                     if (!(event.target as HTMLElement).closest('button')) toggleMenu();
                 }}>
-                <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
+                <div className={styles.reviewProfileChips} aria-label={'Selected ' + label.toLowerCase()}>
                     {selected.map((value) => (
                         <span className={styles.reviewProfileChip} key={value}>
                             <span>{labels.get(value) ?? value}</span>
@@ -107,16 +201,13 @@ export function ReviewProfileMultiSelect({
                                 onClick={(event) => {
                                     event.stopPropagation();
                                     toggle(value);
-                                    // Removing a focused button unmounts it. Restore
-                                    // a stable keyboard focus target without an
-                                    // ephemeral control-wide focus ring on pointer use.
                                     if (event.detail === 0) {
                                         requestAnimationFrame(() => {
                                             root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
                                         });
                                     }
                                 }}
-                                aria-label={`Remove ${labels.get(value) ?? value} from ${label}`} title="Remove">
+                                aria-label={'Remove ' + (labels.get(value) ?? value) + ' from ' + label} title="Remove">
                                 ×
                             </button>
                         </span>
@@ -124,32 +215,48 @@ export function ReviewProfileMultiSelect({
                 </div>
                 <button className={styles.reviewProfileMultiToggle} type="button"
                     aria-labelledby={labelId}
-                    aria-label={`${label}: ${selected.length} selected. ${open ? 'Close options' : 'Choose options'}`}
+                    aria-label={label + ': ' + selected.length + ' selected. ' + (open ? 'Close options' : 'Choose options')}
                     aria-expanded={open} aria-controls={open ? menuId : undefined}
-                    disabled={disabled}
-                    onClick={toggleMenu}>
+                    disabled={disabled} onClick={toggleMenu}>
                     {selected.length ? 'Add more' : placeholder}
                     <span aria-hidden="true">⌄</span>
                 </button>
             </div>
             {open && !disabled && (
                 <div id={menuId} className={styles.reviewProfileMultiMenu}>
-                    <input ref={searchRef} aria-label={`Search ${label.toLowerCase()}`}
-                        type="search" value={search} onKeyDown={selectFromSearch}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search options..." />
+                    <input ref={searchRef} aria-label={'Search ' + label.toLowerCase()}
+                        type="search" value={search} maxLength={creatable ? 128 : undefined}
+                        onKeyDown={selectFromSearch} onChange={(event) => setSearch(event.target.value)}
+                        placeholder={creatable ? 'Search or enter a new value...' : 'Search options...'} />
                     <div className={styles.reviewProfileMultiOptions} role="group" aria-label={label}>
                         {visible.map((option) => (
                             <label className={styles.reviewProfileMultiOption} key={option.value}
-                                data-testid={`review-profile-option-${name}-${option.value}`}>
-                                <input type="checkbox" checked={selected.includes(option.value)}
-                                    disabled={atLimit && !selected.includes(option.value)}
-                                    onChange={() => toggle(option.value)} />
-                                <span>{option.label}{option.description &&
-                                    <small>{option.description}</small>}</span>
+                                data-testid={'review-profile-option-' + name + '-' + option.value}>
+                                <input type="checkbox" checked={selected.some((value) => normalized(value) === normalized(option.value))}
+                                    disabled={atLimit && !selected.some((value) => normalized(value) === normalized(option.value))}
+                                    onChange={() => {
+                                        const existing = selected.find((value) => normalized(value) === normalized(option.value));
+                                        toggle(existing ?? option.value);
+                                        if (creatable) setSearch('');
+                                    }} />
+                                <span>{option.label}{option.description && <small>{option.description}</small>}</span>
                             </label>
                         ))}
-                        {!visible.length && <p className={styles.hint}>No matching options</p>}
+                        {canCreate && (
+                            <button type="button" className={styles.reviewProfileMultiCreate}
+                                onClick={() => add(search)}
+                                aria-label={'Create ' + search.trim()}>
+                                Create &quot;{search.trim()}&quot;
+                            </button>
+                        )}
+                        {creatable && needle.length > 0 && needle.length < 3 &&
+                            <p className={styles.hint}>Type 3 characters for suggestions, or press Enter to add.</p>}
+                        {creatable && needle.length >= 3 && !currentLookup &&
+                            <p className={styles.hint} role="status">Searching technologies...</p>}
+                        {creatable && needle.length >= 3 && currentLookup && lookup.error &&
+                            <p className={styles.hint} role="status">Suggestions unavailable. You can still add your value.</p>}
+                        {!visible.length && !canCreate && (!creatable || (needle.length >= 3 && currentLookup)) &&
+                            <p className={styles.hint}>No matching options</p>}
                     </div>
                 </div>
             )}
