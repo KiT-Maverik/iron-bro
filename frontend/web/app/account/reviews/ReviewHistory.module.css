@@ -7,12 +7,6 @@
     color: #d5e3d7;
     font-size: 13px;
 }
-.statusControls {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    white-space: nowrap;
-}
 .sortControls {
     display: inline-flex;
     flex-wrap: wrap;
@@ -22,8 +16,23 @@
     border-left: 1px solid #506458;
     padding-left: 14px;
 }
-.sortControls label {
+/* Overlay a fixed prefix in the closed native select; its options are unchanged. */
+.selectShell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+.selectPrefix {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a9bdae;
     white-space: nowrap;
+    pointer-events: none;
+    z-index: 1;
 }
 .select, .direction {
     min-height: 34px;
@@ -34,8 +43,16 @@
     font: inherit;
 }
 .select {
-    padding: 5px 8px;
+    box-sizing: border-box;
+    padding: 5px 10px 5px 48px;
     cursor: pointer;
+}
+.statusSelect {
+    width: 157px;
+}
+.sortSelect {
+    width: 158px;
+    padding-left: 63px;
 }
 .direction {
     display: inline-flex;
