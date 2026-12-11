@@ -132,6 +132,11 @@ test('only human owner sees owned agents, review history and key metadata', asyn
     assert.ok(!JSON.stringify(keyMetadata.body).includes(agentKey));
     assert.ok(!JSON.stringify(keyMetadata.body).includes(sha(agentKey)));
     assert.equal(keyMetadata.headers['cache-control'], 'private, no-store');
+    assert.deepEqual(
+        Object.keys(keyMetadata.body.keys[0]).sort(),
+        ['id', 'ironbroId', 'label', 'createdAt', 'expiresAt', 'revokedAt'].sort(),
+        'Owner key list must not return a key prefix, digest, or MCP scopes',
+    );
 });
 
 test('fresh step-up gates key generation; replay and concurrent retries return same secret', async () => {
@@ -152,6 +157,11 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
         .set('authorization', 'Bearer ' + passwordOnly)
         .send({ ironbroId: a.userId, idempotencyKey: randomUUID(), label: 'Denied key' });
     assert.equal(deniedScope.status, 403, 'Email-verified password scope cannot generate API keys');
+    const deniedRename = await supertest(server)
+        .post('/api/web/owner/keys/rename')
+        .set('authorization', 'Bearer ' + passwordOnly)
+        .send({ ironbroId: a.userId, credentialId: randomUUID(), label: 'Unauthorized' });
+    assert.equal(deniedRename.status, 403, 'Rename must require the same grouped superuser scope');
     const foreign = await makeIdentity();
     const foreignResult = await supertest(server)
         .post('/api/web/owner/keys/generate')
@@ -183,6 +193,11 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
         );
     assert.ok(receipt.sealedKey);
     assert.ok(!receipt.sealedKey.includes(results[0].apiKey));
+    const acknowledgedResponse = await supertest(server)
+        .post('/api/web/owner/keys/ack')
+        .set('authorization', 'Bearer ' + stale)
+        .send({ credentialId: results[0].credentialId, idempotencyKey });
+    assert.equal(acknowledgedResponse.status, 200, 'An owner can acknowledge without an elevated session');
     const acknowledged = await acknowledgeOwnedKey(a.ownerId, results[0].credentialId, idempotencyKey);
     assert.deepEqual(acknowledged, { acknowledged: true });
     await assert.rejects(
@@ -230,6 +245,45 @@ test('rotation invalidates old MCP key and agent session atomically, revocation 
     });
     assert.deepEqual(revoked, { revoked: true });
     await assert.rejects(verifyAgentKey(rotated.apiKey));
+    await assert.rejects(
+        renameOwnedKey(a.ownerId, a.userId, rotated.credentialId, 'No rename after revocation'),
+        (e: unknown) => e instanceof McpHttpError && e.status === 404,
+    );
+});
+
+test('concurrent rename and rotate preserve an atomic label transition', async () => {
+    const a = await makeIdentity();
+    const first = await mutateOwnedKey(a.ownerId, 'generate', {
+        ironbroId: a.userId,
+        idempotencyKey: randomUUID(),
+        label: 'Before rename',
+    });
+    if (!('credentialId' in first)) throw new Error('Expected generated key');
+    const outcomes = await Promise.allSettled([
+        renameOwnedKey(a.ownerId, a.userId, first.credentialId, 'After rename'),
+        mutateOwnedKey(a.ownerId, 'rotate', {
+            ironbroId: a.userId,
+            credentialId: first.credentialId,
+            idempotencyKey: randomUUID(),
+        }),
+    ]);
+    assert.equal(outcomes[1].status, 'fulfilled', 'Rotation must succeed');
+    if (outcomes[1].status !== 'fulfilled' || !('credentialId' in outcomes[1].value))
+        throw new Error('Expected rotated key');
+    const rotated = outcomes[1].value;
+    const keyRows = (await listOwnedKeys(a.ownerId)).keys;
+    const oldKey = keyRows.find((key) => key.id === first.credentialId);
+    const newKey = keyRows.find((key) => key.id === rotated.credentialId);
+    assert.ok(oldKey?.revokedAt);
+    assert.ok(newKey);
+    if (outcomes[0].status === 'fulfilled') {
+        assert.equal(newKey.label, 'After rename', 'Rename-before-rotation must be inherited');
+    } else {
+        assert.ok(outcomes[0].reason instanceof McpHttpError);
+        assert.equal(outcomes[0].reason.status, 404);
+        assert.equal(newKey.label, 'Before rename', 'Rotate-before-rename must preserve the original label');
+        assert.equal(oldKey.label, 'Before rename', 'Revoked keys must not be renamed');
+    }
 });
 
 test('expired recovery cannot expose secret, operator cleanup destroys sealed data', async () => {
