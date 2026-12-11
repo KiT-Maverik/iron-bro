@@ -1,10 +1,10 @@
-import { eq, sql, type SQL } from 'drizzle-orm';
+import { eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { Signals_Table, SignalSetMembers_Table } from '@iron-bro/db/restricted';
 import { technologyFacetKeys } from '@iron-bro/db/safe';
 import type { McpSignalQuery } from '@iron-bro/contracts/mcp';
 
 /** DB filters are parameterized. Category and set membership can be intersected. */
-export const buildSignalPredicates = (input: McpSignalQuery): SQL[] => {
+export const buildSignalPredicates = (input: McpSignalQuery, _privateSetIds: readonly string[] | string | null = []): SQL[] => {
     const result: SQL[] = [];
     // Parameterize each element as SQL text[], rather than passing a JS array
     // as one scalar parameter (which PostgreSQL rejects as malformed array literal).
@@ -14,12 +14,17 @@ export const buildSignalPredicates = (input: McpSignalQuery): SQL[] => {
             sql`, `,
         )}]::text[]`;
     if (input.signalId) result.push(eq(Signals_Table.id, input.signalId));
-    if (input.category) result.push(eq(Signals_Table.category, input.category));
-    if (input.area) result.push(sql`${input.area} = ANY(${Signals_Table.areas})`);
-    if (input.setId) {
+    const categories = input.categories?.length ? input.categories : input.category ? [input.category] : [];
+    const areas = input.areas?.length ? input.areas : input.area ? [input.area] : [];
+    if (categories.length) result.push(inArray(Signals_Table.category, categories));
+    if (areas.length) result.push(sql`${Signals_Table.areas} && ARRAY[${sql.join(areas.map((area) => sql`${area}::signal_area`), sql`, `)}]::signal_area[]`);
+    const selectedSetIds = [...new Set(input.setIds?.length ? input.setIds : input.setId ? [input.setId] : [])];
+    if (selectedSetIds.length) {
+        // Authorization is performed by resolveSelectedSignalSets in the caller's
+        // transaction. Membership is now stored in one table for both visibilities.
         result.push(sql`${Signals_Table.id} IN (
             SELECT ${SignalSetMembers_Table.signalId} FROM ${SignalSetMembers_Table}
-            WHERE ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
+            WHERE ${inArray(SignalSetMembers_Table.setId, selectedSetIds)}
         )`);
     }
     if (input.architectureStyles?.length) {
