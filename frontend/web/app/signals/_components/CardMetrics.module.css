@@ -38,7 +38,7 @@
 }
 .metric:hover,
 .metric:focus-visible {
-    background: #2a3a30;
+    background: rgba(0, 0, 0, 0.45);
     color: #f1ffe9;
 }
 .metric:hover svg,
@@ -52,7 +52,7 @@
 .metricHint {
     position: absolute;
     z-index: 30;
-    top: calc(100% + 7px);
+    bottom: calc(100% + 7px);
     left: 50%;
     padding: 7px 10px;
     border: 1px solid rgba(194, 250, 137, 0.35);
@@ -85,12 +85,6 @@
         flex-basis: 100%;
         justify-content: flex-start;
         margin-left: 0;
-    }
-    .metricHint {
-        position: fixed;
-        top: auto;
-        bottom: 16px;
-        left: 50%;
     }
 }
 @media (prefers-reduced-motion: reduce) {
