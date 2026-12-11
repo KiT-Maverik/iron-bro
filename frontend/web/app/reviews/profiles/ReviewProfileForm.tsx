@@ -2,7 +2,7 @@
 
 import type { z } from 'zod';
 import { signalConstraints, reviewBatchSizes, defaultReviewBatchSize } from '@iron-bro/db/safe';
-import { GetReviewProfiles_Output_Schema, MAX_REVIEW_PROFILE_SETS } from '@iron-bro/contracts/mcp';
+import { GetReviewProfiles_Output_Schema, MAX_REVIEW_PROFILE_SETS, MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES } from '@iron-bro/contracts/mcp';
 import { categoryLabel, areaLabel } from '../../signals/_utils/categoryLabel';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
@@ -115,7 +115,7 @@ export function ReviewProfileForm({
                                         facet={key}
                                         label={label}
                                         mode="async-creatable"
-                                        maxSelected={32}
+                                        maxSelected={MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES}
                                         placeholder="Any technology"
                                         initialValues={config?.projectContext?.[key]}
                                     />

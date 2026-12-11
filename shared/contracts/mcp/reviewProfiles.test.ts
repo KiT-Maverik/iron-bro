@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { reviewProfileConstraints } from '@iron-bro/db/safe';
 import { SaveReviewProfileApi_Request_Schema } from '../api/mcp.js';
-import { ReviewProfileConfig_Schema, SaveReviewProfile_Input_Schema } from './reviewProfiles.js';
+import { MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES, ReviewProfileConfig_Schema, SaveReviewProfile_Input_Schema } from './reviewProfiles.js';
 
 test('saved review batch defaults use the canonical strict 10/20/30/40/50 enum', () => {
     for (const defaultBatchSize of [10, 20, 30, 40, 50]) {
@@ -69,4 +69,19 @@ test('profiles accept multiple categories, review areas and Signal Set IDs', () 
     assert.equal(ReviewProfileConfig_Schema.safeParse({ areas: ['NOPE'] }).success, false);
     assert.equal(ReviewProfileConfig_Schema.safeParse({ setIds: ['not-uuid'] }).success, false);
     assert.equal(ReviewProfileConfig_Schema.safeParse({ setIds: Array.from({ length: 51 }, () => ids[0]) }).success, false);
+});
+
+test('saved technology facets enforce the shared maximum in MCP and HTTP while preserving withheld', () => {
+    const facets = ['languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments'] as const;
+    const atLimit = Array.from({ length: MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES }, (_, index) => 'custom-' + index);
+    const tooMany = [...atLimit, 'one-more'];
+    for (const facet of facets) {
+        const valid = { projectContext: { [facet]: atLimit } };
+        const invalid = { projectContext: { [facet]: tooMany } };
+        assert.equal(ReviewProfileConfig_Schema.safeParse(valid).success, true, facet);
+        assert.equal(ReviewProfileConfig_Schema.safeParse(invalid).success, false, facet);
+        assert.equal(SaveReviewProfile_Input_Schema.safeParse({ name: 'Profile', config: valid }).success, true, facet);
+        assert.equal(SaveReviewProfileApi_Request_Schema.safeParse({ name: 'Profile', config: invalid }).success, false, facet);
+        assert.equal(ReviewProfileConfig_Schema.safeParse({ projectContext: { [facet]: 'withheld' } }).success, true, facet);
+    }
 });

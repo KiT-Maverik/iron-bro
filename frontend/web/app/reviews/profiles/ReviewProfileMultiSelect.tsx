@@ -56,14 +56,12 @@ export function ReviewProfileMultiSelect({
     // Escape may return focus from a suggestion checkbox. Do not reopen the
     // inline picker as a side effect of that programmatic focus.
     const suppressNextFocusOpen = useRef(false);
-    // Pinning applies only to the current popup. Blur, Escape and outside clicks
-    // always dismiss the menu and reset the preference.
-    useEffect(() => {
-        if (!open) setPinned(false);
-    }, [open]);
+    // Pin is a menu-local preference: every dismissal resets it.
+    const dismissMenu = useCallback(() => {
+        setOpen(false);
+        setPinned(false);
+    }, []);
     const menuId = useId();
-    const labelId = useId();
-    const hintId = useId();
     const atLimit = maxSelected !== undefined && selected.length >= maxSelected;
     const needle = normalized(search);
     const currentLookup = lookup.query === needle;
@@ -160,14 +158,14 @@ export function ReviewProfileMultiSelect({
         const closeOutside = (event: PointerEvent) => {
             if (event.target instanceof Node && !root.current?.contains(event.target)) {
                 commitSearch();
-                setOpen(false);
+                dismissMenu();
             }
         };
         const closeEscape = (event: globalThis.KeyboardEvent) => {
             if (event.key !== 'Escape') return;
             event.preventDefault();
             setSearch('');
-            setOpen(false);
+            dismissMenu();
             if (creatable) {
                 if (searchRef.current && document.activeElement !== searchRef.current) {
                     suppressNextFocusOpen.current = true;
@@ -183,7 +181,7 @@ export function ReviewProfileMultiSelect({
             document.removeEventListener('pointerdown', closeOutside);
             document.removeEventListener('keydown', closeEscape);
         };
-    }, [open, disabled, commitSearch, creatable]);
+    }, [open, disabled, commitSearch, creatable, dismissMenu]);
 
     const selectFromSearch = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key !== 'Enter') return;
@@ -191,7 +189,7 @@ export function ReviewProfileMultiSelect({
         if (creatable) {
             if (!search.trim()) return;
             commitSearch(); // Enter creates free text unless an exact suggestion exists.
-            if (!pinned) setOpen(false);
+            if (!pinned) dismissMenu();
             return;
         }
         const first = visible.find((option) => selected.includes(option.value) || !atLimit);
@@ -202,20 +200,27 @@ export function ReviewProfileMultiSelect({
         // label. Outside pointerdown covers that case without swallowing clicks.
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) {
             commitSearch();
-            setOpen(false);
+            dismissMenu();
         }
     };
     const toggleMenu = () => {
         if (disabled) return;
-        if (open) commitSearch();
-        setOpen((previous) => !previous);
+        if (open) {
+            commitSearch();
+            dismissMenu();
+        } else {
+            setOpen(true);
+        }
         setSearch('');
     };
     const labels = new Map([...options, ...remote, ...reserved].map((option) => [option.value, option.label]));
 
     return (
         <div className={styles.field + ' ' + styles.reviewProfileMultiField} ref={root} onBlur={closeOnBlur}>
-            <span id={labelId}><FieldLabelHeader label={label} /></span>
+            <span>
+                <FieldLabelHeader label={label} showCounter current={selected.length}
+                    maximum={maxSelected ?? options.length} />
+            </span>
             <div className={styles.reviewProfileMultiControl}
                 data-testid={'review-profile-control-' + name}
                 onClick={(event) => {
@@ -275,8 +280,7 @@ export function ReviewProfileMultiSelect({
                     />
                 ) : (
                     <button className={styles.reviewProfileMultiToggle} type="button"
-                        aria-labelledby={labelId}
-                        aria-label={label + ': ' + selected.length + ' selected. ' + (open ? 'Close options' : 'Choose options')}
+                        aria-label={label}
                         aria-expanded={open} aria-controls={open ? menuId : undefined}
                         disabled={disabled} onClick={toggleMenu}>
                         {selected.length ? 'Add more' : placeholder}
@@ -303,7 +307,7 @@ export function ReviewProfileMultiSelect({
                                         toggle(existing ?? option.value);
                                         if (creatable) {
                                             setSearch('');
-                                            if (!pinned) setOpen(false);
+                                            if (!pinned) dismissMenu();
                                             if (document.activeElement !== searchRef.current) {
                                                 if (!pinned) suppressNextFocusOpen.current = true;
                                                 searchRef.current?.focus();
@@ -317,7 +321,7 @@ export function ReviewProfileMultiSelect({
                             <button type="button" className={styles.reviewProfileMultiCreate}
                                 onClick={() => {
                                     add(search);
-                                    if (!pinned) setOpen(false);
+                                    if (!pinned) dismissMenu();
                                     if (document.activeElement !== searchRef.current) {
                                         if (!pinned) suppressNextFocusOpen.current = true;
                                         searchRef.current?.focus();
@@ -357,11 +361,6 @@ export function ReviewProfileMultiSelect({
                         </div>
                     )}
                 </div>
-            )}
-            {maxSelected !== undefined && (
-                <small id={hintId} className={styles.hint} role={creatable ? undefined : "status"}>
-                    {selected.length} of {maxSelected} maximum {label.toLowerCase()} selected
-                </small>
             )}
             {selected.map((value) => <input type="hidden" name={name} value={value} key={value} />)}
         </div>

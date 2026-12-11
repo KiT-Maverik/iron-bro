@@ -6,6 +6,27 @@ import { ReviewBatchSize_Schema } from './reviewBatchSize';
 /** Set selection cap shared across web and MCP authoring flows. */
 export const MAX_REVIEW_PROFILE_SETS = 50;
 
+/**
+ * Bounds the size of a single technology facet in a saved profile, not the
+ * number of SQL predicates. Each facet is one parameterized array-overlap
+ * predicate regardless of the number of selected values.
+ */
+export const MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES = 32;
+
+const ProfileTechnologyValue_Schema = z.string().trim().min(1).max(128).regex(safeDisplayNamePattern);
+const ProfileTechnologyFacet_Schema = z.union([
+    z.array(ProfileTechnologyValue_Schema).max(MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES),
+    z.literal('withheld'),
+]).optional();
+const ReviewProfileProjectContext_Schema = McpProjectContext_Schema.safeExtend({
+    languages: ProfileTechnologyFacet_Schema,
+    frameworks: ProfileTechnologyFacet_Schema,
+    runtimes: ProfileTechnologyFacet_Schema,
+    ecosystems: ProfileTechnologyFacet_Schema,
+    tools: ProfileTechnologyFacet_Schema,
+    agentEnvironments: ProfileTechnologyFacet_Schema,
+});
+
 const ReviewProfileName_Schema = z.string().trim()
     .min(reviewProfileConstraints.name.minLength)
     .max(reviewProfileConstraints.name.maxLength)
@@ -30,7 +51,7 @@ export const ReviewProfileConfig_Schema = z
             .max(16)
             .optional()
             .describe('Default architecture styles; inline arrays XOR-toggle values.'),
-        projectContext: McpProjectContext_Schema.optional().describe(
+        projectContext: ReviewProfileProjectContext_Schema.optional().describe(
             'Partial defaults for six independent technology facets. Inline facet arrays XOR-toggle stored values; withheld is a scalar override.',
         ),
         defaultMode: SamplingMode_Schema.optional().describe(

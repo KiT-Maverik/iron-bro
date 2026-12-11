@@ -116,7 +116,8 @@ test('edit selection enforces 50-set maximum; removal frees exactly one slot', a
     await form.getByRole('button', { name: 'Signal Sets', exact: true }).click();
     const candidate = form.getByRole('checkbox', { name: /Curated set 51/ });
     await expect(candidate).toBeDisabled();
-    await expect(form.getByRole('status')).toContainText('50 of 50 maximum signal sets selected');
+    await expect(form.getByTestId('review-profile-control-setIds').locator('..')
+        .getByText('50 / 50', { exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
     await form.getByRole('button', { name: 'Remove Curated set 01 from Signal Sets' }).click();
     await expect(form.locator('input[name="setIds"]')).toHaveCount(49);
@@ -173,6 +174,23 @@ test('unavailable set directory does not block category-only creation or erase s
     expect(calls[0].config.setIds).toBeUndefined();
 });
 
+
+test('multiselect labels show the shared live selection counter, not verbose maximum sentences', { tag: '@smoke' }, async ({ page }) => {
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    const framework = form.getByTestId('review-profile-control-frameworks').locator('..');
+    const categories = form.getByTestId('review-profile-control-categories').locator('..');
+    const sets = form.getByTestId('review-profile-control-setIds').locator('..');
+    await expect(framework.getByText('0 / 32', { exact: true })).toBeVisible();
+    await expect(categories.getByText(/0 \/ \d+/)).toBeVisible();
+    await expect(sets.getByText('0 / 50', { exact: true })).toBeVisible();
+    await expect(form.getByText(/maximum .* selected/i)).toHaveCount(0);
+    const input = framework.getByRole('searchbox', { name: 'Search frameworks' });
+    await input.fill('react');
+    await input.press('Enter');
+    await expect(framework.getByText('1 / 32', { exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Signal Sets', exact: true })).toBeVisible();
+});
 
 test('technology creatable multiselect searches the catalog, canonicalizes, and saves custom chips', { tag: '@smoke' }, async ({ page, request }) => {
     await page.goto('/reviews/profiles/create');
@@ -255,7 +273,9 @@ test('technology pin only prevents selection auto-close and resets after outside
     await input.fill('angular');
     const angular = form.getByTestId('review-profile-option-frameworks-angular');
     await expect(angular).toBeVisible();
-    await angular.getByRole('checkbox').check();
+    // Selecting an option clears the active search, unmounting that option row.
+    // Click the row instead of Playwright's .check(), which waits for the removed checkbox.
+    await angular.click();
     await expect(form.locator('input[type="hidden"][name="frameworks"][value="angular"]')).toHaveCount(1);
     await expect(input).toHaveAttribute('aria-expanded', 'true');
     await expect(pin).toHaveAttribute('aria-pressed', 'true');
@@ -372,7 +392,8 @@ test('withheld replaces a full technology selection without exceeding the limit'
     const form = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
     await expect(form.locator('input[type="hidden"][name="frameworks"]')).toHaveCount(32);
     await form.getByRole('searchbox', { name: 'Search frameworks' }).focus();
-    await expect(form.getByText('32 of 32 maximum frameworks selected')).toBeVisible();
+    await expect(form.getByTestId('review-profile-control-frameworks').locator('..')
+        .getByText('32 / 32', { exact: true })).toBeVisible();
     const withheld = form.getByRole('checkbox', { name: 'Withheld (do not disclose)' });
     await expect(withheld).toBeEnabled();
     await withheld.check();
