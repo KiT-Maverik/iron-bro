@@ -45,3 +45,33 @@
 .dialog .deleteActions form {
     margin: 0;
 }
+
+.inlineForm {
+    display: grid;
+    gap: 20px;
+    margin-bottom: 28px;
+    min-width: 0;
+}
+.inlineNameRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 16px;
+}
+.inlineForm input:not([type='checkbox']),
+.inlineForm textarea {
+    box-sizing: border-box;
+    min-width: 0;
+}
+.inlineForm input:disabled:not([type='checkbox']),
+.inlineForm textarea:disabled {
+    opacity: 1;
+    color: #bed1c0;
+    background: #182323;
+    cursor: default;
+}
+@media (max-width: 650px) {
+    .inlineNameRow {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
