@@ -87,6 +87,18 @@
     display: none;
 }
 
+.metricName {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.metricName svg {
+    flex: 0 0 auto;
+    color: var(--accent);
+}
+
 .item summary:hover {
     color: var(--accent);
 }

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { cardMetricKindForQuestionId } from '../../../content/performanceMetricQuestions';
+import { MetricIcon } from '../../signals/_components/MetricIcon';
 
 import styles from '../qa.module.css';
 
@@ -15,6 +17,8 @@ type QaQuestionProps = {
 /** One accessible, native disclosure item; shared by every Q&A category. */
 export function QaQuestion({ id, question, answer, link, links }: QaQuestionProps) {
     const detailsRef = useRef<HTMLDetailsElement>(null);
+    const metricKind = cardMetricKindForQuestionId(id);
+    const metricNameMatch = metricKind ? /"[^"]+"/.exec(question) : null;
 
     useEffect(() => {
         const revealLinkedAnswer = () => {
@@ -32,7 +36,20 @@ export function QaQuestion({ id, question, answer, link, links }: QaQuestionProp
     return (
         <details ref={detailsRef} className={styles.item} id={id}>
             <summary>
-                <span>{question}</span>
+                <span>
+                    {metricKind && metricNameMatch ? (
+                        <>
+                            {question.slice(0, metricNameMatch.index)}
+                            <span className={styles.metricName}>
+                                <MetricIcon kind={metricKind} />
+                                {metricNameMatch[0]}
+                            </span>
+                            {question.slice(metricNameMatch.index + metricNameMatch[0].length)}
+                        </>
+                    ) : (
+                        question
+                    )}
+                </span>
                 <span className={styles.indicator} aria-hidden="true" />
             </summary>
             <div className={styles.answer}>
