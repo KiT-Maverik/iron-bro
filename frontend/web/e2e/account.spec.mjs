@@ -226,12 +226,12 @@ test('account email requires a separate superuser scope and verification at the 
     await confirmEmail(page, ['email:change']);
     await expect(email).toBeEnabled();
     await expect(page.getByText('Account email - you can change it now', { exact: true })).toBeVisible();
-    await expect(page.getByLabel('Enter OTP code')).toBeHidden();
+    await expect(page.getByLabel('Enter OTP code sent to your new email')).toBeHidden();
     await email.fill('new-owner@example.com');
     await page.getByRole('button', { name: 'Request email change' }).click();
-    await expect(page.getByLabel('Enter OTP code')).toBeVisible();
+    await expect(page.getByLabel('Enter OTP code sent to your new email')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Verify new email' })).toBeDisabled();
-    const otp = page.getByLabel('Enter OTP code');
+    const otp = page.getByLabel('Enter OTP code sent to your new email');
     const verify = page.getByRole('button', { name: 'Verify new email' });
     await otp.fill('12345678');
     await expect(verify).toBeEnabled();

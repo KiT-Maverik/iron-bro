@@ -73,7 +73,6 @@ export function AccountEmailSettings({ email }: { email: string }) {
                     setMessage('Account email updated. Other owner sessions were revoked.');
                 } else {
                     setChallenge({ id: 'ui-preview', email: normalized });
-                    setMessage('Verification code sent to your new email.');
                 }
                 return;
             }
@@ -107,7 +106,6 @@ export function AccountEmailSettings({ email }: { email: string }) {
                 if (!result || typeof result !== 'object' || !('challengeId' in result) ||
                     typeof result.challengeId !== 'string') throw new Error('Invalid email challenge');
                 setChallenge({ id: result.challengeId, email: normalized });
-                setMessage('Verification code sent to your new email.');
             }
         } catch {
             setError('Email service unavailable. Try again.');
@@ -152,10 +150,6 @@ export function AccountEmailSettings({ email }: { email: string }) {
                         </Button>
                     </div>
                 </div>
-                <div className={styles.securityCopy}>
-                    {!unlocked && <p>Confirm your current email to unlock this operation.</p>}
-                    <p>A verification code will be sent to your new email.</p>
-                </div>
                 <label className={styles.field}>
                     <FieldLabelHeader
                         label={unlocked && !showOtp ? 'Account email - you can change it now' : 'Account email'}
@@ -180,7 +174,7 @@ export function AccountEmailSettings({ email }: { email: string }) {
                 >
                     <div className={styles.superuserCodeRevealInner}>
                         <label className={styles.field}>
-                            Enter OTP code
+                            Enter OTP code sent to your new email
                             <input
                                 type="text"
                                 name="code"
