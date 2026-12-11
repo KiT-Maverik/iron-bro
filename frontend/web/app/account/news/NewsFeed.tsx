@@ -369,7 +369,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                                 value={draft.category}
                                 onChange={(event) => updateDraft({ category: event.target.value as NewsCategory | '' })}
                             >
-                                <option value="">All categories</option>
+                                <option value="">All</option>
                                 {newsCategories.map((category) => (
                                     <option key={category} value={category}>{categoryLabels[category]}</option>
                                 ))}

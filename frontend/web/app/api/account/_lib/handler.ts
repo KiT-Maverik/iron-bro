@@ -79,7 +79,7 @@ export async function handleAccountRead(
             .string()
             .regex(/^[1-9]\d*$/)
             .refine((value) => Number.isSafeInteger(Number(value)));
-        const page = z.string().regex(/^[1-9]\\d*$/).refine((value) => Number(value) <= 100_000);
+        const page = z.string().regex(/^[1-9]\d*$/).refine((value) => Number(value) <= 100_000);
         const parsed = NewsListQuery_Schema
             .omit({ page: true })
             .extend({ cursor: cursor.optional(), page: page.optional() })
