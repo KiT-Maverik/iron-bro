@@ -1,4 +1,6 @@
-import styles from '../signals.module.css';
+'use client';
+
+import { ReviewProfileMultiSelect } from '../../reviews/profiles/ReviewProfileMultiSelect';
 
 export type FilterOption = { value: string; label: string };
 
@@ -8,32 +10,32 @@ type FilterSelectProps = {
     options: readonly FilterOption[];
     onChange: (value: string) => void;
     hideLabel?: boolean;
+    compact?: boolean;
 };
 
-/** Native select semantics with a custom themed chevron. */
-export function FilterSelect({ label, value, options, onChange, hideLabel = false }: FilterSelectProps) {
+/** Single selection shares the same themed popover, arrow and focus handling as catalog facets. */
+export function FilterSelect({
+    label,
+    value,
+    options,
+    onChange,
+    hideLabel = false,
+    compact = false,
+}: FilterSelectProps) {
     return (
-        <label className={styles.filterField}>
-            <span className={hideLabel ? styles.visuallyHidden : undefined}>{label}</span>
-            <span className={styles.selectShell}>
-                <select value={value} onChange={(event) => onChange(event.target.value)}>
-                    {options.map((option) => (
-                        <option key={option.value} value={option.value}>
-                            {option.label}
-                        </option>
-                    ))}
-                </select>
-                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" className={styles.selectChevron}>
-                    <path
-                        d="m6 9 6 6 6-6"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    />
-                </svg>
-            </span>
-        </label>
+        <ReviewProfileMultiSelect
+            name="single-select"
+            label={label}
+            options={options}
+            value={[value]}
+            onValuesChange={(values) => {
+                if (values[0] !== undefined) onChange(values[0]);
+            }}
+            selectionMode="single"
+            hideLabel={hideLabel}
+            compact={compact}
+            submitValues={false}
+            showLimitHint={false}
+        />
     );
 }

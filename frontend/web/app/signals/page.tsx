@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createApiQueryClient } from '@iron-bro/api-hooks/query-client';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
+import { splitCatalogFilter } from '@iron-bro/contracts/api';
 import { SiteFooter, SiteHeader } from '../_components/SiteChrome';
 import { PageHeader } from '../_components/PageHeader';
 import { signalsPageContent } from '../../content/signals.content';
@@ -35,9 +36,9 @@ export default async function SignalsPage({ searchParams }: PageProps) {
     const allCategories = params.category === 'all';
     const backQuery = catalogSearchQuery(filters, allCategories, pagination);
     const breadcrumbLocation = filters.category
-        ? categoryLabel(filters.category)
+        ? splitCatalogFilter(filters.category).map(categoryLabel).join(', ')
         : filters.area
-          ? areaLabel(filters.area)
+          ? splitCatalogFilter(filters.area).map(areaLabel).join(', ')
           : filters.setId
             ? 'Signal set'
             : null;

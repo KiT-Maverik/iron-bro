@@ -41,7 +41,7 @@ export function SortCard(props: Props) {
     const includePublishedAt = props.includePublishedAt ?? false;
 
     return (
-        <SidebarCard>
+        <SidebarCard className={styles.sortCard}>
             <SidebarCardHeading>Sort</SidebarCardHeading>
             <SidebarCardDivider />
             <div className={styles.sortControls} role="group" aria-label="Sort results">
