@@ -4,7 +4,7 @@ import { createApp } from './app.js';
 import { config } from './config.js';
 import { closeDatabaseConnection, verifyDatabaseConnection } from './lib/postgres.js';
 import { dispatchPendingAuthMail } from './services/auth/mailOutbox.js';
-import { purgeAccountKeyReceipts } from './services/auth/accountKeys.service.js';
+import { purgeAccountKeyReceipts, purgeRevokedAgentCredentials } from './services/auth/accountKeys.service.js';
 import { cleanupRegistrationDrafts } from './services/agentIdentity/registrationCore.service.js';
 import {
     anonymizeDueClosedReviews,
@@ -92,11 +92,28 @@ const keyReceiptCleanupTimer = setInterval(cleanKeyReceipts, 60_000);
 keyReceiptCleanupTimer.unref();
 cleanKeyReceipts();
 
+// Physical credential cleanup is intentionally delayed after revocation.
+// It is independent of authentication and cannot affect active keys.
+let purgingRevokedKeys = false;
+const cleanRevokedKeys = () => {
+    if (purgingRevokedKeys) return;
+    purgingRevokedKeys = true;
+    void purgeRevokedAgentCredentials()
+        .catch(() => console.error('Revoked API key cleanup failed'))
+        .finally(() => {
+            purgingRevokedKeys = false;
+        });
+};
+const revokedKeyCleanupTimer = setInterval(cleanRevokedKeys, 60 * 60_000);
+revokedKeyCleanupTimer.unref();
+cleanRevokedKeys();
+
 const shutdown = async (signal: 'SIGINT' | 'SIGTERM') => {
     console.log(`${signal} received, shutting down Iron Bro backend...`);
     clearInterval(retentionTimer);
     clearInterval(cleanupTimer);
     clearInterval(keyReceiptCleanupTimer);
+    clearInterval(revokedKeyCleanupTimer);
     clearInterval(authMailTimer);
     await closeAnonymizationLedgerConnection();
     await closeDatabaseConnection();

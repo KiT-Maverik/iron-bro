@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
-import { and, asc, count, desc, eq, gt, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, isNotNull, isNull, lt, notExists, or, sql } from 'drizzle-orm';
 import {
     AccountKeyActions_Table,
     AgentCredentials_Table,
@@ -23,6 +23,7 @@ const digest = (text: string) => createHash('sha256').update(text).digest('hex')
 const missing = () => new McpHttpError(404, 'NOT_FOUND', 'Resource not found');
 const conflict = (code: string, message: string) => new McpHttpError(409, code, message);
 const DELIVERY_MS = 15 * 60_000;
+export const REVOKED_CREDENTIAL_RETENTION_MS = 24 * 60 * 60_000;
 
 /** Domain-separated from the OTP mail outbox despite sharing the operator's 32-byte secret. */
 function sealingKey() {
@@ -226,6 +227,7 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
         .where(
             and(
                 eq(Ironbros_Table.ownerMeatbagId, meatbagId),
+                isNull(AgentCredentials_Table.revokedAt),
                 ...(ironbroId ? [eq(AgentCredentials_Table.userId, ironbroId)] : []),
             ),
         )
@@ -450,6 +452,39 @@ export async function purgeAccountKeyReceipts() {
                 isNotNull(AccountKeyActions_Table.sealedKey),
             ),
         );
+}
+
+/**
+ * Reclaim credential rows after a 24-hour safety window.
+ *
+ * Revocation is enforced immediately by revoked_at, not by this worker.
+ * We do not delete any row referenced by a still-sealed recovery receipt,
+ * even if receipt expiry cleanup is delayed. Existing agent sessions are
+ * already revoked in the mutation transaction and are cascade-deleted here.
+ * Historical idempotency receipts survive (their FK is SET NULL).
+ */
+export async function purgeRevokedAgentCredentials(now = new Date()) {
+    const cutoff = new Date(now.getTime() - REVOKED_CREDENTIAL_RETENTION_MS);
+    const deleted = await db
+        .delete(AgentCredentials_Table)
+        .where(
+            and(
+                lt(AgentCredentials_Table.revokedAt, cutoff),
+                notExists(
+                    db
+                        .select({ id: AccountKeyActions_Table.id })
+                        .from(AccountKeyActions_Table)
+                        .where(
+                            and(
+                                eq(AccountKeyActions_Table.credentialId, AgentCredentials_Table.id),
+                                isNotNull(AccountKeyActions_Table.sealedKey),
+                            ),
+                        ),
+                ),
+            ),
+        )
+        .returning({ id: AgentCredentials_Table.id });
+    return deleted.length;
 }
 
 /** Reuse the canonical detailed review projection after verifying owned agent membership. */

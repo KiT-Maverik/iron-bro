@@ -107,7 +107,10 @@ function KeyManagerCard({
         setToast({ id: ++toastCounter.current, message });
     }
     const [localKeys, setLocalKeys] = useState<Key[]>(keys);
-    const credentials = (localOnly ? localKeys : keys).filter((key) => key.ironbroId === selected);
+    const [hiddenRevokedIds, setHiddenRevokedIds] = useState<string[]>([]);
+    const credentials = (localOnly ? localKeys : keys).filter(
+        (key) => key.ironbroId === selected && !key.revokedAt && !hiddenRevokedIds.includes(key.id),
+    );
     useEffect(() => {
         if (renameId !== null) renameInputRef.current?.focus();
     }, [renameId]);
@@ -211,6 +214,10 @@ function KeyManagerCard({
                 notify('Credentials revoked.\nExisting clients must be reconfigured.');
                 pendingRef.current = null;
                 setPending(null);
+            }
+            if (action !== 'generate' && credentialId) {
+                // Hide immediately while the server-component refresh is still in flight.
+                setHiddenRevokedIds((ids) => (ids.includes(credentialId) ? ids : [...ids, credentialId]));
             }
             dialogRef.current?.close();
             if (!localOnly) router.refresh();
