@@ -63,7 +63,7 @@ export const MeatbagLoginOtps_Table = pgTable(
         check('meatbag_login_otps_email_hash_valid', sql`${t.emailHash} ~ '^[a-f0-9]{64}$'`),
         check('meatbag_login_otps_otp_hash_valid', sql`${t.otpHash} ~ '^[a-f0-9]{64}$'`),
         check('meatbag_login_otps_attempts_valid', sql`${t.attempts} BETWEEN 0 AND 5`),
-        check('meatbag_login_otps_purpose_valid', sql`${t.purpose} IN ('login', 'stepup')`),
+        check('meatbag_login_otps_purpose_valid', sql`${t.purpose} IN ('login', 'stepup', 'email-change')`),
         check('meatbag_login_otps_scopes_valid', sql`${t.purpose} = 'stepup' OR cardinality(${t.scopes}) = 0`),
     ],
 );

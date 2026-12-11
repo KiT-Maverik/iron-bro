@@ -326,11 +326,12 @@ export function requireRecentOwnerStepup(principal: HumanPrincipal, scope: Owner
         throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Confirm control of your verified email to continue');
 }
 
-/** Setting, changing or removing a password revokes all active human sessions. */
-export async function changePassword(rawToken: string, newPassword: string | null) {
+/** Setting or changing a password revokes all active human sessions. Removal is not supported. */
+export async function changePassword(rawToken: string, oldPassword: string, newPassword: string) {
     const principal = await authenticateHuman(rawToken);
     requireRecentOwnerStepup(principal, 'password:change');
-    const nextHash = newPassword === null ? null : await hashPassword(newPassword);
+    await rateLimit('password-change:' + principal.meatbagId, 5);
+    const nextHash = await hashPassword(newPassword);
     return db.transaction(async (tx) => {
         const now = new Date();
         const [active] = await tx
@@ -348,21 +349,21 @@ export async function changePassword(rawToken: string, newPassword: string | nul
             .limit(1);
         if (!active || !active.stepupAt || now.getTime() - active.stepupAt.getTime() > RECENT_STEPUP_MS || now.getTime() < active.stepupAt.getTime() || !active.stepupScopes.includes('password:change'))
             throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Fresh email confirmation required');
-        if (nextHash === null) {
-            await tx.delete(MeatbagPasswords_Table).where(eq(MeatbagPasswords_Table.meatbagId, principal.meatbagId));
-        } else {
-            await tx
-                .insert(MeatbagPasswords_Table)
-                .values({
-                    meatbagId: principal.meatbagId,
-                    passwordHash: nextHash,
-                    changedAt: now,
-                })
-                .onConflictDoUpdate({
-                    target: MeatbagPasswords_Table.meatbagId,
-                    set: { passwordHash: nextHash, changedAt: now },
-                });
-        }
+        const [existing] = await tx
+            .select({ passwordHash: MeatbagPasswords_Table.passwordHash })
+            .from(MeatbagPasswords_Table)
+            .where(eq(MeatbagPasswords_Table.meatbagId, principal.meatbagId))
+            .for('update')
+            .limit(1);
+        if (existing && !(await verifyPassword(oldPassword, existing.passwordHash)))
+            throw new McpHttpError(400, 'INVALID_OLD_PASSWORD', 'Current password is incorrect');
+        await tx
+            .insert(MeatbagPasswords_Table)
+            .values({ meatbagId: principal.meatbagId, passwordHash: nextHash, changedAt: now })
+            .onConflictDoUpdate({
+                target: MeatbagPasswords_Table.meatbagId,
+                set: { passwordHash: nextHash, changedAt: now },
+            });
         await tx
             .update(MeatbagSessions_Table)
             .set({ revokedAt: now })
@@ -371,6 +372,101 @@ export async function changePassword(rawToken: string, newPassword: string | nul
             );
         return insertHumanSession(tx, principal.meatbagId, null);
     });
+}
+
+
+/** A fresh owner step-up initiates a one-use challenge sent to the *new* email. */
+export async function beginAccountEmailChange(rawToken: string, newEmailRaw: string) {
+    const principal = await authenticateHuman(rawToken);
+    requireRecentOwnerStepup(principal, 'email:change');
+    const newEmail = normalizedEmail(newEmailRaw);
+    const [current] = await db
+        .select({ email: Meatbags_Table.email })
+        .from(Meatbags_Table)
+        .where(eq(Meatbags_Table.id, principal.meatbagId))
+        .limit(1);
+    if (!current || current.email === newEmail || await verifiedMeatbag(newEmail))
+        throw new McpHttpError(409, 'EMAIL_UNAVAILABLE', 'Choose a different account email');
+    if (!process.env.IRON_BRO_RESEND_API_KEY || !process.env.IRON_BRO_EMAIL_FROM)
+        throw new McpHttpError(503, 'AUTH_NOT_CONFIGURED', 'Email verification unavailable');
+    await rateLimit('email-change-owner:' + principal.meatbagId, 3);
+    await rateLimit('email-change-destination:' + newEmail, 3);
+    const id = randomUUID();
+    const code = randomInt(0, 100_000_000).toString().padStart(8, '0');
+    const expiresAt = new Date(Date.now() + OTP_MS);
+    await db.transaction(async (tx) => {
+        await tx.insert(MeatbagLoginOtps_Table).values({
+            id,
+            emailHash: emailDigest(newEmail),
+            meatbagId: principal.meatbagId,
+            sessionId: principal.sessionId,
+            purpose: 'email-change',
+            otpHash: otpDigest(id, code),
+            expiresAt,
+        });
+        await queueAuthEmail(tx, id, principal.meatbagId, newEmail, code, expiresAt);
+    });
+    return { accepted: true as const, challengeId: id, expiresAt: expiresAt.toISOString() };
+}
+
+/** Only this session, this destination and the unused code can change a verified account email. */
+export async function completeAccountEmailChange(rawToken: string, newEmailRaw: string, id: string, code: string) {
+    const principal = await authenticateHuman(rawToken);
+    requireRecentOwnerStepup(principal, 'email:change');
+    const newEmail = normalizedEmail(newEmailRaw);
+    if (!/^[0-9]{8}$/.test(code)) throw invalid();
+    try {
+        const result = await db.transaction(async (tx) => {
+            const [challenge] = await tx
+                .select()
+                .from(MeatbagLoginOtps_Table)
+                .where(eq(MeatbagLoginOtps_Table.id, id))
+                .for('update')
+                .limit(1);
+            const now = new Date();
+            if (!challenge || challenge.purpose !== 'email-change' ||
+                challenge.meatbagId !== principal.meatbagId || challenge.sessionId !== principal.sessionId ||
+                challenge.consumedAt || challenge.expiresAt <= now || challenge.attempts >= 5 ||
+                !equalDigest(challenge.emailHash, emailDigest(newEmail)))
+                throw invalid();
+            if (!equalDigest(challenge.otpHash, otpDigest(id, code))) {
+                await tx.update(MeatbagLoginOtps_Table)
+                    .set({ attempts: challenge.attempts + 1 })
+                    .where(eq(MeatbagLoginOtps_Table.id, id));
+                return null; // Commit failed attempt counter, then reject.
+            }
+            const [active] = await tx
+                .select({ id: MeatbagSessions_Table.id, stepupAt: MeatbagSessions_Table.stepupAt, scopes: MeatbagSessions_Table.stepupScopes })
+                .from(MeatbagSessions_Table)
+                .where(and(
+                    eq(MeatbagSessions_Table.id, principal.sessionId),
+                    eq(MeatbagSessions_Table.tokenHash, digest(rawToken)),
+                    eq(MeatbagSessions_Table.meatbagId, principal.meatbagId),
+                    isNull(MeatbagSessions_Table.revokedAt),
+                    gt(MeatbagSessions_Table.expiresAt, now),
+                ))
+                .for('update').limit(1);
+            if (!active?.stepupAt || !active.scopes.includes('email:change') ||
+                active.stepupAt > now || now.getTime() - active.stepupAt.getTime() > RECENT_STEPUP_MS)
+                throw forbidden();
+            const [owner] = await tx.update(Meatbags_Table)
+                .set({ email: newEmail, verifiedAt: now })
+                .where(eq(Meatbags_Table.id, principal.meatbagId))
+                .returning({ id: Meatbags_Table.id });
+            if (!owner) throw forbidden();
+            await tx.update(MeatbagLoginOtps_Table).set({ consumedAt: now })
+                .where(eq(MeatbagLoginOtps_Table.id, id));
+            await tx.update(MeatbagSessions_Table).set({ revokedAt: now })
+                .where(and(eq(MeatbagSessions_Table.meatbagId, principal.meatbagId), isNull(MeatbagSessions_Table.revokedAt)));
+            return insertHumanSession(tx, principal.meatbagId, null);
+        });
+        if (!result) throw invalid();
+        return result;
+    } catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === '23505')
+            throw new McpHttpError(409, 'EMAIL_UNAVAILABLE', 'This email is already in use');
+        throw error;
+    }
 }
 
 /** Sign out invalidates the token server-side, not just the local cookie. */
