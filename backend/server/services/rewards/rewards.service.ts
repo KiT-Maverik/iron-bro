@@ -313,7 +313,7 @@ export async function reviewRewardSubmission(admin: string, completionId: string
             throw invalid('SUBMISSION_UNAVAILABLE', 'Submission already reviewed or missing');
         await tx
             .update(TaskCompletions_Table)
-            .set({ status: decision, reviewedAt: new Date(), reviewedBy: admin })
+            .set({ status: decision, reviewedAt: new Date(), reviewedBy: admin, proof: null })
             .where(eq(TaskCompletions_Table.id, completionId));
         let couponId: string | null = null;
         if (decision === 'approved') {

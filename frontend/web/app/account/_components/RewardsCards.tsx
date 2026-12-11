@@ -215,7 +215,17 @@ export function RewardsCards() {
                                     Pending verification
                                 </p>
                             ) : (
-                                <div className={styles.rewardForm}>
+                                <form
+                                    className={styles.rewardForm}
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        void run(
+                                            'submit',
+                                            { taskId: task.id, proof: proofs[task.id] ?? '' },
+                                            'Your task was submitted for verification.',
+                                        );
+                                    }}
+                                >
                                     <label className={styles.rewardField}>
                                         <span>Evidence for verification (required)</span>
                                         <input
@@ -230,20 +240,14 @@ export function RewardsCards() {
                                         />
                                     </label>
                                     <Button
+                                        type="submit"
                                         size="sm"
                                         variant="secondary"
                                         disabled={saving || (proofs[task.id] ?? '').trim().length < 3}
-                                        onClick={() =>
-                                            run(
-                                                'submit',
-                                                { taskId: task.id, proof: proofs[task.id] ?? '' },
-                                                'Your task was submitted for verification.',
-                                            )
-                                        }
                                     >
                                         I&apos;ve completed this task
                                     </Button>
-                                </div>
+                                </form>
                             )}
                         </li>
                     ))}

@@ -114,6 +114,10 @@ test('concurrent owner task submissions serialize, and only one approval creates
     const [submission] = await db.select().from(TaskCompletions_Table)
         .where(eq(TaskCompletions_Table.meatbagId, other));
     assert.equal((await reviewRewardSubmission(admin, submission.id, 'approved')).status, 'approved');
+    const [reviewed] = await db.select().from(TaskCompletions_Table)
+        .where(eq(TaskCompletions_Table.id, submission.id));
+    assert.equal(reviewed.status, 'approved');
+    assert.equal(reviewed.proof, null, 'Social identifiers must be discarded after review');
     await assert.rejects(reviewRewardSubmission(admin, submission.id, 'approved'), fails('SUBMISSION_UNAVAILABLE'));
     assert.equal((await getRewardDashboard(other)).tasks.find((v) => v.id === taskId), undefined);
     assert.equal((await getRewardDashboard(other)).coupons.length, 1);
