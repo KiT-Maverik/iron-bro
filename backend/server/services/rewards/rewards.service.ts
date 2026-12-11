@@ -6,11 +6,11 @@ import {
     RewardCoupons_Table, RewardCouponCodes_Table, RewardCouponCodeRedemptions_Table,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
+import { rewardTaskEligibility } from './rewardPolicy.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type RewardType = 'restore_high_ground';
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const invalid = (code: string, message: string, status = 409) => new McpHttpError(status, code, message);
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 const iso = (v: Date | null | undefined) => v?.toISOString() ?? null;
@@ -43,15 +43,13 @@ export async function getRewardDashboard(owner: string) {
     const now = Date.now();
     const visibleTasks = tasks.flatMap((task) => {
         const own = history.filter((h) => h.taskId === task.id);
+        const eligibility = rewardTaskEligibility(task.cooldownSeconds, own, new Date(now));
+        if (!eligibility.visible) return [];
         const pending = own.find((h) => h.status === 'pending');
-        const lastApproved = own.find((h) => h.status === 'approved');
-        if (!pending && lastApproved && (task.cooldownSeconds === null ||
-            (lastApproved.reviewedAt?.getTime() ?? lastApproved.submittedAt.getTime()) + task.cooldownSeconds * 1000 > now))
-            return [];
         return [{
             id: task.id, slug: task.slug, title: task.title, description: task.description,
             actionUrl: task.actionUrl, cooldownSeconds: task.cooldownSeconds,
-            pending: Boolean(pending), lastSubmittedAt: iso(pending?.submittedAt),
+            pending: eligibility.pending, lastSubmittedAt: iso(pending?.submittedAt),
         }];
     });
     return { tasks: visibleTasks, coupons: coupons.map((c) => ({ ...c, createdAt: c.createdAt.toISOString() })),
@@ -67,15 +65,9 @@ export async function submitRewardTask(owner: string, taskId: string, proof: str
         const history = await tx.select().from(TaskCompletions_Table)
             .where(and(eq(TaskCompletions_Table.taskId, taskId), eq(TaskCompletions_Table.meatbagId, owner)))
             .orderBy(desc(TaskCompletions_Table.submittedAt));
-        if (history.some((h) => h.status === 'pending'))
-            throw invalid('TASK_PENDING', 'This task is awaiting verification');
-        const approved = history.find((h) => h.status === 'approved');
-        if (approved) {
-            if (task.cooldownSeconds === null) throw invalid('TASK_COMPLETED', 'One-time task already completed');
-            const approvedAt = approved.reviewedAt ?? approved.submittedAt;
-            if (Date.now() < approvedAt.getTime() + task.cooldownSeconds * 1000)
-                throw invalid('TASK_COOLDOWN', 'Task is still on cooldown');
-        }
+        const eligibility = rewardTaskEligibility(task.cooldownSeconds, history, new Date());
+        if (!eligibility.available)
+            throw invalid('TASK_' + eligibility.reason!.toUpperCase(), 'This task cannot be submitted again yet');
         const [submission] = await tx.insert(TaskCompletions_Table).values({ meatbagId: owner, taskId, proof })
             .returning({ id: TaskCompletions_Table.id });
         return { submissionId: submission.id, status: 'pending' as const };
