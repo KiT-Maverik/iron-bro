@@ -156,7 +156,12 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
     await page.getByRole('button', { name: 'Revoke', exact: true }).click();
     const revokeDialog = page.getByRole('dialog', { name: 'Revoke "Original key"' });
     await expect(revokeDialog).toBeVisible();
-    await duplicateClick(page, 'Revoke');
+    const revokeConfirm = revokeDialog.getByRole('button', { name: 'Revoke', exact: true });
+    await expect(revokeConfirm).toBeEnabled();
+    await revokeConfirm.evaluate((element) => {
+        element.click();
+        element.click();
+    });
     await expect(revokeDialog).not.toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'Credentials revoked.\nExisting clients must be reconfigured.' })).toBeVisible();
     snapshot = await stats(request);
