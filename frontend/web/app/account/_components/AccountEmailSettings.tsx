@@ -43,6 +43,14 @@ export function AccountEmailSettings({ email }: { email: string }) {
         }
     }, [unlocked]);
 
+    function resetVerification() {
+        if (inFlight.current || !unlocked) return;
+        setChallenge(null);
+        setCode('');
+        setMessage(null);
+        setError(null);
+    }
+
     async function saveEmail() {
         if (inFlight.current || !canSave) return;
         inFlight.current = true;
@@ -105,6 +113,11 @@ export function AccountEmailSettings({ email }: { email: string }) {
                             disabled={busy}
                             hideWhenAuthorized
                         />
+                        {showOtp && (
+                            <Button type="button" variant="secondary" disabled={busy} onClick={resetVerification}>
+                                Reset
+                            </Button>
+                        )}
                         <Button type="submit" loading={busy} disabled={!canSave || busy}>
                             {showOtp ? 'Verify new email' : 'Request email change'}
                         </Button>
