@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import {
     ListOwnedSignalSets_Output_Schema,
@@ -9,12 +8,11 @@ import {
     WebAccess_Output_Schema,
 } from '@iron-bro/contracts/api';
 import type { PaginationPageSize } from '@iron-bro/contracts/api';
-import { PageControls } from '../../../_components/PageControls';
 import { getNavigationIdentity } from '../../../_components/navigationSession.server';
-import { PageHeader } from '../../../_components/PageHeader';
 import { ReviewShell } from '../../_components/ReviewShell';
 import { parseReviewWebResponse, reviewWebFetch } from '../../_lib/api';
 import { OwnedSetSignals } from './OwnedSetSignals';
+import { OwnedSetEditor } from './OwnedSetEditor';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My Signal Set — Iron Bro', robots: { index: false, follow: false } };
@@ -45,28 +43,10 @@ export default async function OwnedSignalSetPage({
     if (totalCount && page > totalPages)
         redirect(`/reviews/sets/${encodeURIComponent(setId)}?page=${totalPages}&pageSize=${size}`);
     const access = accessResponse.ok ? await parseReviewWebResponse(accessResponse, WebAccess_Output_Schema) : null;
-    const canEdit = set.visibility === 'public' || access?.capabilities['private-set:write'] === true;
+    const canEditPrivate = access?.capabilities['private-set:write'] === true;
     return (
         <ReviewShell>
-            <PageHeader
-                breadcrumbs={[
-                    { text: 'My Signal Sets', href: '/reviews/sets' },
-                    { text: set.name, href: `/reviews/sets/${encodeURIComponent(setId)}` },
-                ]}
-                title={set.name}
-                description={set.description ?? 'A reusable collection of published engineering signals.'}
-            />
-            <PageControls
-                left={<span>{set.visibility === 'public' ? 'Public · Community' : 'Private'}</span>}
-                right={
-                    <>
-                        {set.visibility === 'public' && set.slug && (
-                            <Link href={`/sets/${encodeURIComponent(set.slug)}`}>Public view</Link>
-                        )}
-                        {canEdit && <Link href={`/reviews/sets?setId=${encodeURIComponent(set.id)}`}>Edit</Link>}
-                    </>
-                }
-            />
+            <OwnedSetEditor key={`${set.id}:${set.revision}`} set={set} canEditPrivate={canEditPrivate} />
             <OwnedSetSignals
                 setId={set.id}
                 name={set.name}
