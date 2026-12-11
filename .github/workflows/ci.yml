@@ -178,6 +178,10 @@ jobs:
             - name: Exercise Review Profile relational upgrade on separate disposable PostgreSQL
               run: bash scripts/ci/test-review-profile-upgrade.sh
 
+            - name: Smoke-test additive News migration on populated disposable PostgreSQL
+              if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')
+              run: bash scripts/ci/test-news-upgrade.sh
+
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
             - name: Verify backend startup after fresh privacy schema
