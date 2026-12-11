@@ -108,7 +108,7 @@ test('actual Next BFF enforces bounded form, type, strict UUIDs and no duplicate
 
 test('BFF rejects malformed key names before calling the backend', async () => {
     for (const action of ['generate', 'rename']) {
-        for (const label of ['  ', 'First\\nSecond', 'x'.repeat(81)]) {
+        for (const label of ['  ', 'First\nSecond', 'x'.repeat(81)]) {
             const input: Record<string, string> =
                 action === 'generate' ? { ironbroId, idempotencyKey, label } : { ironbroId, credentialId, label };
             const result = await handleAccountMutation(mutation(action, input), context(action), deps(never));
