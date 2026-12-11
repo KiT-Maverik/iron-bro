@@ -7,7 +7,7 @@ import {
     signalSetScoreAverages,
 } from '@iron-bro/db/restricted';
 import { SavePrivateSet_Input_Schema } from '@iron-bro/contracts/mcp';
-import { ListOwnedSignalSets_Input_Schema, SaveOwnedSignalSet_Input_Schema } from '@iron-bro/contracts/api';
+import { ListOwnedSignalSets_Input_Schema, SaveOwnedSignalSet_Input_Schema, OwnedSignalSetSignals_Input_Schema } from '@iron-bro/contracts/api';
 import type {
     GetPrivateSets_Input,
     SavePrivateSet_Input,
@@ -22,10 +22,13 @@ import type {
     SaveOwnedSignalSet_Input,
     SaveOwnedSignalSet_Output,
     OwnedSignalSet,
+    OwnedSignalSetSignals_Input,
+    OwnedSignalSetSignals_Output,
 } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from './mcp.errors.js';
 import { getContributionEntitlementInTransaction } from '../contribution/contribution.service.js';
+import { signalSummaryProjection } from '../signals/signal.projection.js';
 
 type SetRow = typeof SignalSets_Table.$inferSelect;
 
@@ -255,4 +258,39 @@ export async function deletePrivateSet(
     userId: string,
 ): Promise<DeletePrivateSet_Output> {
     return deleteOwnedSignalSet(input.setId, userId, true);
+}
+
+/** Detail list for an owned set, including private collections: never use public visitor filtering. */
+export async function listOwnedSignalSetSignals(
+    raw: OwnedSignalSetSignals_Input,
+    userId: string,
+): Promise<OwnedSignalSetSignals_Output> {
+    const input = OwnedSignalSetSignals_Input_Schema.parse(raw);
+    return db.transaction(async (tx) => {
+        const [set] = await tx.select({ id: SignalSets_Table.id })
+            .from(SignalSets_Table)
+            .where(and(eq(SignalSets_Table.id, input.setId), eq(SignalSets_Table.ownerUserId, userId)))
+            .limit(1);
+        if (!set) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+        const where = and(
+            eq(SignalSetMembers_Table.setId, input.setId),
+            eq(SignalSets_Table.ownerUserId, userId),
+        );
+        const [totals] = await tx.select({ totalCount: count() })
+            .from(SignalSetMembers_Table)
+            .innerJoin(SignalSets_Table, eq(SignalSets_Table.id, SignalSetMembers_Table.setId))
+            .where(where);
+        const rows = await tx.select(signalSummaryProjection)
+            .from(SignalSetMembers_Table)
+            .innerJoin(SignalSets_Table, eq(SignalSets_Table.id, SignalSetMembers_Table.setId))
+            .innerJoin(Signals_Table, eq(Signals_Table.id, SignalSetMembers_Table.signalId))
+            .where(where)
+            .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
+            .limit(input.limit)
+            .offset(((input.page ?? 1) - 1) * input.limit);
+        return {
+            signals: rows.map((row) => ({ ...row, performance: null })),
+            totalCount: totals?.totalCount ?? 0,
+        } satisfies OwnedSignalSetSignals_Output;
+    }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }
