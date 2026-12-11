@@ -23,8 +23,7 @@ export function rewardTaskEligibility(
     if (pending) return { visible: true, available: false, pending: true, reason: 'pending' };
     const approved = history.find((item) => item.status === 'approved');
     if (!approved) return { visible: true, available: true, pending: false, reason: null };
-    if (cooldownSeconds === null)
-        return { visible: false, available: false, pending: false, reason: 'completed' };
+    if (cooldownSeconds === null) return { visible: false, available: false, pending: false, reason: 'completed' };
     const approvalTime = approved.reviewedAt ?? approved.submittedAt;
     if (now.getTime() < approvalTime.getTime() + cooldownSeconds * 1000)
         return { visible: false, available: false, pending: false, reason: 'cooldown' };

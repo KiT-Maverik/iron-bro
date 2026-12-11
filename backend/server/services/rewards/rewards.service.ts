@@ -1,9 +1,16 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { and, asc, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import {
-    ContributionRestrictions_Table, Ironbros_Table, Meatbags_Table, Users_Table,
-    MeatbagAuthRates_Table, RewardTasks_Table, TaskCompletions_Table,
-    RewardCoupons_Table, RewardCouponCodes_Table, RewardCouponCodeRedemptions_Table,
+    ContributionRestrictions_Table,
+    Ironbros_Table,
+    Meatbags_Table,
+    Users_Table,
+    MeatbagAuthRates_Table,
+    RewardTasks_Table,
+    TaskCompletions_Table,
+    RewardCoupons_Table,
+    RewardCouponCodes_Table,
+    RewardCouponCodeRedemptions_Table,
 } from '@iron-bro/db/restricted';
 import { db } from '../../lib/postgres.js';
 import { rewardTaskEligibility } from './rewardPolicy.js';
@@ -24,21 +31,38 @@ const codePattern = /^[A-Z0-9-]{8,64}$/;
 
 /** The owner row is the serialization target for all of this owner's submissions. */
 async function lockMeatbag(tx: Tx, meatbagId: string) {
-    const [owner] = await tx.select({ id: Meatbags_Table.id }).from(Meatbags_Table)
-        .where(eq(Meatbags_Table.id, meatbagId)).for('update').limit(1);
+    const [owner] = await tx
+        .select({ id: Meatbags_Table.id })
+        .from(Meatbags_Table)
+        .where(eq(Meatbags_Table.id, meatbagId))
+        .for('update')
+        .limit(1);
     if (!owner) throw invalid('NOT_FOUND', 'Account not found', 404);
 }
 
 /** Returns only the account owner's private data; never exposes anyone else's proof. */
 export async function getRewardDashboard(owner: string) {
     const [tasks, history, coupons] = await Promise.all([
-        db.select().from(RewardTasks_Table).where(eq(RewardTasks_Table.active, true)).orderBy(asc(RewardTasks_Table.createdAt)),
-        db.select().from(TaskCompletions_Table).where(eq(TaskCompletions_Table.meatbagId, owner))
+        db
+            .select()
+            .from(RewardTasks_Table)
+            .where(eq(RewardTasks_Table.active, true))
+            .orderBy(asc(RewardTasks_Table.createdAt)),
+        db
+            .select()
+            .from(TaskCompletions_Table)
+            .where(eq(TaskCompletions_Table.meatbagId, owner))
             .orderBy(desc(TaskCompletions_Table.submittedAt)),
-        db.select({ id: RewardCoupons_Table.id, type: RewardCoupons_Table.type, createdAt: RewardCoupons_Table.createdAt })
+        db
+            .select({
+                id: RewardCoupons_Table.id,
+                type: RewardCoupons_Table.type,
+                createdAt: RewardCoupons_Table.createdAt,
+            })
             .from(RewardCoupons_Table)
             .where(and(eq(RewardCoupons_Table.meatbagId, owner), isNull(RewardCoupons_Table.redeemedAt)))
-            .orderBy(asc(RewardCoupons_Table.createdAt)).limit(100),
+            .orderBy(asc(RewardCoupons_Table.createdAt))
+            .limit(100),
     ]);
     const now = Date.now();
     const visibleTasks = tasks.flatMap((task) => {
@@ -46,29 +70,46 @@ export async function getRewardDashboard(owner: string) {
         const eligibility = rewardTaskEligibility(task.cooldownSeconds, own, new Date(now));
         if (!eligibility.visible) return [];
         const pending = own.find((h) => h.status === 'pending');
-        return [{
-            id: task.id, slug: task.slug, title: task.title, description: task.description,
-            actionUrl: task.actionUrl, cooldownSeconds: task.cooldownSeconds,
-            pending: eligibility.pending, lastSubmittedAt: iso(pending?.submittedAt),
-        }];
+        return [
+            {
+                id: task.id,
+                slug: task.slug,
+                title: task.title,
+                description: task.description,
+                actionUrl: task.actionUrl,
+                cooldownSeconds: task.cooldownSeconds,
+                pending: eligibility.pending,
+                lastSubmittedAt: iso(pending?.submittedAt),
+            },
+        ];
     });
-    return { tasks: visibleTasks, coupons: coupons.map((c) => ({ ...c, createdAt: c.createdAt.toISOString() })),
-        isAdmin: isRewardsAdmin(owner) };
+    return {
+        tasks: visibleTasks,
+        coupons: coupons.map((c) => ({ ...c, createdAt: c.createdAt.toISOString() })),
+        isAdmin: isRewardsAdmin(owner),
+    };
 }
 
 export async function submitRewardTask(owner: string, taskId: string, proof: string | null) {
     return db.transaction(async (tx) => {
         await lockMeatbag(tx, owner);
-        const [task] = await tx.select().from(RewardTasks_Table)
-            .where(and(eq(RewardTasks_Table.id, taskId), eq(RewardTasks_Table.active, true))).limit(1);
+        const [task] = await tx
+            .select()
+            .from(RewardTasks_Table)
+            .where(and(eq(RewardTasks_Table.id, taskId), eq(RewardTasks_Table.active, true)))
+            .limit(1);
         if (!task) throw invalid('TASK_NOT_FOUND', 'Task unavailable', 404);
-        const history = await tx.select().from(TaskCompletions_Table)
+        const history = await tx
+            .select()
+            .from(TaskCompletions_Table)
             .where(and(eq(TaskCompletions_Table.taskId, taskId), eq(TaskCompletions_Table.meatbagId, owner)))
             .orderBy(desc(TaskCompletions_Table.submittedAt));
         const eligibility = rewardTaskEligibility(task.cooldownSeconds, history, new Date());
         if (!eligibility.available)
             throw invalid('TASK_' + eligibility.reason!.toUpperCase(), 'This task cannot be submitted again yet');
-        const [submission] = await tx.insert(TaskCompletions_Table).values({ meatbagId: owner, taskId, proof })
+        const [submission] = await tx
+            .insert(TaskCompletions_Table)
+            .values({ meatbagId: owner, taskId, proof })
             .returning({ id: TaskCompletions_Table.id });
         return { submissionId: submission.id, status: 'pending' as const };
     });
@@ -78,16 +119,25 @@ export async function submitRewardTask(owner: string, taskId: string, proof: str
 async function countCodeAttempt(owner: string) {
     const keyHash = digest('reward-code-attempt:' + owner);
     await db.transaction(async (tx) => {
-        const [v] = await tx.select().from(MeatbagAuthRates_Table)
-            .where(eq(MeatbagAuthRates_Table.keyHash, keyHash)).for('update').limit(1);
+        const [v] = await tx
+            .select()
+            .from(MeatbagAuthRates_Table)
+            .where(eq(MeatbagAuthRates_Table.keyHash, keyHash))
+            .for('update')
+            .limit(1);
         const now = new Date();
         if (!v) await tx.insert(MeatbagAuthRates_Table).values({ keyHash, attempts: 1, windowStart: now });
         else if (now.getTime() - v.windowStart.getTime() >= 15 * 60_000)
-            await tx.update(MeatbagAuthRates_Table).set({ attempts: 1, windowStart: now })
+            await tx
+                .update(MeatbagAuthRates_Table)
+                .set({ attempts: 1, windowStart: now })
                 .where(eq(MeatbagAuthRates_Table.keyHash, keyHash));
         else if (v.attempts >= 15) throw invalid('RATE_LIMITED', 'Too many code attempts', 429);
-        else await tx.update(MeatbagAuthRates_Table).set({ attempts: v.attempts + 1 })
-            .where(eq(MeatbagAuthRates_Table.keyHash, keyHash));
+        else
+            await tx
+                .update(MeatbagAuthRates_Table)
+                .set({ attempts: v.attempts + 1 })
+                .where(eq(MeatbagAuthRates_Table.keyHash, keyHash));
     });
 }
 
@@ -97,23 +147,39 @@ export async function redeemRewardCode(owner: string, rawCode: string) {
     const code = normalizeCode(rawCode);
     if (!codePattern.test(code)) throw invalid('INVALID_CODE', 'Invalid or expired coupon code', 400);
     return db.transaction(async (tx) => {
-        const [record] = await tx.select().from(RewardCouponCodes_Table)
-            .where(eq(RewardCouponCodes_Table.codeHash, digest(code))).for('update').limit(1);
+        const [record] = await tx
+            .select()
+            .from(RewardCouponCodes_Table)
+            .where(eq(RewardCouponCodes_Table.codeHash, digest(code)))
+            .for('update')
+            .limit(1);
         const now = new Date();
-        if (!record || !record.active || (record.startsAt && record.startsAt > now) ||
-            (record.expiresAt && record.expiresAt <= now))
+        if (
+            !record ||
+            !record.active ||
+            (record.startsAt && record.startsAt > now) ||
+            (record.expiresAt && record.expiresAt <= now)
+        )
             throw invalid('INVALID_CODE', 'Invalid or expired coupon code', 400);
-        const redemptions = await tx.select({ meatbagId: RewardCouponCodeRedemptions_Table.meatbagId })
+        const redemptions = await tx
+            .select({ meatbagId: RewardCouponCodeRedemptions_Table.meatbagId })
             .from(RewardCouponCodeRedemptions_Table)
             .where(eq(RewardCouponCodeRedemptions_Table.couponCodeId, record.id));
         if (record.maxRedemptions !== null && redemptions.length >= record.maxRedemptions)
             throw invalid('CODE_EXHAUSTED', 'Coupon code has reached its redemption limit');
-        if (record.maxPerOwner !== null && redemptions.filter((r) => r.meatbagId === owner).length >= record.maxPerOwner)
+        if (
+            record.maxPerOwner !== null &&
+            redemptions.filter((r) => r.meatbagId === owner).length >= record.maxPerOwner
+        )
             throw invalid('CODE_ALREADY_USED', 'You have reached the limit for this coupon code');
-        const [coupon] = await tx.insert(RewardCoupons_Table)
-            .values({ meatbagId: owner, type: record.rewardType }).returning({ id: RewardCoupons_Table.id });
+        const [coupon] = await tx
+            .insert(RewardCoupons_Table)
+            .values({ meatbagId: owner, type: record.rewardType })
+            .returning({ id: RewardCoupons_Table.id });
         await tx.insert(RewardCouponCodeRedemptions_Table).values({
-            couponCodeId: record.id, meatbagId: owner, couponId: coupon.id,
+            couponCodeId: record.id,
+            meatbagId: owner,
+            couponId: coupon.id,
         });
         return { couponId: coupon.id };
     });
@@ -126,24 +192,39 @@ export async function redeemRewardCode(owner: string, rawCode: string) {
  */
 export async function claimHighGroundCoupon(owner: string, couponId: string) {
     return db.transaction(async (tx) => {
-        const [ironbro] = await tx.select({ userId: Ironbros_Table.userId }).from(Ironbros_Table)
-            .where(eq(Ironbros_Table.ownerMeatbagId, owner)).limit(1);
+        const [ironbro] = await tx
+            .select({ userId: Ironbros_Table.userId })
+            .from(Ironbros_Table)
+            .where(eq(Ironbros_Table.ownerMeatbagId, owner))
+            .limit(1);
         if (!ironbro) throw invalid('IRONBRO_REQUIRED', 'Register an Iron Bro first', 409);
-        const [locked] = await tx.update(Users_Table).set({ createdAt: sql`${Users_Table.createdAt}` })
-            .where(eq(Users_Table.id, ironbro.userId)).returning({ id: Users_Table.id });
+        const [locked] = await tx
+            .update(Users_Table)
+            .set({ createdAt: sql`${Users_Table.createdAt}` })
+            .where(eq(Users_Table.id, ironbro.userId))
+            .returning({ id: Users_Table.id });
         if (!locked) throw invalid('IRONBRO_REQUIRED', 'Iron Bro unavailable', 409);
-        const [coupon] = await tx.select().from(RewardCoupons_Table)
+        const [coupon] = await tx
+            .select()
+            .from(RewardCoupons_Table)
             .where(and(eq(RewardCoupons_Table.id, couponId), eq(RewardCoupons_Table.meatbagId, owner)))
-            .for('update').limit(1);
+            .for('update')
+            .limit(1);
         if (!coupon || coupon.redeemedAt) throw invalid('COUPON_UNAVAILABLE', 'Coupon already used or unavailable');
         if (coupon.type !== 'restore_high_ground') throw invalid('UNSUPPORTED_REWARD', 'Unsupported coupon operation');
-        const [restriction] = await tx.select().from(ContributionRestrictions_Table)
-            .where(eq(ContributionRestrictions_Table.userId, ironbro.userId)).limit(1);
+        const [restriction] = await tx
+            .select()
+            .from(ContributionRestrictions_Table)
+            .where(eq(ContributionRestrictions_Table.userId, ironbro.userId))
+            .limit(1);
         if (!restriction || restriction.expiresAt <= new Date())
             throw invalid('ALREADY_HIGH_GROUND', 'High Ground is already active');
-        await tx.delete(ContributionRestrictions_Table)
+        await tx
+            .delete(ContributionRestrictions_Table)
             .where(eq(ContributionRestrictions_Table.userId, ironbro.userId));
-        await tx.update(RewardCoupons_Table).set({ redeemedAt: new Date() })
+        await tx
+            .update(RewardCoupons_Table)
+            .set({ redeemedAt: new Date() })
             .where(eq(RewardCoupons_Table.id, coupon.id));
         return { restored: true as const };
     });
@@ -152,21 +233,34 @@ export async function claimHighGroundCoupon(owner: string, couponId: string) {
 export async function listRewardsForAdmin(admin: string) {
     requireRewardsAdmin(admin);
     const [submissions, codeRows, redemptions] = await Promise.all([
-        db.select({
-            id: TaskCompletions_Table.id, meatbagId: TaskCompletions_Table.meatbagId,
-            taskTitle: RewardTasks_Table.title, taskSlug: RewardTasks_Table.slug,
-            proof: TaskCompletions_Table.proof, submittedAt: TaskCompletions_Table.submittedAt,
-        }).from(TaskCompletions_Table).innerJoin(RewardTasks_Table, eq(TaskCompletions_Table.taskId, RewardTasks_Table.id))
-            .where(eq(TaskCompletions_Table.status, 'pending')).orderBy(asc(TaskCompletions_Table.submittedAt)).limit(100),
-        db.select({
-            id: RewardCouponCodes_Table.id, description: RewardCouponCodes_Table.description,
-            rewardType: RewardCouponCodes_Table.rewardType, active: RewardCouponCodes_Table.active,
-            maxRedemptions: RewardCouponCodes_Table.maxRedemptions,
-            maxPerOwner: RewardCouponCodes_Table.maxPerOwner,
-            expiresAt: RewardCouponCodes_Table.expiresAt,
-        }).from(RewardCouponCodes_Table).orderBy(desc(RewardCouponCodes_Table.createdAt)).limit(100),
-        db.select({ codeId: RewardCouponCodeRedemptions_Table.couponCodeId })
-            .from(RewardCouponCodeRedemptions_Table),
+        db
+            .select({
+                id: TaskCompletions_Table.id,
+                meatbagId: TaskCompletions_Table.meatbagId,
+                taskTitle: RewardTasks_Table.title,
+                taskSlug: RewardTasks_Table.slug,
+                proof: TaskCompletions_Table.proof,
+                submittedAt: TaskCompletions_Table.submittedAt,
+            })
+            .from(TaskCompletions_Table)
+            .innerJoin(RewardTasks_Table, eq(TaskCompletions_Table.taskId, RewardTasks_Table.id))
+            .where(eq(TaskCompletions_Table.status, 'pending'))
+            .orderBy(asc(TaskCompletions_Table.submittedAt))
+            .limit(100),
+        db
+            .select({
+                id: RewardCouponCodes_Table.id,
+                description: RewardCouponCodes_Table.description,
+                rewardType: RewardCouponCodes_Table.rewardType,
+                active: RewardCouponCodes_Table.active,
+                maxRedemptions: RewardCouponCodes_Table.maxRedemptions,
+                maxPerOwner: RewardCouponCodes_Table.maxPerOwner,
+                expiresAt: RewardCouponCodes_Table.expiresAt,
+            })
+            .from(RewardCouponCodes_Table)
+            .orderBy(desc(RewardCouponCodes_Table.createdAt))
+            .limit(100),
+        db.select({ codeId: RewardCouponCodeRedemptions_Table.couponCodeId }).from(RewardCouponCodeRedemptions_Table),
     ]);
     const counts = new Map<string, number>();
     redemptions.forEach((r) => counts.set(r.codeId, (counts.get(r.codeId) ?? 0) + 1));
@@ -179,17 +273,27 @@ export async function listRewardsForAdmin(admin: string) {
 export async function reviewRewardSubmission(admin: string, completionId: string, decision: 'approved' | 'rejected') {
     requireRewardsAdmin(admin);
     return db.transaction(async (tx) => {
-        const [completion] = await tx.select().from(TaskCompletions_Table)
-            .where(eq(TaskCompletions_Table.id, completionId)).for('update').limit(1);
+        const [completion] = await tx
+            .select()
+            .from(TaskCompletions_Table)
+            .where(eq(TaskCompletions_Table.id, completionId))
+            .for('update')
+            .limit(1);
         if (!completion || completion.status !== 'pending')
             throw invalid('SUBMISSION_UNAVAILABLE', 'Submission already reviewed or missing');
-        await tx.update(TaskCompletions_Table)
+        await tx
+            .update(TaskCompletions_Table)
             .set({ status: decision, reviewedAt: new Date(), reviewedBy: admin })
             .where(eq(TaskCompletions_Table.id, completionId));
         let couponId: string | null = null;
         if (decision === 'approved') {
-            const [coupon] = await tx.insert(RewardCoupons_Table)
-                .values({ meatbagId: completion.meatbagId, type: 'restore_high_ground', taskCompletionId: completion.id })
+            const [coupon] = await tx
+                .insert(RewardCoupons_Table)
+                .values({
+                    meatbagId: completion.meatbagId,
+                    type: 'restore_high_ground',
+                    taskCompletionId: completion.id,
+                })
                 .returning({ id: RewardCoupons_Table.id });
             couponId = coupon.id;
         }
@@ -199,34 +303,54 @@ export async function reviewRewardSubmission(admin: string, completionId: string
 
 export async function issueRewardCoupon(admin: string, meatbagId: string) {
     requireRewardsAdmin(admin);
-    const [owner] = await db.select({ id: Meatbags_Table.id }).from(Meatbags_Table)
-        .where(eq(Meatbags_Table.id, meatbagId)).limit(1);
+    const [owner] = await db
+        .select({ id: Meatbags_Table.id })
+        .from(Meatbags_Table)
+        .where(eq(Meatbags_Table.id, meatbagId))
+        .limit(1);
     if (!owner) throw invalid('OWNER_NOT_FOUND', 'Account not found', 404);
-    const [coupon] = await db.insert(RewardCoupons_Table).values({ meatbagId, type: 'restore_high_ground' })
+    const [coupon] = await db
+        .insert(RewardCoupons_Table)
+        .values({ meatbagId, type: 'restore_high_ground' })
         .returning({ id: RewardCoupons_Table.id });
     return { couponId: coupon.id };
 }
 
-export async function createRewardCode(admin: string, input: {
-    description: string; maxRedemptions: number | null; maxPerOwner: number | null;
-    startsAt: string | null; expiresAt: string | null;
-}) {
+export async function createRewardCode(
+    admin: string,
+    input: {
+        description: string;
+        maxRedemptions: number | null;
+        maxPerOwner: number | null;
+        startsAt: string | null;
+        expiresAt: string | null;
+    },
+) {
     requireRewardsAdmin(admin);
     // Random 160-bit printable code. Cleartext returned exactly once, never persisted.
     const code = 'IB-' + randomBytes(20).toString('hex').toUpperCase();
-    const [created] = await db.insert(RewardCouponCodes_Table).values({
-        codeHash: digest(code), description: input.description, rewardType: 'restore_high_ground',
-        maxRedemptions: input.maxRedemptions, maxPerOwner: input.maxPerOwner,
-        startsAt: input.startsAt ? new Date(input.startsAt) : null,
-        expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
-    }).returning({ id: RewardCouponCodes_Table.id });
+    const [created] = await db
+        .insert(RewardCouponCodes_Table)
+        .values({
+            codeHash: digest(code),
+            description: input.description,
+            rewardType: 'restore_high_ground',
+            maxRedemptions: input.maxRedemptions,
+            maxPerOwner: input.maxPerOwner,
+            startsAt: input.startsAt ? new Date(input.startsAt) : null,
+            expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+        })
+        .returning({ id: RewardCouponCodes_Table.id });
     return { id: created.id, code };
 }
 
 export async function disableRewardCode(admin: string, codeId: string) {
     requireRewardsAdmin(admin);
-    const [changed] = await db.update(RewardCouponCodes_Table).set({ active: false })
-        .where(eq(RewardCouponCodes_Table.id, codeId)).returning({ id: RewardCouponCodes_Table.id });
+    const [changed] = await db
+        .update(RewardCouponCodes_Table)
+        .set({ active: false })
+        .where(eq(RewardCouponCodes_Table.id, codeId))
+        .returning({ id: RewardCouponCodes_Table.id });
     if (!changed) throw invalid('CODE_NOT_FOUND', 'Coupon code not found', 404);
     return { disabled: true as const };
 }

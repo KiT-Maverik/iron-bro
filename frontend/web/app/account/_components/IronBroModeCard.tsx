@@ -12,11 +12,7 @@ type IronBroModeCardProps = {
 };
 
 /** Renders the current server-backed Iron Bro mode and restriction countdown. */
-export function IronBroModeCard({
-    tier,
-    restrictionExpiresAt,
-    now,
-}: IronBroModeCardProps) {
+export function IronBroModeCard({ tier, restrictionExpiresAt, now }: IronBroModeCardProps) {
     const restrictionRemaining = secondsRemaining(restrictionExpiresAt, now);
     const restricted = tier === 'ainakin-slopwalker' && restrictionRemaining !== 0;
     const highGround = tier !== null && !restricted;
@@ -37,7 +33,11 @@ export function IronBroModeCard({
                 <div className={styles.ironBroModeCopy}>
                     <p className={styles.ironBroModeQuote}>Good... Good, Ainakin!</p>
                     <p className={styles.muted}>
-                        You can use the full potential of <Link className={styles.link} href="/use-cases">Iron Bro Force</Link>.
+                        You can use the full potential of{' '}
+                        <Link className={styles.link} href="/use-cases">
+                            Iron Bro Force
+                        </Link>
+                        .
                     </p>
                 </div>
             )}
@@ -45,14 +45,26 @@ export function IronBroModeCard({
                 <div className={styles.ironBroModeCopy}>
                     <p className={styles.ironBroModeQuote}>Ah, little one, you overestimated your power.</p>
                     <p className={styles.muted}>
-                        Your connection with <Link className={styles.link} href="/use-cases">Iron Bro Force</Link> is disrupted.
+                        Your connection with{' '}
+                        <Link className={styles.link} href="/use-cases">
+                            Iron Bro Force
+                        </Link>{' '}
+                        is disrupted.
                     </p>
                     <p className={styles.muted}>
-                        <Link className={styles.link} href="/qa?category=access#free-and-premium">Learn what this means and how to fix it.</Link>
+                        <Link className={styles.link} href="/qa?category=access#free-and-premium">
+                            Learn what this means and how to fix it.
+                        </Link>
                     </p>
                     {restrictionExpiresAt && (
-                        <p className={styles.ironBroRestrictionTimer} role="timer" aria-label="Restriction time remaining">
-                            {restrictionRemaining === null ? 'Restriction active' : countdownLabel(restrictionRemaining)}
+                        <p
+                            className={styles.ironBroRestrictionTimer}
+                            role="timer"
+                            aria-label="Restriction time remaining"
+                        >
+                            {restrictionRemaining === null
+                                ? 'Restriction active'
+                                : countdownLabel(restrictionRemaining)}
                         </p>
                     )}
                 </div>

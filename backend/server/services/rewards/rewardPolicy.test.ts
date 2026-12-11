@@ -13,7 +13,12 @@ const pending: CompletionForEligibility = { status: 'pending', submittedAt: now,
 const rejected: CompletionForEligibility = { status: 'rejected', submittedAt: now, reviewedAt: now };
 
 test('unsubmitted and rejected tasks are available', () => {
-    assert.deepEqual(rewardTaskEligibility(null, [], now), { visible: true, available: true, pending: false, reason: null });
+    assert.deepEqual(rewardTaskEligibility(null, [], now), {
+        visible: true,
+        available: true,
+        pending: false,
+        reason: null,
+    });
     assert.equal(rewardTaskEligibility(null, [rejected], now).available, true);
 });
 test('pending submissions cannot be duplicated even after prior approval', () => {

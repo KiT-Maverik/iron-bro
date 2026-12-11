@@ -9,15 +9,38 @@ import { SuperuserTrigger } from '../../_components/SuperuserTrigger';
 import { rewardRequest, rewardQueryKey } from '../../_components/RewardsCards';
 import styles from '../../account.module.css';
 
-type Pending = { id: string; meatbagId: string; taskTitle: string; taskSlug: string; proof: string | null; submittedAt: string };
-type Code = { id: string; description: string; active: boolean; rewardType: string; maxRedemptions: number | null; maxPerOwner: number | null; expiresAt: string | null; uses: number };
+type Pending = {
+    id: string;
+    meatbagId: string;
+    taskTitle: string;
+    taskSlug: string;
+    proof: string | null;
+    submittedAt: string;
+};
+type Code = {
+    id: string;
+    description: string;
+    active: boolean;
+    rewardType: string;
+    maxRedemptions: number | null;
+    maxPerOwner: number | null;
+    expiresAt: string | null;
+    uses: number;
+};
 type AdminData = { submissions: Pending[]; codes: Code[] };
 async function fetchAdmin(): Promise<AdminData> {
     const res = await fetch('/api/account/rewards/admin', { cache: 'no-store', credentials: 'same-origin' });
-    if (!res.ok) throw new Error(res.status === 404 ? 'Rewards administration is not configured for this account.' : 'Could not load rewards administration.');
+    if (!res.ok)
+        throw new Error(
+            res.status === 404
+                ? 'Rewards administration is not configured for this account.'
+                : 'Could not load rewards administration.',
+        );
     return res.json() as Promise<AdminData>;
 }
-function asISO(value: string) { return value ? new Date(value).toISOString() : ''; }
+function asISO(value: string) {
+    return value ? new Date(value).toISOString() : '';
+}
 
 export default function RewardsAdminPage() {
     const { isAllowed } = useSuperuserAccess();
@@ -34,7 +57,8 @@ export default function RewardsAdminPage() {
     const [recipient, setRecipient] = useState('');
 
     async function perform(action: string, fields: Record<string, string>, onSuccess: string) {
-        setError(''); setSuccess('');
+        setError('');
+        setSuccess('');
         try {
             const result = await rewardRequest(action, fields, true);
             if (action === 'create-code') setGenerated(result.code);
@@ -52,20 +76,30 @@ export default function RewardsAdminPage() {
         <div className={styles.rewardAdmin}>
             <div className={styles.rewardRow}>
                 <h1>Rewards Administration</h1>
-                <Link className={styles.link} href="/account">Overview</Link>
+                <Link className={styles.link} href="/account">
+                    Overview
+                </Link>
             </div>
             {query.isPending && <p className={styles.muted}>Loading submissions…</p>}
-            {query.error && <p className={styles.error} role="alert">{query.error.message}</p>}
+            {query.error && (
+                <p className={styles.error} role="alert">
+                    {query.error.message}
+                </p>
+            )}
             {query.data && (
                 <>
                     <section className={styles.overviewCard}>
                         <div className={styles.rewardRow}>
                             <h2>Review access</h2>
-                            <SuperuserTrigger scopes={['rewards:manage']} hideWhenAuthorized>Unlock</SuperuserTrigger>
+                            <SuperuserTrigger scopes={['rewards:manage']} hideWhenAuthorized>
+                                Unlock
+                            </SuperuserTrigger>
                         </div>
-                        <p className={styles.muted}>{unlocked
-                            ? 'Reward management is unlocked for this Superuser session.'
-                            : 'Approve submissions and create coupons only after email OTP verification with the Rewards permission.'}</p>
+                        <p className={styles.muted}>
+                            {unlocked
+                                ? 'Reward management is unlocked for this Superuser session.'
+                                : 'Approve submissions and create coupons only after email OTP verification with the Rewards permission.'}
+                        </p>
                     </section>
                     <section className={styles.overviewCard}>
                         <h2>Pending Task Submissions ({query.data.submissions.length})</h2>
@@ -75,19 +109,52 @@ export default function RewardsAdminPage() {
                                 <li key={item.id} className={styles.rewardItem}>
                                     <strong>{item.taskTitle}</strong>
                                     <p className={styles.small}>Owner: {item.meatbagId}</p>
-                                    <p className={styles.small}>Submitted: {new Date(item.submittedAt).toLocaleString()}</p>
-                                    {item.proof && <p className={styles.muted}>
-                                        Proof: {/^https:\/\//i.test(item.proof)
-                                            ? <a className={styles.link} href={item.proof} rel="noopener noreferrer" target="_blank">{item.proof}</a>
-                                            : item.proof}
-                                    </p>}
+                                    <p className={styles.small}>
+                                        Submitted: {new Date(item.submittedAt).toLocaleString()}
+                                    </p>
+                                    {item.proof && (
+                                        <p className={styles.muted}>
+                                            Proof:{' '}
+                                            {/^https:\/\//i.test(item.proof) ? (
+                                                <a
+                                                    className={styles.link}
+                                                    href={item.proof}
+                                                    rel="noopener noreferrer"
+                                                    target="_blank"
+                                                >
+                                                    {item.proof}
+                                                </a>
+                                            ) : (
+                                                item.proof
+                                            )}
+                                        </p>
+                                    )}
                                     <div className={styles.rewardActions}>
-                                        <Button size="sm" variant="secondary" disabled={!unlocked}
-                                            onClick={() => perform('review', { completionId: item.id, decision: 'rejected' }, 'Submission rejected.')}>
+                                        <Button
+                                            size="sm"
+                                            variant="secondary"
+                                            disabled={!unlocked}
+                                            onClick={() =>
+                                                perform(
+                                                    'review',
+                                                    { completionId: item.id, decision: 'rejected' },
+                                                    'Submission rejected.',
+                                                )
+                                            }
+                                        >
                                             Reject
                                         </Button>
-                                        <Button size="sm" disabled={!unlocked}
-                                            onClick={() => perform('review', { completionId: item.id, decision: 'approved' }, 'Submission approved and coupon issued.')}>
+                                        <Button
+                                            size="sm"
+                                            disabled={!unlocked}
+                                            onClick={() =>
+                                                perform(
+                                                    'review',
+                                                    { completionId: item.id, decision: 'approved' },
+                                                    'Submission approved and coupon issued.',
+                                                )
+                                            }
+                                        >
                                             Approve & issue coupon
                                         </Button>
                                     </div>
@@ -97,33 +164,79 @@ export default function RewardsAdminPage() {
                     </section>
                     <section className={styles.overviewCard}>
                         <h2>Create Coupon Code</h2>
-                        <p className={styles.muted}>Codes generate cryptographically on the server. The raw code is shown once and only its digest is stored.</p>
-                        <form className={styles.rewardForm} onSubmit={(event) => {
-                            event.preventDefault();
-                            void perform('create-code', {
-                                description, maxRedemptions: maxTotal, maxPerOwner: maxPerUser,
-                                startsAt: '', expiresAt: asISO(expiry),
-                            }, 'Coupon code created.');
-                        }}>
-                            <label className={styles.rewardField}>Campaign description
-                                <input required maxLength={140} value={description} onChange={(e) => setDescription(e.target.value)} />
+                        <p className={styles.muted}>
+                            Codes generate cryptographically on the server. The raw code is shown once and only its
+                            digest is stored.
+                        </p>
+                        <form
+                            className={styles.rewardForm}
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                void perform(
+                                    'create-code',
+                                    {
+                                        description,
+                                        maxRedemptions: maxTotal,
+                                        maxPerOwner: maxPerUser,
+                                        startsAt: '',
+                                        expiresAt: asISO(expiry),
+                                    },
+                                    'Coupon code created.',
+                                );
+                            }}
+                        >
+                            <label className={styles.rewardField}>
+                                Campaign description
+                                <input
+                                    required
+                                    maxLength={140}
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                />
                             </label>
-                            <label className={styles.rewardField}>Total redemptions (blank = unlimited)
-                                <input inputMode="numeric" pattern="[0-9]*" value={maxTotal} onChange={(e) => setMaxTotal(e.target.value)} />
+                            <label className={styles.rewardField}>
+                                Total redemptions (blank = unlimited)
+                                <input
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
+                                    value={maxTotal}
+                                    onChange={(e) => setMaxTotal(e.target.value)}
+                                />
                             </label>
-                            <label className={styles.rewardField}>Redemptions per user (blank = unlimited)
-                                <input inputMode="numeric" pattern="[0-9]*" value={maxPerUser} onChange={(e) => setMaxPerUser(e.target.value)} />
+                            <label className={styles.rewardField}>
+                                Redemptions per user (blank = unlimited)
+                                <input
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
+                                    value={maxPerUser}
+                                    onChange={(e) => setMaxPerUser(e.target.value)}
+                                />
                             </label>
-                            <label className={styles.rewardField}>Code expiration (optional)
-                                <input type="datetime-local" value={expiry} onChange={(e) => setExpiry(e.target.value)} />
+                            <label className={styles.rewardField}>
+                                Code expiration (optional)
+                                <input
+                                    type="datetime-local"
+                                    value={expiry}
+                                    onChange={(e) => setExpiry(e.target.value)}
+                                />
                             </label>
-                            <Button type="submit" disabled={!unlocked || !description.trim()}>Generate code</Button>
+                            <Button type="submit" disabled={!unlocked || !description.trim()}>
+                                Generate code
+                            </Button>
                         </form>
-                        {generated && <div className={styles.rewardItem}>
-                            <strong>Copy this code now — it will not be displayed again.</strong>
-                            <p className={styles.secret}>{generated}</p>
-                            <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(generated)}>Copy code</Button>
-                        </div>}
+                        {generated && (
+                            <div className={styles.rewardItem}>
+                                <strong>Copy this code now — it will not be displayed again.</strong>
+                                <p className={styles.secret}>{generated}</p>
+                                <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    onClick={() => navigator.clipboard.writeText(generated)}
+                                >
+                                    Copy code
+                                </Button>
+                            </div>
+                        )}
                     </section>
                     <section className={styles.overviewCard}>
                         <h2>Issued Code Campaigns</h2>
@@ -132,14 +245,23 @@ export default function RewardsAdminPage() {
                                 <li key={code.id} className={styles.rewardItem}>
                                     <div className={styles.rewardRow}>
                                         <strong>{code.description}</strong>
-                                        <Button size="sm" variant="danger" disabled={!unlocked || !code.active}
-                                            onClick={() => perform('disable-code', { codeId: code.id }, 'Code disabled.')}>
+                                        <Button
+                                            size="sm"
+                                            variant="danger"
+                                            disabled={!unlocked || !code.active}
+                                            onClick={() =>
+                                                perform('disable-code', { codeId: code.id }, 'Code disabled.')
+                                            }
+                                        >
                                             {code.active ? 'Disable' : 'Disabled'}
                                         </Button>
                                     </div>
                                     <p className={styles.small}>
-                                        {code.uses}/{code.maxRedemptions ?? '∞'} redemptions · {code.maxPerOwner ?? '∞'} per user
-                                        {code.expiresAt ? ' · Expires ' + new Date(code.expiresAt).toLocaleString() : ' · Never expires'}
+                                        {code.uses}/{code.maxRedemptions ?? '∞'} redemptions · {code.maxPerOwner ?? '∞'}{' '}
+                                        per user
+                                        {code.expiresAt
+                                            ? ' · Expires ' + new Date(code.expiresAt).toLocaleString()
+                                            : ' · Never expires'}
                                     </p>
                                 </li>
                             ))}
@@ -147,20 +269,39 @@ export default function RewardsAdminPage() {
                     </section>
                     <section className={styles.overviewCard}>
                         <h2>Issue a Coupon Manually</h2>
-                        <form className={styles.rewardForm} onSubmit={(event) => {
-                            event.preventDefault();
-                            void perform('issue', { meatbagId: recipient }, 'Coupon issued.');
-                        }}>
-                            <label className={styles.rewardField}>Verified owner UUID
-                                <input required value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Meatbag ID" />
+                        <form
+                            className={styles.rewardForm}
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                void perform('issue', { meatbagId: recipient }, 'Coupon issued.');
+                            }}
+                        >
+                            <label className={styles.rewardField}>
+                                Verified owner UUID
+                                <input
+                                    required
+                                    value={recipient}
+                                    onChange={(e) => setRecipient(e.target.value)}
+                                    placeholder="Meatbag ID"
+                                />
                             </label>
-                            <Button type="submit" disabled={!unlocked || !recipient}>Issue Restore High Ground coupon</Button>
+                            <Button type="submit" disabled={!unlocked || !recipient}>
+                                Issue Restore High Ground coupon
+                            </Button>
                         </form>
                     </section>
                 </>
             )}
-            {error && <p className={styles.error} role="alert">{error}</p>}
-            {success && <p className={styles.success} role="status">{success}</p>}
+            {error && (
+                <p className={styles.error} role="alert">
+                    {error}
+                </p>
+            )}
+            {success && (
+                <p className={styles.success} role="status">
+                    {success}
+                </p>
+            )}
         </div>
     );
 }
