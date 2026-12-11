@@ -20,7 +20,7 @@ export const rewardsRouter = Router();
 const uuid = z.uuid();
 const proof = z.string().trim().min(3).max(2048);
 const submit = z.object({ taskId: uuid, proof }).strict();
-const codeInput = z.object({ code: z.string().min(1).max(64) }).strict();
+const codeInput = z.object({ code: z.string().min(1).max(64), requestKey: uuid }).strict();
 const claim = z.object({ couponId: uuid }).strict();
 const review = z.object({ completionId: uuid, decision: z.enum(['approved', 'rejected']) }).strict();
 const issue = z.object({ meatbagId: uuid, requestKey: uuid }).strict();
@@ -77,7 +77,10 @@ rewardsRouter.post(
 );
 rewardsRouter.post(
     '/api/web/owner/rewards/code',
-    endpoint((req) => redeemRewardCode(owner(req), codeInput.parse(req.body).code)),
+    endpoint((req) => {
+        const { code, requestKey } = codeInput.parse(req.body);
+        return redeemRewardCode(owner(req), code, requestKey);
+    }),
 );
 rewardsRouter.post(
     '/api/web/owner/rewards/claim',

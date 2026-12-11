@@ -120,11 +120,14 @@ export const RewardCouponCodeRedemptions_Table = pgTable(
         couponId: uuid('coupon_id')
             .notNull()
             .references(() => RewardCoupons_Table.id, { onDelete: 'cascade' }),
+        /** Per-operation idempotency, distinct from the coupon's ownership. */
+        requestKey: uuid('request_key'),
         redeemedAt: timestamp('redeemed_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (t) => [
         index('reward_coupon_code_redemptions_code_owner_idx').on(t.couponCodeId, t.meatbagId),
         uniqueIndex('reward_coupon_code_redemptions_coupon_uq').on(t.couponId),
+        uniqueIndex('reward_coupon_code_redemptions_request_key_uq').on(t.requestKey),
     ],
 );
 

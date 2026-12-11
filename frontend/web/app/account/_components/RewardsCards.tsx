@@ -64,6 +64,7 @@ export function RewardsCards() {
         refetchOnWindowFocus: true,
     });
     const [code, setCode] = useState('');
+    const codeAttempt = useRef<{ code: string; requestKey: string } | null>(null);
     const [proofs, setProofs] = useState<Record<string, string>>({});
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
@@ -79,7 +80,10 @@ export function RewardsCards() {
         try {
             await rewardRequest(action, fields);
             setMessage(success);
-            if (action === 'code') setCode('');
+            if (action === 'code') {
+                codeAttempt.current = null;
+                setCode('');
+            }
             try {
                 await cache.invalidateQueries({ queryKey: rewardQueryKey });
                 if (action === 'claim') await cache.invalidateQueries({ queryKey: accessQueryKey });
@@ -166,7 +170,12 @@ export function RewardsCards() {
                     className={styles.rewardForm}
                     onSubmit={(event) => {
                         event.preventDefault();
-                        void run('code', { code }, 'Your coupon has been added.');
+                        const normalized = code.trim().toUpperCase();
+                        const requestKey = codeAttempt.current?.code === normalized
+                            ? codeAttempt.current.requestKey
+                            : crypto.randomUUID();
+                        codeAttempt.current = { code: normalized, requestKey };
+                        void run('code', { code: normalized, requestKey }, 'Your coupon has been added.');
                     }}
                 >
                     <label className={styles.rewardField}>
@@ -177,7 +186,10 @@ export function RewardsCards() {
                             spellCheck={false}
                             maxLength={64}
                             value={code}
-                            onChange={(event) => setCode(event.target.value.toUpperCase())}
+                            onChange={(event) => {
+                                setCode(event.target.value.toUpperCase());
+                                codeAttempt.current = null;
+                            }}
                             placeholder="IB-…"
                             required
                         />

@@ -161,7 +161,7 @@ async function countCodeAttempt(owner: string) {
 }
 
 /** Lock the code row before checking both global and per-owner limits. */
-export async function redeemRewardCode(owner: string, rawCode: string) {
+export async function redeemRewardCode(owner: string, rawCode: string, requestKey: string) {
     await countCodeAttempt(owner);
     const code = normalizeCode(rawCode);
     if (!codePattern.test(code)) throw invalid('INVALID_CODE', 'Invalid or expired coupon code', 400);
@@ -172,6 +172,24 @@ export async function redeemRewardCode(owner: string, rawCode: string) {
             .where(eq(RewardCouponCodes_Table.codeHash, digest(code)))
             .for('update')
             .limit(1);
+        // Check idempotency before expiration/limit checks: a committed retry
+        // returns its original coupon, even if the campaign is now exhausted.
+        if (record) {
+            const [prior] = await tx
+                .select({
+                    couponId: RewardCouponCodeRedemptions_Table.couponId,
+                    couponCodeId: RewardCouponCodeRedemptions_Table.couponCodeId,
+                    meatbagId: RewardCouponCodeRedemptions_Table.meatbagId,
+                })
+                .from(RewardCouponCodeRedemptions_Table)
+                .where(eq(RewardCouponCodeRedemptions_Table.requestKey, requestKey))
+                .limit(1);
+            if (prior) {
+                if (prior.meatbagId !== owner || prior.couponCodeId !== record.id)
+                    throw invalid('REDEEM_KEY_CONFLICT', 'Request key belongs to another redemption');
+                return { couponId: prior.couponId };
+            }
+        }
         const now = new Date();
         if (
             !record ||
@@ -200,6 +218,7 @@ export async function redeemRewardCode(owner: string, rawCode: string) {
             couponCodeId: record.id,
             meatbagId: owner,
             couponId: coupon.id,
+            requestKey,
         });
         // The campaign row remains locked until commit, covering concurrent instances.
         await tx.update(RewardCouponCodes_Table)

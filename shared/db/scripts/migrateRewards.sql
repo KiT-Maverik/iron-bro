@@ -55,10 +55,13 @@ CREATE TABLE IF NOT EXISTS reward_coupon_code_redemptions (
     coupon_code_id uuid NOT NULL REFERENCES reward_coupon_codes(id) ON DELETE RESTRICT,
     meatbag_id uuid NOT NULL REFERENCES meatbags(id) ON DELETE CASCADE,
     coupon_id uuid NOT NULL REFERENCES reward_coupons(id) ON DELETE CASCADE,
+    request_key uuid,
     redeemed_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS reward_coupon_code_redemptions_code_owner_idx ON reward_coupon_code_redemptions(coupon_code_id,meatbag_id);
 CREATE UNIQUE INDEX IF NOT EXISTS reward_coupon_code_redemptions_coupon_uq ON reward_coupon_code_redemptions(coupon_id);
+ALTER TABLE reward_coupon_code_redemptions ADD COLUMN IF NOT EXISTS request_key uuid;
+CREATE UNIQUE INDEX IF NOT EXISTS reward_coupon_code_redemptions_request_key_uq ON reward_coupon_code_redemptions(request_key);
 -- Preserve privacy deletion: personally linked reward artifacts must not block
 -- deleting a Meatbag. Upgrade databases that ran an earlier version of this script.
 DO $reward_fks$
