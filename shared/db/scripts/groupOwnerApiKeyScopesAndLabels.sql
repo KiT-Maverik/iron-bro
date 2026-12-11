@@ -8,9 +8,9 @@ WITH numbered AS (
     SELECT id, row_number() OVER (PARTITION BY user_id ORDER BY created_at, id) AS ordinal
     FROM agent_credentials
 )
-UPDATE agent_credentials AS key
+UPDATE agent_credentials AS credential
 SET label = 'API key ' || numbered.ordinal
-FROM numbered WHERE numbered.id = key.id;
+FROM numbered WHERE numbered.id = credential.id;
 ALTER TABLE agent_credentials
     ADD CONSTRAINT agent_credentials_label_valid
     CHECK (char_length(label) BETWEEN 1 AND 80 AND label = btrim(label));
