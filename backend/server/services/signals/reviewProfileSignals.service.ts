@@ -1,11 +1,17 @@
 import { and, asc, count, eq, sql } from 'drizzle-orm';
-import { ReviewProfiles_Table, SignalSets_Table, Signals_Table, defaultReviewBatchSize } from '@iron-bro/db/restricted';
-import { McpSignalQuery_Schema, ReviewProfileConfig_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
+import {
+    ReviewProfiles_Table,
+    Signals_Table,
+    defaultReviewBatchSize,
+} from '@iron-bro/db/restricted';
+import { McpSignalQuery_Schema, type McpSignalQuery } from '@iron-bro/contracts/mcp';
 import type { SearchReviewProfileSignals_Output } from '@iron-bro/contracts/api';
 import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 import { getContributionEntitlement } from '../contribution/contribution.service.js';
 import { resolveSignalFilters, type ReviewProfileFilters } from '../mcp/resolveSignalFilters.js';
+import { resolveSelectedSignalSets } from '../mcp/resolveSignalSets.js';
+import { loadReviewProfileSelection } from '../mcp/reviewProfile.service.js';
 import { createSignalPage, readSignalCursor } from '../mcp/signalCursor.js';
 import { buildSignalPredicates } from '../mcp/signalPredicates.js';
 import { buildThresholdPredicates, readPremiumThresholds } from '../mcp/thresholdSelection.js';
@@ -51,7 +57,10 @@ export async function listReviewProfileSignals(
                     if (!savedProfile)
                         throw new McpHttpError(404, 'REVIEW_PROFILE_NOT_FOUND', 'Review Profile not found');
                 }
-                const storedConfig = savedProfile ? ReviewProfileConfig_Schema.parse(savedProfile.config) : undefined;
+                const profileSelection = savedProfile
+                    ? await loadReviewProfileSelection(tx as unknown as typeof db, savedProfile)
+                    : undefined;
+                const storedConfig = profileSelection?.config;
                 const defaults = storedConfig
                     ? ({ ...storedConfig, size: storedConfig.defaultBatchSize } satisfies ReviewProfileFilters)
                     : undefined;
@@ -65,6 +74,9 @@ export async function listReviewProfileSignals(
                     !effective.category &&
                     !effective.area &&
                     !effective.setId &&
+                    !effective.categories?.length &&
+                    !effective.areas?.length &&
+                    !effective.setIds?.length &&
                     !(savedProfile && hasStackFilters)
                 )
                     throw new McpHttpError(
@@ -73,20 +85,13 @@ export async function listReviewProfileSignals(
                         'Choose signalId, category, area, setId or a profile with stack filters',
                     );
 
-                if (effective.setId) {
-                    const [set] = await tx
-                        .select({
-                            id: SignalSets_Table.id,
-                            visibility: SignalSets_Table.visibility,
-                            ownerUserId: SignalSets_Table.ownerUserId,
-                        })
-                        .from(SignalSets_Table)
-                        .where(eq(SignalSets_Table.id, effective.setId))
-                        .limit(1);
-                    if (!set || (set.visibility === 'private' && set.ownerUserId !== userId))
-                        throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-                    if (set.visibility === 'private') verifySavedProfileAccess();
-                }
+                const selectedSetIds = effective.setIds ?? (effective.setId ? [effective.setId] : []);
+                const privateSetIds = savedProfile && input.setIds === undefined && input.setId === undefined
+                    ? profileSelection!.privateSetIds
+                    : (await resolveSelectedSignalSets(
+                        tx as unknown as typeof db, userId, selectedSetIds,
+                    )).privateSetIds;
+                if (privateSetIds.length) verifySavedProfileAccess();
 
                 const thresholds = access.capabilities['signals:use-thresholds']
                     ? await readPremiumThresholds(tx as unknown as typeof db, userId)
@@ -98,7 +103,7 @@ export async function listReviewProfileSignals(
                 };
                 const after = readSignalCursor(filters);
                 const predicates = [
-                    ...buildSignalPredicates(effective),
+                    ...buildSignalPredicates(effective, privateSetIds),
                     ...buildThresholdPredicates(thresholds?.rules ?? []),
                 ];
                 const [totals] = await tx
