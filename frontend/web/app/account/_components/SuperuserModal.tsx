@@ -6,6 +6,7 @@ import { ModalActions, ModalDialog, ModalError, useModalError } from '../../_com
 import { Button } from '../../_components/Button';
 import { Toast } from '../../_components/Toast';
 import { SuperuserPermissions } from './SuperuserPermissions';
+import { SuperuserPermissionSwitch } from './SuperuserPermissionSwitch';
 import { useSuperuserStepUp } from './useSuperuserStepUp';
 import styles from '../account.module.css';
 
@@ -22,6 +23,7 @@ export function SuperuserModal() {
     const submitting = useRef(false);
     const { start, complete } = useSuperuserStepUp();
     const [selectedScopes, setSelectedScopes] = useState<OwnerSuperuserScope[]>([]);
+    const [singleUse, setSingleUse] = useState(true);
     const [challenge, setChallenge] = useState<string | null>(null);
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
@@ -34,6 +36,7 @@ export function SuperuserModal() {
             const requested: unknown = (event as CustomEvent<unknown>).detail;
             const scopes = Array.isArray(requested) ? requested : [];
             setSelectedScopes(ownerSuperuserScopes.filter((scope) => scopes.includes(scope)));
+            setSingleUse(true);
             setChallenge(null);
             setCode('');
             setError('');
@@ -51,7 +54,7 @@ export function SuperuserModal() {
         setError('');
         setErrorClosing(false);
         try {
-            const challengeId = await start.mutateAsync(selectedScopes);
+            const challengeId = await start.mutateAsync({ scopes: selectedScopes, singleUse });
             setChallenge(challengeId);
             setCode('');
         } catch {
@@ -103,6 +106,13 @@ export function SuperuserModal() {
                 scopes={selectedScopes}
                 disabled={Boolean(challenge) || busy}
                 onChange={setSelectedScopes}
+            />
+            <SuperuserPermissionSwitch
+                label="Auto-revoke"
+                description="Each selected operation can run once. Superuser access ends when all permissions are used."
+                checked={singleUse}
+                disabled={Boolean(challenge) || busy}
+                onChange={setSingleUse}
             />
             <form
                 className={styles.form}

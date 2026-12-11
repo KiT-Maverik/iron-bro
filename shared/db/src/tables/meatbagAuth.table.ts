@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { Meatbags_Table, Ironbros_Table, AgentCredentials_Table } from './agentIdentity.table';
 import { ownerSuperuserScopes } from '../constants/ownerSuperuser.constraints.js';
 
@@ -31,6 +31,7 @@ export const MeatbagSessions_Table = pgTable(
         expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
         stepupAt: timestamp('stepup_at', { withTimezone: true }),
         stepupScopes: OwnerSuperuserScope_Enum('stepup_scopes').array().notNull().default(sql`ARRAY[]::owner_superuser_scope[]`),
+        singleUse: boolean('single_use').notNull().default(false),
         revokedAt: timestamp('revoked_at', { withTimezone: true }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     },
@@ -52,6 +53,7 @@ export const MeatbagLoginOtps_Table = pgTable(
         sessionId: uuid('session_id').references(() => MeatbagSessions_Table.id, { onDelete: 'cascade' }),
         purpose: text('purpose').notNull(),
         scopes: OwnerSuperuserScope_Enum('scopes').array().notNull().default(sql`ARRAY[]::owner_superuser_scope[]`),
+        singleUse: boolean('single_use').notNull().default(false),
         otpHash: text('otp_hash').notNull(),
         expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
         attempts: integer('attempts').notNull().default(0),

@@ -45,7 +45,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
                 return NextResponse.json({ code: 'INVALID_ARGUMENTS' }, { status: 400 });
             }
             const scopes = scopeSelection.parse(untrusted);
-            const result = await authBackend('/api/web/owner/stepup/start', { scopes }, token);
+            const singleUse = z.enum(['true', 'false']).transform((value) => value === 'true').parse(form.get('singleUse') ?? 'false');
+            const result = await authBackend('/api/web/owner/stepup/start', { scopes, singleUse }, token);
             if (!result.ok) return NextResponse.json({ code: 'STEPUP_UNAVAILABLE' }, { status: result.status });
             // The challenge identifier is not a capability or secret; return it for the next form.
             return NextResponse.json(

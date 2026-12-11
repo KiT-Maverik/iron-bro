@@ -36,7 +36,7 @@ const newPassword = z.object({ oldPassword: z.string().max(password_Constraints.
 const accountEmail = z.email().max(254).transform((value) => value.trim().toLowerCase());
 const emailChangeStart = z.object({ email: accountEmail }).strict();
 const emailChangeComplete = emailChangeStart.extend({ challengeId: z.uuid(), code: z.string().regex(/^[0-9]{8}$/) }).strict();
-const stepupStart = z.object({ scopes: z.array(z.enum(ownerSuperuserScopes)).min(1).max(ownerSuperuserScopes.length).refine((items) => new Set(items).size === items.length) }).strict();
+const stepupStart = z.object({ scopes: z.array(z.enum(ownerSuperuserScopes)).min(1).max(ownerSuperuserScopes.length).refine((items) => new Set(items).size === items.length), singleUse: z.boolean().default(false) }).strict();
 type Operation = (req: Request) => Promise<unknown>;
 
 function endpoint(operation: Operation) {
@@ -99,7 +99,8 @@ meatbagAuthRouter.post(
     endpoint(async (req) => {
         const human = (req as HumanAuthenticatedRequest).human!;
         const owner = await ownerSnapshot(human.meatbagId);
-        return startEmailOtp(owner.email, 'stepup', human, stepupStart.parse(req.body).scopes);
+        const { scopes, singleUse } = stepupStart.parse(req.body);
+        return startEmailOtp(owner.email, 'stepup', human, scopes, singleUse);
     }),
 );
 meatbagAuthRouter.post(
