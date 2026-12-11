@@ -103,9 +103,11 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
     const revision = Number(text(form, 'revision'));
     const projectContext: Record<string, string[] | 'withheld'> = {};
     for (const facet of ['languages', 'frameworks', 'runtimes', 'ecosystems', 'tools', 'agentEnvironments']) {
-        const value = text(form, facet);
-        if (value.toLowerCase() === 'withheld') projectContext[facet] = 'withheld';
-        else if (value) projectContext[facet] = commaValues(value);
+        const values = form.getAll(facet).map((value) => String(value).trim()).filter(Boolean);
+        if (values.length === 1 && values[0].toLowerCase() === 'withheld')
+            projectContext[facet] = 'withheld';
+        else if (values.length)
+            projectContext[facet] = values;
     }
     const styles = commaValues(text(form, 'architectureStyles'));
     const categories = form.getAll('categories').map(String);
