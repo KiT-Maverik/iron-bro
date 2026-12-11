@@ -79,6 +79,40 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         );
     }
 
+    const profileSetModel = await client.query<{
+        canonical_link: boolean;
+        owner_guard: boolean;
+        privatization_guard: boolean;
+    }>(`
+        SELECT
+            EXISTS (
+                SELECT 1 FROM pg_attribute
+                WHERE attrelid = 'review_profile_sets'::regclass AND attname = 'set_id'
+                  AND attnotnull AND NOT attisdropped
+            ) AND NOT EXISTS (
+                SELECT 1 FROM pg_attribute
+                WHERE attrelid = 'review_profile_sets'::regclass
+                  AND attname IN ('private_set_id', 'public_set_id')
+                  AND NOT attisdropped
+            ) AS canonical_link,
+            EXISTS (
+                SELECT 1 FROM pg_trigger
+                WHERE tgrelid = 'review_profile_sets'::regclass
+                  AND tgname = 'review_profile_sets_owner_guard' AND tgenabled <> 'D'
+            ) AS owner_guard,
+            EXISTS (
+                SELECT 1 FROM pg_trigger
+                WHERE tgrelid = 'signal_sets'::regclass
+                  AND tgname = 'signal_sets_private_profile_links_guard' AND tgenabled <> 'D'
+            ) AS privatization_guard
+    `);
+    if (!Object.values(profileSetModel.rows[0] ?? {}).every(Boolean)) {
+        throw new Error(
+            'Incomplete Review Profile / Signal Set ownership protection: ' +
+            'run installOwnedSignalSetProfileGuards.sql on the consolidated schema',
+        );
+    }
+
     // Application-generated Drizzle tables do not install composite constraints
     // or the parent guard: validate the explicit SQL migration separately.
     const discussionsReady = await client.query<{
