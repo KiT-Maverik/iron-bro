@@ -628,9 +628,9 @@
 .paginationLimitSpacer {
     box-sizing: border-box;
     display: block;
-    width: 67px;
-    height: 43px;
-    flex: 0 0 67px;
+    width: 76px;
+    min-height: 44px;
+    flex: 0 0 76px;
 }
 
 .paginationLimit {
@@ -640,53 +640,6 @@
 .paginationLimitSpacer {
     visibility: hidden;
     pointer-events: none;
-}
-
-.paginationLimit select {
-    appearance: none;
-    width: 100%;
-    height: 100%;
-    padding: 9px 24px 9px 11px;
-    border: 1px solid rgba(194, 250, 137, 0.45);
-    border-radius: 6px;
-    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
-    color: #d4f8bd;
-    font:
-        700 16px ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    cursor: pointer;
-    transition:
-        border-color 220ms ease,
-        background-color 220ms ease;
-}
-
-.paginationLimit select:hover,
-.paginationLimit select:focus-visible {
-    border-color: #c2fa89;
-    background: #233528;
-}
-
-.paginationLimit select:focus-visible {
-    outline: 2px solid #c2fa89;
-    outline-offset: 2px;
-}
-
-.paginationLimit option {
-    background: #17231d;
-    color: #d4f8bd;
-}
-
-.paginationLimit svg {
-    width: 13px;
-    height: 13px;
-    position: absolute;
-    top: 50%;
-    right: 7px;
-    transform: translateY(-50%);
-    pointer-events: none;
-    color: #c2fa89;
 }
 
 .pagination button:disabled {
@@ -1175,7 +1128,8 @@ a.publicationItem:focus-visible {
     text-align: center;
 }
 
-/* Searchable multiselect menus must escape the filter card and expanded-facet clipping. */
+/* The shared popover must escape both sorting and filtering sidebar cards. */
+.sortCard.sortCard,
 .filterCard.filterCard {
     overflow: visible;
 }

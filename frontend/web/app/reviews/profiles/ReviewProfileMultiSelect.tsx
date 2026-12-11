@@ -24,6 +24,9 @@ export function ReviewProfileMultiSelect({
     submitValues = true,
     exclusiveValue,
     showLimitHint = true,
+    selectionMode = 'multiple',
+    hideLabel = false,
+    compact = false,
 }: {
     name: string;
     label: string;
@@ -38,6 +41,10 @@ export function ReviewProfileMultiSelect({
     submitValues?: boolean;
     exclusiveValue?: string;
     showLimitHint?: boolean;
+    /** Share the same themed popover for single-choice controls without removable chips. */
+    selectionMode?: 'single' | 'multiple';
+    hideLabel?: boolean;
+    compact?: boolean;
 }) {
     const [localSelected, setLocalSelected] = useState<string[]>(() => [...new Set(initialValues)]);
     const selected = value ?? localSelected;
@@ -51,7 +58,8 @@ export function ReviewProfileMultiSelect({
     const labelId = useId();
     const summaryId = useId();
     const hintId = useId();
-    const atLimit = maxSelected !== undefined && selected.length >= maxSelected;
+    const singleSelect = selectionMode === 'single';
+    const atLimit = !singleSelect && maxSelected !== undefined && selected.length >= maxSelected;
 
     useEffect(() => {
         if (!open || disabled) return;
@@ -81,20 +89,31 @@ export function ReviewProfileMultiSelect({
         document.addEventListener('keydown', closeEscape);
         window.addEventListener('resize', positionMenu);
         window.addEventListener('scroll', positionMenu, true);
-        searchRef.current?.focus();
+        if (singleSelect) {
+            const radios = root.current?.querySelectorAll<HTMLInputElement>('[role="radiogroup"] input[type="radio"]');
+            (Array.from(radios ?? []).find((radio) => radio.checked) ?? radios?.[0])?.focus();
+        } else {
+            searchRef.current?.focus();
+        }
         return () => {
             document.removeEventListener('pointerdown', closeOutside);
             document.removeEventListener('keydown', closeEscape);
             window.removeEventListener('resize', positionMenu);
             window.removeEventListener('scroll', positionMenu, true);
         };
-    }, [open, disabled]);
+    }, [open, disabled, singleSelect]);
 
     const toggle = (item: string) => {
-        const next = nextMultiSelectValues(selected, item, maxSelected, exclusiveValue);
-        if (next.length === selected.length && next.every((value, index) => selected[index] === value)) return;
-        if (value === undefined) setLocalSelected(next);
-        onValuesChange?.(next);
+        const next = singleSelect ? [item] : nextMultiSelectValues(selected, item, maxSelected, exclusiveValue);
+        if (next.length !== selected.length || next.some((value, index) => selected[index] !== value)) {
+            if (value === undefined) setLocalSelected(next);
+            onValuesChange?.(next);
+        }
+        if (singleSelect) {
+            setOpen(false);
+            // The chosen radio unmounts with its menu; return keyboard focus to the trigger.
+            requestAnimationFrame(() => root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus());
+        }
     };
     const labels = new Map(options.map((option) => [option.value, option.label]));
     const selectedSummary =
@@ -107,7 +126,7 @@ export function ReviewProfileMultiSelect({
         (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(search.trim().toLowerCase()),
     );
     const canToggle = (item: string) =>
-        !atLimit || selected.includes(item) || item === exclusiveValue || selected.includes(exclusiveValue ?? '');
+        singleSelect || !atLimit || selected.includes(item) || item === exclusiveValue || selected.includes(exclusiveValue ?? '');
     const selectFromSearch = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key !== 'Enter') return;
         // An unhandled Enter inside an input implicitly submits the parent form.
@@ -132,8 +151,17 @@ export function ReviewProfileMultiSelect({
     };
 
     return (
-        <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root} onBlur={closeOnBlur}>
-            <span id={labelId}>
+        <div
+            className={[
+                styles.field,
+                styles.reviewProfileMultiField,
+                singleSelect ? styles.reviewProfileSingleSelect : '',
+                compact ? styles.reviewProfileCompact : '',
+            ].filter(Boolean).join(' ')}
+            ref={root}
+            onBlur={closeOnBlur}
+        >
+            <span id={labelId} className={hideLabel ? styles.reviewProfileSelectionDescription : undefined}>
                 <FieldLabelHeader label={label} />
             </span>
             <div
@@ -148,10 +176,16 @@ export function ReviewProfileMultiSelect({
                 }}
             >
                 <div className={styles.reviewProfileMultiContent}>
-                    {selected.length === 0 && (
-                        <span className={styles.reviewProfileMultiPlaceholder}>{placeholder}</span>
-                    )}
-                    <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
+                    {singleSelect ? (
+                        <span className={styles.reviewProfileSingleValue}>
+                            {labels.get(selected[0] ?? '') ?? selected[0] ?? placeholder}
+                        </span>
+                    ) : (
+                        <>
+                            {selected.length === 0 && (
+                                <span className={styles.reviewProfileMultiPlaceholder}>{placeholder}</span>
+                            )}
+                            <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
                         {selected.map((value) => (
                         <span className={styles.reviewProfileChip} key={value}>
                             <span>{labels.get(value) ?? value}</span>
@@ -178,7 +212,9 @@ export function ReviewProfileMultiSelect({
                             </button>
                         </span>
                         ))}
-                    </div>
+                            </div>
+                        </>
+                    )}
                 </div>
                 <button
                     className={styles.reviewProfileMultiToggle}
@@ -187,6 +223,7 @@ export function ReviewProfileMultiSelect({
                     aria-describedby={summaryId}
                     aria-expanded={open}
                     aria-controls={open ? menuId : undefined}
+                    aria-haspopup={singleSelect ? 'true' : undefined}
                     disabled={disabled}
                     onClick={toggleMenu}
                 >
@@ -210,20 +247,28 @@ export function ReviewProfileMultiSelect({
             {open && !disabled && (
                 <div
                     id={menuId}
-                    className={styles.reviewProfileMultiMenu}
+                    className={[styles.reviewProfileMultiMenu, singleSelect ? styles.reviewProfileSingleMenu : '']
+                        .filter(Boolean)
+                        .join(' ')}
                     data-side={openUpwards ? 'top' : 'bottom'}
                     style={{ maxHeight: availableMenuHeight }}
                 >
-                    <input
-                        ref={searchRef}
-                        aria-label={`Search ${label.toLowerCase()}`}
-                        type="search"
-                        value={search}
-                        onKeyDown={selectFromSearch}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search options..."
-                    />
-                    <div className={styles.reviewProfileMultiOptions} role="group" aria-label={label}>
+                    {!singleSelect && (
+                        <input
+                            ref={searchRef}
+                            aria-label={`Search ${label.toLowerCase()}`}
+                            type="search"
+                            value={search}
+                            onKeyDown={selectFromSearch}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search options..."
+                        />
+                    )}
+                    <div
+                        className={styles.reviewProfileMultiOptions}
+                        role={singleSelect ? 'radiogroup' : 'group'}
+                        aria-label={label}
+                    >
                         {visible.map((option) => (
                             <label
                                 className={styles.reviewProfileMultiOption}
@@ -231,7 +276,8 @@ export function ReviewProfileMultiSelect({
                                 data-testid={`review-profile-option-${name}-${option.value}`}
                             >
                                 <input
-                                    type="checkbox"
+                                    type={singleSelect ? 'radio' : 'checkbox'}
+                                    name={singleSelect ? `${name}-${menuId}` : undefined}
                                     checked={selected.includes(option.value)}
                                     disabled={!canToggle(option.value)}
                                     onChange={() => toggle(option.value)}
@@ -246,7 +292,7 @@ export function ReviewProfileMultiSelect({
                     </div>
                 </div>
             )}
-            {maxSelected !== undefined && (showLimitHint || atLimit) && (
+            {!singleSelect && maxSelected !== undefined && (showLimitHint || atLimit) && (
                 <small id={hintId} className={styles.hint} role="status">
                     {selected.length} of {maxSelected} maximum {label.toLowerCase()} selected
                 </small>
