@@ -756,10 +756,10 @@
     border: 1px solid #4c6252;
     border-radius: 6px;
     background: #101a1c;
-    color: #c2fa89;
+    color: #b5c8b8;
     font: inherit;
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 400;
 }
 .newsSortButton:hover { background: #1b3020; }
 .newsSortButton:focus-visible,

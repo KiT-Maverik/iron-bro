@@ -40,3 +40,13 @@
 .warning button:focus-visible {
     outline-color: #ffddad;
 }
+
+/* Failed requests use the same toast shell with an explicit error tone. */
+.error {
+    border-color: #ce7969;
+    background: #321d1b;
+    color: #ffd2c8;
+}
+.error button:focus-visible {
+    outline-color: #ffd2c8;
+}

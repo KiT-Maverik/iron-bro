@@ -9,8 +9,10 @@ import { newsCategories } from '@iron-bro/db/safe';
 import type { NewsCategory } from '@iron-bro/db/safe';
 import { Button } from '../../_components/Button';
 import { EmptyState } from '../../_components/EmptyState';
+import { ErrorState } from '../../_components/ErrorState';
 import { PageControls } from '../../_components/PageControls';
 import { Tab, TabPanel } from '../../_components/TabPanel';
+import { Toast } from '../../_components/Toast';
 import { newsStatusQueryKey } from '../_lib/newsStatusQueryKey';
 import styles from '../account.module.css';
 
@@ -162,7 +164,12 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
     const [archivePage, setArchivePage] = useState(1);
     const [pagePending, setPagePending] = useState(false);
     const [applying, setApplying] = useState(false);
-    const [searchError, setSearchError] = useState(false);
+    const [notification, setNotification] = useState<{ id: number; message: string } | null>(null);
+    const nextNotificationId = useRef(0);
+    const showErrorToast = (message: string) => {
+        nextNotificationId.current += 1;
+        setNotification({ id: nextNotificationId.current, message });
+    };
     const [ackError, setAckError] = useState(false);
     const inFlight = useRef(new Set<string>());
     const acknowledgedId = useRef(0);
@@ -267,7 +274,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
         const next: Criteria = { ...draft, search: normalizeSearch(draft.search) };
         const target: Selection = { view, ...next, ...(view === 'archive' ? { page: 1 } : {}) };
         const targetKey = selectionKey(target);
-        setSearchError(false);
+        setNotification(null);
 
         // Switching to previously fetched results is instant; no new SQL request.
         if (feeds[targetKey] && !feeds[targetKey].error) {
@@ -294,7 +301,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
             if (view === 'archive') setArchivePage(1);
             setAppliedByView((previous) => ({ ...previous, [view]: next }));
         } catch {
-            setSearchError(true);
+            showErrorToast('Search failed. Your previous results are still available. Try Search again.');
         } finally {
             setApplying(false);
         }
@@ -304,7 +311,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
         if (pagePending || applying || view !== 'archive' || nextPage === archivePage || nextPage < 1) return;
         const target: Selection = { view: 'archive', ...appliedByView.archive, page: nextPage };
         const targetKey = selectionKey(target);
-        setSearchError(false);
+        setNotification(null);
         if (feeds[targetKey] && !feeds[targetKey].error) {
             setArchivePage(nextPage);
             return;
@@ -325,7 +332,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
             }));
             setArchivePage(nextPage);
         } catch {
-            setSearchError(true);
+            showErrorToast('Could not load that archive page. Your previous results are still available.');
         } finally {
             setPagePending(false);
         }
@@ -333,7 +340,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
 
     function changeView(nextView: View) {
         setView(nextView);
-        setSearchError(false);
+        setNotification(null);
         const target: Selection = {
             view: nextView,
             ...appliedByView[nextView],
@@ -396,14 +403,18 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                         form="account-news-search-form"
                         variant="primary"
                         loading={applying}
-                        disabled={!canApply}
+                        disabled={!canApply || applying || pagePending}
                     >
                         Search
                     </Button>
                 }
             />
-            {searchError && (
-                <p className={styles.newsError} role="alert">Search failed. Your previous results are still available. Try Search again.</p>
+            {notification && (
+                <Toast
+                    key={notification.id}
+                    message={notification.message}
+                    variant="error"
+                />
             )}
             <TabPanel<View>
                 value={view}
@@ -451,17 +462,16 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                     </div>
                 )}
                 {current?.error && (
-                    <div className={styles.newsError} role="alert">
-                        <span>Could not load news.</span>
-                        <Button
-                            size="sm"
-                            variant="secondary"
-                            disabled={current.loading}
-                            onClick={() => loadBatch(selection, current.items.length ? current.nextCursor : null, current.items.length > 0)}
-                        >
-                            Retry
-                        </Button>
-                    </div>
+                    <ErrorState
+                        title={view === 'archive' ? 'Archive temporarily unavailable' : 'News temporarily unavailable'}
+                        messages={['Could not load news. Please try again.']}
+                        actionLabel="Retry"
+                        onAction={() => loadBatch(
+                            selection,
+                            view === 'new' && current.items.length > 0 ? current.nextCursor : null,
+                            view === 'new' && current.items.length > 0,
+                        )}
+                    />
                 )}
                 {view === 'new' && current?.nextCursor !== null && current?.nextCursor !== undefined && (
                     <div className={styles.newsLoadMore}>
