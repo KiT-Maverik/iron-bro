@@ -48,6 +48,8 @@ export function ReviewProfileMultiSelect({
     const root = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const menuId = useId();
+    const labelId = useId();
+    const summaryId = useId();
     const hintId = useId();
     const atLimit = maxSelected !== undefined && selected.length >= maxSelected;
 
@@ -131,7 +133,7 @@ export function ReviewProfileMultiSelect({
 
     return (
         <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root} onBlur={closeOnBlur}>
-            <span>
+            <span id={labelId}>
                 <FieldLabelHeader label={label} />
             </span>
             <div
@@ -174,7 +176,8 @@ export function ReviewProfileMultiSelect({
                 <button
                     className={styles.reviewProfileMultiToggle}
                     type="button"
-                    aria-label={`${label}: ${selectedSummary}. ${open ? 'Close options' : 'Choose options'}`}
+                    aria-labelledby={labelId}
+                    aria-describedby={summaryId}
                     aria-expanded={open}
                     aria-controls={open ? menuId : undefined}
                     disabled={disabled}
@@ -184,6 +187,9 @@ export function ReviewProfileMultiSelect({
                     <span aria-hidden="true">⌄</span>
                 </button>
             </div>
+            <span id={summaryId} className={styles.reviewProfileSelectionDescription}>
+                {selected.length ? `${selectedSummary}; ${selected.length} selected` : 'No options selected'}
+            </span>
             {open && !disabled && (
                 <div
                     id={menuId}
