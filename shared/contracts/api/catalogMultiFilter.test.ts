@@ -42,7 +42,8 @@ test('strict validation rejects malformed and excess filters on both catalogs', 
     assert.equal(ListSignalSets_Input_Schema.safeParse({ area: 'frontend,UNKNOWN' }).success, false);
     assert.equal(ListSignalSets_Input_Schema.safeParse({ category: ['AIE', 'ARC'] }).success, false);
     assert.equal(catalogEnumFilterSchema(['AIE', 'ARC']).safeParse('ARC,AIE').success, true);
-    assert.equal(CatalogMultiFilter_Schema.parse('x'.repeat(16) + ',x'.repeat(17)), 'x'.repeat(16) + ',x'.repeat(17));
+    assert.equal(CatalogMultiFilter_Schema.parse('x'.repeat(16) + ',' + 'x'.repeat(17)),
+        'x'.repeat(16) + ',' + 'x'.repeat(17));
     assert.equal(
         CatalogMultiFilter_Schema.parse(Array.from({ length: 17 }, () => 'typescript').join(',')),
         'typescript',
