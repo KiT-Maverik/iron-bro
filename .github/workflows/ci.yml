@@ -120,11 +120,12 @@ jobs:
 
     postgres-integration:
         name: Review DB integration
-        # Release-only PostgreSQL verification, never production data.
-        # A catalog-preserving prelaunch contract gate replaces obsolete pre-v2 history.
+        # Ephemeral PostgreSQL verification: release builds, or explicitly opted-in PRs.
+        # Opt-in uses a PR-body marker rather than adding DB cost to every develop PR.
         if: >-
             (github.event_name == 'pull_request' &&
-             github.base_ref == 'master' &&
+             (github.base_ref == 'master' ||
+               contains(github.event.pull_request.body, '<!-- ci:postgres -->')) &&
              github.event.pull_request.draft == false) ||
             (github.event_name == 'push' && github.ref_name == 'master')
         runs-on: ubuntu-latest
@@ -186,6 +187,9 @@ jobs:
               run: CONSENSUS_MIGRATION_TEST_DATABASE_URL="$DATABASE_URL" node --test shared/db/scripts/testAgentVerdictConsensusMigration.mjs
             - name: Verify prelaunch cleanup refuses historical data and preserves catalog on disposable PostgreSQL
               run: bash scripts/ci/test-prelaunch-contract.sh
+
+            - name: Rehearse populated Signal Set consolidation, rollback and privacy checks
+              run: bash scripts/ci/test-owned-signal-sets-upgrade.sh
 
             - name: Verify catalog-safe legacy registration removal and fail-closed guards
               run: bash scripts/ci/test-registration-catalog-upgrade.sh
