@@ -60,6 +60,10 @@ test('forward migration preserves existing owners and seeds five idempotent task
             'INSERT INTO task_completions (task_id, meatbag_id) VALUES ($1,$2) RETURNING id',
             [taskId, ownerId],
         )).rows[0].id;
+        await assert.rejects(client.query(
+            'INSERT INTO task_completions (task_id, meatbag_id) VALUES ($1,$2)',
+            [taskId, ownerId],
+        ), { code: '23505' });
         const couponId = (await client.query(
             "INSERT INTO reward_coupons(meatbag_id,type,task_completion_id) VALUES($1,'restore_high_ground',$2) RETURNING id",
             [ownerId, submissionId],

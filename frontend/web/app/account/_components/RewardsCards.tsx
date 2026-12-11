@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../_components/Button';
@@ -67,8 +67,13 @@ export function RewardsCards() {
     const [proofs, setProofs] = useState<Record<string, string>>({});
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
+    const inFlight = useRef(false);
+    const [saving, setSaving] = useState(false);
 
     async function run(action: string, fields: Record<string, string>, success: string) {
+        if (inFlight.current) return;
+        inFlight.current = true;
+        setSaving(true);
         setError('');
         setMessage('');
         try {
@@ -79,6 +84,9 @@ export function RewardsCards() {
             if (action === 'claim') await cache.invalidateQueries({ queryKey: accessQueryKey });
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : 'Request failed.');
+        } finally {
+            inFlight.current = false;
+            setSaving(false);
         }
     }
 
@@ -107,7 +115,7 @@ export function RewardsCards() {
                                 </div>
                                 <Button
                                     size="sm"
-                                    disabled={!restricted}
+                                    disabled={!restricted || saving}
                                     title={
                                         !restricted
                                             ? 'Can only be claimed while Ainakin Slopwalker is active'
@@ -160,7 +168,7 @@ export function RewardsCards() {
                             required
                         />
                     </label>
-                    <Button type="submit" disabled={!code.trim()}>
+                    <Button type="submit" disabled={saving || !code.trim()}>
                         Redeem
                     </Button>
                 </form>
@@ -222,6 +230,7 @@ export function RewardsCards() {
                                     <Button
                                         size="sm"
                                         variant="secondary"
+                                        disabled={saving}
                                         onClick={() =>
                                             run(
                                                 'submit',

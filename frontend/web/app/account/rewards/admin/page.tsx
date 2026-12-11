@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../../_components/Button';
@@ -46,7 +46,7 @@ export default function RewardsAdminPage() {
     const { isAllowed } = useSuperuserAccess();
     const unlocked = isAllowed('rewards:manage');
     const cache = useQueryClient();
-    const query = useQuery({ queryKey: ['account', 'rewards-admin'], queryFn: fetchAdmin, retry: false });
+    const query = useQuery({ queryKey: ['account', 'rewards-admin'], queryFn: fetchAdmin, retry: false, enabled: unlocked });
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [generated, setGenerated] = useState('');
@@ -55,10 +55,16 @@ export default function RewardsAdminPage() {
     const [maxPerUser, setMaxPerUser] = useState('1');
     const [expiry, setExpiry] = useState('');
     const [recipient, setRecipient] = useState('');
+    const inFlight = useRef(false);
+    const [saving, setSaving] = useState(false);
 
     async function perform(action: string, fields: Record<string, string>, onSuccess: string) {
+        if (inFlight.current || !unlocked) return;
+        inFlight.current = true;
+        setSaving(true);
         setError('');
         setSuccess('');
+        if (action === 'create-code') setGenerated('');
         try {
             const result = await rewardRequest(action, fields, true);
             if (action === 'create-code') setGenerated(result.code);
@@ -69,6 +75,9 @@ export default function RewardsAdminPage() {
             ]);
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : 'Operation failed.');
+        } finally {
+            inFlight.current = false;
+            setSaving(false);
         }
     }
 
@@ -80,27 +89,27 @@ export default function RewardsAdminPage() {
                     Overview
                 </Link>
             </div>
-            {query.isPending && <p className={styles.muted}>Loading submissions…</p>}
+            {unlocked && query.isPending && <p className={styles.muted}>Loading submissions…</p>}
             {query.error && (
                 <p className={styles.error} role="alert">
                     {query.error.message}
                 </p>
             )}
-            {query.data && (
+            <section className={styles.overviewCard}>
+                <div className={styles.rewardRow}>
+                    <h2>Review access</h2>
+                    <SuperuserTrigger scopes={['rewards:manage']} hideWhenAuthorized>
+                        Unlock
+                    </SuperuserTrigger>
+                </div>
+                <p className={styles.muted}>
+                    {unlocked
+                        ? 'Reward management is unlocked for this Superuser session.'
+                        : 'Approve submissions and create coupons after email OTP verification with the Rewards permission.'}
+                </p>
+            </section>
+            {unlocked && query.data && (
                 <>
-                    <section className={styles.overviewCard}>
-                        <div className={styles.rewardRow}>
-                            <h2>Review access</h2>
-                            <SuperuserTrigger scopes={['rewards:manage']} hideWhenAuthorized>
-                                Unlock
-                            </SuperuserTrigger>
-                        </div>
-                        <p className={styles.muted}>
-                            {unlocked
-                                ? 'Reward management is unlocked for this Superuser session.'
-                                : 'Approve submissions and create coupons only after email OTP verification with the Rewards permission.'}
-                        </p>
-                    </section>
                     <section className={styles.overviewCard}>
                         <h2>Pending Task Submissions ({query.data.submissions.length})</h2>
                         {query.data.submissions.length === 0 && <p className={styles.muted}>No pending tasks.</p>}
@@ -133,7 +142,7 @@ export default function RewardsAdminPage() {
                                         <Button
                                             size="sm"
                                             variant="secondary"
-                                            disabled={!unlocked}
+                                            disabled={!unlocked || saving}
                                             onClick={() =>
                                                 perform(
                                                     'review',
@@ -146,7 +155,7 @@ export default function RewardsAdminPage() {
                                         </Button>
                                         <Button
                                             size="sm"
-                                            disabled={!unlocked}
+                                            disabled={!unlocked || saving}
                                             onClick={() =>
                                                 perform(
                                                     'review',
@@ -220,7 +229,7 @@ export default function RewardsAdminPage() {
                                     onChange={(e) => setExpiry(e.target.value)}
                                 />
                             </label>
-                            <Button type="submit" disabled={!unlocked || !description.trim()}>
+                            <Button type="submit" disabled={!unlocked || saving || !description.trim()}>
                                 Generate code
                             </Button>
                         </form>
@@ -248,7 +257,7 @@ export default function RewardsAdminPage() {
                                         <Button
                                             size="sm"
                                             variant="danger"
-                                            disabled={!unlocked || !code.active}
+                                            disabled={!unlocked || saving || !code.active}
                                             onClick={() =>
                                                 perform('disable-code', { codeId: code.id }, 'Code disabled.')
                                             }
@@ -285,7 +294,7 @@ export default function RewardsAdminPage() {
                                     placeholder="Meatbag ID"
                                 />
                             </label>
-                            <Button type="submit" disabled={!unlocked || !recipient}>
+                            <Button type="submit" disabled={!unlocked || saving || !recipient}>
                                 Issue Restore High Ground coupon
                             </Button>
                         </form>

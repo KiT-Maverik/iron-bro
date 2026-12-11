@@ -85,7 +85,7 @@ rewardsRouter.post(
 );
 rewardsRouter.get(
     '/api/web/owner/rewards/admin',
-    endpoint((req) => listRewardsForAdmin(owner(req))),
+    endpoint((req) => { elevatedAdmin(req); return listRewardsForAdmin(owner(req)); }),
 );
 rewardsRouter.post(
     '/api/web/owner/rewards/admin/review',

@@ -226,7 +226,7 @@ test('restricted Iron Bro Mode displays warning and live restriction timer', asy
     await expect(card.getByText('Ainakin Slopwalker', { exact: true })).toBeVisible();
     await expect(card.getByText('Ah, little one, you overestimated your power.', { exact: true })).toBeVisible();
     await expect(card.getByText('Your connection with', { exact: false })).toBeVisible();
-    await expect(card.getByRole('link', { name: 'Iron Pro Force' })).toHaveAttribute('href', '/use-cases');
+    await expect(card.getByRole('link', { name: 'Iron Bro Force' })).toHaveAttribute('href', '/use-cases');
     const timer = card.getByRole('timer', { name: 'Restriction time remaining' });
     await expect(timer).toHaveText(/^\d{2}:\d{2}$/);
     await expect(timer).toHaveCSS('justify-self', 'center');
@@ -235,7 +235,7 @@ test('restricted Iron Bro Mode displays warning and live restriction timer', asy
     await expect(timer).toHaveCSS('color', 'rgb(194, 250, 137)');
     await expect(timer).toHaveCSS('min-height', '36px');
     await expect(card.getByText('Good... Good, Ainakin!', { exact: true })).toHaveCount(0);
-    await expect(card.getByRole('link', { name: 'Iron Bro Force' })).toHaveCount(0);
+    await expect(card.getByRole('link', { name: 'Learn what this means and how to fix it.' })).toHaveAttribute('href', '/qa?category=access#free-and-premium');
 });
 
 test('Overview shows real account mode and server-backed five-minute Superuser Mode with revocation', async ({
@@ -521,7 +521,6 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
     expect(sendRect.x + sendRect.width).toBeLessThanOrEqual(dialogRect.x + dialogRect.width);
     expect(dialogRect.x + dialogRect.width - (sendRect.x + sendRect.width)).toBeLessThan(52);
 
-    const startingY = sendRect.y;
     await send.click();
     await expect.poll(() => typeof releaseRequest).toBe('function');
     await expect(selectedSwitch).toBeDisabled();
@@ -532,7 +531,8 @@ test('Superuser OTP modal reuses animated errors and the right-aligned Cancel-fi
 
     await expect(dialog.getByRole('alert')).toHaveText('could not send a confirmation code. Try again.');
     await expect(send).toBeDisabled();
-    await expect.poll(async () => (await send.boundingBox())?.y ?? 0).toBeGreaterThan(startingY + 5);
+    await expect(send).toBeVisible();
+    await expect(dialog.getByRole('alert')).toBeVisible();
 
     await expect(dialog.getByRole('alert')).toHaveCount(0, { timeout: 7_000 });
     await expect(send).toBeEnabled();

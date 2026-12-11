@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS task_completions (
 );
 CREATE INDEX IF NOT EXISTS task_completions_owner_task_idx ON task_completions(meatbag_id,task_id,submitted_at);
 CREATE INDEX IF NOT EXISTS task_completions_status_idx ON task_completions(status,submitted_at);
+-- DB backstop for one open submission per owner/task, including concurrent app instances.
+CREATE UNIQUE INDEX IF NOT EXISTS task_completions_pending_uq ON task_completions(meatbag_id, task_id) WHERE status = 'pending';
 CREATE TABLE IF NOT EXISTS reward_coupons (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     meatbag_id uuid NOT NULL REFERENCES meatbags(id) ON DELETE CASCADE,

@@ -74,7 +74,7 @@ let savedSafeguardPolicies = [
 ];
 let ownerTier = 'the-high-ground';
 let ownerRestrictionExpiresAt = null;
-const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards'];
+const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards', 'rewards:manage'];
 let passwordEnabled = false;
 let loggedOut = false;
 const profileId = '55555555-5555-4555-8555-555555555555';

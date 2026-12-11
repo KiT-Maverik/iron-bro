@@ -43,6 +43,7 @@ export const TaskCompletions_Table = pgTable(
     (t) => [
         index('task_completions_owner_task_idx').on(t.meatbagId, t.taskId, t.submittedAt),
         index('task_completions_status_idx').on(t.status, t.submittedAt),
+        uniqueIndex('task_completions_pending_uq').on(t.meatbagId, t.taskId).where(sql`${t.status} = 'pending'`),
         check('task_completions_status_valid', sql`${t.status} IN ('pending', 'approved', 'rejected')`),
         check('task_completions_proof_length', sql`${t.proof} IS NULL OR length(${t.proof}) <= 2048`),
     ],

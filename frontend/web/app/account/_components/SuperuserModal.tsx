@@ -19,6 +19,7 @@ export function openSuperuserModal(scopes: readonly OwnerSuperuserScope[] = []) 
 /** One modal per account/review shell; no duplicated server state or authorization context. */
 export function SuperuserModal() {
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const codeInputRef = useRef<HTMLInputElement>(null);
     const submitting = useRef(false);
     const { start, complete } = useSuperuserStepUp();
     const [selectedScopes, setSelectedScopes] = useState<OwnerSuperuserScope[]>([]);
@@ -43,6 +44,11 @@ export function SuperuserModal() {
         window.addEventListener(OPEN_EVENT, open);
         return () => window.removeEventListener(OPEN_EVENT, open);
     }, [setError, setErrorClosing]);
+
+    useEffect(() => {
+        // The permissions list can exceed the viewport height: move to the revealed OTP field.
+        if (challenge) codeInputRef.current?.focus();
+    }, [challenge]);
 
     async function sendCode() {
         if (submitting.current || errorLocked || !selectedScopes.length) return;
@@ -120,6 +126,7 @@ export function SuperuserModal() {
                         <label className={styles.field}>
                             Enter confirmation code sent to your email
                             <input
+                                ref={codeInputRef}
                                 name="code"
                                 value={code}
                                 aria-invalid={Boolean(error)}

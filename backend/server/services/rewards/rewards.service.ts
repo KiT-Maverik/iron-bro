@@ -119,6 +119,8 @@ export async function submitRewardTask(owner: string, taskId: string, proof: str
 async function countCodeAttempt(owner: string) {
     const keyHash = digest('reward-code-attempt:' + owner);
     await db.transaction(async (tx) => {
+        // A new owner has no rate row to lock; serialize first attempts as well.
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${keyHash}))`);
         const [v] = await tx
             .select()
             .from(MeatbagAuthRates_Table)
