@@ -12,7 +12,11 @@ import {
 test('card metrics navigate to canonical Q&A definitions', () => {
     assert.ok(qaContent.categories.some((category) => category.id === 'metrics'));
     const metricItems = qaContent.items.filter((item) => item.category === 'metrics');
-    assert.equal(metricItems.length, 5);
+    assert.equal(metricItems.length, 6);
+    assert.equal(metricItems[0]?.id, 'metric-overview');
+    assert.equal(metricItems[0]?.question, 'What do performance metrics measure?');
+    assert.match(metricItems[0]?.answer ?? '', /potential engineering problem/);
+    assert.match(metricItems[0]?.answer ?? '', /improve the quality/);
     assert.deepEqual(
         Object.keys(cardMetricQuestionIds).sort(),
         ['served', 'weight', 'rating', 'consensus', 'score'].sort(),
