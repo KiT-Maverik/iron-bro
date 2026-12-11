@@ -143,7 +143,11 @@ export function CardMetrics({
                         className={styles.metric}
                         href={href}
                         key={kind}
-                        aria-label={isSignalCount ? `Signals in this set: ${fullValue}` : `${label}: ${fullValue}. Learn what it means`}
+                        aria-label={
+                            isSignalCount
+                                ? `Signals in this set: ${fullValue}`
+                                : `${label}: ${fullValue}. Learn what it means`
+                        }
                     >
                         <MetricIcon kind={kind} />
                         <span aria-hidden="true">{value}</span>
