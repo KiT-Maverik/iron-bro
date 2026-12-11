@@ -238,7 +238,6 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
     assert.equal(amended.status, 200);
     assert.equal(WebReviewDetail_Output_Schema.parse(amended.body).review.name, 'Contract review');
 
-
     const profiles = await supertest(app).get('/api/web/profiles').set('authorization', bearer);
     assert.equal(profiles.status, 200);
     GetReviewProfiles_Output_Schema.parse(profiles.body);

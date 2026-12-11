@@ -256,8 +256,11 @@ test('rotation invalidates old MCP key and agent session atomically, revocation 
     };
     const revoked = await mutateOwnedKey(a.ownerId, 'revoke', revokeInput);
     assert.deepEqual(revoked, { revoked: true });
-    assert.deepEqual(await mutateOwnedKey(a.ownerId, 'revoke', revokeInput), { revoked: true },
-        'An exact request retry must be idempotent');
+    assert.deepEqual(
+        await mutateOwnedKey(a.ownerId, 'revoke', revokeInput),
+        { revoked: true },
+        'An exact request retry must be idempotent',
+    );
     await assert.rejects(
         mutateOwnedKey(a.ownerId, 'revoke', { ...revokeInput, idempotencyKey: randomUUID() }),
         (e: unknown) => e instanceof McpHttpError && e.code === 'KEY_ALREADY_REVOKED',

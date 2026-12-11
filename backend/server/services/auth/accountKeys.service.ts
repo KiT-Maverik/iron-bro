@@ -320,8 +320,7 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
             // A fresh revoke of a previously rotated key must not report success
             // while its replacement remains usable. Exact retries are handled
             // by the idempotency receipt earlier in this transaction.
-            if (existing.revokedAt)
-                throw conflict('KEY_ALREADY_REVOKED', 'This credential has already been revoked');
+            if (existing.revokedAt) throw conflict('KEY_ALREADY_REVOKED', 'This credential has already been revoked');
             await tx
                 .update(AgentCredentials_Table)
                 .set({ revokedAt: now })
@@ -330,10 +329,7 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
                 .update(AgentWebSessions_Table)
                 .set({ revokedAt: now })
                 .where(
-                    and(
-                        eq(AgentWebSessions_Table.credentialId, existing.id),
-                        isNull(AgentWebSessions_Table.revokedAt),
-                    ),
+                    and(eq(AgentWebSessions_Table.credentialId, existing.id), isNull(AgentWebSessions_Table.revokedAt)),
                 );
         }
         if (action === 'revoke') {

@@ -71,14 +71,18 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
         }
         if (
             action === 'rotate' &&
-            !window.confirm('Rotate "' + targetLabel + '"? The previous key and sessions will stop working immediately.')
+            !window.confirm(
+                'Rotate "' + targetLabel + '"? The previous key and sessions will stop working immediately.',
+            )
         )
             return;
         inFlight.current = true;
         if (
             action === 'revoke' &&
             !window.confirm(
-                'Revoke "' + targetLabel + '"? Existing MCP connections and sessions using this key will stop working immediately.',
+                'Revoke "' +
+                    targetLabel +
+                    '"? Existing MCP connections and sessions using this key will stop working immediately.',
             )
         ) {
             inFlight.current = false;
@@ -112,9 +116,9 @@ export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
                         ? 'Your account session has expired. Sign in again before retrying.'
                         : data.status === 403
                           ? 'Unlock API key management and retry with the same request.'
-                        : data.status === 409
-                          ? 'This operation conflicts with current state. Refresh and inspect credentials.'
-                          : 'Could not complete the operation. Retry to recover the same result.',
+                          : data.status === 409
+                            ? 'This operation conflicts with current state. Refresh and inspect credentials.'
+                            : 'Could not complete the operation. Retry to recover the same result.',
                 );
                 return;
             }

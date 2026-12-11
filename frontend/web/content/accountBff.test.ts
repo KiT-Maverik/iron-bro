@@ -110,14 +110,8 @@ test('BFF rejects malformed key names before calling the backend', async () => {
     for (const action of ['generate', 'rename']) {
         for (const label of ['  ', 'First\\nSecond', 'x'.repeat(81)]) {
             const input =
-                action === 'generate'
-                    ? { ironbroId, idempotencyKey, label }
-                    : { ironbroId, credentialId, label };
-            const result = await handleAccountMutation(
-                mutation(action, input),
-                context(action),
-                deps(never),
-            );
+                action === 'generate' ? { ironbroId, idempotencyKey, label } : { ironbroId, credentialId, label };
+            const result = await handleAccountMutation(mutation(action, input), context(action), deps(never));
             assert.equal(result.status, 400, 'Untrusted credential label must not reach backend');
         }
     }
