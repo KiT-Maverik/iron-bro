@@ -25,7 +25,8 @@ CREATE TABLE private_signal_sets (
     description text,
     revision integer NOT NULL DEFAULT 1,
     created_at timestamptz NOT NULL DEFAULT now(),
-    updated_at timestamptz NOT NULL DEFAULT now()
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT private_sets_id_owner_uq UNIQUE (id,user_id)
 );
 CREATE UNIQUE INDEX private_sets_owner_name_uq ON private_signal_sets(user_id, name);
 CREATE TABLE private_signal_set_members (
