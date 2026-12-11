@@ -246,6 +246,9 @@ jobs:
               if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')
               run: bash scripts/ci/test-news-upgrade.sh
 
+            - name: Regression-test populated API key label and Superuser scope migration
+              run: bash scripts/ci/test-api-key-labels-upgrade.sh
+
             - name: Verify complete Drizzle schema and custom triggers
               run: npm run -w @iron-bro/db db:verify
             - name: Verify backend startup after fresh privacy schema
