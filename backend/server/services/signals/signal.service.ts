@@ -101,8 +101,13 @@ export async function listPublishedSignals(
           ? sql<number | null>`CASE WHEN ${scored} THEN ${scoreColumn} ELSE NULL END`
           : sql<number | null>`NULL::double precision`;
     const tieAfter = (after: { category: string; index: number; id: string }) =>
-        sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
-            > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`;
+        // If all seeded signals share a timestamp, use the highest allocated
+        // category index first for newest-first, rather than showing old signals.
+        byPublicationDate && input.sortOrder === 'desc'
+            ? sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+                < (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`
+            : sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
+                > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`;
 
     const cursorPredicates: SQL[] = [];
     if (input.cursor) {
@@ -129,9 +134,9 @@ export async function listPublishedSignals(
     const ordering: SQL[] = [
         ...(input.sortBy && !byPublicationDate ? [asc(rank)] : []),
         ...(input.sortBy ? [input.sortOrder === 'desc' ? desc(score) : asc(score)] : []),
-        asc(Signals_Table.category),
-        asc(Signals_Table.index),
-        asc(Signals_Table.id),
+        ...(byPublicationDate && input.sortOrder === 'desc'
+            ? [desc(Signals_Table.category), desc(Signals_Table.index), desc(Signals_Table.id)]
+            : [asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id)]),
     ];
 
     // Count and page use one repeatable-read snapshot; future HTTP requests may

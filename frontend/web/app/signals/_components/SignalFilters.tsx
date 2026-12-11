@@ -16,6 +16,8 @@ import {
     areCatalogFiltersEqual,
     updateCatalogDraftFilter,
     appliedCatalogUrl,
+    DEFAULT_SORT_BY,
+    DEFAULT_SORT_ORDER,
 } from '../_utils/catalog';
 import { FiltersCard, type FilterFieldConfig } from './FiltersCard';
 import type { FilterOption } from './FilterSelect';
@@ -81,8 +83,8 @@ export function SignalFilters({
         catalogFacetSelection(filters),
     );
     const hasSortDraftChanges =
-        (draftFilters.sortBy ?? 'weight') !== (filters.sortBy ?? 'weight') ||
-        (draftFilters.sortOrder ?? 'desc') !== (filters.sortOrder ?? 'desc');
+        (draftFilters.sortBy ?? DEFAULT_SORT_BY) !== (filters.sortBy ?? DEFAULT_SORT_BY) ||
+        (draftFilters.sortOrder ?? DEFAULT_SORT_ORDER) !== (filters.sortOrder ?? DEFAULT_SORT_ORDER);
     // The set identity is not clearable, and Clear must preserve the applied sorting.
     const baseFacets: CatalogFilters = fixedSetId ? { setId: fixedSetId } : {};
     const canClearFilters =
@@ -184,8 +186,8 @@ export function SignalFilters({
         <aside className={styles.sidebar} aria-label="Catalog filters">
             <SortCard
                 includePublishedAt
-                sortBy={draftFilters.sortBy ?? 'weight'}
-                sortOrder={draftFilters.sortOrder ?? 'desc'}
+                sortBy={draftFilters.sortBy ?? DEFAULT_SORT_BY}
+                sortOrder={draftFilters.sortOrder ?? DEFAULT_SORT_ORDER}
                 onSortByChange={selectSortBy}
                 onSortOrderChange={(value) => selectFilter('sortOrder', value)}
                 onApply={applySort}

@@ -154,12 +154,14 @@ test('SQL-first score sort: 3 persisted metrics, both directions, signed/tied sc
     }
 });
 
-test('legacy natural ordering, exact set/facet totals, and disclosure threshold remain unchanged', async () => {
-    const natural = await listPublishedSignals({ setId, limit: 24 });
-    assert.equal(natural.totalCount, fixtures.length);
+test('default publication ordering, exact set/facet totals, and disclosure threshold remain unchanged', async () => {
+    const initial = await listPublishedSignals({ setId, sortBy: 'publishedAt', sortOrder: 'desc', limit: 24 });
+    assert.equal(initial.totalCount, fixtures.length);
     assert.deepEqual(
-        natural.signals.map((s) => s.id),
-        [...fixtures].sort((a, b) => a.index - b.index).map((s) => s.id),
+        initial.signals.map((s) => s.id),
+        [...fixtures]
+            .sort((a, b) => publicationDate(b.ordinal).getTime() - publicationDate(a.ordinal).getTime() || b.index - a.index || b.id.localeCompare(a.id))
+            .map((s) => s.id),
     );
 
     const filtered = await listPublishedSignals({
@@ -241,7 +243,8 @@ test('publication date sorts all signals before pagination independently of scor
     for (const sortOrder of ['asc', 'desc'] as const) {
         const expected = [...fixtures].sort((a, b) => {
             const delta = publicationDate(a.ordinal).getTime() - publicationDate(b.ordinal).getTime();
-            return (sortOrder === 'asc' ? delta : -delta) || a.index - b.index || a.id.localeCompare(b.id);
+            return (sortOrder === 'asc' ? delta : -delta) ||
+                (sortOrder === 'asc' ? a.index - b.index || a.id.localeCompare(b.id) : b.index - a.index || b.id.localeCompare(a.id));
         }).map((fixture) => fixture.id);
         const input = { setId, sortBy: 'publishedAt' as const, sortOrder, limit: 4 };
         const pages: string[] = [];
@@ -261,4 +264,18 @@ test('publication date sorts all signals before pagination independently of scor
         assert.deepEqual(cursors, expected);
         assert.equal(new Set(cursors).size, fixtures.length);
     }
+});
+
+test('equal publication timestamps reverse the category index order for newest-first', async () => {
+    const timestamp = publicationDate(0).getTime();
+    const sameDay = fixtures.filter((row) => publicationDate(row.ordinal).getTime() === timestamp);
+    assert.ok(sameDay.length >= 2, 'fixture contains at least two signals with the same publication time');
+    const oldestFirst = await listPublishedSignals({ setId, sortBy: 'publishedAt', sortOrder: 'asc', limit: 24 });
+    const newestFirst = await listPublishedSignals({ setId, sortBy: 'publishedAt', sortOrder: 'desc', limit: 24 });
+    const ascendingMatches = oldestFirst.signals.filter((row) => sameDay.some((fixture) => fixture.id === row.id));
+    const descendingMatches = newestFirst.signals.filter((row) => sameDay.some((fixture) => fixture.id === row.id));
+    assert.deepEqual(
+        descendingMatches.map((row) => row.id),
+        [...ascendingMatches].reverse().map((row) => row.id),
+    );
 });

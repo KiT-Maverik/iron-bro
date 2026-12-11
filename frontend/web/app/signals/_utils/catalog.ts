@@ -28,7 +28,7 @@ export type CatalogSearchParams = Record<string, string | string[] | undefined>;
 
 export type CatalogPagination = { page: number; pageSize: CatalogPageSize };
 
-export const DEFAULT_SORT_BY: CatalogSortBy = 'weight';
+export const DEFAULT_SORT_BY: CatalogSortBy = 'publishedAt';
 export const DEFAULT_SORT_ORDER: CatalogSortOrder = 'desc';
 
 /** Strictly resolve shareable pagination parameters, ignoring malformed URLs. */
