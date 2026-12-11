@@ -966,6 +966,9 @@ test('safeguard API rejects invalid category, boolean values and unknown fields 
     const session = await seedHumanTestSession(principal.id);
     const app = createApp();
     const bearer = 'Bearer ' + session.token;
+    // Authorization precedes body validation; provide a scoped owner session
+    // so the test actually exercises the invalid-input contract.
+    await grantSafeguardScope(bearer);
     const cases = [
         {
             body: { category: 'Security', requireHumanApproval: true, expectedRequireHumanApproval: false },
