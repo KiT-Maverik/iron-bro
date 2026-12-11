@@ -120,12 +120,10 @@ jobs:
 
     postgres-integration:
         name: Review DB integration
-        # Ephemeral PostgreSQL verification: release builds, or explicitly opted-in PRs.
-        # Opt-in uses a PR-body marker rather than adding DB cost to every develop PR.
+        # Full release-only PostgreSQL verification. Do not mix unrelated migrations into PR gates.
         if: >-
             (github.event_name == 'pull_request' &&
-             (github.base_ref == 'master' ||
-               contains(github.event.pull_request.body, '<!-- ci:postgres -->')) &&
+             github.base_ref == 'master' &&
              github.event.pull_request.draft == false) ||
             (github.event_name == 'push' && github.ref_name == 'master')
         runs-on: ubuntu-latest
@@ -258,3 +256,61 @@ jobs:
             - name: Smoke-test additive threshold migration from populated legacy database
               if: contains(github.event.pull_request.body, '<!-- ci:threshold-migration-smoke -->')
               run: bash scripts/ci/test-thresholds-upgrade.sh
+
+    signal-set-integration:
+        name: Signal Set PostgreSQL integration
+        # Opt-in, isolated database verification on the PR that owns this migration.
+        if: >-
+            github.event_name == 'pull_request' &&
+            github.event.pull_request.draft == false &&
+            contains(github.event.pull_request.body, '<!-- ci:postgres -->')
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: iron_bro_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres -d iron_bro_test"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            CI: 'true'
+            DATABASE_URL: postgres://postgres:postgres@localhost:5432/iron_bro_test
+            PGPASSWORD: postgres
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Install dependencies
+              run: npm ci --no-audit --no-fund
+            - name: Build shared dependencies
+              run: npm run app:build:dependencies
+            - name: Initialize fresh DB schema
+              run: npm run -w @iron-bro/db db:push -- --force
+            - name: Install guards and revision schema for Signal Sets
+              run: |
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSignalIndexAllocation.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installReviewAssignmentGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installDeliveryOwnershipGuards.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/installSourceAffiliations.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalRevisions.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateSignalComments.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateReviewAnonymization.sql
+                  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f shared/db/scripts/verifyDatabaseReady.sql
+            - name: Validate consolidated schema
+              run: npm run -w @iron-bro/db db:verify
+            - name: Rehearse populated Signal Set migration and rollback
+              run: bash scripts/ci/test-owned-signal-sets-upgrade.sh
+            - name: Verify private/public ownership and membership against PostgreSQL
+              run: npm exec -- tsx --test backend/server/services/mcp/ownedSignalSets.postgres.integration.ts
