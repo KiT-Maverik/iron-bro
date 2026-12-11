@@ -59,7 +59,7 @@ export const RewardCoupons_Table = pgTable(
             .references(() => Meatbags_Table.id, { onDelete: 'cascade' }),
         type: text('type', { enum: ['restore_high_ground'] }).notNull(),
         taskCompletionId: uuid('task_completion_id').references(() => TaskCompletions_Table.id, {
-            onDelete: 'restrict',
+            onDelete: 'set null',
         }),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         redeemedAt: timestamp('redeemed_at', { withTimezone: true }),
@@ -116,7 +116,7 @@ export const RewardCouponCodeRedemptions_Table = pgTable(
             .references(() => Meatbags_Table.id, { onDelete: 'cascade' }),
         couponId: uuid('coupon_id')
             .notNull()
-            .references(() => RewardCoupons_Table.id, { onDelete: 'restrict' }),
+            .references(() => RewardCoupons_Table.id, { onDelete: 'cascade' }),
         redeemedAt: timestamp('redeemed_at', { withTimezone: true }).notNull().defaultNow(),
     },
     (t) => [

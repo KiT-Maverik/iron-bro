@@ -103,3 +103,43 @@ test('migration constraints reject invalid coupon types, weak digests, and negat
         ), { code: '23514' });
     });
 });
+
+test('deleting a Meatbag cleans personal rewards but preserves campaign lifetime redemption count', async () => {
+    await withExistingDatabase(async (client) => {
+        const meatbagId = randomUUID();
+        await client.query('INSERT INTO meatbags(id) VALUES ($1)', [meatbagId]);
+        await client.query(migration);
+        const taskId = (await client.query("SELECT id FROM reward_tasks WHERE slug = 'join-moltbook'")).rows[0].id;
+        const completionId = (await client.query(
+            'INSERT INTO task_completions(task_id, meatbag_id) VALUES ($1,$2) RETURNING id',
+            [taskId, meatbagId],
+        )).rows[0].id;
+        const couponId = (await client.query(
+            "INSERT INTO reward_coupons(meatbag_id,type,task_completion_id) VALUES($1,'restore_high_ground',$2) RETURNING id",
+            [meatbagId, completionId],
+        )).rows[0].id;
+        const [campaign] = (await client.query(
+            "INSERT INTO reward_coupon_codes(code_hash,description,reward_type,redemptions_count) VALUES($1,'privacy','restore_high_ground',1) RETURNING id",
+            ['b'.repeat(64)],
+        )).rows;
+        await client.query(
+            'INSERT INTO reward_coupon_code_redemptions(coupon_code_id, meatbag_id, coupon_id) VALUES($1,$2,$3)',
+            [campaign.id, meatbagId, couponId],
+        );
+        await client.query('DELETE FROM meatbags WHERE id = $1', [meatbagId]);
+        for (const table of ['task_completions', 'reward_coupons', 'reward_coupon_code_redemptions']) {
+            assert.equal(
+                (await client.query('SELECT count(*)::int AS n FROM ' + table)).rows[0].n,
+                0,
+                table + ' must not retain deleted-owner data',
+            );
+        }
+        const [remaining] = (await client.query(
+            'SELECT redemptions_count FROM reward_coupon_codes WHERE id=$1',
+            [campaign.id],
+        )).rows;
+        assert.equal(remaining.redemptions_count, 1);
+        // Check idempotence with the already-correct foreign key actions.
+        await client.query(migration);
+    });
+});

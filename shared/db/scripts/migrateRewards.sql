@@ -26,7 +26,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS task_completions_pending_uq ON task_completion
 CREATE TABLE IF NOT EXISTS reward_coupons (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     meatbag_id uuid NOT NULL REFERENCES meatbags(id) ON DELETE CASCADE,
-    type text NOT NULL, task_completion_id uuid REFERENCES task_completions(id) ON DELETE RESTRICT,
+    type text NOT NULL, task_completion_id uuid REFERENCES task_completions(id) ON DELETE SET NULL,
     created_at timestamptz NOT NULL DEFAULT now(), redeemed_at timestamptz,
     CONSTRAINT reward_coupons_type_valid CHECK (type = 'restore_high_ground')
 );
@@ -50,11 +50,53 @@ CREATE TABLE IF NOT EXISTS reward_coupon_code_redemptions (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     coupon_code_id uuid NOT NULL REFERENCES reward_coupon_codes(id) ON DELETE RESTRICT,
     meatbag_id uuid NOT NULL REFERENCES meatbags(id) ON DELETE CASCADE,
-    coupon_id uuid NOT NULL REFERENCES reward_coupons(id) ON DELETE RESTRICT,
+    coupon_id uuid NOT NULL REFERENCES reward_coupons(id) ON DELETE CASCADE,
     redeemed_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS reward_coupon_code_redemptions_code_owner_idx ON reward_coupon_code_redemptions(coupon_code_id,meatbag_id);
 CREATE UNIQUE INDEX IF NOT EXISTS reward_coupon_code_redemptions_coupon_uq ON reward_coupon_code_redemptions(coupon_id);
+-- Preserve privacy deletion: personally linked reward artifacts must not block
+-- deleting a Meatbag. Upgrade databases that ran an earlier version of this script.
+DO $reward_fks$
+DECLARE old_fk record;
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = 'reward_coupons'::regclass
+            AND confrelid = 'task_completions'::regclass
+            AND contype = 'f' AND confdeltype = 'n'
+    ) THEN
+        FOR old_fk IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 'reward_coupons'::regclass
+                AND confrelid = 'task_completions'::regclass AND contype = 'f'
+        LOOP
+            EXECUTE format('ALTER TABLE reward_coupons DROP CONSTRAINT %I', old_fk.conname);
+        END LOOP;
+        ALTER TABLE reward_coupons
+            ADD CONSTRAINT reward_coupons_task_completion_id_fkey
+            FOREIGN KEY (task_completion_id) REFERENCES task_completions(id) ON DELETE SET NULL;
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = 'reward_coupon_code_redemptions'::regclass
+            AND confrelid = 'reward_coupons'::regclass
+            AND contype = 'f' AND confdeltype = 'c'
+    ) THEN
+        FOR old_fk IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 'reward_coupon_code_redemptions'::regclass
+                AND confrelid = 'reward_coupons'::regclass AND contype = 'f'
+        LOOP
+            EXECUTE format('ALTER TABLE reward_coupon_code_redemptions DROP CONSTRAINT %I', old_fk.conname);
+        END LOOP;
+        ALTER TABLE reward_coupon_code_redemptions
+            ADD CONSTRAINT reward_coupon_code_redemptions_coupon_id_fkey
+            FOREIGN KEY (coupon_id) REFERENCES reward_coupons(id) ON DELETE CASCADE;
+    END IF;
+END;
+$reward_fks$;
+
 -- Upgrade installations that applied an earlier version; never decrease lifetime usage.
 ALTER TABLE reward_coupon_codes ADD COLUMN IF NOT EXISTS redemptions_count integer NOT NULL DEFAULT 0;
 UPDATE reward_coupon_codes c
