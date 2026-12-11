@@ -37,13 +37,13 @@ export const ListSignalSets_Input_Schema = z
         area: catalogEnumFilterSchema(signalConstraints.areas.items.enum)
             .optional()
             .describe('Comma-separated review areas.'),
-        architectureStyles: CatalogApplicabilityFilter_Schema.optional(),
+        architectureStyles: CatalogApplicabilityFilter_Schema.optional().describe('Optional comma-separated architecture styles; agnostic is exclusive.'),
         languages: CatalogApplicabilityFilter_Schema.optional().describe('Comma-separated programming languages.'),
         frameworks: CatalogApplicabilityFilter_Schema.optional().describe('Comma-separated frameworks.'),
-        runtimes: CatalogMultiFilter_Schema.optional(),
-        ecosystems: CatalogMultiFilter_Schema.optional(),
-        tools: CatalogMultiFilter_Schema.optional(),
-        agentEnvironments: CatalogMultiFilter_Schema.optional(),
+        runtimes: CatalogMultiFilter_Schema.optional().describe('Optional comma-separated runtime environments.'),
+        ecosystems: CatalogMultiFilter_Schema.optional().describe('Optional comma-separated technology ecosystems.'),
+        tools: CatalogMultiFilter_Schema.optional().describe('Optional comma-separated development tools.'),
+        agentEnvironments: CatalogMultiFilter_Schema.optional().describe('Optional comma-separated AI agent environments.'),
         sortBy: z
             .enum(['weight', 'rating', 'performanceScore', 'consensusScore'])
             .optional()

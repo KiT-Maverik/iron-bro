@@ -29,7 +29,7 @@ Replace each _single-value_ Signals catalog filter control with an accessible, s
 ## URL and API contract
 
 - Support bookmarked/reloadable multi-value searches, e.g.:
-  `/signals?category=AIE&category=ARC&area=backend&languages=typescript&languages=python&frameworks=react`.
+  `/signals?category=AIE,ARC&area=backend&languages=python,typescript&frameworks=react`.
 - Use one comma-separated query parameter per facet for multiple values and deterministic canonical encoding (dedupe and sort consistently); this supersedes the original repeated-key proposal. Keep single-value existing URLs valid, as well as `/signals` (server default AIE) and explicit `?category=all` (browse all).
 - Do **not** treat an omitted `category` as AIE when the request intentionally selects another facet, an explicit `category=all` or a set; keep existing server defaults consistent with #112.
 - Multi-value parameters must be deliberately parsed and normalized at the HTTP boundary. Reject malformed inputs, unknown category/area tokens, mixed `all` + concrete selections, overly long values, and excess selections; sanitize/dedupe where appropriate. Never silently take only the first repeated value.

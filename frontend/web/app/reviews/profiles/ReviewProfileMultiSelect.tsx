@@ -71,8 +71,8 @@ export function ReviewProfileMultiSelect({
     const toggle = (item: string) => {
         let next: string[];
         if (selected.includes(item)) next = selected.filter((value) => value !== item);
-        else if (maxSelected !== undefined && selected.length >= maxSelected) return;
         else if (exclusiveValue === item) next = [item];
+        else if (maxSelected !== undefined && selected.length >= maxSelected) return;
         else next = [...selected.filter((value) => value !== exclusiveValue), item];
         if (value === undefined) setLocalSelected(next);
         onValuesChange?.(next);

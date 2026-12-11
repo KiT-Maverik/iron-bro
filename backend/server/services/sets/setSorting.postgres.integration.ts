@@ -19,6 +19,7 @@ import { createApp } from '../../app.js';
 import { MIN_PUBLIC_STATISTICS_DELIVERIES } from '../../constants/statistics.constants.js';
 import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import { listSignalSets } from './set.service.js';
+import { listPublishedSignals } from '../signals/signal.service.js';
 
 if (!process.env.DATABASE_URL) throw new Error('Signal Set sort PostgreSQL integration requires DATABASE_URL');
 
@@ -378,4 +379,38 @@ test('Signal Set Consensus sorting ranks observed evidence ahead of unknown or s
             sortOrder,
         );
     }
+});
+
+test('multi-select facets match OR within one facet and AND on one member signal', async () => {
+    const baseline = await listSignalSets({ ...filters, limit: 24 });
+    const selected = {
+        ...filters,
+        category: 'ALY,AIE',
+        area: 'backend,frontend',
+        languages: `${language},python`,
+        frameworks: `${framework},react`,
+        limit: 24,
+    };
+    const multi = await listSignalSets(selected);
+    assert.equal(multi.totalCount, baseline.totalCount);
+    assert.deepEqual(multi.sets.map((set) => set.id), baseline.sets.map((set) => set.id));
+
+    const signalPage = await listPublishedSignals({
+        setId: fixtureSetIds[0]!,
+        category: selected.category,
+        area: selected.area,
+        languages: selected.languages,
+        frameworks: selected.frameworks,
+        limit: 8,
+    });
+    assert.equal(signalPage.totalCount, 1);
+    assert.deepEqual(signalPage.signals.map((signal) => signal.id), [fixtureSignalIds[0]]);
+
+    const nonMatching = await listSignalSets({
+        ...selected,
+        category: 'AIE,SEC',
+    });
+    assert.equal(nonMatching.totalCount, 0);
+    const noTool = await listSignalSets({ ...selected, tools: 'not-a-fixture-tool' });
+    assert.equal(noTool.totalCount, 0);
 });
