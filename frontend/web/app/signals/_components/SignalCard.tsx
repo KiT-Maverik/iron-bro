@@ -44,7 +44,7 @@ export function SignalCard({ signal, backQuery, canAddToSet = false }: SignalCar
                     <Link className={styles.readSignal} href={href}>
                         {copy.catalog.openSignal}
                     </Link>
-                    {canAddToSet && <AddSignalToSet signalId={signal.id} />}
+                    {canAddToSet && <AddSignalToSet signalId={signal.id} signalCode={signal.code} />}
                 </div>
             </div>
         </article>
