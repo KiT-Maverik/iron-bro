@@ -234,6 +234,73 @@ test('technology creatable multiselect searches the catalog, canonicalizes, and 
     expect(saved.config.projectContext.languages).toEqual(['js']);
 });
 
+test('technology pin only prevents selection auto-close and resets after outside dismissal', { tag: '@smoke' }, async ({ page }) => {
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    const input = form.getByRole('searchbox', { name: 'Search frameworks' });
+    const pin = form.getByRole('button', { name: 'Keep suggestions open after selection' });
+
+    // Unpinned is the default: Enter creates the chip and hides the dropdown.
+    await input.fill('react');
+    await expect(pin).toHaveAttribute('aria-pressed', 'false');
+    await input.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="react"]')).toHaveCount(1);
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(pin).toHaveCount(0);
+
+    // Pinning keeps the SAME popup open for both an option click and Enter.
+    await input.fill('ang');
+    await pin.click();
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    await input.fill('angular');
+    const angular = form.getByTestId('review-profile-option-frameworks-angular');
+    await expect(angular).toBeVisible();
+    await angular.getByRole('checkbox').check();
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="angular"]')).toHaveCount(1);
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+
+    await input.fill('CustomPinnedFramework');
+    await input.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="CustomPinnedFramework"]')).toHaveCount(1);
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+
+    // A pinned popup still closes normally on outside click, and pin is not persisted.
+    await page.mouse.click(8, 8);
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(pin).toHaveCount(0);
+    await input.click();
+    await expect(pin).toHaveAttribute('aria-pressed', 'false');
+    await input.fill('AnotherUnpinnedFramework');
+    await input.press('Enter');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(form.locator('input[type="hidden"][name="frameworks"][value="AnotherUnpinnedFramework"]')).toHaveCount(1);
+
+    // Escape also dismisses and clears a newly enabled pin.
+    await input.click();
+    await pin.click();
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await input.click();
+    await expect(pin).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('technology suggestions display the shared centered SVG loader', { tag: '@smoke' }, async ({ page }) => {
+    await page.route((url) => url.pathname === '/api/reviews/technology-options', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        await route.fulfill({ status: 200, json: { options: ['react'] } });
+    });
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    const input = form.getByRole('searchbox', { name: 'Search frameworks' });
+    await input.fill('rea');
+    const loading = form.getByRole('status', { name: 'Searching technologies' });
+    await expect(loading.locator('svg')).toBeVisible();
+    await expect(form.getByTestId('review-profile-option-frameworks-react')).toBeVisible();
+    await expect(loading).toHaveCount(0);
+});
+
 test('technology editor treats withheld and agnostic as exclusive values', async ({ page, request }) => {
     await page.goto('/reviews/profiles/create');
     const form = page.locator('form#create-review-profile-form');

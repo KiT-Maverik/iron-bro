@@ -714,6 +714,47 @@
     color: #a8bbaa;
 }
 
+.reviewProfileMultiSearching {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px;
+    color: #c2fa89;
+}
+.reviewProfileMultiFooter {
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid #3d5542;
+    padding-top: 7px;
+}
+.reviewProfileMultiPin {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #a8bbaa;
+    cursor: pointer;
+}
+.reviewProfileMultiPin:hover,
+.reviewProfileMultiPin:focus-visible {
+    color: #c2fa89;
+    background: #213528;
+}
+.reviewProfileMultiPin:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.reviewProfileMultiPin[aria-pressed='true'] {
+    color: #c2fa89;
+    border-color: #557957;
+    background: #213528;
+}
+
+
 /* Compare reviews and the offline viewer use the card's full content width. */
 .fullWidthForm {
     width: 100%;

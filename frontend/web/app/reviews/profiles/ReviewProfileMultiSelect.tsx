@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type 
 import { safeDisplayNamePattern, signalConstraints, type TechnologyFacetKey } from '@iron-bro/db/safe';
 import { ReviewProfileTechnologyOptions_Output_Schema } from '@iron-bro/contracts/api';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
+import { Loader } from '../../_components/Loader';
 import styles from '../reviews.module.css';
 
 export type MultiSelectOption = { value: string; label: string; description?: string };
@@ -46,6 +47,7 @@ export function ReviewProfileMultiSelect({
         );
     });
     const [open, setOpen] = useState(false);
+    const [pinned, setPinned] = useState(false);
     const [search, setSearch] = useState('');
     const [lookup, setLookup] = useState<Lookup>({ query: '', options: [], error: false });
     const cache = useRef(new Map<string, MultiSelectOption[]>());
@@ -54,6 +56,11 @@ export function ReviewProfileMultiSelect({
     // Escape may return focus from a suggestion checkbox. Do not reopen the
     // inline picker as a side effect of that programmatic focus.
     const suppressNextFocusOpen = useRef(false);
+    // Pinning applies only to the current popup. Blur, Escape and outside clicks
+    // always dismiss the menu and reset the preference.
+    useEffect(() => {
+        if (!open) setPinned(false);
+    }, [open]);
     const menuId = useId();
     const labelId = useId();
     const hintId = useId();
@@ -182,7 +189,9 @@ export function ReviewProfileMultiSelect({
         if (event.key !== 'Enter') return;
         event.preventDefault(); // Do not submit the Review Profile form.
         if (creatable) {
+            if (!search.trim()) return;
             commitSearch(); // Enter creates free text unless an exact suggestion exists.
+            if (!pinned) setOpen(false);
             return;
         }
         const first = visible.find((option) => selected.includes(option.value) || !atLimit);
@@ -294,7 +303,11 @@ export function ReviewProfileMultiSelect({
                                         toggle(existing ?? option.value);
                                         if (creatable) {
                                             setSearch('');
-                                            searchRef.current?.focus();
+                                            if (!pinned) setOpen(false);
+                                            if (document.activeElement !== searchRef.current) {
+                                                if (!pinned) suppressNextFocusOpen.current = true;
+                                                searchRef.current?.focus();
+                                            }
                                         }
                                     }} />
                                 <span>{option.label}{option.description && <small>{option.description}</small>}</span>
@@ -304,7 +317,11 @@ export function ReviewProfileMultiSelect({
                             <button type="button" className={styles.reviewProfileMultiCreate}
                                 onClick={() => {
                                     add(search);
-                                    searchRef.current?.focus();
+                                    if (!pinned) setOpen(false);
+                                    if (document.activeElement !== searchRef.current) {
+                                        if (!pinned) suppressNextFocusOpen.current = true;
+                                        searchRef.current?.focus();
+                                    }
                                 }}
                                 aria-label={'Create ' + search.trim()}>
                                 Create &quot;{search.trim()}&quot;
@@ -313,12 +330,32 @@ export function ReviewProfileMultiSelect({
                         {creatable && needle.length > 0 && needle.length < 3 &&
                             <p className={styles.hint}>Type 3 characters for suggestions, or press Enter to add.</p>}
                         {creatable && needle.length >= 3 && !currentLookup &&
-                            <p className={styles.hint} role="status">Searching technologies...</p>}
+                            <div className={styles.reviewProfileMultiSearching} role="status"
+                                aria-label="Searching technologies" aria-live="polite">
+                                <Loader size={28} aria-hidden="true" />
+                            </div>}
                         {creatable && needle.length >= 3 && currentLookup && lookup.error &&
                             <p className={styles.hint} role="status">Suggestions unavailable. You can still add your value.</p>}
                         {!visible.length && !canCreate && (!creatable || (needle.length >= 3 && currentLookup)) &&
                             <p className={styles.hint}>No matching options</p>}
                     </div>
+                    {creatable && (
+                        <div className={styles.reviewProfileMultiFooter}>
+                            <button type="button" className={styles.reviewProfileMultiPin}
+                                aria-label="Keep suggestions open after selection"
+                                aria-pressed={pinned}
+                                title={pinned ? 'Unpin suggestions' : 'Pin suggestions open'}
+                                onClick={() => setPinned((current) => !current)}>
+                                <svg width="19" height="19" viewBox="0 0 24 24"
+                                    fill={pinned ? 'currentColor' : 'none'}
+                                    stroke="currentColor" strokeWidth="1.8"
+                                    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M8 3h8l-1 6 3 3v2H6v-2l3-3-1-6Z" />
+                                    <path d="M12 14v7" />
+                                </svg>
+                            </button>
+                        </div>
+                    )}
                 </div>
             )}
             {maxSelected !== undefined && (
