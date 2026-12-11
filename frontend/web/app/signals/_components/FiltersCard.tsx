@@ -56,6 +56,7 @@ export function FiltersCard<Key extends string>({
             placeholder={field.options.find((option) => option.value === 'all')?.label ?? 'All'}
             onValuesChange={(values) => onFieldChange(field.queryKey, normalizeCatalogFilter(values) ?? 'all')}
             maxSelected={MAX_CATALOG_FILTER_VALUES}
+            showLimitHint={false}
             exclusiveValue={
                 ['languages', 'frameworks', 'architectureStyles'].includes(field.queryKey) ? 'agnostic' : undefined
             }

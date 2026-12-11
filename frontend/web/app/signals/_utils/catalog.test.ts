@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { resolveSetDirectoryFilters } from '../../sets/setFilters';
+import { nextMultiSelectValues } from '../../reviews/profiles/multiSelectSelection';
 import {
     catalogSearchQuery,
     catalogPageCount,
@@ -367,4 +369,35 @@ test('multi-select URL serialization is canonical and survives page reload and s
         languages: 'python,typescript',
         ...defaultSort,
     });
+});
+
+test('set directory restores valid filters independently and normalizes saved multi-select values', () => {
+    const filters = resolveSetDirectoryFilters({
+        type: 'book',
+        category: 'ARC,AIE,AIE',
+        area: 'unknown-area',
+        languages: 'typescript,python,typescript',
+        frameworks: ['react', 'vue'],
+        tools: 'eslint,prettier',
+        sortBy: 'rating',
+        sortOrder: 'asc',
+    });
+    assert.equal(filters.type, 'book');
+    assert.equal(filters.category, 'AIE,ARC');
+    assert.equal(filters.area, undefined);
+    assert.equal(filters.languages, 'python,typescript');
+    assert.equal(filters.frameworks, undefined);
+    assert.equal(filters.tools, 'eslint,prettier');
+    assert.equal(filters.sortBy, 'rating');
+    assert.equal(filters.sortOrder, 'asc');
+    assert.equal(resolveSetDirectoryFilters({}).sortBy, 'weight');
+    assert.equal(resolveSetDirectoryFilters({}).sortOrder, 'desc');
+});
+
+test('shared multi-select swaps agnostic and specific technologies, including at the selection limit', () => {
+    assert.deepEqual(nextMultiSelectValues(['typescript', 'python'], 'agnostic', 2, 'agnostic'), ['agnostic']);
+    assert.deepEqual(nextMultiSelectValues(['agnostic'], 'react', 1, 'agnostic'), ['react']);
+    assert.deepEqual(nextMultiSelectValues(['react', 'vue'], 'angular', 2, 'agnostic'), ['react', 'vue']);
+    assert.deepEqual(nextMultiSelectValues(['react', 'vue'], 'react', 2, 'agnostic'), ['vue']);
+    assert.deepEqual(nextMultiSelectValues(['agnostic'], 'agnostic', 2, 'agnostic'), []);
 });

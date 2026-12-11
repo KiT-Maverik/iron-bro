@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
+import { nextMultiSelectValues } from './multiSelectSelection';
 import styles from '../reviews.module.css';
 
 export type MultiSelectOption = { value: string; label: string; description?: string };
@@ -22,6 +23,7 @@ export function ReviewProfileMultiSelect({
     onValuesChange,
     submitValues = true,
     exclusiveValue,
+    showLimitHint = true,
 }: {
     name: string;
     label: string;
@@ -35,6 +37,7 @@ export function ReviewProfileMultiSelect({
     onValuesChange?: (values: string[]) => void;
     submitValues?: boolean;
     exclusiveValue?: string;
+    showLimitHint?: boolean;
 }) {
     const [localSelected, setLocalSelected] = useState<string[]>(() => [...new Set(initialValues)]);
     const selected = value ?? localSelected;
@@ -43,7 +46,6 @@ export function ReviewProfileMultiSelect({
     const root = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
     const menuId = useId();
-    const labelId = useId();
     const hintId = useId();
     const atLimit = maxSelected !== undefined && selected.length >= maxSelected;
 
@@ -69,11 +71,8 @@ export function ReviewProfileMultiSelect({
     }, [open, disabled]);
 
     const toggle = (item: string) => {
-        let next: string[];
-        if (selected.includes(item)) next = selected.filter((value) => value !== item);
-        else if (exclusiveValue === item) next = [item];
-        else if (maxSelected !== undefined && selected.length >= maxSelected) return;
-        else next = [...selected.filter((value) => value !== exclusiveValue), item];
+        const next = nextMultiSelectValues(selected, item, maxSelected, exclusiveValue);
+        if (next.length === selected.length && next.every((value, index) => selected[index] === value)) return;
         if (value === undefined) setLocalSelected(next);
         onValuesChange?.(next);
     };
@@ -104,7 +103,7 @@ export function ReviewProfileMultiSelect({
 
     return (
         <div className={`${styles.field} ${styles.reviewProfileMultiField}`} ref={root} onBlur={closeOnBlur}>
-            <span id={labelId}>
+            <span>
                 <FieldLabelHeader label={label} />
             </span>
             <div
@@ -147,8 +146,7 @@ export function ReviewProfileMultiSelect({
                 <button
                     className={styles.reviewProfileMultiToggle}
                     type="button"
-                    aria-labelledby={labelId}
-                    aria-label={`${label}: ${selected.length} selected. ${open ? 'Close options' : 'Choose options'}`}
+                    aria-label={`${label}: ${selected.length ? selected.length <= 2 ? selected.map((item) => labels.get(item) ?? item).join(', ') : `${selected.length} selected` : placeholder}. ${open ? 'Close options' : 'Choose options'}`}
                     aria-expanded={open}
                     aria-controls={open ? menuId : undefined}
                     disabled={disabled}
@@ -179,7 +177,12 @@ export function ReviewProfileMultiSelect({
                                 <input
                                     type="checkbox"
                                     checked={selected.includes(option.value)}
-                                    disabled={atLimit && !selected.includes(option.value)}
+                                    disabled={
+                                        atLimit &&
+                                        !selected.includes(option.value) &&
+                                        option.value !== exclusiveValue &&
+                                        !selected.includes(exclusiveValue ?? '')
+                                    }
                                     onChange={() => toggle(option.value)}
                                 />
                                 <span>
@@ -192,7 +195,7 @@ export function ReviewProfileMultiSelect({
                     </div>
                 </div>
             )}
-            {maxSelected !== undefined && (
+            {maxSelected !== undefined && (showLimitHint || atLimit) && (
                 <small id={hintId} className={styles.hint} role="status">
                     {selected.length} of {maxSelected} maximum {label.toLowerCase()} selected
                 </small>

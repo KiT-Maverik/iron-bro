@@ -13,6 +13,8 @@ export function resolveSetDirectoryFilters(
         const parsed = ListSignalSets_Input_Schema.shape[key].safeParse(value);
         if (parsed.success) selected[key] = parsed.data;
     }
-    const { limit: _limit, page: _page, ...filters } = ListSignalSets_Input_Schema.parse(selected);
+    const { limit, page, ...filters } = ListSignalSets_Input_Schema.parse(selected);
+    void limit;
+    void page;
     return { ...filters, sortBy: filters.sortBy ?? 'weight', sortOrder: filters.sortOrder ?? 'desc' };
 }
