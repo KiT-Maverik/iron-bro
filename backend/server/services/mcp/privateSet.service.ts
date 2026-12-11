@@ -232,9 +232,16 @@ export async function saveOwnedSignalSet(
                 await tx
                     .insert(SignalSetMembers_Table)
                     .values(unique.map((signalId) => ({ setId: saved.id, signalId })));
-            await tx.update(SignalSets_Table).set(signalSetScoreAverages()).where(eq(SignalSets_Table.id, saved.id));
+            // The scores update also advances updatedAt via Drizzle's $onUpdate.
+            // Return the FINAL persisted row, not the stale result of the first write.
+            const [finalSet] = await tx
+                .update(SignalSets_Table)
+                .set(signalSetScoreAverages())
+                .where(eq(SignalSets_Table.id, saved.id))
+                .returning();
+            if (!finalSet) throw new McpHttpError(500, 'PERSISTENCE_FAILED', 'Could not update signal set scores');
             return {
-                set: { ...ownedProjection(saved), signalIds: [...unique].sort() },
+                set: { ...ownedProjection(finalSet), signalIds: [...unique].sort() },
             } satisfies SaveOwnedSignalSet_Output;
         },
         { isolationLevel: 'read committed' },
