@@ -11,6 +11,7 @@ type Props = {
     onSortOrderChange: (value: CatalogSortOrder) => void;
     onApply: () => void;
     applyDisabled: boolean;
+    includePublishedAt?: boolean;
 };
 
 const sortFields = [
@@ -21,7 +22,7 @@ const sortFields = [
 ] as const;
 
 /** One sorting sidebar card for Signals, Signal Sets, and an individual Signal Set. */
-export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange, onApply, applyDisabled }: Props) {
+export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange, onApply, applyDisabled, includePublishedAt = false }: Props) {
     const nextDirection = sortOrder === 'asc' ? 'desc' : 'asc';
     const directionLabel = sortOrder === 'asc' ? 'ascending' : 'descending';
     const nextDirectionLabel = nextDirection === 'asc' ? 'ascending' : 'descending';
@@ -36,7 +37,7 @@ export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange,
                         label="Sort by"
                         hideLabel
                         value={sortBy}
-                        options={sortFields}
+                        options={includePublishedAt ? [{ value: 'publishedAt', label: 'Published at' }, ...sortFields] : sortFields}
                         onChange={(value) => onSortByChange(value as CatalogSortBy)}
                     />
                 </div>

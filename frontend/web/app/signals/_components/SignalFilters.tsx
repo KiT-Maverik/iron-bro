@@ -174,6 +174,7 @@ export function SignalFilters({
     return (
         <aside className={styles.sidebar} aria-label="Catalog filters">
             <SortCard
+                includePublishedAt
                 sortBy={draftFilters.sortBy ?? 'weight'}
                 sortOrder={draftFilters.sortOrder ?? 'desc'}
                 onSortByChange={(value) => selectFilter('sortBy', value)}

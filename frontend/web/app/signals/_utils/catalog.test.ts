@@ -314,3 +314,10 @@ test("Filters Apply and Sort Apply never commit each other's pending edits", () 
     assert.deepEqual(clearedFacets, { setId, sortBy: 'rating', sortOrder: 'asc' });
     assert.equal(areCatalogFiltersEqual(catalogFacetSelection(clearedFacets), { setId }), true);
 });
+
+test('publication date sorting round-trips through catalog URLs and resets pagination', () => {
+    const selected = resolveCatalogFilters({ category: 'all', sortBy: 'publishedAt', sortOrder: 'asc' });
+    assert.deepEqual(selected, { sortBy: 'publishedAt', sortOrder: 'asc' });
+    assert.equal(appliedCatalogUrl(selected, 8), '/signals?category=all&sortBy=publishedAt&sortOrder=asc&page=1&pageSize=8');
+    assert.equal(updateCatalogDraftFilter(defaultSort, 'sortBy', 'publishedAt').sortBy, 'publishedAt');
+});

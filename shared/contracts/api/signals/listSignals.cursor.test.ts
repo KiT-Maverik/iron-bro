@@ -138,3 +138,16 @@ test('unknown public sort modes and legacy cursors are rejected explicitly', () 
     assert.equal(ListSignals_Input_Schema.parse({ sortBy: 'weight' }).sortOrder, 'asc');
     assert.equal(ListSignals_Input_Schema.safeParse({ sortBy: 'rating', sortOrder: 'desc' }).success, true);
 });
+
+test('publication date cursors preserve the numeric position, direction and filter binding', () => {
+    for (const sortOrder of ['asc', 'desc'] as const) {
+        const sort = { ...filters, sortBy: 'publishedAt' as const, sortOrder };
+        const sortScore = 1796980000000123;
+        const cursor = makeListCursor({ ...signal, sortRank: 0, sortScore }, sort);
+        assert.deepEqual(parseListCursor(cursor, sort), { ...signal, rank: 0, score: sortScore });
+        assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, cursor }).success, true);
+        assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, sortBy: 'weight', cursor }).success, false);
+        assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, sortOrder: sortOrder === 'asc' ? 'desc' : 'asc', cursor }).success, false);
+        assert.throws(() => makeListCursor({ ...signal, sortRank: 1, sortScore: null }, sort));
+    }
+});

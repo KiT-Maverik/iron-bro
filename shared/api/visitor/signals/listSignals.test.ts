@@ -119,7 +119,7 @@ test('public list serializes all score sort modes without altering baseline URLs
         urls.push(String(url));
         return Response.json({ signals: [], nextCursor: null, totalCount: 0 });
     };
-    for (const sortBy of ['weight', 'rating', 'performanceScore', 'consensusScore'] as const) {
+    for (const sortBy of ['weight', 'rating', 'performanceScore', 'consensusScore', 'publishedAt'] as const) {
         for (const sortOrder of ['asc', 'desc'] as const) {
             await listSignals(
                 { category: 'ARC', sortBy, sortOrder, page: 3, limit: 4 },

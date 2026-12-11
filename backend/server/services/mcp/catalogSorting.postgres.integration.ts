@@ -18,6 +18,7 @@ const weight = [-6, 0, 3, 3, 10, -1, 0, 7, -9, 1, 3, 2, 999, -999, 50, -50];
 const rating = [-0.5, 2.25, 0, 2.25, -2.5, 1, 0, 8.5, 0.75, -1, 3, 5, -999, 999, 8.5, 0];
 const performanceScore = [0, -7.75, 11.5, 11.5, -0.125, 2, 0, 3, -3, 6, 2, 1, 1000, -1000, 400, -400];
 const scores = { weight, rating, performanceScore };
+const publicationDate = (ordinal: number) => new Date(Date.UTC(2026, 0, 1 + ((ordinal * 3) % 7)));
 type ScoreName = keyof typeof scores;
 type Fixture = { id: string; index: number; category: 'ALY'; ordinal: number; published: boolean };
 
@@ -48,6 +49,7 @@ before(async () => {
                 detection: 'Compare real SQL pages against a fully ordered fixture',
                 recommendations: 'Use SQL keyset comparisons before pagination',
                 exceptions: 'None',
+                createdAt: publicationDate(ordinal),
                 weight: value,
                 rating: rating[ordinal]!,
                 performanceScore: performanceScore[ordinal]!,
@@ -232,5 +234,31 @@ test('Consensus sort has stable ASC/DESC cursor pages, ties and unavailable evid
             listPublishedSignals({ ...input, sortBy: 'rating', cursor: first.nextCursor! }),
             /Cursor|cursor/,
         );
+    }
+});
+
+test('publication date sorts all signals before pagination independently of score disclosure', async () => {
+    for (const sortOrder of ['asc', 'desc'] as const) {
+        const expected = [...fixtures].sort((a, b) => {
+            const delta = publicationDate(a.ordinal).getTime() - publicationDate(b.ordinal).getTime();
+            return (sortOrder === 'asc' ? delta : -delta) || a.index - b.index || a.id.localeCompare(b.id);
+        }).map((fixture) => fixture.id);
+        const input = { setId, sortBy: 'publishedAt' as const, sortOrder, limit: 4 };
+        const pages: string[] = [];
+        const cursors: string[] = [];
+        for (let page = 1; page <= 4; page++) {
+            const result = await listPublishedSignals({ ...input, page });
+            assert.equal(result.totalCount, fixtures.length);
+            pages.push(...result.signals.map((signal) => signal.id));
+        }
+        let cursor: string | undefined;
+        do {
+            const page = await listPublishedSignals({ ...input, ...(cursor ? { cursor } : {}) });
+            cursors.push(...page.signals.map((signal) => signal.id));
+            cursor = page.nextCursor ?? undefined;
+        } while (cursor);
+        assert.deepEqual(pages, expected);
+        assert.deepEqual(cursors, expected);
+        assert.equal(new Set(cursors).size, fixtures.length);
     }
 });

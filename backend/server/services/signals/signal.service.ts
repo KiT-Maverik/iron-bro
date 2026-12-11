@@ -58,6 +58,12 @@ export async function listPublishedSignals(
     AND ${SignalSetMembers_Table.setId} = ${input.setId}::uuid
   )`);
 
+    // Signals enter the public catalog on insertion. Initial revision backfills
+    // use migration time, so createdAt is the original catalog publication date.
+    const byPublicationDate = input.sortBy === 'publishedAt';
+    // Use the same numeric sort key for SQL ordering and cursor comparisons.
+    // Epoch microseconds preserve PostgreSQL precision for contemporary dates.
+    const publicationKey = sql<number>`(extract(epoch from ${Signals_Table.createdAt}) * 1000000)::double precision`;
     const scoreColumn =
         input.sortBy === 'weight'
             ? Signals_Table.weight
@@ -88,10 +94,12 @@ export async function listPublishedSignals(
     // NULL Consensus is unavailable evidence, not 0% agreement. Rank it after
     // observed values, like privacy-suppressed scores, in both sort directions.
     const scored = input.sortBy ? sql`(${published} AND ${scoreColumn} IS NOT NULL)` : sql`FALSE`;
-    const rank = input.sortBy ? sql<number>`CASE WHEN ${scored} THEN 0 ELSE 1 END` : sql<number>`0`;
-    const score = input.sortBy
-        ? sql<number | null>`CASE WHEN ${scored} THEN ${scoreColumn} ELSE NULL END`
-        : sql<number | null>`NULL::double precision`;
+    const rank = input.sortBy && !byPublicationDate ? sql<number>`CASE WHEN ${scored} THEN 0 ELSE 1 END` : sql<number>`0`;
+    const score = byPublicationDate
+        ? publicationKey
+        : input.sortBy
+          ? sql<number | null>`CASE WHEN ${scored} THEN ${scoreColumn} ELSE NULL END`
+          : sql<number | null>`NULL::double precision`;
     const tieAfter = (after: { category: string; index: number; id: string }) =>
         sql`(${Signals_Table.category}, ${Signals_Table.index}, ${Signals_Table.id})
             > (${after.category}::signal_primary_category, ${after.index}, ${after.id}::uuid)`;
@@ -138,7 +146,9 @@ export async function listPublishedSignals(
                 .select({
                     ...signalSummaryProjection,
                     sortRank: rank,
-                    sortScore: score,
+                    sortScore: score.mapWith({
+                        mapFromDriverValue: (value: unknown) => (value === null ? null : Number(value)),
+                    }),
                     publicServed,
                     scoreWeight: Signals_Table.weight,
                     scoreRating: Signals_Table.rating,
