@@ -51,12 +51,12 @@ CREATE TABLE IF NOT EXISTS reward_coupon_code_redemptions (
 );
 CREATE INDEX IF NOT EXISTS reward_coupon_code_redemptions_code_owner_idx ON reward_coupon_code_redemptions(coupon_code_id,meatbag_id);
 CREATE UNIQUE INDEX IF NOT EXISTS reward_coupon_code_redemptions_coupon_uq ON reward_coupon_code_redemptions(coupon_id);
-INSERT INTO reward_tasks (slug,title,description,cooldown_seconds) VALUES
- ('connect-linkedin','Connect with the founder on LinkedIn','Connect with the Iron Bro founder on LinkedIn and request a coupon.',NULL),
- ('follow-ironbro-x','Follow Iron Bro on X','Follow the official Iron Bro account on X.',NULL),
- ('share-linkedin','Share Iron Bro on LinkedIn','Share an original post about Iron Bro on LinkedIn, disclosing the reward.',604800),
- ('share-x','Share Iron Bro on X','Share an original post about Iron Bro on X, disclosing the reward.',604800),
- ('join-moltbook','Join Iron Bro Family on Moltbook','Ask your AI agent to join the Iron Bro Family community on Moltbook.',NULL)
+INSERT INTO reward_tasks (slug,title,description,cooldown_seconds,action_url) VALUES
+ ('connect-linkedin','Connect with the founder on LinkedIn','Connect with the Iron Bro founder on LinkedIn and request a coupon.',NULL,'https://www.linkedin.com/in/orlovn/'),
+ ('follow-ironbro-x','Follow Iron Bro on X','Follow the official Iron Bro account on X.',NULL,NULL),
+ ('share-linkedin','Share Iron Bro on LinkedIn','Share an original post about Iron Bro on LinkedIn, disclosing the reward.',604800,NULL),
+ ('share-x','Share Iron Bro on X','Share an original post about Iron Bro on X, disclosing the reward.',604800,NULL),
+ ('join-moltbook','Join Iron Bro Family on Moltbook','Ask your AI agent to join the Iron Bro Family community on Moltbook.',NULL,'https://www.moltbook.com/m/ironbrofamily')
 ON CONFLICT (slug) DO NOTHING;
 COMMIT;
 -- New scope is only used by fresh superuser step-ups after migration has committed.
