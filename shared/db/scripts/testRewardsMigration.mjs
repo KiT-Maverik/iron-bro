@@ -76,6 +76,13 @@ test('forward migration preserves existing owners and seeds five idempotent task
         const preserved = await client.query('SELECT count(*)::int AS n FROM reward_coupons');
         assert.equal(preserved.rows[0].n, 1);
         assert.ok(couponId);
+        const codeHash = 'a'.repeat(64);
+        await client.query(
+            "INSERT INTO reward_coupon_codes (code_hash,description,reward_type) VALUES ($1,'Check lifetime count','restore_high_ground')",
+            [codeHash],
+        );
+        const code = await client.query('SELECT redemptions_count FROM reward_coupon_codes WHERE code_hash = $1', [codeHash]);
+        assert.equal(code.rows[0].redemptions_count, 0);
     });
 });
 

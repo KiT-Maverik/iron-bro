@@ -79,6 +79,8 @@ export const RewardCouponCodes_Table = pgTable(
         codeHash: text('code_hash').notNull(),
         description: text('description').notNull(),
         rewardType: text('reward_type', { enum: ['restore_high_ground'] }).notNull(),
+        /** Monotonic lifetime usage; account deletion cannot refill a campaign. */
+        redemptionsCount: integer('redemptions_count').notNull().default(0),
         maxRedemptions: integer('max_redemptions'),
         maxPerOwner: integer('max_per_owner'),
         startsAt: timestamp('starts_at', { withTimezone: true }),
@@ -90,6 +92,7 @@ export const RewardCouponCodes_Table = pgTable(
         uniqueIndex('reward_coupon_codes_hash_uq').on(t.codeHash),
         check('reward_coupon_codes_hash_valid', sql`${t.codeHash} ~ '^[a-f0-9]{64}$'`),
         check('reward_coupon_codes_reward_valid', sql`${t.rewardType} = 'restore_high_ground'`),
+        check('reward_coupon_codes_count_valid', sql`${t.redemptionsCount} >= 0`),
         check(
             'reward_coupon_codes_limits_valid',
             sql`(${t.maxRedemptions} IS NULL OR ${t.maxRedemptions} > 0) AND (${t.maxPerOwner} IS NULL OR ${t.maxPerOwner} > 0)`,

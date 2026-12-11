@@ -35,11 +35,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS reward_coupons_completion_uq ON reward_coupons
 CREATE TABLE IF NOT EXISTS reward_coupon_codes (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code_hash text NOT NULL,
     description text NOT NULL, reward_type text NOT NULL,
+    redemptions_count integer NOT NULL DEFAULT 0,
     max_redemptions integer, max_per_owner integer,
     starts_at timestamptz, expires_at timestamptz, active boolean NOT NULL DEFAULT true,
     created_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT reward_coupon_codes_hash_valid CHECK (code_hash ~ '^[a-f0-9]{64}$'),
     CONSTRAINT reward_coupon_codes_reward_valid CHECK (reward_type = 'restore_high_ground'),
+    CONSTRAINT reward_coupon_codes_count_valid CHECK (redemptions_count >= 0),
     CONSTRAINT reward_coupon_codes_limits_valid CHECK ((max_redemptions IS NULL OR max_redemptions > 0) AND (max_per_owner IS NULL OR max_per_owner > 0)),
     CONSTRAINT reward_coupon_codes_dates_valid CHECK (starts_at IS NULL OR expires_at IS NULL OR expires_at > starts_at)
 );
@@ -53,6 +55,25 @@ CREATE TABLE IF NOT EXISTS reward_coupon_code_redemptions (
 );
 CREATE INDEX IF NOT EXISTS reward_coupon_code_redemptions_code_owner_idx ON reward_coupon_code_redemptions(coupon_code_id,meatbag_id);
 CREATE UNIQUE INDEX IF NOT EXISTS reward_coupon_code_redemptions_coupon_uq ON reward_coupon_code_redemptions(coupon_id);
+-- Upgrade installations that applied an earlier version; never decrease lifetime usage.
+ALTER TABLE reward_coupon_codes ADD COLUMN IF NOT EXISTS redemptions_count integer NOT NULL DEFAULT 0;
+UPDATE reward_coupon_codes c
+SET redemptions_count = GREATEST(c.redemptions_count, (
+    SELECT count(*)::integer FROM reward_coupon_code_redemptions r WHERE r.coupon_code_id = c.id
+))
+WHERE c.redemptions_count < (
+    SELECT count(*)::integer FROM reward_coupon_code_redemptions r WHERE r.coupon_code_id = c.id
+);
+DO $ BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = 'reward_coupon_codes'::regclass
+          AND conname = 'reward_coupon_codes_count_valid'
+    ) THEN
+        ALTER TABLE reward_coupon_codes
+        ADD CONSTRAINT reward_coupon_codes_count_valid CHECK (redemptions_count >= 0);
+    END IF;
+END $;
 INSERT INTO reward_tasks (slug,title,description,cooldown_seconds,action_url) VALUES
  ('connect-linkedin','Connect with the founder on LinkedIn','Connect with the Iron Bro founder on LinkedIn and request a coupon.',NULL,'https://www.linkedin.com/in/orlovn/'),
  ('follow-ironbro-x','Follow Iron Bro on X','Follow the official Iron Bro account on X.',NULL,NULL),

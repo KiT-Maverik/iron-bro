@@ -127,6 +127,14 @@ test('single-use code limits withstand parallel redemptions and never leak code 
     assert.ok(listing.codes.some((row) => row.description === 'test-' + prefix && row.uses === 2));
     assert.ok(!JSON.stringify(listing).includes(code));
     assert.ok(!JSON.stringify(listing).includes(digest(code)));
+    const usedCampaign = listing.codes.find((row) => row.description === 'test-' + prefix)!;
+    // Simulate privacy deletion: removing all personal redemption rows must not reset
+    // a campaign's global consumption cap.
+    await db.delete(RewardCouponCodeRedemptions_Table)
+        .where(eq(RewardCouponCodeRedemptions_Table.couponCodeId, usedCampaign.id));
+    await assert.rejects(redeemRewardCode(other, code), fails('CODE_EXHAUSTED'));
+    const afterPrivacyErase = await listRewardsForAdmin(admin);
+    assert.equal(afterPrivacyErase.codes.find((row) => row.id === usedCampaign.id)?.uses, 2);
 });
 
 test('claims remove only the actual current restriction and consume exactly one owned coupon', async () => {

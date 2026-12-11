@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, asc, count, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import {
     ContributionRestrictions_Table,
     Ironbros_Table,
@@ -163,11 +163,8 @@ export async function redeemRewardCode(owner: string, rawCode: string) {
             (record.expiresAt && record.expiresAt <= now)
         )
             throw invalid('INVALID_CODE', 'Invalid or expired coupon code', 400);
-        const [totals] = await tx
-            .select({ count: count() })
-            .from(RewardCouponCodeRedemptions_Table)
-            .where(eq(RewardCouponCodeRedemptions_Table.couponCodeId, record.id));
-        if (record.maxRedemptions !== null && totals.count >= record.maxRedemptions)
+        // Lifetime counter never decreases when a Meatbag erases its redemption history.
+        if (record.maxRedemptions !== null && record.redemptionsCount >= record.maxRedemptions)
             throw invalid('CODE_EXHAUSTED', 'Coupon code has reached its redemption limit');
         const [personal] = await tx
             .select({ count: count() })
@@ -187,6 +184,10 @@ export async function redeemRewardCode(owner: string, rawCode: string) {
             meatbagId: owner,
             couponId: coupon.id,
         });
+        // The campaign row remains locked until commit, covering concurrent instances.
+        await tx.update(RewardCouponCodes_Table)
+            .set({ redemptionsCount: sql`${RewardCouponCodes_Table.redemptionsCount} + 1` })
+            .where(eq(RewardCouponCodes_Table.id, record.id));
         return { couponId: coupon.id };
     });
 }
@@ -238,7 +239,7 @@ export async function claimHighGroundCoupon(owner: string, couponId: string) {
 
 export async function listRewardsForAdmin(admin: string) {
     requireRewardsAdmin(admin);
-    const [submissions, codeRows, redemptions] = await Promise.all([
+    const [submissions, codeRows] = await Promise.all([
         db
             .select({
                 id: TaskCompletions_Table.id,
@@ -259,6 +260,7 @@ export async function listRewardsForAdmin(admin: string) {
                 description: RewardCouponCodes_Table.description,
                 rewardType: RewardCouponCodes_Table.rewardType,
                 active: RewardCouponCodes_Table.active,
+                uses: RewardCouponCodes_Table.redemptionsCount,
                 maxRedemptions: RewardCouponCodes_Table.maxRedemptions,
                 maxPerOwner: RewardCouponCodes_Table.maxPerOwner,
                 expiresAt: RewardCouponCodes_Table.expiresAt,
@@ -266,16 +268,10 @@ export async function listRewardsForAdmin(admin: string) {
             .from(RewardCouponCodes_Table)
             .orderBy(desc(RewardCouponCodes_Table.createdAt))
             .limit(100),
-        db.select({
-            codeId: RewardCouponCodeRedemptions_Table.couponCodeId,
-            uses: count(),
-        }).from(RewardCouponCodeRedemptions_Table).groupBy(RewardCouponCodeRedemptions_Table.couponCodeId),
     ]);
-    const counts = new Map<string, number>();
-    redemptions.forEach((r) => counts.set(r.codeId, r.uses));
     return {
         submissions: submissions.map((s) => ({ ...s, submittedAt: s.submittedAt.toISOString() })),
-        codes: codeRows.map((c) => ({ ...c, expiresAt: iso(c.expiresAt), uses: counts.get(c.id) ?? 0 })),
+        codes: codeRows.map((c) => ({ ...c, expiresAt: iso(c.expiresAt) })),
     };
 }
 
