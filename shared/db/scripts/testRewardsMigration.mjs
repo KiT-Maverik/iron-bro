@@ -27,6 +27,16 @@ async function withExistingDatabase(run) {
     }
 }
 
+test('fresh database initialization includes task seeding after ownership setup', async () => {
+    const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+    const script = manifest.scripts['db:init:fresh'];
+    const owner = script.indexOf('scripts/migrateIronbroOwnership.sql');
+    const rewards = script.indexOf('scripts/migrateRewards.sql');
+    const verify = script.indexOf('npm run db:verify');
+    assert.ok(owner >= 0 && rewards > owner && verify > rewards,
+        'A new database must seed reward tasks before verifying readiness');
+});
+
 test('forward migration preserves existing owners and seeds five idempotent tasks', async () => {
     await withExistingDatabase(async (client) => {
         const ownerId = randomUUID();
