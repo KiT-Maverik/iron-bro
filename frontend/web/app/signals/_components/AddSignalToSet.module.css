@@ -77,3 +77,9 @@
 .menu a {
     color: #c2fa89;
 }
+
+.menu .createSet {
+    border-top: 1px solid #37463e;
+    border-radius: 0;
+    color: #c2fa89;
+}
