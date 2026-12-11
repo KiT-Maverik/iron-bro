@@ -9,11 +9,6 @@ import { reviewWebFetch, parseReviewWebResponse } from './_lib/api';
 const idSchema = z.uuid();
 const text = (data: FormData, name: string): string => String(data.get(name) ?? '').trim();
 const optional = (value: string) => value || undefined;
-const commaValues = (value: string): string[] =>
-    value
-        .split(',')
-        .map((x) => x.trim())
-        .filter(Boolean);
 const getId = (data: FormData, key: string) => idSchema.safeParse(text(data, key)).data;
 const requireOrigin = (id: string | undefined, path: string) => {
     if (!id) redirect(`${path}?error=invalid`);
@@ -109,7 +104,7 @@ export async function saveReviewProfile(form: FormData): Promise<void> {
         else if (values.length)
             projectContext[facet] = values;
     }
-    const styles = commaValues(text(form, 'architectureStyles'));
+    const styles = form.getAll('architectureStyles').map((value) => String(value).trim()).filter(Boolean);
     const categories = form.getAll('categories').map(String);
     const areas = form.getAll('areas').map(String);
     const setIds = form.getAll('setIds').map(String);

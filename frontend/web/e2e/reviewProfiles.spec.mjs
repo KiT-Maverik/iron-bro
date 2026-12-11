@@ -305,6 +305,83 @@ test('legacy selections above five remain readable and can be reduced without da
     expect(saved.config.projectContext.frameworks).toHaveLength(5);
 });
 
+test('architecture styles use the same inline chip picker, enforce five and persist exact FormData values', { tag: '@smoke' }, async ({ page, request }) => {
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    await form.getByRole('textbox', { name: 'Profile name' }).fill('Architecture review');
+    const input = form.getByRole('searchbox', { name: 'Search architecture styles' });
+    const field = form.getByTestId('review-profile-control-architectureStyles').locator('..');
+    await expect(input).toBeVisible();
+    await expect(field.getByText('0 / 5', { exact: true })).toBeVisible();
+    await expect(form.getByText(/comma-separated|Press Enter or move focus away/i)).toHaveCount(0);
+
+    // Local architectural suggestions need no technology API and support
+    // both known entries and user-authored architectural styles.
+    await input.fill('micro');
+    await expect(form.getByTestId('review-profile-option-architectureStyles-microservices')).toBeVisible();
+    await input.press('Enter');
+    // Search must remain usable after the first chip is committed.
+    await input.fill('hexagonal');
+    await input.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="architectureStyles"]')).toHaveCount(2);
+    await expect(field.getByText('2 / 5', { exact: true })).toBeVisible();
+
+    await input.fill('my-custom-style');
+    await input.press('Enter');
+    await input.fill('another-style');
+    await input.press('Enter');
+    await input.fill('last-style');
+    await input.press('Enter');
+    await expect(field.getByText('5 / 5', { exact: true })).toBeVisible();
+    await input.fill('sixth-style');
+    await input.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="architectureStyles"]')).toHaveCount(5);
+
+    // Architecture supports agnostic as an exclusive choice, but not withheld.
+    await input.fill('agnostic');
+    await input.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="architectureStyles"][value="agnostic"]')).toHaveCount(1);
+    await expect(form.locator('input[type="hidden"][name="architectureStyles"]')).toHaveCount(1);
+    await input.fill('WITHHELD');
+    await input.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="architectureStyles"]')).toHaveCount(1);
+    await expect(field.getByText('1 / 5', { exact: true })).toBeVisible();
+
+    await input.fill('event-driven');
+    await input.press('Enter');
+    await expect(form.locator('input[type="hidden"][name="architectureStyles"][value="event-driven"]')).toHaveCount(1);
+    await form.getByRole('button', { name: 'Create profile' }).click();
+    await expect(page).toHaveURL(/\/reviews\/profiles$/);
+    const [saved] = (await state(request)).saveCalls;
+    expect(saved.config.architectureStyles).toEqual(['event-driven']);
+});
+
+test('sampling defaults use the shared single-choice radio dropdown and persist mode and batch size', { tag: '@smoke' }, async ({ page, request }) => {
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    await form.getByRole('textbox', { name: 'Profile name' }).fill('Sampling configuration');
+    const sampling = form.getByRole('region', { name: 'Signal sampling' });
+    const strategy = sampling.getByRole('button', { name: 'Default sampling strategy' });
+    const batch = sampling.getByRole('button', { name: 'Default batch size' });
+    await expect(sampling.getByRole('combobox')).toHaveCount(0);
+    await expect(sampling.locator('input[type="hidden"][name="defaultMode"]')).toHaveValue('');
+    await expect(sampling.locator('input[type="hidden"][name="defaultBatchSize"]')).toHaveValue('10');
+    await strategy.click();
+    await expect(sampling.getByRole('radiogroup', { name: 'Default sampling strategy' })).toBeVisible();
+    await sampling.getByTestId('review-profile-option-defaultMode-regression').click();
+    await expect(strategy).toHaveAttribute('aria-expanded', 'false');
+    await expect(sampling.locator('input[type="hidden"][name="defaultMode"]')).toHaveValue('regression');
+    await batch.click();
+    await sampling.getByTestId('review-profile-option-defaultBatchSize-30').click();
+    await expect(batch).toHaveAttribute('aria-expanded', 'false');
+    await expect(sampling.locator('input[type="hidden"][name="defaultBatchSize"]')).toHaveValue('30');
+    await form.getByRole('button', { name: 'Create profile' }).click();
+    await expect(page).toHaveURL(/\/reviews\/profiles$/);
+    const [saved] = (await state(request)).saveCalls;
+    expect(saved.config.defaultMode).toBe('regression');
+    expect(saved.config.defaultBatchSize).toBe(30);
+});
+
 test('technology creatable multiselect searches the catalog, canonicalizes, and saves custom chips', { tag: '@smoke' }, async ({ page, request }) => {
     await page.goto('/reviews/profiles/create');
     const form = page.locator('form#create-review-profile-form');

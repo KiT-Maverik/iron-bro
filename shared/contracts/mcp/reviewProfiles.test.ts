@@ -102,6 +102,12 @@ test('one five-choice threshold governs categories, areas, Signal Sets and every
         assert.equal(ReadReviewProfileConfig_Schema.safeParse(invalid).success, true,
             'Previous saved choices remain readable: ' + key);
     }
+    const architectureAtLimit = { architectureStyles: Array.from({ length: MULTI_SELECT_FILTER_THRESHOLD }, (_, i) => 'style-' + i) };
+    const architectureTooMany = { architectureStyles: [...architectureAtLimit.architectureStyles, 'style-5'] };
+    assert.equal(ReviewProfileConfig_Schema.safeParse(architectureAtLimit).success, true);
+    assert.equal(ReviewProfileConfig_Schema.safeParse(architectureTooMany).success, false);
+    assert.equal(SaveReviewProfile_Input_Schema.safeParse({ name: 'Limits', config: architectureTooMany }).success, false);
+    assert.equal(ReadReviewProfileConfig_Schema.safeParse(architectureTooMany).success, true);
     const previousTechnology = { projectContext: { frameworks: Array.from({ length: 6 }, (_, i) => 'framework-' + i) } };
     assert.equal(ReviewProfileConfig_Schema.safeParse(previousTechnology).success, false);
     assert.equal(ReadReviewProfileConfig_Schema.safeParse(previousTechnology).success, true);

@@ -6,7 +6,6 @@ import { GetReviewProfiles_Output_Schema, MULTI_SELECT_FILTER_THRESHOLD } from '
 import { categoryLabel, areaLabel } from '../../signals/_utils/categoryLabel';
 import { saveReviewProfile } from '../actions';
 import { Button } from '../../_components/Button';
-import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import { ReviewProfileTextField, type ProfileTextFieldName } from './ReviewProfileTextField';
 import { ReviewProfileMultiSelect } from './ReviewProfileMultiSelect';
 import type { ReviewProfileSetOption } from '@iron-bro/contracts/api';
@@ -37,8 +36,6 @@ export function ReviewProfileForm({
     setOptionsAvailable?: boolean;
 }) {
     const config = selected?.config;
-    const arrayText = (v: string[] | 'withheld' | undefined) =>
-        typeof v === 'string' ? v : (v ?? []).join(', ');
     return (
         <>
             {selected && <h2 className={styles.reviewProfileEditTitle}>Edit Review Profile</h2>}
@@ -99,16 +96,21 @@ export function ReviewProfileForm({
                                 description: set.source === 'private' ? 'Your private set' : 'Curated public set',
                             }))}
                         />
-                        <label className={styles.field}>
-                            <FieldLabelHeader label="Architecture styles (comma-separated)" />
-                            <input name="architectureStyles" defaultValue={arrayText(config?.architectureStyles)} />
-                        </label>
+                        <ReviewProfileMultiSelect
+                            key={`architectureStyles-${selected?.id ?? 'new'}`}
+                            name="architectureStyles"
+                            label="Architecture styles"
+                            mode="async-creatable"
+                            options={signalConstraints.architectureStyles.items.suggestedValues.map((style) => ({
+                                value: style,
+                                label: style,
+                            }))}
+                            maxSelected={MULTI_SELECT_FILTER_THRESHOLD}
+                            initialValues={config?.architectureStyles}
+                            placeholder="Any architecture style"
+                        />
                         <section className={styles.reviewProfileSection} aria-labelledby="technology-context-heading">
                             <h2 id="technology-context-heading">Technology context</h2>
-                            <p className={styles.hint}>
-                                Search existing technologies or enter your own. Press Enter or move focus away to add a chip.
-                                Use <code>withheld</code> alone to omit a facet; an empty facet means no saved default.
-                            </p>
                             <div className={styles.reviewProfileFields}>
                                 {facets.map(({ key, label }) => (
                                     <ReviewProfileMultiSelect
@@ -127,27 +129,30 @@ export function ReviewProfileForm({
                         <section className={styles.reviewProfileSection} aria-labelledby="signal-sampling-heading">
                             <h2 id="signal-sampling-heading">Signal sampling</h2>
                             <div className={`${styles.reviewProfileFields} ${styles.reviewProfileSamplingFields}`}>
-                                <label className={styles.field}>
-                                    <FieldLabelHeader label="Default sampling strategy" />
-                                    <select name="defaultMode" defaultValue={config?.defaultMode ?? ''}>
-                                        <option value="">Unspecified</option>
-                                        {['random', 'balanced', 'unexplored', 'regression'].map((mode) => (
-                                            <option value={mode} key={mode}>
-                                                {mode}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </label>
-                                <label className={styles.field}>
-                                    <FieldLabelHeader label="Default batch size" />
-                                    <select name="defaultBatchSize" defaultValue={config?.defaultBatchSize ?? defaultReviewBatchSize}>
-                                        {reviewBatchSizes.map((size) => (
-                                            <option key={size} value={size}>
-                                                {size} signals
-                                            </option>
-                                        ))}
-                                    </select>
-                                </label>
+                                <ReviewProfileMultiSelect
+                                    key={`defaultMode-${selected?.id ?? 'new'}`}
+                                    name="defaultMode"
+                                    label="Default sampling strategy"
+                                    selectionMode="single"
+                                    initialValues={[config?.defaultMode ?? '']}
+                                    placeholder="Unspecified"
+                                    options={[
+                                        { value: '', label: 'Unspecified' },
+                                        ...(['random', 'balanced', 'unexplored', 'regression'] as const)
+                                            .map((mode) => ({ value: mode, label: mode })),
+                                    ]}
+                                />
+                                <ReviewProfileMultiSelect
+                                    key={`defaultBatchSize-${selected?.id ?? 'new'}`}
+                                    name="defaultBatchSize"
+                                    label="Default batch size"
+                                    selectionMode="single"
+                                    initialValues={[String(config?.defaultBatchSize ?? defaultReviewBatchSize)]}
+                                    options={reviewBatchSizes.map((size) => ({
+                                        value: String(size),
+                                        label: `${size} signals`,
+                                    }))}
+                                />
                             </div>
                         </section>
                         {selected && (

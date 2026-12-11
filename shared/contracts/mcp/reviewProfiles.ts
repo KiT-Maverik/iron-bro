@@ -62,7 +62,7 @@ export const ReviewProfileConfig_Schema = z
             .describe('Public curated or owned private signal set UUIDs (OR). Empty or omitted means any set.'),
         architectureStyles: z
             .array(z.string().trim().min(1).max(128))
-            .max(16)
+            .max(MULTI_SELECT_FILTER_THRESHOLD)
             .optional()
             .describe('Default architecture styles; inline arrays XOR-toggle values.'),
         projectContext: ReviewProfileProjectContext_Schema.optional().describe(
@@ -85,6 +85,7 @@ export const ReadReviewProfileConfig_Schema = ReviewProfileConfig_Schema.safeExt
     categories: z.array(z.enum(signalConstraints.category.enum)).max(signalConstraints.category.enum.length).optional(),
     areas: z.array(z.enum(signalConstraints.areas.items.enum)).max(signalConstraints.areas.items.enum.length).optional(),
     setIds: z.array(z.uuid()).max(LEGACY_PROFILE_SET_LIMIT).optional(),
+    architectureStyles: z.array(z.string().trim().min(1).max(128)).max(16).optional(),
     projectContext: ReadReviewProfileProjectContext_Schema.optional(),
 });
 

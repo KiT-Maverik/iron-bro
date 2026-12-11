@@ -11,7 +11,8 @@ import type { MultiSelectOption } from './ReviewProfileStaticMultiSelect';
 type Lookup = { query: string; options: MultiSelectOption[]; error: boolean };
 
 const normalized = (value: string) => value.trim().toLowerCase();
-const exclusive = (value: string) => ['withheld', 'agnostic'].includes(normalized(value));
+const exclusive = (value: string, supportsWithheld: boolean) =>
+    normalized(value) === 'agnostic' || (supportsWithheld && normalized(value) === 'withheld');
 
 /**
  * Reusable searchable multiselect. The default static mode retains existing
@@ -67,11 +68,11 @@ export function ReviewProfileTechnologyMultiSelect({
     const currentLookup = lookup.query === needle;
     const remote = creatable && needle.length >= 3 && currentLookup ? lookup.options : [];
     const reserved: MultiSelectOption[] = creatable
-        ? [{ value: 'withheld', label: 'Withheld (do not disclose)' },
-            ...(facet === 'languages' || facet === 'frameworks'
+        ? [...(facet ? [{ value: 'withheld', label: 'Withheld (do not disclose)' }] : []),
+            ...(facet === 'languages' || facet === 'frameworks' || name === 'architectureStyles'
                 ? [{ value: 'agnostic', label: 'Agnostic' }] : [])]
         : [];
-    const available = creatable ? [...reserved, ...remote] : [...options];
+    const available = creatable ? [...reserved, ...options, ...remote] : [...options];
     const uniqueOptions = available.filter((option, index, all) =>
         all.findIndex((item) => normalized(item.value) === normalized(option.value)) === index,
     );
@@ -79,7 +80,7 @@ export function ReviewProfileTechnologyMultiSelect({
         (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(needle),
     );
     const validText = Boolean(search.trim()) && search.trim().length <= 128 &&
-        safeDisplayNamePattern.test(search.trim());
+        safeDisplayNamePattern.test(search.trim()) && (Boolean(facet) || needle !== 'withheld');
     // Use the latest received options and the DB's existing suggested spellings
     // for exact canonicalization even if Enter precedes the next HTTP response.
     const canonical = creatable && facet
@@ -89,7 +90,7 @@ export function ReviewProfileTechnologyMultiSelect({
         (creatable ? lookup.options.find((option) => normalized(option.value) === needle) : undefined) ??
         (canonical ? { value: canonical, label: canonical } : undefined);
     const existingMatch = selected.find((value) => normalized(value) === needle);
-    const canCreate = creatable && validText && !knownMatch && !existingMatch && (!atLimit || exclusive(search));
+    const canCreate = creatable && validText && !knownMatch && !existingMatch && (!atLimit || exclusive(search, Boolean(facet)));
 
     // Per-component bounded query cache, 300ms debounce and cancellation on
     // query changes, dropdown close or unmount. Old responses cannot replace new.
@@ -127,22 +128,23 @@ export function ReviewProfileTechnologyMultiSelect({
 
     const toggle = (value: string) => setSelected((previous) => {
         if (previous.includes(value)) return previous.filter((item) => item !== value);
-        if (maxSelected !== undefined && previous.length >= maxSelected && !(creatable && exclusive(value))) return previous;
+        if (maxSelected !== undefined && previous.length >= maxSelected && !(creatable && exclusive(value, Boolean(facet)))) return previous;
         if (!creatable) return [...previous, value];
-        if (exclusive(value)) return [value];
-        return [...previous.filter((item) => !exclusive(item)), value];
+        if (exclusive(value, Boolean(facet))) return [value];
+        return [...previous.filter((item) => !exclusive(item, Boolean(facet))), value];
     });
     const add = useCallback((input: string) => {
         const value = input.trim();
-        if (!value || value.length > 128 || !safeDisplayNamePattern.test(value)) return;
+        if (!value || value.length > 128 || !safeDisplayNamePattern.test(value) ||
+            (!facet && normalized(value) === 'withheld')) return;
         setSelected((previous) => {
             const duplicate = previous.find((item) => normalized(item) === normalized(value));
-            if (duplicate || (maxSelected !== undefined && previous.length >= maxSelected && !exclusive(value))) return previous;
-            if (exclusive(value)) return [normalized(value)];
-            return [...previous.filter((item) => !exclusive(item)), value];
+            if (duplicate || (maxSelected !== undefined && previous.length >= maxSelected && !exclusive(value, Boolean(facet)))) return previous;
+            if (exclusive(value, Boolean(facet))) return [normalized(value)];
+            return [...previous.filter((item) => !exclusive(item, Boolean(facet))), value];
         });
         setSearch('');
-    }, [maxSelected]);
+    }, [maxSelected, facet]);
     const canonicalMatch = knownMatch?.value;
     const commitSearch = useCallback(() => {
         if (!creatable || !search.trim()) return;
@@ -302,7 +304,7 @@ export function ReviewProfileTechnologyMultiSelect({
                             <label className={styles.reviewProfileMultiOption} key={option.value}
                                 data-testid={'review-profile-option-' + name + '-' + option.value}>
                                 <input type="checkbox" checked={selected.some((value) => normalized(value) === normalized(option.value))}
-                                    disabled={atLimit && !exclusive(option.value) && !selected.some((value) => normalized(value) === normalized(option.value))}
+                                    disabled={atLimit && !exclusive(option.value, Boolean(facet)) && !selected.some((value) => normalized(value) === normalized(option.value))}
                                     onChange={() => {
                                         const existing = selected.find((value) => normalized(value) === normalized(option.value));
                                         toggle(existing ?? option.value);
@@ -332,16 +334,16 @@ export function ReviewProfileTechnologyMultiSelect({
                                 Create &quot;{search.trim()}&quot;
                             </button>
                         )}
-                        {creatable && needle.length > 0 && needle.length < 3 &&
+                        {creatable && facet && needle.length > 0 && needle.length < 3 &&
                             <p className={styles.hint}>Type 3 characters for suggestions, or press Enter to add.</p>}
-                        {creatable && needle.length >= 3 && !currentLookup &&
+                        {creatable && facet && needle.length >= 3 && !currentLookup &&
                             <div className={styles.reviewProfileMultiSearching} role="status"
                                 aria-label="Searching technologies" aria-live="polite">
                                 <Loader size={28} aria-hidden="true" />
                             </div>}
-                        {creatable && needle.length >= 3 && currentLookup && lookup.error &&
+                        {creatable && facet && needle.length >= 3 && currentLookup && lookup.error &&
                             <p className={styles.hint} role="status">Suggestions unavailable. You can still add your value.</p>}
-                        {!visible.length && !canCreate && (!creatable || (needle.length >= 3 && currentLookup)) &&
+                        {!visible.length && !canCreate && (!creatable || !facet || (needle.length >= 3 && currentLookup)) &&
                             <p className={styles.hint}>No matching options</p>}
                     </div>
                     {creatable && (
