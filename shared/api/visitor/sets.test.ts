@@ -133,3 +133,18 @@ test('public set sorting serializes both direction and filters, never authentica
     }
     assert.throws(() => listSignalSets(undefined, { sortBy: 'secret' as 'weight' }));
 });
+
+test('set directory client serializes multiple values and optional secondary facets', async () => {
+    const fake: typeof fetch = async (url) => {
+        const params = new URL(String(url)).searchParams;
+        assert.equal(params.get('category'), 'AIE,ARC');
+        assert.equal(params.get('languages'), 'python,typescript');
+        assert.equal(params.get('tools'), 'eslint,prettier');
+        assert.equal(params.getAll('tools').length, 1);
+        return Response.json({ sets: [], totalCount: 0 });
+    };
+    await listSignalSets(
+        { baseUrl: 'https://api.example.com', fetcher: fake },
+        { category: 'ARC,AIE', languages: 'typescript,python', tools: 'prettier,eslint' },
+    );
+});

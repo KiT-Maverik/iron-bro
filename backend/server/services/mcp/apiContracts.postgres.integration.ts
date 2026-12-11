@@ -12,7 +12,6 @@ import {
     WebMe_Output_Schema,
     WebReviewHistory_Output_Schema,
     WebReviewDetail_Output_Schema,
-    WebReviewComparison_Output_Schema,
     WebReviewSharing_Output_Schema,
     PublicReviewSummary_Output_Schema,
     ReviewCiResults_Output_Schema,
@@ -239,11 +238,12 @@ test('authenticated browser review/auth endpoints match shared contracts and pre
     assert.equal(amended.status, 200);
     assert.equal(WebReviewDetail_Output_Schema.parse(amended.body).review.name, 'Contract review');
 
-    const comparison = await supertest(app)
+    // Compare Reviews was removed from develop. The legacy path must not
+    // return review data: the dynamic /:id route rejects 'compare' as a UUID.
+    const removedComparison = await supertest(app)
         .get(`/api/web/reviews/compare?left=${reviewId}&right=${reviewId}`)
         .set('authorization', bearer);
-    assert.equal(comparison.status, 200);
-    assert.equal(WebReviewComparison_Output_Schema.parse(comparison.body).scoreDelta, null);
+    assert.equal(removedComparison.status, 400);
 
     const profiles = await supertest(app).get('/api/web/profiles').set('authorization', bearer);
     assert.equal(profiles.status, 200);

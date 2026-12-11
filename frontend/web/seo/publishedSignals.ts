@@ -1,5 +1,6 @@
 import { listSignals } from '@iron-bro/api/visitor';
-import { ListSignals_Input_Schema, PAGINATION_PAGE_SIZES } from '@iron-bro/contracts/api';
+import { PAGINATION_PAGE_SIZES } from '@iron-bro/contracts/api';
+import { signalConstraints } from '@iron-bro/db/safe';
 
 const PAGE_LIMIT = Math.max(...PAGINATION_PAGE_SIZES);
 
@@ -9,7 +10,7 @@ const PAGE_LIMIT = Math.max(...PAGINATION_PAGE_SIZES);
  */
 export async function loadPublishedSignalSlugs(apiOrigin: string, fetcher: typeof fetch = fetch): Promise<string[]> {
     const slugs = new Set<string>();
-    const categories = ListSignals_Input_Schema.shape.category.unwrap().options;
+    const categories = signalConstraints.category.enum;
 
     await Promise.all(
         categories.map(async (category) => {
