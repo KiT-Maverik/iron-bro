@@ -41,7 +41,7 @@
     opacity: 0;
 }
 
-.iconButton:is(:hover, :focus-visible):not(:disabled):not([aria-disabled='true']) .defaultIcon:has(+ .hoverIcon) {
+.iconButton:is(:hover, :focus-visible):not(:disabled):not([aria-disabled='true']) .defaultIcon.hasHoverIcon {
     opacity: 0;
 }
 
