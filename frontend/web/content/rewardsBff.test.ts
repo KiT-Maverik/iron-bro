@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NextRequest } from 'next/server';
-import { OWNER_COOKIE } from '../app/api/auth/_lib/session';
 import { readRewards, mutateRewards } from '../app/api/account/rewards/_lib/handler';
 
 const origin = 'https://ironbro.dev';
@@ -11,7 +10,8 @@ const requestKey = '86ef86cf-d251-4b2a-98dc-073e4ba8f272';
 const never = async (): Promise<Response> => {
     throw new Error('Backend must not be called');
 };
-const cookie = OWNER_COOKIE + '=' + owner;
+const ownerCookie = 'ironbro_meatbag_session';
+const cookie = ownerCookie + '=' + owner;
 
 function read(admin = false, validCookie = true) {
     return new NextRequest(origin + '/api/account/rewards' + (admin ? '/admin' : ''), {
@@ -33,16 +33,16 @@ function form(action: string, fields: Record<string, string>, options: {
 }
 
 test('reward BFF forbids agent/anonymous reads, invalid actions and cross-origin mutations', async () => {
-    assert.equal((await readRewards(read(false, false), false, never)).status, 401);
+    assert.equal((await readRewards(read(false, false), false, { ownerCookie, backend: never })).status, 401);
     assert.equal((await mutateRewards(form('submit', { taskId: id, proof: 'https://example.test' }, {
         origin: 'https://attacker.example',
-    }), 'submit', false, never)).status, 403);
+    }), 'submit', false, { ownerCookie, backend: never })).status, 403);
     assert.equal((await mutateRewards(form('submit', { taskId: id, proof: 'https://example.test' }, {
         cookie: '',
-    }), 'submit', false, never)).status, 401);
-    assert.equal((await mutateRewards(form('made-up', { taskId: id }), 'made-up', false, never)).status, 404);
-    assert.equal((await mutateRewards(form('issue', { meatbagId: id, requestKey }), 'issue', false, never)).status, 404);
-    assert.equal((await mutateRewards(form('submit', { taskId: id, proof: 'valid' }), 'submit', true, never)).status, 404);
+    }), 'submit', false, { ownerCookie, backend: never })).status, 401);
+    assert.equal((await mutateRewards(form('made-up', { taskId: id }), 'made-up', false, { ownerCookie, backend: never })).status, 404);
+    assert.equal((await mutateRewards(form('issue', { meatbagId: id, requestKey }), 'issue', false, { ownerCookie, backend: never })).status, 404);
+    assert.equal((await mutateRewards(form('submit', { taskId: id, proof: 'valid' }), 'submit', true, { ownerCookie, backend: never })).status, 404);
 });
 
 test('task submissions require meaningful social evidence and reject unknown or duplicate fields', async () => {
@@ -53,14 +53,14 @@ test('task submissions require meaningful social evidence and reject unknown or 
         { taskId: id, proof: 'valid', extra: 'unknown' },
     ];
     for (const invalid of invalidSubmissions) {
-        assert.equal((await mutateRewards(form('submit', invalid), 'submit', false, never)).status, 400);
+        assert.equal((await mutateRewards(form('submit', invalid), 'submit', false, { ownerCookie, backend: never })).status, 400);
     }
     const calls: unknown[] = [];
     const backend = async (path: string, body?: unknown, token?: string): Promise<Response> => {
         calls.push({ path, body, token });
         return Response.json({ submissionId: id, status: 'pending' });
     };
-    const response = await mutateRewards(form('submit', good), 'submit', false, backend);
+    const response = await mutateRewards(form('submit', good), 'submit', false, { ownerCookie, backend });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
     assert.deepEqual(calls, [{ path: '/api/web/owner/rewards/submit', body: {
@@ -69,24 +69,24 @@ test('task submissions require meaningful social evidence and reject unknown or 
 });
 
 test('coupon claiming validates IDs and only projects expected backend output', async () => {
-    assert.equal((await mutateRewards(form('claim', { couponId: 'invalid' }), 'claim', false, never)).status, 400);
+    assert.equal((await mutateRewards(form('claim', { couponId: 'invalid' }), 'claim', false, { ownerCookie, backend: never })).status, 400);
     const backend = async (): Promise<Response> => Response.json({ restored: true });
-    const response = await mutateRewards(form('claim', { couponId: id }), 'claim', false, backend);
+    const response = await mutateRewards(form('claim', { couponId: id }), 'claim', false, { ownerCookie, backend });
     assert.deepEqual(await response.json(), { restored: true });
     const leaky = async (): Promise<Response> => Response.json({ restored: true, internal: 'private' });
-    assert.equal((await mutateRewards(form('claim', { couponId: id }), 'claim', false, leaky)).status, 503);
+    assert.equal((await mutateRewards(form('claim', { couponId: id }), 'claim', false, { ownerCookie, backend: leaky })).status, 503);
 });
 
 test('admin grant needs its idempotency key; backend denial stays denied', async () => {
-    assert.equal((await mutateRewards(form('admin/issue', { meatbagId: id }), 'issue', true, never)).status, 400);
+    assert.equal((await mutateRewards(form('admin/issue', { meatbagId: id }), 'issue', true, { ownerCookie, backend: never })).status, 400);
     const deny = async (): Promise<Response> => Response.json({ code: 'OWNER_STEPUP_REQUIRED' }, { status: 403 });
-    assert.equal((await mutateRewards(form('admin/issue', { meatbagId: id, requestKey }), 'issue', true, deny)).status, 403);
+    assert.equal((await mutateRewards(form('admin/issue', { meatbagId: id, requestKey }), 'issue', true, { ownerCookie, backend: deny })).status, 403);
     const calls: unknown[] = [];
     const ok = async (path: string, body?: unknown): Promise<Response> => {
         calls.push({ path, body });
         return Response.json({ couponId: id });
     };
-    assert.equal((await mutateRewards(form('admin/issue', { meatbagId: id, requestKey }), 'issue', true, ok)).status, 200);
+    assert.equal((await mutateRewards(form('admin/issue', { meatbagId: id, requestKey }), 'issue', true, { ownerCookie, backend: ok })).status, 200);
     assert.deepEqual(calls, [{ path: '/api/web/owner/rewards/admin/issue', body: { meatbagId: id, requestKey } }]);
 });
 
@@ -94,12 +94,12 @@ test('admin audit is private and backend output schemas strip unexpected persona
     const backend = async (): Promise<Response> => Response.json({
         submissions: [], codes: [], redemptions: [], claims: [],
     });
-    const resp = await readRewards(read(true), true, backend);
+    const resp = await readRewards(read(true), true, { ownerCookie, backend });
     assert.equal(resp.status, 200);
     assert.deepEqual(await resp.json(), { submissions: [], codes: [], redemptions: [], claims: [] });
     assert.equal(resp.headers.get('cache-control'), 'private, no-store');
     const invalid = async (): Promise<Response> => Response.json({
         submissions: [], codes: [], redemptions: [], rawCodes: ['IB-SECRET'],
     });
-    assert.equal((await readRewards(read(true), true, invalid)).status, 503);
+    assert.equal((await readRewards(read(true), true, { ownerCookie, backend: invalid })).status, 503);
 });
