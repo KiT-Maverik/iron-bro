@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, asc, count, desc, eq, gte, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import {
     ContributionRestrictions_Table,
     Ironbros_Table,
@@ -53,7 +53,10 @@ export async function getRewardDashboard(owner: string) {
         db
             .select()
             .from(TaskCompletions_Table)
-            .where(eq(TaskCompletions_Table.meatbagId, owner))
+            .where(and(
+                eq(TaskCompletions_Table.meatbagId, owner),
+                inArray(TaskCompletions_Table.status, ['pending', 'approved']),
+            ))
             .orderBy(desc(TaskCompletions_Table.submittedAt)),
         db
             .select({
@@ -67,8 +70,14 @@ export async function getRewardDashboard(owner: string) {
             .limit(100),
     ]);
     const now = Date.now();
+    const historyByTask = new Map<string, typeof history>();
+    for (const completion of history) {
+        const entries = historyByTask.get(completion.taskId) ?? [];
+        entries.push(completion);
+        historyByTask.set(completion.taskId, entries);
+    }
     const visibleTasks = tasks.flatMap((task) => {
-        const own = history.filter((h) => h.taskId === task.id);
+        const own = historyByTask.get(task.id) ?? [];
         const eligibility = rewardTaskEligibility(task.cooldownSeconds, own, new Date(now));
         if (!eligibility.visible) return [];
         const pending = own.find((h) => h.status === 'pending');
@@ -119,7 +128,11 @@ export async function submitRewardTask(owner: string, taskId: string, proof: str
         const history = await tx
             .select()
             .from(TaskCompletions_Table)
-            .where(and(eq(TaskCompletions_Table.taskId, taskId), eq(TaskCompletions_Table.meatbagId, owner)))
+            .where(and(
+                eq(TaskCompletions_Table.taskId, taskId),
+                eq(TaskCompletions_Table.meatbagId, owner),
+                inArray(TaskCompletions_Table.status, ['pending', 'approved']),
+            ))
             .orderBy(desc(TaskCompletions_Table.submittedAt));
         const eligibility = rewardTaskEligibility(task.cooldownSeconds, history, new Date());
         if (!eligibility.available)
