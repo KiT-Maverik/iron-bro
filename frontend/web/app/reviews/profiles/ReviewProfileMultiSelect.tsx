@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { safeDisplayNamePattern, signalConstraints, type TechnologyFacetKey } from '@iron-bro/db/safe';
 import { ReviewProfileTechnologyOptions_Output_Schema } from '@iron-bro/contracts/api';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
@@ -124,7 +124,7 @@ export function ReviewProfileMultiSelect({
         if (exclusive(value)) return [value];
         return [...previous.filter((item) => !exclusive(item)), value];
     });
-    const add = (input: string) => {
+    const add = useCallback((input: string) => {
         const value = input.trim();
         if (!value || value.length > 128 || !safeDisplayNamePattern.test(value)) return;
         setSelected((previous) => {
@@ -134,11 +134,16 @@ export function ReviewProfileMultiSelect({
             return [...previous.filter((item) => !exclusive(item)), value];
         });
         setSearch('');
-    };
-    const commitSearch = () => {
+    }, [maxSelected]);
+    const canonicalMatch = knownMatch?.value;
+    const commitSearch = useCallback(() => {
         if (!creatable || !search.trim()) return;
-        add(knownMatch?.value ?? existingMatch ?? search);
-    };
+        add(canonicalMatch ?? existingMatch ?? search);
+    }, [creatable, search, canonicalMatch, existingMatch, add]);
+
+    useEffect(() => {
+        if (open && !disabled) searchRef.current?.focus();
+    }, [open, disabled]);
 
     useEffect(() => {
         if (!open || disabled) return;
@@ -157,13 +162,11 @@ export function ReviewProfileMultiSelect({
         };
         document.addEventListener('pointerdown', closeOutside);
         document.addEventListener('keydown', closeEscape);
-        searchRef.current?.focus();
         return () => {
             document.removeEventListener('pointerdown', closeOutside);
             document.removeEventListener('keydown', closeEscape);
         };
-        // Re-register for the latest uncommitted input before an outside click.
-    }, [open, disabled, search, creatable, knownMatch?.value, existingMatch]);
+    }, [open, disabled, commitSearch]);
 
     const selectFromSearch = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key !== 'Enter') return;
