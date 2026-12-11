@@ -1,30 +1,44 @@
-import type { CatalogSortBy, CatalogSortOrder } from '@iron-bro/contracts/api';
+import { catalogSortFields, type CatalogSortBy, type CatalogSortOrder } from '@iron-bro/contracts/api';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
 import { FilterSelect } from './FilterSelect';
 import styles from '../signals.module.css';
 import { Button } from '../../_components/Button';
+import { SortDirectionButton } from '../../_components/SortDirectionButton';
+
+type ScoreSortBy = Exclude<CatalogSortBy, 'publishedAt'>;
 
 type Props = {
-    sortBy: CatalogSortBy;
     sortOrder: CatalogSortOrder;
-    onSortByChange: (value: CatalogSortBy) => void;
     onSortOrderChange: (value: CatalogSortOrder) => void;
     onApply: () => void;
     applyDisabled: boolean;
+    loading?: boolean;
+} & (
+    | { includePublishedAt: true; sortBy: CatalogSortBy; onSortByChange: (value: CatalogSortBy) => void }
+    | { includePublishedAt?: false; sortBy: ScoreSortBy; onSortByChange: (value: ScoreSortBy) => void }
+);
+
+const sortLabels: Record<CatalogSortBy, string> = {
+    publishedAt: 'Published at',
+    weight: 'Weight',
+    rating: 'Rating',
+    performanceScore: 'Score',
+    consensusScore: 'Consensus',
 };
 
-const sortFields = [
-    { value: 'weight', label: 'Weight' },
-    { value: 'rating', label: 'Rating' },
-    { value: 'performanceScore', label: 'Score' },
-    { value: 'consensusScore', label: 'Consensus' },
-] as const;
+// Derive available options from the same runtime contract that validates API
+// queries. An unbuilt local workspace must not advertise unsupported sorting.
+const sortFields = catalogSortFields
+    .filter((value) => value !== 'publishedAt')
+    .map((value) => ({ value, label: sortLabels[value] }));
+const publishedFields = catalogSortFields
+    .filter((value) => value === 'publishedAt')
+    .map((value) => ({ value, label: sortLabels[value] }));
 
 /** One sorting sidebar card for Signals, Signal Sets, and an individual Signal Set. */
-export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange, onApply, applyDisabled }: Props) {
-    const nextDirection = sortOrder === 'asc' ? 'desc' : 'asc';
-    const directionLabel = sortOrder === 'asc' ? 'ascending' : 'descending';
-    const nextDirectionLabel = nextDirection === 'asc' ? 'ascending' : 'descending';
+export function SortCard(props: Props) {
+    const { sortBy, sortOrder, onSortOrderChange, onApply, applyDisabled, loading = false } = props;
+    const includePublishedAt = props.includePublishedAt ?? false;
 
     return (
         <SidebarCard>
@@ -36,21 +50,25 @@ export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange,
                         label="Sort by"
                         hideLabel
                         value={sortBy}
-                        options={sortFields}
-                        onChange={(value) => onSortByChange(value as CatalogSortBy)}
+                        options={includePublishedAt ? [...publishedFields, ...sortFields] : sortFields}
+                        onChange={(value) => {
+                            if (value === 'publishedAt') {
+                                if (props.includePublishedAt) props.onSortByChange(value);
+                            } else {
+                                props.onSortByChange(value as ScoreSortBy);
+                            }
+                        }}
                     />
                 </div>
-                <button
-                    type="button"
-                    className={styles.sortDirectionButton}
-                    aria-label={`Sort direction: ${directionLabel}. Switch to ${nextDirectionLabel}`}
-                    onClick={() => onSortOrderChange(nextDirection)}
-                >
-                    <span className={styles.sortDirectionLabel} aria-hidden="true">
-                        <span className={sortOrder === 'asc' ? styles.sortDirectionHidden : undefined}>DESC</span>
-                        {sortOrder === 'asc' && <span>ASC</span>}
-                    </span>
-                </button>
+                <SortDirectionButton
+                    order={sortOrder}
+                    onChange={onSortOrderChange}
+                    classes={{
+                        button: styles.sortDirectionButton,
+                        label: styles.sortDirectionLabel,
+                        hidden: styles.sortDirectionHidden,
+                    }}
+                />
             </div>
             <div className={styles.sortActions}>
                 <Button
@@ -58,6 +76,7 @@ export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange,
                     type="button"
                     className={styles.applyFilters}
                     disabled={applyDisabled}
+                    loading={loading}
                     onClick={onApply}
                 >
                     Apply

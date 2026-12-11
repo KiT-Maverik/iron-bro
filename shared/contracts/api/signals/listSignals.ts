@@ -29,11 +29,21 @@ export const catalogFacetOptions = {
     agentEnvironments: signalConstraints.agentEnvironments.items.suggestedValues,
 } as const;
 
-/** Public score sorting is independent of Premium thresholds. */
-export const catalogSortFields = ['weight', 'rating', 'performanceScore', 'consensusScore'] as const;
+/** Public catalog sorting is independent of Premium thresholds. */
+export const catalogSortFields = ['weight', 'rating', 'performanceScore', 'consensusScore', 'publishedAt'] as const;
 export const catalogSortOrders = ['asc', 'desc'] as const;
 export type CatalogSortBy = (typeof catalogSortFields)[number];
 export type CatalogSortOrder = (typeof catalogSortOrders)[number];
+
+/** Canonical newest-first default for all public visitor catalog entry points. */
+export const defaultPublicCatalogSort = { sortBy: 'publishedAt', sortOrder: 'desc' } as const;
+
+/** Preserve validation of malformed partial sorts, but default a missing pair. */
+export function withPublicCatalogSortDefaults<T extends { sortBy?: unknown; sortOrder?: unknown }>(input: T) {
+    return input.sortBy === undefined && input.sortOrder === undefined
+        ? { ...input, ...defaultPublicCatalogSort }
+        : input;
+}
 
 type CursorFilters = Partial<Record<CatalogFacetKey, string>> & {
     category?: (typeof signalCategoryCodeValues)[number];
@@ -48,7 +58,7 @@ const CursorPosition_Schema = z
         category: z.enum(signalCategoryCodeValues),
         index: z.number().int().min(1).max(2147483647),
         id: z.uuid(),
-        /** Zero means public score, one means suppressed and ordered only by identity. */
+        /** Zero means visible sort value, one means suppressed and ordered only by identity. */
         rank: z.number().int().min(0).max(1),
         score: z.number().finite().nullable(),
     })
@@ -131,6 +141,9 @@ export function makeListCursor(
             agentEnvironments: filters.agentEnvironments ?? null,
         },
     });
+    if (sortBy === 'publishedAt' && payload.after.rank !== 0) {
+        throw new Error('Publication date cursor cannot be suppressed');
+    }
     if (sortBy && (payload.after.rank === 0) !== (payload.after.score !== null)) {
         throw new Error('Invalid score cursor position');
     }
@@ -150,6 +163,7 @@ export function parseListCursor(cursor: string, filters: CursorFilters) {
         throw new Error('Signal cursor filters or sorting do not match this request');
     }
     if (
+        (sortBy === 'publishedAt' && after.rank !== 0) ||
         (sortBy && (after.rank === 0) !== (after.score !== null)) ||
         (!sortBy && (after.rank !== 0 || after.score !== null))
     ) {

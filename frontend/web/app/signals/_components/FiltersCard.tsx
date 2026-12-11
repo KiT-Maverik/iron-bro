@@ -23,6 +23,8 @@ type Props<Key extends string> = {
     onClear: () => void;
     applyDisabled: boolean;
     clearDisabled: boolean;
+    applyLoading?: boolean;
+    clearLoading?: boolean;
 };
 
 /** The same self-contained filter card across catalog and set-directory routes. */
@@ -35,6 +37,8 @@ export function FiltersCard<Key extends string>({
     onClear,
     applyDisabled,
     clearDisabled,
+    applyLoading = false,
+    clearLoading = false,
 }: Props<Key>) {
     const [showMore, setShowMore] = useState(initiallyExpanded);
     const extraFieldsId = useId();
@@ -88,6 +92,7 @@ export function FiltersCard<Key extends string>({
                     type="button"
                     className={styles.applyFilters}
                     disabled={applyDisabled}
+                    loading={applyLoading}
                     onClick={onApply}
                 >
                     Apply
@@ -97,6 +102,7 @@ export function FiltersCard<Key extends string>({
                     type="button"
                     className={styles.clearFilters}
                     disabled={clearDisabled}
+                    loading={clearLoading}
                     onClick={onClear}
                 >
                     Clear

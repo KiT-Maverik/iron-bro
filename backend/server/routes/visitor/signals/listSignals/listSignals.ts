@@ -1,7 +1,7 @@
 import cors from 'cors';
 import { Router, type Request, type Response } from 'express';
 import { visitorRoute } from '@iron-bro/api';
-import { ListSignals_Input_Schema } from '@iron-bro/contracts/api';
+import { ListSignals_Input_Schema, withPublicCatalogSortDefaults } from '@iron-bro/contracts/api';
 import { listPublishedSignals } from '../../../../services/signals/signal.service.js';
 
 export const listSignalsRouter = Router();
@@ -11,7 +11,7 @@ listSignalsRouter.get(
     `/${visitorRoute.signal.index}`,
     cors({ origin: '*', methods: ['GET'] }),
     async (request: Request, response: Response) => {
-        const input = ListSignals_Input_Schema.safeParse(request.query);
+        const input = ListSignals_Input_Schema.safeParse(withPublicCatalogSortDefaults(request.query));
         if (!input.success) {
             response
                 .status(400)
