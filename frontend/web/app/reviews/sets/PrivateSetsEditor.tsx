@@ -222,25 +222,22 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                             aria-describedby={touched && nameError ? 'owned-set-name-error' : undefined}
                         />
                     </label>
-                    <div className={styles.field}>
-                        <span>Access</span>
-                        <input type="hidden" name="visibility" value={visibility} />
-                        <SuperuserPermissionSwitch
-                            label={visibility === 'public' ? 'Public access' : 'Private access'}
-                            ariaLabel="Public access"
-                            description={
-                                visibility === 'public'
-                                    ? 'This set is available to other community members in the catalog.'
-                                    : 'This set is available only to you.'
-                            }
-                            checked={visibility === 'public'}
-                            disabled={!canEditPrivate}
-                            onChange={(checked) => {
-                                setVisibility(checked ? 'public' : 'private');
-                                setShowSaveError(false);
-                            }}
-                        />
-                    </div>
+                    <input type="hidden" name="visibility" value={visibility} />
+                    <SuperuserPermissionSwitch
+                        label={visibility === 'public' ? 'Public access' : 'Private access'}
+                        ariaLabel="Public access"
+                        description={
+                            visibility === 'public'
+                                ? 'This set is available to other community members in the catalog.'
+                                : 'This set is available only to you.'
+                        }
+                        checked={visibility === 'public'}
+                        disabled={!canEditPrivate}
+                        onChange={(checked) => {
+                            setVisibility(checked ? 'public' : 'private');
+                            setShowSaveError(false);
+                        }}
+                    />
                     <label className={styles.field}>
                         <FieldLabelHeader
                             label="Description"
