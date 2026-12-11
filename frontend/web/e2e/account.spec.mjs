@@ -972,7 +972,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     const profileForm = page.locator('form').filter({ has: page.getByRole('textbox', { name: 'Profile name' }) });
     await expect(profileForm).toBeVisible();
     await expect(profileForm.locator('xpath=ancestor::section')).toHaveCount(0);
-    const category = profileForm.getByRole('button', { name: 'Problem categories' });
+    const category = profileForm.getByRole('button', { name: 'Problem categories', exact: true });
     const categoryControl = profileForm.getByTestId('review-profile-control-categories');
     await expect(categoryControl.getByText('Add more')).toHaveCount(0);
     await expect(category.locator('svg')).toBeVisible();
@@ -993,7 +993,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(categoryControl).toHaveCSS('background-color', 'rgb(18, 32, 27)');
     await expect(categoryControl.getByText('Add more')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    const area = profileForm.getByRole('button', { name: 'Review areas' });
+    const area = profileForm.getByRole('button', { name: 'Review areas', exact: true });
     await area.click();
     await profileForm.getByRole('checkbox', { name: 'CI/CD' }).check();
     await expect(profileForm.locator('input[type="hidden"][name="areas"]')).toHaveValue('ci-cd');
