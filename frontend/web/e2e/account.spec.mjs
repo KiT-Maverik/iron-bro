@@ -939,7 +939,10 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     expect(strategyBounds).not.toBeNull();
     expect(sizeBounds).not.toBeNull();
     expect(Math.abs(strategyBounds.y - sizeBounds.y)).toBeLessThan(2);
-    await expect(profileForm.locator('input[name="languages"]')).toHaveCSS('box-sizing', 'border-box');
+    await technology.getByRole('button', { name: 'Programming languages', exact: true }).click();
+    await expect(technology.getByRole('searchbox', { name: 'Search programming languages' }))
+        .toHaveCSS('box-sizing', 'border-box');
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Review Profiles' })).toHaveAttribute('aria-current', 'page');
+        .getByRole('link', { name: 'Profiles', exact: true })).toHaveAttribute('aria-current', 'page');
 });
