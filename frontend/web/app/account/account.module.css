@@ -609,3 +609,85 @@
     line-height: 1.45;
     overflow-wrap: anywhere;
 }
+
+.newsTabs {
+    margin-bottom: 16px;
+}
+
+.newsItemHeading {
+    gap: 8px 10px;
+}
+
+.newsItemTitle {
+    flex: 1 1 180px;
+}
+
+.newsCategory {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 4px 9px;
+    border: 1px solid;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.35;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+}
+
+.newsCategoryInfo {
+    color: #d9dfdf;
+    border-color: #72838a;
+    background: #263037;
+}
+.newsCategoryMcp {
+    color: #bdf2ff;
+    border-color: #317c8e;
+    background: #122e38;
+}
+.newsCategoryAgents {
+    color: #d5c1ff;
+    border-color: #7562ad;
+    background: #292039;
+}
+.newsCategorySignals {
+    color: #c2fa89;
+    border-color: #638d41;
+    background: #1b3020;
+}
+.newsCategoryBenchmarks {
+    color: #ffd29a;
+    border-color: #9a7442;
+    background: #392d1b;
+}
+.newsCategoryUpdates {
+    color: #ffc2cf;
+    border-color: #a4667a;
+    background: #3a2530;
+}
+
+.newsItemDate {
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: #a9b9ae;
+    font-size: 12px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.newsLoadMore {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.newsError {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    color: #ffbca8;
+    font-size: 13px;
+}
