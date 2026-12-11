@@ -50,6 +50,7 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
     const [touched, setTouched] = useState(false);
     const [saveState, saveAction, saving] = useActionState(saveOwnedSignalSet, { error: null });
     const [showSaveError, setShowSaveError] = useState(false);
+    const [confirmDeletion, setConfirmDeletion] = useState(false);
 
     const nameError = fieldError(name, 'name');
     const descriptionError = fieldError(description, 'description');
@@ -81,6 +82,7 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
         setVisibility(selected.visibility);
         setTouched(false);
         setShowSaveError(false);
+        setConfirmDeletion(false);
         dialogRef.current?.showModal();
     }, [selected]);
 
@@ -185,7 +187,7 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                         <FieldLabelHeader
                             label="Name"
                             showCounter
-                            current={ironbroProfileTextLength(name)}
+                            current={ironbroProfileTextLength(name.trim())}
                             maximum={privateSignalSetConstraints.name.maxLength}
                             invalid={touched && Boolean(nameError)}
                             error={touched ? nameError : null}
@@ -209,7 +211,7 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                         <FieldLabelHeader
                             label="Description"
                             showCounter
-                            current={ironbroProfileTextLength(description)}
+                            current={ironbroProfileTextLength(description.trim())}
                             maximum={privateSignalSetConstraints.description.maxLength}
                             invalid={touched && Boolean(descriptionError)}
                             error={touched ? descriptionError : null}
@@ -287,12 +289,31 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
                     </ModalActions>
                 </form>
                 {editing && !saving && (editing.visibility === 'public' || canEditPrivate) && (
-                    <form action={deleteOwnedSignalSet} className={dialogStyles.deleteForm}>
-                        <input type="hidden" name="setId" value={editing.id} />
-                        <Button variant="danger" type="submit">
-                            Delete this signal set
-                        </Button>
-                    </form>
+                    <div className={dialogStyles.deleteForm}>
+                        {confirmDeletion ? (
+                            <>
+                                <p role="alert">
+                                    Deleting this set is permanent. Any Review Profiles referencing it will lose
+                                    their set filter, including profiles owned by other users.
+                                </p>
+                                <div className={dialogStyles.deleteActions}>
+                                    <Button variant="secondary" onClick={() => setConfirmDeletion(false)}>
+                                        Keep set
+                                    </Button>
+                                    <form action={deleteOwnedSignalSet}>
+                                        <input type="hidden" name="setId" value={editing.id} />
+                                        <Button variant="danger" type="submit">
+                                            Confirm deletion
+                                        </Button>
+                                    </form>
+                                </div>
+                            </>
+                        ) : (
+                            <Button variant="danger" onClick={() => setConfirmDeletion(true)}>
+                                Delete this signal set
+                            </Button>
+                        )}
+                    </div>
                 )}
             </ModalDialog>
         </>
