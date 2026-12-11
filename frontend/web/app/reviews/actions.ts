@@ -195,6 +195,10 @@ export async function saveOwnedSignalSet(
     }
     revalidatePath('/reviews/sets');
     revalidatePath('/sets');
+    if (setId) {
+        revalidatePath(`/reviews/sets/${setId}`);
+        redirect(`/reviews/sets/${setId}`);
+    }
     redirect('/reviews/sets');
 }
 
