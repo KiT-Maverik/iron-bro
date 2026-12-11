@@ -57,7 +57,7 @@ async function duplicateClick(page, name, first = true) {
     });
 }
 
-test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF', async ({
+test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF', { tag: '@smoke' }, async ({
     page,
     request,
 }) => {

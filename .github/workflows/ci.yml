@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
     quality:
-        name: Quality Gate
+        name: Quality checks
         runs-on: ubuntu-latest
         timeout-minutes: 35
         env:
@@ -94,15 +94,15 @@ jobs:
               run: npm run -w @iron-bro/server test:smoke
 
             - name: Run all tests in all workspaces
-              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
+              if: steps.tier.outputs.value != 'draft' && (steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')))
               run: npm test
 
             - name: Build backend for production
-              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
+              if: steps.tier.outputs.value != 'draft' && (steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION')))
               run: npm run -w @iron-bro/server app:build
 
             - name: Build frontend for production
-              if: steps.tier.outputs.value == 'production' || (github.event_name == 'pull_request' && contains(github.event.pull_request.body, 'CI_FULL_REVIEW_VERIFICATION'))
+              if: steps.tier.outputs.value != 'draft'
               run: npm run -w @iron-bro/web app:build
             # Pinned browser runtime is isolated from npm ci's locked workspace tree.
             - name: Verify offline viewer in real Chromium (network, XSS, size and keyboard)
@@ -117,6 +117,70 @@ jobs:
                   CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
                   test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
                   CHROME_EXECUTABLE="$CHROME_EXECUTABLE" PLAYWRIGHT_ENTRY="$TEST_RUNNER/node_modules/playwright/index.js" node frontend/web/scripts/offlineViewer.browser.mjs
+
+    browser:
+        name: Web browser checks
+        if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        env:
+            CI: 'true'
+            NEXT_TELEMETRY_DISABLED: '1'
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Install locked dependencies
+              run: npm ci --no-audit --no-fund
+            - name: Build shared dependencies
+              run: npm run app:build:dependencies
+            - name: Install pinned browser test runner
+              run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.58.0
+            - name: Install Chromium for full release suite
+              if: github.base_ref == 'master' || github.ref_name == 'master'
+              run: npx playwright install --with-deps chromium
+            - name: Run required develop browser smoke
+              if: github.base_ref != 'master' && github.ref_name != 'master'
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  CHROME_EXECUTABLE="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+                  test -n "$CHROME_EXECUTABLE" || { echo "::error::System Chrome is missing"; exit 1; }
+                  CHROME_EXECUTABLE="$CHROME_EXECUTABLE" npx playwright test --config frontend/web/e2e/playwright.config.mjs --grep @smoke
+            - name: Run required full release browser suite
+              if: github.base_ref == 'master' || github.ref_name == 'master'
+              run: npx playwright test --config frontend/web/e2e/playwright.config.mjs
+            - name: Keep browser traces on failure
+              if: failure()
+              uses: actions/upload-artifact@v6
+              with:
+                  name: auth-account-playwright-artifacts
+                  path: frontend/web/test-results/
+                  if-no-files-found: ignore
+
+    gate:
+        # Keep the existing required status-check name on both protected branches.
+        name: Quality Gate
+        if: always()
+        needs: [quality, browser]
+        runs-on: ubuntu-latest
+        steps:
+            - name: Enforce required tier results
+              env:
+                  QUALITY_RESULT: ${{ needs.quality.result }}
+                  BROWSER_RESULT: ${{ needs.browser.result }}
+                  IS_DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == true }}
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  test "$QUALITY_RESULT" = success
+                  if [[ "$IS_DRAFT" == true ]]; then
+                    test "$BROWSER_RESULT" = skipped
+                  else
+                    test "$BROWSER_RESULT" = success
+                  fi
 
     postgres-integration:
         name: Review DB integration
