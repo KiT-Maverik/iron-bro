@@ -367,8 +367,8 @@ test('different verified drafts concurrently activating the same owner issue one
     const firstProof = await completeVerification(first, email);
     const secondProof = await completeVerification(second, email);
     const [a, b] = await Promise.all([
-        post('activate', { ...first, proof: firstProof, password: 'Original Owner Password For This Test!' }),
-        post('activate', { ...second, proof: secondProof, password: 'Second Owner Password Must Not Win!' }),
+        post('activate', { ...first, proof: firstProof, password: 'Original Owner Password For This Test!1' }),
+        post('activate', { ...second, proof: secondProof, password: 'Second Owner Password Must Not Win!2' }),
     ]);
     assert.deepEqual([a.status, b.status].sort(), [200, 409]);
     const winner = a.status === 200 ? a : b;
@@ -394,13 +394,13 @@ test('different verified drafts concurrently activating the same owner issue one
         (
             await signInWithPassword(
                 email,
-                a.status === 200 ? 'Original Owner Password For This Test!' : 'Second Owner Password Must Not Win!',
+                a.status === 200 ? 'Original Owner Password For This Test!1' : 'Second Owner Password Must Not Win!2',
             )
         ).scope,
         'human',
     );
     const loserPassword =
-        a.status === 200 ? 'Second Owner Password Must Not Win!' : 'Original Owner Password For This Test!';
+        a.status === 200 ? 'Second Owner Password Must Not Win!2' : 'Original Owner Password For This Test!1';
     await assert.rejects(signInWithPassword(email, loserPassword));
     const repeated = await post('activate', {
         ...(a.status === 200 ? first : second),
