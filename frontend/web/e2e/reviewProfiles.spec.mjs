@@ -23,6 +23,43 @@ async function state(request) {
     return (await request.get(authOrigin + '/_profile_stats')).json();
 }
 
+test('entire select control and option rows toggle, stay open, and chip removal has no outline flash', async ({ page }) => {
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    const control = form.getByTestId('review-profile-control-categories');
+    const toggle = form.getByRole('button', { name: 'Problem categories', exact: true });
+
+    // A click on empty input space, not only the "Any category" button, opens the dropdown.
+    await control.click({ position: { x: 8, y: 12 } });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const row = form.getByTestId('review-profile-option-categories-SEC');
+    await expect(row).toBeVisible();
+
+    // Click the middle of the option row rather than the tiny native checkbox.
+    await row.click();
+    await expect(form.locator('input[type="hidden"][name="categories"][value="SEC"]')).toHaveCount(1);
+    await expect(row).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    // Clicking the same option again must deselect it without closing the menu.
+    await row.click();
+    await expect(form.locator('input[type="hidden"][name="categories"][value="SEC"]')).toHaveCount(0);
+    await expect(row).toBeVisible();
+    await row.getByText('Security', { exact: true }).click();
+    await expect(form.locator('input[type="hidden"][name="categories"][value="SEC"]')).toHaveCount(1);
+    await expect(row).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    const remove = form.getByRole('button', { name: 'Remove Security from Problem categories' });
+    await remove.focus();
+    // Keyboard focus is on the chip button only; the control itself must not flash a ring.
+    await expect(control).toHaveCSS('outline-style', 'none');
+    await remove.click();
+    await expect(control).toHaveCSS('outline-style', 'none');
+    await expect(form.locator('input[type="hidden"][name="categories"]')).toHaveCount(0);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('real Chromium multi-select supports OR selections, search Enter, Escape, chip removal, and one save', async ({ page, request }) => {
     await page.goto('/reviews/profiles/create');
     const form = page.locator('form#create-review-profile-form');
