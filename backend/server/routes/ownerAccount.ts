@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/restricted';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
 import { getContributionEntitlement } from '../services/contribution/contribution.service.js';
-import { activeSuperuserExpiry } from '../services/auth/meatbagAuth.service.js';
+import { activeSuperuserExpiry, runOwnerSuperuserOperation } from '../services/auth/meatbagAuth.service.js';
 import {
     listOwnedIronbros,
     listOwnedReviews,
@@ -17,7 +17,7 @@ import {
 } from '../services/auth/accountKeys.service.js';
 import {
     requireHumanOwner,
-    requireOwnerSuperuserScopeMiddleware,
+    getSessionBearer,
     type HumanAuthenticatedRequest,
 } from './requireOwnerAuth.js';
 
@@ -151,24 +151,45 @@ ownerAccountRouter.get(
         return listOwnedKeys(owner(req), query.parse(req.query).ironbroId);
     }),
 );
+/** The session scope and protected key mutation commit in the same transaction.
+ * Only the issuing session can replay its already-committed idempotency receipt.
+ */
+async function scopedKeyOperation(
+    req: HumanAuthenticatedRequest,
+    action: 'generate' | 'rotate' | 'revoke',
+    input: { ironbroId: string; idempotencyKey: string; credentialId?: string },
+) {
+    return runOwnerSuperuserOperation(
+        getSessionBearer(req),
+        ('api-key:' + action) as 'api-key:generate' | 'api-key:rotate' | 'api-key:revoke',
+        async ({ tx, meatbagId, sessionId, authorized }) => {
+            let replayed = false;
+            const result = await mutateOwnedKey(meatbagId, action, input, {
+                tx,
+                authorizedSessionId: sessionId,
+                recoveryOnly: !authorized,
+                onReplay: () => { replayed = true; },
+            });
+            return { result, consume: !replayed };
+        },
+        true,
+    );
+}
 ownerAccountRouter.post(
     '/api/web/owner/keys/generate',
-    requireOwnerSuperuserScopeMiddleware('api-key:generate'),
-    endpoint(async (req) => mutateOwnedKey(owner(req), 'generate', creation.parse(req.body))),
+    endpoint(async (req) => scopedKeyOperation(req, 'generate', creation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/rotate',
-    requireOwnerSuperuserScopeMiddleware('api-key:rotate'),
-    endpoint(async (req) => mutateOwnedKey(owner(req), 'rotate', mutation.parse(req.body))),
+    endpoint(async (req) => scopedKeyOperation(req, 'rotate', mutation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/revoke',
-    requireOwnerSuperuserScopeMiddleware('api-key:revoke'),
-    endpoint(async (req) => mutateOwnedKey(owner(req), 'revoke', mutation.parse(req.body))),
+    endpoint(async (req) => scopedKeyOperation(req, 'revoke', mutation.parse(req.body))),
 );
 ownerAccountRouter.post(
     '/api/web/owner/keys/ack',
-    requireOwnerSuperuserScopeMiddleware('api-key:ack'),
+    // Only deletes the temporary sealed copy; does not require a consumed scope.
     endpoint(async (req) => {
         const input = acknowledge.parse(req.body);
         return acknowledgeOwnedKey(owner(req), input.credentialId, input.idempotencyKey);
