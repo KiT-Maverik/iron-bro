@@ -95,6 +95,8 @@ export function PrivateSetsEditor({ sets, selected, totalCount, currentPage, pag
         setSignalIds(set?.signalIds?.join('\n') ?? '');
         setVisibility(set?.visibility ?? (canEditPrivate ? 'private' : 'public'));
         setTouched(false);
+        setShowSaveError(false);
+        setConfirmDeletion(false);
         dialogRef.current?.showModal();
     }
 
