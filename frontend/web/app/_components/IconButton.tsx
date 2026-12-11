@@ -30,7 +30,10 @@ export function IconButton({
             title={title ?? label}
         >
             <span className={styles.icons} aria-hidden="true">
-                <span className={[styles.defaultIcon, hoverIcon && styles.hasHoverIcon].filter(Boolean).join(' ')} data-icon-state="default">
+                <span
+                    className={[styles.defaultIcon, hoverIcon && styles.hasHoverIcon].filter(Boolean).join(' ')}
+                    data-icon-state="default"
+                >
                     {icon}
                 </span>
                 {hoverIcon && (
