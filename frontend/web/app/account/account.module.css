@@ -692,44 +692,59 @@
     font-size: 13px;
 }
 
-/* News filters reuse the site's shared PageControls row. */
+/* News controls share a single submit action, so draft changes never fetch automatically. */
 .newsSearchForm {
     display: flex;
     align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 12px;
     min-width: 0;
 }
 
 .newsSearchInput,
-.newsCategoryFilter select {
-    min-height: 36px;
+.newsCategoryFilter {
     box-sizing: border-box;
+    min-height: 36px;
     border: 1px solid #4c6252;
     border-radius: 6px;
     background: #0a1215;
     color: #edf3ec;
-    padding: 7px 10px;
     font: inherit;
     font-size: 13px;
 }
 
 .newsSearchInput {
-    width: clamp(150px, 19vw, 260px);
-    min-width: 100px;
+    padding: 7px 10px;
+    width: clamp(160px, 19vw, 260px);
+    min-width: 120px;
 }
 .newsSearchInput::placeholder { color: #9aaca0; }
 
-.newsCategoryFilter,
-.newsSortGroup {
+.newsCategoryFilter {
     display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    color: #b5c8b8;
-    font-size: 13px;
+    gap: 4px;
+    padding: 0 6px 0 10px;
+    white-space: nowrap;
 }
-
-.newsCategoryFilter select { min-width: 140px; }
+.newsCategoryPrefix {
+    flex: 0 0 auto;
+    color: #b5c8b8;
+}
+.newsCategoryFilter select {
+    min-width: 115px;
+    min-height: 34px;
+    border: 0;
+    background: transparent;
+    color: #edf3ec;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.newsCategoryFilter select option {
+    background: #11191e;
+    color: #edf3ec;
+}
 
 .newsSortButton {
     display: inline-flex;
@@ -749,12 +764,12 @@
 .newsSortButton:hover { background: #1b3020; }
 .newsSortButton:focus-visible,
 .newsSearchInput:focus-visible,
-.newsCategoryFilter select:focus-visible {
+.newsCategoryFilter:focus-within {
     outline: 2px solid #c2fa89;
     outline-offset: 2px;
 }
 
-/* Both labels always occupy the same grid cell: width never jumps on toggle. */
+/* Both labels stay rendered in the same grid cell: button width never jumps. */
 .newsSortLabel {
     display: grid;
     grid-template-columns: max-content;

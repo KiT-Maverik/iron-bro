@@ -16,10 +16,11 @@ import styles from '../account.module.css';
 
 type View = 'new' | 'archive';
 type SortOrder = 'asc' | 'desc';
-type FeedSelection = { view: View; category: NewsCategory | ''; search: string; sort: SortOrder };
+type Criteria = { category: NewsCategory | ''; search: string; sort: SortOrder };
+type Selection = Criteria & { view: View };
 type FeedBatch = { items: NewsItem[]; nextCursor: number | null; loading: boolean; error: boolean };
 
-const categoryStyles: Record<NewsItem['category'], string> = {
+const categoryStyles: Record<NewsCategory, string> = {
     info: styles.newsCategoryInfo,
     mcp: styles.newsCategoryMcp,
     agents: styles.newsCategoryAgents,
@@ -27,7 +28,7 @@ const categoryStyles: Record<NewsItem['category'], string> = {
     benchmarks: styles.newsCategoryBenchmarks,
     updates: styles.newsCategoryUpdates,
 };
-const categoryLabels: Record<NewsItem['category'], string> = {
+const categoryLabels: Record<NewsCategory, string> = {
     info: 'Info',
     mcp: 'MCP',
     agents: 'Agents',
@@ -61,112 +62,131 @@ function NewsCards({ items }: { items: NewsItem[] }) {
     );
 }
 
-/** Stable, identity-based cache key binds every batch cursor to its exact filters and order. */
-function selectionKey(selection: FeedSelection): string {
+const defaults: Record<View, Criteria> = {
+    new: { category: '', search: '', sort: 'asc' },
+    archive: { category: '', search: '', sort: 'desc' },
+};
+
+function selectionKey(selection: Selection): string {
     return JSON.stringify([selection.view, selection.category, selection.search, selection.sort]);
 }
 
-/** Keep only letters, combining accents and spaces; backend validates the same bound independently. */
 function sanitizeSearch(raw: string): string {
     return Array.from(raw.replace(/[^\p{L}\p{M} ]/gu, '')).slice(0, 80).join('');
 }
 
-const initialSelection: FeedSelection = { view: 'new', category: '', search: '', sort: 'asc' };
+function normalizeSearch(text: string): string {
+    return text.trim().replace(/ +/g, ' ');
+}
+
+async function fetchNews(selection: Selection, cursor: number | null): Promise<NewsList> {
+    const query = new URLSearchParams({ view: selection.view, sort: selection.sort });
+    if (selection.category) query.set('category', selection.category);
+    if (selection.search) query.set('q', selection.search);
+    if (cursor !== null) query.set('cursor', String(cursor));
+    const response = await fetch('/api/account/news?' + query.toString(), { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load news');
+    return NewsList_Schema.parse(await response.json());
+}
 
 /**
- * News batches are retained per tab/filter/sort combination until this route unmounts.
- * The legacy human watermark may only be advanced on an unfiltered, ascending New feed:
- * otherwise skipped category/search results would be lost.
+ * Draft controls never send requests. Search atomically applies them after a successful fetch,
+ * keeping the previous cards visible (including an empty state) during the transition.
+ * Each view/criteria combination has its own cached keyset cursor.
  */
 export function NewsFeed({ initial }: { initial: NewsList }) {
     const queryClient = useQueryClient();
     const [view, setView] = useState<View>('new');
-    const [category, setCategory] = useState<NewsCategory | ''>('');
-    const [searchDraft, setSearchDraft] = useState('');
-    const [search, setSearch] = useState('');
-    const [orderByView, setOrderByView] = useState<Record<View, SortOrder>>({
-        new: 'asc',
-        archive: 'desc',
-    });
-    const sort = orderByView[view];
-    const selection: FeedSelection = { view, category, search, sort };
-    const key = selectionKey(selection);
+    const [draftByView, setDraftByView] = useState<Record<View, Criteria>>(() => ({
+        new: { ...defaults.new },
+        archive: { ...defaults.archive },
+    }));
+    const [appliedByView, setAppliedByView] = useState<Record<View, Criteria>>(() => ({
+        new: { ...defaults.new },
+        archive: { ...defaults.archive },
+    }));
     const [feeds, setFeeds] = useState<Record<string, FeedBatch>>({
-        [selectionKey(initialSelection)]: {
+        [selectionKey({ view: 'new', ...defaults.new })]: {
             items: initial.news,
             nextCursor: initial.nextCursor,
             loading: false,
             error: false,
         },
     });
+    const [applying, setApplying] = useState(false);
+    const [searchError, setSearchError] = useState(false);
+    const [ackError, setAckError] = useState(false);
     const inFlight = useRef(new Set<string>());
     const acknowledgedId = useRef(0);
     const latestAcknowledgement = useRef(0);
-    const [ackError, setAckError] = useState(false);
-    const current = feeds[key];
 
-    const loadBatch = useCallback(
-        async (selectionToLoad: FeedSelection, cursor: number | null, append: boolean) => {
-            const targetKey = selectionKey(selectionToLoad);
-            if (inFlight.current.has(targetKey)) return;
-            inFlight.current.add(targetKey);
+    const draft = draftByView[view];
+    const applied = appliedByView[view];
+    const selection: Selection = { view, ...applied };
+    const key = selectionKey(selection);
+    const current = feeds[key];
+    const canApply =
+        draft.category !== applied.category ||
+        normalizeSearch(draft.search) !== applied.search ||
+        draft.sort !== applied.sort;
+
+    const updateDraft = (change: Partial<Criteria>) => {
+        setDraftByView((previous) => ({
+            ...previous,
+            [view]: { ...previous[view], ...change },
+        }));
+    };
+
+    const loadBatch = useCallback(async (target: Selection, cursor: number | null, append: boolean) => {
+        const targetKey = selectionKey(target);
+        if (inFlight.current.has(targetKey)) return;
+        inFlight.current.add(targetKey);
+        setFeeds((previous) => ({
+            ...previous,
+            [targetKey]: {
+                items: previous[targetKey]?.items ?? [],
+                nextCursor: previous[targetKey]?.nextCursor ?? null,
+                loading: true,
+                error: false,
+            },
+        }));
+        try {
+            const result = await fetchNews(target, cursor);
+            setFeeds((previous) => {
+                const existing = append ? (previous[targetKey]?.items ?? []) : [];
+                const known = new Set(existing.map((item) => item.id));
+                return {
+                    ...previous,
+                    [targetKey]: {
+                        items: [...existing, ...result.news.filter((item) => !known.has(item.id))],
+                        nextCursor: result.nextCursor,
+                        loading: false,
+                        error: false,
+                    },
+                };
+            });
+        } catch {
             setFeeds((previous) => ({
                 ...previous,
                 [targetKey]: {
-                    items: append ? (previous[targetKey]?.items ?? []) : [],
-                    nextCursor: append ? (previous[targetKey]?.nextCursor ?? null) : null,
-                    loading: true,
-                    error: false,
+                    items: previous[targetKey]?.items ?? [],
+                    nextCursor: previous[targetKey]?.nextCursor ?? null,
+                    loading: false,
+                    error: true,
                 },
             }));
-            try {
-                const query = new URLSearchParams({
-                    view: selectionToLoad.view,
-                    sort: selectionToLoad.sort,
-                });
-                if (selectionToLoad.category) query.set('category', selectionToLoad.category);
-                if (selectionToLoad.search) query.set('q', selectionToLoad.search);
-                if (cursor !== null) query.set('cursor', String(cursor));
-                const response = await fetch('/api/account/news?' + query.toString(), { cache: 'no-store' });
-                if (!response.ok) throw new Error('News request failed');
-                const batch = NewsList_Schema.parse(await response.json());
-                setFeeds((previous) => {
-                    const existing = append ? (previous[targetKey]?.items ?? []) : [];
-                    const known = new Set(existing.map((item) => item.id));
-                    return {
-                        ...previous,
-                        [targetKey]: {
-                            items: [...existing, ...batch.news.filter((item) => !known.has(item.id))],
-                            nextCursor: batch.nextCursor,
-                            loading: false,
-                            error: false,
-                        },
-                    };
-                });
-            } catch {
-                setFeeds((previous) => ({
-                    ...previous,
-                    [targetKey]: {
-                        items: previous[targetKey]?.items ?? [],
-                        nextCursor: previous[targetKey]?.nextCursor ?? null,
-                        loading: false,
-                        error: true,
-                    },
-                }));
-            } finally {
-                inFlight.current.delete(targetKey);
-            }
-        },
-        [],
-    );
+        } finally {
+            inFlight.current.delete(targetKey);
+        }
+    }, []);
 
-    // Lazy-load each selection once; returning to the same tab preserves previously issued cards.
+    // A tab's applied query is lazy-loaded only once. Toggling draft controls does not fetch.
     useEffect(() => {
-        if (!current && !inFlight.current.has(key)) void loadBatch(selection, null, false);
-    }, [key, current, view, category, search, sort, loadBatch]);
+        if (current === undefined) void loadBatch(selection, null, false);
+    }, [key, current, loadBatch]);
 
     const acknowledge = useCallback(async (lastSeenNewsId: number) => {
-        if (!lastSeenNewsId || lastSeenNewsId <= acknowledgedId.current) return;
+        if (lastSeenNewsId <= acknowledgedId.current || lastSeenNewsId <= 0) return;
         latestAcknowledgement.current = Math.max(latestAcknowledgement.current, lastSeenNewsId);
         try {
             const response = await fetch('/api/account/news/seen', {
@@ -175,7 +195,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                 body: new URLSearchParams({ lastSeenNewsId: String(lastSeenNewsId) }).toString(),
                 cache: 'no-store',
             });
-            if (!response.ok) throw new Error('Read acknowledgement failed');
+            if (!response.ok) throw new Error('Could not acknowledge news');
             acknowledgedId.current = Math.max(acknowledgedId.current, lastSeenNewsId);
             if (lastSeenNewsId >= latestAcknowledgement.current) setAckError(false);
             await queryClient.invalidateQueries({ queryKey: newsStatusQueryKey });
@@ -184,87 +204,115 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
         }
     }, [queryClient]);
 
-    const eligibleForAutomaticRead = view === 'new' && !category && !search && sort === 'asc';
-    const lastVisibleId = eligibleForAutomaticRead ? (current?.items.at(-1)?.id ?? 0) : 0;
+    // The monotonic watermark is safe ONLY for a contiguous oldest-first, unfiltered New batch.
+    const automaticallyRead = view === 'new' && !applied.category && !applied.search && applied.sort === 'asc';
+    const lastVisibleId = automaticallyRead ? (current?.items.at(-1)?.id ?? 0) : 0;
     useEffect(() => {
         if (lastVisibleId > acknowledgedId.current) void acknowledge(lastVisibleId);
     }, [lastVisibleId, acknowledge]);
 
-    function applySearch(event: FormEvent<HTMLFormElement>) {
+    async function applyFilters(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const normalized = searchDraft.trim().replace(/ +/g, ' ');
-        setSearch(normalized);
+        if (!canApply || applying) return;
+
+        const next: Criteria = { ...draft, search: normalizeSearch(draft.search) };
+        const target: Selection = { view, ...next };
+        const targetKey = selectionKey(target);
+        setSearchError(false);
+
+        // Switching to previously fetched results is instant; no new SQL request.
+        if (feeds[targetKey] && !feeds[targetKey].error) {
+            setAppliedByView((previous) => ({ ...previous, [view]: next }));
+            return;
+        }
+
+        setApplying(true);
+        try {
+            const result = await fetchNews(target, null);
+            setFeeds((previous) => ({
+                ...previous,
+                [targetKey]: {
+                    items: result.news,
+                    nextCursor: result.nextCursor,
+                    loading: false,
+                    error: false,
+                },
+            }));
+            // The old cards never disappear while the request is pending.
+            setAppliedByView((previous) => ({ ...previous, [view]: next }));
+        } catch {
+            setSearchError(true);
+        } finally {
+            setApplying(false);
+        }
     }
 
-    const hasFilters = Boolean(category || search);
-    const filtersPreventRead = view === 'new' && (hasFilters || sort === 'desc');
-    const waitingForFirstBatch = !current || (current.loading && current.items.length === 0);
+    const waitingForFirstBatch = current === undefined || (current.loading && current.items.length === 0);
+    const filteredNew = view === 'new' && !automaticallyRead;
 
     return (
         <>
             <PageControls
                 left={
-                    <>
-                        <form className={styles.newsSearchForm} onSubmit={applySearch} role="search">
-                            <input
-                                className={styles.newsSearchInput}
-                                type="search"
-                                aria-label="Search news by title or description"
-                                placeholder="Search news"
-                                value={searchDraft}
-                                maxLength={80}
-                                onChange={(event) => setSearchDraft(sanitizeSearch(event.target.value))}
-                            />
-                            <Button type="submit" size="sm" variant="secondary">
-                                Search
-                            </Button>
-                        </form>
+                    <form
+                        id="account-news-search-form"
+                        className={styles.newsSearchForm}
+                        role="search"
+                        onSubmit={(event) => { void applyFilters(event); }}
+                    >
                         <label className={styles.newsCategoryFilter}>
-                            <span>Category</span>
+                            <span className={styles.newsCategoryPrefix}>Category:</span>
                             <select
-                                value={category}
-                                onChange={(event) => setCategory(event.target.value as NewsCategory | '')}
+                                aria-label="News category"
+                                value={draft.category}
+                                onChange={(event) => updateDraft({ category: event.target.value as NewsCategory | '' })}
                             >
                                 <option value="">All categories</option>
-                                {newsCategories.map((value) => (
-                                    <option key={value} value={value}>{categoryLabels[value]}</option>
+                                {newsCategories.map((category) => (
+                                    <option key={category} value={category}>{categoryLabels[category]}</option>
                                 ))}
                             </select>
                         </label>
-                        {hasFilters && (
-                            <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => { setCategory(''); setSearchDraft(''); setSearch(''); }}
-                            >
-                                Clear
-                            </Button>
-                        )}
-                    </>
-                }
-                right={
-                    <div className={styles.newsSortGroup}>
-                        <span>Publish date</span>
                         <button
                             type="button"
                             className={styles.newsSortButton}
-                            aria-label={`Sort by publish date: ${sort === 'asc' ? 'oldest first' : 'newest first'}. Click to reverse.`}
-                            onClick={() => setOrderByView((previous) => ({
-                                ...previous,
-                                [view]: previous[view] === 'asc' ? 'desc' : 'asc',
-                            }))}
+                            aria-label={`Sort by publish date: ${draft.sort === 'asc' ? 'oldest first' : 'newest first'}. Click to reverse.`}
+                            onClick={() => updateDraft({ sort: draft.sort === 'asc' ? 'desc' : 'asc' })}
                         >
                             <span className={styles.newsSortLabel} aria-hidden="true">
-                                <span className={sort === 'asc' ? '' : styles.newsSortLabelHidden}>Oldest first</span>
-                                <span className={sort === 'desc' ? '' : styles.newsSortLabelHidden}>Newest first</span>
+                                <span className={draft.sort === 'asc' ? '' : styles.newsSortLabelHidden}>Oldest first</span>
+                                <span className={draft.sort === 'desc' ? '' : styles.newsSortLabelHidden}>Newest first</span>
                             </span>
                         </button>
-                    </div>
+                        <input
+                            className={styles.newsSearchInput}
+                            type="search"
+                            aria-label="Search by title"
+                            placeholder="Search by title"
+                            value={draft.search}
+                            maxLength={80}
+                            onChange={(event) => updateDraft({ search: sanitizeSearch(event.target.value) })}
+                        />
+                    </form>
+                }
+                right={
+                    <Button
+                        type="submit"
+                        form="account-news-search-form"
+                        variant="primary"
+                        loading={applying}
+                        disabled={!canApply}
+                    >
+                        Search
+                    </Button>
                 }
             />
+            {searchError && (
+                <p className={styles.newsError} role="alert">Search failed. Your previous results are still available. Try Search again.</p>
+            )}
             <TabPanel<View>
                 value={view}
-                onChange={setView}
+                onChange={(next) => { setView(next); setSearchError(false); }}
                 ariaLabel="News sections"
                 id="account-news-tabs"
                 panelId="account-news-tab-content"
@@ -294,7 +342,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                         }
                     />
                 )}
-                {filtersPreventRead && (current?.items.length ?? 0) > 0 && (
+                {filteredNew && (current?.items.length ?? 0) > 0 && (
                     <p className={styles.newsReadNotice}>
                         Filtered or newest-first New results remain unread until you view them in unfiltered, oldest-first order.
                     </p>
@@ -302,7 +350,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                 {view === 'new' && ackError && (
                     <div className={styles.newsError} role="alert">
                         <span>Could not save your read status. These updates may reappear after reloading.</span>
-                        <Button size="sm" variant="secondary" onClick={() => acknowledge(lastVisibleId)}>
+                        <Button size="sm" variant="secondary" onClick={() => acknowledge(latestAcknowledgement.current)}>
                             Retry
                         </Button>
                     </div>
@@ -314,7 +362,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                             size="sm"
                             variant="secondary"
                             disabled={current.loading}
-                            onClick={() => loadBatch(selection, current.nextCursor, current.items.length > 0)}
+                            onClick={() => loadBatch(selection, current.items.length ? current.nextCursor : null, current.items.length > 0)}
                         >
                             Retry
                         </Button>
