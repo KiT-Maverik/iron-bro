@@ -1,6 +1,6 @@
 import { and, eq, gt, sql } from 'drizzle-orm';
-import { ReviewProfiles_Table, ReviewProfileSets_Table, SignalSets_Table, PrivateSignalSets_Table, Subscriptions_Table, technologyFacetKeys } from '@iron-bro/db/restricted';
-import type { ReviewProfile_Select, ReviewProfileConfig } from '@iron-bro/db/safe';
+import { ReviewProfiles_Table, ReviewProfileSets_Table, SignalSets_Table, PrivateSignalSets_Table, Subscriptions_Table, Signals_Table, technologyFacetKeys } from '@iron-bro/db/restricted';
+import type { ReviewProfile_Select, ReviewProfileConfig, TechnologyFacetKey } from '@iron-bro/db/safe';
 import type {
     GetReviewProfiles_Input,
     SaveReviewProfile_Input,
@@ -208,4 +208,26 @@ export async function listReviewProfileSetOptions(userId: string) {
             ...owned.map((set) => ({ ...set, source: 'private' as const })),
         ].sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source)),
     };
+}
+
+/**
+ * Read-only suggestions sourced exclusively from the public Signals catalog.
+ * No private Review Profile data is inspected; facet identifiers are an enum,
+ * and the search string is bound as a parameter (not SQL interpolation).
+ */
+export async function listReviewProfileTechnologyOptions(facet: TechnologyFacetKey, query: string) {
+    const needle = query.trim().toLowerCase();
+    const result = await db.execute<{ value: string }>(sql`
+        SELECT min(btrim(item.value)) AS value
+        FROM ${Signals_Table}
+        CROSS JOIN LATERAL unnest(${Signals_Table[facet]}) AS item(value)
+        WHERE length(btrim(item.value)) BETWEEN 1 AND 128
+          AND lower(btrim(item.value)) NOT IN ('withheld', 'agnostic')
+          AND strpos(lower(btrim(item.value)), ${needle}) > 0
+        GROUP BY lower(btrim(item.value))
+        ORDER BY CASE WHEN starts_with(lower(btrim(item.value)), ${needle}) THEN 0 ELSE 1 END,
+                 lower(btrim(item.value))
+        LIMIT 20
+    `);
+    return { options: result.rows.map((row) => row.value) };
 }
