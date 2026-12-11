@@ -31,3 +31,5 @@ export {
     registerDeleteSignalComment,
     registerReportSignalComment,
 } from './signalDiscussions/signalDiscussions';
+
+export { registerGetNews } from './news/news';

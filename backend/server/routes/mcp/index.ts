@@ -23,6 +23,7 @@ import { getReviewProfilesRouter, saveReviewProfileRouter } from './reviewProfil
 import { authenticateMcp } from './authenticateMcp.js';
 import { agentAuthRouter } from './agentAuth/agentAuth.js';
 import { getSetsRouter } from './getSets/getSets.js';
+import { getNewsRouter } from './getNews/getNews.js';
 import { reportRouter } from './report/report.js';
 import { addSignalRouter } from './addSignal/addSignal.js';
 import { proposeSignalPublicationRouter } from './proposeSignalPublication/proposeSignalPublication.js';
@@ -33,7 +34,7 @@ export const mcpRouter = Router();
 // Provision only through the private-key boundary, before UUID-scoped business routes.
 mcpRouter.use(agentAuthRouter);
 mcpRouter.use(authenticateMcp);
-mcpRouter.use(getSetsRouter);
+mcpRouter.use(getSetsRouter, getNewsRouter);
 mcpRouter.use(
     createReviewCiTokenRouter,
     revokeReviewCiTokenRouter,

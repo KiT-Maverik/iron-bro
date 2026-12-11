@@ -20,6 +20,7 @@ export const mcpApiRoutes = {
     getReviewProfiles: `${mcpApiBase}/review-profiles`,
     saveReviewProfile: `${mcpApiBase}/review-profiles/save`,
     getSets: `${mcpApiBase}/sets`,
+    getNews: `${mcpApiBase}/news`,
     report: `${mcpApiBase}/report`,
     addSignal: `${mcpApiBase}/proposals`,
     proposeSignalPublication: `${mcpApiBase}/proposals/publications`,
