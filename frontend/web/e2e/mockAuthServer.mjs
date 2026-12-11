@@ -54,6 +54,7 @@ const initial = () => [
         id: existingCredential,
         ironbroId,
         keyPrefix: 'ibak_original',
+        label: 'Original key',
         scopes: ['ironbro:mcp'],
         createdAt: new Date().toISOString(),
         expiresAt: null,
@@ -74,7 +75,7 @@ let savedSafeguardPolicies = [
 ];
 let ownerTier = 'the-high-ground';
 let ownerRestrictionExpiresAt = null;
-const knownSuperuserScopes = ['email:change', 'password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards'];
+const knownSuperuserScopes = ['email:change', 'password:change', 'api-key:manage', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards'];
 let passwordEnabled = false;
 let currentPassword = null;
 let accountEmail = 'verified@example.com';
@@ -442,8 +443,8 @@ const server = createServer(async (req, res) => {
     if (req.url?.startsWith('/api/web/owner/keys/')) {
         const action = req.url.slice('/api/web/owner/keys/'.length);
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
-        const allowed = action === 'ack' ? stepupScopes.includes('api-key:generate') || stepupScopes.includes('api-key:rotate') : stepupScopes.includes('api-key:' + action);
-        if (!steppedUp || !allowed) return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
+        if (action !== 'ack' && (!steppedUp || !stepupScopes.includes('api-key:manage')))
+            return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
         if (action === 'ack') {
             const receipt = receipts.get(input.idempotencyKey);
             if (!receipt || receipt.credentialId !== input.credentialId)
@@ -452,6 +453,12 @@ const server = createServer(async (req, res) => {
             return respond(res, 200, { acknowledged: true });
         }
         if (input.ironbroId !== ironbroId) return respond(res, 404, { code: 'NOT_FOUND' });
+        if (action === 'rename') {
+            const credential = keys.find((k) => k.id === input.credentialId && k.ironbroId === input.ironbroId);
+            if (!credential) return respond(res, 404, { code: 'NOT_FOUND' });
+            credential.label = input.label;
+            return respond(res, 200, { renamed: true });
+        }
         if (!['generate', 'rotate', 'revoke'].includes(action)) return respond(res, 404, { code: 'NOT_FOUND' });
         counts.keyRequests.push({ action, idempotencyKey: input.idempotencyKey, credentialId: input.credentialId });
         const old = receipts.get(input.idempotencyKey);
@@ -491,6 +498,7 @@ const server = createServer(async (req, res) => {
             id: credentialId,
             ironbroId: input.ironbroId,
             keyPrefix: apiKey.slice(0, 13),
+            label: action === 'rotate' ? previous.label : input.label,
             scopes: ['ironbro:mcp'],
             createdAt: new Date().toISOString(),
             expiresAt: null,
