@@ -94,6 +94,22 @@ export function CreateSignalSetModal({
                         aria-invalid={Boolean(name) && !nameValid}
                     />
                 </label>
+                <div className={styles.field}>
+                    <span>Access</span>
+                    <input type="hidden" name="visibility" value={visibility} />
+                    <SuperuserPermissionSwitch
+                        label={visibility === 'public' ? 'Public access' : 'Private access'}
+                        ariaLabel="Public access"
+                        description={
+                            visibility === 'public'
+                                ? 'This set is available to other community members in the catalog.'
+                                : 'This set is available only to you.'
+                        }
+                        checked={visibility === 'public'}
+                        disabled={!canEditPrivate || saving}
+                        onChange={(checked) => setVisibility(checked ? 'public' : 'private')}
+                    />
+                </div>
                 <label className={styles.field}>
                     <FieldLabelHeader
                         label="Description"
@@ -109,20 +125,12 @@ export function CreateSignalSetModal({
                         aria-invalid={!descriptionValid}
                     />
                 </label>
-                <input type="hidden" name="visibility" value={visibility} />
-                <SuperuserPermissionSwitch
-                    label="Public visibility"
-                    description="Publish this Community set in the public catalog. Turn off to keep it private (The High Ground required)."
-                    checked={visibility === 'public'}
-                    disabled={!canEditPrivate || saving}
-                    onChange={(checked) => setVisibility(checked ? 'public' : 'private')}
-                />
                 <ModalActions>
                     <Button variant="secondary" disabled={saving} onClick={() => dialogRef.current?.close()}>
                         Cancel
                     </Button>
                     <Button type="submit" disabled={!nameValid || !descriptionValid || saving} loading={saving}>
-                        Create set
+                        Create
                     </Button>
                 </ModalActions>
             </form>
