@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { newsCategories, newsConstraints, newsTextLengthValid } from '@iron-bro/db/safe';
 
-/** Letters, combining marks and spaces only, bounded at every HTTP trust boundary. */
+/** Case-insensitive title query; letters, combining marks and spaces only at every HTTP trust boundary. */
 export const NewsSearch_Schema = z.string().min(1).max(80).regex(/^[\p{L}\p{M}]+(?: +[\p{L}\p{M}]+)*$/u);
 
 export const NewsListQuery_Schema = z.object({

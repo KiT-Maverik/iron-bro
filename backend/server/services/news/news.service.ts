@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, ilike, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, ilike, lt, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { Ironbros_Table, Meatbags_Table, News_Table, newsConstraints } from '@iron-bro/db/restricted';
 import { NewsSeen_Request_Schema } from '@iron-bro/contracts/api';
@@ -40,7 +40,7 @@ export async function listOwnerNews(
     if (options.q) {
         // Regex validation excludes SQL LIKE wildcards; Drizzle binds this as a parameter.
         const pattern = `%${options.q}%`;
-        filters.push(or(ilike(News_Table.title, pattern), ilike(News_Table.description, pattern))!);
+        filters.push(ilike(News_Table.title, pattern));
     }
 
     const rows = await db
