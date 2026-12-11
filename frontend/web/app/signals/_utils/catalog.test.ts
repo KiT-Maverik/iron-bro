@@ -16,7 +16,7 @@ import {
     appliedCatalogUrl,
 } from './catalog';
 
-const defaultSort = { sortBy: 'weight', sortOrder: 'desc' } as const;
+const defaultSort = { sortBy: 'publishedAt', sortOrder: 'desc' } as const;
 
 test('the server chooses AI engineering for unfiltered catalog requests', () => {
     assert.deepEqual(resolveCatalogFilters({}), { category: 'AIE', ...defaultSort });
@@ -235,24 +235,24 @@ test('score sort URL state round-trips through reload, browser navigation and em
     const setId = '00000000-0000-4000-8000-000000000044';
     assert.equal(
         appliedCatalogUrl({ setId, sortBy: 'weight', sortOrder: 'desc' }, 8, '/sets/example-set'),
-        '/sets/example-set?category=all&setId=' + setId + '&page=1&pageSize=8',
+        '/sets/example-set?category=all&setId=' + setId + '&sortBy=weight&page=1&pageSize=8',
     );
     assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: 'bogus', sortOrder: 'desc' }), defaultSort);
     assert.deepEqual(resolveCatalogFilters({ category: 'all', sortOrder: 'desc' }), defaultSort);
     assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: ['weight', 'rating'] }), defaultSort);
 });
 
-test('weight DESC is the implicit catalog default, including after Clear', () => {
+test('publishedAt DESC is the implicit catalog default, including after Clear', () => {
     const initial = resolveCatalogFilters({ category: 'all' });
     assert.deepEqual(initial, defaultSort);
     assert.equal(catalogSearchQuery(initial, true), 'category=all');
     assert.equal(hasActiveCatalogFilters(initial), false);
 
     const ascending = updateCatalogDraftFilter(initial, 'sortOrder', 'asc');
-    assert.equal(ascending.sortBy, 'weight');
+    assert.equal(ascending.sortBy, 'publishedAt');
     assert.equal(ascending.sortOrder, 'asc');
     assert.equal(hasActiveCatalogFilters(ascending), true);
-    assert.equal(catalogSearchQuery(ascending, true), 'category=all&sortBy=weight&sortOrder=asc');
+    assert.equal(catalogSearchQuery(ascending, true), 'category=all&sortBy=publishedAt&sortOrder=asc');
 
     const descending = updateCatalogDraftFilter(ascending, 'sortOrder', 'desc');
     assert.equal(areCatalogFiltersEqual(initial, descending), true);
@@ -313,4 +313,20 @@ test("Filters Apply and Sort Apply never commit each other's pending edits", () 
     const clearedFacets = applyCatalogFacetDraft({ setId }, scoped);
     assert.deepEqual(clearedFacets, { setId, sortBy: 'rating', sortOrder: 'asc' });
     assert.equal(areCatalogFiltersEqual(catalogFacetSelection(clearedFacets), { setId }), true);
+});
+
+test('publication date selection survives an unapplied draft and resolves through a URL', () => {
+    const applied = resolveCatalogFilters({ category: 'all', sortBy: 'weight' });
+    const draft = updateCatalogDraftFilter(applied, 'sortBy', 'publishedAt');
+    assert.equal(draft.sortBy, 'publishedAt');
+    assert.equal(applied.sortBy, 'weight');
+    assert.equal(appliedCatalogUrl(applyCatalogSortDraft(draft, applied), 8), '/signals?category=all&page=1&pageSize=8');
+    assert.deepEqual(resolveCatalogFilters({ category: 'all', sortBy: 'publishedAt' }), { sortBy: 'publishedAt', sortOrder: 'desc' });
+});
+
+test('publication date sorting round-trips through catalog URLs and resets pagination', () => {
+    const selected = resolveCatalogFilters({ category: 'all', sortBy: 'publishedAt', sortOrder: 'asc' });
+    assert.deepEqual(selected, { sortBy: 'publishedAt', sortOrder: 'asc' });
+    assert.equal(appliedCatalogUrl(selected, 8), '/signals?category=all&sortBy=publishedAt&sortOrder=asc&page=1&pageSize=8');
+    assert.equal(updateCatalogDraftFilter(defaultSort, 'sortBy', 'weight').sortBy, 'weight');
 });
