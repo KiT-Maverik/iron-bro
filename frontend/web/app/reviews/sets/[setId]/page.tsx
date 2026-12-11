@@ -43,8 +43,7 @@ export default async function OwnedSignalSetPage({
     const totalPages = Math.ceil(totalCount / size);
     if (totalCount && page > totalPages)
         redirect(`/reviews/sets/${encodeURIComponent(setId)}?page=${totalPages}&pageSize=${size}`);
-    const access = accessResponse.ok
-        ? await parseReviewWebResponse(accessResponse, WebAccess_Output_Schema) : null;
+    const access = accessResponse.ok ? await parseReviewWebResponse(accessResponse, WebAccess_Output_Schema) : null;
     const canEdit = set.visibility === 'public' || access?.capabilities['private-set:write'] === true;
     return (
         <ReviewShell>
@@ -60,8 +59,9 @@ export default async function OwnedSignalSetPage({
                 left={<span>{set.visibility === 'public' ? 'Public · Community' : 'Private'}</span>}
                 right={
                     <>
-                        {set.visibility === 'public' && set.slug &&
-                            <Link href={`/sets/${encodeURIComponent(set.slug)}`}>Public view</Link>}
+                        {set.visibility === 'public' && set.slug && (
+                            <Link href={`/sets/${encodeURIComponent(set.slug)}`}>Public view</Link>
+                        )}
                         {canEdit && <Link href={`/reviews/sets?setId=${encodeURIComponent(set.id)}`}>Edit</Link>}
                     </>
                 }

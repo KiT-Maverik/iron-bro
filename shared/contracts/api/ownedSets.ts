@@ -53,11 +53,15 @@ export type OwnedSignalSet = z.output<typeof OwnedSignalSet_Schema>;
 export const OwnedSignalSetSignals_Input_Schema = PagePaginationQuery_Schema.safeExtend({
     setId: z.uuid(),
 }).strict();
-export const OwnedSignalSetSignals_Output_Schema = z.object({
-    signals: z.array(PublicSignalSummary_Schema.safeExtend({
-        performance: PublicCardPerformance_Schema.nullable(),
-    })),
-    totalCount: z.number().int().nonnegative(),
-}).strict();
+export const OwnedSignalSetSignals_Output_Schema = z
+    .object({
+        signals: z.array(
+            PublicSignalSummary_Schema.safeExtend({
+                performance: PublicCardPerformance_Schema.nullable(),
+            }),
+        ),
+        totalCount: z.number().int().nonnegative(),
+    })
+    .strict();
 export type OwnedSignalSetSignals_Input = z.input<typeof OwnedSignalSetSignals_Input_Schema>;
 export type OwnedSignalSetSignals_Output = z.output<typeof OwnedSignalSetSignals_Output_Schema>;

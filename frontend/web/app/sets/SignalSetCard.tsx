@@ -21,7 +21,9 @@ function CoverageFacet({ label, values }: { label: string; values: readonly stri
         <div className={setStyles.facet} role="group" aria-label={label}>
             <div className={setStyles.facetTags} title={values.join(', ')}>
                 {values.map((value) => (
-                    <span className={setStyles.tag} key={value}>{value}</span>
+                    <span className={setStyles.tag} key={value}>
+                        {value}
+                    </span>
                 ))}
             </div>
         </div>
@@ -29,18 +31,13 @@ function CoverageFacet({ label, values }: { label: string; values: readonly stri
 }
 
 /** Shared catalog/account Signal Set card; private metadata is never fetched from public endpoints. */
-export function SignalSetCard({
-    set,
-    href,
-    metadata,
-}: {
-    set: SignalSetCardData;
-    href: string;
-    metadata?: string;
-}) {
+export function SignalSetCard({ set, href, metadata }: { set: SignalSetCardData; href: string; metadata?: string }) {
     return (
-        <Link className={[styles.signalCard, setStyles.card].join(' ')} href={href}
-            aria-label={`Explore signal set: ${set.name}`}>
+        <Link
+            className={[styles.signalCard, setStyles.card].join(' ')}
+            href={href}
+            aria-label={`Explore signal set: ${set.name}`}
+        >
             <div className={setStyles.cardHeader}>
                 <h3>{set.name}</h3>
                 {set.signalCount !== undefined && (

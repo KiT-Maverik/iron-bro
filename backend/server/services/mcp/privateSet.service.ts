@@ -7,7 +7,11 @@ import {
     signalSetScoreAverages,
 } from '@iron-bro/db/restricted';
 import { SavePrivateSet_Input_Schema } from '@iron-bro/contracts/mcp';
-import { ListOwnedSignalSets_Input_Schema, SaveOwnedSignalSet_Input_Schema, OwnedSignalSetSignals_Input_Schema } from '@iron-bro/contracts/api';
+import {
+    ListOwnedSignalSets_Input_Schema,
+    SaveOwnedSignalSet_Input_Schema,
+    OwnedSignalSetSignals_Input_Schema,
+} from '@iron-bro/contracts/api';
 import type {
     GetPrivateSets_Input,
     SavePrivateSet_Input,
@@ -98,13 +102,15 @@ export async function listOwnedSignalSets(
     if (input.setId && !rows.length) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
     const selectedIds = rows.map((row) => row.id);
     const members = selectedIds.length
-        ? await db.select({
-            setId: SignalSetMembers_Table.setId,
-            category: Signals_Table.category,
-            areas: Signals_Table.areas,
-        }).from(SignalSetMembers_Table)
-            .innerJoin(Signals_Table, eq(Signals_Table.id, SignalSetMembers_Table.signalId))
-            .where(inArray(SignalSetMembers_Table.setId, selectedIds))
+        ? await db
+              .select({
+                  setId: SignalSetMembers_Table.setId,
+                  category: Signals_Table.category,
+                  areas: Signals_Table.areas,
+              })
+              .from(SignalSetMembers_Table)
+              .innerJoin(Signals_Table, eq(Signals_Table.id, SignalSetMembers_Table.signalId))
+              .where(inArray(SignalSetMembers_Table.setId, selectedIds))
         : [];
     const coverage = new Map<string, typeof members>();
     for (const member of members) {
@@ -113,16 +119,18 @@ export async function listOwnedSignalSets(
         coverage.set(member.setId, collection);
     }
     return {
-        sets: await Promise.all(rows.map(async (row) => {
-            const memberRows = coverage.get(row.id) ?? [];
-            const facets = deriveSignalSetCoverage(memberRows);
-            return {
-                ...ownedProjection(row, input.setId ? await memberIds(row.id) : undefined),
-                signalCount: memberRows.length,
-                categories: facets.categories.map(({ category }) => category),
-                areas: facets.areas,
-            };
-        })),
+        sets: await Promise.all(
+            rows.map(async (row) => {
+                const memberRows = coverage.get(row.id) ?? [];
+                const facets = deriveSignalSetCoverage(memberRows);
+                return {
+                    ...ownedProjection(row, input.setId ? await memberIds(row.id) : undefined),
+                    signalCount: memberRows.length,
+                    categories: facets.categories.map(({ category }) => category),
+                    areas: facets.areas,
+                };
+            }),
+        ),
         totalCount: totals[0]?.value ?? 0,
     };
 }
@@ -290,31 +298,34 @@ export async function listOwnedSignalSetSignals(
     userId: string,
 ): Promise<OwnedSignalSetSignals_Output> {
     const input = OwnedSignalSetSignals_Input_Schema.parse(raw);
-    return db.transaction(async (tx) => {
-        const [set] = await tx.select({ id: SignalSets_Table.id })
-            .from(SignalSets_Table)
-            .where(and(eq(SignalSets_Table.id, input.setId), eq(SignalSets_Table.ownerUserId, userId)))
-            .limit(1);
-        if (!set) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
-        const where = and(
-            eq(SignalSetMembers_Table.setId, input.setId),
-            eq(SignalSets_Table.ownerUserId, userId),
-        );
-        const [totals] = await tx.select({ totalCount: count() })
-            .from(SignalSetMembers_Table)
-            .innerJoin(SignalSets_Table, eq(SignalSets_Table.id, SignalSetMembers_Table.setId))
-            .where(where);
-        const rows = await tx.select(signalSummaryProjection)
-            .from(SignalSetMembers_Table)
-            .innerJoin(SignalSets_Table, eq(SignalSets_Table.id, SignalSetMembers_Table.setId))
-            .innerJoin(Signals_Table, eq(Signals_Table.id, SignalSetMembers_Table.signalId))
-            .where(where)
-            .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
-            .limit(input.limit)
-            .offset(((input.page ?? 1) - 1) * input.limit);
-        return {
-            signals: rows.map((row) => ({ ...row, performance: null })),
-            totalCount: totals?.totalCount ?? 0,
-        } satisfies OwnedSignalSetSignals_Output;
-    }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
+    return db.transaction(
+        async (tx) => {
+            const [set] = await tx
+                .select({ id: SignalSets_Table.id })
+                .from(SignalSets_Table)
+                .where(and(eq(SignalSets_Table.id, input.setId), eq(SignalSets_Table.ownerUserId, userId)))
+                .limit(1);
+            if (!set) throw new McpHttpError(404, 'SIGNAL_SET_NOT_FOUND', 'Signal set not found');
+            const where = and(eq(SignalSetMembers_Table.setId, input.setId), eq(SignalSets_Table.ownerUserId, userId));
+            const [totals] = await tx
+                .select({ totalCount: count() })
+                .from(SignalSetMembers_Table)
+                .innerJoin(SignalSets_Table, eq(SignalSets_Table.id, SignalSetMembers_Table.setId))
+                .where(where);
+            const rows = await tx
+                .select(signalSummaryProjection)
+                .from(SignalSetMembers_Table)
+                .innerJoin(SignalSets_Table, eq(SignalSets_Table.id, SignalSetMembers_Table.setId))
+                .innerJoin(Signals_Table, eq(Signals_Table.id, SignalSetMembers_Table.signalId))
+                .where(where)
+                .orderBy(asc(Signals_Table.category), asc(Signals_Table.index), asc(Signals_Table.id))
+                .limit(input.limit)
+                .offset(((input.page ?? 1) - 1) * input.limit);
+            return {
+                signals: rows.map((row) => ({ ...row, performance: null })),
+                totalCount: totals?.totalCount ?? 0,
+            } satisfies OwnedSignalSetSignals_Output;
+        },
+        { isolationLevel: 'repeatable read', accessMode: 'read only' },
+    );
 }

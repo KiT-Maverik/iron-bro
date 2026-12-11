@@ -276,8 +276,10 @@ webReviewsRouter.delete(
 webReviewsRouter.get(
     '/api/web/owned-sets/:id/signals',
     requireHumanReviewOwner,
-    endpoint(OwnedSignalSetSignals_Output_Schema, async (req) => listOwnedSignalSetSignals(
-        OwnedSignalSetSignals_Input_Schema.parse({ ...req.query, setId: uuid.parse(req.params.id) }),
-        auth(req),
-    )),
+    endpoint(OwnedSignalSetSignals_Output_Schema, async (req) =>
+        listOwnedSignalSetSignals(
+            OwnedSignalSetSignals_Input_Schema.parse({ ...req.query, setId: uuid.parse(req.params.id) }),
+            auth(req),
+        ),
+    ),
 );

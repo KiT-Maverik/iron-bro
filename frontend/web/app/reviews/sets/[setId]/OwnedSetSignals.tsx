@@ -6,7 +6,12 @@ import { SignalList } from '../../../signals/_components/SignalList';
 import { SignalPagination } from '../../../signals/_components/SignalPagination';
 
 export function OwnedSetSignals({
-    name, setId, signals, totalCount, page, pageSize,
+    name,
+    setId,
+    signals,
+    totalCount,
+    page,
+    pageSize,
 }: {
     name: string;
     setId: string;

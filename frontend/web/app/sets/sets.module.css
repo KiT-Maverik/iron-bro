@@ -104,4 +104,9 @@
     min-width: 0;
 }
 
-.cardMetadata { display: block; margin-top: 16px; color: #b7c8b7; font-size: 12px; }
+.cardMetadata {
+    display: block;
+    margin-top: 16px;
+    color: #b7c8b7;
+    font-size: 12px;
+}
