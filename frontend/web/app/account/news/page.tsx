@@ -19,24 +19,22 @@ export default async function AccountNewsPage({ searchParams }: { searchParams: 
     const result = await ownerData('news' + (validCursor ? '?cursor=' + validCursor : ''), NewsList_Schema);
     return (
         <>
-            <header className={styles.heading}>
-                <h1>News</h1>
-                <p>Stay up to date with what&apos;s new in Iron Bro.</p>
-            </header>
             {!validCursor && <NewsSeen latestNewsId={result.news[0]?.id ?? 0} />}
             {result.news.length ? (
-                <ul className={styles.list}>
+                <ul className={`${styles.list} ${styles.newsList}`}>
                     {result.news.map((item) => (
                         <li className={styles.listItem} key={item.id}>
-                            <strong>{item.title}</strong>
+                            <div className={styles.newsItemHeading}>
+                                <time className={styles.newsDateBadge} dateTime={item.createdAt}>
+                                    {new Date(item.createdAt).toLocaleDateString('en-GB', {
+                                        day: 'numeric',
+                                        month: 'long',
+                                        year: 'numeric',
+                                    })}
+                                </time>
+                                <h2 className={styles.newsItemTitle}>{item.title}</h2>
+                            </div>
                             <p>{item.description}</p>
-                            <p className={styles.itemMeta}>
-                                {new Date(item.createdAt).toLocaleDateString('en-GB', {
-                                    day: 'numeric',
-                                    month: 'long',
-                                    year: 'numeric',
-                                })}
-                            </p>
                         </li>
                     ))}
                 </ul>
