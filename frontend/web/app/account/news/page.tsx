@@ -12,7 +12,7 @@ export default async function AccountNewsPage({ searchParams }: {
     searchParams: Promise<{ cursor?: string }>;
 }) {
     const params = await searchParams;
-    const validCursor = typeof params.cursor === 'string' && /^[1-9]\\d*$/.test(params.cursor)
+    const validCursor = typeof params.cursor === 'string' && /^[1-9]\d*$/.test(params.cursor)
         && Number.isSafeInteger(Number(params.cursor)) ? params.cursor : undefined;
     const result = await ownerData('news' + (validCursor ? '?cursor=' + validCursor : ''), NewsList_Schema);
     return (

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { NewsList_Schema, NewsStatus_Schema } from '@iron-bro/contracts/api';
+import { NewsList_Schema, NewsStatus_Schema, NewsSeen_Request_Schema, NewsSeen_Response_Schema } from '@iron-bro/contracts/api';
 import { z } from 'zod';
 import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases, ownerSuperuserScopes } from '@iron-bro/db/safe';
 import { AuthBodyError, parseBoundedForm, sameOriginForm } from '../../auth/_lib/formBody';
@@ -64,7 +64,7 @@ export async function handleAccountRead(
     const token = request.cookies.get(deps.ownerCookie)?.value;
     if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
     if (resource === 'news' || resource === 'news-status') {
-        const cursor = z.string().regex(/^[1-9]\\d*$/).refine((value) => Number.isSafeInteger(Number(value)));
+        const cursor = z.string().regex(/^[1-9]\d*$/).refine((value) => Number.isSafeInteger(Number(value)));
         const parsed = z.object({ cursor: cursor.optional() }).strict()
             .safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
         if (!parsed.success || (resource === 'news-status' && parsed.data.cursor))
@@ -236,6 +236,31 @@ export async function handleIronbroProfileUpdate(
             );
         }
         return json({ updated: true });
+    } catch {
+        return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
+    }
+}
+
+/** Strict CSRF-protected, human-only news acknowledgement, shared with BFF tests. */
+export async function handleNewsSeen(request: NextRequest, deps: AccountDependencies): Promise<NextResponse> {
+    if (!sameOriginForm(request)) return json({ code: 'FORBIDDEN' }, 403);
+    const token = request.cookies.get(deps.ownerCookie)?.value;
+    if (!token) return json({ code: 'HUMAN_OWNER_REQUIRED' }, 401);
+    let payload: { lastSeenNewsId: number };
+    try {
+        const form = await parseBoundedForm(request);
+        const raw = form.get('lastSeenNewsId');
+        if (!raw || !/^(0|[1-9]\d*)$/.test(raw)) return json({ code: 'INVALID_ARGUMENTS' }, 400);
+        payload = NewsSeen_Request_Schema.parse({ lastSeenNewsId: Number(raw) });
+    } catch (error) {
+        return json({ code: 'INVALID_ARGUMENTS' }, error instanceof AuthBodyError ? error.status : 400);
+    }
+    try {
+        const response = await deps.backend('/api/web/owner/news/seen', payload, token);
+        if (!response.ok) return json({ code: response.status === 401 ? 'HUMAN_OWNER_REQUIRED' : 'ACCOUNT_UNAVAILABLE' },
+            response.status === 401 ? 401 : 503);
+        const result: unknown = await response.json();
+        return json(NewsSeen_Response_Schema.parse(result));
     } catch {
         return json({ code: 'ACCOUNT_UNAVAILABLE' }, 503);
     }
