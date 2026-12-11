@@ -218,14 +218,17 @@ test('password can be set and changed using the old password, but never removed'
 test('account email requires a separate superuser scope and verification at the new address', async ({ page }) => {
     await ownerSession(page);
     await page.goto('/account/security');
-    const email = page.getByRole('textbox', { name: /^Account email/ });
+    const email = page.locator('#account-email-input');
+    const newEmailLabel = page.locator('label[for="account-email-input"]');
+    await expect(newEmailLabel).toBeHidden();
     await expect(email).toHaveValue('verified@example.com');
     await expect(email).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Request email change' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Unlock change account email' })).toBeVisible();
     await confirmEmail(page, ['email:change']);
     await expect(email).toBeEnabled();
-    await expect(page.getByText('Account email - you can change it now', { exact: true })).toBeVisible();
+    await expect(newEmailLabel).toBeVisible();
+    await expect(newEmailLabel).toHaveText('Your new email address');
     await expect(page.getByLabel('Enter OTP code sent to your new email')).toBeHidden();
     await email.fill('new-owner@example.com');
     await page.getByRole('button', { name: 'Request email change' }).click();
@@ -235,22 +238,16 @@ test('account email requires a separate superuser scope and verification at the 
     const verify = page.getByRole('button', { name: 'Verify new email' });
     await otp.fill('12345678');
     await expect(verify).toBeEnabled();
-    await email.fill('other-owner@example.com');
-    await expect(otp).toBeVisible();
+    await expect(email).toBeDisabled();
+    await expect(email).toHaveValue('new-owner@example.com');
     await expect(otp).toHaveValue('12345678');
-    await expect(verify).toBeDisabled();
-    await expect(email).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.getByText('- OTP verification is valid only for "new-owner@example.com".', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Request email change' })).toHaveCount(0);
-    await email.fill('new-owner@example.com');
-    await expect(email).toHaveAttribute('aria-invalid', 'false');
-    await expect(verify).toBeEnabled();
-    await email.fill('other-owner@example.com');
     await page.getByRole('button', { name: 'Reset', exact: true }).click();
     await expect(otp).toBeHidden();
     await expect(otp).toHaveValue('');
-    await expect(email).toHaveValue('other-owner@example.com');
-    await expect(email).toHaveAttribute('aria-invalid', 'false');
+    await expect(email).toBeEnabled();
+    await expect(email).toHaveValue('new-owner@example.com');
+    await email.fill('other-owner@example.com');
     await expect(page.getByRole('button', { name: 'Reset', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Request email change' })).toBeEnabled();
     await email.fill('new-owner@example.com');
@@ -267,6 +264,7 @@ test('account email requires a separate superuser scope and verification at the 
     await expect(page.locator('section').filter({ has: email }).getByText('Account email updated.', { exact: false })).toHaveCount(0);
     await expect(email).toHaveValue('new-owner@example.com');
     await expect(email).toBeDisabled();
+    await expect(newEmailLabel).toBeHidden();
 });
 
 test('cabinet retains owned review links and keyboard/mobile navigation without horizontal overflow', async ({

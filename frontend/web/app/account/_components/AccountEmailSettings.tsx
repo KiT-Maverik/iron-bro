@@ -36,18 +36,16 @@ export function AccountEmailSettings({ email }: { email: string }) {
     const emailValid = normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) && normalized !== currentEmail;
     const unlocked = preview ? previewUnlocked : isAllowed('email:change');
     const showOtp = unlocked && Boolean(challenge);
-    const emailMismatch = showOtp && challenge !== null && normalized !== challenge.email;
-    const emailError = emailMismatch && challenge
-        ? `- OTP verification is valid only for "${challenge.email}".`
-        : null;
-    const canSave = unlocked && emailValid && !emailMismatch && (!challenge || /^[0-9]{8}$/.test(code));
+    const canSave = unlocked && emailValid &&
+        (!challenge || (normalized === challenge.email && /^[0-9]{8}$/.test(code)));
 
     useEffect(() => {
         if (!unlocked) {
+            setNextEmail(currentEmail);
             setChallenge(null);
             setCode('');
         }
-    }, [unlocked]);
+    }, [unlocked, currentEmail]);
 
     function resetVerification() {
         if (inFlight.current || !unlocked) return;
@@ -150,23 +148,34 @@ export function AccountEmailSettings({ email }: { email: string }) {
                         </Button>
                     </div>
                 </div>
-                <label className={styles.field}>
-                    <FieldLabelHeader
-                        label={unlocked && !showOtp ? 'Account email - you can change it now' : 'Account email'}
-                        error={emailError}
-                        errorId="account-email-verification-error"
-                        invalid={emailMismatch}
-                    />
-                    <input type="email" name="email" autoComplete="email" value={nextEmail}
-                        disabled={!unlocked || busy}
-                        required maxLength={254}
-                        aria-invalid={emailMismatch}
-                        aria-describedby={emailError ? 'account-email-verification-error' : undefined}
+                <div className={styles.field}>
+                    <div
+                        className={`${styles.emailLabelReveal} ${unlocked ? styles.emailLabelRevealOpen : ''}`}
+                        aria-hidden={!unlocked}
+                    >
+                        <div className={styles.superuserCodeRevealInner}>
+                            <label htmlFor="account-email-input">
+                                <FieldLabelHeader label="Your new email address" />
+                            </label>
+                        </div>
+                    </div>
+                    <input
+                        id="account-email-input"
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        aria-label={unlocked ? 'Your new email address' : 'Account email'}
+                        value={unlocked ? nextEmail : currentEmail}
+                        disabled={!unlocked || busy || Boolean(challenge)}
+                        required
+                        maxLength={254}
                         onChange={(event) => {
+                            if (!unlocked || busy || challenge || inFlight.current) return;
                             setNextEmail(event.target.value);
                             setError(null);
-                        }} />
-                </label>
+                        }}
+                    />
+                </div>
                 <div
                     className={`${styles.superuserCodeReveal} ${showOtp ? styles.superuserCodeRevealOpen : ''}`}
                     aria-hidden={!showOtp}
