@@ -5,17 +5,18 @@ import { db } from '../../lib/postgres.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
 
 const notFound = () => new McpHttpError(404, 'ACCOUNT_NOT_FOUND', 'Account not found');
-const toItem = (row: { id: number; title: string; description: string; createdAt: Date }) => ({
+const toItem = (row: typeof News_Table.$inferSelect) => ({
     id: row.id,
     title: row.title,
+    category: row.category,
     description: row.description,
     createdAt: row.createdAt.toISOString(),
 });
 
-/** Public editorial content, but only authorized owners can enumerate it in the account UI. */
-export async function listOwnerNews(meatbagId: string, cursor?: number) {
+/** Human New and Archive are both bounded, indexed keyset feeds; no total-count scan. */
+export async function listOwnerNews(meatbagId: string, cursor?: number, view: 'new' | 'archive' = 'archive') {
     const [owner] = await db
-        .select({ id: Meatbags_Table.id })
+        .select({ lastSeenNewsId: Meatbags_Table.lastSeenNewsId })
         .from(Meatbags_Table)
         .where(eq(Meatbags_Table.id, meatbagId))
         .limit(1);
@@ -24,8 +25,14 @@ export async function listOwnerNews(meatbagId: string, cursor?: number) {
     const rows = await db
         .select()
         .from(News_Table)
-        .where(cursor === undefined ? undefined : lt(News_Table.id, cursor))
-        .orderBy(desc(News_Table.id))
+        .where(
+            view === 'new'
+                ? gt(News_Table.id, Math.max(owner.lastSeenNewsId, cursor ?? 0))
+                : cursor === undefined
+                  ? undefined
+                  : lt(News_Table.id, cursor),
+        )
+        .orderBy(view === 'new' ? asc(News_Table.id) : desc(News_Table.id))
         .limit(newsConstraints.pageSize + 1);
     const page = rows.slice(0, newsConstraints.pageSize);
     return {

@@ -1,10 +1,11 @@
 import { z } from 'zod';
-import { newsConstraints, newsTextLengthValid } from '@iron-bro/db/safe';
+import { newsCategories, newsConstraints, newsTextLengthValid } from '@iron-bro/db/safe';
 
 export const NewsItem_Schema = z
     .object({
         id: z.number().int().positive().safe(),
         title: z.string().refine((value) => newsTextLengthValid(value, newsConstraints.title)),
+        category: z.enum(newsCategories),
         description: z.string().refine((value) => newsTextLengthValid(value, newsConstraints.description)),
         createdAt: z.iso.datetime(),
     })
@@ -31,3 +32,5 @@ export const NewsSeen_Response_Schema = z
     .strict();
 
 export type NewsItem = z.output<typeof NewsItem_Schema>;
+
+export type NewsList = z.output<typeof NewsList_Schema>;

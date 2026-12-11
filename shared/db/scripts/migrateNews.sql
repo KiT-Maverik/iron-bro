@@ -7,8 +7,13 @@ CREATE TABLE IF NOT EXISTS news (
     description TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Safe to reapply to databases that already ran the original News migration.
+ALTER TABLE news ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'info';
 DO $news$
 BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'news_category_valid' AND conrelid = 'news'::regclass) THEN
+        ALTER TABLE news ADD CONSTRAINT news_category_valid CHECK (category IN ('info', 'mcp', 'agents', 'signals', 'benchmarks', 'updates'));
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'news_title_length' AND conrelid = 'news'::regclass) THEN
         ALTER TABLE news ADD CONSTRAINT news_title_length CHECK (length(title) BETWEEN 1 AND 120 AND length(btrim(title)) > 0);
     END IF;

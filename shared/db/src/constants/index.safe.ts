@@ -65,4 +65,5 @@ export {
 export { ownerSuperuserScopes } from './ownerSuperuser.constraints.js';
 export type { OwnerSuperuserScope } from './ownerSuperuser.constraints.js';
 
-export { newsConstraints, newsTextLengthValid } from './news.constraints.js';
+export { newsConstraints, newsTextLengthValid, newsCategories } from './news.constraints.js';
+export type { NewsCategory } from './news.constraints.js';

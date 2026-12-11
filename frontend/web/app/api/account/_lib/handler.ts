@@ -79,13 +79,16 @@ export async function handleAccountRead(
             .regex(/^[1-9]\d*$/)
             .refine((value) => Number.isSafeInteger(Number(value)));
         const parsed = z
-            .object({ cursor: cursor.optional() })
+            .object({ cursor: cursor.optional(), view: z.enum(['new', 'archive']).optional() })
             .strict()
             .safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
-        if (!parsed.success || (resource === 'news-status' && parsed.data.cursor))
+        if (!parsed.success || (resource === 'news-status' && (parsed.data.cursor || parsed.data.view)))
             return json({ code: 'INVALID_ARGUMENTS' }, 400);
         try {
-            const url = '/api/web/owner/' + resource + (parsed.data.cursor ? '?cursor=' + parsed.data.cursor : '');
+            const query = new URLSearchParams();
+            if (parsed.data.view) query.set('view', parsed.data.view);
+            if (parsed.data.cursor) query.set('cursor', parsed.data.cursor);
+            const url = '/api/web/owner/' + resource + (query.size ? '?' + query.toString() : '');
             const response = await deps.backend(url, undefined, token);
             if (!response.ok) {
                 return json(

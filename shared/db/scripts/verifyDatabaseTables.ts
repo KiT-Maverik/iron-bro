@@ -38,6 +38,7 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
             VALUES
                 ('news', 'id', 'bigint'),
                 ('news', 'title', 'text'),
+                ('news', 'category', 'text'),
                 ('news', 'description', 'text'),
                 ('news', 'created_at', 'timestamp with time zone'),
                 ('meatbags', 'last_seen_news_id', 'bigint'),
@@ -57,6 +58,7 @@ export async function verifyDatabaseTables(client: Client): Promise<void> {
         UNION ALL
         SELECT 'constraint:' || required.name FROM (VALUES
             ('news', 'news_title_length'),
+            ('news', 'news_category_valid'),
             ('news', 'news_description_length'),
             ('meatbags', 'meatbags_news_cursor_nonnegative'),
             ('ironbros', 'ironbros_news_cursor_nonnegative')

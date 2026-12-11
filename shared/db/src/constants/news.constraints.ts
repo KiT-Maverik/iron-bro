@@ -2,7 +2,7 @@
 export const newsConstraints = {
     title: { minLength: 1, maxLength: 120 },
     description: { minLength: 1, maxLength: 500 },
-    pageSize: 20,
+    pageSize: 10,
     agentBatchSize: 10,
 } as const;
 
@@ -16,3 +16,7 @@ export function newsTextLengthValid(
         length <= bounds.maxLength &&
         value.replace(/^ +| +$/g, '').length > 0;
 }
+
+/** Stable editorial categories. Stored as TEXT with an explicit database CHECK. */
+export const newsCategories = ['info', 'mcp', 'agents', 'signals', 'benchmarks', 'updates'] as const;
+export type NewsCategory = (typeof newsCategories)[number];
