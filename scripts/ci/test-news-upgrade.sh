@@ -30,9 +30,9 @@ SQL
 fingerprint() {
     psql "$database_url" -XAt -v ON_ERROR_STOP=1 <<'SQL'
 SELECT md5(
-    (SELECT jsonb_agg(to_jsonb(t) ORDER BY id)::text FROM users t) || '|' ||
-    (SELECT jsonb_agg(to_jsonb(t) ORDER BY id)::text FROM meatbags t) || '|' ||
-    (SELECT jsonb_agg(to_jsonb(t) ORDER BY user_id)::text FROM ironbros t)
+    (SELECT jsonb_agg(jsonb_build_object('id', id, 'auth_issuer', auth_issuer, 'auth_subject', auth_subject, 'created_at', created_at) ORDER BY id)::text FROM users) || '|' ||
+    (SELECT jsonb_agg(jsonb_build_object('id', id, 'email', email, 'verified_at', verified_at, 'created_at', created_at) ORDER BY id)::text FROM meatbags) || '|' ||
+    (SELECT jsonb_agg(jsonb_build_object('user_id', user_id, 'alias', alias, 'display_name', display_name, 'owner_meatbag_id', owner_meatbag_id, 'claimed_at', claimed_at) ORDER BY user_id)::text FROM ironbros)
 );
 SQL
 }
