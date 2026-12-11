@@ -400,7 +400,8 @@
     overflow-wrap: anywhere;
 }
 .state button,
-.pagination button {
+.pagination .paginationIconButton,
+.pagination .paginationNumber {
     border: 1px solid #647965;
     background: #17231d;
     color: #d4f8bd;
@@ -414,14 +415,16 @@
     cursor: pointer;
 }
 .state button,
-.pagination button {
+.pagination .paginationIconButton,
+.pagination .paginationNumber {
     transition:
         border-color 230ms ease,
         background-color 230ms ease,
         color 230ms ease;
 }
 .state button:hover:not(:disabled),
-.pagination button:hover:not(:disabled) {
+.pagination .paginationIconButton:hover:not(:disabled),
+.pagination .paginationNumber:hover:not(:disabled) {
     border-color: #c2fa89;
     background: #233528;
 }
@@ -572,7 +575,8 @@
     pointer-events: none;
 }
 
-.pagination button:disabled {
+.pagination .paginationIconButton:disabled,
+.pagination .paginationNumber:disabled {
     cursor: not-allowed;
     opacity: 0.42;
 }
@@ -884,7 +888,8 @@
     .signalCard h3,
     .readSignal,
     .state button,
-    .pagination button,
+    .pagination .paginationIconButton,
+    .pagination .paginationNumber,
     .tags > a {
         transition: none;
     }

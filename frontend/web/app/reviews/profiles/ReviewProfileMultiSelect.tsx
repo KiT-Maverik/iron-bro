@@ -172,7 +172,7 @@ export function ReviewProfileMultiSelect({
                 onClick={(event) => {
                     // Make the entire control hit area clickable, including blank
                     // space and selected chip text. Buttons handle their own clicks.
-                    if (!(event.target as HTMLElement).closest('button')) toggleMenu();
+                    if (!(event.target as HTMLElement).closest('button, [data-selected-chip]')) toggleMenu();
                 }}
             >
                 <div className={styles.reviewProfileMultiContent}>
@@ -187,7 +187,12 @@ export function ReviewProfileMultiSelect({
                             )}
                             <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
                         {selected.map((value) => (
-                            <span className={styles.reviewProfileChip} key={value}>
+                            <span
+                                className={styles.reviewProfileChip}
+                                key={value}
+                                data-selected-chip
+                                onClick={(event) => event.stopPropagation()}
+                            >
                                 <span>{labels.get(value) ?? value}</span>
                                 <span className={styles.reviewProfileChipDivider} aria-hidden="true" />
                                 <button
