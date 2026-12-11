@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { PagePaginationQuery_Schema } from './pagination';
+import { PublicSignalSummary_Schema } from './signals/common';
+import { PublicCardPerformance_Schema } from './performanceScores';
 import { SavePrivateSet_Input_Schema, DeletePrivateSet_Output_Schema } from '../mcp/privateSets';
 
 /** Visibility controls access. Type remains editorial classification, not a visibility alias. */
@@ -43,3 +45,16 @@ export type ListOwnedSignalSets_Output = z.output<typeof ListOwnedSignalSets_Out
 export type SaveOwnedSignalSet_Input = z.input<typeof SaveOwnedSignalSet_Input_Schema>;
 export type SaveOwnedSignalSet_Output = z.output<typeof SaveOwnedSignalSet_Output_Schema>;
 export type OwnedSignalSet = z.output<typeof OwnedSignalSet_Schema>;
+
+/** Owner-only paged member cards, reusing the public SignalCard projection. */
+export const OwnedSignalSetSignals_Input_Schema = PagePaginationQuery_Schema.safeExtend({
+    setId: z.uuid(),
+}).strict();
+export const OwnedSignalSetSignals_Output_Schema = z.object({
+    signals: z.array(PublicSignalSummary_Schema.safeExtend({
+        performance: PublicCardPerformance_Schema.nullable(),
+    })),
+    totalCount: z.number().int().nonnegative(),
+}).strict();
+export type OwnedSignalSetSignals_Input = z.input<typeof OwnedSignalSetSignals_Input_Schema>;
+export type OwnedSignalSetSignals_Output = z.output<typeof OwnedSignalSetSignals_Output_Schema>;
