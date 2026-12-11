@@ -405,16 +405,40 @@ export async function acknowledgeOwnedKey(ownerId: string, credentialId: string,
     });
 }
 
-/** Rename an owned key without exposing its credential material. */
+/**
+ * Label updates share the same per-owner row lock as generate/rotate/revoke.
+ * A concurrent rotation either inherits the new label, or wins first and makes
+ * the old credential ineligible for rename. Never mutate revoked credentials.
+ */
 export async function renameOwnedKey(ownerId: string, ironbroId: string, credentialId: string, label: string) {
-    await assertOwnership(ownerId, ironbroId);
-    const [updated] = await db
-        .update(AgentCredentials_Table)
-        .set({ label })
-        .where(and(eq(AgentCredentials_Table.id, credentialId), eq(AgentCredentials_Table.userId, ironbroId)))
-        .returning({ id: AgentCredentials_Table.id });
-    if (!updated) throw missing();
-    return { renamed: true as const };
+    return db.transaction(async (tx) => {
+        const [owner] = await tx
+            .select({ id: Meatbags_Table.id })
+            .from(Meatbags_Table)
+            .where(eq(Meatbags_Table.id, ownerId))
+            .for('update')
+            .limit(1);
+        if (!owner) throw missing();
+        const [agent] = await tx
+            .select({ id: Ironbros_Table.userId })
+            .from(Ironbros_Table)
+            .where(and(eq(Ironbros_Table.userId, ironbroId), eq(Ironbros_Table.ownerMeatbagId, ownerId)))
+            .limit(1);
+        if (!agent) throw missing();
+        const [updated] = await tx
+            .update(AgentCredentials_Table)
+            .set({ label })
+            .where(
+                and(
+                    eq(AgentCredentials_Table.id, credentialId),
+                    eq(AgentCredentials_Table.userId, ironbroId),
+                    isNull(AgentCredentials_Table.revokedAt),
+                ),
+            )
+            .returning({ id: AgentCredentials_Table.id });
+        if (!updated) throw missing();
+        return { renamed: true as const };
+    });
 }
 
 /** Operator-safe cleanup: no raw key is stored after the 15-minute recovery window. */
