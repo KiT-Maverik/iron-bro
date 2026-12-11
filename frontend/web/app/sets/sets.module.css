@@ -34,7 +34,7 @@
 }
 
 .card:hover h3,
-.card:focus-visible h3 {
+.card:focus-within h3 {
     color: #c2fa89;
 }
 
