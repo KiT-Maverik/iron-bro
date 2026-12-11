@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, ilike, lt, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, ilike, lt, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { Ironbros_Table, Meatbags_Table, News_Table, newsConstraints } from '@iron-bro/db/restricted';
 import { NewsSeen_Request_Schema } from '@iron-bro/contracts/api';
@@ -33,27 +33,50 @@ export async function listOwnerNews(
     const [latest] = await db.select({ id: News_Table.id }).from(News_Table).orderBy(desc(News_Table.id)).limit(1);
     const filters: SQL[] = [];
     if (view === 'new') filters.push(gt(News_Table.id, owner.lastSeenNewsId));
-    if (cursor !== undefined) {
+    if (view === 'new' && cursor !== undefined) {
         filters.push(sort === 'asc' ? gt(News_Table.id, cursor) : lt(News_Table.id, cursor));
     }
     if (options.category) filters.push(eq(News_Table.category, options.category));
     if (options.q) {
-        // Regex validation excludes SQL LIKE wildcards; Drizzle binds this as a parameter.
-        const pattern = `%${options.q}%`;
-        filters.push(ilike(News_Table.title, pattern));
+        // Only letters and spaces reach this bound ILIKE parameter; no raw SQL interpolation.
+        filters.push(ilike(News_Table.title, `%${options.q}%`));
+    }
+    const predicate = and(...filters);
+    const ordering = sort === 'asc' ? asc(News_Table.id) : desc(News_Table.id);
+
+    if (view === 'archive') {
+        // Archive can count the matching results, enabling numbered page navigation.
+        const page = options.page ?? 1;
+        const [summary] = await db.select({ totalCount: count() }).from(News_Table).where(predicate);
+        const rows = await db
+            .select()
+            .from(News_Table)
+            .where(predicate)
+            .orderBy(ordering)
+            .limit(newsConstraints.pageSize)
+            .offset((page - 1) * newsConstraints.pageSize);
+        return {
+            news: rows.map(toItem),
+            nextCursor: null,
+            latestNewsId: latest?.id ?? 0,
+            totalCount: summary?.totalCount ?? 0,
+            page,
+        };
     }
 
     const rows = await db
         .select()
         .from(News_Table)
-        .where(and(...filters))
-        .orderBy(sort === 'asc' ? asc(News_Table.id) : desc(News_Table.id))
+        .where(predicate)
+        .orderBy(ordering)
         .limit(newsConstraints.pageSize + 1);
     const page = rows.slice(0, newsConstraints.pageSize);
     return {
         news: page.map(toItem),
         nextCursor: rows.length > newsConstraints.pageSize ? page[page.length - 1]!.id : null,
         latestNewsId: latest?.id ?? 0,
+        totalCount: null,
+        page: null,
     };
 }
 

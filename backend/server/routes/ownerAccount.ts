@@ -105,7 +105,11 @@ ownerAccountRouter.get(
     endpoint(async (req) => {
         const params = NewsListQuery_Schema.extend({
             cursor: z.coerce.number().int().positive().safe().optional(),
-        }).strict().parse(req.query);
+            page: z.coerce.number().int().min(1).max(100_000).optional(),
+        }).strict().refine(
+            (value) => (value.view ?? 'archive') === 'new' ? value.page === undefined : value.cursor === undefined,
+            { message: 'Use cursor for New or page for Archive' },
+        ).parse(req.query);
         const { cursor, ...options } = params;
         return listOwnerNews(owner(req), cursor, options);
     }),

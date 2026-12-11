@@ -79,9 +79,14 @@ export async function handleAccountRead(
             .string()
             .regex(/^[1-9]\d*$/)
             .refine((value) => Number.isSafeInteger(Number(value)));
+        const page = z.string().regex(/^[1-9]\\d*$/).refine((value) => Number(value) <= 100_000);
         const parsed = NewsListQuery_Schema
-            .extend({ cursor: cursor.optional() })
+            .omit({ page: true })
+            .extend({ cursor: cursor.optional(), page: page.optional() })
             .strict()
+            .refine(
+                (value) => (value.view ?? 'archive') === 'new' ? value.page === undefined : value.cursor === undefined,
+            )
             .safeParse(Object.fromEntries(request.nextUrl.searchParams.entries()));
         if (!parsed.success || (resource === 'news-status' && Object.keys(parsed.data).length > 0))
             return json({ code: 'INVALID_ARGUMENTS' }, 400);
@@ -92,6 +97,7 @@ export async function handleAccountRead(
             if (parsed.data.q) query.set('q', parsed.data.q);
             if (parsed.data.sort) query.set('sort', parsed.data.sort);
             if (parsed.data.cursor) query.set('cursor', parsed.data.cursor);
+            if (parsed.data.page) query.set('page', parsed.data.page);
             const url = '/api/web/owner/' + resource + (query.size ? '?' + query.toString() : '');
             const response = await deps.backend(url, undefined, token);
             if (!response.ok) {
