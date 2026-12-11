@@ -1,4 +1,4 @@
-import type { CatalogSortBy, CatalogSortOrder } from '@iron-bro/contracts/api';
+import { catalogSortFields, type CatalogSortBy, type CatalogSortOrder } from '@iron-bro/contracts/api';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
 import { FilterSelect } from './FilterSelect';
 import styles from '../signals.module.css';
@@ -17,12 +17,22 @@ type Props = {
     | { includePublishedAt?: false; sortBy: ScoreSortBy; onSortByChange: (value: ScoreSortBy) => void }
 );
 
-const sortFields = [
-    { value: 'weight', label: 'Weight' },
-    { value: 'rating', label: 'Rating' },
-    { value: 'performanceScore', label: 'Score' },
-    { value: 'consensusScore', label: 'Consensus' },
-] as const;
+const sortLabels: Record<CatalogSortBy, string> = {
+    publishedAt: 'Published at',
+    weight: 'Weight',
+    rating: 'Rating',
+    performanceScore: 'Score',
+    consensusScore: 'Consensus',
+};
+
+// Derive available options from the same runtime contract that validates API
+// queries. An unbuilt local workspace must not advertise unsupported sorting.
+const sortFields = catalogSortFields
+    .filter((value) => value !== 'publishedAt')
+    .map((value) => ({ value, label: sortLabels[value] }));
+const publishedFields = catalogSortFields
+    .filter((value) => value === 'publishedAt')
+    .map((value) => ({ value, label: sortLabels[value] }));
 
 /** One sorting sidebar card for Signals, Signal Sets, and an individual Signal Set. */
 export function SortCard(props: Props) {
@@ -42,7 +52,7 @@ export function SortCard(props: Props) {
                         label="Sort by"
                         hideLabel
                         value={sortBy}
-                        options={includePublishedAt ? [{ value: 'publishedAt', label: 'Published at' }, ...sortFields] : sortFields}
+                        options={includePublishedAt ? [...publishedFields, ...sortFields] : sortFields}
                         onChange={(value) => {
                             if (value === 'publishedAt') {
                                 if (props.includePublishedAt) props.onSortByChange(value);

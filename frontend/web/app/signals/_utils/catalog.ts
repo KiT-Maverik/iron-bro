@@ -62,11 +62,7 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
     }
     const sortByCandidate = ListSignals_Input_Schema.shape.sortBy.safeParse(params.sortBy);
     const requestedSortBy =
-        params.sortBy === 'publishedAt'
-            ? 'publishedAt'
-            : typeof params.sortBy === 'string' && sortByCandidate.success
-              ? sortByCandidate.data
-              : undefined;
+        typeof params.sortBy === 'string' && sortByCandidate.success ? sortByCandidate.data : undefined;
     const sortBy: CatalogSortBy = requestedSortBy ?? DEFAULT_SORT_BY;
     const sortOrder: CatalogSortOrder = requestedSortBy && params.sortOrder === 'asc' ? 'asc' : DEFAULT_SORT_ORDER;
     return {
@@ -135,9 +131,7 @@ export function updateCatalogDraftFilter(
         if (value === 'all') {
             next.sortBy = DEFAULT_SORT_BY;
             next.sortOrder = DEFAULT_SORT_ORDER;
-        } else if (value === 'publishedAt' || ListSignals_Input_Schema.shape.sortBy.safeParse(value).success) {
-            // Accept this new UI option even during a local hot-reload where the
-            // built shared contracts package still reflects an older build.
+        } else if (ListSignals_Input_Schema.shape.sortBy.safeParse(value).success) {
             next.sortBy = value as CatalogSortBy;
         }
         return next;
