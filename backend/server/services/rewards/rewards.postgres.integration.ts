@@ -1,0 +1,178 @@
+import assert from 'node:assert/strict';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { after, before, test } from 'node:test';
+import express from 'express';
+import supertest from 'supertest';
+import { eq } from 'drizzle-orm';
+import {
+    ContributionRestrictions_Table, Ironbros_Table, Meatbags_Table, MeatbagSessions_Table, Users_Table,
+    MeatbagAuthRates_Table, RewardTasks_Table, TaskCompletions_Table, RewardCoupons_Table,
+    RewardCouponCodes_Table, RewardCouponCodeRedemptions_Table,
+} from '@iron-bro/db/restricted';
+import { db, closeDatabaseConnection } from '../../lib/postgres.js';
+import { rewardsRouter } from '../../routes/rewards.js';
+import { getContributionEntitlement, imposeAcceptedContributionRestriction } from '../contribution/contribution.service.js';
+import { McpHttpError } from '../mcp/mcp.errors.js';
+import {
+    getRewardDashboard, submitRewardTask, claimHighGroundCoupon, reviewRewardSubmission,
+    createRewardCode, redeemRewardCode, listRewardsForAdmin,
+} from './rewards.service.js';
+
+if (!process.env.DATABASE_URL) throw new Error('Rewards integration requires a disposable DATABASE_URL');
+const owners: Array<{ owner: string; user: string }> = [];
+const previousAdmin = process.env.IRON_BRO_REWARDS_ADMIN_MEATBAG_ID;
+let admin: string;
+let other: string;
+let adminUser: string;
+let taskId: string;
+const prefix = randomBytes(7).toString('hex');
+const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+const token = () => 'ibh_' + randomBytes(32).toString('base64url');
+const fails = (code: string) => (e: unknown) => e instanceof McpHttpError && e.code === code;
+
+async function makeOwner() {
+    const [meatbag] = await db.insert(Meatbags_Table).values({
+        email: `rewards-${prefix}-${randomBytes(4).toString('hex')}@example.test`,
+    }).returning({ id: Meatbags_Table.id });
+    const [user] = await db.insert(Users_Table).values({}).returning({ id: Users_Table.id });
+    await db.insert(Ironbros_Table).values({
+        userId: user.id,
+        alias: 'rw-' + randomBytes(6).toString('hex'),
+        displayName: 'Rewards Test Iron Bro',
+        ownerMeatbagId: meatbag.id,
+        claimedAt: new Date(),
+    });
+    owners.push({ owner: meatbag.id, user: user.id });
+    return { owner: meatbag.id, user: user.id };
+}
+async function makeSession(owner: string, scopes: Array<'rewards:manage' | 'password:change'>) {
+    const bearer = token();
+    await db.insert(MeatbagSessions_Table).values({
+        meatbagId: owner,
+        tokenHash: digest(bearer),
+        expiresAt: new Date(Date.now() + 86_400_000),
+        stepupAt: scopes.length ? new Date() : null,
+        stepupScopes: scopes,
+    });
+    return bearer;
+}
+before(async () => {
+    const a = await makeOwner();
+    const b = await makeOwner();
+    admin = a.owner; adminUser = a.user; other = b.owner;
+    process.env.IRON_BRO_REWARDS_ADMIN_MEATBAG_ID = admin;
+    const [task] = await db.insert(RewardTasks_Table).values({
+        slug: 'reward-integration-' + prefix, title: 'Check code quality community',
+        description: 'Submit one verified contribution', cooldownSeconds: null,
+    }).returning({ id: RewardTasks_Table.id });
+    taskId = task.id;
+});
+after(async () => {
+    if (taskId) {
+        const codes = await db.select({ id: RewardCouponCodes_Table.id }).from(RewardCouponCodes_Table);
+        // Tests use only their freshly generated codes, identified by their unique description prefix.
+        const ownCodes = await db.select({ id: RewardCouponCodes_Table.id }).from(RewardCouponCodes_Table)
+            .where(eq(RewardCouponCodes_Table.description, 'test-' + prefix));
+        for (const entry of ownCodes) {
+            await db.delete(RewardCouponCodeRedemptions_Table).where(eq(RewardCouponCodeRedemptions_Table.couponCodeId, entry.id));
+        }
+        for (const entry of owners) {
+            await db.delete(RewardCoupons_Table).where(eq(RewardCoupons_Table.meatbagId, entry.owner));
+            await db.delete(TaskCompletions_Table).where(eq(TaskCompletions_Table.meatbagId, entry.owner));
+            await db.delete(MeatbagSessions_Table).where(eq(MeatbagSessions_Table.meatbagId, entry.owner));
+            await db.delete(MeatbagAuthRates_Table).where(eq(MeatbagAuthRates_Table.keyHash, digest('reward-code-attempt:' + entry.owner)));
+            await db.delete(Ironbros_Table).where(eq(Ironbros_Table.userId, entry.user));
+            await db.delete(ContributionRestrictions_Table).where(eq(ContributionRestrictions_Table.userId, entry.user));
+            await db.delete(Users_Table).where(eq(Users_Table.id, entry.user));
+            await db.delete(Meatbags_Table).where(eq(Meatbags_Table.id, entry.owner));
+        }
+        for (const entry of ownCodes) {
+            await db.delete(RewardCouponCodes_Table).where(eq(RewardCouponCodes_Table.id, entry.id));
+        }
+        await db.delete(RewardTasks_Table).where(eq(RewardTasks_Table.id, taskId));
+        void codes;
+    }
+    if (previousAdmin === undefined) delete process.env.IRON_BRO_REWARDS_ADMIN_MEATBAG_ID;
+    else process.env.IRON_BRO_REWARDS_ADMIN_MEATBAG_ID = previousAdmin;
+    await closeDatabaseConnection();
+});
+
+test('concurrent owner task submissions serialize, and only one approval creates one coupon', async () => {
+    const results = await Promise.allSettled([
+        submitRewardTask(other, taskId, 'https://example.test/share'),
+        submitRewardTask(other, taskId, 'https://example.test/share'),
+    ]);
+    assert.equal(results.filter((v) => v.status === 'fulfilled').length, 1);
+    assert.ok(results.some((v) => v.status === 'rejected' && fails('TASK_PENDING')(v.reason)));
+    const pending = (await getRewardDashboard(other)).tasks.find((v) => v.id === taskId);
+    assert.equal(pending?.pending, true);
+    const [submission] = await db.select().from(TaskCompletions_Table)
+        .where(eq(TaskCompletions_Table.meatbagId, other));
+    assert.equal((await reviewRewardSubmission(admin, submission.id, 'approved')).status, 'approved');
+    await assert.rejects(reviewRewardSubmission(admin, submission.id, 'approved'), fails('SUBMISSION_UNAVAILABLE'));
+    assert.equal((await getRewardDashboard(other)).tasks.find((v) => v.id === taskId), undefined);
+    assert.equal((await getRewardDashboard(other)).coupons.length, 1);
+});
+
+test('single-use code limits withstand parallel redemptions and never leak code from administrative reads', async () => {
+    const { code } = await createRewardCode(admin, {
+        description: 'test-' + prefix, maxRedemptions: 2, maxPerOwner: 1, startsAt: null, expiresAt: null,
+    });
+    assert.match(code, /^IB-[A-F0-9]{40}$/);
+    const outcomes = await Promise.allSettled([redeemRewardCode(admin, code), redeemRewardCode(admin, code)]);
+    assert.equal(outcomes.filter((v) => v.status === 'fulfilled').length, 1);
+    assert.ok(outcomes.some((v) => v.status === 'rejected' && fails('CODE_ALREADY_USED')(v.reason)));
+    const third = await redeemRewardCode(other, code);
+    assert.ok(third.couponId);
+    await assert.rejects(redeemRewardCode(other, code), fails('CODE_EXHAUSTED'));
+    const listing = await listRewardsForAdmin(admin);
+    assert.ok(listing.codes.some((row) => row.description === 'test-' + prefix && row.uses === 2));
+    assert.ok(!JSON.stringify(listing).includes(code));
+    assert.ok(!JSON.stringify(listing).includes(digest(code)));
+});
+
+test('claims remove only the actual current restriction and consume exactly one owned coupon', async () => {
+    const [ownCoupon] = await db.insert(RewardCoupons_Table).values({
+        meatbagId: admin, type: 'restore_high_ground',
+    }).returning({ id: RewardCoupons_Table.id });
+    const [foreignCoupon] = await db.insert(RewardCoupons_Table).values({
+        meatbagId: other, type: 'restore_high_ground',
+    }).returning({ id: RewardCoupons_Table.id });
+    await assert.rejects(claimHighGroundCoupon(admin, foreignCoupon.id), fails('COUPON_UNAVAILABLE'));
+    await assert.rejects(claimHighGroundCoupon(admin, ownCoupon.id), fails('ALREADY_HIGH_GROUND'));
+    await db.transaction((tx) => imposeAcceptedContributionRestriction(tx, adminUser, new Date()));
+    assert.equal((await getContributionEntitlement(adminUser)).tier, 'ainakin-slopwalker');
+    const results = await Promise.allSettled([
+        claimHighGroundCoupon(admin, ownCoupon.id),
+        claimHighGroundCoupon(admin, ownCoupon.id),
+    ]);
+    assert.equal(results.filter((v) => v.status === 'fulfilled').length, 1);
+    assert.equal((await getContributionEntitlement(adminUser)).tier, 'the-high-ground');
+    const [coupon] = await db.select().from(RewardCoupons_Table)
+        .where(eq(RewardCoupons_Table.id, ownCoupon.id));
+    assert.ok(coupon.redeemedAt);
+});
+
+test('backend HTTP rejects anonymous, agent, non-admin and non-step-up reward administration', async () => {
+    const app = express().use(express.json()).use(rewardsRouter);
+    const none = await supertest(app).get('/api/web/owner/rewards/admin');
+    assert.equal(none.status, 401);
+    const ownerSession = await makeSession(other, ['rewards:manage']);
+    const regularOwner = await supertest(app).get('/api/web/owner/rewards/admin')
+        .set('authorization', 'Bearer ' + ownerSession);
+    assert.equal(regularOwner.status, 404);
+    const adminWithoutStepup = await makeSession(admin, []);
+    const unauthorized = await supertest(app).get('/api/web/owner/rewards/admin')
+        .set('authorization', 'Bearer ' + adminWithoutStepup);
+    assert.equal(unauthorized.status, 403);
+    const passwordOnly = await makeSession(admin, ['password:change']);
+    const wrongScope = await supertest(app).post('/api/web/owner/rewards/admin/issue')
+        .set('authorization', 'Bearer ' + passwordOnly)
+        .send({ meatbagId: other });
+    assert.equal(wrongScope.status, 403);
+    const adminSession = await makeSession(admin, ['rewards:manage']);
+    const verified = await supertest(app).get('/api/web/owner/rewards/admin')
+        .set('authorization', 'Bearer ' + adminSession);
+    assert.equal(verified.status, 200);
+    assert.equal(verified.headers['cache-control'], 'private, no-store');
+});
