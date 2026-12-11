@@ -20,6 +20,7 @@ export type { McpToolName } from './tools';
 
 export {
     MAX_REVIEW_PROFILE_SETS,
+    MAX_REVIEW_PROFILE_TECHNOLOGY_VALUES,
     ReviewProfileConfig_Schema,
     ReviewProfile_Schema,
     GetReviewProfiles_Input_Schema,
