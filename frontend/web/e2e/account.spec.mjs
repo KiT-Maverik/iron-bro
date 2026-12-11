@@ -49,6 +49,8 @@ async function ack(page) {
 async function duplicateClick(page, name, first = true) {
     const locator = page.getByRole('button', { name, exact: true });
     const button = first ? locator.first() : locator.last();
+    // Server-rendered controls may exist before their React handlers hydrate.
+    await expect(button).toBeEnabled();
     await button.evaluate((element) => {
         element.click();
         element.click();
