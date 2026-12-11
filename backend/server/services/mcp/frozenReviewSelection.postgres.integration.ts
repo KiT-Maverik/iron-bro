@@ -174,7 +174,7 @@ after(async () => {
         // Session CASCADE cleans deliveries, checks, idempotency and report intents.
         await db.delete(ReviewSessions_Table).where(inArray(ReviewSessions_Table.userId, ids.users));
         await db.delete(ReviewProfiles_Table).where(inArray(ReviewProfiles_Table.userId, ids.users));
-        await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.userId, ids.users));
+        await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.ownerUserId, ids.users));
         await db.delete(ThresholdPolicies_Table).where(inArray(ThresholdPolicies_Table.userId, ids.users));
         await db.delete(SignalSetMembers_Table).where(eq(SignalSetMembers_Table.setId, publicSet));
         await db.delete(SignalSets_Table).where(inArray(SignalSets_Table.id, [publicSet, emptySet]));
