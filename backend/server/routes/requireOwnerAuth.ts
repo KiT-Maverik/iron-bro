@@ -39,7 +39,7 @@ export const requireAgentScope: RequestHandler = async (req, res, next) => {
     }
 };
 
-export const requireOwnerSuperuserScopeMiddleware = (scope: OwnerSuperuserScope | 'api-key:ack'): RequestHandler => (req, res, next) => {
+export const requireOwnerSuperuserScopeMiddleware = (scope: OwnerSuperuserScope): RequestHandler => (req, res, next) => {
     try {
         const owner = (req as HumanAuthenticatedRequest).human;
         if (!owner) throw new Error('Human authentication was not checked');

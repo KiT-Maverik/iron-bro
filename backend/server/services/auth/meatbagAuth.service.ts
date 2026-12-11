@@ -318,11 +318,8 @@ export async function revokeOwnerSuperuser(raw: string) {
     });
 }
 
-export function requireRecentOwnerStepup(principal: HumanPrincipal, scope: OwnerSuperuserScope | 'api-key:ack') {
-    const permitted = scope === 'api-key:ack'
-        ? principal.stepupScopes.includes('api-key:generate') || principal.stepupScopes.includes('api-key:rotate')
-        : principal.stepupScopes.includes(scope);
-    if (!activeSuperuserExpiry(principal) || !permitted)
+export function requireRecentOwnerStepup(principal: HumanPrincipal, scope: OwnerSuperuserScope) {
+    if (!activeSuperuserExpiry(principal) || !principal.stepupScopes.includes(scope))
         throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Confirm control of your verified email to continue');
 }
 

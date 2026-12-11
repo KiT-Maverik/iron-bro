@@ -17,6 +17,7 @@ type KeyOperation = {
     ironbroId: string;
     credentialId?: string;
     idempotencyKey: string;
+    label?: string;
 };
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 const missing = () => new McpHttpError(404, 'NOT_FOUND', 'Resource not found');
@@ -211,8 +212,7 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
         .select({
             id: AgentCredentials_Table.id,
             ironbroId: AgentCredentials_Table.userId,
-            keyPrefix: AgentCredentials_Table.keyPrefix,
-            scopes: AgentCredentials_Table.scopes,
+            label: AgentCredentials_Table.label,
             createdAt: AgentCredentials_Table.createdAt,
             expiresAt: AgentCredentials_Table.expiresAt,
             revokedAt: AgentCredentials_Table.revokedAt,
@@ -241,7 +241,7 @@ export async function listOwnedKeys(meatbagId: string, ironbroId?: string) {
  * and same-key retries across API instances. Receipt uniqueness is database-enforced.
  */
 export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: KeyOperation) {
-    const fingerprint = digest(JSON.stringify([action, input.ironbroId, input.credentialId ?? null]));
+    const fingerprint = digest(JSON.stringify([action, input.ironbroId, input.credentialId ?? null, action === 'generate' ? input.label ?? 'API key' : null]));
     return db.transaction(async (tx) => {
         const [owner] = await tx
             .select({ id: Meatbags_Table.id })
@@ -287,9 +287,10 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
             };
         }
         const now = new Date();
+        let rotatedLabel: string | undefined;
         if (action !== 'generate') {
             const [existing] = await tx
-                .select({ id: AgentCredentials_Table.id, revokedAt: AgentCredentials_Table.revokedAt })
+                .select({ id: AgentCredentials_Table.id, revokedAt: AgentCredentials_Table.revokedAt, label: AgentCredentials_Table.label })
                 .from(AgentCredentials_Table)
                 .where(
                     and(
@@ -300,6 +301,7 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
                 .for('update')
                 .limit(1);
             if (!existing) throw missing();
+            rotatedLabel = existing.label;
             if (action === 'rotate' && existing.revokedAt)
                 throw conflict('KEY_ALREADY_REVOKED', 'This credential has already been revoked');
             if (!existing.revokedAt) {
@@ -336,6 +338,7 @@ export async function mutateOwnedKey(ownerId: string, action: KeyAction, input: 
                 userId: input.ironbroId,
                 keyHash: digest(apiKey),
                 keyPrefix: apiKey.slice(0, 13),
+                label: action === 'rotate' ? rotatedLabel! : input.label ?? 'API key',
                 scopes: ['ironbro:mcp'],
             })
             .returning({ id: AgentCredentials_Table.id });
@@ -385,6 +388,18 @@ export async function acknowledgeOwnedKey(ownerId: string, credentialId: string,
         }
         return { acknowledged: true as const };
     });
+}
+
+/** Rename an owned key without exposing its credential material. */
+export async function renameOwnedKey(ownerId: string, ironbroId: string, credentialId: string, label: string) {
+    await assertOwnership(ownerId, ironbroId);
+    const [updated] = await db
+        .update(AgentCredentials_Table)
+        .set({ label })
+        .where(and(eq(AgentCredentials_Table.id, credentialId), eq(AgentCredentials_Table.userId, ironbroId)))
+        .returning({ id: AgentCredentials_Table.id });
+    if (!updated) throw missing();
+    return { renamed: true as const };
 }
 
 /** Operator-safe cleanup: no raw key is stored after the 15-minute recovery window. */
