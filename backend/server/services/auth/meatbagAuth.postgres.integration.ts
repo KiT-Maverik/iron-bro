@@ -124,7 +124,7 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     const elevated = await authenticateHuman(refreshed.token);
     assert.deepEqual(elevated.stepupScopes, ['password:change']);
     assert.doesNotThrow(() => requireRecentOwnerStepup(elevated, 'password:change'));
-    assert.throws(() => requireRecentOwnerStepup(elevated, 'api-key:generate'), /Confirm control/);
+    assert.throws(() => requireRecentOwnerStepup(elevated, 'api-key:manage'), /Confirm control/);
     assert.ok(elevated.stepupAt);
     assert.equal((await db.select({ scopes: MeatbagSessions_Table.stepupScopes }).from(MeatbagSessions_Table).where(eq(MeatbagSessions_Table.id, elevated.sessionId)))[0]?.scopes[0], 'password:change');
     await assert.rejects(authenticateHuman(success.token), 'Rotated token must be revoked');
