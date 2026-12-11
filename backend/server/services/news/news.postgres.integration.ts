@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { after, test } from 'node:test';
 import { desc, eq, inArray } from 'drizzle-orm';
+import { NewsItem_Schema } from '@iron-bro/contracts/api';
 import {
     Ironbros_Table,
     Meatbags_Table,
@@ -106,11 +107,31 @@ test('real PostgreSQL: independent human/agent cursors, durable batches, paginat
         db.insert(News_Table).values({ title: '   ', description: 'ok' }),
     );
 
+
+    // Newly published news after previous consumption is detected for both identities.
+    const [unicodeNews] = await db.insert(News_Table)
+        .values({
+            title: '🤖'.repeat(newsConstraints.title.maxLength),
+            description: '🚀'.repeat(newsConstraints.description.maxLength),
+        }).returning({ id: News_Table.id });
+    newsIds.push(unicodeNews!.id);
+    const newPage = await listOwnerNews(a.ownerId);
+    NewsItem_Schema.parse(newPage.news[0]);
+    assert.equal(newPage.news[0]!.id, unicodeNews!.id);
+    assert.deepEqual(await ownerNewsStatus(a.ownerId), { hasUnread: true });
+    assert.deepEqual((await consumeAgentNews(a.userId)).news.map((row) => row.id), [unicodeNews!.id]);
+    assert.equal((await markOwnerNewsSeen(a.ownerId, { lastSeenNewsId: unicodeNews!.id })).lastSeenNewsId,
+        unicodeNews!.id);
+    assert.deepEqual(await ownerNewsStatus(a.ownerId), { hasUnread: false });
+    await assert.rejects(
+        db.insert(News_Table).values({ title: ' '.repeat(600) + 'ok', description: 'ok' }),
+    );
+
     // Read the actual persisted state (not just the service's in-memory response).
     const [ownerRow] = await db.select({ lastSeenNewsId: Meatbags_Table.lastSeenNewsId })
         .from(Meatbags_Table).where(eq(Meatbags_Table.id, a.ownerId));
     const [agentRow] = await db.select({ lastConsumedNewsId: Ironbros_Table.lastConsumedNewsId })
         .from(Ironbros_Table).where(eq(Ironbros_Table.userId, a.userId));
-    assert.equal(ownerRow!.lastSeenNewsId, ids[25]);
-    assert.equal(agentRow!.lastConsumedNewsId, ids[25]);
+    assert.equal(ownerRow!.lastSeenNewsId, unicodeNews!.id);
+    assert.equal(agentRow!.lastConsumedNewsId, unicodeNews!.id);
 });

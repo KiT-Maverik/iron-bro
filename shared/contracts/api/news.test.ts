@@ -17,6 +17,17 @@ test('news is concise and strictly validated across human and MCP boundaries', (
             .success === false,
     );
     assert.ok(NewsItem_Schema.safeParse({ ...item, title: '' }).success === false);
+    // PostgreSQL length() counts code points, unlike z.string().max() on emoji.
+    assert.ok(NewsItem_Schema.safeParse({
+        ...item, title: '🤖'.repeat(newsConstraints.title.maxLength),
+        description: '🚀'.repeat(newsConstraints.description.maxLength),
+    }).success);
+    assert.equal(NewsItem_Schema.safeParse({
+        ...item, description: '🚀'.repeat(newsConstraints.description.maxLength + 1),
+    }).success, false);
+    assert.equal(NewsItem_Schema.safeParse({ ...item, title: ' '.repeat(1000) + 'ok' }).success, false);
+    assert.equal(NewsItem_Schema.safeParse({ ...item, description: ' '.repeat(600) }).success, false);
+
     assert.ok(NewsItem_Schema.safeParse({ ...item, id: Number.MAX_SAFE_INTEGER + 2 }).success === false);
     assert.ok(NewsItem_Schema.safeParse({ ...item, credential: 'must never leak' }).success === false);
 });

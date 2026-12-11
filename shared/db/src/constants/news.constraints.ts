@@ -5,3 +5,14 @@ export const newsConstraints = {
     pageSize: 20,
     agentBatchSize: 10,
 } as const;
+
+/** PostgreSQL char_length measures Unicode code points, not UTF-16 units. */
+export function newsTextLengthValid(
+    value: string,
+    bounds: { readonly minLength: number; readonly maxLength: number },
+): boolean {
+    const length = Array.from(value).length;
+    return length >= bounds.minLength &&
+        length <= bounds.maxLength &&
+        value.replace(/^ +| +$/g, '').length > 0;
+}

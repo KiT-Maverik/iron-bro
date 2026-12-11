@@ -14,11 +14,11 @@ export const News_Table = pgTable(
     (table) => [
         check(
             'news_title_length',
-            sql`length(btrim(${table.title})) BETWEEN ${sql.raw(String(newsConstraints.title.minLength))} AND ${sql.raw(String(newsConstraints.title.maxLength))}`,
+            sql`length(${table.title}) BETWEEN ${sql.raw(String(newsConstraints.title.minLength))} AND ${sql.raw(String(newsConstraints.title.maxLength))} AND length(btrim(${table.title})) > 0`,
         ),
         check(
             'news_description_length',
-            sql`length(btrim(${table.description})) BETWEEN ${sql.raw(String(newsConstraints.description.minLength))} AND ${sql.raw(String(newsConstraints.description.maxLength))}`,
+            sql`length(${table.description}) BETWEEN ${sql.raw(String(newsConstraints.description.minLength))} AND ${sql.raw(String(newsConstraints.description.maxLength))} AND length(btrim(${table.description})) > 0`,
         ),
     ],
 );

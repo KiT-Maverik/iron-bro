@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { newsConstraints } from '@iron-bro/db/safe';
+import { newsConstraints, newsTextLengthValid } from '@iron-bro/db/safe';
 
 export const NewsItem_Schema = z
     .object({
         id: z.number().int().positive().safe(),
-        title: z.string().min(newsConstraints.title.minLength).max(newsConstraints.title.maxLength),
-        description: z.string().min(newsConstraints.description.minLength).max(newsConstraints.description.maxLength),
+        title: z.string().refine((value) => newsTextLengthValid(value, newsConstraints.title)),
+        description: z.string().refine((value) => newsTextLengthValid(value, newsConstraints.description)),
         createdAt: z.iso.datetime(),
     })
     .strict();

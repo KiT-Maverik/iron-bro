@@ -10,10 +10,10 @@ CREATE TABLE IF NOT EXISTS news (
 DO $news$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'news_title_length' AND conrelid = 'news'::regclass) THEN
-        ALTER TABLE news ADD CONSTRAINT news_title_length CHECK (length(btrim(title)) BETWEEN 1 AND 120);
+        ALTER TABLE news ADD CONSTRAINT news_title_length CHECK (length(title) BETWEEN 1 AND 120 AND length(btrim(title)) > 0);
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'news_description_length' AND conrelid = 'news'::regclass) THEN
-        ALTER TABLE news ADD CONSTRAINT news_description_length CHECK (length(btrim(description)) BETWEEN 1 AND 500);
+        ALTER TABLE news ADD CONSTRAINT news_description_length CHECK (length(description) BETWEEN 1 AND 500 AND length(btrim(description)) > 0);
     END IF;
 END $news$;
 ALTER TABLE meatbags ADD COLUMN IF NOT EXISTS last_seen_news_id BIGINT NOT NULL DEFAULT 0;
