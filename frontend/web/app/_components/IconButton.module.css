@@ -1,0 +1,57 @@
+/* Icon-only presentation reuses the shared Button interaction and loading behavior. */
+.iconButton {
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.sm {
+    width: 34px;
+}
+.md {
+    width: 42px;
+}
+.lg {
+    width: 48px;
+}
+
+.icons {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+}
+
+.defaultIcon,
+.hoverIcon {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    transition: opacity 160ms ease;
+}
+
+.icons svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hoverIcon {
+    opacity: 0;
+}
+
+.iconButton:is(:hover, :focus-visible):not(:disabled):not([aria-disabled='true']) .defaultIcon:has(+ .hoverIcon) {
+    opacity: 0;
+}
+
+.iconButton:is(:hover, :focus-visible):not(:disabled):not([aria-disabled='true']) .hoverIcon {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .defaultIcon,
+    .hoverIcon {
+        transition: none;
+    }
+}
