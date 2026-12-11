@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import { useListSignals } from '@iron-bro/api-hooks/endpoints/visitor/signals';
 import { publicQueryOptions } from '@iron-bro/api-hooks/query-options';
+import { splitCatalogFilter } from '@iron-bro/contracts/api';
 import type { SignalCategory } from '../_utils/categories';
 import { categoryLabel, areaLabel } from '../_utils/categoryLabel';
 import type { CatalogFilters, CatalogPagination, CatalogPageSize } from '../_utils/catalog';
@@ -46,9 +47,9 @@ export function SignalCatalog({
     const fallbackSelectionName = setId
         ? (selectedSet?.name ?? 'Selected set')
         : category
-          ? categoryLabel(category)
+          ? splitCatalogFilter(category).map(categoryLabel).join(', ')
           : area
-            ? areaLabel(area)
+            ? splitCatalogFilter(area).map(areaLabel).join(', ')
             : 'All';
     const selectionName = explicitSelectionName ?? fallbackSelectionName;
 

@@ -52,21 +52,6 @@
     gap: 14px;
     min-width: 0;
 }
-.filterField {
-    display: grid;
-    gap: 8px;
-}
-.visuallyHidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
 .sortControls {
     display: flex;
     align-items: center;
@@ -116,61 +101,6 @@
     border-color: #c2fa89;
     outline: 2px solid #c2fa89;
     outline-offset: 2px;
-}
-.filterField > span:first-child {
-    font-size: 11px;
-    font-weight: 700;
-    color: #bacdbb;
-    text-align: center;
-}
-.selectShell {
-    position: relative;
-    display: block;
-}
-.filterField select {
-    appearance: none;
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 11px 41px 11px 13px;
-    border: 1px solid rgba(194, 250, 137, 0.28);
-    border-radius: 7px;
-    color: #e7f2e3;
-    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
-    box-shadow: inset 0 1px rgba(255, 255, 255, 0.035);
-    font:
-        12px/1.4 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    cursor: pointer;
-    transition:
-        border-color 160ms ease,
-        background 160ms ease,
-        box-shadow 160ms ease;
-}
-.filterField select option {
-    color: #ecf4e9;
-    background: #192623;
-}
-.filterField select:hover {
-    border-color: #a3d67f;
-    background: #24382e;
-}
-.filterField select:focus-visible {
-    border-color: #c2fa89;
-    outline: 2px solid #c2fa89;
-    outline-offset: 2px;
-}
-.selectChevron {
-    position: absolute;
-    top: 50%;
-    right: 14px;
-    width: 17px;
-    height: 17px;
-    transform: translateY(-50%);
-    pointer-events: none;
-    color: #c2fa89;
 }
 .moreFiltersSection {
     display: grid;
@@ -470,7 +400,8 @@
     overflow-wrap: anywhere;
 }
 .state button,
-.pagination button {
+.pagination .paginationIconButton,
+.pagination .paginationNumber {
     border: 1px solid #647965;
     background: #17231d;
     color: #d4f8bd;
@@ -484,14 +415,16 @@
     cursor: pointer;
 }
 .state button,
-.pagination button {
+.pagination .paginationIconButton,
+.pagination .paginationNumber {
     transition:
         border-color 230ms ease,
         background-color 230ms ease,
         color 230ms ease;
 }
 .state button:hover:not(:disabled),
-.pagination button:hover:not(:disabled) {
+.pagination .paginationIconButton:hover:not(:disabled),
+.pagination .paginationNumber:hover:not(:disabled) {
     border-color: #c2fa89;
     background: #233528;
 }
@@ -628,9 +561,9 @@
 .paginationLimitSpacer {
     box-sizing: border-box;
     display: block;
-    width: 67px;
-    height: 43px;
-    flex: 0 0 67px;
+    width: 76px;
+    min-height: 44px;
+    flex: 0 0 76px;
 }
 
 .paginationLimit {
@@ -642,54 +575,8 @@
     pointer-events: none;
 }
 
-.paginationLimit select {
-    appearance: none;
-    width: 100%;
-    height: 100%;
-    padding: 9px 24px 9px 11px;
-    border: 1px solid rgba(194, 250, 137, 0.45);
-    border-radius: 6px;
-    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
-    color: #d4f8bd;
-    font:
-        700 16px ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    cursor: pointer;
-    transition:
-        border-color 220ms ease,
-        background-color 220ms ease;
-}
-
-.paginationLimit select:hover,
-.paginationLimit select:focus-visible {
-    border-color: #c2fa89;
-    background: #233528;
-}
-
-.paginationLimit select:focus-visible {
-    outline: 2px solid #c2fa89;
-    outline-offset: 2px;
-}
-
-.paginationLimit option {
-    background: #17231d;
-    color: #d4f8bd;
-}
-
-.paginationLimit svg {
-    width: 13px;
-    height: 13px;
-    position: absolute;
-    top: 50%;
-    right: 7px;
-    transform: translateY(-50%);
-    pointer-events: none;
-    color: #c2fa89;
-}
-
-.pagination button:disabled {
+.pagination .paginationIconButton:disabled,
+.pagination .paginationNumber:disabled {
     cursor: not-allowed;
     opacity: 0.42;
 }
@@ -732,13 +619,9 @@
 
     .paginationLimit,
     .paginationLimitSpacer {
-        width: 55px;
-        height: 41px;
-        flex-basis: 55px;
-    }
-
-    .paginationLimit select {
-        padding-left: 7px;
+        width: 70px;
+        min-height: 43px;
+        flex-basis: 70px;
     }
 }
 
@@ -998,7 +881,6 @@
     .moreLabelClosed,
     .moreLabelOpen,
     .moreFilters,
-    .filterField select,
     .sortDirectionButton,
     .clearFilters,
     .applyFilters,
@@ -1006,9 +888,9 @@
     .signalCard h3,
     .readSignal,
     .state button,
-    .pagination button,
-    .tags > a,
-    .paginationLimit select {
+    .pagination .paginationIconButton,
+    .pagination .paginationNumber,
+    .tags > a {
         transition: none;
     }
     .signalCard:hover {
@@ -1173,4 +1055,13 @@ a.publicationItem:focus-visible {
 .sourceBookLink a {
     justify-content: center;
     text-align: center;
+}
+
+/* The shared popover must escape both sorting and filtering sidebar cards. */
+.sortCard.sortCard,
+.filterCard.filterCard {
+    overflow: visible;
+}
+.extraFilters[data-expanded='true'] .extraFiltersInner {
+    overflow: visible;
 }

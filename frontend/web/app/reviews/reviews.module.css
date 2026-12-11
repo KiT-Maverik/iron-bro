@@ -554,18 +554,304 @@
     min-width: 0;
 }
 .reviewProfileMultiControl {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 6px 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 32px;
     min-height: 44px;
     background: #0a1215;
     border: 1px solid #4c6252;
     border-radius: 5px;
     cursor: pointer;
+    transition:
+        background-color 220ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        border-color 220ms cubic-bezier(0.22, 0.7, 0.2, 1),
+        box-shadow 220ms cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+/* A chip is its own hover target: suppress the outer control glow while hovering it. */
+.reviewProfileMultiControl:is(:hover, [data-open='true']):not(:has(.reviewProfileChip:hover)):not([data-disabled='true']) {
+    background: #12201b;
+    border-color: #83b76d;
+    box-shadow: 0 0 0 1px rgba(194, 250, 137, 0.12);
+}
+.reviewProfileMultiControl[data-disabled='true'] {
+    cursor: default;
+    opacity: 0.65;
+}
+.reviewProfileMultiControl:has(.reviewProfileMultiToggle:focus-visible) {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.reviewProfileMultiContent {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 6px 8px;
+}
+.reviewProfileMultiPlaceholder {
+    color: #b6c8bb;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.reviewProfileChips {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+.reviewProfileChip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    border: 1px solid #557957;
+    border-radius: 6px;
+    color: #e4f5dc;
+    background: #213528;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    transition:
+        background-color 200ms ease,
+        border-color 200ms ease;
+}
+.reviewProfileChip > span:first-child {
+    min-width: 0;
+    padding: 5px 8px;
+    background: transparent;
+}
+.reviewProfileChipDivider {
+    align-self: stretch;
+    border-left: 1px solid #557957;
+    transition: border-color 200ms ease;
+}
+.reviewProfileChip button {
+    display: inline-grid;
+    place-items: center;
+    min-width: 28px;
+    min-height: 28px;
+    align-self: stretch;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 0 5px 5px 0;
+    color: #d2efc4;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 18px;
+    transition:
+        background-color 200ms ease,
+        color 200ms ease;
+}
+.reviewProfileChip:is(:hover, :focus-within) {
+    border-color: #a5da83;
+    background: transparent;
+}
+.reviewProfileChip:is(:hover, :focus-within) .reviewProfileChipDivider {
+    border-color: #7daa71;
+}
+.reviewProfileChip:is(:hover, :focus-within) button {
+    background: #3c5d43;
+    color: #efffdc;
+}
+.reviewProfileChip button:hover {
+    background: #52774d;
+    color: #fff;
+}
+.reviewProfileChip button:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: -2px;
+    border-radius: 3px;
+}
+.reviewProfileMultiToggle {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 0 4px 4px 0;
+    background: transparent;
+    color: #b6c8bb;
+    cursor: pointer;
+    transition:
+        color 220ms ease,
+        background-color 220ms ease;
+}
+.reviewProfileMultiControl:is(:hover, [data-open='true']):not(:has(.reviewProfileChip:hover)) .reviewProfileMultiToggle {
+    color: #c2fa89;
+}
+.reviewProfileMultiToggle:hover {
+    background: rgba(194, 250, 137, 0.07);
+}
+.reviewProfileMultiChevron {
+    display: block;
+    width: 16px;
+    height: 16px;
+    transition: transform 220ms cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+.reviewProfileMultiControl[data-open='true'] .reviewProfileMultiChevron {
+    transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+    .reviewProfileMultiControl,
+    .reviewProfileChip,
+    .reviewProfileChipDivider,
+    .reviewProfileChip button,
+    .reviewProfileMultiToggle,
+    .reviewProfileMultiChevron {
+        transition: none;
+    }
+}
+.reviewProfileMultiMenu {
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #58745b;
+    border-radius: 8px;
+    background: #11191e;
+    box-shadow: 0 16px 42px #000a;
+}
+.reviewProfileMultiMenu {
+    grid-template-rows: auto minmax(0, 1fr);
+}
+.reviewProfileMultiMenu[data-side='top'] {
+    top: auto;
+    bottom: 100%;
+}
+.reviewProfileMultiMenu input[type='search'] {
+    box-sizing: border-box;
+    width: 100%;
+}
+.reviewProfileMultiOptions {
+    display: grid;
+    min-height: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.reviewProfileMultiOption {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 9px;
+    border-radius: 5px;
+    color: #edf3ec;
+    cursor: pointer;
+}
+.reviewProfileMultiOption:hover,
+.reviewProfileMultiOption:focus-within {
+    background: #213528;
+}
+.reviewProfileMultiOption:has(input:checked) {
+    color: #c2fa89;
+    background: #20342a;
+}
+.reviewProfileSingleSelect .reviewProfileMultiContent {
+    min-width: 0;
+}
+.reviewProfileSingleValue {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 600 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    color: #e7f2e3;
+}
+.reviewProfileSingleMenu {
+    grid-template-rows: minmax(0, 1fr);
+    padding: 6px;
+}
+.reviewProfileSingleMenu .reviewProfileMultiOption {
+    font-size: 12px;
+}
+.reviewProfileCompact .reviewProfileMultiControl {
+    grid-template-columns: minmax(0, 1fr) 28px;
+    min-height: 43px;
+}
+.reviewProfileCompact .reviewProfileMultiContent {
+    padding: 5px 5px 5px 7px;
+}
+.reviewProfileCompact .reviewProfileMultiToggle {
+    min-height: 41px;
+    padding: 0 4px;
+}
+.reviewProfileCompact .reviewProfileMultiChevron {
+    width: 14px;
+    height: 14px;
+}
+.reviewProfileCompact .reviewProfileMultiMenu {
+    left: auto;
+    right: 0;
+    min-width: 110px;
+}
+.reviewProfileMultiOption input[type='checkbox'],
+.reviewProfileMultiOption input[type='radio'] {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: #c2fa89;
+}
+.reviewProfileMultiOption small {
+    display: block;
+    margin-top: 2px;
+    color: #a8bbaa;
 }
 
+/* Compare reviews and the offline viewer use the card's full content width. */
+.fullWidthForm {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+.fullWidthForm .field {
+    min-width: 0;
+}
+.fullWidthForm .field input,
+.fullWidthForm .field textarea {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+}
+.fullWidthForm button {
+    width: 100%;
+}
+
+/* Retain the exact control name for stable screen-reader navigation and
+   expose the changing selection as a separate accessible description. */
+.reviewProfileSelectionDescription {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Technology facets keep the inline editable input introduced in PR #253.
+   Catalog and static filter popovers retain develop's shared design. */
+.reviewProfileMultiControl[data-creatable='true'] {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 8px;
+    cursor: text;
+}
+.reviewProfileTechnologyMenu {
+    grid-template-rows: minmax(0, 1fr) auto;
+}
 /* Creatable facets expose one editable input directly in the chip control.
    The dropdown contains suggestions only, never a second search input. */
 .reviewProfileMultiControl:has(.reviewProfileMultiInlineInput) {
@@ -598,121 +884,6 @@
     outline: 0;
 }
 
-.reviewProfileMultiControl:has(.reviewProfileMultiToggle:focus-visible) {
-    outline: 2px solid #c2fa89;
-    outline-offset: 2px;
-}
-.reviewProfileChips {
-    display: flex;
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    gap: 6px;
-    min-width: 0;
-}
-.reviewProfileChip {
-    display: inline-flex;
-    align-items: center;
-    max-width: 100%;
-    border: 1px solid #557957;
-    border-radius: 6px;
-    color: #e4f5dc;
-    background: #213528;
-    font-size: 12px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-.reviewProfileChip > span:first-child {
-    padding: 5px 8px;
-}
-.reviewProfileChipDivider {
-    align-self: stretch;
-    border-left: 1px solid #557957;
-}
-.reviewProfileChip button {
-    display: inline-grid;
-    place-items: center;
-    min-width: 28px;
-    min-height: 28px;
-    border: 0;
-    color: #d2efc4;
-    background: transparent;
-    cursor: pointer;
-    font: inherit;
-    font-size: 18px;
-}
-.reviewProfileChip button:hover {
-    background: #395841;
-}
-.reviewProfileChip button:focus-visible {
-    outline: 2px solid #c2fa89;
-    outline-offset: -2px;
-    border-radius: 3px;
-}
-.reviewProfileMultiToggle {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    min-height: 32px;
-    border: 0;
-    padding: 4px 8px;
-    background: transparent;
-    color: #b6c8bb;
-    cursor: pointer;
-    font: inherit;
-}
-.reviewProfileMultiToggle:hover {
-    color: #c2fa89;
-}
-.reviewProfileMultiMenu {
-    position: absolute;
-    z-index: 30;
-    top: 100%;
-    left: 0;
-    right: 0;
-    display: grid;
-    gap: 8px;
-    padding: 10px;
-    border: 1px solid #58745b;
-    border-radius: 8px;
-    background: #11191e;
-    box-shadow: 0 16px 42px #000a;
-}
-.reviewProfileMultiMenu input[type='search'] {
-    box-sizing: border-box;
-    width: 100%;
-}
-.reviewProfileMultiOptions {
-    display: grid;
-    max-height: 240px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-.reviewProfileMultiOption {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    padding: 9px;
-    border-radius: 5px;
-    color: #edf3ec;
-    cursor: pointer;
-}
-.reviewProfileMultiOption:hover,
-.reviewProfileMultiOption:focus-within {
-    background: #213528;
-}
-.reviewProfileMultiOption input[type='checkbox'] {
-    width: 16px;
-    height: 16px;
-    flex: 0 0 auto;
-    margin: 0;
-    accent-color: #c2fa89;
-}
-.reviewProfileMultiOption small {
-    display: block;
-    margin-top: 2px;
-    color: #a8bbaa;
-}
 
 .reviewProfileMultiSearching {
     display: flex;
@@ -755,25 +926,6 @@
 }
 
 
-/* Compare reviews and the offline viewer use the card's full content width. */
-.fullWidthForm {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-}
-.fullWidthForm .field {
-    min-width: 0;
-}
-.fullWidthForm .field input,
-.fullWidthForm .field textarea {
-    box-sizing: border-box;
-    min-width: 0;
-    max-width: none;
-    width: 100%;
-}
-.fullWidthForm button {
-    width: 100%;
-}
 
 .reviewProfileMultiCreate {
     width: 100%;
@@ -792,3 +944,4 @@
     outline: 2px solid #c2fa89;
     outline-offset: -2px;
 }
+

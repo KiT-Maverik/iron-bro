@@ -1,5 +1,6 @@
 import { apiModule, visitorRoute } from '@iron-bro/api';
-import { GetSignal_Output_Schema, ListSignals_Input_Schema, PublicSignalSummary_Schema } from '@iron-bro/contracts/api';
+import { GetSignal_Output_Schema, PublicSignalSummary_Schema } from '@iron-bro/contracts/api';
+import { signalConstraints } from '@iron-bro/db/safe';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -285,10 +286,7 @@ test('homepage quick start, statistics and TL;DR stay consistent with the canoni
     assert.ok(!Object.hasOwn(homePageContent.hero.quickStart, 'note'));
     assert.equal(homePageContent.hero.stats[0].value, '1000+');
     assert.equal(homePageContent.hero.stats[0].label, 'AI Slop Signals');
-    assert.equal(
-        Number(homePageContent.hero.stats[1].value),
-        ListSignals_Input_Schema.shape.category.unwrap().options.length,
-    );
+    assert.equal(Number(homePageContent.hero.stats[1].value), signalConstraints.category.enum.length);
     assert.equal(homePageContent.hero.stats[1].label, 'Engineering Categories');
     assert.equal(homePageContent.hero.stats[2].value, 'AI Native');
     assert.equal(homePageContent.hero.stats[2].label, 'API & MCP for Iron Bros');

@@ -43,7 +43,10 @@ test('listSignals supports set-only and category/set intersection without passin
         'https://api.example.com/api/visitor/signals?category=ARC&setId=00000000-0000-4000-8000-000000000044&sortBy=publishedAt&sortOrder=desc&limit=8',
     );
     await listSignals({ area: 'mcp' }, { baseUrl: 'https://api.example.com', fetcher: fake });
-    assert.equal(requests[2], 'https://api.example.com/api/visitor/signals?area=mcp&sortBy=publishedAt&sortOrder=desc&limit=8');
+    assert.equal(
+        requests[2],
+        'https://api.example.com/api/visitor/signals?area=mcp&sortBy=publishedAt&sortOrder=desc&limit=8',
+    );
     await listSignals({}, { baseUrl: 'https://api.example.com', fetcher: fake });
     assert.equal(requests[3], 'https://api.example.com/api/visitor/signals?sortBy=publishedAt&sortOrder=desc&limit=8');
 });
@@ -58,7 +61,10 @@ test('listSignals serializes selected technology facets without inventing All fi
     await listSignals({ category: 'AIE', languages: 'typescript', frameworks: 'react', tools: 'eslint' }, options);
     await listSignals({ category: 'AIE' }, options);
     assert.ok(requests[0].includes('languages=typescript&frameworks=react&tools=eslint'));
-    assert.equal(requests[1], 'https://api.example.com/api/visitor/signals?category=AIE&sortBy=publishedAt&sortOrder=desc&limit=8');
+    assert.equal(
+        requests[1],
+        'https://api.example.com/api/visitor/signals?category=AIE&sortBy=publishedAt&sortOrder=desc&limit=8',
+    );
 });
 
 test('legacy deployed catalog responses without totalCount remain readable during rollout', async () => {
@@ -98,7 +104,10 @@ test('listSignals serializes an explicit page and size for shareable catalog lin
         return new Response(JSON.stringify({ signals: [], nextCursor: null, totalCount: 0 }), { status: 200 });
     };
     await listSignals({ category: 'AIE', page: 195, limit: 12 }, { baseUrl: 'https://api.example.com', fetcher: fake });
-    assert.equal(requests[0], 'https://api.example.com/api/visitor/signals?category=AIE&sortBy=publishedAt&sortOrder=desc&limit=12&page=195');
+    assert.equal(
+        requests[0],
+        'https://api.example.com/api/visitor/signals?category=AIE&sortBy=publishedAt&sortOrder=desc&limit=12&page=195',
+    );
 });
 
 test('signal API client normalizes oversized and unsupported limits to eight', async () => {
@@ -160,4 +169,21 @@ test('catalog client retains public card metrics and safely defaults missing sna
     const result = await listSignals({}, { baseUrl: 'https://api.example.com', fetcher: fake });
     assert.deepEqual(result.signals[0]?.performance, { served: 45500, scores });
     assert.equal(result.signals[1]?.performance, null);
+});
+
+test('multi-select catalog client sends one normalized value per facet without changing legacy links', async () => {
+    const urls: string[] = [];
+    const fake: typeof fetch = async (url) => {
+        urls.push(String(url));
+        return Response.json({ signals: [], nextCursor: null, totalCount: 0 });
+    };
+    const opts = { baseUrl: 'https://api.example.com', fetcher: fake };
+    await listSignals({ category: 'ARC,AIE,AIE', languages: 'typescript,python', page: 2 }, opts);
+    await listSignals({ languages: 'typescript' }, opts);
+    const first = new URL(urls[0]!).searchParams;
+    assert.equal(first.get('category'), 'AIE,ARC');
+    assert.equal(first.get('languages'), 'python,typescript');
+    assert.equal(first.getAll('languages').length, 1);
+    assert.equal(first.get('page'), '2');
+    assert.equal(new URL(urls[1]!).searchParams.get('languages'), 'typescript');
 });
