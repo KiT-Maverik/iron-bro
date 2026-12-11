@@ -75,8 +75,9 @@ export async function updateSafeguardPolicies(
     userId: string,
     input: WebSafeguardPolicies_BatchUpdateRequest,
     expectedHumanOwnerId: string,
+    transaction?: Transaction,
 ): Promise<WebSafeguardPolicies_Response> {
-    return db.transaction(async (tx) => {
+    const execute = async (tx: Transaction) => {
         const ownerId = await lockSafeguardPolicyOwner(tx, userId, 'update');
         if (ownerId !== expectedHumanOwnerId)
             throw new McpHttpError(403, 'HUMAN_OWNER_CHANGED', 'Human owner changed; reauthenticate before retrying');
@@ -111,7 +112,8 @@ export async function updateSafeguardPolicies(
             }
         }
         return describePolicies(userId, overrides);
-    });
+    };
+    return transaction ? execute(transaction) : db.transaction(execute);
 }
 
 /** Retain the existing single-category endpoint for backwards compatibility. */
@@ -119,6 +121,7 @@ export async function updateSafeguardPolicy(
     userId: string,
     input: WebSafeguardPolicy_UpdateRequest,
     expectedHumanOwnerId: string,
+    transaction?: Transaction,
 ): Promise<WebSafeguardPolicies_Response> {
-    return updateSafeguardPolicies(userId, { updates: [input] }, expectedHumanOwnerId);
+    return updateSafeguardPolicies(userId, { updates: [input] }, expectedHumanOwnerId, transaction);
 }
