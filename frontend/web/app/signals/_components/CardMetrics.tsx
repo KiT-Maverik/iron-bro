@@ -76,9 +76,12 @@ const developmentPreview: PublicCardPerformance = {
 export function CardMetrics({
     performance,
     signalCount,
+    developmentPreviewEnabled = true,
 }: {
     performance: PublicCardPerformance | null;
     signalCount?: number;
+    /** Never show illustrative statistics for owner-private resources. */
+    developmentPreviewEnabled?: boolean;
 }) {
     const entries: Metric[] = [];
     if (signalCount !== undefined) {
@@ -89,7 +92,8 @@ export function CardMetrics({
             fullValue: formatGroupedNumber(signalCount, 0),
         });
     }
-    const displayedPerformance = performance ?? (process.env.NODE_ENV === 'development' ? developmentPreview : null);
+    const displayedPerformance =
+        performance ?? (developmentPreviewEnabled && process.env.NODE_ENV === 'development' ? developmentPreview : null);
     if (displayedPerformance) {
         const { served, scores } = displayedPerformance;
         entries.push(
