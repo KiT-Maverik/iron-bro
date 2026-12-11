@@ -105,22 +105,28 @@ export function SignalSetsList({ page, pageSize, filters }: Props) {
         <section aria-label="Published signal sets" aria-busy={query.isFetching}>
             <div className={styles.signalList}>
                 {sets.map((set) => (
-                    <Link
-                        className={[styles.signalCard, setStyles.card].join(' ')}
-                        key={set.id}
-                        href={'/sets/' + encodeURIComponent(set.slug)}
-                        aria-label={'Explore signal set: ' + set.name}
-                    >
+                    <article className={[styles.signalCard, setStyles.card].join(' ')} key={set.id}>
+                        <Link
+                            className={styles.cardPrimaryLink}
+                            href={'/sets/' + encodeURIComponent(set.slug)}
+                            aria-label={'Explore signal set: ' + set.name}
+                        >
+                            <span className={styles.visuallyHidden}>Explore signal set</span>
+                        </Link>
                         <div className={setStyles.cardHeader}>
                             <h3>{set.name}</h3>
-                            <CardMetrics performance={set.performance} signalCount={set.signalCount} />
+                            <CardMetrics
+                                performance={set.performance}
+                                signalCount={set.signalCount}
+                                signalCountHref={'/sets/' + encodeURIComponent(set.slug)}
+                            />
                         </div>
                         <p>{set.description ?? 'A curated selection of engineering review signals.'}</p>
                         <div className={setStyles.coverage}>
                             <CoverageFacet label="Categories" values={set.categories.map(categoryLabel)} />
                             <CoverageFacet label="Review areas" values={set.areas.map(areaLabel)} />
                         </div>
-                    </Link>
+                    </article>
                 ))}
             </div>
             {totalPages !== null && totalCount !== null && totalCount > 0 && (
