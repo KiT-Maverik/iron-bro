@@ -94,22 +94,19 @@ export function CreateSignalSetModal({
                         aria-invalid={Boolean(name) && !nameValid}
                     />
                 </label>
-                <div className={styles.field}>
-                    <span>Access</span>
-                    <input type="hidden" name="visibility" value={visibility} />
-                    <SuperuserPermissionSwitch
-                        label={visibility === 'public' ? 'Public access' : 'Private access'}
-                        ariaLabel="Public access"
-                        description={
-                            visibility === 'public'
-                                ? 'This set is available to other community members in the catalog.'
-                                : 'This set is available only to you.'
-                        }
-                        checked={visibility === 'public'}
-                        disabled={!canEditPrivate || saving}
-                        onChange={(checked) => setVisibility(checked ? 'public' : 'private')}
-                    />
-                </div>
+                <input type="hidden" name="visibility" value={visibility} />
+                <SuperuserPermissionSwitch
+                    label={visibility === 'public' ? 'Public access' : 'Private access'}
+                    ariaLabel="Public access"
+                    description={
+                        visibility === 'public'
+                            ? 'This set is available to other community members in the catalog.'
+                            : 'This set is available only to you.'
+                    }
+                    checked={visibility === 'public'}
+                    disabled={!canEditPrivate || saving}
+                    onChange={(checked) => setVisibility(checked ? 'public' : 'private')}
+                />
                 <label className={styles.field}>
                     <FieldLabelHeader
                         label="Description"
