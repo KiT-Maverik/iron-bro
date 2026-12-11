@@ -10,6 +10,7 @@ import type { NewsCategory } from '@iron-bro/db/safe';
 import { Button } from '../../_components/Button';
 import { EmptyState } from '../../_components/EmptyState';
 import { ErrorState } from '../../_components/ErrorState';
+import { LoadingState } from '../../_components/LoadingState';
 import { PageControls } from '../../_components/PageControls';
 import { Tab, TabPanel } from '../../_components/TabPanel';
 import { Toast } from '../../_components/Toast';
@@ -433,11 +434,16 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                 aria-labelledby={`account-news-tabs-tab-${view === 'new' ? 0 : 1}`}
                 tabIndex={0}
                 aria-busy={(current?.loading ?? false) || pagePending || applying}
+                className={styles.newsResults}
             >
+                <div
+                    key={`${key}:${waitingForFirstBatch ? 'loading' : current?.error ? 'error' : 'ready'}`}
+                    className={styles.newsResultContent}
+                >
                 {current?.items.length ? (
                     <NewsCards items={current.items} />
                 ) : waitingForFirstBatch ? (
-                    <p className={styles.muted} role="status">Loading news…</p>
+                    <LoadingState title={view === 'archive' ? 'Loading archive' : 'Loading news'} />
                 ) : current?.error ? null : (
                     <EmptyState
                         message={view === 'new' ? "You're all caught up" : 'No news yet'}
@@ -448,6 +454,7 @@ export function NewsFeed({ initial }: { initial: NewsList }) {
                         }
                     />
                 )}
+                </div>
                 {filteredNew && (current?.items.length ?? 0) > 0 && (
                     <p className={styles.newsReadNotice}>
                         Filtered or newest-first New results remain unread until you view them in unfiltered, oldest-first order.
