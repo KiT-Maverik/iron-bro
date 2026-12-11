@@ -38,6 +38,23 @@ CREATE TABLE signal_set_statistics (
     delivery_count bigint NOT NULL DEFAULT 0
 );
 
+-- Simulate the immediately preceding Review Profile two-target schema, rather
+-- than assuming that the new canonical profile join already exists.
+DROP TABLE review_profile_sets;
+CREATE TABLE review_profile_sets (
+    review_profile_id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    public_set_id uuid REFERENCES signal_sets(id) ON DELETE RESTRICT,
+    private_set_id uuid,
+    CONSTRAINT review_profile_sets_one_target CHECK ((public_set_id IS NULL) <> (private_set_id IS NULL)),
+    CONSTRAINT review_profile_sets_owner_profile_fk
+        FOREIGN KEY (review_profile_id, user_id) REFERENCES review_profiles(id, user_id) ON DELETE CASCADE,
+    CONSTRAINT review_profile_sets_owner_private_fk
+        FOREIGN KEY (private_set_id, user_id) REFERENCES private_signal_sets(id, user_id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX review_profile_sets_public_uq ON review_profile_sets (review_profile_id, public_set_id);
+CREATE UNIQUE INDEX review_profile_sets_private_uq ON review_profile_sets (review_profile_id, private_set_id);
+
 INSERT INTO users (id) VALUES
  ('11111111-1111-4111-8111-111111111111'),
  ('22222222-2222-4222-8222-222222222222');
@@ -65,6 +82,15 @@ INSERT INTO private_signal_set_members (set_id, signal_id) VALUES
  ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'),
  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc');
 
+INSERT INTO review_profiles (id,user_id,name) VALUES
+ ('13131313-1313-4313-8313-131313131313', '11111111-1111-4111-8111-111111111111', 'Original owner profile'),
+ ('14141414-1414-4414-8414-141414141414', '22222222-2222-4222-8222-222222222222', 'Other owner profile');
+INSERT INTO review_profile_sets (review_profile_id,user_id,private_set_id,public_set_id) VALUES
+ ('13131313-1313-4313-8313-131313131313', '11111111-1111-4111-8111-111111111111',
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd', NULL),
+ ('14141414-1414-4414-8414-141414141414', '22222222-2222-4222-8222-222222222222',
+  NULL, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+
 -- Deliberate unique-name collision: the migration must roll back atomically.
 INSERT INTO signal_sets (id, slug, owner_user_id, visibility, type, name)
 VALUES ('ffffffff-ffff-4fff-8fff-ffffffffffff',
@@ -89,6 +115,9 @@ BEGIN
  END IF;
  IF (SELECT count(*) FROM private_signal_set_members) <> 3 THEN
      RAISE EXCEPTION 'Failure path changed legacy memberships';
+ END IF;
+ IF (SELECT count(*) FROM review_profile_sets WHERE private_set_id IS NOT NULL) <> 1 THEN
+     RAISE EXCEPTION 'Failed upgrade lost a private Review Profile link';
  END IF;
 END $$;
 DELETE FROM signal_sets WHERE slug='test-collision';
@@ -129,6 +158,14 @@ BEGIN
      WHERE set_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') <> 2 THEN
      RAISE EXCEPTION 'Private membership was not preserved';
  END IF;
+ IF NOT EXISTS (SELECT 1 FROM review_profile_sets
+     WHERE review_profile_id='13131313-1313-4313-8313-131313131313'
+       AND set_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd') OR
+    NOT EXISTS (SELECT 1 FROM review_profile_sets
+     WHERE review_profile_id='14141414-1414-4414-8414-141414141414'
+       AND set_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') THEN
+    RAISE EXCEPTION 'Migrated Review Profile links were lost';
+ END IF;
 END $$;
 SQL
 
@@ -145,4 +182,34 @@ if psql "$database_url" -X -v ON_ERROR_STOP=1 -c "UPDATE signal_sets SET type='b
     echo "FAIL: owned set could be reclassified as book" >&2
     exit 1
 fi
-echo "PASS: populated migration, rollback, idempotency, ownership, memberships, privacy constraints"
+
+# Confirm the DB guard protects private ownership and prevents silent revocation of
+# public Community sets referenced by a different owner's Review Profile.
+if psql "$database_url" -X -v ON_ERROR_STOP=1 -c "
+INSERT INTO review_profile_sets(review_profile_id,user_id,set_id)
+VALUES ('14141414-1414-4414-8414-141414141414',
+        '22222222-2222-4222-8222-222222222222',
+        'dddddddd-dddd-4ddd-8ddd-dddddddddddd')" > /dev/null 2>&1; then
+    echo "FAIL: cross-owner private profile link was accepted" >&2
+    exit 1
+fi
+psql "$database_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+INSERT INTO signal_sets (id,slug,owner_user_id,type,visibility,name)
+VALUES ('15151515-1515-4515-8515-151515151515','owned-public-review-bridge',
+        '11111111-1111-4111-8111-111111111111','community','public','Cross-owner saved public set');
+INSERT INTO review_profile_sets (review_profile_id,user_id,set_id)
+VALUES ('14141414-1414-4414-8414-141414141414',
+        '22222222-2222-4222-8222-222222222222',
+        '15151515-1515-4515-8515-151515151515');
+SQL
+if psql "$database_url" -X -v ON_ERROR_STOP=1 -c "
+UPDATE signal_sets SET visibility='private'
+WHERE id='15151515-1515-4515-8515-151515151515'" > /dev/null 2>&1; then
+    echo "FAIL: public-to-private transition broke another owner's linked profile" >&2
+    exit 1
+fi
+psql "$database_url" -X -v ON_ERROR_STOP=1 <<'SQL'
+DELETE FROM review_profile_sets WHERE set_id='15151515-1515-4515-8515-151515151515';
+UPDATE signal_sets SET visibility='private' WHERE id='15151515-1515-4515-8515-151515151515';
+SQL
+echo "PASS: populated migration, rollback, idempotency, ownership, memberships, profile links, privacy constraints"
