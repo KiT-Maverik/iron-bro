@@ -64,6 +64,18 @@ export function formatSignalCode(category: SignalCategory, index: number): strin
     return `${category}-${String(index).padStart(3, '0')}`;
 }
 
+/** Parse the derived public code into the unique category/index DB identity. */
+export function parseSignalCode(value: string): { category: SignalCategory; index: number } | null {
+    const match = /^([A-Z]{3})-(0*[1-9][0-9]*)$/.exec(value);
+    if (!match) return null;
+    const category = match[1] as SignalCategory;
+    if (!signalCategoryCodeValues.includes(category)) return null;
+    const index = Number(match[2]);
+    // The stored index is a positive PostgreSQL int4, not a display string.
+    if (!Number.isSafeInteger(index) || index > 2147483647) return null;
+    return { category, index };
+}
+
 /** Where to look: one or more review surfaces, independent of the problem category. */
 export const signalAreaValues = [
     'frontend',

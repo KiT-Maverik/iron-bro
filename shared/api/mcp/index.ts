@@ -33,6 +33,8 @@ import {
     CreateReviewCiTokenApi_Response_Schema,
     RevokeReviewCiTokenApi_Request_Schema,
     RevokeReviewCiTokenApi_Response_Schema,
+    GetSignalApi_Request_Schema,
+    GetSignalApi_Response_Schema,
     GetSetsApi_Request_Schema,
     GetSetsApi_Response_Schema,
     ReportApi_Request_Schema,
@@ -62,6 +64,7 @@ import type {
     DeletePrivateSetApi_Request,
     CreateReviewCiTokenApi_Request,
     RevokeReviewCiTokenApi_Request,
+    GetSignalApi_Request,
     GetSetsApi_Request,
     ReportApi_Request,
     AddSignalApi_Request,
@@ -74,6 +77,9 @@ import { mcpApiRoutes } from './routes';
 export { McpApiError } from './client';
 export type { McpApiContext } from './client';
 export { mcpApiBase, mcpApiRoutes } from './routes';
+export const getSignalMcp = (input: GetSignalApi_Request, context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.getSignal, GetSignalApi_Request_Schema.parse(input), GetSignalApi_Response_Schema);
+
 export const getSets = (context: McpApiContext, input: GetSetsApi_Request = {}) =>
     postMcpApi(context, mcpApiRoutes.getSets, GetSetsApi_Request_Schema.parse(input), GetSetsApi_Response_Schema);
 export const report = (input: ReportApi_Request, context: McpApiContext) =>

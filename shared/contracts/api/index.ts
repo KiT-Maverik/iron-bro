@@ -1,5 +1,7 @@
 // Explicit review-first HTTP exports. Deprecated issuance schemas are test-only.
 export {
+    GetSignalApi_Request_Schema,
+    GetSignalApi_Response_Schema,
     GetSetsApi_Request_Schema,
     GetSetsApi_Response_Schema,
     ReportApi_Request_Schema,
@@ -46,6 +48,8 @@ export {
     AnonymizeReviewSessionApi_Response_Schema,
 } from './mcp';
 export type {
+    GetSignalApi_Request,
+    GetSignalApi_Response,
     GetSetsApi_Request,
     GetSetsApi_Response,
     ReportApi_Request,
