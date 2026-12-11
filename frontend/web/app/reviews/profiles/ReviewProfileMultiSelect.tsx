@@ -187,30 +187,30 @@ export function ReviewProfileMultiSelect({
                             )}
                             <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
                         {selected.map((value) => (
-                        <span className={styles.reviewProfileChip} key={value}>
-                            <span>{labels.get(value) ?? value}</span>
-                            <span className={styles.reviewProfileChipDivider} aria-hidden="true" />
-                            <button
-                                type="button"
-                                disabled={disabled}
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    toggle(value);
-                                    // Removing a focused button unmounts it. Restore
-                                    // a stable keyboard focus target without an
-                                    // ephemeral control-wide focus ring on pointer use.
-                                    if (event.detail === 0) {
-                                        requestAnimationFrame(() => {
-                                            root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
-                                        });
-                                    }
-                                }}
-                                aria-label={`Remove ${labels.get(value) ?? value} from ${label}`}
-                                title="Remove"
-                            >
-                                ×
-                            </button>
-                        </span>
+                            <span className={styles.reviewProfileChip} key={value}>
+                                <span>{labels.get(value) ?? value}</span>
+                                <span className={styles.reviewProfileChipDivider} aria-hidden="true" />
+                                <button
+                                    type="button"
+                                    disabled={disabled}
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        toggle(value);
+                                        // Removing a focused button unmounts it. Restore
+                                        // a stable keyboard focus target without an
+                                        // ephemeral control-wide focus ring on pointer use.
+                                        if (event.detail === 0) {
+                                            requestAnimationFrame(() => {
+                                                root.current?.querySelector<HTMLButtonElement>('[aria-expanded]')?.focus();
+                                            });
+                                        }
+                                    }}
+                                    aria-label={`Remove ${labels.get(value) ?? value} from ${label}`}
+                                    title="Remove"
+                                >
+                                    ×
+                                </button>
+                            </span>
                         ))}
                             </div>
                         </>
@@ -223,7 +223,6 @@ export function ReviewProfileMultiSelect({
                     aria-describedby={summaryId}
                     aria-expanded={open}
                     aria-controls={open ? menuId : undefined}
-                    aria-haspopup={singleSelect ? 'true' : undefined}
                     disabled={disabled}
                     onClick={toggleMenu}
                 >
@@ -242,7 +241,13 @@ export function ReviewProfileMultiSelect({
                 </button>
             </div>
             <span id={summaryId} className={styles.reviewProfileSelectionDescription}>
-                {selected.length ? `${selectedSummary}; ${selected.length} selected` : 'No options selected'}
+                {selected.length === 0
+                    ? 'No options selected'
+                    : singleSelect
+                      ? `Selected option: ${selectedSummary}`
+                      : selected.length > 2
+                        ? selectedSummary
+                        : `${selectedSummary}; ${selected.length} selected`}
             </span>
             {open && !disabled && (
                 <div

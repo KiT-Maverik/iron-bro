@@ -52,21 +52,6 @@
     gap: 14px;
     min-width: 0;
 }
-.filterField {
-    display: grid;
-    gap: 8px;
-}
-.visuallyHidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
 .sortControls {
     display: flex;
     align-items: center;
@@ -116,61 +101,6 @@
     border-color: #c2fa89;
     outline: 2px solid #c2fa89;
     outline-offset: 2px;
-}
-.filterField > span:first-child {
-    font-size: 11px;
-    font-weight: 700;
-    color: #bacdbb;
-    text-align: center;
-}
-.selectShell {
-    position: relative;
-    display: block;
-}
-.filterField select {
-    appearance: none;
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 11px 41px 11px 13px;
-    border: 1px solid rgba(194, 250, 137, 0.28);
-    border-radius: 7px;
-    color: #e7f2e3;
-    background: linear-gradient(180deg, #20312b 0%, #17241f 100%);
-    box-shadow: inset 0 1px rgba(255, 255, 255, 0.035);
-    font:
-        12px/1.4 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-    cursor: pointer;
-    transition:
-        border-color 160ms ease,
-        background 160ms ease,
-        box-shadow 160ms ease;
-}
-.filterField select option {
-    color: #ecf4e9;
-    background: #192623;
-}
-.filterField select:hover {
-    border-color: #a3d67f;
-    background: #24382e;
-}
-.filterField select:focus-visible {
-    border-color: #c2fa89;
-    outline: 2px solid #c2fa89;
-    outline-offset: 2px;
-}
-.selectChevron {
-    position: absolute;
-    top: 50%;
-    right: 14px;
-    width: 17px;
-    height: 17px;
-    transform: translateY(-50%);
-    pointer-events: none;
-    color: #c2fa89;
 }
 .moreFiltersSection {
     display: grid;
@@ -685,13 +615,9 @@
 
     .paginationLimit,
     .paginationLimitSpacer {
-        width: 55px;
-        height: 41px;
-        flex-basis: 55px;
-    }
-
-    .paginationLimit select {
-        padding-left: 7px;
+        width: 70px;
+        min-height: 43px;
+        flex-basis: 70px;
     }
 }
 
@@ -951,7 +877,6 @@
     .moreLabelClosed,
     .moreLabelOpen,
     .moreFilters,
-    .filterField select,
     .sortDirectionButton,
     .clearFilters,
     .applyFilters,
@@ -960,8 +885,7 @@
     .readSignal,
     .state button,
     .pagination button,
-    .tags > a,
-    .paginationLimit select {
+    .tags > a {
         transition: none;
     }
     .signalCard:hover {

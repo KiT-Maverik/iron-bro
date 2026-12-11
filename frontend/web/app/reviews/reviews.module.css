@@ -790,7 +790,8 @@
     right: 0;
     min-width: 110px;
 }
-.reviewProfileMultiOption input[type='checkbox'] {
+.reviewProfileMultiOption input[type='checkbox'],
+.reviewProfileMultiOption input[type='radio'] {
     width: 16px;
     height: 16px;
     flex: 0 0 auto;
