@@ -18,6 +18,8 @@ import { closeDatabaseConnection, db } from '../../lib/postgres.js';
 import {
     authenticateAgentWeb,
     authenticateHuman,
+    beginAccountEmailChange,
+    completeAccountEmailChange,
     beginEmailLogin,
     changePassword,
     finishEmailOtp,
@@ -128,7 +130,7 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     await assert.rejects(authenticateHuman(success.token), 'Rotated token must be revoked');
     await assert.rejects(finishEmailOtp(stepup.challengeId, emails.at(-1)!, 'stepup', success.token));
 
-    const changed = await changePassword(refreshed.token, 'A truly different password 2026!');
+    const changed = await changePassword(refreshed.token, '', 'A truly different password 2026!');
     await assert.rejects(authenticateHuman(refreshed.token), 'Password changes revoke all sessions');
     const passwordSession = await signInWithPassword(email, 'A truly different password 2026!');
     assert.equal((await authenticateHuman(passwordSession.token)).meatbagId, owner.meatbagId);
@@ -136,6 +138,34 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     await revokeSession(passwordSession.token);
     await assert.rejects(authenticateHuman(passwordSession.token), 'Logout is server-side');
     await revokeSession(changed.token);
+});
+
+
+test('account email change is bound to owner step-up, destination and a single-use OTP', async () => {
+    const oldEmail = 'old-' + randomBytes(5).toString('hex') + '@example.test';
+    const newEmail = 'new-' + randomBytes(5).toString('hex') + '@example.test';
+    const owner = await createIdentity(oldEmail);
+    const login = await beginEmailLogin(oldEmail);
+    await dispatchPendingAuthMail();
+    const signedIn = await finishEmailOtp(login.challengeId, emails.at(-1)!, 'login');
+    await assert.rejects(beginAccountEmailChange(signedIn.token, newEmail));
+    const start = await startEmailOtp(oldEmail, 'stepup', await authenticateHuman(signedIn.token), ['email:change']);
+    await dispatchPendingAuthMail();
+    const elevated = await finishEmailOtp(start.challengeId, emails.at(-1)!, 'stepup', signedIn.token);
+    const requested = await beginAccountEmailChange(elevated.token, newEmail);
+    assert.equal(await dispatchPendingAuthMail(), 1);
+    const code = emails.at(-1)!;
+    await assert.rejects(completeAccountEmailChange(elevated.token, oldEmail, requested.challengeId, code));
+    await assert.rejects(completeAccountEmailChange(elevated.token, newEmail, requested.challengeId, '99999999'));
+    const complete = await completeAccountEmailChange(elevated.token, newEmail, requested.challengeId, code);
+    assert.equal((await ownerSnapshot(owner.meatbagId)).email, newEmail);
+    await assert.rejects(authenticateHuman(elevated.token), 'Rotated token must be revoked');
+    await assert.rejects(completeAccountEmailChange(complete.token, newEmail, requested.challengeId, code));
+    await assert.rejects(signInWithPassword(oldEmail, 'unused password'));
+    const newLogin = await beginEmailLogin(newEmail);
+    await dispatchPendingAuthMail();
+    const verifiedNew = await finishEmailOtp(newLogin.challengeId, emails.at(-1)!, 'login');
+    assert.equal((await authenticateHuman(verifiedNew.token)).meatbagId, owner.meatbagId);
 });
 
 test('invalid and expired OTP, five-attempt lockout, and independent client budgets', async () => {

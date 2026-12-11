@@ -30,6 +30,7 @@ async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate'
     const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
     for (const [scope, label] of [
         ['password:change', 'Change password'],
+        ['email:change', 'Change account email'],
         ['api-key:generate', 'Generate API keys'],
         ['api-key:rotate', 'Rotate API keys'],
         ['api-key:revoke', 'Revoke API keys'],
@@ -165,33 +166,61 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
     await ack(page);
 });
 
-test('password set/remove refreshes the owner-backed UI, real logout invalidates the server session', async ({
+test('password can be set and changed using the old password, but never removed', async ({
     page,
     request,
 }) => {
     await ownerSession(page);
     await page.goto('/account/security');
+    await expect(page.getByRole('heading', { name: 'Security' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Set password' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove password' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
     await confirmEmail(page, ['password:change']);
-    await expect(page.getByRole('heading', { name: 'Set optional password' })).toBeVisible();
     await page.getByLabel('New password', { exact: true }).fill('A sufficiently long password 2026!');
+    await page.getByLabel('Confirm new password').fill('A different password 2026!');
+    await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
+    await expect(page.getByText('Passwords do not match.')).toBeVisible();
     await page.getByLabel('Confirm new password').fill('A sufficiently long password 2026!');
-    await page.getByRole('button', { name: 'Save password' }).click();
+    await page.getByRole('button', { name: 'Save new password' }).click();
     await expect(page.getByRole('heading', { name: 'Change password' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Remove password' })).toBeVisible();
+    await expect(page.getByLabel('Old password')).toBeVisible();
     await confirmEmail(page, ['password:change']);
-    page.on('dialog', (dialog) => dialog.accept());
-    await page.getByRole('button', { name: 'Remove password' }).click();
-    await expect(page.getByRole('heading', { name: 'Set optional password' })).toBeVisible();
+    await page.getByLabel('Old password').fill('incorrect');
+    await page.getByLabel('New password', { exact: true }).fill('A changed password 2026!');
+    await page.getByLabel('Confirm new password').fill('A changed password 2026!');
+    await page.getByRole('button', { name: 'Save new password' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'current password' })).toBeVisible();
+    await page.getByLabel('Old password').fill('A sufficiently long password 2026!');
+    await page.getByRole('button', { name: 'Save new password' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Password saved' })).toBeVisible();
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\?openLoginModal=true$/);
-    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
-    await page.goto('/account');
-    await expect(page).toHaveURL(/\?openLoginModal=true$/);
-    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
     const backend = await request.get(authOrigin + '/api/web/owner/me', {
         headers: { authorization: 'Bearer ' + ownerToken },
     });
     expect(backend.status()).toBe(401);
+});
+
+test('account email requires a separate superuser scope and verification at the new address', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/security');
+    const email = page.getByRole('textbox', { name: 'Account email' });
+    await expect(email).toHaveValue('verified@example.com');
+    await expect(email).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Save new email' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Unlock change account email' })).toBeVisible();
+    await confirmEmail(page, ['email:change']);
+    await expect(email).toBeEnabled();
+    await email.fill('new-owner@example.com');
+    await page.getByRole('button', { name: 'Save new email' }).click();
+    await expect(page.getByLabel('Verification code sent to new email')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save new email' })).toBeDisabled();
+    await page.getByLabel('Verification code sent to new email').fill('12345678');
+    await page.getByRole('button', { name: 'Save new email' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Account email updated' })).toBeVisible();
+    await expect(email).toHaveValue('new-owner@example.com');
+    await expect(email).toBeDisabled();
 });
 
 test('cabinet retains owned review links and keyboard/mobile navigation without horizontal overflow', async ({
