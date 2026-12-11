@@ -69,3 +69,5 @@ export {
     MeatbagAuthMailOutbox_Table,
 } from './meatbagAuth.table';
 export { AccountKeyActions_Table } from './accountKeys.table';
+
+export { RewardTasks_Table, TaskCompletions_Table, RewardCoupons_Table, RewardCouponCodes_Table, RewardCouponCodeRedemptions_Table } from './rewards.table.js';

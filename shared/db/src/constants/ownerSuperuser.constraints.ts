@@ -7,6 +7,7 @@ export const ownerSuperuserScopes = [
     'reviews:anonymization',
     'reviews:delete',
     'reviews:safeguards',
+    'rewards:manage',
 ] as const;
 
 export type OwnerSuperuserScope = (typeof ownerSuperuserScopes)[number];
