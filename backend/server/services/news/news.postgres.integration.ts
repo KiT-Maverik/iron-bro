@@ -86,7 +86,7 @@ test('real PostgreSQL: independent human/agent cursors, durable batches, paginat
         ids.slice(20, 26));
     assert.deepEqual((await listOwnerNews(b.ownerId, undefined, { view: 'new' })).news.map((row) => row.id),
         ids.slice(0, 10), 'other human remains unread');
-    const newestFirst = await listOwnerNews(a.ownerId, undefined, { view: 'new', sort: 'desc' });
+    const newestFirst = await listOwnerNews(b.ownerId, undefined, { view: 'new', sort: 'desc' });
     assert.deepEqual(newestFirst.news.map((row) => row.id), [...ids.slice(16, 26)].reverse());
     const oldestPublished = await listOwnerNews(a.ownerId, undefined, { view: 'archive', sort: 'asc' });
     assert.deepEqual(oldestPublished.news.map((row) => row.id), ids.slice(0, 10));
