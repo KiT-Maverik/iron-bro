@@ -461,7 +461,7 @@ test('disabled anonymization never exposes an inactive retention timer or accept
     }
 });
 
-test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ownership', async () => {
+test('merged #242 Privacy GET/PUT: separate Iron Bros, scoped owner step-up, CAS, schedule and ownership', async () => {
     const app = createApp();
     const issueBrowserSession = async (userId: string) => {
         const bearer = 'ibh_' + randomBytes(32).toString('base64url');
@@ -506,119 +506,77 @@ test('merged #242 Privacy GET/PUT: separate Iron Bros, OTP, CAS, schedule and ow
         'a browser bearer cannot change preferences without human OTP',
     );
 
-    const oldEnv = {
-        apiKey: process.env.IRON_BRO_RESEND_API_KEY,
-        sender: process.env.IRON_BRO_EMAIL_FROM,
-        pepper: process.env.IRON_BRO_CLAIM_OTP_PEPPER,
-    };
-    const fetchBefore = globalThis.fetch;
-    process.env.IRON_BRO_RESEND_API_KEY = 'only-used-in-ci-regression';
-    process.env.IRON_BRO_EMAIL_FROM = 'ironbro@example.test';
-    process.env.IRON_BRO_CLAIM_OTP_PEPPER = 'human-otp-test-pepper-longer-than-32-characters';
-    let otp = '';
-    globalThis.fetch = (async (_url, init) => {
-        const outbound = JSON.parse(String(init?.body)) as { text: string };
-        const match = / is (\d{8})\n/.exec(outbound.text);
-        assert.ok(match, 'a human owner code was sent to the email transport');
-        otp = match[1]!;
-        return Response.json({ id: 'mock-accepted' });
-    }) as typeof fetch;
-    try {
-        const approve = async (payload: {
-            autoAnonymizeAfterHours: null | 1 | 4 | 6 | 8 | 12 | 24;
-            expectedAutoAnonymizeAfterHours: null | 1 | 4 | 6 | 8 | 12 | 24;
-        }) => {
-            const action = 'anonymization-update';
-            const challenge = await supertest(app)
-                .post('/api/web/security/step-up-challenges')
-                .set(auth(firstBearer))
-                .send({ action, payload });
-            assert.equal(challenge.status, 200, JSON.stringify(challenge.body));
-            const confirmed = await supertest(app)
-                .post('/api/web/security/step-up-verify')
-                .set(auth(firstBearer))
-                .send({ challengeId: challenge.body.challengeId, code: otp, action, payload });
-            assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
-            return confirmed.body.stepUpToken as string;
-        };
-        const payload = { autoAnonymizeAfterHours: 4 as const, expectedAutoAnonymizeAfterHours: null };
-        const proof = await approve(payload);
-        // A different Meatbag may not consume another owner's session-scoped proof.
-        const wrongSession = await supertest(app)
-            .put(api)
-            .set(auth(secondBearer))
-            .set('x-ironbro-human-stepup', proof)
-            .send(payload);
-        assert.equal(wrongSession.status, 403);
-        const changed = await supertest(app)
-            .put(api)
-            .set(auth(firstBearer))
-            .set('x-ironbro-human-stepup', proof)
-            .send(payload);
-        assert.equal(changed.status, 200, JSON.stringify(changed.body));
-        assert.equal(WebAnonymizationPreference_Response_Schema.parse(changed.body).autoAnonymizeAfterHours, 4);
-        assert.equal((await supertest(app).get(api).set(auth(secondBearer))).body.autoAnonymizeAfterHours, null);
-        // Pre-existing completed/cancelled reviews retain their close-time
-        // snapshot: enabling a timer never retroactively modifies them.
-        const oldClosed = await query<{ anonymize_at: Date | null }>(
-            'SELECT anonymize_at FROM review_sessions WHERE id=$1',
-            [historical.reviewSessionId],
-        );
-        assert.equal(oldClosed.rows[0]?.anonymize_at, null);
-        const planned = (
-            await query<{ id: string }>(
-                "INSERT INTO review_sessions(user_id,name,created_tier,status,visibility,selection_snapshot) VALUES ($1,'Future-close review','premium','open','private','{}'::jsonb) RETURNING id",
-                [owner],
-            )
-        ).rows[0]!.id;
-        await closeReview(planned);
-        const schedule = await supertest(app).get(api).set(auth(firstBearer));
-        assert.equal(schedule.status, 200);
-        const values = WebAnonymizationPreference_Response_Schema.parse(schedule.body);
-        assert.equal(values.ironbroId, owner);
-        const upcoming = values.upcomingClosedReviews.find((row) => row.reviewSessionId === planned);
-        assert.ok(upcoming);
-        assert.equal(upcoming.status, 'cancelled');
-        assert.equal(upcoming.name, 'Future-close review');
-        assert.match(upcoming.anonymizeAt, /^\d{4}-\d{2}-\d{2}T/);
-        const stored = (
-            await query<{ closed_at: Date; anonymize_at: Date }>(
-                'SELECT closed_at,anonymize_at FROM review_sessions WHERE id=$1',
-                [planned],
-            )
-        ).rows[0]!;
-        assert.equal(stored.anonymize_at.getTime() - stored.closed_at.getTime(), 4 * 60 * 60 * 1000);
-        assert.equal(
-            values.upcomingClosedReviews.some((row) => row.reviewSessionId === historical.reviewSessionId),
-            false,
-        );
+    // Privacy/Safeguards now use a session-scoped owner permission, not the
+    // old one-time x-ironbro-human-stepup capability. The separate owner auth
+    // suite covers the OTP that rotates and scopes these human sessions.
+    const hashBearer = (bearer: string) => createHash('sha256').update(bearer).digest('hex');
+    const activate = await query(
+        "UPDATE meatbag_sessions SET stepup_at=now(), stepup_scopes=ARRAY['reviews:anonymization']::owner_superuser_scope[] WHERE token_hash=$1 RETURNING id",
+        [hashBearer(firstBearer)],
+    );
+    assert.equal(activate.rowCount, 1, 'fixture must grant only the first owner session');
+    const payload = { autoAnonymizeAfterHours: 4 as const, expectedAutoAnonymizeAfterHours: null };
 
-        // Must still validate against the latest value *after* OTP approval.
-        const staleProof = await approve(payload);
-        const stale = await supertest(app)
-            .put(api)
-            .set(auth(firstBearer))
-            .set('x-ironbro-human-stepup', staleProof)
-            .send(payload);
-        assert.equal(stale.status, 409);
-        assert.equal(stale.body.code, 'ANONYMIZATION_POLICY_CONFLICT');
-        const replay = await supertest(app)
-            .put(api)
-            .set(auth(firstBearer))
-            .set('x-ironbro-human-stepup', proof)
-            .send(payload);
-        assert.equal(replay.status, 403, 'an already-consumed proof cannot be replayed');
-        const otherSchedule = await supertest(app).get(api).set(auth(secondBearer));
-        assert.equal(otherSchedule.body.upcomingClosedReviews.length, 0);
-    } finally {
-        globalThis.fetch = fetchBefore;
-        if (oldEnv.apiKey === undefined) delete process.env.IRON_BRO_RESEND_API_KEY;
-        else process.env.IRON_BRO_RESEND_API_KEY = oldEnv.apiKey;
-        if (oldEnv.sender === undefined) delete process.env.IRON_BRO_EMAIL_FROM;
-        else process.env.IRON_BRO_EMAIL_FROM = oldEnv.sender;
-        if (oldEnv.pepper === undefined) delete process.env.IRON_BRO_CLAIM_OTP_PEPPER;
-        else process.env.IRON_BRO_CLAIM_OTP_PEPPER = oldEnv.pepper;
-    }
+    // Another Meatbag's independent bearer never inherits the first owner's scope.
+    const wrongSession = await supertest(app).put(api).set(auth(secondBearer)).send(payload);
+    assert.equal(wrongSession.status, 403);
+    assert.equal(wrongSession.body.code, 'OWNER_STEPUP_REQUIRED');
+
+    const changed = await supertest(app).put(api).set(auth(firstBearer)).send(payload);
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    assert.equal(WebAnonymizationPreference_Response_Schema.parse(changed.body).autoAnonymizeAfterHours, 4);
+    assert.equal((await supertest(app).get(api).set(auth(secondBearer))).body.autoAnonymizeAfterHours, null);
+
+    // Pre-existing completed/cancelled reviews retain their close-time
+    // snapshot: enabling a timer never retroactively modifies them.
+    const oldClosed = await query<{ anonymize_at: Date | null }>(
+        'SELECT anonymize_at FROM review_sessions WHERE id=$1',
+        [historical.reviewSessionId],
+    );
+    assert.equal(oldClosed.rows[0]?.anonymize_at, null);
+    const planned = (
+        await query<{ id: string }>(
+            "INSERT INTO review_sessions(user_id,name,created_tier,status,visibility,selection_snapshot) VALUES ($1,'Future-close review','premium','open','private','{}'::jsonb) RETURNING id",
+            [owner],
+        )
+    ).rows[0]!.id;
+    await closeReview(planned);
+    const schedule = await supertest(app).get(api).set(auth(firstBearer));
+    assert.equal(schedule.status, 200);
+    const values = WebAnonymizationPreference_Response_Schema.parse(schedule.body);
+    assert.equal(values.ironbroId, owner);
+    const upcoming = values.upcomingClosedReviews.find((row) => row.reviewSessionId === planned);
+    assert.ok(upcoming);
+    assert.equal(upcoming.status, 'cancelled');
+    assert.equal(upcoming.name, 'Future-close review');
+    assert.match(upcoming.anonymizeAt, /^\\d{4}-\\d{2}-\\d{2}T/);
+    const stored = (
+        await query<{ closed_at: Date; anonymize_at: Date }>(
+            'SELECT closed_at,anonymize_at FROM review_sessions WHERE id=$1',
+            [planned],
+        )
+    ).rows[0]!;
+    assert.equal(stored.anonymize_at.getTime() - stored.closed_at.getTime(), 4 * 60 * 60 * 1000);
+    assert.equal(
+        values.upcomingClosedReviews.some((row) => row.reviewSessionId === historical.reviewSessionId),
+        false,
+    );
+
+    // A verified, scoped session still needs the latest compare-and-swap value.
+    const stale = await supertest(app).put(api).set(auth(firstBearer)).send(payload);
+    assert.equal(stale.status, 409);
+    assert.equal(stale.body.code, 'ANONYMIZATION_POLICY_CONFLICT');
+
+    // Expiration invalidates even a previously authorized session.
+    await query(
+        "UPDATE meatbag_sessions SET stepup_at=now()-interval '6 minutes' WHERE token_hash=$1",
+        [hashBearer(firstBearer)],
+    );
+    const expired = await supertest(app).put(api).set(auth(firstBearer)).send(payload);
+    assert.equal(expired.status, 403);
+    assert.equal(expired.body.code, 'OWNER_STEPUP_REQUIRED');
+    const otherSchedule = await supertest(app).get(api).set(auth(secondBearer));
+    assert.equal(otherSchedule.body.upcomingClosedReviews.length, 0);
 });
 
 test('real PostgreSQL owner results → current JSON → anonymization → closed access denial → preserved facts', async () => {
