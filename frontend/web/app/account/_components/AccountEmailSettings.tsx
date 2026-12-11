@@ -105,7 +105,6 @@ export function AccountEmailSettings({ email }: { email: string }) {
                     Account email
                     <input type="email" name="email" autoComplete="email" value={nextEmail}
                         disabled={!isAllowed('email:change') || busy}
-                        readOnly={Boolean(challenge)}
                         required maxLength={254}
                         onChange={(event) => {
                             setNextEmail(event.target.value);
