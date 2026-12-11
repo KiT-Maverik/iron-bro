@@ -555,7 +555,7 @@
 }
 .reviewProfileMultiControl {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 42px;
+    grid-template-columns: minmax(0, 1fr) 32px;
     min-height: 44px;
     background: #0a1215;
     border: 1px solid #4c6252;
@@ -614,7 +614,9 @@
         border-color 200ms ease;
 }
 .reviewProfileChip > span:first-child {
+    min-width: 0;
     padding: 5px 8px;
+    background: transparent;
 }
 .reviewProfileChipDivider {
     align-self: stretch;
@@ -626,6 +628,8 @@
     place-items: center;
     min-width: 28px;
     min-height: 28px;
+    align-self: stretch;
+    box-sizing: border-box;
     border: 0;
     border-radius: 0 5px 5px 0;
     color: #d2efc4;
@@ -639,7 +643,7 @@
 }
 .reviewProfileChip:is(:hover, :focus-within) {
     border-color: #a5da83;
-    background: #2d4834;
+    background: transparent;
 }
 .reviewProfileChip:is(:hover, :focus-within) .reviewProfileChipDivider {
     border-color: #7daa71;
@@ -663,21 +667,18 @@
     align-self: stretch;
     width: 100%;
     min-height: 42px;
-    padding: 0 10px;
+    padding: 0 4px;
     border: 0;
-    border-left: 1px solid #435b4a;
     border-radius: 0 4px 4px 0;
     background: transparent;
     color: #b6c8bb;
     cursor: pointer;
     transition:
         color 220ms ease,
-        border-color 220ms ease,
         background-color 220ms ease;
 }
 .reviewProfileMultiControl:is(:hover, [data-open='true']):not(:has(.reviewProfileChip:hover)) .reviewProfileMultiToggle {
     color: #c2fa89;
-    border-color: #6c9568;
 }
 .reviewProfileMultiToggle:hover {
     background: rgba(194, 250, 137, 0.07);
@@ -779,7 +780,7 @@
 }
 .reviewProfileCompact .reviewProfileMultiToggle {
     min-height: 41px;
-    padding: 0 6px;
+    padding: 0 4px;
 }
 .reviewProfileCompact .reviewProfileMultiChevron {
     width: 14px;

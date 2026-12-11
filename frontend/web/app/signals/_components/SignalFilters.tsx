@@ -124,23 +124,7 @@ export function SignalFilters({
 
     function facetField(key: CatalogFacetKey, label: string): FilterFieldConfig<SignalFilterKey> {
         const options: FilterOption[] = [
-            {
-                value: 'all',
-                label:
-                    key === 'languages'
-                        ? 'All languages'
-                        : key === 'frameworks'
-                          ? 'All frameworks'
-                          : key === 'architectureStyles'
-                            ? 'All architecture styles'
-                            : key === 'runtimes'
-                              ? 'All runtimes'
-                              : key === 'ecosystems'
-                                ? 'All ecosystems'
-                                : key === 'tools'
-                                  ? 'All tools'
-                                  : 'All agent environments',
-            },
+            { value: 'all', label: 'All' },
             ...catalogFacetOptions[key].map((value) => ({ value, label: facetLabel(value) })),
         ];
         const selected = draftFilters[key];
@@ -159,7 +143,7 @@ export function SignalFilters({
             label: 'Category',
             value: draftFilters.category ?? 'all',
             options: [
-                { value: 'all', label: 'All categories' },
+                { value: 'all', label: 'All' },
                 ...categories.map((item) => ({ value: item, label: categoryLabel(item) })),
             ],
         },
@@ -168,7 +152,7 @@ export function SignalFilters({
             label: 'Review area',
             value: draftFilters.area ?? 'all',
             options: [
-                { value: 'all', label: 'All areas' },
+                { value: 'all', label: 'All' },
                 ...signalAreas.map((item) => ({ value: item, label: areaLabel(item) })),
             ],
         },

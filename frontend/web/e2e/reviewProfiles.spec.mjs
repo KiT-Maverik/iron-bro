@@ -60,6 +60,43 @@ test('entire select control and option rows toggle, stay open, and chip removal 
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('wrapped chip keeps the remove button full height and separates hover feedback', async ({ page }) => {
+    await page.goto('/reviews/profiles/create');
+    const form = page.locator('form#create-review-profile-form');
+    const control = form.getByTestId('review-profile-control-categories');
+    await form.getByRole('button', { name: 'Problem categories', exact: true }).click();
+    await form.getByRole('checkbox', { name: 'Security' }).check();
+    await page.keyboard.press('Escape');
+
+    const chipLabel = control.getByText('Security', { exact: true });
+    const chip = chipLabel.locator('..');
+    const remove = chip.getByRole('button', { name: 'Remove Security from Problem categories' });
+    // Force the label to wrap without depending on the sidebar or viewport width.
+    await chipLabel.evaluate((node) => { node.style.width = '28px'; });
+    const bounds = await chip.evaluate((element) => ({
+        chipHeight: element.getBoundingClientRect().height,
+        labelHeight: element.firstElementChild.getBoundingClientRect().height,
+        buttonHeight: element.querySelector('button').getBoundingClientRect().height,
+    }));
+    expect(bounds.labelHeight).toBeGreaterThan(40);
+    expect(Math.abs(bounds.chipHeight - bounds.buttonHeight)).toBeLessThanOrEqual(2);
+
+    await chip.hover();
+    await expect(chip).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(chipLabel).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(control).toHaveCSS('background-color', 'rgb(10, 18, 21)');
+    await expect(remove).toHaveCSS('background-color', 'rgb(60, 93, 67)');
+
+    const arrow = form.getByRole('button', { name: 'Problem categories', exact: true });
+    await expect(arrow).toHaveCSS('padding-left', '4px');
+    await expect(arrow).toHaveCSS('padding-right', '4px');
+    await expect(arrow).toHaveCSS('border-left-width', '0px');
+    await arrow.hover();
+    await expect(control).toHaveCSS('background-color', 'rgb(18, 32, 27)');
+    await arrow.click();
+    await expect(arrow).toHaveAttribute('aria-expanded', 'true');
+});
+
 test('real Chromium multi-select supports OR selections, search Enter, Escape, chip removal, and one save', async ({ page, request }) => {
     await page.goto('/reviews/profiles/create');
     const form = page.locator('form#create-review-profile-form');

@@ -53,7 +53,7 @@ export function FiltersCard<Key extends string>({
             label={field.label}
             value={splitCatalogFilter(field.value === 'all' ? undefined : field.value)}
             options={field.options.filter((option) => option.value !== 'all')}
-            placeholder={field.options.find((option) => option.value === 'all')?.label ?? 'All'}
+            placeholder="All"
             onValuesChange={(values) => onFieldChange(field.queryKey, normalizeCatalogFilter(values) ?? 'all')}
             maxSelected={MAX_CATALOG_FILTER_VALUES}
             showLimitHint={false}

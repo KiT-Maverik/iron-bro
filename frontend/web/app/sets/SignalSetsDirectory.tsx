@@ -55,17 +55,8 @@ function technologyLabel(value: string): string {
 }
 
 function technologyOptions(key: CatalogFacetKey): FilterOption[] {
-    const labels: Record<CatalogFacetKey, string> = {
-        architectureStyles: 'architecture styles',
-        languages: 'languages',
-        frameworks: 'frameworks',
-        runtimes: 'runtimes',
-        ecosystems: 'ecosystems',
-        tools: 'tools',
-        agentEnvironments: 'agent environments',
-    };
     return [
-        { value: 'all', label: 'All ' + labels[key] },
+        { value: 'all', label: 'All' },
         ...catalogFacetOptions[key].map((value) => ({ value, label: technologyLabel(value) })),
     ];
 }
@@ -134,7 +125,7 @@ export function SignalSetsDirectory({
             label: 'Category',
             value: draft.category ?? 'all',
             options: [
-                { value: 'all', label: 'All categories' },
+                { value: 'all', label: 'All' },
                 ...signalCategories.map((value) => ({ value, label: categoryLabel(value) })),
             ],
         },
@@ -143,7 +134,7 @@ export function SignalSetsDirectory({
             label: 'Review area',
             value: draft.area ?? 'all',
             options: [
-                { value: 'all', label: 'All areas' },
+                { value: 'all', label: 'All' },
                 ...signalAreas.map((value) => ({ value, label: areaLabel(value) })),
             ],
         },
