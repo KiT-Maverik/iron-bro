@@ -239,7 +239,7 @@ test('Resend outage and unknown email are not visible during OTP request', async
     assert.equal(failed.sentAt, null);
     await db
         .update(MeatbagAuthMailOutbox_Table)
-        .set({ nextAttemptAt: new Date(0) })
+        .set({ nextAttemptAt: new Date(0), leaseUntil: new Date(0) })
         .where(eq(MeatbagAuthMailOutbox_Table.challengeId, known.challengeId));
     providerResponse = 200;
     assert.equal(await dispatchPendingAuthMail(), 1);
