@@ -13,7 +13,6 @@ export const superuserScopeLabels: Record<OwnerSuperuserScope, string> = {
     'reviews:delete': 'Delete reviews',
     'reviews:safeguards': 'Change submission safeguards',
     'rewards:manage': 'Review tasks and manage coupons',
-    'rewards:manage': 'Review tasks and manage coupons',
 };
 
 export function SuperuserPermissions({
