@@ -8,6 +8,7 @@ import {
 } from './catalogMultiFilter';
 import { ListSignals_Input_Schema } from './signals/listSignals';
 import { ListSignalSets_Input_Schema } from './sets';
+import { GetSets_Input_Schema } from '../mcp/getSets';
 
 test('single and comma-separated selections share a normalized, deterministic wire contract', () => {
     assert.equal(CatalogMultiFilter_Schema.parse('typescript'), 'typescript');
@@ -49,4 +50,15 @@ test('agnostic applicability cannot be mixed with concrete filter selections', (
         assert.equal(ListSignals_Input_Schema.safeParse({ [field]: 'typescript,agnostic' }).success, false);
         assert.equal(ListSignalSets_Input_Schema.safeParse({ [field]: 'typescript,agnostic' }).success, false);
     }
+});
+
+test('public multi-select does not change the existing MCP get_sets input contract', () => {
+    assert.deepEqual(Object.keys(GetSets_Input_Schema.shape).sort(), [
+        'area', 'category', 'frameworks', 'languages', 'sortBy', 'sortOrder', 'type',
+    ]);
+    assert.equal(GetSets_Input_Schema.safeParse({ category: 'AIE', languages: 'typescript' }).success, true);
+    assert.equal(GetSets_Input_Schema.safeParse({ category: 'AIE,ARC' }).success, false);
+    assert.equal(GetSets_Input_Schema.safeParse({ languages: 'python,typescript' }).success, true);
+    assert.equal(GetSets_Input_Schema.safeParse({ tools: 'eslint' }).success, false);
+    assert.equal(ListSignalSets_Input_Schema.safeParse({ tools: 'eslint', category: 'AIE,ARC' }).success, true);
 });
