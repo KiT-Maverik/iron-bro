@@ -7,6 +7,7 @@ import { useSuperuserStepUp } from './useSuperuserStepUp';
 import { SuperuserTrigger } from './SuperuserTrigger';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
+import { Toast } from '../../_components/Toast';
 import { FieldLabelHeader } from '../../_components/FieldLabelHeader';
 import { ProtectedInput } from '../../_components/ProtectedInput';
 import { PasswordValidator } from '../../_components/PasswordValidator';
@@ -25,7 +26,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
     const [busy, setBusy] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
+    const [successToast, setSuccessToast] = useState(0);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => setPasswordEnabled(hasPassword), [hasPassword]);
@@ -43,7 +44,6 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
         inFlight.current = true;
         setBusy(true);
         setError(null);
-        setMessage(null);
         try {
             if (preview) {
                 await new Promise<void>((resolve) => setTimeout(resolve, 350));
@@ -52,7 +52,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                 setConfirmation('');
                 setPasswordEnabled(true);
                 setPreviewUnlocked(false);
-                setMessage('Password saved. Other owner sessions were revoked.');
+                setSuccessToast((key) => key + 1);
                 return;
             }
             const response = await fetch('/api/auth/owner/password', {
@@ -77,7 +77,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
             // The update has committed; a failed access refresh must not report failure.
             await refreshAccess().catch(() => undefined);
             router.refresh();
-            setMessage('Password saved. Other owner sessions were revoked.');
+            setSuccessToast((key) => key + 1);
         } catch {
             setError('Authentication service unavailable. Try again.');
         } finally {
@@ -87,6 +87,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
     }
 
     return (
+        <>
         <section className={styles.panel}>
             <form className={styles.securityForm} onSubmit={(event) => {
                 event.preventDefault();
@@ -104,7 +105,6 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                                     disabled={busy}
                                     onClick={() => {
                                         setPreviewUnlocked(true);
-                                        setMessage(null);
                                         setError(null);
                                     }}
                                 >
@@ -152,7 +152,7 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                             current={confirmation.length}
                             maximum={maximum}
                             invalid={confirmationInvalid}
-                            error={confirmationInvalid ? 'Invalid' : null}
+                            error={confirmationInvalid ? 'invalid' : null}
                             errorId="password-confirmation-error"
                         />
                     </label>
@@ -164,8 +164,14 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
                         onChange={(event) => setConfirmation(event.target.value)} />
                 </div>
             </form>
-            {message && <p role="status" className={styles.success}>{message}</p>}
             {error && <p role="alert" className={styles.error}>{error}</p>}
         </section>
+        {successToast > 0 && (
+            <Toast
+                key={successToast}
+                message={'Password changed.\nOther owner sessions were revoked.'}
+            />
+        )}
+        </>
     );
 }

@@ -190,7 +190,7 @@ test('password can be set and changed using the old password, but never removed'
     await expect(checklist.locator('[data-valid="true"]')).toHaveCount(6);
     await page.getByLabel('New password confirmation').fill('A different password 2026!');
     await expect(page.getByRole('button', { name: 'Save new password' })).toBeDisabled();
-    await expect(page.locator('label[for="account-confirm-password"]').getByText('Invalid', { exact: true })).toBeVisible();
+    await expect(page.locator('label[for="account-confirm-password"]').getByText('invalid', { exact: true })).toBeVisible();
     await expect(page.locator('#account-confirm-password')).toHaveAttribute('aria-invalid', 'true');
     await page.getByLabel('New password confirmation').fill('A sufficiently long password 2026!');
     await page.getByRole('button', { name: 'Save new password' }).click();
@@ -212,7 +212,11 @@ test('password can be set and changed using the old password, but never removed'
     await expect(page.getByRole('alert').filter({ hasText: 'current password' })).toBeVisible();
     await page.getByLabel('Old password').fill('A sufficiently long password 2026!');
     await page.getByRole('button', { name: 'Save new password' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Password saved' })).toBeVisible();
+    const toast = page.getByRole('status').filter({ hasText: 'Password changed' });
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveAttribute('data-variant', 'success');
+    await expect(toast.locator('span')).toHaveText('Password changed. Other owner sessions were revoked.');
+    await expect(toast.locator('span')).toHaveCSS('white-space', 'pre-line');
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\?openLoginModal=true$/);
     const backend = await request.get(authOrigin + '/api/web/owner/me', {
