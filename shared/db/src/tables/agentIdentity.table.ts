@@ -89,7 +89,7 @@ export const AgentCredentials_Table = pgTable(
         check('agent_credentials_hash_valid', sql`${t.keyHash} ~ '^[a-f0-9]{64}$'`),
         check(
             'agent_credentials_label_valid',
-            sql`char_length(${t.label}) BETWEEN 1 AND 80 AND ${t.label} = btrim(${t.label})`,
+            sql`char_length(${t.label}) BETWEEN 1 AND 80 AND ${t.label} = btrim(${t.label}) AND ${t.label} !~ '[[:cntrl:]]'`,
         ),
         check(
             'agent_credentials_scopes_valid',
