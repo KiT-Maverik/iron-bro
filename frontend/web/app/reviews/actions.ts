@@ -183,6 +183,7 @@ export async function saveOwnedSignalSet(
     if (!response.ok) {
         const code = await reviewFailureCode(response);
         const message: Record<string, string> = {
+            SIGNAL_SET_IN_USE: 'This public set is referenced by another Review Profile and cannot be made private.',
             SIGNAL_SET_NAME_CONFLICT: 'You already have a signal set with this name.',
             STALE_SET_REVISION: 'This set was modified elsewhere. Reload and try again.',
             SIGNAL_SET_NOT_FOUND: 'This set is no longer available to edit.',
@@ -200,7 +201,7 @@ export async function saveOwnedSignalSet(
 export async function deleteOwnedSignalSet(form: FormData): Promise<void> {
     const setId = requireOrigin(getId(form, 'setId'), '/reviews/sets');
     const response = await callMutation(`/api/web/owned-sets/${setId}`, 'DELETE');
-    if (!response.ok) redirect('/reviews/sets?error=delete');
+    if (!response.ok) redirect(response.status === 409 ? '/reviews/sets?error=in-use' : '/reviews/sets?error=delete');
     revalidatePath('/reviews/sets');
     revalidatePath('/sets');
     redirect('/reviews/sets');
