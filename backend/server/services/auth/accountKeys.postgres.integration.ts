@@ -23,6 +23,7 @@ import {
     listOwnedKeys,
     listOwnedReviews,
     mutateOwnedKey,
+    renameOwnedKey,
     purgeAccountKeyReceipts,
 } from './accountKeys.service.js';
 import { McpHttpError } from '../mcp/mcp.errors.js';
@@ -46,7 +47,7 @@ async function makeIdentity() {
     created.push({ ownerId: owner.id, userId: user.id });
     return { ownerId: owner.id, userId: user.id };
 }
-async function makeSession(ownerId: string, recentlyVerified: boolean, scopes: string[] = ['api-key:generate']) {
+async function makeSession(ownerId: string, recentlyVerified: boolean, scopes: string[] = ['api-key:manage']) {
     const token = 'ibh_' + randomBytes(32).toString('base64url');
     await db.insert(MeatbagSessions_Table).values({
         meatbagId: ownerId,
@@ -139,7 +140,7 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
     const recent = await makeSession(a.ownerId, true);
     const server = express().use(express.json()).use(ownerAccountRouter);
     const idempotencyKey = randomUUID();
-    const payload = { ironbroId: a.userId, idempotencyKey };
+    const payload = { ironbroId: a.userId, idempotencyKey, label: 'Claude Code' };
     const forbidden = await supertest(server)
         .post('/api/web/owner/keys/generate')
         .set('authorization', 'Bearer ' + stale)
@@ -149,13 +150,13 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
     const deniedScope = await supertest(server)
         .post('/api/web/owner/keys/generate')
         .set('authorization', 'Bearer ' + passwordOnly)
-        .send({ ironbroId: a.userId, idempotencyKey: randomUUID() });
+        .send({ ironbroId: a.userId, idempotencyKey: randomUUID(), label: 'Denied key' });
     assert.equal(deniedScope.status, 403, 'Email-verified password scope cannot generate API keys');
     const foreign = await makeIdentity();
     const foreignResult = await supertest(server)
         .post('/api/web/owner/keys/generate')
         .set('authorization', 'Bearer ' + recent)
-        .send({ ironbroId: foreign.userId, idempotencyKey: randomUUID() });
+        .send({ ironbroId: foreign.userId, idempotencyKey: randomUUID(), label: 'Foreign key' });
     assert.equal(foreignResult.status, 404);
     const results = await Promise.all([
         mutateOwnedKey(a.ownerId, 'generate', payload),
@@ -166,6 +167,7 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
     assert.match(results[0].apiKey, /^ibak_[A-Za-z0-9_-]{43}$/);
     assert.equal((await verifyAgentKey(results[0].apiKey)).ironbroId, a.userId);
     assert.equal((await listOwnedKeys(a.ownerId)).keys.length, 1);
+    assert.equal((await listOwnedKeys(a.ownerId)).keys[0].label, 'Claude Code');
     await assert.rejects(
         mutateOwnedKey(a.ownerId, 'generate', { ironbroId: foreign.userId, idempotencyKey }),
         (e: unknown) => e instanceof McpHttpError && e.status === 404,
@@ -194,6 +196,7 @@ test('rotation invalidates old MCP key and agent session atomically, revocation 
     const first = await mutateOwnedKey(a.ownerId, 'generate', {
         ironbroId: a.userId,
         idempotencyKey: randomUUID(),
+        label: 'Cursor',
     });
     if (!('apiKey' in first)) throw new Error('Expected generated key');
     const agentSession = await signInAgentKey(first.apiKey);
@@ -202,10 +205,16 @@ test('rotation invalidates old MCP key and agent session atomically, revocation 
     const rotated = await mutateOwnedKey(a.ownerId, 'rotate', rotateInput);
     if (!('apiKey' in rotated)) throw new Error('Expected rotated key');
     assert.notEqual(first.apiKey, rotated.apiKey);
+    const rotatedKeys = (await listOwnedKeys(a.ownerId)).keys;
+    assert.equal(rotatedKeys.find((key) => key.id === rotated.credentialId)?.label, 'Cursor');
+    assert.deepEqual(await renameOwnedKey(a.ownerId, a.userId, rotated.credentialId, 'Cursor workstation'), { renamed: true });
+    assert.equal((await listOwnedKeys(a.ownerId)).keys.find((key) => key.id === rotated.credentialId)?.label, 'Cursor workstation');
     await assert.rejects(verifyAgentKey(first.apiKey));
     await assert.rejects(authenticateAgentWeb(agentSession.token));
     assert.equal((await verifyAgentKey(rotated.apiKey)).ironbroId, a.userId);
     assert.deepEqual(await mutateOwnedKey(a.ownerId, 'rotate', rotateInput), rotated);
+    const unauthorized = await makeIdentity();
+    await assert.rejects(renameOwnedKey(unauthorized.ownerId, a.userId, rotated.credentialId, 'Stolen'), (e: unknown) => e instanceof McpHttpError && e.status === 404);
     const revoked = await mutateOwnedKey(a.ownerId, 'revoke', {
         ironbroId: a.userId,
         credentialId: rotated.credentialId,
