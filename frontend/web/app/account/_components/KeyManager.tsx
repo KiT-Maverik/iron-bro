@@ -11,6 +11,8 @@ import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
 import { UnlockButton } from '../../_components/UnlockButton';
 import { ModalActions, ModalDialog } from '../../_components/ModalDialog';
+import { Note } from '../../_components/Note';
+import { Toast } from '../../_components/Toast';
 
 type Agent = z.infer<typeof agentSchema>;
 type Key = z.infer<typeof keySchema>;
@@ -98,7 +100,11 @@ function KeyManagerCard({
     const createInputRef = useRef<HTMLInputElement>(null);
     const renameInputRef = useRef<HTMLInputElement>(null);
     const [error, setError] = useState<string | null>(null);
-    const [message, setMessage] = useState<string | null>(null);
+    const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+    const toastCounter = useRef(0);
+    function notify(message: string) {
+        setToast({ id: ++toastCounter.current, message });
+    }
     const [localKeys, setLocalKeys] = useState<Key[]>(keys);
     const credentials = (localOnly ? localKeys : keys).filter((key) => key.ironbroId === selected);
     useEffect(() => {
@@ -114,7 +120,6 @@ function KeyManagerCard({
         if (action !== 'generate' && !credentials.some((key) => key.id === credentialId && !key.revokedAt)) return;
         if (action === 'generate') setCreateLabel('');
         setError(null);
-        setMessage(null);
         setRenameId(null);
         setDialogAction({ action, credentialId });
     }
@@ -140,7 +145,6 @@ function KeyManagerCard({
         setPending(attempt);
         setBusy(true);
         setError(null);
-        setMessage(null);
         try {
             const data = localOnly
                 ? (() => {
@@ -202,9 +206,8 @@ function KeyManagerCard({
                 };
                 secretRef.current = delivered;
                 setSecret(delivered);
-                setMessage('Copy and store this key now. It will never appear in your key list.');
             } else {
-                setMessage('Credential revoked. Existing clients must be reconfigured.');
+                notify('Credentials revoked.\nExisting clients must be reconfigured.');
                 pendingRef.current = null;
                 setPending(null);
             }
@@ -222,7 +225,6 @@ function KeyManagerCard({
         inFlight.current = true;
         setBusy(true);
         setError(null);
-        setMessage(null);
         try {
             const result = localOnly
                 ? (() => {
@@ -257,7 +259,7 @@ function KeyManagerCard({
                 return;
             }
             setRenameId(null);
-            setMessage('Key renamed.');
+            notify('Key renamed.');
             if (!localOnly) router.refresh();
         } catch {
             setError('Could not rename key. Please retry.');
@@ -288,7 +290,6 @@ function KeyManagerCard({
             setSecret(null);
             setPending(null);
             setCreateLabel('');
-            setMessage('Key acknowledged. Its temporary recoverable copy has been deleted.');
         } catch {
             setError('Could not acknowledge. Keep the key saved and retry.');
         } finally {
@@ -437,40 +438,40 @@ function KeyManagerCard({
                         <p role="status">No credentials for this Iron Bro.</p>
                     )}
                     {secret && (
-                        <div className={styles.listItem} aria-live="polite">
-                            <h3>New API key — one-time delivery</h3>
-                            <p className={styles.muted}>
-                                Keep it in your MCP client secrets. Do not share it in chats or issue reports.
-                            </p>
-                            <code className={styles.secret}>{secret.apiKey}</code>
-                            <div className={styles.actions}>
-                                <Button
+                        <div aria-live="polite">
+                            <Note
+                                title="Save your new API key"
+                                text="Copy and store this key now. You will never see it again."
+                                className={styles.keySecretNote}
+                            >
+                                <button
                                     type="button"
+                                    className={styles.keyCopySurface}
+                                    aria-label="Copy new API key"
+                                    title="Copy API key"
                                     disabled={busy}
                                     onClick={async () => {
                                         try {
                                             await navigator.clipboard.writeText(secret.apiKey);
-                                            setMessage('Copied. Save it securely, then acknowledge.');
+                                            notify('API key copied.');
                                         } catch {
-                                            setError('Clipboard unavailable. Manually select and copy the key above.');
+                                            setError('Clipboard unavailable. Select and copy the key manually.');
                                         }
                                     }}
                                 >
-                                    Copy key
-                                </Button>
-                                <Button variant="secondary" type="button" disabled={busy} onClick={acknowledge}>
-                                    I saved the key
-                                </Button>
-                            </div>
+                                    <code>{secret.apiKey}</code>
+                                </button>
+                                <div className={styles.actions}>
+                                    <Button variant="secondary" type="button" disabled={busy} onClick={acknowledge}>
+                                        I saved the key
+                                    </Button>
+                                </div>
+                            </Note>
                         </div>
                     )}
                 </>
             )}
-            {message && (
-                <p role="status" className={styles.success}>
-                    {message}
-                </p>
-            )}
+            {toast && <Toast key={toast.id} message={toast.message} />}
             {error && !dialogAction && (
                 <p role="alert" className={styles.error}>
                     {error}
@@ -483,7 +484,12 @@ function KeyManagerCard({
                 title={
                     dialogAction?.action === 'generate'
                         ? 'Create API key'
-                        : dialogAction?.action === 'rotate' ? 'Rotate API key' : 'Revoke API key'
+                        : dialogAction
+                          ? (dialogAction.action === 'rotate' ? 'Rotate ' : 'Revoke ') +
+                            '"' +
+                            (credentials.find((key) => key.id === dialogAction.credentialId)?.label ?? 'this API key') +
+                            '"'
+                          : ''
                 }
                 closeLabel="Close API key dialog"
                 dismissDisabled={busy}
@@ -520,7 +526,7 @@ function KeyManagerCard({
                         <ModalActions>
                             <Button type="button" variant="secondary" disabled={busy}
                                 onClick={() => dialogRef.current?.close()}>Cancel</Button>
-                            <Button type="submit" disabled={!canManage || busy || Boolean(secret) || !validLabel(createLabel)}>
+                            <Button type="submit" loading={busy} disabled={!canManage || busy || Boolean(secret) || !validLabel(createLabel)}>
                                 Create key
                             </Button>
                         </ModalActions>
@@ -529,21 +535,18 @@ function KeyManagerCard({
                     <div className={styles.keyCreateForm}>
                         <p className={styles.muted}>
                             {dialogAction.action === 'rotate'
-                                ? 'Rotate "' +
-                                  (credentials.find((key) => key.id === dialogAction.credentialId)?.label ?? 'this API key') +
-                                  '"? The previous key and sessions will stop working immediately.'
-                                : 'Revoke "' +
-                                  (credentials.find((key) => key.id === dialogAction.credentialId)?.label ?? 'this API key') +
-                                  '"? Existing MCP connections and sessions using this key will stop working immediately.'}
+                                ? 'The previous key and sessions will stop working immediately.'
+                                : 'Existing MCP connections and sessions using this key will stop working immediately.'}
                         </p>
                         {error && <p role="alert" className={styles.error}>{error}</p>}
                         <ModalActions>
                             <Button type="button" variant="secondary" disabled={busy}
                                 onClick={() => dialogRef.current?.close()}>Cancel</Button>
                             <Button type="button" variant={dialogAction.action === 'revoke' ? 'danger' : 'primary'}
+                                loading={busy}
                                 disabled={!canManage || busy || Boolean(secret)}
                                 onClick={() => void perform(dialogAction.action, dialogAction.credentialId)}>
-                                {dialogAction.action === 'rotate' ? 'Rotate key' : 'Revoke key'}
+                                {dialogAction.action === 'rotate' ? 'Rotate key' : 'Revoke'}
                             </Button>
                         </ModalActions>
                     </div>
