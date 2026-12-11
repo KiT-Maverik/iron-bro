@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSuperuserAccess } from './useSuperuserAccess';
 import { useSuperuserStepUp } from './useSuperuserStepUp';
@@ -26,7 +26,11 @@ export function PasswordSettings({ hasPassword }: { hasPassword: boolean }) {
     const [successToast, setSuccessToast] = useState(0);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => setPasswordEnabled(hasPassword), [hasPassword]);
+    const [previousHasPassword, setPreviousHasPassword] = useState(hasPassword);
+    if (previousHasPassword !== hasPassword) {
+        setPreviousHasPassword(hasPassword);
+        setPasswordEnabled(hasPassword);
+    }
     const unlocked = isAllowed('password:change');
     const matches = password === confirmation;
     const confirmationInvalid = confirmation.length > 0 && !matches;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSuperuserAccess } from './useSuperuserAccess';
 import { useSuperuserStepUp } from './useSuperuserStepUp';
@@ -21,26 +21,23 @@ export function AccountEmailSettings({ email }: { email: string }) {
     const [busy, setBusy] = useState(false);
     const [successToast, setSuccessToast] = useState(0);
     const [error, setError] = useState<string | null>(null);
-    useEffect(() => {
-        setNextEmail(email);
-        setChallenge(null);
-        setCode('');
-    }, [email]);
 
     const normalized = nextEmail.trim().toLowerCase();
     const emailValid = normalized.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) && normalized !== email;
     const unlocked = isAllowed('email:change');
-    const showOtp = unlocked && Boolean(challenge);
-    const canSave = unlocked && emailValid &&
-        (!challenge || (normalized === challenge.email && /^[0-9]{8}$/.test(code)));
-
-    useEffect(() => {
-        if (!unlocked) {
+    const [previousContext, setPreviousContext] = useState({ email, unlocked });
+    if (previousContext.email !== email || previousContext.unlocked !== unlocked) {
+        setPreviousContext({ email, unlocked });
+        if (previousContext.email !== email || !unlocked) {
             setNextEmail(email);
             setChallenge(null);
             setCode('');
         }
-    }, [unlocked, email]);
+    }
+    const showOtp = unlocked && Boolean(challenge);
+    const canSave = unlocked && emailValid &&
+        (!challenge || (normalized === challenge.email && /^[0-9]{8}$/.test(code)));
+
 
     function resetVerification() {
         if (inFlight.current || !unlocked) return;
