@@ -34,12 +34,12 @@ function CoverageFacet({ label, values }: { label: string; values: readonly stri
 export function SignalSetCard({
     set,
     href,
-    metadata,
+    visibility,
     developmentPreviewEnabled = true,
 }: {
     set: SignalSetCardData;
     href: string;
-    metadata?: string;
+    visibility?: 'public' | 'private';
     developmentPreviewEnabled?: boolean;
 }) {
     return (
@@ -49,6 +49,11 @@ export function SignalSetCard({
                 href={href}
                 aria-label={`Explore signal set: ${set.name}`}
             />
+            {visibility && (
+                <div className={setStyles.visibilityHeader}>
+                    <span className={setStyles[visibility]}>{visibility === 'public' ? 'Public' : 'Private'}</span>
+                </div>
+            )}
             <div className={setStyles.cardHeader}>
                 <h3>{set.name}</h3>
                 {set.signalCount !== undefined && (
@@ -67,7 +72,6 @@ export function SignalSetCard({
                     <CoverageFacet label="Review areas" values={(set.areas ?? []).map(areaLabel)} />
                 </div>
             )}
-            {metadata && <small className={setStyles.cardMetadata}>{metadata}</small>}
         </article>
     );
 }
