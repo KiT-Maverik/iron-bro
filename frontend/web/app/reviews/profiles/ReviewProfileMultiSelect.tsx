@@ -139,14 +139,20 @@ export function ReviewProfileMultiSelect({
             <div
                 className={styles.reviewProfileMultiControl}
                 data-testid={`review-profile-control-${name}`}
+                data-open={open}
+                data-disabled={disabled}
                 onClick={(event) => {
                     // Make the entire control hit area clickable, including blank
                     // space and selected chip text. Buttons handle their own clicks.
                     if (!(event.target as HTMLElement).closest('button')) toggleMenu();
                 }}
             >
-                <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
-                    {selected.map((value) => (
+                <div className={styles.reviewProfileMultiContent}>
+                    {selected.length === 0 && (
+                        <span className={styles.reviewProfileMultiPlaceholder}>{placeholder}</span>
+                    )}
+                    <div className={styles.reviewProfileChips} aria-label={`Selected ${label.toLowerCase()}`}>
+                        {selected.map((value) => (
                         <span className={styles.reviewProfileChip} key={value}>
                             <span>{labels.get(value) ?? value}</span>
                             <span className={styles.reviewProfileChipDivider} aria-hidden="true" />
@@ -171,7 +177,8 @@ export function ReviewProfileMultiSelect({
                                 ×
                             </button>
                         </span>
-                    ))}
+                        ))}
+                    </div>
                 </div>
                 <button
                     className={styles.reviewProfileMultiToggle}
@@ -183,8 +190,18 @@ export function ReviewProfileMultiSelect({
                     disabled={disabled}
                     onClick={toggleMenu}
                 >
-                    {selected.length ? 'Add more' : placeholder}
-                    <span aria-hidden="true">⌄</span>
+                    <svg
+                        className={styles.reviewProfileMultiChevron}
+                        aria-hidden="true"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <path d="m5 8 5 5 5-5" />
+                    </svg>
                 </button>
             </div>
             <span id={summaryId} className={styles.reviewProfileSelectionDescription}>
