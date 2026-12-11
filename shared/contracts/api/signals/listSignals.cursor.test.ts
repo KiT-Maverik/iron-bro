@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ListSignals_Input_Schema, SignalListCursor_Schema, makeListCursor, parseListCursor } from './listSignals';
+import { ListSignals_Input_Schema, SignalListCursor_Schema, makeListCursor, parseListCursor, withPublicCatalogSortDefaults, defaultPublicCatalogSort } from './listSignals';
 
 const signal = {
     category: 'ARC',
@@ -150,4 +150,15 @@ test('publication date cursors preserve the numeric position, direction and filt
         assert.equal(ListSignals_Input_Schema.safeParse({ ...sort, sortOrder: sortOrder === 'asc' ? 'desc' : 'asc', cursor }).success, false);
         assert.throws(() => makeListCursor({ ...signal, sortRank: 1, sortScore: null }, sort));
     }
+});
+
+test('public API defaults to newest publication without overriding explicit sort or weakening validation', () => {
+    assert.deepEqual(defaultPublicCatalogSort, { sortBy: 'publishedAt', sortOrder: 'desc' });
+    assert.deepEqual(withPublicCatalogSortDefaults({ category: 'AIE' }), {
+        category: 'AIE',
+        sortBy: 'publishedAt',
+        sortOrder: 'desc',
+    });
+    assert.deepEqual(withPublicCatalogSortDefaults({ sortBy: 'weight' }), { sortBy: 'weight' });
+    assert.equal(ListSignals_Input_Schema.safeParse(withPublicCatalogSortDefaults({ sortOrder: 'desc' })).success, false);
 });
