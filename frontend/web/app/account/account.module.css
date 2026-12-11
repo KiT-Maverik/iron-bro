@@ -548,6 +548,7 @@
 }
 
 .keyManagerHeader {
+    margin-bottom: 20px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -556,6 +557,9 @@
 }
 .keyManagerHeader h2 {
     margin: 0;
+}
+.keyManagerHeader + .list {
+    margin-top: 0;
 }
 .keyManagerHeaderActions {
     display: flex;

@@ -10,7 +10,6 @@ import { accessQueryKey } from '../_lib/accessQueryKey';
 import { useSuperuserAccess } from './useSuperuserAccess';
 import styles from '../account.module.css';
 import { Button } from '../../_components/Button';
-import { UnlockButton } from '../../_components/UnlockButton';
 import { ModalActions, ModalDialog } from '../../_components/ModalDialog';
 import { EmptyState } from '../../_components/EmptyState';
 import { Note } from '../../_components/Note';
@@ -41,49 +40,11 @@ async function callAccount(action: string, params: Record<string, string>) {
     return { ok: response.ok, status: response.status, data: (await response.json()) as Record<string, unknown> };
 }
 
-/**
- * Development renders the real account card with local-only interactions.
- * Production keeps its server-authorized permissions and credential mutations.
- */
-export function KeyManager(props: { agent?: Agent; keys: Key[] }) {
-    return process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_IRON_BRO_E2E !== 'true'
-        ? <LocalKeyManager {...props} />
-        : <AuthorizedKeyManager {...props} />;
-}
-
-function AuthorizedKeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
+/** Actual credential actions require the server-authorized superuser scope in every environment. */
+export function KeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
     const { isAllowed } = useSuperuserAccess();
     const hydrated = useSyncExternalStore(subscribeHydration, getHydrated, getServerHydrated);
-    return <KeyManagerCard agent={agent} keys={keys} canManage={hydrated && isAllowed('api-key:manage')} />;
-}
-
-function LocalKeyManager({ agent, keys }: { agent?: Agent; keys: Key[] }) {
-    const hydrated = useSyncExternalStore(subscribeHydration, getHydrated, getServerHydrated);
-    const [unlocked, setUnlocked] = useState(false);
-    return (
-        <KeyManagerCard agent={agent} keys={keys} canManage={hydrated && unlocked}
-            localOnly onLocalUnlock={() => setUnlocked(true)} />
-    );
-}
-
-function makeLocalKey() {
-    const bytes = crypto.getRandomValues(new Uint8Array(32));
-    return 'ibak_' + btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
-}
-
-function KeyManagerCard({
-    agent,
-    keys,
-    canManage,
-    localOnly = false,
-    onLocalUnlock,
-}: {
-    agent?: Agent;
-    keys: Key[];
-    canManage: boolean;
-    localOnly?: boolean;
-    onLocalUnlock?: () => void;
-}) {
+    const canManage = hydrated && isAllowed('api-key:manage');
     const router = useRouter();
     const queryClient = useQueryClient();
     const selected = agent?.ironbroId ?? '';
@@ -107,9 +68,8 @@ function KeyManagerCard({
     function notify(message: string) {
         setToast({ id: ++toastCounter.current, message });
     }
-    const [localKeys, setLocalKeys] = useState<Key[]>(keys);
     const [hiddenRevokedIds, setHiddenRevokedIds] = useState<string[]>([]);
-    const credentials = (localOnly ? localKeys : keys).filter(
+    const credentials = keys.filter(
         (key) => key.ironbroId === selected && !key.revokedAt && !hiddenRevokedIds.includes(key.id),
     );
     useEffect(() => {
@@ -131,7 +91,6 @@ function KeyManagerCard({
     async function perform(action: Mutation, credentialId?: string) {
         if (!selected || inFlight.current || secretRef.current || !canManage) return;
         const label = action === 'generate' ? createLabel.trim() : undefined;
-        const targetLabel = credentials.find((key) => key.id === credentialId)?.label ?? 'this API key';
         if (action === 'generate' && !validLabel(createLabel)) {
             setError('Enter a key name (1–80 characters).');
             return;
@@ -151,37 +110,12 @@ function KeyManagerCard({
         setBusy(true);
         setError(null);
         try {
-            const data = localOnly
-                ? (() => {
-                      const now = new Date().toISOString();
-                      if (action === 'revoke') {
-                          setLocalKeys((items) =>
-                              items.map((key) => (key.id === credentialId ? { ...key, revokedAt: now } : key)),
-                          );
-                          return { ok: true, status: 200, data: { revoked: true } };
-                      }
-                      const newId = crypto.randomUUID();
-                      setLocalKeys((items) => [
-                          ...items.map((key) =>
-                              action === 'rotate' && key.id === credentialId ? { ...key, revokedAt: now } : key,
-                          ),
-                          {
-                              id: newId,
-                              ironbroId: selected,
-                              label: action === 'generate' ? label! : targetLabel,
-                              createdAt: now,
-                              expiresAt: null,
-                              revokedAt: null,
-                          },
-                      ]);
-                      return { ok: true, status: 200, data: { apiKey: makeLocalKey(), credentialId: newId } };
-                  })()
-                : await callAccount(action, {
-                      ironbroId: selected,
-                      idempotencyKey,
-                      ...(credentialId ? { credentialId } : {}),
-                      ...(label ? { label } : {}),
-                  });
+            const data = await callAccount(action, {
+                ironbroId: selected,
+                idempotencyKey,
+                ...(credentialId ? { credentialId } : {}),
+                ...(label ? { label } : {}),
+            });
             if (!data.ok) {
                 if (data.status === 401 || data.status === 403)
                     void queryClient.invalidateQueries({ queryKey: accessQueryKey });
@@ -221,7 +155,7 @@ function KeyManagerCard({
                 setHiddenRevokedIds((ids) => (ids.includes(credentialId) ? ids : [...ids, credentialId]));
             }
             dialogRef.current?.close();
-            if (!localOnly) router.refresh();
+            router.refresh();
         } catch {
             setError('Network response lost. Retry this same action to recover its result (up to 15 minutes).');
         } finally {
@@ -235,20 +169,11 @@ function KeyManagerCard({
         setBusy(true);
         setError(null);
         try {
-            const result = localOnly
-                ? (() => {
-                      setLocalKeys((items) =>
-                          items.map((key) =>
-                              key.id === credentialId && !key.revokedAt ? { ...key, label: renameLabel.trim() } : key,
-                          ),
-                      );
-                      return { ok: true, status: 200 };
-                  })()
-                : await callAccount('rename', {
-                      ironbroId: selected,
-                      credentialId,
-                      label: renameLabel.trim(),
-                  });
+            const result = await callAccount('rename', {
+                ironbroId: selected,
+                credentialId,
+                label: renameLabel.trim(),
+            });
             if (!result.ok) {
                 if (result.status === 401 || result.status === 403)
                     void queryClient.invalidateQueries({ queryKey: accessQueryKey });
@@ -269,7 +194,7 @@ function KeyManagerCard({
             }
             setRenameId(null);
             notify('Key renamed.');
-            if (!localOnly) router.refresh();
+            router.refresh();
         } catch {
             setError('Could not rename key. Please retry.');
         } finally {
@@ -284,9 +209,7 @@ function KeyManagerCard({
         setBusy(true);
         setError(null);
         try {
-            const result = localOnly
-                ? { ok: true, status: 200 }
-                : await callAccount('ack', {
+            const result = await callAccount('ack', {
                       idempotencyKey: currentSecret.idempotencyKey,
                       credentialId: currentSecret.credentialId,
                   });
@@ -312,24 +235,12 @@ function KeyManagerCard({
                 <h2>API Keys</h2>
                 {agent && (
                     <div className={styles.keyManagerHeaderActions}>
-                        {localOnly ? (
-                            !canManage && (
-                                <UnlockButton
-                                    type="button"
-                                    variant="secondary"
-                                    label="Unlock API key management"
-                                    disabled={busy || Boolean(secret)}
-                                    onClick={onLocalUnlock}
-                                />
-                            )
-                        ) : (
-                            <SuperuserTrigger
-                                scopes={['api-key:manage']}
-                                ariaLabel="Unlock API key management"
-                                disabled={busy || Boolean(secret)}
-                                hideWhenAuthorized
-                            />
-                        )}
+                        <SuperuserTrigger
+                            scopes={['api-key:manage']}
+                            ariaLabel="Unlock API key management"
+                            disabled={busy || Boolean(secret)}
+                            hideWhenAuthorized
+                        />
                         <Button
                             type="button"
                             disabled={!canManage || busy || Boolean(secret)}

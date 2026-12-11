@@ -31,7 +31,7 @@ export default defineConfig({
             command: 'npm exec --workspace=@iron-bro/web -- next dev --hostname 127.0.0.1 --port 3101',
             url: 'http://127.0.0.1:3101',
             cwd: root,
-            env: { IRON_BRO_BACKEND_URL: auth, IRON_BRO_INTERNAL_API_KEY: mockAuthKey, NEXT_PUBLIC_IRON_BRO_E2E: 'true' },
+            env: { IRON_BRO_BACKEND_URL: auth, IRON_BRO_INTERNAL_API_KEY: mockAuthKey },
             reuseExistingServer: !process.env.CI,
             timeout: 180_000,
         },
