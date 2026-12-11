@@ -71,4 +71,3 @@ export {
 export { AccountKeyActions_Table } from './accountKeys.table';
 
 export { News_Table } from './news.table';
-export { NewsReads_Table } from './newsRead.table';

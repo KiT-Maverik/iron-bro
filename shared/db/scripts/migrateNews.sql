@@ -16,13 +16,6 @@ BEGIN
         ALTER TABLE news ADD CONSTRAINT news_description_length CHECK (length(description) BETWEEN 1 AND 500 AND length(btrim(description)) > 0);
     END IF;
 END $news$;
--- Additive on installations that already applied an earlier version of migrateNews.sql.
-CREATE TABLE IF NOT EXISTS meatbag_news_reads (
-    meatbag_id UUID NOT NULL REFERENCES meatbags(id) ON DELETE CASCADE,
-    news_id BIGINT NOT NULL REFERENCES news(id) ON DELETE CASCADE,
-    read_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CONSTRAINT meatbag_news_reads_pkey PRIMARY KEY (meatbag_id, news_id)
-);
 ALTER TABLE meatbags ADD COLUMN IF NOT EXISTS last_seen_news_id BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE ironbros ADD COLUMN IF NOT EXISTS last_consumed_news_id BIGINT NOT NULL DEFAULT 0;
 DO $news$

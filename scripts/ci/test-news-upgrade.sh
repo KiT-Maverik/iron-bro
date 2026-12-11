@@ -18,7 +18,6 @@ createdb -h localhost -U postgres "$database_name"
 # db:push is safe ONLY on a freshly created, empty disposable CI database.
 DATABASE_URL="$database_url" npm run -w @iron-bro/db db:push -- --force
 psql "$database_url" -X -v ON_ERROR_STOP=1 <<'SQL'
-DROP TABLE meatbag_news_reads;
 DROP TABLE news;
 ALTER TABLE meatbags DROP COLUMN last_seen_news_id;
 ALTER TABLE ironbros DROP COLUMN last_consumed_news_id;
@@ -44,7 +43,6 @@ test "$before" = "$(fingerprint)"
 psql "$database_url" -X -v ON_ERROR_STOP=1 -f shared/db/scripts/migrateNews.sql
 test "$before" = "$(fingerprint)"
 
-test "$(psql "$database_url" -XAtc "SELECT count(*) FROM meatbag_news_reads")" = "0"
 test "$(psql "$database_url" -XAtc "SELECT count(*) FROM news")" = "0"
 test "$(psql "$database_url" -XAtc "SELECT last_seen_news_id FROM meatbags")" = "0"
 test "$(psql "$database_url" -XAtc "SELECT last_consumed_news_id FROM ironbros")" = "0"
