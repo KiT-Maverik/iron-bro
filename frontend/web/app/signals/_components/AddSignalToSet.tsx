@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Link from 'next/link';
+import { CreateSignalSetModal } from '../../reviews/sets/CreateSignalSetModal';
 import { Toast } from '../../_components/Toast';
 import { addSignalToOwnedSet, listSignalSetChoices } from './ownedSetActions';
 import styles from './AddSignalToSet.module.css';
@@ -34,6 +34,8 @@ export function AddSignalToSet({ signalId }: { signalId: string }) {
     const busy = useRef(false);
     const [pending, setPending] = useState(false);
     const [open, setOpen] = useState(false);
+    const [creating, setCreating] = useState(false);
+    const [canEditPrivate, setCanEditPrivate] = useState(false);
     const [choices, setChoices] = useState<Choices>([]);
     const [error, setError] = useState<string>();
     const [notice, setNotice] = useState<{ key: number; message: string; variant: 'success' | 'error' }>();
@@ -94,6 +96,7 @@ export function AddSignalToSet({ signalId }: { signalId: string }) {
             const result = await listSignalSetChoices();
             setChoices(result.sets);
             setError(result.error);
+            setCanEditPrivate(result.canEditPrivate === true);
             const last = useLast && result.sets.find((set) => set.editable && set.id === readLastChoice());
             if (last && !result.error) {
                 await add(last.id);
@@ -140,10 +143,40 @@ export function AddSignalToSet({ signalId }: { signalId: string }) {
                             </button>
                         ))
                     ) : (
-                        <p>No signal sets yet. <Link href="/reviews/sets">Create a set</Link></p>
+                        <p>No signal sets yet.</p>
+                    )}
+                    {!error && (
+                        <button
+                            type="button"
+                            className={styles.createSet}
+                            onClick={() => {
+                                setOpen(false);
+                                setCreating(true);
+                            }}
+                        >
+                            Create set
+                        </button>
                     )}
                 </div>
             )}
+            {creating &&
+                createPortal(
+                    <CreateSignalSetModal
+                        canEditPrivate={canEditPrivate}
+                        signalId={signalId}
+                        onClose={() => {
+                            setCreating(false);
+                            toggle.current?.focus();
+                        }}
+                        onCreated={(set) => {
+                            rememberChoice(set.id);
+                            setCreating(false);
+                            notify(`Signal added to ${set.name}.`, 'success');
+                            toggle.current?.focus();
+                        }}
+                    />,
+                    document.body,
+                )}
             {notice && createPortal(
                 <Toast key={notice.key} message={notice.message} variant={notice.variant} />,
                 document.body,
