@@ -93,7 +93,7 @@ test('draft selections stay local until Apply constructs one URL', () => {
     assert.equal(areCatalogFiltersEqual(draft, { ...draft }), true);
     draft = updateCatalogDraftFilter(draft, 'frameworks', 'all');
     assert.equal(draft.frameworks, undefined);
-    assert.equal(applied.frameworks, undefined);
+    assert.equal('frameworks' in applied, false);
 });
 
 test('Clear drafts the unfiltered URL that Apply will navigate to', () => {
