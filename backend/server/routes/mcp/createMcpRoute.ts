@@ -20,8 +20,8 @@ export function createMcpRoute<S extends z.ZodType, O extends z.ZodType>(
         try {
             const payload = schema.parse(req.body);
             // Validate tool arguments before touching the database, and keep unknown routes at 404.
-            // Public catalog discovery is exempt from an owner claim.
-            if (fullPath !== mcpApiRoutes.getSets && fullPath !== mcpApiRoutes.getSignal) {
+            // Public catalog discovery and platform news are exempt from an owner claim.
+            if (fullPath !== mcpApiRoutes.getSets && fullPath !== mcpApiRoutes.getSignal && fullPath !== mcpApiRoutes.getNews) {
                 await requireClaimedIronbro(req.mcpUserId!);
             }
             res.json(await operation(payload, req.mcpUserId!));

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import styles from './Toast.module.css';
 
 /** Reusable, accessible, self-dismissing status toast. */
-export function Toast({ message, variant = 'success' }: { message: string; variant?: 'success' | 'warning' }) {
+export function Toast({ message, variant = 'success' }: { message: string; variant?: 'success' | 'warning' | 'error' }) {
     const [visible, setVisible] = useState(true);
 
     useEffect(() => {
@@ -14,7 +14,7 @@ export function Toast({ message, variant = 'success' }: { message: string; varia
 
     if (!visible) return null;
     return (
-        <div role="status" aria-live="polite" className={[styles.toast, styles[variant]].join(' ')} data-variant={variant}>
+        <div role={variant === "error" ? "alert" : "status"} aria-live={variant === "error" ? "assertive" : "polite"} className={[styles.toast, styles[variant]].join(' ')} data-variant={variant}>
             <span>{message}</span>
             <button type="button" onClick={() => setVisible(false)} aria-label="Dismiss notification">
                 ×

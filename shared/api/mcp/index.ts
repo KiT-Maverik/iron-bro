@@ -276,3 +276,7 @@ export const anonymizeReviewSession = (input: AnonymizeReviewSessionApi_Request,
         AnonymizeReviewSessionApi_Request_Schema.parse(input),
         AnonymizeReviewSessionApi_Response_Schema,
     );
+
+import { GetNewsApi_Request_Schema, GetNewsApi_Response_Schema } from '@iron-bro/contracts/api';
+export const getNews = (context: McpApiContext) =>
+    postMcpApi(context, mcpApiRoutes.getNews, GetNewsApi_Request_Schema.parse({}), GetNewsApi_Response_Schema);

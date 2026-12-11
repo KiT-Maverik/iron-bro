@@ -31,7 +31,6 @@ export const ReviewProfileTechnologyOptions_Output_Schema = z.object({
     options: z.array(z.string().min(1).max(128)).max(20),
 }).strict();
 
-
 /** Authenticated owner-only status; never includes selected signals or private report contents. */
 export const WebAccess_Output_Schema = ContributionEntitlement_Output_Schema;
 
@@ -71,17 +70,6 @@ export type WebReviewProgress = z.output<typeof WebReviewProgress_Schema>;
 
 export const WebReviewHistory_Output_Schema = z.object({ reviews: z.array(WebReview_Schema) }).strict();
 export const WebReviewDetail_Output_Schema = z.object({ review: WebReview_Schema }).strict();
-export const WebReviewComparison_Output_Schema = z
-    .object({
-        left: ReviewSessionSummary_Schema,
-        right: ReviewSessionSummary_Schema,
-        scoreDelta: z.number().nullable(),
-        coverageDelta: z.number().nullable(),
-        checkedDelta: z.number().int(),
-        suspectedDelta: z.number().int(),
-        caveat: z.string(),
-    })
-    .strict();
 export const WebReviewSharing_Output_Schema = z
     .object({
         sharing: z.boolean(),
@@ -107,7 +95,6 @@ export const ReviewCiResults_Output_Schema = z
 export type WebReview = z.output<typeof WebReview_Schema>;
 export type WebReviewHistory_Output = z.output<typeof WebReviewHistory_Output_Schema>;
 export type WebReviewDetail_Output = z.output<typeof WebReviewDetail_Output_Schema>;
-export type WebReviewComparison_Output = z.output<typeof WebReviewComparison_Output_Schema>;
 export type WebReviewSharing_Output = z.output<typeof WebReviewSharing_Output_Schema>;
 export type WebMe_Output = z.output<typeof WebMe_Output_Schema>;
 export type PublicReviewSummary_Output = z.output<typeof PublicReviewSummary_Output_Schema>;

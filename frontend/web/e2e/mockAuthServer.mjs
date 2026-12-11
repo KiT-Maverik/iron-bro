@@ -74,8 +74,11 @@ let savedSafeguardPolicies = [
 ];
 let ownerTier = 'the-high-ground';
 let ownerRestrictionExpiresAt = null;
-const knownSuperuserScopes = ['password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards'];
+const knownSuperuserScopes = ['email:change', 'password:change', 'api-key:generate', 'api-key:rotate', 'api-key:revoke', 'reviews:anonymization', 'reviews:delete', 'reviews:safeguards'];
 let passwordEnabled = false;
+let currentPassword = null;
+let accountEmail = 'verified@example.com';
+let pendingAccountEmail = null;
 let loggedOut = false;
 const profileId = '55555555-5555-4555-8555-555555555555';
 const profileSets = Array.from({ length: 52 }, (_, index) => ({
@@ -155,6 +158,9 @@ const server = createServer(async (req, res) => {
         ownerTier = 'the-high-ground';
         ownerRestrictionExpiresAt = null;
         passwordEnabled = false;
+        currentPassword = null;
+        accountEmail = 'verified@example.com';
+        pendingAccountEmail = null;
         loggedOut = false;
         counts = { start: 0, complete: 0, rejected: 0, keyRequests: [], keyCreates: 0, stepup: 0, revoked: 0 };
         setOptionsAvailable = true;
@@ -290,7 +296,7 @@ const server = createServer(async (req, res) => {
         return ownerAuth(req)
             ? respond(res, 200, {
                   type: 'human',
-                  email: 'verified@example.com',
+                  email: accountEmail,
                   hasPassword: passwordEnabled,
                   ironbros: ownerAgents().ironbros.map(({ ironbroId, alias, displayName }) => ({
                       ironbroId,
@@ -442,9 +448,11 @@ const server = createServer(async (req, res) => {
     if (req.url === '/api/web/owner/password') {
         if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
         if (!steppedUp || !stepupScopes.includes('password:change')) return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
-        if (input.password !== null && (typeof input.password !== 'string' || input.password.length < 12))
+        if (typeof input.password !== 'string' || input.password.length < 12 ||
+            typeof input.oldPassword !== 'string' || (passwordEnabled && input.oldPassword !== currentPassword))
             return respond(res, 400, { code: 'INVALID_ARGUMENTS' });
-        passwordEnabled = input.password !== null;
+        currentPassword = input.password;
+        passwordEnabled = true;
         steppedUp = false;
         stepupScopes = [];
         stepupExpiresAt = null;
@@ -453,6 +461,26 @@ const server = createServer(async (req, res) => {
             token,
             expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
         });
+    }
+    if (req.url === '/api/web/owner/email/start') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        if (!steppedUp || !stepupScopes.includes('email:change')) return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
+        if (typeof input.email !== 'string' || input.email === accountEmail)
+            return respond(res, 409, { code: 'EMAIL_UNAVAILABLE' });
+        pendingAccountEmail = input.email;
+        return respond(res, 200, { accepted: true, challengeId, expiresAt: new Date(Date.now() + 300_000).toISOString() });
+    }
+    if (req.url === '/api/web/owner/email/complete') {
+        if (!ownerAuth(req)) return respond(res, 401, { code: 'HUMAN_OWNER_REQUIRED' });
+        if (!steppedUp || !stepupScopes.includes('email:change')) return respond(res, 403, { code: 'OWNER_STEPUP_REQUIRED' });
+        if (input.email !== pendingAccountEmail || input.challengeId !== challengeId || input.code !== '12345678')
+            return respond(res, 401, { code: 'INVALID_CODE' });
+        accountEmail = pendingAccountEmail;
+        pendingAccountEmail = null;
+        steppedUp = false;
+        stepupScopes = [];
+        stepupExpiresAt = null;
+        return respond(res, 200, { scope: 'human', token, expiresAt: new Date(Date.now() + 3_600_000).toISOString() });
     }
     if (req.url?.startsWith('/api/web/owner/keys/')) {
         const action = req.url.slice('/api/web/owner/keys/'.length);

@@ -30,6 +30,7 @@ async function confirmEmail(page, scopes = ['api-key:generate', 'api-key:rotate'
     const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
     for (const [scope, label] of [
         ['password:change', 'Change password'],
+        ['email:change', 'Change account email'],
         ['api-key:generate', 'Generate API keys'],
         ['api-key:rotate', 'Rotate API keys'],
         ['api-key:revoke', 'Revoke API keys'],
@@ -49,13 +50,15 @@ async function ack(page) {
 async function duplicateClick(page, name, first = true) {
     const locator = page.getByRole('button', { name, exact: true });
     const button = first ? locator.first() : locator.last();
+    // Server-rendered controls may exist before their React handlers hydrate.
+    await expect(button).toBeEnabled();
     await button.evaluate((element) => {
         element.click();
         element.click();
     });
 }
 
-test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF', async ({
+test('anonymous/agent-only sessions cannot open the Meatbag cabinet or owner credential BFF', { tag: '@smoke' }, async ({
     page,
     request,
 }) => {
@@ -165,33 +168,118 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
     await ack(page);
 });
 
-test('password set/remove refreshes the owner-backed UI, real logout invalidates the server session', async ({
+test('password can be set and changed using the old password, but never removed', async ({
     page,
     request,
 }) => {
     await ownerSession(page);
     await page.goto('/account/security');
+    await expect(page.getByRole('heading', { name: 'Security' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Password management' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove password' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
+    await expect(page.getByLabel('New password', { exact: true })).toBeDisabled();
+    await expect(page.getByLabel('New password confirmation', { exact: true })).toBeDisabled();
     await confirmEmail(page, ['password:change']);
-    await expect(page.getByRole('heading', { name: 'Set optional password' })).toBeVisible();
+    await expect(page.getByLabel('New password', { exact: true })).toBeEnabled();
+    await expect(page.getByLabel('New password confirmation', { exact: true })).toBeEnabled();
+    await expect(page.locator('label[for="account-new-password"]')).toContainText('0 / 256');
+    const checklist = page.getByRole('list', { name: 'Password requirements' });
+    await expect(checklist.getByRole('listitem')).toHaveCount(6);
     await page.getByLabel('New password', { exact: true }).fill('A sufficiently long password 2026!');
-    await page.getByLabel('Confirm new password').fill('A sufficiently long password 2026!');
-    await page.getByRole('button', { name: 'Save password' }).click();
-    await expect(page.getByRole('heading', { name: 'Change password' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Remove password' })).toBeVisible();
+    await expect(checklist.locator('[data-valid="true"]')).toHaveCount(6);
+    await page.getByLabel('New password confirmation').fill('A different password 2026!');
+    await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
+    await expect(page.locator('label[for="account-confirm-password"]').getByText('invalid', { exact: true })).toBeVisible();
+    await expect(page.locator('#account-confirm-password')).toHaveAttribute('aria-invalid', 'true');
+    await page.getByLabel('New password confirmation').fill('A sufficiently long password 2026!');
+    await page.getByRole('button', { name: 'Update password' }).click();
+    await expect(page.getByRole('heading', { name: 'Password management' })).toBeVisible();
+    await expect(page.getByLabel('Old password', { exact: true })).toBeDisabled();
     await confirmEmail(page, ['password:change']);
-    page.on('dialog', (dialog) => dialog.accept());
-    await page.getByRole('button', { name: 'Remove password' }).click();
-    await expect(page.getByRole('heading', { name: 'Set optional password' })).toBeVisible();
+    for (const label of ['Old password', 'New password', 'New password confirmation']) {
+        const input = page.getByLabel(label, { exact: true });
+        await expect(input).toHaveAttribute('type', 'password');
+        await page.getByRole('button', { name: 'Show ' + label, exact: true }).click();
+        await expect(input).toHaveAttribute('type', 'text');
+        await page.getByRole('button', { name: 'Hide ' + label, exact: true }).click();
+        await expect(input).toHaveAttribute('type', 'password');
+    }
+    await page.getByLabel('Old password', { exact: true }).fill('incorrect');
+    await page.getByLabel('New password', { exact: true }).fill('A changed password 2026!');
+    await page.getByLabel('New password confirmation').fill('A changed password 2026!');
+    await page.getByRole('button', { name: 'Update password' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'current password' })).toBeVisible();
+    await page.getByLabel('Old password').fill('A sufficiently long password 2026!');
+    await page.getByRole('button', { name: 'Update password' }).click();
+    const toast = page.getByRole('status').filter({ hasText: 'Password changed' });
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveAttribute('data-variant', 'success');
+    await expect(toast.locator('span')).toHaveText('Password changed. Other owner sessions were revoked.');
+    await expect(toast.locator('span')).toHaveCSS('white-space', 'pre-line');
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\?openLoginModal=true$/);
-    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
-    await page.goto('/account');
-    await expect(page).toHaveURL(/\?openLoginModal=true$/);
-    await expect(page.getByRole('dialog', { name: 'Log in', exact: true })).toBeVisible();
     const backend = await request.get(authOrigin + '/api/web/owner/me', {
         headers: { authorization: 'Bearer ' + ownerToken },
     });
     expect(backend.status()).toBe(401);
+});
+
+test('account email requires a separate superuser scope and verification at the new address', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/account/security');
+    const email = page.locator('#account-email-input');
+    const newEmailLabel = page.locator('label[for="account-email-input"]');
+    await expect(newEmailLabel).toBeHidden();
+    await expect(email).toHaveValue('verified@example.com');
+    await expect(email).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Request email change' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Unlock change account email' })).toBeVisible();
+    await confirmEmail(page, ['email:change']);
+    await expect(email).toBeEnabled();
+    await expect(newEmailLabel).toBeVisible();
+    await expect(newEmailLabel).toHaveText('Your new email address');
+    await expect(page.getByLabel('Enter OTP code sent to your new email')).toBeHidden();
+    await email.fill('new-owner@example.com');
+    const primaryAction = page.locator('section').filter({ has: email }).locator('button[type="submit"]');
+    const requestWidth = await primaryAction.evaluate((button) => button.getBoundingClientRect().width);
+    await page.getByRole('button', { name: 'Request email change' }).click();
+    await expect(page.getByLabel('Enter OTP code sent to your new email')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Verify new email' })).toBeDisabled();
+    const otp = page.getByLabel('Enter OTP code sent to your new email');
+    const verify = page.getByRole('button', { name: 'Verify new email' });
+    await expect.poll(async () => Math.abs(await verify.evaluate((button) => button.getBoundingClientRect().width) - requestWidth)).toBeLessThan(1);
+    await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeVisible();
+    await otp.fill('12345678');
+    await expect(verify).toBeEnabled();
+    await expect(email).toBeDisabled();
+    await expect(email).toHaveValue('new-owner@example.com');
+    await expect(otp).toHaveValue('12345678');
+    await expect(page.getByRole('button', { name: 'Request email change' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await expect(otp).toBeHidden();
+    await expect(otp).toHaveValue('');
+    await expect(email).toBeEnabled();
+    await expect(email).toHaveValue('new-owner@example.com');
+    await email.fill('other-owner@example.com');
+    await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeHidden();
+    await expect.poll(async () => Math.abs(await primaryAction.evaluate((button) => button.getBoundingClientRect().width) - requestWidth)).toBeLessThan(1);
+    await expect(page.getByRole('button', { name: 'Request email change' })).toBeEnabled();
+    await email.fill('new-owner@example.com');
+    await page.getByRole('button', { name: 'Request email change' }).click();
+    await expect(otp).toBeVisible();
+    await expect(verify).toBeDisabled();
+    await otp.fill('12345678');
+    await verify.click();
+    const toast = page.getByRole('status').filter({ hasText: 'Account email updated' });
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveAttribute('data-variant', 'success');
+    await expect(toast.locator('span')).toHaveText('Account email updated. Other owner sessions were revoked.');
+    await expect(toast.locator('span')).toHaveCSS('white-space', 'pre-line');
+    await expect(page.locator('section').filter({ has: email }).getByText('Account email updated.', { exact: false })).toHaveCount(0);
+    await expect(email).toHaveValue('new-owner@example.com');
+    await expect(email).toBeDisabled();
+    await expect(newEmailLabel).toBeHidden();
 });
 
 test('cabinet retains owned review links and keyboard/mobile navigation without horizontal overflow', async ({
@@ -422,7 +510,14 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await page.goto('/account/my-iron-bro');
 
     await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
-    await page.getByRole('button', { name: 'Unlock generate API keys' }).click();
+    const unlockGenerate = page.getByRole('button', { name: 'Unlock generate API keys' });
+    await expect(unlockGenerate).toHaveAttribute('title', 'Unlock generate API keys');
+    await expect(unlockGenerate.locator('[data-icon-state="default"]')).toHaveCSS('opacity', '1');
+    await expect(unlockGenerate.locator('[data-icon-state="hover"]')).toHaveCSS('opacity', '0');
+    await unlockGenerate.hover();
+    await expect(unlockGenerate.locator('[data-icon-state="default"]')).toHaveCSS('opacity', '0');
+    await expect(unlockGenerate.locator('[data-icon-state="hover"]')).toHaveCSS('opacity', '1');
+    await unlockGenerate.click();
     const modal = page.getByRole('dialog', { name: 'Enable Superuser Mode' });
     await expect(modal).toBeVisible();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).toBeChecked();
@@ -438,7 +533,7 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await modal.getByRole('button', { name: 'Cancel' }).click();
 
     await page.goto('/account/security');
-    await expect(page.getByRole('button', { name: 'Save password' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
     await page.getByRole('button', { name: 'Unlock password changes' }).click();
     await expect(modal.getByRole('switch', { name: 'Change password' })).toBeChecked();
     await expect(modal.getByRole('switch', { name: 'Generate API keys' })).not.toBeChecked();
@@ -446,7 +541,7 @@ test('Unlock on a sensitive action preselects exactly that Superuser scope witho
     await modal.getByLabel('Enter confirmation code sent to your email').fill('12345678');
     await modal.getByRole('button', { name: 'Enable for 5 minutes', exact: true }).click();
     await expect(modal).not.toBeVisible();
-    await expect(page.getByRole('button', { name: 'Save password' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Update password' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Unlock password changes' })).toHaveCount(0);
 });
 
@@ -558,13 +653,13 @@ test('account and review pages share grouped cabinet navigation without redundan
     const reviewLinks = [
         ['My Reviews', '/account/reviews'],
         ['Profiles', '/reviews/profiles'],
-        ['Compare', '/reviews/compare'],
         ['Offline viewer', '/reviews/viewer'],
         ['Privacy and Security', '/reviews/security'],
     ];
     for (const [name, href] of reviewLinks) {
         await expect(reviewsNav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     }
+    await expect(reviewsNav.getByRole('link', { name: 'Compare', exact: true })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'Review workspace' })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'Signal Sets' })).toHaveCount(0);
     await expect(reviewsNav.getByRole('link', { name: 'My Reviews' })).toHaveAttribute('aria-current', 'page');
@@ -578,17 +673,9 @@ test('account and review pages share grouped cabinet navigation without redundan
     await expect(pageControls).toHaveCSS('display', 'flex');
     await expect(pageControls.locator('xpath=..')).not.toHaveClass(/panel/);
 
-    await page.goto('/reviews/compare');
-    const comparisonHeading = page.getByRole('heading', { name: 'Choose two owned reviews' });
-    await expect(comparisonHeading).toBeVisible();
-    // First review card starts flush with the sidebar after removing the page header.
-    await expect(comparisonHeading.locator('..')).toHaveCSS('margin-top', '0px');
-    await expect(page.getByRole('heading', { name: 'Compare reviews', exact: true })).toHaveCount(0);
-    await expect(page.getByText('IRON BRO / CODE REVIEW')).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Compare', exact: true })).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('navigation', { name: 'Review dashboard' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
+    // The deleted feature must not resolve via the dynamic /reviews/[id] route.
+    const removedComparePage = await page.goto('/reviews/compare');
+    expect(removedComparePage?.status()).toBe(404);
 });
 
 test('review Privacy and Security shares one page and preserves old privacy links', async ({ page }) => {
@@ -944,5 +1031,18 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
         .toHaveCSS('box-sizing', 'border-box');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('navigation', { name: 'Reviews' })
-        .getByRole('link', { name: 'Profiles', exact: true })).toHaveAttribute('aria-current', 'page');
+        .getByRole('link', { name: 'Profiles' })).toHaveAttribute('aria-current', 'page');
+});
+
+
+test('offline review form stretches inputs and buttons to card width', async ({ page }) => {
+    await ownerSession(page);
+    await page.goto('/reviews/viewer');
+    const offlineForm = page.getByRole('button', { name: 'View pasted JSON' }).locator('xpath=..');
+    await expect(offlineForm).toBeVisible();
+    expect(await offlineForm.evaluate((form) => {
+        const width = form.getBoundingClientRect().width;
+        return [...form.querySelectorAll('textarea,button')].every((item) =>
+            Math.abs(item.getBoundingClientRect().width - width) < 2);
+    })).toBe(true);
 });

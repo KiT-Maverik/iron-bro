@@ -89,9 +89,7 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
             <div className={styles.safeguardHeading}>
                 <h2>Finding submission safeguards</h2>
                 <div className={styles.safeguardActions}>
-                    <SuperuserTrigger scopes={['reviews:safeguards']} hideWhenAuthorized>
-                        Unlock
-                    </SuperuserTrigger>
+                    <SuperuserTrigger scopes={['reviews:safeguards']} hideWhenAuthorized />
                     <Button
                         ref={apply}
                         disabled={!canEdit || !updates.length || pending}

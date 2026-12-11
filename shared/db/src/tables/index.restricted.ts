@@ -69,3 +69,5 @@ export {
     MeatbagAuthMailOutbox_Table,
 } from './meatbagAuth.table';
 export { AccountKeyActions_Table } from './accountKeys.table';
+
+export { News_Table } from './news.table';
