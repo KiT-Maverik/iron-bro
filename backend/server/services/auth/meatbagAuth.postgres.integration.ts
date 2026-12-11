@@ -126,7 +126,7 @@ test('verified Meatbag OTP: anonymous start, locked one-time consumption and ses
     const elevated = await authenticateHuman(refreshed.token);
     assert.deepEqual(elevated.stepupScopes, ['password:change']);
     assert.doesNotThrow(() => requireRecentOwnerStepup(elevated, 'password:change'));
-    assert.throws(() => requireRecentOwnerStepup(elevated, 'api-key:generate'), /Confirm control/);
+    assert.throws(() => requireRecentOwnerStepup(elevated, 'api-key:manage'), /Confirm control/);
     assert.ok(elevated.stepupAt);
     assert.equal(
         (
@@ -241,7 +241,7 @@ test('Resend outage and unknown email are not visible during OTP request', async
     assert.equal(failed.sentAt, null);
     await db
         .update(MeatbagAuthMailOutbox_Table)
-        .set({ nextAttemptAt: new Date(0) })
+        .set({ nextAttemptAt: new Date(0), leaseUntil: new Date(0) })
         .where(eq(MeatbagAuthMailOutbox_Table.challengeId, known.challengeId));
     providerResponse = 200;
     assert.equal(await dispatchPendingAuthMail(), 1);
@@ -325,7 +325,7 @@ test('one-time step-up stores OTP preference, consumes each scope once and prese
     assert.equal(await dispatchPendingAuthMail(), 1);
     const ordinary = await finishEmailOtp(login.challengeId, emails.at(-1)!, 'login');
     const principal = await authenticateHuman(ordinary.token);
-    const requested = await startEmailOtp(email, 'stepup', principal, ['api-key:generate', 'api-key:revoke'], true);
+    const requested = await startEmailOtp(email, 'stepup', principal, ['api-key:manage', 'reviews:safeguards'], true);
     const [otp] = await db
         .select({ singleUse: MeatbagLoginOtps_Table.singleUse })
         .from(MeatbagLoginOtps_Table)
@@ -335,7 +335,7 @@ test('one-time step-up stores OTP preference, consumes each scope once and prese
     const elevated = await finishEmailOtp(requested.challengeId, emails.at(-1)!, 'stepup', ordinary.token);
     const first = await authenticateHuman(elevated.token);
     assert.equal(first.meatbagId, identity.meatbagId);
-    assert.deepEqual(first.stepupScopes, ['api-key:generate', 'api-key:revoke']);
+    assert.deepEqual(first.stepupScopes, ['api-key:manage', 'reviews:safeguards']);
     const [session] = await db
         .select({ singleUse: MeatbagSessions_Table.singleUse })
         .from(MeatbagSessions_Table)
@@ -343,7 +343,7 @@ test('one-time step-up stores OTP preference, consumes each scope once and prese
     assert.equal(session?.singleUse, true);
 
     await assert.rejects(
-        runOwnerSuperuserOperation(elevated.token, 'api-key:generate', async () => {
+        runOwnerSuperuserOperation(elevated.token, 'api-key:manage', async () => {
             throw new Error('A failed mutation must roll back the reserved permission');
         }),
         /A failed mutation/,
@@ -351,8 +351,8 @@ test('one-time step-up stores OTP preference, consumes each scope once and prese
     assert.deepEqual((await authenticateHuman(elevated.token)).stepupScopes, first.stepupScopes);
 
     const results = await Promise.allSettled([
-        runOwnerSuperuserOperation(elevated.token, 'api-key:generate', async () => ({ result: 'first' })),
-        runOwnerSuperuserOperation(elevated.token, 'api-key:generate', async () => ({ result: 'second' })),
+        runOwnerSuperuserOperation(elevated.token, 'api-key:manage', async () => ({ result: 'first' })),
+        runOwnerSuperuserOperation(elevated.token, 'api-key:manage', async () => ({ result: 'second' })),
     ]);
     assert.equal(
         results.filter((r) => r.status === 'fulfilled').length,
@@ -360,13 +360,13 @@ test('one-time step-up stores OTP preference, consumes each scope once and prese
         'Concurrent attempts cannot reuse one permission',
     );
     const remaining = await authenticateHuman(elevated.token);
-    assert.deepEqual(remaining.stepupScopes, ['api-key:revoke']);
+    assert.deepEqual(remaining.stepupScopes, ['reviews:safeguards']);
     assert.ok(activeSuperuserExpiry(remaining));
 
-    await runOwnerSuperuserOperation(elevated.token, 'api-key:revoke', async () => ({ result: true }));
+    await runOwnerSuperuserOperation(elevated.token, 'reviews:safeguards', async () => ({ result: true }));
     const consumed = await authenticateHuman(elevated.token);
     assert.deepEqual(consumed.stepupScopes, []);
     assert.equal(activeSuperuserExpiry(consumed), null, 'An empty scope array revokes elevation without signing out');
-    assert.throws(() => requireRecentOwnerStepup(consumed, 'api-key:revoke'));
-    await assert.rejects(runOwnerSuperuserOperation(elevated.token, 'api-key:revoke', async () => ({ result: true })));
+    assert.throws(() => requireRecentOwnerStepup(consumed, 'reviews:safeguards'));
+    await assert.rejects(runOwnerSuperuserOperation(elevated.token, 'reviews:safeguards', async () => ({ result: true })));
 });
