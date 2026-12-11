@@ -18,7 +18,7 @@ test('core public and authenticated pages render without fatal runtime errors', 
         const response = await page.goto(path);
         expect(response?.status(), path).toBe(200);
         await expect(page.locator('main')).toBeVisible();
-        await expect(page.locator('h1').first()).toBeVisible();
+        await expect(page).toHaveURL(siteOrigin + path);
     }
 
     await visit('/');
@@ -30,6 +30,7 @@ test('core public and authenticated pages render without fatal runtime errors', 
         { name: 'ironbro_meatbag_session', value: 'ibh_' + 'a'.repeat(43), url: siteOrigin },
     ]);
     await visit('/account');
+    await expect(page.getByRole('heading', { name: 'Superuser Mode', exact: true })).toBeVisible();
     await visit('/account/my-iron-bro');
     await expect(page.getByRole('heading', { name: 'Manage API keys' })).toBeVisible();
     await visit('/account/reviews');
