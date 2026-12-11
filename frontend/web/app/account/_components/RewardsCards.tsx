@@ -80,8 +80,13 @@ export function RewardsCards() {
             await rewardRequest(action, fields);
             setMessage(success);
             if (action === 'code') setCode('');
-            await cache.invalidateQueries({ queryKey: rewardQueryKey });
-            if (action === 'claim') await cache.invalidateQueries({ queryKey: accessQueryKey });
+            try {
+                await cache.invalidateQueries({ queryKey: rewardQueryKey });
+                if (action === 'claim') await cache.invalidateQueries({ queryKey: accessQueryKey });
+            } catch {
+                // The backend already committed the operation; never report it as failed.
+                setError('Saved successfully, but the dashboard did not refresh. Reload this page.');
+            }
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : 'Request failed.');
         } finally {

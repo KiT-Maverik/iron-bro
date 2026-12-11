@@ -71,12 +71,20 @@ export default function RewardsAdminPage() {
         try {
             const result = await rewardRequest(action, fields, true);
             if (action === 'create-code') setGenerated(result.code);
-            if (action === 'issue') issueAttempt.current = null;
+            if (action === 'issue') {
+                issueAttempt.current = null;
+                setRecipient('');
+            }
             setSuccess(onSuccess);
-            await Promise.all([
-                cache.invalidateQueries({ queryKey: ['account', 'rewards-admin'] }),
-                cache.invalidateQueries({ queryKey: rewardQueryKey }),
-            ]);
+            try {
+                await Promise.all([
+                    cache.invalidateQueries({ queryKey: ['account', 'rewards-admin'] }),
+                    cache.invalidateQueries({ queryKey: rewardQueryKey }),
+                ]);
+            } catch {
+                // A failed cache refresh must not make a successful grant look failed.
+                setError('Operation succeeded, but the list did not refresh. Reload this page.');
+            }
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : 'Operation failed.');
         } finally {
