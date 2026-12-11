@@ -113,14 +113,7 @@ async function insertHumanSession(
     const expiresAt = new Date(Date.now() + SESSION_MS);
     await tx
         .insert(MeatbagSessions_Table)
-        .values({
-            meatbagId,
-            tokenHash: digest(token),
-            expiresAt,
-            stepupAt,
-            stepupScopes: [...stepupScopes],
-            singleUse,
-        });
+        .values({ meatbagId, tokenHash: digest(token), expiresAt, stepupAt, stepupScopes: [...stepupScopes], singleUse });
     return { token, expiresAt: expiresAt.toISOString(), scope: 'human' as const };
 }
 async function insertAgentSession(ironbroId: string, credentialId: string) {
@@ -370,12 +363,8 @@ export async function revokeOwnerSuperuser(raw: string) {
     });
 }
 
-export function requireRecentOwnerStepup(principal: HumanPrincipal, scope: OwnerSuperuserScope | 'api-key:ack') {
-    const permitted =
-        scope === 'api-key:ack'
-            ? principal.stepupScopes.includes('api-key:generate') || principal.stepupScopes.includes('api-key:rotate')
-            : principal.stepupScopes.includes(scope);
-    if (!activeSuperuserExpiry(principal) || !permitted)
+export function requireRecentOwnerStepup(principal: HumanPrincipal, scope: OwnerSuperuserScope) {
+    if (!activeSuperuserExpiry(principal) || !principal.stepupScopes.includes(scope))
         throw new McpHttpError(403, 'OWNER_STEPUP_REQUIRED', 'Confirm control of your verified email to continue');
 }
 
