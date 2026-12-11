@@ -43,7 +43,8 @@ async function confirmEmail(page, scopes = ['api-key:manage']) {
 }
 async function ack(page) {
     await page.getByRole('button', { name: 'I saved the key' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Key acknowledged' })).toBeVisible();
+    await expect(page.getByRole('note').filter({ hasText: 'Save your new API key' })).toHaveCount(0);
+    await expect(page.getByText('Key acknowledged.', { exact: false })).toHaveCount(0);
 }
 async function duplicateClick(page, name, first = true) {
     const locator = page.getByRole('button', { name, exact: true });
@@ -103,20 +104,17 @@ test(
         await expect(createDialog.getByRole('textbox', { name: 'Key name' })).toBeFocused();
         await page.getByRole('textbox', { name: 'Key name' }).fill('Claude Code');
         await duplicateClick(page, 'Create key');
-        await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
-        const secret = await page
-            .locator('code')
-            .filter({ hasText: /^ibak_/ })
-            .last()
-            .innerText();
+        await expect(page.getByRole('note').filter({ hasText: 'Save your new API key' })).toBeVisible();
+        const copyTarget = page.getByRole('button', { name: 'Copy new API key' });
+        const secret = await copyTarget.locator('code').innerText();
         expect(secret).toMatch(/^ibak_[A-Za-z0-9_-]{43}$/);
         await expect(page.getByRole('button', { name: 'Create' })).toBeDisabled();
         const values = await stats(request);
         expect(values.keyCreates).toBe(1);
         expect(values.keyRequests).toHaveLength(1);
         expect(values.keyRequests[0].action).toBe('generate');
-        await page.getByRole('button', { name: 'Copy key' }).click();
-        await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toBeVisible();
+        await copyTarget.click();
+        await expect(page.getByRole('status').filter({ hasText: 'API key copied.' })).toBeVisible();
         const clipboard = await page.evaluate(() => navigator.clipboard.readText());
         expect(clipboard).toBe(secret);
         await ack(page);
@@ -129,6 +127,8 @@ test(
         await page.getByRole('button', { name: 'Save', exact: true }).click();
         await expect(page.getByText('CI bot', { exact: true })).toBeVisible();
         await expect(page.getByText('Claude Code', { exact: true })).toHaveCount(0);
+        await expect(page.getByRole('status').filter({ hasText: 'Key renamed.' })).toBeVisible();
+        await expect(card.getByText('Key renamed.')).toHaveCount(0);
     },
 );
 
@@ -137,15 +137,15 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
     await page.goto('/account/my-iron-bro');
     await confirmEmail(page);
     await page.getByRole('button', { name: 'Rotate', exact: true }).click();
-    const rotateDialog = page.getByRole('dialog', { name: 'Rotate API key' });
+    const rotateDialog = page.getByRole('dialog', { name: 'Rotate "Original key"' });
     await expect(rotateDialog).toBeVisible();
-    await expect(rotateDialog.getByText('Original key', { exact: false })).toBeVisible();
+    await expect(rotateDialog.getByText('The previous key and sessions will stop working immediately.', { exact: true })).toBeVisible();
     await rotateDialog.getByRole('button', { name: 'Cancel' }).click();
     expect((await stats(request)).keyRequests).toHaveLength(0);
     await page.getByRole('button', { name: 'Rotate', exact: true }).click();
     await duplicateClick(page, 'Rotate key');
     await expect(rotateDialog).not.toBeVisible();
-    await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
+    await expect(page.getByRole('note').filter({ hasText: 'Save your new API key' })).toBeVisible();
     let snapshot = await stats(request);
     expect(snapshot.keyCreates).toBe(1);
     expect(snapshot.revoked).toBe(1);
@@ -154,11 +154,11 @@ test('double Rotate and Revoke are serialized, old credential is deactivated onc
     await ack(page);
     await expect(page.getByRole('button', { name: 'Revoke' })).toHaveCount(1);
     await page.getByRole('button', { name: 'Revoke', exact: true }).click();
-    const revokeDialog = page.getByRole('dialog', { name: 'Revoke API key' });
+    const revokeDialog = page.getByRole('dialog', { name: 'Revoke "Original key"' });
     await expect(revokeDialog).toBeVisible();
-    await duplicateClick(page, 'Revoke key');
+    await duplicateClick(page, 'Revoke');
     await expect(revokeDialog).not.toBeVisible();
-    await expect(page.getByRole('status').filter({ hasText: 'Credential revoked' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Credentials revoked.\nExisting clients must be reconfigured.' })).toBeVisible();
     snapshot = await stats(request);
     expect(snapshot.revoked).toBe(2);
     expect(snapshot.keyCreates).toBe(1);
@@ -187,7 +187,7 @@ test('lost HTTP response retries with same idempotency UUID, never creates a sec
     );
     expect((await stats(request)).keyCreates).toBe(1);
     await page.getByRole('button', { name: 'Create key' }).click();
-    await expect(page.getByRole('heading', { name: /New API key/ })).toBeVisible();
+    await expect(page.getByRole('note').filter({ hasText: 'Save your new API key' })).toBeVisible();
     const snapshot = await stats(request);
     expect(snapshot.keyCreates).toBe(1);
     expect(snapshot.keyRequests).toHaveLength(2);
