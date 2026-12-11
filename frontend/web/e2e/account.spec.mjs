@@ -1016,7 +1016,13 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await expect(profileForm.locator('input[type="hidden"][name="areas"]')).toHaveValue('ci-cd');
     await page.keyboard.press('Escape');
     const technology = page.getByRole('region', { name: 'Technology context' });
-    await expect(technology.getByText('Comma-separated values or exactly')).toBeVisible();
+    await expect(technology.getByText(/Search existing technologies or enter your own/)).toHaveCount(0);
+    await expect(technology.getByText(/Press Enter or move focus away to add a chip/)).toHaveCount(0);
+    const architecture = profileForm.getByRole('searchbox', { name: 'Search architecture styles' });
+    await expect(architecture).toBeVisible();
+    await expect(profileForm.getByText('Architecture styles (comma-separated)')).toHaveCount(0);
+    await expect(profileForm.getByTestId('review-profile-control-architectureStyles').locator('..')
+        .getByText('0 / 5', { exact: true })).toBeVisible();
     for (const label of [
         'Programming languages',
         'Frameworks',
@@ -1025,16 +1031,21 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
         'Development tools',
         'AI agent environments',
     ]) {
-        await expect(technology.getByRole('textbox', { name: label, exact: true })).toBeVisible();
+        await expect(technology.getByRole('searchbox', { name: 'Search ' + label.toLowerCase() })).toBeVisible();
     }
     const sampling = page.getByRole('region', { name: 'Signal sampling' });
-    await expect(sampling.getByRole('combobox', { name: 'Default sampling strategy' })).toBeVisible();
-    const batchSize = sampling.getByRole('combobox', { name: 'Default batch size' });
+    const strategy = sampling.getByRole('button', { name: 'Default sampling strategy' });
+    const batchSize = sampling.getByRole('button', { name: 'Default batch size' });
+    await expect(strategy).toBeVisible();
     await expect(batchSize).toBeVisible();
-    await expect(batchSize.locator('option')).toHaveText([
-        '10 signals', '20 signals', '30 signals', '40 signals', '50 signals',
-    ]);
-    await expect(batchSize).toHaveValue('10');
+    await expect(sampling.getByRole('combobox')).toHaveCount(0);
+    await expect(sampling.locator('input[type="hidden"][name="defaultMode"]')).toHaveValue('');
+    await expect(sampling.locator('input[type="hidden"][name="defaultBatchSize"]')).toHaveValue('10');
+    await batchSize.click();
+    await expect(sampling.getByRole('radiogroup', { name: 'Default batch size' })
+        .getByRole('radio')).toHaveCount(5);
+    await expect(sampling.getByRole('radio', { name: '10 signals' })).toBeChecked();
+    await page.keyboard.press('Escape');
     await expect(profileForm).toHaveCSS('max-width', 'none');
     await expect(profileForm).toHaveAttribute('id', 'create-review-profile-form');
     const createButton = page.getByRole('button', { name: 'Create profile' });
@@ -1092,7 +1103,7 @@ test('Review Profiles empty state links to a dedicated creation page', async ({ 
     await nameField.fill('My Review Profile');
     await expect(nameLabel.getByText('is required')).toHaveCount(0);
     await expect(createButton).toBeEnabled();
-    const strategyBounds = await sampling.getByRole('combobox', { name: 'Default sampling strategy' }).boundingBox();
+    const strategyBounds = await strategy.boundingBox();
     const sizeBounds = await batchSize.boundingBox();
     expect(strategyBounds).not.toBeNull();
     expect(sizeBounds).not.toBeNull();
