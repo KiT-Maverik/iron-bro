@@ -173,6 +173,10 @@ test('fresh step-up gates key generation; replay and concurrent retries return s
         mutateOwnedKey(a.ownerId, 'generate', payload),
     ]);
     assert.deepEqual(results[0], results[1]);
+    await assert.rejects(
+        mutateOwnedKey(a.ownerId, 'generate', { ...payload, label: 'Different request with reused UUID' }),
+        (e: unknown) => e instanceof McpHttpError && e.code === 'IDEMPOTENCY_CONFLICT',
+    );
     if (!('apiKey' in results[0])) throw new Error('Missing one-time credential');
     assert.match(results[0].apiKey, /^ibak_[A-Za-z0-9_-]{43}$/);
     assert.equal((await verifyAgentKey(results[0].apiKey)).ironbroId, a.userId);
@@ -238,12 +242,20 @@ test('rotation invalidates old MCP key and agent session atomically, revocation 
         renameOwnedKey(unauthorized.ownerId, a.userId, rotated.credentialId, 'Stolen'),
         (e: unknown) => e instanceof McpHttpError && e.status === 404,
     );
-    const revoked = await mutateOwnedKey(a.ownerId, 'revoke', {
+    const revokeInput = {
         ironbroId: a.userId,
         credentialId: rotated.credentialId,
         idempotencyKey: randomUUID(),
-    });
+    };
+    const revoked = await mutateOwnedKey(a.ownerId, 'revoke', revokeInput);
     assert.deepEqual(revoked, { revoked: true });
+    assert.deepEqual(await mutateOwnedKey(a.ownerId, 'revoke', revokeInput), { revoked: true },
+        'An exact request retry must be idempotent');
+    await assert.rejects(
+        mutateOwnedKey(a.ownerId, 'revoke', { ...revokeInput, idempotencyKey: randomUUID() }),
+        (e: unknown) => e instanceof McpHttpError && e.code === 'KEY_ALREADY_REVOKED',
+        'A new revoke targeting an obsolete key must not report success',
+    );
     await assert.rejects(verifyAgentKey(rotated.apiKey));
     await assert.rejects(
         renameOwnedKey(a.ownerId, a.userId, rotated.credentialId, 'No rename after revocation'),
@@ -283,6 +295,43 @@ test('concurrent rename and rotate preserve an atomic label transition', async (
         assert.equal(outcomes[0].reason.status, 404);
         assert.equal(newKey.label, 'Before rename', 'Rotate-before-rename must preserve the original label');
         assert.equal(oldKey.label, 'Before rename', 'Revoked keys must not be renamed');
+    }
+});
+
+test('concurrent rotate and revoke cannot both succeed for the same credential', async () => {
+    const a = await makeIdentity();
+    const key = await mutateOwnedKey(a.ownerId, 'generate', {
+        ironbroId: a.userId,
+        idempotencyKey: randomUUID(),
+        label: 'Concurrent client',
+    });
+    if (!('apiKey' in key)) throw new Error('Expected generated key');
+    const operations = await Promise.allSettled([
+        mutateOwnedKey(a.ownerId, 'rotate', {
+            ironbroId: a.userId,
+            credentialId: key.credentialId,
+            idempotencyKey: randomUUID(),
+        }),
+        mutateOwnedKey(a.ownerId, 'revoke', {
+            ironbroId: a.userId,
+            credentialId: key.credentialId,
+            idempotencyKey: randomUUID(),
+        }),
+    ]);
+    assert.equal(operations.filter((result) => result.status === 'fulfilled').length, 1);
+    const rejected = operations.find((result) => result.status === 'rejected');
+    assert.ok(rejected && rejected.status === 'rejected');
+    assert.ok(rejected.reason instanceof McpHttpError);
+    assert.equal(rejected.reason.code, 'KEY_ALREADY_REVOKED');
+    await assert.rejects(verifyAgentKey(key.apiKey));
+    const allKeys = (await listOwnedKeys(a.ownerId)).keys;
+    if (operations[0].status === 'fulfilled') {
+        const replacement = operations[0].value;
+        if (!('apiKey' in replacement)) throw new Error('Expected rotated key');
+        assert.equal(allKeys.length, 2);
+        assert.equal((await verifyAgentKey(replacement.apiKey)).ironbroId, a.userId);
+    } else {
+        assert.equal(allKeys.length, 1, 'Revoke-first must not create a replacement');
     }
 });
 
