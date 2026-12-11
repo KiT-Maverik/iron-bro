@@ -1087,6 +1087,9 @@
 .keySecretNote {
     margin-top: 16px;
 }
+.keySecretActions {
+    justify-content: flex-end;
+}
 .keyCopySurface {
     box-sizing: border-box;
     display: block;
