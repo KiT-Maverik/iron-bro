@@ -161,3 +161,20 @@ test('catalog client retains public card metrics and safely defaults missing sna
     assert.deepEqual(result.signals[0]?.performance, { served: 45500, scores });
     assert.equal(result.signals[1]?.performance, null);
 });
+
+test('multi-select catalog client sends one normalized value per facet without changing legacy links', async () => {
+    const urls: string[] = [];
+    const fake: typeof fetch = async (url) => {
+        urls.push(String(url));
+        return Response.json({ signals: [], nextCursor: null, totalCount: 0 });
+    };
+    const opts = { baseUrl: 'https://api.example.com', fetcher: fake };
+    await listSignals({ category: 'ARC,AIE,AIE', languages: 'typescript,python', page: 2 }, opts);
+    await listSignals({ languages: 'typescript' }, opts);
+    const first = new URL(urls[0]!).searchParams;
+    assert.equal(first.get('category'), 'AIE,ARC');
+    assert.equal(first.get('languages'), 'python,typescript');
+    assert.equal(first.getAll('languages').length, 1);
+    assert.equal(first.get('page'), '2');
+    assert.equal(new URL(urls[1]!).searchParams.get('languages'), 'typescript');
+});

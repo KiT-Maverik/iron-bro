@@ -83,8 +83,7 @@ export function SignalSetsDirectory({
     const router = useRouter();
     const [isSortApplying, startSortTransition] = useTransition();
     const [isFacetApplying, startFacetTransition] = useTransition();
-    const [isClearing, startClearTransition] = useTransition();
-    const isApplying = isSortApplying || isFacetApplying || isClearing;
+    const isApplying = isSortApplying || isFacetApplying;
     const selectedType = filters.type ?? null;
     const [selectedSortBy, setSelectedSortBy] = useState<SignalSetSortBy>(filters.sortBy ?? 'weight');
     const [selectedSortOrder, setSelectedSortOrder] = useState<SignalSetSortOrder>(filters.sortOrder ?? 'desc');
@@ -93,7 +92,7 @@ export function SignalSetsDirectory({
     const [draft, setDraft] = useState<FacetDraft>(() =>
         Object.fromEntries(filterKeys.map((key) => [key, filters[key]])) as FacetDraft,
     );
-    const hasActiveFilters = filterKeys.some((key) => Boolean(filters[key]));
+    const hasDraftFilters = filterKeys.some((key) => Boolean(draft[key]));
     const isDirty = filterKeys.some((key) => (draft[key] || undefined) !== filters[key]);
     const appliedFacets = Object.fromEntries(filterKeys.map((key) => [key, filters[key]])) as FacetDraft;
 
@@ -197,14 +196,11 @@ export function SignalSetsDirectory({
                         startFacetTransition(() => navigate(selectedType, draft));
                     }}
                     onClear={() => {
-                        if ((!hasActiveFilters && !isDirty) || isApplying) return;
-                        setDraft({});
-                        if (hasActiveFilters) startClearTransition(() => navigate(selectedType, {}));
+                        if (hasDraftFilters && !isApplying) setDraft({});
                     }}
                     applyDisabled={!isDirty || isApplying}
-                    clearDisabled={(!hasActiveFilters && !isDirty) || isApplying}
+                    clearDisabled={!hasDraftFilters || isApplying}
                     applyLoading={isFacetApplying}
-                    clearLoading={isClearing}
                 />
             </aside>
             <div className={styles.results}>{children}</div>

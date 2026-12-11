@@ -162,3 +162,18 @@ test('public API defaults to newest publication without overriding explicit sort
     assert.deepEqual(withPublicCatalogSortDefaults({ sortBy: 'weight' }), { sortBy: 'weight' });
     assert.equal(ListSignals_Input_Schema.safeParse(withPublicCatalogSortDefaults({ sortOrder: 'desc' })).success, false);
 });
+
+test('multi-filter cursors bind normalized values and reject any changed selection', () => {
+    const selected = { category: 'AIE,ARC', area: 'backend,frontend', languages: 'python,typescript', tools: 'eslint,prettier' };
+    const cursor = makeListCursor(signal, selected);
+    assert.deepEqual(parseListCursor(cursor, selected), { ...signal, rank: 0, score: null });
+    assert.equal(ListSignals_Input_Schema.safeParse({ ...selected, cursor }).success, true);
+    for (const changed of [
+        { ...selected, category: 'AIE' },
+        { ...selected, area: 'frontend' },
+        { ...selected, languages: 'typescript' },
+        { ...selected, tools: 'eslint' },
+    ]) {
+        assert.equal(ListSignals_Input_Schema.safeParse({ ...changed, cursor }).success, false);
+    }
+});

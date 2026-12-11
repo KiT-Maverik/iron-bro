@@ -54,7 +54,6 @@ test('catalog search params preserve independent technology facets and reject ar
         ...defaultSort,
     });
     assert.deepEqual(resolveCatalogFilters({ frameworks: 'agnostic' }), {
-        category: 'AIE',
         frameworks: 'agnostic',
         ...defaultSort,
     });
@@ -97,7 +96,7 @@ test('draft selections stay local until Apply constructs one URL', () => {
     assert.equal(applied.frameworks, undefined);
 });
 
-test('Clear applies the unfiltered URL immediately, without an extra Apply click', () => {
+test('Clear drafts the unfiltered URL that Apply will navigate to', () => {
     const applied = { category: 'ARC' as const, area: 'frontend' as const, languages: 'typescript' };
     const cleared = {};
     assert.equal(hasActiveCatalogFilters(applied), true);
@@ -329,4 +328,27 @@ test('publication date sorting round-trips through catalog URLs and resets pagin
     assert.deepEqual(selected, { sortBy: 'publishedAt', sortOrder: 'asc' });
     assert.equal(appliedCatalogUrl(selected, 8), '/signals?category=all&sortBy=publishedAt&sortOrder=asc&page=1&pageSize=8');
     assert.equal(updateCatalogDraftFilter(defaultSort, 'sortBy', 'weight').sortBy, 'weight');
+});
+
+test('multi-select URL serialization is canonical and survives page reload and set-scoped navigation', () => {
+    const selected = resolveCatalogFilters({
+        category: 'ARC,AIE,AIE',
+        area: 'backend,frontend',
+        languages: 'typescript,python,typescript',
+        frameworks: 'react,vue',
+    });
+    assert.deepEqual(selected, {
+        category: 'AIE,ARC', area: 'backend,frontend',
+        languages: 'python,typescript', frameworks: 'react,vue', ...defaultSort,
+    });
+    const path = appliedCatalogUrl(selected, 8, '/sets/clean-code');
+    assert.equal(path, '/sets/clean-code?category=AIE%2CARC&area=backend%2Cfrontend&languages=python%2Ctypescript&frameworks=react%2Cvue&page=1&pageSize=8');
+    const restored = resolveCatalogFilters(Object.fromEntries(new URLSearchParams(path.slice(path.indexOf('?') + 1))));
+    assert.deepEqual(restored, selected);
+    assert.equal(areCatalogFiltersEqual(restored, { ...selected, languages: 'typescript,python' }), false);
+    const draft = updateCatalogDraftFilter(selected, 'languages', 'python,typescript');
+    assert.ok(areCatalogFiltersEqual(draft, selected));
+    assert.deepEqual(resolveCatalogFilters({ languages: 'typescript,python' }), {
+        languages: 'python,typescript', ...defaultSort,
+    });
 });
