@@ -174,7 +174,7 @@ test('unavailable set directory does not block category-only creation or erase s
 });
 
 
-test('technology creatable multiselect searches the catalog, canonicalizes, and saves custom chips', async ({ page, request }) => {
+test('technology creatable multiselect searches the catalog, canonicalizes, and saves custom chips', { tag: '@smoke' }, async ({ page, request }) => {
     await page.goto('/reviews/profiles/create');
     const form = page.locator('form#create-review-profile-form');
     await form.getByRole('textbox', { name: 'Profile name' }).fill('Technology choices');
@@ -221,6 +221,8 @@ test('technology creatable multiselect searches the catalog, canonicalizes, and 
     await expect(form.locator('input[type="hidden"][name="languages"][value="js"]')).toHaveCount(1);
     await languages.fill('discarded');
     await languages.press('Escape');
+    await expect(languages).toBeVisible(); // Escape hides suggestions, not the inline input.
+    await expect(languages).toHaveAttribute('aria-expanded', 'false');
     await expect(form.locator('input[type="hidden"][name="languages"]')).toHaveCount(1);
     expect((await state(request)).technologyQueryRequests.some((entry) =>
         entry.facet === 'languages' && entry.query === 'js')).toBe(false);
