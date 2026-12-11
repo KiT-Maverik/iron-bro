@@ -10,6 +10,7 @@ import {
 } from '@iron-bro/contracts/api';
 import type { PaginationPageSize } from '@iron-bro/contracts/api';
 import { PageControls } from '../../../_components/PageControls';
+import { getNavigationIdentity } from '../../../_components/navigationSession.server';
 import { PageHeader } from '../../../_components/PageHeader';
 import { ReviewShell } from '../../_components/ReviewShell';
 import { parseReviewWebResponse, reviewWebFetch } from '../../_lib/api';
@@ -25,7 +26,7 @@ export default async function OwnedSignalSetPage({
     params: Promise<{ setId: string }>;
     searchParams: Promise<{ page?: string; pageSize?: string }>;
 }) {
-    const [{ setId }, query] = await Promise.all([params, searchParams]);
+    const [{ setId }, query, identity] = await Promise.all([params, searchParams, getNavigationIdentity()]);
     const size = PaginationPageSize_Schema.parse(query.pageSize) as PaginationPageSize;
     const parsedPage = PaginationPage_Schema.safeParse(query.page);
     const page = parsedPage.success ? parsedPage.data : 1;
@@ -73,6 +74,7 @@ export default async function OwnedSignalSetPage({
                 totalCount={totalCount}
                 page={page}
                 pageSize={size}
+                canAddToSet={identity === 'human'}
             />
         </ReviewShell>
     );
