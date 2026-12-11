@@ -981,3 +981,74 @@
         transition: none;
     }
 }
+
+/* Credential identity: compact creation date followed by a user-defined name. */
+.keyRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+}
+.keyDate {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 4px 9px;
+    border: 1px solid #506454;
+    border-radius: 999px;
+    color: #b5c8b8;
+    font-size: 12px;
+}
+.keyIdentity {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+.keyLabelRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.keyLabel {
+    overflow-wrap: anywhere;
+}
+.keyRenameButton {
+    padding: 3px 6px;
+    background: transparent;
+    border: 0;
+    color: #b5c8b8;
+    cursor: pointer;
+    font: inherit;
+}
+.keyRenameButton:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+.keyRenameButton:focus-visible,
+.keyRenameForm input:focus-visible {
+    outline: 2px solid #c2fa89;
+    outline-offset: 2px;
+}
+.keyRowActions,
+.keyRenameForm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.keyRowActions { margin-left: auto; }
+.keyRenameForm input {
+    box-sizing: border-box;
+    min-width: 120px;
+    flex: 1 1 140px;
+    max-width: 260px;
+    padding: 8px;
+    border: 1px solid #4c6252;
+    border-radius: 5px;
+    background: #0a1215;
+    color: #edf3ec;
+}
+.keyCreateForm {
+    display: grid;
+    max-width: 600px;
+    margin-top: 16px;
+    gap: 12px;
+}
