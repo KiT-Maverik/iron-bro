@@ -318,5 +318,17 @@ jobs:
               run: npm run -w @iron-bro/db db:verify
             - name: Rehearse populated Signal Set migration and rollback
               run: bash scripts/ci/test-owned-signal-sets-upgrade.sh
+            - name: Regress historical Review Profile relational upgrade on disposable PostgreSQL
+              run: bash scripts/ci/test-review-profile-upgrade.sh
             - name: Verify private/public ownership and membership against PostgreSQL
               run: npm exec -- tsx --test backend/server/services/mcp/ownedSignalSets.postgres.integration.ts
+            - name: Initialize isolated anonymization ledger for frozen review integration
+              run: |
+                  createdb -h localhost -U postgres iron_bro_anonymization_ci
+                  psql "postgres://postgres:postgres@localhost:5432/iron_bro_anonymization_ci" -v ON_ERROR_STOP=1 -f shared/db/scripts/createIndependentAnonymizationLedger.sql
+            - name: Verify plural Review Profile and frozen review selection against PostgreSQL
+              env:
+                  IRON_BRO_ANONYMIZATION_ENABLED: '1'
+                  IRON_BRO_ANONYMIZATION_LEDGER_URL: postgres://postgres:postgres@localhost:5432/iron_bro_anonymization_ci
+                  IRON_BRO_ANONYMIZATION_HMAC_KEY: ephemeral-ci-anonymization-hmac-secret-at-least-32
+              run: npm exec -- tsx --test backend/server/services/mcp/frozenReviewSelection.postgres.integration.ts
