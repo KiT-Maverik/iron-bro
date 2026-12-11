@@ -1,4 +1,6 @@
 import { Router, type Request, type Response } from 'express';
+import { listOwnerNews, ownerNewsStatus, markOwnerNewsSeen } from '../services/news/news.service.js';
+import { NewsSeen_Request_Schema, NewsListQuery_Schema } from '@iron-bro/contracts/api';
 import { z } from 'zod';
 import { ironbroProfileConstraints, ironbroProfileLengthValid, reservedIronbroAliases } from '@iron-bro/db/restricted';
 import { McpHttpError } from '../services/mcp/mcp.errors.js';
@@ -97,6 +99,28 @@ ownerAccountRouter.get(
             superuserScopes: activeSuperuserExpiry(req.human!) ? req.human!.stepupScopes : [],
         };
     }),
+);
+ownerAccountRouter.get(
+    '/api/web/owner/news',
+    endpoint(async (req) => {
+        const params = NewsListQuery_Schema.extend({
+            cursor: z.coerce.number().int().positive().safe().optional(),
+            page: z.coerce.number().int().min(1).max(100_000).optional(),
+        }).strict().refine(
+            (value) => (value.view ?? 'archive') === 'new' ? value.page === undefined : value.cursor === undefined,
+            { message: 'Use cursor for New or page for Archive' },
+        ).parse(req.query);
+        const { cursor, ...options } = params;
+        return listOwnerNews(owner(req), cursor, options);
+    }),
+);
+ownerAccountRouter.get(
+    '/api/web/owner/news-status',
+    endpoint(async (req) => ownerNewsStatus(owner(req))),
+);
+ownerAccountRouter.post(
+    '/api/web/owner/news/seen',
+    endpoint(async (req) => markOwnerNewsSeen(owner(req), NewsSeen_Request_Schema.parse(req.body))),
 );
 ownerAccountRouter.get(
     '/api/web/owner/ironbros',

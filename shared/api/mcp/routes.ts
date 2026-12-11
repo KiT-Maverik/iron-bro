@@ -21,6 +21,7 @@ export const mcpApiRoutes = {
     saveReviewProfile: `${mcpApiBase}/review-profiles/save`,
     getSignal: `${mcpApiBase}/signal`,
     getSets: `${mcpApiBase}/sets`,
+    getNews: `${mcpApiBase}/news`,
     report: `${mcpApiBase}/report`,
     addSignal: `${mcpApiBase}/proposals`,
     proposeSignalPublication: `${mcpApiBase}/proposals/publications`,

@@ -17,6 +17,7 @@ test('only the unified review-first tools are publicly registered', () => {
         'registerGetReviewSession',
         'registerGetSets',
         'registerGetSignal',
+        'registerGetNews',
         'registerSubmitFeedback',
     ])
         assert.ok(names.includes(tool), tool);
@@ -36,6 +37,7 @@ test('server guidance agrees with strict new review, reporting and recovery prot
     assert.equal(text, markdown.trim());
     for (const required of [
         'get_signal',
+        'get_news',
         'start_review',
         'next_batch',
         'get_current_review_session',

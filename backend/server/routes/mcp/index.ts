@@ -23,6 +23,7 @@ import { getReviewProfilesRouter, saveReviewProfileRouter } from './reviewProfil
 import { authenticateMcp } from './authenticateMcp.js';
 import { agentAuthRouter } from './agentAuth/agentAuth.js';
 import { getSetsRouter } from './getSets/getSets.js';
+import { getNewsRouter } from './getNews/getNews.js';
 import { getSignalMcpRouter } from './getSignal/getSignal.js';
 import { reportRouter } from './report/report.js';
 import { addSignalRouter } from './addSignal/addSignal.js';
@@ -36,6 +37,7 @@ mcpRouter.use(agentAuthRouter);
 mcpRouter.use(authenticateMcp);
 mcpRouter.use(getSetsRouter);
 mcpRouter.use(getSignalMcpRouter);
+mcpRouter.use(getNewsRouter);
 mcpRouter.use(
     createReviewCiTokenRouter,
     revokeReviewCiTokenRouter,
