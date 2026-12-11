@@ -40,6 +40,7 @@ export function SidebarCardLink({
             {children}
             {notification && (
                 <span className={styles.navNotification}>
+                    <span className={styles.srOnly}>New updates</span>
                     <GreenDot />
                 </span>
             )}
