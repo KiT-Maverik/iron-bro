@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import type { WebSafeguardPolicies_Response } from '@iron-bro/contracts/api';
 import { useSuperuserAccess } from '../../account/_components/useSuperuserAccess';
+import { useSuperuserStepUp } from '../../account/_components/useSuperuserStepUp';
 import { SuperuserTrigger } from '../../account/_components/SuperuserTrigger';
 import { SuperuserPermissionSwitch } from '../../account/_components/SuperuserPermissionSwitch';
 import { Button } from '../../_components/Button';
@@ -27,6 +28,7 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
     const apply = useRef<HTMLButtonElement>(null);
     const saving = useRef(false);
     const { isAllowed } = useSuperuserAccess();
+    const { refreshAccess } = useSuperuserStepUp();
     const canEdit = isAllowed('reviews:safeguards');
 
     async function persist() {
@@ -50,6 +52,7 @@ export function SafeguardSettings({ policies }: { policies: Policy[] }) {
             const result = await response.json() as WebSafeguardPolicies_Response;
             const updated: Policy[] = result.policies;
             setBaseline(updated);
+            await refreshAccess().catch(() => undefined);
             setDraft(Object.fromEntries(updated.map((policy) => [
                 policy.category, policy.requireHumanApproval,
             ])));

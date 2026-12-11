@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import type { WebAnonymizationPreference_Response } from '@iron-bro/contracts/api';
 import { useSuperuserAccess } from '../../account/_components/useSuperuserAccess';
+import { useSuperuserStepUp } from '../../account/_components/useSuperuserStepUp';
 import { SuperuserTrigger } from '../../account/_components/SuperuserTrigger';
 import { Note } from '../../_components/Note';
 import { Toast } from '../../_components/Toast';
@@ -30,6 +31,7 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
     const select = useRef<HTMLSelectElement>(null);
     const saving = useRef(false);
     const { isAllowed } = useSuperuserAccess();
+    const { refreshAccess } = useSuperuserStepUp();
     const canEdit = isAllowed('reviews:anonymization');
 
     async function persist(next: string) {
@@ -57,6 +59,7 @@ export function AnonymizationPreference({ setting }: { setting: WebAnonymization
             }
             setSaved(next);
             setSelected(next);
+            await refreshAccess().catch(() => undefined);
             setToastKey((key) => key + 1);
         } catch (cause) {
             setSelected(saved);
