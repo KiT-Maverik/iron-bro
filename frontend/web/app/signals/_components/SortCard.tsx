@@ -4,15 +4,17 @@ import { FilterSelect } from './FilterSelect';
 import styles from '../signals.module.css';
 import { Button } from '../../_components/Button';
 
+type ScoreSortBy = Exclude<CatalogSortBy, 'publishedAt'>;
+
 type Props = {
-    sortBy: CatalogSortBy;
     sortOrder: CatalogSortOrder;
-    onSortByChange: (value: CatalogSortBy) => void;
     onSortOrderChange: (value: CatalogSortOrder) => void;
     onApply: () => void;
     applyDisabled: boolean;
-    includePublishedAt?: boolean;
-};
+} & (
+    | { includePublishedAt: true; sortBy: CatalogSortBy; onSortByChange: (value: CatalogSortBy) => void }
+    | { includePublishedAt?: false; sortBy: ScoreSortBy; onSortByChange: (value: ScoreSortBy) => void }
+);
 
 const sortFields = [
     { value: 'weight', label: 'Weight' },
@@ -22,7 +24,9 @@ const sortFields = [
 ] as const;
 
 /** One sorting sidebar card for Signals, Signal Sets, and an individual Signal Set. */
-export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange, onApply, applyDisabled, includePublishedAt = false }: Props) {
+export function SortCard(props: Props) {
+    const { sortBy, sortOrder, onSortOrderChange, onApply, applyDisabled } = props;
+    const includePublishedAt = props.includePublishedAt ?? false;
     const nextDirection = sortOrder === 'asc' ? 'desc' : 'asc';
     const directionLabel = sortOrder === 'asc' ? 'ascending' : 'descending';
     const nextDirectionLabel = nextDirection === 'asc' ? 'ascending' : 'descending';
@@ -38,7 +42,13 @@ export function SortCard({ sortBy, sortOrder, onSortByChange, onSortOrderChange,
                         hideLabel
                         value={sortBy}
                         options={includePublishedAt ? [{ value: 'publishedAt', label: 'Published at' }, ...sortFields] : sortFields}
-                        onChange={(value) => onSortByChange(value as CatalogSortBy)}
+                        onChange={(value) => {
+                            if (value === 'publishedAt') {
+                                if (props.includePublishedAt) props.onSortByChange(value);
+                            } else {
+                                props.onSortByChange(value as ScoreSortBy);
+                            }
+                        }}
                     />
                 </div>
                 <button
