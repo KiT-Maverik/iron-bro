@@ -2,7 +2,9 @@
 
 import { useId, useState } from 'react';
 import { SidebarCard, SidebarCardDivider, SidebarCardHeading } from '../../_components/SidebarCard';
-import { FilterSelect, type FilterOption } from './FilterSelect';
+import type { FilterOption } from './FilterSelect';
+import { MAX_CATALOG_FILTER_VALUES, normalizeCatalogFilter, splitCatalogFilter } from '@iron-bro/contracts/api';
+import { ReviewProfileMultiSelect } from '../../reviews/profiles/ReviewProfileMultiSelect';
 import styles from '../signals.module.css';
 import { Button } from '../../_components/Button';
 
@@ -45,12 +47,19 @@ export function FiltersCard<Key extends string>({
     const hasExtraFields = extraFields.length > 0;
 
     const renderField = (field: FilterFieldConfig<Key>) => (
-        <FilterSelect
+        <ReviewProfileMultiSelect
             key={field.queryKey}
+            name={field.queryKey}
             label={field.label}
-            value={field.value}
-            options={field.options}
-            onChange={(value) => onFieldChange(field.queryKey, value)}
+            value={splitCatalogFilter(field.value === 'all' ? undefined : field.value)}
+            options={field.options.filter((option) => option.value !== 'all')}
+            placeholder={field.options.find((option) => option.value === 'all')?.label ?? 'All'}
+            onValuesChange={(values) => onFieldChange(field.queryKey, normalizeCatalogFilter(values) ?? 'all')}
+            maxSelected={MAX_CATALOG_FILTER_VALUES}
+            exclusiveValue={['languages', 'frameworks', 'architectureStyles'].includes(field.queryKey)
+                ? 'agnostic'
+                : undefined}
+            submitValues={false}
         />
     );
 

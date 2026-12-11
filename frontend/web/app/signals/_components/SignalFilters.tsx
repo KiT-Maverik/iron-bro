@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { catalogFacetOptions } from '@iron-bro/contracts/api';
+import { catalogFacetOptions, splitCatalogFilter } from '@iron-bro/contracts/api';
 import type { CatalogFacetKey, CatalogSortBy } from '@iron-bro/contracts/api';
 import { signalAreas } from '../_utils/categories';
 import type { SignalCategory } from '../_utils/categories';
@@ -152,8 +152,10 @@ export function SignalFilters({
         ];
         const selected = draftFilters[key];
         // Keep URL-provided valid values even when absent from suggested options.
-        if (selected && !options.some((option) => option.value === selected)) {
-            options.push({ value: selected, label: facetLabel(selected) });
+        for (const value of splitCatalogFilter(selected)) {
+            if (!options.some((option) => option.value === value)) {
+                options.push({ value, label: facetLabel(value) });
+            }
         }
         return { queryKey: key, label, value: selected ?? 'all', options };
     }

@@ -14,7 +14,6 @@ import type {
     ListSignals_Input,
     PaginationPageSize,
 } from '@iron-bro/contracts/api';
-import { validCategory, validArea } from './categories';
 
 /** Keep the initial server prefetch in lockstep with the client catalog pagination. */
 export const CATALOG_PAGE_SIZE = DEFAULT_PAGE_SIZE;
@@ -48,8 +47,14 @@ export function resolveCatalogPagination(params: CatalogSearchParams): CatalogPa
 
 /** Resolve defaults on the server, before the query and client hydration. */
 export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilters {
-    const category = validCategory(params.category) ?? undefined;
-    const area = validArea(params.area) ?? undefined;
+    const parsedCategory = typeof params.category === 'string'
+        ? ListSignals_Input_Schema.shape.category.safeParse(params.category)
+        : null;
+    const category = parsedCategory?.success ? parsedCategory.data : undefined;
+    const parsedArea = typeof params.area === 'string'
+        ? ListSignals_Input_Schema.shape.area.safeParse(params.area)
+        : null;
+    const area = parsedArea?.success ? parsedArea.data : undefined;
     const setId =
         typeof params.setId === 'string' && ListSignals_Input_Schema.shape.setId.safeParse(params.setId).success
             ? params.setId
@@ -58,7 +63,7 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
     for (const key of catalogFacetKeys) {
         const value = params[key];
         if (typeof value === 'string' && ListSignals_Input_Schema.shape[key].safeParse(value).success) {
-            facets[key] = value.trim();
+            facets[key] = ListSignals_Input_Schema.shape[key].parse(value);
         }
     }
     const sortByCandidate = ListSignals_Input_Schema.shape.sortBy.safeParse(params.sortBy);
@@ -68,7 +73,9 @@ export function resolveCatalogFilters(params: CatalogSearchParams): CatalogFilte
     const sortOrder: CatalogSortOrder = requestedSortBy && params.sortOrder === 'asc' ? 'asc' : DEFAULT_SORT_ORDER;
     return {
         // An explicit category=all prevents the implicit AIE fallback.
-        ...(category ? { category } : params.category === 'all' || setId || area ? {} : { category: 'AIE' as const }),
+        ...(category ? { category } : params.category === 'all' || setId || area || Object.keys(facets).length
+            ? {}
+            : { category: 'AIE' as const }),
         ...(area ? { area } : {}),
         ...(setId ? { setId } : {}),
         ...facets,
@@ -143,14 +150,12 @@ export function updateCatalogDraftFilter(
     }
     if (value === 'all') {
         delete next[key];
-    } else if (key === 'category') {
-        const category = validCategory(value);
-        if (category) next.category = category;
-    } else if (key === 'area') {
-        const area = validArea(value);
-        if (area) next.area = area;
-    } else if (ListSignals_Input_Schema.shape[key].safeParse(value).success) {
-        next[key] = value;
+    } else if (key === 'category' || key === 'area') {
+        const parsed = ListSignals_Input_Schema.shape[key].safeParse(value);
+        if (parsed.success) next[key] = parsed.data;
+    } else {
+        const parsed = ListSignals_Input_Schema.shape[key].safeParse(value);
+        if (parsed.success) next[key] = parsed.data;
     }
     return next;
 }

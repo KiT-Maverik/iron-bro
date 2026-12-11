@@ -18,6 +18,10 @@ export function ReviewProfileMultiSelect({
     placeholder = 'Any',
     disabled = false,
     maxSelected,
+    value,
+    onValuesChange,
+    submitValues = true,
+    exclusiveValue,
 }: {
     name: string;
     label: string;
@@ -26,8 +30,14 @@ export function ReviewProfileMultiSelect({
     placeholder?: string;
     disabled?: boolean;
     maxSelected?: number;
+    /** Optional controlled mode for URL-backed catalog filters. */
+    value?: readonly string[];
+    onValuesChange?: (values: string[]) => void;
+    submitValues?: boolean;
+    exclusiveValue?: string;
 }) {
-    const [selected, setSelected] = useState<string[]>(() => [...new Set(initialValues)]);
+    const [localSelected, setLocalSelected] = useState<string[]>(() => [...new Set(initialValues)]);
+    const selected = value ?? localSelected;
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const root = useRef<HTMLDivElement>(null);
@@ -58,11 +68,15 @@ export function ReviewProfileMultiSelect({
         };
     }, [open, disabled]);
 
-    const toggle = (value: string) => setSelected((prev) => {
-        if (prev.includes(value)) return prev.filter((item) => item !== value);
-        if (maxSelected !== undefined && prev.length >= maxSelected) return prev;
-        return [...prev, value];
-    });
+    const toggle = (item: string) => {
+        let next: string[];
+        if (selected.includes(item)) next = selected.filter((value) => value !== item);
+        else if (maxSelected !== undefined && selected.length >= maxSelected) return;
+        else if (exclusiveValue === item) next = [item];
+        else next = [...selected.filter((value) => value !== exclusiveValue), item];
+        if (value === undefined) setLocalSelected(next);
+        onValuesChange?.(next);
+    };
     const labels = new Map(options.map((option) => [option.value, option.label]));
     const visible = options.filter((option) =>
         (option.label + ' ' + (option.description ?? '')).toLowerCase().includes(search.trim().toLowerCase()),
@@ -158,7 +172,7 @@ export function ReviewProfileMultiSelect({
                     {selected.length} of {maxSelected} maximum {label.toLowerCase()} selected
                 </small>
             )}
-            {selected.map((value) => <input type="hidden" name={name} value={value} key={value} />)}
+            {submitValues && selected.map((value) => <input type="hidden" name={name} value={value} key={value} />)}
         </div>
     );
 }
